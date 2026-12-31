@@ -174,7 +174,8 @@ export function createChandraCampaign(createFold,hooks={}){
   for(const [site,[name,role,coat]] of Object.entries(CAST)){
     const pos=point(site),group=makePerson({...LOOKS.rebel,coat,coat2:0xd2c7ac,trousers:0x444746,height:1.72});
     group.position.copy(pos);group.rotation.y=Math.PI;root.add(group);cast.push(group);
-    interact(site,site==='residence'?'Visit Votive residence':('Talk to '+name),()=>talk(site));
+    const h = interact(site, site === 'residence' ? 'Visit Votive residence' : 'Talk to ' + name, () => talk(site));
+    h.mapNpc = { name, role };
   }
   interact('forum','Read the forum minutes',()=>{
     const f=state(G.flags);
