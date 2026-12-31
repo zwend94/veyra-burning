@@ -42,7 +42,16 @@ Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and th
 `js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).
 
 - **Not covered:** Halden Terrace has its own permanent kit, and the Hollow has no look to build from. The seeded city between districts is unchanged.
-- **If a triangle budget fails in the city:** lower `CAP` in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+- **Free building parts:** `js/wall-fittings.js` copies seven CC0 models onto the walls of six of these districts (#527). An eighth, an extractor fan, was left out: thinned, its blades broke into shards. How to place more: [fittings](tools/fittings/README.md#placing-them). Evidence and limits: [QA](QA_REPORT.md#free-building-parts-on-veyras-walls--2026-12-30). No physical device or graphics card check. Not yet merged: `surface-anchorage-glass` is flaky on the branch and the cause is not known.
+- **If a triangle budget fails in the city:** lower `CAP`, or `FIT` for the free parts, in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+
+### Continuation prompt for Dot
+
+> Resume [#527](https://github.com/zwend94/veyra-burning/pull/527) and then [#535](https://github.com/zwend94/veyra-burning/pull/535) in their existing branches and separate worktrees. Read `AGENTS.md`, the Low visual standard and the [wall-fitting QA evidence](QA_REPORT.md#free-building-parts-on-veyras-walls--2026-12-30). Confirm exclusive merge ownership with Dot and obtain the owner's merge authorization. Fetch both existing branch heads and actual main before each integration.
+>
+> Start with #527. The seven fittings are already mounted in six districts, and the previous integration with #530 regenerated the derived registries. Resolve the mandatory Glass Night resource failure on main through separately scoped, owner-authorized work. Re-run the affected fixed scenes against the existing baseline without relaxing it. On matching main and candidate checkouts, reproduce the Anchorage bridge route alongside Glassway with the pinned Playwright 1.55.1 Chromium. Keep first-attempt failures visible. Complete the phone and desktop budgets, quality checks and refreshed PR checks. Carry forward the matched Low capture and independent review when the visual inputs remain equivalent. Squash-merge only after the gates pass and authorization is confirmed.
+>
+> After #527 lands, refresh main and reconcile #535 using the existing asset builders, manifest generator and utilization generator. Verify the four props in their native sites with matched desktop and phone Low evidence, independent review, focused tests and both resource budgets. Update the utilization ledger and QA. Apply the same authorization and verification gates before squash-merging #535.
 
 ## Master integration candidate — #502
 

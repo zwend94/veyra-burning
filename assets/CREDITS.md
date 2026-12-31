@@ -330,3 +330,16 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `vehicles/speeder-cargo.glb` | Cargo skiff | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-freighter.glb` | Cargo hopper | Kenney | CC0-1.0 | [Space Kit: craft_cargoB](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-miner.glb` | Mining skiff | Kenney | CC0-1.0 | [Space Kit: craft_miner](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+
+<!-- CC0 building parts built by tools/build-wall-fittings.mjs; exact source files and hashes in tools/fittings/polyhaven-lock.json. -->
+**Poly Haven building parts (CC0).** Each file is named pieces of one model, simplified in Blender with texture colour averaged over each face. No credit is required; we credit the authors anyway.
+
+| File | Title | Author | Licence | Source page | Added |
+|---|---|---|---|---|---|
+| `buildings/wall-aircon.glb` | Wall air conditioner | Monsta3D / Poly Haven | CC0-1.0 | [exterior_aircon_unit](https://polyhaven.com/a/exterior_aircon_unit) | 2026-12-30 |
+| `buildings/wall-duct.glb` | Air duct | James Ray Cock / Poly Haven | CC0-1.0 | [modular_airduct_rectangular_01](https://polyhaven.com/a/modular_airduct_rectangular_01) | 2026-12-30 |
+| `buildings/wall-pipe.glb` | Flanged pipe | Jorge Camacho / Poly Haven | CC0-1.0 | [modular_industrial_pipes_01](https://polyhaven.com/a/modular_industrial_pipes_01) | 2026-12-30 |
+| `buildings/wall-shutter.glb` | Wide roller shutter | MP / Poly Haven | CC0-1.0 | [rollershutter_window_01](https://polyhaven.com/a/rollershutter_window_01) | 2026-12-30 |
+| `buildings/wall-shutter-small.glb` | Roller shutter | MP / Poly Haven | CC0-1.0 | [rollershutter_window_03](https://polyhaven.com/a/rollershutter_window_03) | 2026-12-30 |
+| `buildings/wall-cabinet.glb` | Power cabinet | James Ray Cock / Poly Haven | CC0-1.0 | [utility_box_02](https://polyhaven.com/a/utility_box_02) | 2026-12-30 |
+| `buildings/wall-lamp.glb` | Caged wall lamp | Kuutti Siitonen / Poly Haven | CC0-1.0 | [industrial_wall_lamp](https://polyhaven.com/a/industrial_wall_lamp) | 2026-12-30 |

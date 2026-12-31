@@ -57,6 +57,47 @@ Three equipment-asset research passes (the full quaternius.com catalog, and the 
 
 Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/unequip API; no new shared economy state.
 
+## Free building parts on Veyra's walls — 2026-12-30
+
+**Merge gates still open:** Anchorage bridge verification and the Glass Night fixed-scene regression.
+
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. Seven CC0 models are copied into the near facades of six districts. An eighth, an extractor fan, was removed from the change: thinned, its blades read as jagged shards.
+
+| District | Triangles in parts, High / Low | Triangle allowance, High / Low |
+|---|---|---|
+| Glass Market | 12,772 / 3,984 | 20,000 / 9,000 |
+| The Sump | 15,652 / 5,200 | 20,000 / 9,000 |
+| The Anchorage | 3,168 / 1,804 | 20,000 / 9,000 |
+| Ember Foundry | 8,752 / 5,716 | 20,000 / 9,000 |
+| The Quiet Ward | 8,600 / 5,848 | 20,000 / 9,000 |
+| Keelside | 11,736 / 5,332 | 20,000 / 9,000 |
+
+| Check, on the merged tree with main through #533 | Result |
+|---|---|
+| `budget.cjs desktop` and `phone`, each alone | Pass: 84 rows `ok` and exit 0 on each. Run before the unhung fan's file and catalogue row were deleted, which changes nothing drawn |
+| Browserless jobs, `suite.cjs --tier=1 node-` | 167 of 167 passed, after merging main through #534 |
+| Browser jobs `quality`, `surface-anchorage-glass`, `surface-glassway`, `glassway-walk`, `urban-walk`, `zone-recovery`, `shop-portal-desktop`, `shop-portal-phone`, `footings`, `metro`, `gfx-1` to `gfx-3` | On main through #533: 11 of 15 jobs passed (the selection includes touch variants). `gfx-1` to `gfx-3` failed against the stored baseline with about the same draw and triangle numbers on clean main. `surface-anchorage-glass` was flaky: **not resolved**, see below. Not rerun after #534 except the two surface jobs named below |
+| [Each part at High](docs/asset-fidelity/buildings/wall-fittings.jpg); [Low before and after, phone size](docs/asset-fidelity/buildings/wall-fittings-low.jpg) | Matched cameras from `tools/fittings/capture.cjs`; desktop size also looked at |
+| Independent `visual-critic` review against the nine Low items | Seven hung parts: PASS on items 1–7 and 9, item 8 not applicable. Marginal: faint slats on the large Sump shutter, and the thin dark pipe. Motion, Medium and Ultra not judged |
+
+Found and fixed in the final review:
+
+- Changing graphics quality moved parts (10 of 14 Low placements in Glass Market stood elsewhere on High). A higher tier now only adds; `node-district-facades` checks it, and failed on the old code.
+- The first review failed items 1, 3, 4 and 6: the mill duct read as a timber beam, flat cabinet doors showed shading wedges, brown shutters read as wooden hatches, and the fan as jagged shards. The duct, cabinet and shutter paint were corrected; the fan was removed.
+- `node-district-facades` now also checks that a district dressed before the parts arrive is rebuilt with them and the bare meshes freed.
+
+**Open: `surface-anchorage-glass`.** On this branch it failed its first try and passed on retry in 2 of 3 runs that had other browser jobs alongside (the failing step is boarding and driving the ground vehicle across the bridge), and passed 5 of 5 run alone. Clean main passed 5 of 5 alone and 3 of 3 beside `surface-glassway`. The same comparison on the branch was not run, so whether this change causes it is unknown.
+
+After reconciling with the Kenney transport change (#530), the shard, material library, district facade and documentation link checks passed. [PR validation](https://github.com/zwend94/veyra-burning/actions/runs/52868332246) passed planning, static and deterministic integration validation, and acceptance. The first current-base Anchorage and Glassway runs timed out during page load on system Chromium 156 before reaching the routes.
+
+The current phone budget (844 × 390, Low) passed all 84 checks, including 75 measured scenes, with zero page errors. Peaks were 184 draws, 1,416k triangles, 186 geometries, 32 textures and 168.8 MiB JS heap.
+
+On pinned Chromium 140 with SwiftShader, the candidate Glass Night capture completed without page errors. It measured **210 draws and 1,281k triangles**, above the stored baseline limits of 177.5 draws and 1,212.5k triangles. The prior clean-main run reported in #530 also exceeded both limits (210 draws and 1,269k triangles). The current Cloud clean-main run reached capture but timed out and provided no measurement.
+
+Pull requests run only static and deterministic checks in CI; the browser jobs above ran here. Not run: the rest of the hosted software browser list, physical devices and graphics cards.
+
+Zenith: no exhibit. These are scenery on their own districts' walls, with no feature to try.
+
 ## Near facades in the other five districts — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.

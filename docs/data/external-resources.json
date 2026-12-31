@@ -4584,6 +4584,69 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "Kenney (kenney.nl)",
       "scope": "Vehicle converted from Kenney Space Kit craft_miner by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "wall-aircon",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Monsta3D / Poly Haven",
+      "scope": "Building part converted from exterior_aircon_unit by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "wall-duct",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Building part converted from modular_airduct_rectangular_01 by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "wall-pipe",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jorge Camacho / Poly Haven",
+      "scope": "Building part converted from modular_industrial_pipes_01 by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "wall-shutter",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "MP / Poly Haven",
+      "scope": "Building part converted from rollershutter_window_01 by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "wall-shutter-small",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "MP / Poly Haven",
+      "scope": "Building part converted from rollershutter_window_03 by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "wall-cabinet",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Building part converted from utility_box_02 by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "wall-lamp",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Building part converted from industrial_wall_lamp by tools/build-wall-fittings.mjs; this item only."
     }
   ]
 }

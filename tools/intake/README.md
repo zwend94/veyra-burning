@@ -42,6 +42,7 @@ reproduce the bytes.
   Many colour seams can push a High file past the 224 KiB interior budget
   (`update-asset-manifest.mjs` then reports `invalid file size budget`); give
   that source a lower `high`.
+- Building parts have their own list, lock and builder: [tools/fittings](../fittings/README.md).
 - Poly Haven (`SOURCES`) and Kenney (`KENNEY`) are wired in. Another source needs its own
   licence check and lock entries; `update-asset-manifest.mjs` accepts CC0 only.
 
