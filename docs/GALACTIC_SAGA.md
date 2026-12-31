@@ -66,6 +66,7 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 - Convergence: Corrin moved **three** lamps and left the **Ferry lane** dark for one night; seventeen boats use it. 213 people. The pilot carried the satchel that closed the file. Sceld and the pilot met at the Zenith.
 - *Lantern Section*: Lio Fenn died in chapter 4, when a false lamp answered for him. The liner *Marigold*, 906 aboard. Corrin darkened the tender *Brisling*, three aboard; **Nan Ostler** died; he had forty seconds and did not ask. If Marrable was taken, the *Teal* lost one. By the end the whole section knows who taught Perr, whichever way `perr` went.
 - *The Kindest Fleet*: camp four's first intake was on its 996th night. If the gate was welded, Ludo Fay and Mrs Anning died, and Corrin had named them. Harr was a harbour clerk who closed the tide office at six, and has somebody at school she writes to on Sundays (Sor).
+- *An Unlicensed Lesson*: Runa's barge taught on Chandra's canals and, in the last chapter, for a season at Silverfall on Habes. Corrin slept six hours after Asthe's class and did not ask who was watching the lamps. Eira Veld was the drowned class's teacher; the pupil who was not ready was **Teo Marek**. Ansa Reel was the gifted pupil; Tirin made the certain ones doubt.
 
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
@@ -224,6 +225,7 @@ No sandbox fixture. A book is a run of story decisions that are written once int
 | I. *The Convergence* (rewritten) | yes | own test, 12,288 combinations of answers | yes, two routes, recovery and walk-through |
 | II. *Lantern Section* | yes | yes, all answers | yes, two routes |
 | III. *The Kindest Fleet* | yes | yes, all answers | yes, two routes |
+| IV. *An Unlicensed Lesson* | yes | yes, all answers | yes, two routes |
 | Shelf 1, *The Council of Empty Rooms* | yes | yes, all answers | yes, all three endings |
 
 Books not listed are designed here and not written. The update of this table is part of every pull request that adds a book.
