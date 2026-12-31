@@ -243,7 +243,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
       waterline.update(_dt);
       ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam); waystationContact.update(); copperInterior.update(_dt, cam);
     }, refresh() { waterline.unload(); ops.refresh(); copperOps.refresh(); boarding.refresh(); if(traffic.length)G.api.removeEnts(traffic);traffic=[]; },
-    chart, ambient, capitals: () => assets, operations: { marker: () => {
+    chart, ambient, capitals: () => assets, operations: { objective: waterline.objective, marker: () => {
       const board=boarding.marker();if(board)return board;
       const battle=waterline.marker(KHARUUN_ORBIT);if(battle)return battle;
       const marks=[ops.marker(),copperOps.marker(),witnesses.marker()].filter(Boolean),p=G.player?.pos;
