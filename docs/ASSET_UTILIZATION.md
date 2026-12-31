@@ -610,6 +610,15 @@ CC0 Kenney Nature Kit trees ([intake recipe](../tools/intake/README.md#kenney-ve
 | `chandra-orchard-tree-a` | Mounted | Chandra west orchard: one of 19 positions (seven fixed, twelve understory), alternating with tree-b; 402 triangles / 1 draw per tree, 6.7 m tall. |
 | `chandra-orchard-tree-b` | Mounted | Chandra west orchard: the other alternate of the same 19 positions; 204 triangles / 1 draw per tree, 8.2 m tall. |
 
+Lessons from this batch (symptom, cause, the check that catches it):
+
+- **Trees never appear, load stalls near 22 s.** Cause: the placement set was declared as `orchardTrees` but its per-frame `update` call named `orchard`, a ReferenceError that stops the frame loop. Check: in matched captures, `gltfOrchardTrees` must be above zero; and the declared name must equal the name in every `update(dt,cam)` call.
+- **Ledger draw counts wrong.** Cause: draw figures were written from memory. Check: copy triangles and draws from `assets/manifest-kenney-nature.json` for each asset, not from a capture.
+- **Teal and orange trees in a violet scene.** Cause: the models were mounted with their native colours. Check: the first matched "after" capture against the "before" capture; recolour on mount (`onMount`) to the scene material.
+- **`tools/intake/kenney-docs.mjs` rewrites shared rows.** Cause: it regenerates whole sections by position, so running it moved the Poly Haven building-part rows in `assets/CREDITS.md` and re-sorted `docs/data/external-resources.json`. Check: after any run, `git diff` must touch only the vehicle rows. It is now limited to vehicle kits; regenerate by hand otherwise, and revert any unrelated hunk.
+- **Budget heap failures on unchanged views.** Cause: this container measures heap higher than CI and fails views on `origin/main` too. Check: run the same budget on the base checkout; count only failures that are new on the branch, and treat Chandra rows as the gate here.
+- **Shell hangs with no output.** Cause: a stray `cat > $TMPDIR/file` with no input and `TMPDIR` unset, so it waited on stdin and the command timed out. Check: write files with the file tool or an absolute scratchpad path, and never run `cat >` without a heredoc.
+
 ## Forge detail for shared fixtures
 
 Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.

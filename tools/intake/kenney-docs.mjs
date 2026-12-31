@@ -9,7 +9,7 @@ import * as craft from '../../js/craft-places.js';
 
 const root = new URL('../../', import.meta.url), listed = new Map(readManifests().assets.map(a => [a.id, a]));
 const rows = Object.values(craft).flat(), where = id => rows.filter(r => r.id === id).map(r => `[${r.at}]`).join(', ');
-const ids = Object.keys(KENNEY), files = id => KENNEY[id].tiers ? [id, id + '-medium', id + '-high'] : [id];
+const ids = Object.keys(KENNEY).filter(id => KENNEY[id].kit !== 'nature'), files = id => KENNEY[id].tiers ? [id, id + '-medium', id + '-high'] : [id];
 const MARK = '## Kenney vehicles and speeders';
 
 // 1. Ledger
