@@ -25,7 +25,7 @@ export default K => {
       ['Ansa Reel', 'Knowing what the other person is about to do, and then not minding that they are about to do it. I am very good at the first half, and I am working on the second.', 'And the second half?']],
     tirin: [
       ['Tirin Malk', 'Tirin. I’m the slow one. It’s all right, they call me that because it’s true, and I’ve mostly stopped minding. Ansa caught the spoon in a week. I’ve had seventeen months, and I’ve mostly caught the floor.', 'What happens when you try?'],
-      ['Tirin Malk', 'I hear it, and then I think, did I, though? And by then the spoon’s already landed. Selv says be patient. She says it in the voice people keep for being patient with you.', [['Maybe keep the did-I for now', 'Nobody has told me to keep that. They have all been helping me get rid of it, bless them.', 'Then keep it until someone tells you why.'], ['Catching spoons is not everything', 'It’s a lot of it, when there are eleven people watching you not catch one.', 'I suppose it is, when you put it like that.']]]],
+      ['Tirin Malk', 'I hear it, and then I think, did I, though? And by then the spoon’s already landed. Selv says be patient. She says it in the voice people keep for being patient with you.', [['Keep doing the did-I', 'Nobody has told me to keep that. They have all been helping me get rid of it, bless them.', 'Then keep it until someone tells you why.'], ['Catching spoons is not everything', 'It’s a lot of it, when there are eleven people watching you not catch one.', 'I suppose it is, when you put it like that.']]]],
     learn: [
       ['Runa Selv', 'Stand where you are. Do not listen for anything yet. That is where everyone starts, and it is the wrong place. Only stop being about to do something.', 'I am standing, as instructed.'],
       ['Runa Selv', 'You are about to nod. There, you did it. Now the lock, the reeds, Bett swearing at a knot. And under all that, the people. Somebody behind you wants to speak and has decided not to.', 'It’s Tirin, isn’t it?'],
@@ -57,7 +57,7 @@ export default K => {
       ['Runa Selv', 'They voted. Eight to have him, three against, and Tirin asking whether he could decide after supper. My boat does not lock people in, and it does not lock teachers out. I said so in front of them in the spring, and I meant it.', 'Do you regret it?'],
       ['Runa Selv', 'Since about noon, if you want the truth. He is kind, pilot, and I want to be very clear, because you will go looking for the hook. When I knew him there was no hook. He was the kindest person in the building.', 'I will keep looking, and I will try not to enjoy it.']],
     tvote: [
-      ['Tirin Malk', 'I didn’t vote. I couldn’t tell whether I wanted him on, or whether I just wanted to have wanted him on. Is that the same for everyone, or is it just me being slow?', 'Come to the class and see. Bring your lunch.']],
+      ['Tirin Malk', 'I didn’t vote. I couldn’t tell whether I wanted him on, or whether I just wanted to have wanted him on. Is that the same for everyone, or is it just me being slow?', 'Come to the class and see.']],
     lesson: [
       ['Asthe', 'Sit anywhere you like. Here is the whole of it, so nobody can say I hid it. Fear is noise. It tells you nothing the room has not already told you. And frightened people hurt others. They grab, they lock doors, they strike first. You know that. You have flown away from it more than once.', 'I have, more than I would like.'],
       ['Asthe', 'Keeper Selv teaches you to hear more, and then you have more to be afraid of, and you stand in it weighing everything. I teach you to put the noise down. What is left is the first good thing you were going to do anyway, and then you do it.', 'And if the first thing is not a good one?'],
@@ -118,7 +118,7 @@ export default K => {
       ['The lesson slate', '“Nobody moves until everybody has heard. Count to twenty. If one is not ready, begin again.” Below it, the names of twelve pupils. A small, upright hand. Every seven is crossed.', 'Take out the letter.'],
       ['The letter of hire', 'The same hand. The same seven. Under the class list the writer has counted the names again, to be sure.', 'She hired me.'],
       ['Eira Veld', 'Yes. I am the teacher. I came up behind you. You did not hear me because you were reading, which is how it should be. Four of them told you four people. I was all of them.', 'Why hire me?'],
-      ['Eira Veld', 'If I had told you first, you would have been kind or you would have been angry. I wanted you to arrive. You are known for arriving.', [['Nobody asked me to judge you', 'I did. In writing. With half of it down.', 'So you did.'], ['You could have told Mrs. Marek', 'I could. I have been about to for six years.', 'Then stop being about to.']], kept],
+      ['Eira Veld', 'If I had told you first, you would have been kind or you would have been angry. I wanted you to arrive. You are known for arriving.', [['Nobody asked me to judge you', 'I did. In writing. With half the fee down.', 'So you did.'], ['You could have told Mrs. Marek', 'I could. I have been about to for six years.', 'Then stop being about to.']], kept],
       ['Eira Veld', 'If I had told you first, you would have been kind or you would have been angry. I wanted you to arrive.', 'Here I am.', took],
       ['Jori Fael', 'I followed the pair of you. It was you. It was YOU. Say it, then. Say the name.', 'Jori, put it down.']],
     jdone: [
@@ -142,7 +142,7 @@ export default K => {
     // ------------------------------------------------------------ chapter 4
     ansalow: [
       ['Ansa Reel', 'Oh. You didn’t mean to hurt me. You only kept getting in the way of the knife. I didn’t see that coming, and I see everything coming, usually.', 'Give me the knife, Ansa. Please.'],
-      ['Ansa Reel', 'I’m not angry. I don’t seem to be anything at all, is that right? Runa would have called me an idiot and then hugged me, and I would have hated it.', 'Sit down a moment.'],
+      ['Ansa Reel', 'I’m not angry. I don’t seem to be anything at all, is that right? Selv would have called me an idiot and then hugged me, and I would have hated it.', 'Sit down a moment.'],
       ['Tirin Malk', 'You taught her first, and she learnt the whole of it properly. That’s why she’s so good at this now.', 'Come and help me with her.', { first: 'gifted' }],
       ['Tirin Malk', 'When I got the mornings, she started going to him in the evenings. I saw her go. I didn’t like to say anything about it.', 'I didn’t see her go.', { first: 'tirin' }]],
     listen: [
@@ -185,7 +185,7 @@ export default K => {
       ['both', 'Keep both teachers', 'A pupil who can choose between them learns what a choice is', [
         ['Runa Selv', 'Aft for him, fore for me, and a chalk line across the middle. I shall be sitting in his class. He will be sitting in mine. We are both going to be unbearable.', 'Who cooks?'],
         ['Asthe', 'I will. And I will tell them before each lesson that there is something it takes away from you. I never knew how to say what it was. Your slow boy can say it.', 'Tirin can.'],
-        ['Tirin Malk', 'I go to both. I get about half of each. Nobody’s asleep much now. It’s quite a loud boat.', 'Good. A loud boat is a living one.']]],
+        ['Tirin Malk', 'I go to both. I get about half of each. Nobody’s asleep much now. It’s quite a loud boat.', 'Good.']]],
       ['given', 'Hand him the barge', 'They are happier, and it is their life', [
         ['Asthe', 'I did not ask for it, and I will take it, because they will ask me to. I will never lock anyone aboard. Bett can have my oath and the bow line.', 'She’ll keep both.'],
         ['Runa Selv', 'Then I begin again on the bank, with whoever will walk. I count three, and one of them is carrying the kettle.', 'And the third?'],
@@ -214,7 +214,7 @@ export default K => {
           { extra: [{ name: 'Tirin Malk', at: at('chandra', 'chandra-glasswood', 2), look: 'pim', coat: TIRIN }, { name: 'Ansa Reel', at: at('chandra', 'chandra-glasswood', 3), look: 'jinx', coat: ANSA }] }),
       ],
       () => [
-        flyTo('Meet Corrin Rael’s tender above Chandra and lead him down to the barge', 'chandra-orbit', sky('chandra-orbit', 0), { label: 'Corrin’s tender', r: 220, hold: 3, radio: ['Corrin Rael', 'I am holding where the lane comes in. Come alongside. I would rather say this to your face than send it down the wire.'], pages: T.corrin }),
+        flyTo('Meet Corrin Rael’s tender above Chandra and lead him down to the barge', 'chandra-orbit', sky('chandra-orbit', 0), { label: 'Corrin’s tender', r: 220, hold: 3, radio: ['Corrin Rael', 'I am holding where the lane comes in. Come alongside. I would rather say this to your face than send it.'], pages: T.corrin }),
         gather('At the Lantern Market moorings, hear the man who asks to come aboard', 'chandra', [person('Asthe', at('chandra', 'chandra-lantern-market', 0), 'sarrow', ASTHE, T.vote), runa('chandra-lantern-market', 1, T.voted), tirin('chandra', 'chandra-lantern-market', 2, T.tvote)]),
         gather('Sit in on Asthe’s evening class at Kilnside, where Corrin already is', 'chandra', [person('Asthe', at('chandra', 'chandra-kilnside', 0), 'sarrow', ASTHE, weigh(T.lesson, 'class', T.offerClass))],
           { extra: [{ name: 'Corrin Rael', at: at('chandra', 'chandra-kilnside', 1), look: 'tobin', coat: CORRIN }, { name: 'Ansa Reel', at: at('chandra', 'chandra-kilnside', 2), look: 'jinx', coat: ANSA }] }),

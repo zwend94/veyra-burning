@@ -12,6 +12,8 @@ Software Chromium and Node only. Browser playthroughs teleport between marks and
 
 **Test defect found: answers never played.** Symptom: `saga.cjs seat 2` ended as `sat`, not `empty`. Cause: the reader skips menu exits by their first word, and so skipped every real answer that begins with "Leave". Fixed by matching the menu exit exactly. Check: the last line of each playthrough compares the ending reached with the ending asked for; do the same for any new reader.
 
+**Dialogue pass defects.** Symptom: characters spoke stiffly, a few lines said the opposite of the original, and `convergence-witness.cjs` failed. Cause: the rewrite expanded 170 contractions, worked line by line, and reworded two sentences that test listens for. Fixed in the text; no test was changed. Check: read every changed line against the old one, and run all three witness answers.
+
 **CI silent on a conflicting pull request.** Symptom: no check runs after `886c0011`. Cause: GitHub does not run pull request checks while the branch conflicts with main. Check `mergeable_state` when checks are missing, and merge main.
 
 ## Orbital station interiors — PR #562, 2026-12-31

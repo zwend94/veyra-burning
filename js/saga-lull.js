@@ -18,7 +18,7 @@ export default K => {
     odessa: [
       ['Odessa', 'Sit by the bench and listen. This is Carrick Deep’s own tape, outer station, sixty-one aboard. That is the evening bulletin, a man with a lovely voice reading out filter prices. Now listen to what comes after.'],
       ['Odessa', 'An hour and four minutes of nothing. Not hiss, not static. Nothing at all. Kip put his ear to the speaker and then asked me whether he had gone deaf.', [['You have heard this before', 'In a way. Twelve seconds of it, off the New Hope. I kept a copy because it annoyed me.', 'It was longer this time.'], ['Could the tape be faulty?', 'The spool turned the whole hour. I watched the counter. A machine working perfectly, recording almost nothing.', 'Then it is real.']]],
-      ['Odessa', 'Your rescue section has the call. Harr Pell came over from the Marshal’s fleet, and Perr, your lamp boy, is already out there with her. Harr Pell does not send “come quickly”. She sent it twice. Go on, go.', 'Going. Tell them I am coming.']],
+      ['Odessa', 'Your rescue section has the call. Harr Pell, who came over from the Marshal’s fleet, and Perr, your lamp boy, are already out there. Harr Pell does not send “come quickly”. She sent it twice. Go on, go.', 'Going. Tell them I am coming.']],
     rows: [
       ['Harr Pell', 'Report, in order. Carrick Deep is not wrecked. Plates first, forty metres to two, in a line. Then pipes. Then chairs. Then spoons. The rows run for three kilometres. I have checked the order twice.'],
       ['Perr Voss', 'It is Buoy Nine. Sorry. It is Buoy Nine, with sixty-one people in it. Marrable said the buoy was not his, and everyone enjoyed not believing him.', 'He was telling the truth.'],
@@ -26,7 +26,7 @@ export default K => {
     stop: [
       ['Imka Rool', 'Is that a boat? Listen, boat. Stop. Do not come closer, do not wave, and above all do not be helpful. It only tidies things that move. Cold your drive and sit on your hands.'],
       ['Harr Pell', 'Who is this, please?'],
-      ['Imka Rool', 'Imka Rool, cook. I am standing in a galley with no galley round it, which is all my own fault. There is something going past your left side that is bigger than my whole life. Stay stopped.', 'Staying put. I promise.']],
+      ['Imka Rool', 'Imka Rool, cook. I am standing in a galley with no galley round it. There is something going past your left side that is bigger than my whole life. Stay stopped.', 'Staying put. I promise.']],
     passedBy: [
       ['Imka Rool', 'Good. It has gone on. It went round you as if you were a post.'],
       ['Perr Voss', 'What was it? I looked straight at it, and I still cannot say what shape it was. Like water with the lights behind it. Slow, very slow.'],
@@ -152,7 +152,7 @@ export default K => {
     // ------------------------------------------------ chapter 5
     brief: [
       ['Tavri Elt', 'Two thousand three hundred ships. At the first of them, every drive out, every lamp out, everyone sat down. It may take five hours. One burn marks a hull as debris, and the people in it with it.'],
-      ['Marshal Sceld', 'I have them in forty-one blocks. Each block can see one other, so nobody believes he is the last one left. That was the thing about Ondry. People moved because they felt alone.', 'Good. Put them in order.', { sceld: 'freed' }],
+      ['Marshal Sceld', 'I have them in forty-one blocks. Each block can see one other, so nobody believes he is the last one left. That was the thing about Ondry. People moved because they felt alone.', 'Good.', { sceld: 'freed' }],
       ['Marshal Sceld', 'By wire from the Ward. My blocks are drawn. The people carrying them out are slower than I would be and kinder than I was. Sixty ships are still under way. Someone will have to fetch the last.', 'We will.', { sceld: 'held' }],
       ['Harr Pell', 'Order of reporting. Each block reports cold to me by lamp, then puts out the lamp. After that nobody reports. I have written that down, because I find it very hard.'],
       ['Harr Pell', 'If I stop halfway through, Perr, say something.'],
