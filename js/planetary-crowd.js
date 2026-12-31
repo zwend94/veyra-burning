@@ -77,6 +77,10 @@ export function regionalWorkLine(zone,place,flags={}){
    return level>=75?'The public tank is holding well. The last water delivery bought us some breathing room.':level>=45?'The public tank has enough for now. We still keep an eye on the gauge.':level<20?'The public tank has nearly run dry again. A settled receipt cannot fill it.':'There is water in the tank, but not much. Each delivery counts.';
   }
  }
+ if(zone==='kharuun'&&place==='ashwater'){
+  const v=own(work,'ashwater'),kept=own(v,'kept');
+  if(bounded(kept,1,6))return kept>=4?'The pumps have not stalled in days. Whoever is walking the crew round reads them properly.':'Someone has been working the crew board. One less squeal from the windpump.';
+ }
  if(zone==='elyndra'&&place==='shattered-coast'){
   const beds=own(own(work,'reef'),'beds');
   const tended=[0,1,2].map(i=>own(beds,i)).filter(b=>record(b)&&bounded(b.grow,0,5)&&bounded(b.day,1,Number.MAX_SAFE_INTEGER));

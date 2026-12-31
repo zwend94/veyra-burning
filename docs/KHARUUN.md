@@ -18,6 +18,19 @@ This document is the planetary design for all six regions and the five-act campa
 
 Ashwater and Verdant Wells are built; Forgotten Reach is implemented on the regional branch. The desert it stands in is a sketch of what Glass Expanse would be, at the scale the prototype's budget allows — not a claim that the other region exists.
 
+## Ashwater town life
+
+Ashwater is the first [living settlement](SETTLEMENTS.md); its data is `js/khashwater.js`. It uses the town's existing doors and stall and adds no buildings.
+
+| Place | What it does |
+|---|---|
+| The Last Ladle, Ashwater Clinic, Ashwater Dry Goods, West Street Stall | Shops through the existing counter, with their own stock |
+| Gate Rest House | Full health for 30 credits |
+| Water Crew Office | Posts three fittings a day. Inspect and repair them; a clean round pays a bonus and, kept up, lowers prices at the town's counters and Nim's by up to 5% |
+| Juno Karsh's yard | A parts shelf and ship repair. From campaign step 3, one salvage run a day to the Broken Back |
+
+Residents walk the main street between these places, with short lines about their work. Houses and water towers stay closed. Campaign steps, existing characters and their lines are unchanged.
+
 ## Public reclamation hall service (PT-028 slice)
 
 The existing furnished, north-door Irongrave Public Reclamation Hall now offers a contextual public collection counter at its existing chart position. It opens the same Irongrave Supply register, not a second merchant or stock ledger; the original external supply counter and Cato Merr remain at their existing locations. This adds one functional service to one previously accessible building, not complete settlement-wide storefront coverage.

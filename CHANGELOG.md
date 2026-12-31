@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: Ashwater comes to life
+- Four shops, a rest house and a water crew office open on Ashwater's existing doors and stall, and Juno Karsh sells parts from the yard.
+- Residents walk the main street. A daily upkeep round and a salvage run to the Broken Back pay credits; keeping the town in order lowers its prices slightly.
+- Saves stay compatible; campaign steps are unchanged.
+
 ## Unreleased: Emberstrand Harbour on Elyndra
 - A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.
 - A public hall, a research station, a chandlery, a tea house and a loft you can buy, with residents who move through the day.

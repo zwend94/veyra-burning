@@ -86,13 +86,15 @@ export function createStory(hooks = {}) {
     choose('Warden Hadda Roun', 'Well-keeper', 'Juno will see you right for the drive. Go on.', [leave]);
   }
   function talkJuno() {
+    // her parts shelf and the yard's own errand sit under whatever the story says
+    const yard = () => [...(hooks.juno?.() || []), leave];
     if (F.step === 1) { choose('Juno Karsh', 'Skiff mechanic', 'Hadda sent you. Good, because walking the Reach gets people killed in ways that are embarrassing to write up.', [
       { t: 'She said you had something faster than legs', f: later(() => { F.step = 2; F.rover = true; claimGround(G.flags, 'kharuun', 'dustrunner', 'rover'); say('Juno waves a wrench at the dusty shape under a tarp.', 'good'); say('A Dustrunner is yours. Mind the ridgeline past the wreck, it eats axles.', 'good'); G.api.save(); }) },
-      leave]); return; }
-    if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'That coupling at the Broken Back is older than the wreck itself. If anyone else has their hands on it, get them off.', [leave]);
-    if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Condenser Mast meters the whole district off one feed pipe. Whatever you decide up there, decide it quickly.', [leave]);
-    if (F.step >= 4) return choose('Juno Karsh', 'Skiff mechanic', 'Runs well, does it? Built it myself, out of a shuttle undercarriage and spite.', [leave]);
-    choose('Juno Karsh', 'Skiff mechanic', 'Half of Ashwater\'s machines are held together with the other half. Mine included.', [leave]);
+      ...yard()]); return; }
+    if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'That coupling at the Broken Back is older than the wreck itself. If anyone else has their hands on it, get them off.', yard());
+    if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Condenser Mast meters the whole district off one feed pipe. Whatever you decide up there, decide it quickly.', yard());
+    if (F.step >= 4) return choose('Juno Karsh', 'Skiff mechanic', 'Runs well, does it? Built it myself, out of a shuttle undercarriage and spite.', yard());
+    choose('Juno Karsh', 'Skiff mechanic', 'Half of Ashwater\'s machines are held together with the other half. Mine included.', yard());
   }
   function talkNim() {
     choose('Nim Tarry', 'Tarry\'s Counter', G.credits > 0 ? 'Prices are fair out here, because the alternative is nobody buying anything ever again.' : 'Credits thin on the ground? They usually are, this far from Veyra.', [
