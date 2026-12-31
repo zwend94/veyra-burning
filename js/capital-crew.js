@@ -19,6 +19,12 @@ export const CREW_DUTIES = Object.freeze({
   hospitality: role('Steward','I maintain passenger facilities and rest areas on this deck.', ['Lounge','Garden'],0x84798d),
 });
 const NAMES = ['Ari Noll','Tessa Vale','Ren Sato','Ilyan Voss','Kei Orn','Mara Dain','Neris Holt','Vela Rin','Oren Tor','Jessa Tor','Lio Renn','Sela Nox','Tarin Kest','Niva Orl','Nerin Olt','Sari Dene','Eran Tov','Nira Sol'];
+const hullName = (hull,index) => {
+  const hash=[...hull].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
+  const first=NAMES[(hash+index)%NAMES.length].split(' ')[0];
+  const last=NAMES[(Math.floor(hash/NAMES.length)+index*5+Math.floor(index/NAMES.length))%NAMES.length].split(' ')[1];
+  return `${first} ${last}`;
+};
 const BASE = ['navigator','engineer','weapons','communications','security','deckchief'];
 const OPTIONAL = [['maintenance','Workshop','Engineering'],['quartermaster','Warehouse','Stores'],['medic','Medbay'],['cook','Galley'],['survey','Survey'],['hospitality','Lounge','Garden']];
 const offsets = [0, Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,3*Math.PI/4,-3*Math.PI/4,Math.PI];
@@ -29,7 +35,7 @@ function routeClear(a,b,boxes){const d=Math.hypot(b[0]-a[0],b[2]-a[2]),steps=Mat
 // service prompt, or another crew post. Choose positions by the authored room
 // and real deck colliders, including the fit-out registered on mount.
 export function planCapitalCrew({hull,cap,pl,definition,recruits=[],props=cap.dock.props||[]}) {
-  const tier = ['corvette','frigate','cruiser','carrier','dreadnought'].indexOf(definition.tier);
+  const tier = ['corvette','frigate','cruiser','carrier','dreadnought','supercarrier'].indexOf(definition.tier);
   const plan=deckPlan({id:hull,cap,pl}), origin=cap.pos, used=[], posts=Object.entries(pl.spots).filter(([k])=>k.startsWith('briefCapital'));
   const roles=[...BASE];
   if(tier>=1)roles.push('maintenance');
@@ -37,11 +43,14 @@ export function planCapitalCrew({hull,cap,pl,definition,recruits=[],props=cap.do
   if(tier>=2)roles.push('security');
   if(tier>=3)roles.push('deckchief','maintenance');
   if(tier>=4)roles.push('weapons','communications');
+  // Future supercarrier shifts remain bounded and use whatever stations its
+  // authored deck actually supplies; no Tier VI content is registered here.
+  if(tier>=5)roles.push('navigator','engineer','security','deckchief','maintenance','quartermaster','medic','communications');
   const assigned = recruits.map(r=>({...r, paid:true}));
   // A signed-on specialist replaces the ordinary watchkeeper in that role;
   // an extra signed-on specialist gets a separate post, never loses a berth.
   const slots=roles.map((id,index)=>{
-    const i=assigned.findIndex(r=>r.role===id);return i<0?{id:'watch-'+index,role:id,name:NAMES[index]}:assigned.splice(i,1)[0];
+    const i=assigned.findIndex(r=>r.role===id);return i<0?{id:'watch-'+index,role:id,name:hullName(hull,index)}:assigned.splice(i,1)[0];
   });
   slots.push(...assigned);
   for(const [i,slot] of slots.entries()) {
