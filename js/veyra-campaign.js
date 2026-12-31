@@ -141,32 +141,52 @@ export function createVeyraCampaign(H) {
     ], done: () => { const e = END[state()?.ending]; if (e) { announce(e[0], e[2]); choose(e[0], 'After the Quiet War', [e[2], valech.epilogue()].filter(Boolean).join(' '), [{ t: 'Keep flying' }], true); } } },
   ];
   const arc = [
-    ['tamsin', 'halden', 'Berth Four', [
-      ['court', 'terminal', 'A berth log with a clerk’s initials shows who was turned away.'],
-      ['anchorage', 'spawn', 'A carrier manifest offers a route to the survivors.'],
-    ], 'You read the berth like a room, not a figure. That will be useful.'],
-    ['deke', 'patience', 'The Empty Roll', [
-      ['sump', 'spawn', 'The lift ledger counts the pilot who did not come back.'],
-      ['anchorage', 'spawn', 'A second tally lists the people who made it onto the hauler.'],
-    ], 'Someone should read the names to them, not just the number. I can do that.'],
-    ['moth', 'sump', 'A Name Unfiled', [
-      ['quietannex', 'files', 'A subject-list entry gives a birth name and no consent.'],
-      ['cross', 'tea', 'An old witness can place that name on the Floor.'],
-    ], 'You can keep my confidence or sell a name. The paper cannot do both.'],
-    ['vane', 'tether', 'Three of the Six Cuts', [
-      ['hollow', 'echo2', 'The Hollow’s cut still carries the wear of a hand.'],
-      ['stillwater', 'echo', 'The stream has rounded the Still Water cut without erasing it.'],
-      ['silt', 'spawn', 'The wheel’s tag identifies the cut Vane once threw into the Silt.'],
-    ], 'The Silt wheel brought the last one back. I suppose it was not finished with me.'],
+    ['tamsin', 'halden', 'Berth Four', {
+      intro: 'Berth Four was supposed to take the people from Halden. A clerk told me it was full, but the list at Sovereign Court has missing entries. Compare it with the carrier manifest in Anchorage. I want to know who actually got off Veyra before I ask anyone to come forward.',
+      desc: 'Compare the rejected berth register in Sovereign Court with the survivor manifest at Anchorage.',
+      clues: [
+        ['court', 'terminal', 'Read the Berth Four refusal register at Sovereign Court', 'A berth log with a clerk’s initials shows who was turned away.'],
+        ['anchorage', 'spawn', 'Compare the carrier manifest at Anchorage', 'A carrier manifest offers a route to the survivors.'],
+      ],
+      reply: 'So the refusal was not the end of every story. You found people whose names I thought I had lost. I can ask them what happened without handing their names to the first official who asks.',
+    }],
+    ['deke', 'patience', 'The Empty Roll', {
+      intro: 'I counted hatches, not faces, when the haulers came in. There is a pilot in the Sump lift ledger who never made my roll, and the tally at Anchorage does not name everyone who arrived. Bring both back. A family deserves more than a number scratched into my log.',
+      desc: 'Compare the missing pilot’s Sump lift entry with Anchorage’s survivor tally, then return to Deke aboard Long Patience.',
+      clues: [
+        ['sump', 'spawn', 'Read the missing pilot’s lift entry in the Sump', 'The lift ledger counts the pilot who did not come back.'],
+        ['anchorage', 'spawn', 'Check Anchorage’s survivor tally', 'A second tally lists the people who made it onto the hauler.'],
+      ],
+      reply: 'I can explain the empty berth to their family now. Someone should read the names to them, not just the number. I will do it myself.',
+    }],
+    ['moth', 'sump', 'A Name Unfiled', {
+      intro: 'The Quiet Works list has a name I stopped using a long time ago. I could tell you why, but I want to know whether the record can really identify me first. Compare the entry in the Annex with the old witness at Cross. Please do not mistake a name on a page for permission to use it.',
+      desc: 'Compare a restricted subject-list entry in the Quiet Works Annex with testimony at Cross.',
+      clues: [
+        ['quietannex', 'files', 'Examine the subject-list entry in the Quiet Works Annex', 'A subject-list entry gives a birth name and no consent.'],
+        ['cross', 'tea', 'Compare the entry with the witness at Cross', 'An old witness can place that name on the Floor.'],
+      ],
+      reply: 'They recognise me. That was what I needed to know. Let me decide when I tell the next person who I was; the paper does not give anyone that right.',
+    }],
+    ['vane', 'tether', 'Three of the Six Cuts', {
+      intro: 'I used to check three cuts on my rounds: the Hollow, Still Water, and a tag I threw away in the Silt. I cannot leave the lamp for that long. Trace what remains and tell me what time did to the marks. Knowing where an old cut survives is not knowing why it was made.',
+      desc: 'Inspect three existing marks in the Hollow, Still Water and the Silt, then report back to Vane at Tether Spire.',
+      clues: [
+        ['hollow', 'echo2', 'Inspect the worn mark in the Hollow', 'The Hollow’s cut still carries the wear of a hand.'],
+        ['stillwater', 'echo', 'Inspect the stream-worn mark at Still Water', 'The stream has rounded the Still Water cut without erasing it.'],
+        ['silt', 'spawn', 'Find the wheel’s tag in the Silt', 'The wheel’s tag identifies the cut Vane once threw into the Silt.'],
+      ],
+      reply: 'The Silt wheel brought the last one back. I thought the marks had gone with their keepers. Thank you for recording what is actually there, not what I hoped would be there.',
+    }],
   ];
   const jobs = {};
-  for (const [id, home, title, clues, reply] of arc) {
+  for (const [id, home, title, {intro: briefing, desc, clues, reply}] of arc) {
     jobs['vc_' + id] = () => {
       const official = named(id, home), who = { tamsin: 'Tamsin', deke: 'Deke', moth: 'Moth', vane: 'Vane' }[id];
-      const finder = ([pl, spot, line]) => read('Follow ' + who + '’s lead and examine the evidence', at(pl, spot), 'Examine the lead', line);
+      const finder = ([pl, spot, objective, line]) => read(objective, at(pl, spot), 'Examine the lead', line);
       const intro = H.talkNpc
-        ? H.talkNpc(id, 'Ask ' + who + ' about the records', [[who, 'I have two leads and no good reason to trust the first one. See both before you come back.', 'I’ll look.']], { cp: true })
-        : listen(official, who, 'Look at both records before you come back. Neither tells the whole thing.');
+        ? H.talkNpc(id, 'Ask ' + who + ' about the records', [[who, briefing, 'I’ll look.']], { cp: true })
+        : listen(official, who, briefing);
       const steps = [intro, ...clues.flatMap(clue => [...(clue[0] === 'quietannex' ? [enter('quietannex', 'the Quiet Works Annex')] : []), finder(clue)])];
       const close = opt => converse([[who, reply, 'That is your choice.']], opt);
       // Deke lives in orbit; the native named dialogue handles that zone.
@@ -177,7 +197,7 @@ export function createVeyraCampaign(H) {
         { id: 'kept', label: 'Keep their confidence and ask for help', note: 'An ally who can cover the last fight', effect: () => record(id, 28, 'personal') },
         { id: 'released', label: 'Leave the decision with them', note: 'A relationship, not an obligation', effect: () => record(id, 10, 'personal') },
       ]));
-      return { title, reward: 375, desc: 'Follow two playable leads, return the evidence and decide what to keep in confidence.', steps: () => steps };
+      return { title, reward: 375, desc, steps: () => steps };
     };
   }
   // A small post-campaign callback: the mandate has practical consequences in

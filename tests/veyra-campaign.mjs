@@ -293,18 +293,28 @@ for (const [ending, reply, ingress, path] of [
   assert.equal(M.objective(), null, 'The City Beneath is independent of Acts II–III');
   console.log(`ok   City Beneath 2–12 via ${ingress}, ${ending} ending independently, with saved checkpoints`);
 }
-for (const id of ['tamsin', 'deke', 'moth', 'vane']) {
+for (const [id, clues, desc] of [
+  ['tamsin', [/Berth Four refusal/, /carrier manifest at Anchorage/], /rejected berth register/],
+  ['deke', [/missing pilot’s lift entry/, /Anchorage’s survivor tally/], /missing pilot’s Sump lift/],
+  ['moth', [/subject-list entry/, /witness at Cross/], /restricted subject-list/],
+  ['vane', [/worn mark in the Hollow/, /stream-worn mark/, /wheel’s tag in the Silt/], /three existing marks/],
+]) for (const choice of ['kept','released']) {
   reset({ veyraCampaign: { started: 1, metVane: 1, stillwater: 1 }, ug: { ch: 5, ingress: 'papers' } });
   const before = G.credits;
   G.zone = id === 'deke' ? 'space' : 'city';
   M.talkTo(id);
   const personal = dialog?.opts.find(q => q.note === 'Personal quest');
   assert.ok(personal, `${id} personal quest`);
-  dialog = null; personal.f(); chooseTop([/^Accept/]);
-  drive('job', [/Keep their confidence/]);
-  assert.equal(G.flags.veyraCampaign.companions[id], 'kept');
+  dialog = null; personal.f(); assert.match(dialog.text,desc); chooseTop([/^Accept/]);
+  const seen = drive('job', [choice==='kept'?/Keep their confidence/:/Leave the decision|Let Deke decide/]);
+  for (const clue of clues) assert.ok([...seen].some(t=>clue.test(t)),`missing specific objective ${clue}`);
+  assert.equal(G.flags.veyraCampaign.companions[id], choice);
   assert.ok(G.credits > before);
-  console.log(`ok   ${id} personal quest, relationship and payout`);
+  const earned=G.credits, trust=rel.value(id);reload();
+  assert.equal(G.flags.veyraCampaign.companions[id], choice);
+  assert.equal(rel.value(id),trust);assert.equal(G.credits,earned);
+  M.talkTo(id);assert.ok(!dialog.opts.some(q=>q.note==='Personal quest'));
+  console.log(`ok   ${id} personal quest, ${choice}, specific clues and persistent payout`);
 }
 reset({ ug: { ch: 3, witness: 'sprat' }, silt: { drowned: 1 } });
 M.talkTo('sprat');
