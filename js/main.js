@@ -18,8 +18,8 @@ import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
-import { createBridgeView } from './capital-viewport.js';
-import { tierLabel } from './capital-command.js';
+import { createBridgeView, captainHelmPose } from './capital-viewport.js';
+import { commissionedFighter, keepPilotFighter, recoverPilotSortie, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
@@ -42,7 +42,7 @@ import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, 
 import { crowdRoot, initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
 import { dedupeDestinations, missionColorInt, missionTrackingVisible } from './mission-presentation.js';
-import { P, initPlayer, updatePlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
+import { P, initPlayer, updatePlayer, seatCapitalPlayer, releaseCapitalPlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
@@ -109,6 +109,7 @@ import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed
 import { fountainSlip } from './first-watch.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExhibit } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
+import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
@@ -313,7 +314,12 @@ function arrive(pl) { if (prologue.active) return; ui.banner(pl.name, pl.blurb);
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false, preludeBase = null;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
-const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, ships: VEH, title: (n, s) => prologueCheckpoint(s) ? PROLOGUE_TITLE : missions.chapter(n) });
+const fleetTesting = fleetPlaytest(location.search);
+const disk = createSaves({
+  ls: playtestStorage({ getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, fleetTesting),
+  ships: VEH, accept: s => acceptsPlaytestSave(s, fleetTesting),
+  title: (n, s) => fleetTesting ? 'Fleet playtest' : prologueCheckpoint(s) ? PROLOGUE_TITLE : missions.chapter(n),
+});
 const campaignSnapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), job: missions.jobState(), hstep: missions.hushStep(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, lastZone: G.lastZone, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
 // Only the checkpoint is persisted from the borrowed pilot. Going back to
 // Halden (or reading this slot in an older build) always sees campaign data.
@@ -322,8 +328,11 @@ const snapshot = () => prologue.active && preludeBase
 let warned = -1e9;
 function save() {
   if (deck.berth && !deck.still) capitalHelm.keep();
+  if (sealed) return;
   G.armada?.keep();
-  if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
+  const craft = myShip();
+  if (craft?.hullMax > 0) keepPilotFighter(G, craft.type, craft.hull / craft.hullMax);
+  if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
   if (performance.now() - warned > 60000) {
     warned = performance.now();
     ui.toast(disk.stale(slot)
@@ -336,7 +345,7 @@ const leaving = () => { if (playing && !sealed && !disk.stale(slot)) save(); };
 addEventListener('pagehide', leaving); document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
 const saves = {
   slot: () => slot,
-  export() { if (playing) save(); const s = playing ? disk.check({ ...snapshot(), at: Date.now() }) : disk.read(slot); return s && { name: `veyra-burning-slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
+  export() { if (playing) save(); const s = playing ? disk.check({ ...snapshot(), at: Date.now() }) : disk.read(slot); return s && { name: `veyra-burning-${fleetTesting ? 'fleet-playtest-' : ''}slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
   import(text) {
     const s = disk.parse(text); if (!s) return false;
     disk.keep(slot); if (!disk.write(slot, s)) return 'full'; disk.setLast(slot);
@@ -344,7 +353,7 @@ const saves = {
     return true;
   },
 };
-const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
+const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
 const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
@@ -392,6 +401,12 @@ function spawnAt(id, savedZone) {
 }
 function settleAt(pl) {
   G.resetPowers?.(); hardFoot(); zones.enter(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  const assignment = commissionedFighter(G, G.ship);
+  if (assignment) {
+    v.hull *= assignment.fighter.hp ?? 1;
+    if (pl === ownedCapital.berth?.pl && recoverPilotSortie(G, G.ship, ownedCapital.berth.id, v.hull / v.hullMax))
+      G.armada?.syncWings();
+  }
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 let preludeFilm = null;
@@ -548,6 +563,15 @@ async function crossing(route) {
     if (faded) ui.fade(false, .7);
   }
 }
+let captainPoseBerth = null, captainPose = null;
+function currentCaptainPose() {
+  const berth = ownedCapital.berth;
+  if (berth !== captainPoseBerth) {
+    captainPoseBerth = berth;
+    captainPose = berth ? captainHelmPose(berth) : null;
+  }
+  return captainPose;
+}
 const capitalReady=()=>P.alive&&!prologue.active&&!G.crossing&&G.mode==='foot'&&G.zone===capitalLocation(G)&&placeAt(P.pos)?.id===CAPITAL_BERTH;
 function startCapitalHelm() {
   if(capitalHelm.active)return true;
@@ -555,17 +579,17 @@ function startCapitalHelm() {
   if(why){ui.toast(why,'info');return false;}
   if(!capitalHelm.start())return false;
   releaseAll();P.body.v.set(0,0,0);
-  P.rig.visible=false;prompted=null;ui.prompt(null);
+  seatCapitalPlayer(currentCaptainPose(), .1);prompted=null;ui.prompt(null);
   document.body.classList.add('helming');helmPanel.show(ownedCapital.berth.def.name.replace(' • your ship',''));helmPanel.paint(capitalHelm.readout());
   return true;
 }
 function endCapitalHelm(moved,lost) {
-  releaseAll();P.rig.visible=true;prompted=null;ui.prompt(null);
+  releaseAll();prompted=null;ui.prompt(null);
   document.body.classList.remove('helming');helmPanel.hide();
-  if(lost)return;
-  const point=ownedCapital.berth?.pl.spots.briefCapitalHelm;
-  if(!point)return;
-  placePlayer(point.x,point.y,point.z,Math.PI);G.last=CAPITAL_BERTH;G.lastZone=G.zone;
+  const pose = !lost ? currentCaptainPose() : null;
+  releaseCapitalPlayer(pose);
+  if(!pose)return;
+  G.last=CAPITAL_BERTH;G.lastZone=G.zone;
   if(moved){save();ui.toast(fleet.hot?'The watch fights the ship.':capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
 // A beaten flagship is towed to her home anchorage. Whoever was aboard comes to on her deck; whoever was flying flies on.
@@ -1076,7 +1100,7 @@ export function step(dt) {
       if (waterline.openPilotOrders()) return;
       if (fleetOrders.ready()) return fleetOrders.open();
     }
-    if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
+    if (capitalHelm.active) { seatCapitalPlayer(currentCaptainPose(), dt); if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
     else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;
@@ -1171,13 +1195,14 @@ let startingCampaign = false;
 function begin(fresh, n, withPrologue = false) {
   if (startingCampaign) return;
   const nextSlot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
-  const s = !fresh && disk.read(nextSlot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
+  const testStart = fresh && fleetTesting;
+  const s = testStart ? fleetPlaytestStart() : !fresh && disk.read(nextSlot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
   // Warm Kharuun behind the briefing, but only block a checkpoint that
   // actually places the pilot on its surface. Orbit and film are independent.
   if (sceneCheckpoint === 'briefing') void zones.prepare('kharuun');
   const zone = sceneCheckpoint ? prologueRequiredZone(sceneCheckpoint) : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
   audio.init(); audio.setVolume(G.volume);
-  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue);
+  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue, testStart);
   if (!zone) return start();
   startingCampaign = true;
   // Once the save is unpacked, only a fresh page clears it from the game. It
@@ -1188,7 +1213,7 @@ function begin(fresh, n, withPrologue = false) {
   if (typeof started?.finally !== 'function') { startingCampaign = false; return started; }
   return started.finally(() => { startingCampaign = false; });
 }
-function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
+function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart) {
   campaignFilm.cancel();
   releaseApronTransit(); releaseCityTransport();
   slot = nextSlot;
@@ -1197,7 +1222,7 @@ function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
   rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; }
   playing = true;
-  gameplayMetrics.begin(G.anonymousMetrics === true,initialLoadingMs);
+  gameplayMetrics.begin(!fleetTesting && G.anonymousMetrics === true,initialLoadingMs);
   if (sceneCheckpoint) {
     if (newPrologue) gameplayMetrics.mission('start','prologue');
     G.last = 'halden'; G.lastZone = 'city';
@@ -1213,6 +1238,7 @@ function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
     return;
   }
   startCampaign(s);
+  if (testStart) save();
 }
 function startCampaign(s, afterPrologue = false) {
   G.mode = 'foot'; G.lastZone = s?.lastZone || (afterPrologue ? 'city' : undefined);
@@ -1237,7 +1263,7 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen(), () => capitalHelm.active); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial
   // city generator commits a large second batch during the visible title loop.

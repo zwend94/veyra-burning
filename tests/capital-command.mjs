@@ -147,3 +147,56 @@ console.log('PASS capital command: tier, fighter and escort limits, atomic purch
   assert.ok(C.assignEscort(s, 'sentinel', 'resolute').ok);
 }
 console.log('PASS existing hull commissioning, nested limits, transfers, ownership and wreck recovery');
+
+{
+  const s = state('ark');
+  for (const ref of ['resolute', 'horizon', 'sentinel']) s.flags.capitalFleet.owned[ref] = { owned: true };
+  s.owned = ['kestrel', 'stiletto', 'mule', 'heron', 'vanguard', 'phantom', 'sovereign', 'spectre', 'atlas'];
+  s.ship = 'kestrel'; s.mode = 'foot';
+  const funds = s.credits;
+  const layout = { resolute: ['kestrel'], horizon: ['stiletto', 'vanguard', 'phantom'], ark: ['mule', 'heron', 'sovereign', 'spectre'] };
+  for (const [ref, crafts] of Object.entries(layout)) for (const craft of crafts) assert.ok(C.commissionFighter(s, ref, craft).ok);
+  assert.equal(C.commissionFighter(s, 'ark', 'kestrel').ok, false, 'one physical fighter, one berth');
+  assert.equal(C.commissionFighter(s, 'ark', 'atlas').ok, false, 'freighters cannot commission');
+  assert.equal(C.commissionFighter(s, 'ark', 'lancet').ok, false, 'unowned ship cannot commission');
+  assert.equal(C.commissionFighter(s, 'sentinel', 'kestrel').ok, false);
+  const id = craft => C.commissionedFighter(s, craft).fighter.id, key = id('kestrel'), other = id('phantom');
+  assert.equal(C.moveFighter(s, 'resolute', 'horizon', key).ok, false, 'a failed transfer keeps the original berth');
+  assert.equal(C.commissionedFighter(s, 'kestrel').ref, 'resolute');
+  s.flags.capitalFleet.owned.horizon.zone = 'habes-orbit';
+  const beforeRemote = clone(s.flags.capitalCommand);
+  assert.equal(C.fighterTransferOffer(s, 'horizon', 'ark', other).ok, false, 'remote destinations are unavailable in the sheet');
+  assert.equal(C.moveFighter(s, 'horizon', 'ark', other).ok, false, 'a recovered fighter cannot teleport to a different orbit');
+  assert.deepEqual(s.flags.capitalCommand, beforeRemote);
+  delete s.flags.capitalFleet.owned.horizon.zone;
+  assert.ok(C.moveFighter(s, 'horizon', 'ark', other).ok);
+  assert.ok(C.moveFighter(s, 'resolute', 'horizon', key).ok);
+  assert.equal(C.startPilotSortie(s, 'kestrel', 'resolute'), false);
+  assert.ok(C.startPilotSortie(s, 'kestrel', 'horizon'));
+  C.keepPilotFighter(s, 'kestrel', .65);
+  assert.equal(C.decommissionFighter(s, 'horizon', key).ok, false);
+  assert.equal(C.moveFighter(s, 'horizon', 'ark', key).ok, false, 'cannot transfer an aircraft in flight');
+  let saved = upgrade(clone(stow({ v: 2, story: 3, credits: s.credits, flags: s.flags, owned: s.owned, ship: s.ship, fleet: s.fleet, last: S.CAPITAL_BERTH, lastZone: 'space' })), VEH);
+  assert.deepEqual(C.commissionedFighter(saved, 'kestrel'), { ref: 'horizon', fighter: { id: key, k: 'superiority', craft: 'kestrel', hp: .65, out: true, pilot: true } });
+  saved.flags.capitalFleet.owned.resolute.zone = 'habes-orbit';
+  const pendingSortie = clone(saved.flags.capitalCommand);
+  assert.equal(C.recoverPilotSortie(saved, 'kestrel', 'resolute', .53), false, 'invalid remote recovery must not clear airborne pilot or damage');
+  assert.deepEqual(saved.flags.capitalCommand, pendingSortie);
+  // The same destination becomes valid when the piloted craft has physically travelled there.
+  saved.zone = 'habes-orbit';
+  assert.ok(C.recoverPilotSortie(saved, 'kestrel', 'resolute', .53));
+  delete saved.zone;
+  delete saved.flags.capitalFleet.owned.resolute.zone;
+  assert.equal(C.commissionedFighter(saved, 'kestrel').fighter.hp, .53);
+  assert.ok(C.decommissionFighter(saved, 'resolute', key).ok);
+  assert.equal(saved.fleet.kestrel.wear, .53);
+  assert.ok(C.commissionFighter(saved, 'resolute', 'kestrel').ok);
+  assert.equal(C.commissionedFighter(saved, 'kestrel').fighter.hp, .53);
+  assert.equal(C.loseFighter(saved, 'ark', other), 0);
+  assert.equal(saved.owned.includes('phantom'), false);
+  assert.deepEqual(C.capitalCommand(saved).fighterLosses, ['phantom']);
+  assert.equal(C.commissionFighter(saved, 'ark', 'phantom').ok, false);
+  assert.equal(saved.credits, funds);
+  assert.equal(C.cleanCapitalCommand(saved.flags.capitalCommand, saved.flags.capitalFleet, saved.owned).hulls.ark.wing.length, 4);
+  console.log('PASS eight owned fighters across three hangars, unique berths, safe transfer, pilot sortie, recovery, losses and Format-2 reload');
+}

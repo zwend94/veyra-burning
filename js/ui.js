@@ -741,12 +741,14 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientCo
 const CONTROLS = [
   ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map'], ['0', 'Deck plan and destination markers, aboard your capital ship'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['Z', 'Vector controls. A / D strafe. While stopped, S reverses.'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
+  ['Flagship combat', [['Left click or 1', 'Primary batteries'], ['Right click', 'Selected secondary'], ['Q', 'Cycle missiles, ion beam and proton torpedoes'], ['2', 'Broadside'], ['R or Tab', 'Cycle targets'], ['9', 'Fleet orders and targeting priorities']]],
 ];
 
 const TOUCH_CONTROLS = [
   ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional available actions, including Down for a dash']]],
   ['Aboard your capital ship', [['Deck', 'Deck plan and destination markers'], ['At the helm', 'Stick up or down sets the throttle, left or right turns']]],
   ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Open Roll, Flip and Vector. In Vector, stick sideways strafes and the center of the Speed slider brakes. Use the lower half for reverse.']]],
+  ['Flagship combat', [['Target', 'Cycle hostiles'], ['Primary / Broadside', 'Fire mounted batteries'], ['Missiles / Ion beam / Proton torpedoes', 'Cycle the secondary weapon'], ['Fire secondary', 'Fire the selected weapon when its mount can bear'], ['Fleet', 'Orders and targeting priorities']]],
   ['Driving', [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]],
   ['Navigation and menus', [['Map', 'Open the chart, choose a local waypoint or available travel option'], ['Menu', 'Pause, open Controls, Settings or Character and pack when available'], ['Mission / Side objective', 'Tap to expand; Hide collapses the card'], ['More', 'Show or hide secondary on-screen actions']]],
 ];
@@ -903,13 +905,14 @@ function credits() {
   back.focus({ preventScroll: true });
 }
 
-function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, onChange: cb } = {}) {
+function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, fleetTesting = false, onChange: cb } = {}) {
   clear();
   if (cb) onChange = cb;
   document.body.dataset.mode = 'title'; show(hudEl, false);
   const s = open('title', { label: 'Veyra Burning' });
   const h = $('h1', '', s.el); $('span', '', h, 'Veyra'); $('span', '', h, 'Burning');
-  $('p', 'tag', s.el, 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
+  $('p', 'tag', s.el, fleetTesting ? 'Fleet playtest · Cinder Dock · Separate test saves'
+    : 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
   if (canContinue) {
@@ -928,7 +931,8 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
   } });
   const used = () => !!list?.().some(o => o.used || o.broken);
   const beginStory = onPrologue || onNew;
-  button(nav, 'Begin story', canContinue ? 'btn' : 'btn primary', () => used() ? pick('Begin story', true, beginStory) : go(() => beginStory?.(1))());
+  const startLabel = fleetTesting ? 'Start fleet playtest' : 'Begin story';
+  button(nav, startLabel, canContinue ? 'btn' : 'btn primary', () => used() ? pick(startLabel, true, beginStory) : go(() => beginStory?.(1))());
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());

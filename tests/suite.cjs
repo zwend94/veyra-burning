@@ -25,6 +25,11 @@ LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-hadda-' + pr
 LIST.push(['node-capital-command', 'capital-command.mjs'], ['node-capital-frame', 'capital-frame.mjs']);
 LIST.push(['node-fleet-packing','fleet-packing.mjs']);
 LIST.push(['node-capital-battle', 'capital-battle.mjs'], ['node-fleet-command', 'fleet-command.mjs'], ['node-fleet-war', 'fleet-war.mjs'], ['node-fleet-loss', 'fleet-loss.mjs'], ['node-fleet-actions', 'fleet-actions.mjs'], ['fleet-death', 'fleet-death.cjs'], ...['desktop', 'phone'].flatMap(d => [['capital-underway-' + d, 'capital-underway.cjs', d], ['fleet-yard-' + d, 'fleet-yard.cjs', d], ['fleet-load-' + d, 'fleet-load.cjs', d], ['fleet-battle-veyra-' + d, 'fleet-battle.cjs', d, 'veyra-cordon'], ['fleet-battle-habes-' + d, 'fleet-battle.cjs', d, 'habes-lanterns']]));
+LIST.push(...['desktop','phone'].map(profile => ['flagship-ordnance-' + profile, 'flagship-ordnance.cjs', profile, '240']));
+LIST.push(['node-capital-helm-seat','capital-helm-seat.mjs'],['node-capital-combat-views','capital-combat-views.mjs'],
+ ['capital-helm-occupancy-desktop','capital-helm-occupancy.cjs','desktop','sentinel','240'],
+ ['capital-helm-occupancy-phone','capital-helm-occupancy.cjs','phone','eternity','240'],
+ ...['desktop','phone'].map(profile=>['capital-combat-views-'+profile,'capital-combat-views.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].flatMap(profile => [
   ['capital-spatial-helm-' + profile, 'capital-spatial-helm.cjs', profile, '240'],
   ['flight-vector-' + profile, 'flight-vector.cjs', profile, '240'],
@@ -36,12 +41,13 @@ LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-outcomes-' +
 LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-air-support-' + profile, 'kharuun-waterline-air-support.cjs', profile, '240']));
 
 LIST.push(...['desktop','phone'].map(profile => ['fleet-commissioning-' + profile, 'fleet-commissioning.cjs', profile, '240']));
+LIST.push(...['desktop','phone'].map(profile => ['fleet-hangar-' + profile, 'fleet-hangar.cjs', profile, '240']));
 LIST.push(['node-capital-battle-stations', 'capital-battle-stations.mjs']);
 LIST.push(['node-military-operations', 'military-operations.mjs'], ['node-kharuun-operation', 'kharuun-operation.mjs'], ['kharuun-waterline-departure', 'kharuun-operation.cjs', '', '240'], ['kharuun-waterline-armor', 'kharuun-operation-armor.cjs', '', '240']);
 LIST.push(['kharuun-waterline-departure-phone', 'kharuun-operation.cjs', 'phone', '240'], ['kharuun-waterline-armor-phone', 'kharuun-operation-armor.cjs', 'phone', '240'], ...['desktop','phone'].flatMap(profile => [['kharuun-waterline-air-' + profile,'kharuun-operation-air-navigation.cjs',profile,'240'],['kharuun-waterline-return-' + profile,'kharuun-operation-return.cjs',profile,'240'],['kharuun-waterline-orbit-play-' + profile,'kharuun-operation-orbit-play.cjs',profile,'300'],['kharuun-waterline-full-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full']]));
 LIST.push(['node-kharuun-operation-frigate', 'kharuun-operation-frigate.mjs'],
   ...['desktop', 'phone'].map(profile => ['kharuun-waterline-capital-' + profile, 'kharuun-operation-capital.cjs', profile, '240']));
-LIST.push(['node-playtest-funding', 'playtest-funding.mjs']);
+LIST.push(['node-playtest-funding', 'playtest-funding.mjs'], ['node-playtest-ordinary-funding', 'playtest-ordinary-funding.mjs'], ['fleet-playtest', 'fleet-playtest.cjs', '', '300'], ['fleet-playtest-ordinary-desktop', 'fleet-playtest-ordinary.cjs', '', '300'], ['fleet-playtest-ordinary-phone', 'fleet-playtest-ordinary.cjs', 'phone', '300']);
 LIST.push(['mission-live', 'mission-live.cjs'], ['node-mission-presentation', 'mission-presentation.mjs'], ...['desktop', 'phone', 'phone-wide'].map(n => ['mission-hud-' + n, 'mission-hud.cjs', n]));
 LIST.push(['node-deeds', 'deeds.mjs'], ['node-approaches', 'approaches.mjs'], ['node-assist', 'assist.mjs'], ['node-crisis', 'crisis.mjs'], ['node-calls', 'calls.mjs'], ['depth', 'depth.cjs'], ['crisis-phone', 'crisis-phone.cjs']);
 LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);
@@ -105,6 +111,8 @@ LIST.push(['node-civilian-depth','civilian-depth.mjs'],['halden-crowd-crossing-d
 LIST.push(['node-capital-worlds','capital-worlds.mjs'],['node-capital-fleet','capital-fleet.mjs'],['capital-fleet-desktop','capital-fleet.cjs','desktop'],['capital-fleet-phone','capital-fleet.cjs','phone'],['capital-corvettes-desktop','capital-corvettes.cjs','desktop'],['capital-corvettes-phone','capital-corvettes.cjs','phone'],['node-capital-locker','capital-locker.mjs'],['capital-locker-desktop','capital-locker.cjs','desktop'],['capital-locker-phone','capital-locker.cjs','phone']);
 LIST.push(['node-orbit-packages','orbit-packages.mjs'],['node-capital-roadmap','capital-roadmap.mjs'],['node-capital-helm','capital-helm.mjs'],['node-capital-minimap','capital-minimap.mjs'],['node-capital-interior','capital-interior.mjs'],['node-capital-hulls','capital-hulls.mjs'],['node-capital-services','capital-services.mjs'],['node-capital-resolute','capital-resolute.mjs'],['capital-large-desktop','capital-large.cjs','desktop'],['capital-large-phone','capital-large.cjs','phone'],['capital-resolute-desktop','capital-resolute.cjs','desktop'],['capital-resolute-phone','capital-resolute.cjs','phone']);
 LIST.push(['node-vehicle-tiers','vehicle-tiers.mjs'],['vehicle-tiers-desktop','vehicle-tiers-browser.cjs','desktop'],['vehicle-tiers-phone','vehicle-tiers-browser.cjs','phone']);
+LIST.push(['node-starfighter-catalog', 'starfighter-catalog.mjs'], ['starfighter-yard', 'starfighter-yard.cjs', '', '300'], ['starfighter-yard-phone', 'starfighter-yard.cjs', 'phone', '300']);
+LIST.push(...['desktop','phone'].map(profile => ['starfighter-fidelity-' + profile, 'vehicle-visual-fidelity.cjs', profile, '--starfighters', '240']));
 LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehicle-tier-ground-fidelity','vehicle-ground-fidelity.mjs']);
 // Each fixture owns the required preceding class, then buys and boards the named hull.
 const capitalBoardingHulls = [
@@ -191,7 +199,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     name, baseKey: g ? 'gfx' : name, retry: !g, slow: ['m6', 'm8', 'gfx-1', 'gfx-2', 'gfx-3', 'm7', 'm5'].includes(name),
     result: m ? ['mission', +m[1]] : g ? ['gfx', +g[1]] : null,
     expects: m ? [`campaign${m[1]}.json`] : g ? [`gfx-${g[1]}.json`, `gfx-${g[1]}.expect.json`] : [],
-    exec: () => runProc('node', argv, { timeoutMs: limit(argv), env: name.startsWith('vehicle-visual-fidelity-') ? {...env,VB_VEHICLE_BASE_SOURCE_ROOT:ROOT} : env }),
+    exec: () => runProc('node', argv, { timeoutMs: limit(argv), env: /^(vehicle-visual-fidelity|starfighter-fidelity)-/.test(name) ? {...env,VB_VEHICLE_BASE_SOURCE_ROOT:ROOT} : env }),
   };
 });
 

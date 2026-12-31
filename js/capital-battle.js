@@ -12,6 +12,7 @@ import { capitalHandling } from './capital-helm.js';
 import { capitalProfile } from './capital-command.js';
 import { fleetModel } from './fleet-models.js';
 import { deck } from './capital-frame.js';
+import { ORDNANCE, PRIMARY_COMMAND } from './flagship-ordnance.js';
 
 // small: only at craft. big: only at capital ships. arc: how far off its own outward line a gun may fire.
 export const WEAPONS = Object.freeze({
@@ -86,7 +87,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
       at: V3(), q: new THREE.Quaternion(), heading: def.heading || 0, speed: 0, vel: V3(), roll: 0, r: Math.hypot(shape.half.x, shape.half.z),
       max: drive.max * profile.speed * (def.pace || 1), ease: drive.ease * profile.speed, turn: drive.turn * profile.turn,
       faces: [full, full, full, full], faceMax: full, faceHit: [99, 99, 99, 99], sinceHit: 99,
-      order: def.order || 'escort', role: def.role || null, goal: null, want: 0, target: null, focus: null, hold: false, manned: false, volley: 0, primaryVolley: 0, think: rand(0, .6),
+      order: def.order || 'escort', role: def.role || null, goal: null, want: 0, target: null, focus: null, hold: false, manned: false, volley: 0, primaryVolley: 0, ordnance: {}, think: rand(0, .6),
       stations: null, alive: true, dying: 0, disabled: false, struck: false, saved: def.kit?.dmg ? { ...def.kit.dmg } : def.damage || null, wing: def.wing || [], drill: def.drill || 1, power: 1, dirty: false,
     };
     if (berth) follow(v, 0); else { v.at.copy(def.pos); pose(v, 0); zoneRoot(zone()).add(group); }
@@ -152,7 +153,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     local(v, from, _a); const h = v.shape.half;
     return Math.abs(_a.x) / h.x * .5 > Math.abs(_a.z) / h.z * .5 || Math.abs(_a.z) < h.z ? (_a.x < 0 ? 2 : 3) : _a.z < 0 ? 0 : 1;
   }
-  function absorb(e, dmg, own, dir) {
+  function absorb(e, dmg, own, dir, ordnance) {
     const v = e.vessel; if (!v || !v.alive) return 0;
     if (own?.craftRole) dmg *= own.craftRole.ship;
     if (dir) _c.copy(e.pos).addScaledVector(dir, -4000); else _c.copy(own?.pos || e.pos);
@@ -160,9 +161,14 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     if (own) { v.by = own.vessel || (own === G.player ? G.player : own.home || own); v.byAt = G.time; }
     if (dmg > 0 && !v.angry && NAVIES.has(v.faction) && (own === G.player || own?.faction === 'player')) onEvent('provocation', v);
     if (v.faces[f] > 0) {
-      const took = Math.min(v.faces[f], dmg); v.faces[f] -= took; dmg -= took;
+      const factor = ordnance === 'ion' ? 2.6 : 1;
+      const took = Math.min(v.faces[f], dmg * factor); v.faces[f] -= took; dmg -= took / factor;
       if (Math.random() < .5) flash(e.pos, e.r * .9, 0x7fc8ff, .16);
       if (v.faces[f] <= 0) { onEvent('face', v, f); audio.sfx('hit', { vol: .3 }); }
+    }
+    if (ordnance === 'ion') {
+      if (dmg > 0 && e.type !== 'core') e.cd = Math.max(e.cd, 2.4);
+      dmg *= e.type === 'core' ? .12 : .32;
     }
     // Your crews shoot a prize to stop her, not to sink her: a blow on the hull tells mostly on what they aim at. (You, in your own craft, can still kill her.)
     if (v.prize && e.type === 'core' && dmg > 0 && own && own !== G.player && own.faction === 'player') { const s = systemOf(own.vessel || own, v, e.pos); if (s) s.hit(dmg * .5, own); dmg *= .2; }
@@ -203,10 +209,21 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
   }
   const reach = (v, w) => w.range * v.profile.reach * (v.eyes ? 1 : .65) * (v.scouted ? 1.1 : 1);
   function bears(e, p, w) { _d.copy(p).sub(e.pos).normalize(); return _d.dot(e.out) > w.arc; }
+  function aimStation(v) {
+    if (!v.target?.alive || !v.target.stations || spent(v, v.target)) return null;
+    if (!v.aim?.alive || v.aim.vessel !== v.target || v.aimFocus !== v.focus) {
+      v.aim = systemOf(v, v.target, v.at);
+      v.aimFocus = v.focus;
+    }
+    return v.aim;
+  }
   function mark(e, v, w) {
     const range = reach(v, w);
     if (!w.small) {
-      if (v.target?.alive && v.target.stations && !spent(v, v.target)) { const s = v.aim?.alive && v.aim.vessel === v.target ? v.aim : (v.aim = systemOf(v, v.target, v.at)); if (s && s.pos.distanceTo(e.pos) < range && bears(e, s.pos, w)) return s; }
+      if (v.target?.alive && v.target.stations && !spent(v, v.target)) {
+        const s = aimStation(v);
+        if (s && s.pos.distanceTo(e.pos) < range && bears(e, s.pos, w)) return s;
+      }
       let best = null, bd = range; for (const o of foes(v)) { const d = o.at.distanceTo(e.pos) - o.shape.half.x; if (d < bd) { const s = systemOf(v, o, e.pos); if (s && bears(e, s.pos, w)) { bd = d; best = s; } } }
       if (best || w.big) return best;
     }
@@ -219,32 +236,73 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     const v = e.vessel, w = e.weapon; if (!w || !v?.alive) return;
     if ((e.cd -= dt) > 0) return;
     if (v.hold || v.struck || v.disabled || G.safe || (v.manned && (w.big ? v.volley <= 0 : !w.small && v.primaryVolley <= 0))) return;
-    const t = mark(e, v, w); if (!t) { e.cd = .35; return; }
-    const d = t.pos.distanceTo(e.pos), jam = t.vessel ? t.vessel.profile.jam : 1, spread = w.spread * v.profile.aim * jam * (v.eyes ? 1 : 1.8) * (t === G.player ? 1.6 : 1);
-    _a.copy(t.pos).addScaledVector(t.vessel ? t.vessel.vel : t.vel || _b.set(0, 0, 0), d / w.speed * (t.vessel ? 1 : rand(.8, 1.1))).sub(e.pos).normalize();
-    const col = COL[v.faction] ?? COL.civil, dmg = w.dmg * (w.big ? v.profile.heavy : 1) * (t === G.player ? .5 : 1);
+    const manual = v.manned && e.type === 'turret' && v.primaryVolley > 0;
+    // Manual fire follows the selected contact or the ship's forward aim, not
+    // an unrelated AI-selected opponent. Unmanned batteries keep their independent targeting.
+    const selected = !manual ? null : v.manualCraft?.alive ? v.manualCraft :
+      aimStation(v);
+    const t = manual ? (selected?.alive && selected.pos.distanceTo(e.pos) < reach(v, w) &&
+      bears(e, selected.pos, w) ? selected : null) : mark(e, v, w);
+    if (t) {
+      const d = t.pos.distanceTo(e.pos);
+      _a.copy(t.pos).addScaledVector(t.vessel ? t.vessel.vel : t.vel || _b.set(0, 0, 0), d / w.speed * (t.vessel ? 1 : rand(.8, 1.1))).sub(e.pos).normalize();
+    } else if (manual) {
+      _a.set(0, 0, -1).applyQuaternion(v.q);
+      if (_a.dot(e.out) <= w.arc) return;
+    } else { e.cd = .35; return; }
+    const jam = t?.vessel ? t.vessel.profile.jam : 1;
+    const spread = w.spread * v.profile.aim * jam * (v.eyes ? 1 : 1.8) * (t === G.player ? 1.6 : 1);
+    const col = manual ? PRIMARY_COMMAND.color : COL[v.faction] ?? COL.civil;
+    const dmg = w.dmg * (w.big ? v.profile.heavy : 1) * (t === G.player ? .5 : 1) * (manual ? PRIMARY_COMMAND.damage : 1);
+    const scale = manual ? PRIMARY_COMMAND.scale : 1;
     for (let i = 0; i < w.shots; i++) {
       _b.copy(e.pos).addScaledVector(e.out, e.r * .8); if (w.shots > 1) _b.addScaledVector(_c.crossVectors(_a, UP).normalize(), (i - (w.shots - 1) / 2) * e.r * .5);
       _c.copy(_a).add(_d.set(rand(-spread, spread), rand(-spread, spread), rand(-spread, spread))).normalize();
-      bolt(_b, _c, w.speed, { dmg, own: e, fac: v.faction, col, w: w.w, len: w.len, life: Math.min(5, reach(v, w) * 1.15 / w.speed) });
+      bolt(_b, _c, w.speed, { dmg, own: e, fac: v.faction, col, core: manual, w: w.w * scale, len: w.len * scale, life: Math.min(5, reach(v, w) * 1.15 / w.speed) });
     }
     if (w.big) flash(e.pos, e.r * 1.4, col, .14);
     e.cd = w.cd * (v.drill || 1) * rand(.85, 1.15) / (w.small ? v.profile.flak : 1);
     const ear = e.pos.distanceTo(G.cam.position); if (ear < 1600) audio.sfx(w.big ? 'missile' : v.faction === 'dominion' ? 'domlaser' : 'laser', { vol: (w.big ? .5 : .22) * (1 - ear / 1600), pitch: w.big ? .5 : .6 });
   }
+  function secondary(v, key, target = null, shoot = false) {
+    const w = ORDNANCE[key];
+    const type = WEAPONS[w.mount], cooldown = Math.max(0, (v.ordnance[key] || 0) - G.time);
+    if (!v.parts.some(part => part.kind === w.mount)) return { why: 'No compatible mount' };
+    if (cooldown) return { why: `Cycling ${cooldown.toFixed(1)}s` };
+    const guns = of(v, w.mount).filter(e => e.alive);
+    if (!guns.length) return { why: 'Mounts disabled' };
+    const bore = V3(0, 0, -1).applyQuaternion(v.q);
+    const toward = e => {
+      if (!target) return bore;
+      const direction = target.pos.clone().sub(e.pos);
+      if (target.vel) direction.addScaledVector(target.vel, .1);
+      return direction.normalize();
+    };
+    const gun = guns.find(e => (!target || target.pos.distanceTo(e.pos) <= reach(v, w)) && toward(e).dot(e.out) > type.arc);
+    if (!gun) return { why: 'Turn to bear' };
+    if (!shoot) return { why: '' };
+    const dir = toward(gun), point = gun.pos.clone().addScaledVector(gun.out, gun.r * .8);
+    bolt(point, dir, w.speed, { dmg: w.damage, own: gun, fac: v.faction, col: w.color, w: w.width, len: w.length,
+      vel: v.vel, life: w.range * 1.18 / w.speed, home: w.turn && target ? target : null,
+      turn: w.turn, trail: w.turn ? w.color : 0, ordnance: key, core: key === 'ion' });
+    v.ordnance[key] = G.time + w.cooldown;
+    flash(point, gun.r * .9, w.color, .16);
+    audio.sfx(w.sound, { vol: .44, pitch: w.pitch });
+    return { why: '' };
+  }
   // How ready the guns that bear on the target are: 1 is loaded. For the helm.
-  function readiness(v, mount) {
+  function readiness(v, mount, craft = null) {
     const w = WEAPONS[mount], guns = of(v, mount).filter(e => e.alive);
     const t = v.target?.alive && v.target.stations ? v.target : null;
     const out = { fitted: v.parts.some(p => p.kind === mount), guns: guns.length, bearing: 0, ready: 0, range: false };
-    if (!t || !guns.length) return out;
-    const s = systemOf(v, t, v.at) || core(t); out.range = Boolean(s && s.pos.distanceTo(v.at) < reach(v, w));
+    if (!(t || craft?.alive) || !guns.length) return out;
+    const s = craft?.alive ? craft : systemOf(v, t, v.at) || core(t); out.range = Boolean(s && s.pos.distanceTo(v.at) < reach(v, w));
     for (const e of guns) if (s && bears(e, s.pos, w)) { out.bearing++; out.ready += e.cd <= 0 ? 1 : clamp(1 - e.cd / w.cd, 0, .99); }
     out.ready = out.bearing ? out.ready / out.bearing : 0;
     return out;
   }
   const broadside = v => readiness(v, 'battery');
-  const primary = v => readiness(v, 'turret');
+  const primary = (v, craft) => readiness(v, 'turret', craft);
 
   // ---------------------------------------------------------------- handling
   const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -326,7 +384,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     }
     return null;
   }
-  const battle = { vessels, wrecks, forts, fort: cap => { let f = forts.find(o => o.cap === cap); if (!f) forts.push(f = fort(cap)); return f; }, add, remove, arm, disarm, update, setHot, shares, core, of, foes, systemOf, broadside, primary, pushOut, faceOf, status, turnTo,
+  const battle = { vessels, wrecks, forts, fort: cap => { let f = forts.find(o => o.cap === cap); if (!f) forts.push(f = fort(cap)); return f; }, add, remove, arm, disarm, update, setHot, shares, core, of, foes, systemOf, broadside, primary, secondary, pushOut, faceOf, status, turnTo,
     obstacles: () => ({}), marked: null, get hot() { return hot; }, get craft() { return craft; },
     clear() { for (const v of [...vessels]) remove(v); wrecks.length = forts.length = 0; hot = false; } };
   return battle;
