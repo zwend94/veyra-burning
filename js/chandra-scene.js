@@ -5,6 +5,7 @@ import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
 import {createNaturalSet,fillPatch} from './natural-scatter.js';
 import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
+import {addVotiveFacade} from './chandra-votive-exteriors.js';
 const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
 export function buildChandraScene(){
@@ -47,15 +48,16 @@ export function buildChandraScene(){
   block(0,0,147,24,.1,24,C.road,false);
   K.tor(0,.15,147,9,.16,0xece3b9,{rx:Math.PI/2,seg:24,...glow});
   for(const s of [-1,1])block(s*8,0,147,.35,.12,14,0xdac27c,false);
-  for(const [name,x,z,w,d,h,kind] of VENUES){
-    const front=z+d/2,back=z-d/2;
+  for(const venue of VENUES){
+    const [name,x,z,w,d,h,kind]=venue;
+    const front=z+d/2,back=z-d/2,authoredFacade=addVotiveFacade(K,venue);
     block(x,0,z,w,.12,d,C.ivory,false);
     block(x,0,back,w,h,1.2,C.stone);block(x-w/2,0,z,1.2,h,d,C.ivory);block(x+w/2,0,z,1.2,h,d,C.ivory);
     // Split frontage leaves 8m opening. Columns flank clear entry.
     const wing=(w-8)/2;
     for(const s of [-1,1]){block(x+s*(4+wing/2),0,front,wing,h*.78,1.1,C.ivory);
       for(let i=0;i<3;i++)block(x+s*(7+i*5),0,front+1.6,.85,h*.87,.85,C.ivory);
-      K.box(x+s*(4+wing/2),h*.62,front+.62,wing-.8,2,.08,C.glass,flat);}
+      if(!authoredFacade)K.box(x+s*(4+wing/2),h*.62,front+.62,wing-.8,2,.08,C.glass,flat);}
     if(kind==='market'){
       // An original tall open ceramic market, with a complete layered
       // mineral vault and projecting glazed canopy instead of a flat lid.
@@ -106,8 +108,9 @@ export function buildChandraScene(){
     K.box(x,h-.95,front+.8,w+.9,.35,.65,C.ivory,flat);
     K.box(x,3.1,front+.63,w-1,.16,.12,C.bronze,flat);
     K.box(x,h*.78,front+.64,w-1,.25,.15,C.bronze,flat);
-    // Recessed window bays and structural trim instead of one glowing slab.
-    for(const side of [-1,1])for(let i=0;i<3;i++){
+    // Assembly and the separately authored market keep their earlier glazed bays.
+    // For the other six venues addVotiveFacade replaces both old strips and bays.
+    if(!authoredFacade)for(const side of [-1,1])for(let i=0;i<3;i++){
       const xx=x+side*(6+i*(wing-6)/3);
       K.box(xx,h*.48,front+.64,1.8,3.4,.1,C.glass,flat);
       K.box(xx,h*.48+1.8,front+.72,2.1,.2,.24,C.bronze,flat);
