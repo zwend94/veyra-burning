@@ -1044,6 +1044,8 @@ export function asteroidGeos() {
       col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.deleteAttribute('uv'); g.computeVertexNormals();
+    let mean = 0; for (let i = 0; i < a.length; i += 3) mean += Math.hypot(a[i] / stretch[0], a[i + 1] / stretch[1], a[i + 2] / stretch[2]);
+    g.userData.axes = stretch.map(k => k * mean / (a.length / 3)); // semi axes, for collision
     return g;
   });
 }

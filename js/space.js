@@ -2,6 +2,7 @@
 import { THREE, G, V3, rng, clamp, mats, rand } from './core.js';
 import { roots, addProvider } from './world.js';
 import { asteroidGeos } from './capitals.js';
+import { rockBoxes, clearOfRocks } from './rock-collision.js';
 import { reserveHull, mountHull } from './hull-stream.js';
 import { createMountScope } from './world-lifecycle.js';
 import { env } from './city.js';
@@ -70,7 +71,6 @@ export const CAPS = {
 };
 export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
 export const caps = {};
-const boxesAll = [];
 export const rocks = [];
 // Library exterior fittings for the hulls and Zenith, built only near the camera.
 export const fleetDetail = createFleetDetail();
@@ -105,19 +105,21 @@ export function buildSpace() {
       boxes.push({ x0: pos.x + m[0] - 46, x1: pos.x + m[0] + 46, y0: pos.y + b.dock.floorY - 1, y1: pos.y + b.dock.floorY + 28, z0: pos.z + m[2], z1: pos.z + m[2] + 1.5, foot: true });
     }
   }
-  const r = rng(4242), geos = asteroidGeos(), N = 700, ms = geos.map(g => { const m = new THREE.InstancedMesh(g, mats.lit, N); m.count = 0; m.frustumCulled = false; root.add(m); return m; }), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const r = rng(4242), geos = asteroidGeos(), N = 700, ms = geos.map(g => { const m = new THREE.InstancedMesh(g, mats.lit, N); m.count = 0; m.frustumCulled = false; root.add(m); return m; }), M = new THREE.Matrix4(), R = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (let i = 0; i < N; i++) {
     const a = r() * 6.283, d = BELT.r * Math.sqrt(r()), y = (r() - .5) * 900 * (1 - d / BELT.r * .6), s = 6 + Math.pow(r(), 4) * 130, p = V3(BELT.p.x + Math.cos(a) * d, BELT.p.y + y, BELT.p.z + Math.sin(a) * d);
-    const m = ms[i % ms.length]; M.compose(p, q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)), V3(s * (.8 + r() * .5), s, s)); m.setMatrixAt(m.count++, M);
-    rocks.push({ p, r: s * .92 }); const k = s * .62; boxesAll.push({ x0: p.x - k, x1: p.x + k, y0: p.y - k, y1: p.y + k, z0: p.z - k, z1: p.z + k });
+    const m = ms[i % ms.length]; q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)); const sx = s * (.8 + r() * .5); M.compose(p, q, V3(sx, s, s)); m.setMatrixAt(m.count++, M);
+    const ax = geos[i % ms.length].userData.axes, boxes = rockBoxes(p, [ax[0] * sx, ax[1] * s, ax[2] * s], R.makeRotationFromQuaternion(q).elements);
+    rocks.push({ p, r: s * .92, boxes, reach: Math.max(...boxes.map(b => Math.max(b.x1 - p.x, b.z1 - p.z))) });
   }
   buildOrbit({ caps, PC, PR, BELT, sun: env.sunDir });
 }
 addProvider('space', (x, z, r, out) => {
   for (const id in caps) { const c = caps[id]; if (!c.alive) continue; if (Math.abs(x - c.pos.x) < c.r + r + 80 && Math.abs(z - c.pos.z) < c.r + r + 80) for (const b of c.boxes) out.push(b); }
-  if (Math.hypot(x - BELT.p.x, z - BELT.p.z) < BELT.r + r + 200) for (const b of boxesAll) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
+  if (Math.hypot(x - BELT.p.x, z - BELT.p.z) < BELT.r + r + 200) for (const k of rocks) if (Math.abs(x - k.p.x) < k.reach + r && Math.abs(z - k.p.z) < k.reach + r) for (const b of k.boxes) out.push(b);
 });
 const _v = V3();
+export const clearMark = p => clearOfRocks(p, rocks);
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
 export function updateSpace(dt, eye) {
   if (eye) fleetDetail.update(caps, eye);

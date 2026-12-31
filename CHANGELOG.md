@@ -3,6 +3,11 @@
 
 # Changelog
 
+## Unreleased: Solid belt rocks, 2026-12-31
+
+- Ships and weapon fire in the Karrow Belt now stop at the rock that is drawn. Each rock had one collision cube at 0.62 of its size, so a ship could sink well inside a large one.
+- Belt mining marks are moved clear of rock, so a mark cannot be buried out of reach.
+
 ## Unreleased: distinct orbital station interiors
 - Seventeen orbital stations no longer share one look: each has its name over the hangar, its own banners, corridor colours, end wall, ceiling and furnishings that match what it does.
 - The new furnishings are solid. Saves, controls, shops, docking and your own capital ships are unchanged.
