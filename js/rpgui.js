@@ -205,7 +205,7 @@ function skills(body, redraw) {
       $('small', '', card, `Cost 1 point. Needs ${needs.join(', ')}.`);
       if (rank && !R.active(n.id)) $('small', 'why', card, 'Dormant: your alignment has moved');
       if (!c.ok) $('small', 'why', card, c.why);
-      if (rank < n.max) button(card, 'Learn', 'btn small', 'learn-' + n.id, () => { if (R.learn(n.id).ok) { audio.sfx('win'); applyStats(); J.note(`Learned ${n.name}`); redraw(); } else audio.sfx('deny'); }).setAttribute('aria-disabled', !c.ok);
+      if (rank < n.max) button(card, 'Learn', 'btn small', 'learn-' + n.id, () => { const learned=R.learn(n.id); if (learned.ok) { tutorialExercises.observe(G.flags,'skill',learned); audio.sfx('win'); applyStats(); J.note(`Learned ${n.name}`); redraw(); } else audio.sfx('deny'); }).setAttribute('aria-disabled', !c.ok);
       else card.tabIndex = 0;
     }
   }
@@ -237,7 +237,7 @@ function gear(body, redraw,view) {
   const msg=$('p','note',panel,view.loadoutMsg||'');
   button(panel,'Save configuration','btn','save-loadout',()=>{const q=R.saveLoadout(input.value);view.loadoutMsg=q.ok?'Configuration saved':q.why;if(q.ok){tutorialExercises.observe(G.flags,'loadout',q);changed();}else msg.textContent=q.why;});
   for(const v of s.loadouts){const row=$('div','row',panel);$('b','',row,v.name);
-    button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok)changed();else msg.textContent=q.why;});
+    button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const before={...R.rpgState().equipped},q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok){if(R.SLOTS.some(k=>before[k]!==R.rpgState().equipped[k]))tutorialExercises.observe(G.flags,'apply-loadout',q);changed();}else msg.textContent=q.why;});
     button(row,'Remove','btn small','remove-loadout-'+v.name,()=>{R.removeLoadout(v.name);changed();});
   }
   if(R.stat('scanRange')>0)button(panel,'Survey nearby cargo','btn','survey-cargo',()=>{const q=surveyFinds();view.loadoutMsg=q.ok?q.msg:q.why;msg.textContent=view.loadoutMsg;});
@@ -311,7 +311,7 @@ function stillbladeWorkshop(body, redraw) {
   $('h3', '', panel, 'Blade hue');
   const paints = $('div', 'tabs', panel);
   for (const paint of R.bladePalette()) {
-    const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { if (R.selectBladeColor(paint.id)) { audio.sfx('ui'); G.api.save?.(); redraw(); } });
+    const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { const before=R.currentBladeColor().id;if (R.selectBladeColor(paint.id)) { if(before!==R.currentBladeColor().id)tutorialExercises.observe(G.flags,'appearance',{ok:true}); audio.sfx('ui'); G.api.save?.(); redraw(); } });
     b.setAttribute('aria-disabled', !paint.owned); b.setAttribute('aria-pressed', paint.selected);
     b.style.borderColor = '#' + paint.color.toString(16).padStart(6, '0');
     if (!paint.owned) b.title = hueSource(paint);
