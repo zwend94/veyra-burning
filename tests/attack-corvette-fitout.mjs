@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {imp} from './node-dom.mjs';
 const {THREE,G,V3,scratchKits}=await imp('core.js');
-const {ATTACK_CORVETTE_DEFS,applyAttackCorvetteRole,applyAttackCorvetteMounts}=await imp('attack-corvette-fitout.js');
+const {ATTACK_CORVETTE_DEFS,applyAttackCorvetteRole,applyAttackCorvetteMounts}=await imp('attack-corvette-definitions.js');
 const {buildCapital}=await imp('capitals.js');
 const {hullProbe,builderName}=await imp('capital-hulls.js');
 const {capitalProfile}=await imp('capital-command.js');

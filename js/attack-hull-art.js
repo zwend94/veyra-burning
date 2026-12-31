@@ -5,11 +5,8 @@ import { Kit, mats } from './core.js';
 import { graphicsLevel } from './graphics-quality.js';
 const freeze=Object.freeze;
 export const ATTACK_ART_PALETTE=freeze({hull:0x505660,armor:0x87919e,inset:0x272e38,trim:0xa28b69,engine:0x88d4ff,window:0xd4e5ee});
-const descriptors={
- 'veyra-attack-corvette-a':{planet:'veyra',tier:'corvette',name:'Needlewatch',profile:'forked-skirmisher',length:244,beam:132,style:'needle',mountPads:[[-56,39,-105],[56,39,-105],[-56,39,6],[56,39,6]]},
- 'veyra-attack-corvette-b':{planet:'veyra',tier:'corvette',name:'Wardstone',profile:'armored-bastion',length:258,beam:168,style:'ward',mountPads:[[-72,43,-74],[72,43,-74],[-72,43,-12],[72,43,-12]]}
-};
-export const ATTACK_HULL_ART=freeze(Object.fromEntries(Object.entries(descriptors).map(([id,d])=>[id,freeze({...d,mountPads:freeze(d.mountPads.map(freeze))})])));
+import { ATTACK_HULL_ART } from './attack-corvette-definitions.js';
+export { ATTACK_HULL_ART } from './attack-corvette-definitions.js';
 // Emit into the existing native Kit. Mount pads are visual sockets only;
 // authoritative gameplay locations and collision belong to the capital runtime.
 // Opt-in physical command cabin skin. Legacy visual witnesses retain their
