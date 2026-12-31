@@ -51,6 +51,8 @@ const REMEMBER = {
     const d = delivery(x), t = threadOf(x, 'mara');
     if (t.at === 3) return t.choice === 'own' ? '“I signed my own name. They have not found a rule against it yet, though two people are looking.”' : '“You read my words as if they were yours. Nobody interrupted. I have been thinking about why.”';
     if (d.outcome) return { restore: '“Their people are on the shore with our inspector. I go down at noon to make sure both are still speaking.”', commons: '“The co-operative met in a porter’s kitchen. They have already overruled the Assembly once. I was delighted.”', recover: '“The money is back. The terraces are brown. I read both figures into the minutes.”', accept: '“The water runs. It runs thin. I will not call that finished, whatever the docket says.”' }[d.outcome];
+    if (f(x).step === 9 && d.at === 0) return '“The replacement pumps are on the water. Ask me about them before somebody signs for them unread.”';
+    if (d.at > 0 && d.at < 4) return '“Nothing goes in the minutes about those pumps until you bring it to me.”';
     if (f(x).reform === 'review') return '“The review office wants a fourth desk. Oversight has an appetite.”';
     if (f(x).reform === 'sunset') return '“I have the expiry date circled. I circle it again every week, to be sure it is the same week.”';
     return '';
@@ -98,8 +100,8 @@ const REMEMBER = {
   },
   residence: x => {
     if (delivery(x).outcome === 'accept') return '“The top flats fill the bath in the night now, when the pressure is up. I hear every one.”';
-    if (delivery(x).outcome) return '“Somebody left a loaf at your door. The card says pumps.”';
-    return f(x).step === 9 ? '“People ask me which door is yours. I point at the wrong one.”' : '';
+    if (delivery(x).outcome) return '“Somebody left a loaf on the stairs with your name on it. The card says pumps.”';
+    return f(x).step === 9 ? '“People ask me if you live round here. I tell them it depends who is asking.”' : '';
   },
   lakecrest: x => (f(x).immersion?.culture?.choice ? '“The exhibition came and nobody stole anything. We were almost offended.”' : f(x).liaison === 'done' ? '“Your copy of the reform is on the hall door, under glass, with a thumbprint.”' : ''),
   orchard: x => (delivery(x).outcome ? '“The orchard drinks from the same reservoir. Whatever you did at that landing, the pears know.”' : f(x).liaison === 'done' ? '“Three students have already found an error in the watershed copy. A good one.”' : ''),

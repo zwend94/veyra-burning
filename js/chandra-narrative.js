@@ -4,12 +4,12 @@ const Q = {
   academy: {
     title:'The Empty Margin', min:4, sites:['university','academy','academyArchive','academyGarden','university'],
     reward:280, xp:65, options:[
-      ['Investigate the Listening Margin','accept','Neris has a student’s complaint: the School of the Listening Margin teaches that uncertainty deserves a public place, yet a disputed fragment has been withdrawn from its archive. Ask how those two things can be true.'],
-      ['Hear the school’s account','hear','The school records a listener’s observation before anyone assigns a meaning to it. One account calls the empty margin a deliberate silence; another calls it damage to the record. Neither is established. Compare the archived transcriptions.'],
-      ['Compare both transcriptions','compare','Two copies of a fragment end at the same missing line. Their annotations disagree about the reason. Neither copy establishes the source or purpose of the Hush. Take both readings to the garden.'],
-      ['Record the competing interpretations','reflect','A garden notice carries a student’s request for anonymity. Publication of a scholarly method does not require exposing its witness. Return to Neris with a way to hold the disagreement.'],
-      ['Publish annotated disagreement','annotate','Keep the disagreement public, with witness names omitted. Readers can challenge both interpretations, but some scholars may refuse to lend future material.'],
-      ['Protect the fragment; publish the method','safeguard','Keep the disputed fragment in restricted custody, with a public method, review date and anonymised account. Scholars may lend again, but the public must rely on the review.'],
+      ['Investigate the Listening Margin','accept','“A student of mine has a complaint I cannot mark,” Neris says. “Their school teaches that doubt belongs in public. Last week it took a disputed fragment out of public view. Go and ask them how both can be true.”'],
+      ['Hear the school’s account','hear','“We write down what was heard before anyone says what it meant,” the duty teacher says. “Half of us call that empty margin a silence someone chose. Half call it water damage. Nobody can show either. Read both copies.”'],
+      ['Compare both transcriptions','compare','Both copies stop at the same missing line. One note in the margin says “withheld”, the other says “lost”, and neither is signed or dated. Nothing here says anything about the Hush. Take both readings out to the garden.'],
+      ['Record the competing interpretations','reflect','Pinned by the bench: “I saw the page before it went. Please do not use my name.” You can publish how a thing was studied without publishing who saw it. Take that back to Neris.'],
+      ['Publish annotated disagreement','annotate','“Print both, leave the names off,” Neris says, “and let strangers argue. Some scholars will never lend us a page again.”'],
+      ['Protect the fragment; publish the method','safeguard','“Hold the fragment, print the method and set a date to look again,” Neris says. “Lenders come back. The public has to take our word until then.”'],
     ],
     endings:{
       annotate:['The two readings', 'Neris Aven','The annotations stand side by side, with a space for a reader to object. I wanted an answer. Instead we have a better question.',10,3],
@@ -19,11 +19,11 @@ const Q = {
   culture:{
     title:'A Seat at the Shore', min:7, sites:['lakecrest','culture','embassy','lakecrest'],
     reward:320, xp:70, options:[
-      ['Hear the exhibition dispute','accept','Sallin wants a travelling exhibition of Chandra’s watershed studies. Visiting communities contributed copies but disagree over who should be allowed to display them. No government has title to the originals. Visit the Lakecrest cultural hall.'],
-      ['Inspect the loan terms','inspect','The oldest display has the name of its lending community printed larger than the exhibit title. Two successors have different expectations: a shared exhibition gives broad access; a rotating loan funds local custodians.'],
-      ['Ask the envoy for reciprocal terms','consult','Pel confirms both proposals let lenders withdraw their own copies. A shared publication costs the hosts money; a rotating loan costs visitors time. Return to Sallin and settle your recommendation.'],
-      ['Recommend a shared exhibition','shared','Publish anonymised studies jointly and share admission support. The hosts cover the additional cost.'],
-      ['Recommend rotating local loans','rotate','Retain local scheduling and budgets, preserve withdrawal rights, and publish the rotation calendar. Access will take longer.'],
+      ['Hear the exhibition dispute','accept','“We want the watershed studies to travel,” Sallin says. “Six communities lent copies, and each thinks another will hog the wall. No government owns the originals, which is the trouble. Come and see the hall.”'],
+      ['Inspect the loan terms','inspect','On the oldest case the lender’s name is printed larger than the title. A card underneath proposes one shared exhibition. Another, pinned over it, proposes loans that rotate and pay the people who keep them. Pel may know what the lenders can live with.'],
+      ['Ask the envoy for reciprocal terms','consult','“Either way a lender can take their copy home,” Pel says. “I made sure. One shared show costs the hosts money. Turns cost the visitors months. Tell Sallin which bill you would send.”'],
+      ['Recommend a shared exhibition','shared','“One hall, every name in the same size, and Lakecrest pays the difference,” Sallin says.'],
+      ['Recommend rotating local loans','rotate','“Each town hosts in turn and keeps its own purse,” Sallin says. “People will wait longer to see it.”'],
     ],
     endings:{
       shared:['The common hall','Sallin Tor','Each lender kept its copies and a seat on the committee. I hope the people who rarely visit our shore will see their study displayed.',10,3],
@@ -33,10 +33,10 @@ const Q = {
   hearing: {
     title:'A Chair for the Night Shift', min:9, sites:['market','ministry','civic'],
     reward:180, xp:45, options:[
-      ['Ask why the chair is empty','accept','Rill slides the public hearing notice under a ceramic cup. “The porters load the lake barges before dawn. A hearing at noon is open on paper, but none of my neighbours can leave their counters. The empty chair looks like consent.” Ask the accounts office what a second sitting would cost.'],
-      ['Inspect the public hearing budget','inspect','Senn points to two pencilled allocations. There is enough for either one staffed evening sitting with an interpreter, or a clerk to collect and read signed statements at the existing hearing. Not both this season. Neither option can exclude an objection. Bring the figures to Ren at the public witness desk.'],
-      ['Fund an evening sitting','evening','Keep the ordinary hearing and staff a second one after the market closes. Workers can speak in person, but the witness desk has fewer hours to process routine petitions.'],
-      ['Fund recorded testimony','record','Let the clerk collect statements at the market and read them verbatim into the public docket. Preserve a right to reply, but workers who cannot write or use the clerk must still arrange assistance.'],
+      ['Ask why the chair is empty','accept','Rill slides the hearing notice under a cup. “The porters load before dawn and sell till dusk. A hearing at noon is open on paper. Nobody I know can leave a counter, and an empty chair looks like a yes. Ask accounts what a second sitting costs.”'],
+      ['Inspect the public hearing budget','inspect','Senn shows you two pencilled lines. “An evening sitting with an interpreter, or a clerk who collects signed statements and reads them out at noon. One this season, not both. Either way anyone may still object. Take the figures to Ren.”'],
+      ['Fund an evening sitting','evening','“A second sitting after the market shuts,” Ren says. “They speak for themselves. My desk gets fewer hours for everyone else’s petitions.”'],
+      ['Fund recorded testimony','record','“The clerk goes to the market and reads them in, word for word, with a right of reply,” Ren says. “Anyone who cannot write must find help first.”'],
     ],
     endings:{
       evening:['The late chair','Ren Sova','The lamp over the witness desk will stay lit after the market closes. We gave the night shift a seat, not a promise that everyone will agree with them.',4,8],

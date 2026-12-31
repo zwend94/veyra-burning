@@ -18,7 +18,7 @@ import {
 } from './chandra-story-state.js';
 
 export const STORY_SITES = Object.freeze({
-  landing: [208, 102], factor: [-100, -58], markCivic: [-78, 68], markLake: [352, -232], markOrchard: [-366, 228],
+  landing: [208, 102], factor: [-99, -55], markCivic: [-78, 68], markLake: [352, -232], markOrchard: [-366, 228],
 });
 const point = k => { const [x, z] = STORY_SITES[k] || SITES[k]; return V3(x, height(x, z), z); };
 const leave = () => ({ t: 'Leave' });
@@ -52,7 +52,7 @@ export function createStory(root) {
   // Every choice belongs to the save and the spot that showed it.
   const opt = (p, t, f, more = {}) => { const session = G.flags; return { t, ...more, f: () => { if (G.flags === session && near(p)) f(); } }; };
   const say = (name, sub, text, opts = []) => ui.choose({ name, sub, text, opts: [...opts, leave()] });
-  const save = () => G.api.save();
+  const save = () => G.api.save(); // called once a choice and everything it earned are in place
   const regard = (id, n, key, name) => { const to = nudge(id, n, key); if (to && n > 0) ui.toast(`${name}: ${to === 'ally' ? 'now trusts you' : to === 'friend' ? 'counts you a friend' : to === 'confidant' ? 'takes you into confidence' : 'thinks better of you'}`, 'good'); };
   function react(action) { for (const [site, n] of Object.entries(REACTIONS[action] || {})) regard(PEOPLE[site].id, n, 'chandra-' + action, PEOPLE[site].first); }
 
@@ -70,11 +70,11 @@ export function createStory(root) {
   function step(kind, arg) {
     const next = deliveryAct(G.flags, kind, arg);
     if (!next) return null;
-    state(G.flags).delivery = next; save(); return next;
+    state(G.flags).delivery = next; return next;
   }
   function accept() {
     if (!step('accept')) return;
-    note('Mara asked you to stand at the receiving of the replacement pumps.');
+    note('Mara asked you to stand at the receiving of the replacement pumps.'); save();
     say('Clerk Mara Vei', 'The Next Delivery', '“Commonwater landing, east of the shore station. Oda Penhall keeps the pump house and does not care for any of us. Look before you sign for anything. Rill’s porters unloaded it, and Essa keeps the only gauge I believe.”');
   }
   function landing() {
@@ -95,7 +95,7 @@ export function createStory(root) {
     const look = (arg, text) => () => {
       if (arg === 'kit') { if (itemCount('repair_kit') < 1 || !deliveryAct(G.flags, 'inspect', 'kit') || takeItem('repair_kit', 1) !== 1) return; }
       if (!step('inspect', arg)) return;
-      addXp(30, 'Pump inspection');
+      addXp(30, 'Pump inspection'); save();
       say(who, 'What you found', text, [opt(p, 'Check something else', () => inspect()), opt(p, 'Take what you have to the Liaison Court', report)]);
     };
     const opts = [];
@@ -111,7 +111,7 @@ export function createStory(root) {
   }
   function report() {
     if (!step('report')) return;
-    note('Took the findings from the pump landing to the Liaison Court.');
+    note('Took the findings from the pump landing to the Liaison Court.'); save();
     say('Commonwater pump landing', 'The Next Delivery', 'Pel has asked for a hearing and the vendor’s factor has accepted it. Factor Stade is waiting at the Liaison Court. Whatever you have not checked, you will not be able to use.');
   }
   function hearing() {
@@ -124,6 +124,7 @@ export function createStory(root) {
       const next = step('answer', a.id); if (!next) return;
       say(who, a.strong ? 'That held' : 'The claim stands', a.reply, next.at === 2 ? [opt(p, 'Hear the next claim', hearing)] : []);
       if (next.at === 3) { note(`The pump hearing closed with ${next.strong} of the factor’s three claims answered by evidence.`); addXp(30 + next.strong * 20, 'The pump hearing'); }
+      save();
     }, a.ready ? {} : { off: true, note: 'Needs: ' + a.need })));
   }
   function remedy() {
@@ -152,7 +153,7 @@ export function createStory(root) {
     const f = state(G.flags), q = THREADS[id];
     grant(id === 'senn' ? { credits: 150 } : { items: [['quiet_salts', 2]] }, 'chandra-thread-' + id);
     addXp(80, q.title); if (id === 'senn') f.civic = Math.min(100, f.civic + 4); else f.trust = Math.min(100, f.trust + 4);
-    regard(q.who, 14, 'thread', name.split(' ').pop()); note(`${q.title}: ${text}`); save();
+    regard(q.who, 14, 'thread', id === 'senn' ? 'Senn' : 'Mara'); note(`${q.title}: ${text}`); save();
     say(name, q.title, text); ui.banner(q.title, id === 'senn' ? '+150 credits' : '+2 quiet salts', 'mission-completed');
   }
   function sennChoice() {
