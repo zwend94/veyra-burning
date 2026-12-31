@@ -1,3 +1,11 @@
+## Glass Expanse entry studs — PR #571 matched visual witness
+
+Independent fixed ordinary-height approach render, phone Low 844×390, software Chromium: source `12f005e4` versus its baseline `112dcd8f`. [Matched entrance](docs/asset-fidelity/kharuun-glass-entrance/low-phone.jpg) shows both flush lit markers (left and right of visitor approach); no new obstruction or changed silhouette. Both actual fixture runs passed with no page errors. Draws 132→132, ktris 522→522, geometry 119→119, textures 16→16, single non-precise JS heap samples 202.2→214.6 MiB (below unchanged 260 MiB phone limit; not sustained heap cost). Existing native visitor clearance and 82 unchanged solids pass. Not physical-device or ordinary traversal replay.
+
+## Glass Expanse entrance markers — 2026-12-31
+
+Two flush lit floor studs at local (32, 26) and (52, 26) in `js/khfrontier-geometry.js`, beside the visitor aisle x 38.5..45.5. They add no collision: an earlier solid-post version shifted the Irongrave collision hash guard, so it was replaced rather than changing the guard. `tests/frontier-glass-entrance.mjs` (node-frontier-glass-entrance) checks the studs stay walkable and the aisle has no solids below the roof. `kharuun-frontier.mjs`, `kharuun-irongrave-exteriors.mjs` and the new test pass. Initial author checkpoint had no browser capture; the subsequent matched phone render is recorded above. Desktop and physical-device verification remain open.
+
 ## Capital ship helm, deck plan and interiors — 2026-12-31
 
 PR #547, software Chromium (SwiftShader) in a cloud container. No physical phone, graphics card or pad; no frame-rate claim. Independent representative visual and actual desktop/touch helm review passed; owner playtest and physical-device verification remain separate and open.

@@ -28,6 +28,7 @@ LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
 LIST.push(['node-asset-forge','asset-forge.mjs'],['node-vendor-generator','vendor-generator-recovery.mjs']);
 LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
+LIST.push(['node-frontier-glass-entrance','frontier-glass-entrance.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
 LIST.push(...['desktop','phone'].map(n=>['material-production-'+n,'material-production.cjs',n,'300']));
 LIST.push(['node-crowd-outfits','crowd-outfits.mjs'],['crowd-figures-desktop','crowd-figures.cjs','desktop'],['crowd-figures-phone','crowd-figures.cjs','phone'],['crowd-worlds-desktop','crowd-worlds.cjs','desktop'],['crowd-worlds-phone','crowd-worlds.cjs','phone']);
