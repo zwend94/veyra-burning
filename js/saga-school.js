@@ -24,7 +24,7 @@ export default K => {
     ansa: [
       ['Ansa Reel', 'You are the pilot! Do you want to see something? Drop the spoon. No, drop it wherever you like, and do not warn me first, that is the whole trick.', 'There. Did you catch it?'],
       ['Ansa Reel', 'Caught! Four weeks ago I could not have done that with my eyes shut. Selv says catching is not the point. It is a very good not-the-point, though, and I am keeping it.', 'What is the point?'],
-      ['Ansa Reel', 'Hearing the spoon slip instead of listening for somebody to tell me to catch it. It took a week before I stopped guessing. I still guess, if everybody’s looking.', 'And the second half?']],
+      ['Ansa Reel', 'Hearing the spoon slip instead of listening for somebody to tell me to catch it. It took a week before I stopped guessing. I still guess, if everybody’s looking.', 'What happens when everyone’s looking?']],
     tirin: [
       ['Tirin Malk', 'Tirin. I’m the slow one. It’s all right, they call me that because it’s true, and I’ve mostly stopped minding. Ansa caught the spoon in a week. I’ve had seventeen months, and I’ve mostly caught the floor.', 'What happens when you try?'],
       ['Tirin Malk', 'I hear it, and then I think, did I, though? And by then the spoon’s already landed. Selv says be patient. She says it in the voice people keep for being patient with you.', [['Keep doing the did-I', 'Nobody has told me to keep that. They have all been helping me get rid of it, bless them.', 'Then keep it until someone tells you why.'], ['Catching spoons is not everything', 'It’s a lot of it, when there are eleven people watching you not catch one.', 'I suppose it is, when you put it like that.']]]],
