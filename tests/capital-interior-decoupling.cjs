@@ -27,8 +27,9 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
  const snapshot=()=>p.evaluate(async()=>{
   const {deck}=await import('/js/capital-frame.js'),{groundAt}=await import('/js/world.js'),{captainHelmPose}=await import('/js/capital-viewport.js');
   const {G,P,cam}=VB,b=deck.berth,craft=G.vehicles.find(v=>v.owned),pose=b&&captainHelmPose(b);const flag=G.armada?.report?.();
+  let eyeLocal=null,nearSections=[];if(b)deck.world(()=>{b.cap.group.updateWorldMatrix(true,false);const eye=b.cap.group.worldToLocal(cam.position.clone());eyeLocal=eye.toArray();const high=Math.abs(eye.y-b.cap.dock.floorY-8)>40,range=G.quality>0?62:36;nearSections=b.interior.sections.filter(s=>!high&&Math.hypot(Math.max(s.room.x0-eye.x,0,eye.x-s.room.x1),Math.max(s.room.z0-eye.z,0,eye.z-s.room.z1))<range).map(s=>s.room.id);});
   return {mode:G.mode,zone:G.zone,alive:P.alive,quality:G.quality,aboard:deck.aboard,free:deck.free,hull:b?.id,
-    mounted:!!b?.cap.group.parent,hullVisible:b?.cap.group.visible,sections:b?.interior.sections.map(s=>({kind:s.room.kind,built:!!s.built,visible:!!s.visible})),
+    mounted:!!b?.cap.group.parent,hullVisible:b?.cap.group.visible,eyeLocal,nearSections,sections:b?.interior.sections.map(s=>({id:s.room.id,kind:s.room.kind,built:!!s.built,visible:!!s.visible})),
     boxes:b?.pl.boxes.length,placeCount:G.places.filter(q=>q.id==='owned-capital-berth').length,docked:G.api.dockedAt(),
     at:deck.at.toArray(),base:deck.base.toArray(),heading:deck.heading,speed:deck.vel.length(),pos:P.body.p.toArray(),camera:cam.position.toArray(),
     floor:groundAt(P.body.p.x,P.body.p.y+1,P.body.p.z),exit:pose&&P.body.p.distanceTo(pose.approach),prompt:document.querySelector('.prompt')?.textContent||'',
@@ -85,7 +86,16 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
    assert.equal(after.quality,0);assert.equal(after.alive,true);assert.equal(after.hull,hull);assert.ok(after.mounted&&after.placeCount===1);assert.deepEqual(m.visibleAfter,m.visibleBefore,'temporary render visibility restores');
    if(after.helm&&after.free)assert.ok(m.submitted.owned>0,'chase/tactical submits real flagship hull');
    if(after.helm&&!after.free)assert.ok(m.submitted.pane>0,'bridge submits real viewport stencil panes');
-   if(after.mode==='foot'&&!after.helm){assert.ok(after.aboard&&Math.abs(after.pos[1]-after.floor)<1&&after.sections.some(s=>s.built&&s.visible),'walking remains on mounted deck');}
+   if(after.mode==='foot'&&!after.helm){
+     assert.ok(after.aboard&&Math.abs(after.pos[1]-after.floor)<1,'walking remains physically on mounted deck');
+     // The actual open hangar is authored in the hull, not a streamed fit-out
+     // room. Require room streaming at its exact existing camera radius, not
+     // at the spawn pad hundreds of metres away. Preserve floor/berth checks.
+     const drawn=after.sections.filter(s=>s.built&&s.visible);
+     if(after.nearSections.length)assert.ok(drawn.some(s=>after.nearSections.includes(s.id)),`${label}: nearby fit-out has no visible built section ${JSON.stringify(after.nearSections)}`);
+     else assert.equal(drawn.length,0,`${label}: remote fit-out unexpectedly visible in open hangar`);
+     if(['enclosed-stores','walked-bridge','moving-helm-exit'].includes(label))assert.ok(after.nearSections.length&&drawn.length,`${label}: expected actual enclosed/bridge section`);
+   }
    await p.screenshot({path:path.join(path.dirname(out),`${profile}-${label}.png`)});
    return row;
  };
