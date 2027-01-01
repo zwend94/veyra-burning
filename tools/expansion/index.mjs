@@ -8,8 +8,12 @@ import { watch } from './recipes/watch.mjs';
 import { refuge } from './recipes/refuge.mjs';
 import { lesson } from './recipes/lesson.mjs';
 import { seat } from './recipes/seat.mjs';
+import { stair } from './recipes/stair.mjs';
+import { drybed } from './recipes/drybed.mjs';
+import { lagoon } from './recipes/lagoon.mjs';
+import { rootfold } from './recipes/rootfold.mjs';
 
-export const FAMILIES = Object.freeze({ watch, refuge, lesson, seat });
+export const FAMILIES = Object.freeze({ watch, refuge, lesson, seat, stair, drybed, lagoon, rootfold });
 export const RECIPES = Object.freeze(Object.fromEntries(Object.entries(FAMILIES).flatMap(([family, { assets }]) =>
   Object.entries(assets).map(([id, row]) => [id, Object.freeze({ family, reach: 1.2, grime: .14, minCut: .05, range: 40, profile: family, ...row })]))));
 export const tierId = (id, tier) => id + ['', '-medium', '-high'][tier];

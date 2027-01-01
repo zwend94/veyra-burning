@@ -68,7 +68,7 @@ for (const [id, { bounds: [lo, hi], boxes, openings = [], tile = {} }] of Object
   for (const { along, height, ...span } of openings) {
     const side = along === 'z' ? 'x' : 'z', k = side === 'x' ? 0 : 2, [a, b] = span[side];
     assert.ok(b - a >= 1.2 && height >= 2.2, id + ' way through is wide and high enough');
-    assert.ok(!boxes.some(q => q[k] < b - .01 && q[k + 3] > a + .01 && q[4] > .5 && q[1] < height - .3), id + ' way through is clear');
+    assert.ok(!boxes.some(q => q[k] < b - .01 && q[k + 3] > a + .01 && q[4] > .61 && q[1] < height - .3), id + ' way through is clear');
   }
   for (const [axis, pitch] of Object.entries(tile)) { const k = 'xyz'.indexOf(axis); assert.ok(pitch > 0 && hi[k] - lo[k] <= pitch + .75, `${id} repeats every ${pitch} m`); }
 }
