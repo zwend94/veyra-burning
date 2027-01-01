@@ -17,8 +17,22 @@ const phone=process.argv[2]==='phone';
  const terminal=async(place,zone)=>{
    await p.evaluate(async([place,zone])=>await VB.spawnAt(place,zone),[place,zone]);await p.settleScene();
    await p.evaluate(async([place,zone])=>{const site=VB.wayfarerLocations().find(q=>q.id==='wayfarer:'+zone+':'+place);if(!site)throw Error('missing physical archive '+place);const {placePlayer}=await import('/js/player.js');placePlayer(site.p.x,site.p.y,site.p.z,site.yaw+Math.PI);},[place,zone]);
-   await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');await act();try{await dialog.waitFor({timeout:5000});}catch(error){
-     console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
+   await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
+   let contact=null;
+   if(phone){
+     // Keep the real Use touch down across a stepped simulation frame. This
+     // matches a normal player tap without a stopped-RAF browser coalescing
+     // rapid adjacent pointer gestures after a driving-mode transition.
+     const box=await p.locator('#touch [data-act="act"]').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+     const before=await p.evaluate(async()=>{const {down}=await import('/js/input.js');return down('act');});
+     const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+     const held=await p.evaluate(async()=>{const {down}=await import('/js/input.js');return down('act');});
+     await p.sim(.12);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();await p.sim(.13);
+     contact={before,held,after:await p.evaluate(async()=>{const {down}=await import('/js/input.js');return down('act');})};
+     assert.ok(!contact.before&&contact.held&&!contact.after,'actual Use contact transition '+JSON.stringify(contact));
+   }else await act();
+   try{await dialog.waitFor({timeout:5000});}catch(error){
+     console.log('ARCHIVE CONTACT',JSON.stringify(contact));console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
    }await p.waitForTimeout(240);
    const tab=dialog.locator('header').getByRole('button',{name:/^Practice/});if(await tab.isVisible())await press(tab);
    await dialog.locator('.practice-list').waitFor({state:'visible'});
