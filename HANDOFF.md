@@ -1,5 +1,17 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Visual overhaul, part 1: planting and ground cover, 2026-12-31
+
+Branch `feature/visual-overhaul-1-vegetation`, draft PR, not merged or deployed. First of several parts of the owner's visual and interface overhaul (planting; Zenith's exterior; live displays; cockpits and mobile HUD; capital bridges; then the remaining worlds). Each part is its own branch from main and can merge in any order.
+
+- Every ball, cone and fan-of-blades plant at a playable place on Kharuun, Chandra, Habes, Corrowmere and Elyndra is replaced through the shared natural kit, plus `js/ground-cover.js`, a camera-following meadow in one draw per world. What was replaced where, and the exceptions kept on purpose: [NATURAL_ASSETS](docs/NATURAL_ASSETS.md#extended-2026-12-31-every-ground-plant-on-four-worlds).
+- Collision boxes, `rng` call counts, routes, pads and missions are unchanged.
+- Elyndra's level sea floor is drawn as large quads, which saves about 50,000 triangles in every Elyndra view and pays for its planting.
+- Two tests changed how they measure, not what they allow: Elyndra's region budget counts a `BatchedMesh` by the shapes it draws (the limit stays 145,000 triangles and 35 draws), and the overlapping-faces check skips a batch's stored shapes, which sit at the origin and are never drawn there.
+- Zenith coverage: no new mechanic. Zenith's own planting is unchanged here.
+- Evidence: [QA](QA_REPORT.md#planting-and-ground-cover-2026-12-31). Nothing here was seen on a phone, a tablet or a hardware GPU.
+
+
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).

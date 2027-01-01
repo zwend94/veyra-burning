@@ -9,6 +9,12 @@
 
 # Changelog
 
+## Unreleased: living ground on every world
+- Trees, palms, bushes, flowers and ground plants on Kharuun, Chandra, Habes, Corrowmere and Elyndra are grown from the shared plant kit, with leaves and petals, in each world's own kinds. The balls, cones and blades that stood in for them are gone ([before and after](docs/asset-fidelity/planting/habes-corrowmere.jpg)).
+- Grass, moss and low flowers now cover open ground round you and keep off roads, floors and buildings. They are never in the way.
+- Ashvale House has real flower beds, Corrowmere has three vineyards in leaf and heather on its moors, and Elyndra's settlements stand among palms and reef plants.
+- Nothing you walk on, fly through, land on or bump into has moved.
+
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 
 - The eleven planned capital hulls (Pathfinder through Eternity) no longer read as bare boxes: every structural block now carries a framed cap and corner posts, and Imperium's four industrial blocks are bridged by catwalks and conduit runs instead of floating over open gaps ([before and after](docs/asset-fidelity/capital-hull-panels/before-after.jpg), software Chromium). Purely cosmetic and bounded: no new collision, room clearance and byte budget unchanged (`node tests/capital-hulls.mjs`).
