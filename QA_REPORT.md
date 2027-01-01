@@ -2553,3 +2553,10 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+
+## Working hands at Halden — 2027-01-01
+
+- `halden-work`, `civilian-depth`, `odessa-bay`, `animation`, `shop-accessibility`, `shop-portal`, `workshop`, `crowd-outfits`, `district-looks`, `district-facades` Node tests, `odessa-workshop.cjs` (desktop and phone), `civilian-depth.cjs` and `budget.cjs phone`: PASS (software Chromium, before merging current main).
+- Draws before → after, phone Low close-ups: apron 201 → 200, porter 219 → 220, mechanic 208 → 212, stall keeper 146 → 148. The porter view already exceeds the 210 phone ceiling; the mechanic view goes over it, cause not proved. These are staged views, not budget scenes.
+- Software screenshots: mechanic [before](docs/evidence/halden-work/before-mechanic.png) / [after](docs/evidence/halden-work/after-mechanic.png); porter [before](docs/evidence/halden-work/before-porter.png) / [after](docs/evidence/halden-work/after-porter.png).
+- Not verified: physical devices, desktop budget, night look, live motion, warden visibility in captures, independent visual review.

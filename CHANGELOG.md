@@ -1,3 +1,7 @@
+## Unreleased: working hands at Halden
+
+- A mechanic, porter and warden work around Odessa's bay, street-stall keepers restock and turn to serve, and asking the mechanic about hull damage opens Odessa's services.
+
 ## Unreleased: Zenith five-level exterior
 
 - Original authored sphere with five identifiable belts and pilot-facing signs; closed keel and protected low approach, unchanged interior decks and docking destinations. Corrected native and actual software desktop/touch evidence is linked in the [Zenith exterior QA](docs/asset-fidelity/zenith-exterior/hosted-qa.md); exact combined software desktop/touch passed; required CI and final release reconciliation pending.
