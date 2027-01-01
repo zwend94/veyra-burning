@@ -21,6 +21,10 @@ export const TUTORIAL_EXERCISES = Object.freeze([
   { id:'wayfarer-dismantle', action:'dismantle', title:'Recover scrap from spare equipment', guide:'gear', instruction:'Visit a merchant offering Equipment workshop, such as Odessa. Select a non-unique, eligible unequipped spare piece that you do not need. Review its dismantle quote, then confirm Dismantle. This permanently consumes the piece and yields the actual listed scrap. Return to a terminal.' },
   { id:'wayfarer-repair', action:'repair', title:'Repair or rearm your own craft', guide:'repair', instruction:'When your owned small spacecraft is damaged or needs ammunition, visit a mechanic offering a paid repair service. Open Services, inspect the quoted price and choose Repair and rearm. Your credits pay for the actual hull or ammunition improvement; a sound craft does not complete this lesson. Return to a terminal.' },
   { id:'wayfarer-gift', action:'gift', title:'Strengthen a contact relationship', guide:'standing', instruction:'Meet an eligible contact through normal play, then open Character, Factions and Gifts and favors. Select the person and choose an owned item they would like and have not received before. Giving consumes the actual item (and any listed courier fee); only a genuine relationship improvement counts. Return to a terminal.' },
+  { id:'wayfarer-deck-marker', action:'deck-marker', title:'Chart a route aboard your ship', guide:'capital-helm', instruction:'Aboard your own deployed capital ship, open Deck (0 on keyboard or the Deck button). Choose a station other than the one already marked, such as the helm or your hangar. Confirm the real marked destination and close the plan. Use the marker to find your way. Return to a terminal.' },
+  { id:'wayfarer-capital-helm', action:'capital-helm', title:'Take command from the captain’s chair', guide:'capital-helm', instruction:'Board your deployed owned capital ship and find its captain’s chair on the bridge. Approach the Take the helm prompt and use it to occupy the working helm. Merely opening the navigation menu or reading the guide does not count. Return to a terminal.' },
+  { id:'wayfarer-capital-release', action:'capital-release', title:'Relinquish command safely on the deck', guide:'capital-helm', instruction:'Take the helm aboard your own capital ship. Use Leave the wheel or the ordinary helm exit control. Your ship remains under its existing orders; you must return safely to the walkable bridge beside the chair. Return to a terminal.' },
+  { id:'wayfarer-capital-passage', action:'capital-passage', title:'Complete an interplanetary capital passage', guide:'capital-helm', instruction:'Park your selected owned shuttle aboard your flagship, ensure you have enough fleet stores and no urgent combat, then use the actual bridge navigation to jump to another planet’s orbit. A successful arrival aboard the same ship with your shuttle carried along completes the lesson. The passage spends the normal stores. Return to a terminal.' },
 ].map(Object.freeze));
 const definitions = new Map(TUTORIAL_EXERCISES.map(q => [q.id,q]));
 export function createTutorialExercises() {
@@ -54,3 +58,10 @@ export function createTutorialExercises() {
   });
 }
 export const tutorialExercises = createTutorialExercises();
+
+// Ordinary successful capital UI actions only. Never witness a historical
+// memory action, title screen or an unavailable capital control.
+export function observeCapitalPractice(state,action,ok) {
+  return state?.prologueActive!==true && ok===true &&
+    tutorialExercises.observe(state?.flags,action,{ok:true});
+}
