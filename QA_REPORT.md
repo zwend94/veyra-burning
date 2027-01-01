@@ -1,3 +1,20 @@
+## Cockpit instruments and phone HUD, 2026-12-31
+
+Part 4 of the visual overhaul. Headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU, and no frame rate is claimed.
+
+- [Cockpits](docs/asset-fidelity/cockpits/cockpits.jpg) (top row: the same phone view on main and here) and [the first flight lesson in portrait](docs/asset-fidelity/cockpits/first-lesson.jpg) (main on the left).
+- `cockpit-desktop`, `cockpit-phone`: the seat is taken with V or the View button, the dash redraws as speed and hull change, the panels it repeats step aside, the sight and the touch controls stay, and all panels return with the chase view.
+- Share of the screen under HUD panels and controls, `tools/capture/hud-obstruction.cjs`, main then here:
+
+| View | 844x390 | 390x844 | 1280x720 |
+| --- | --- | --- | --- |
+| Flying, chase view | 18.5% → 16.2% | 17.9% → 15.9% | 13.2% → 13.2% |
+| Flying, cockpit | 18.5% → 11.8% | 17.9% → 15.9% | 13.2% → 2.2% |
+| On foot | 22.5% → 19.3% | 19.7% → 16.9% | 12.6% → 12.6% |
+
+- `tests/mobile-flight-layout.cjs` passes at four phone sizes. On main it fails twice: Vector crosses the marker lane in landscape, and the first lesson's card covers the sight in portrait.
+- `mobile-ux`, `mission-hud` and `touch-pulse-charge` pass. `mobile-notification-layout` fails here and on main alike: it looks for a button named Mission that the game no longer has.
+
 ## Fleet shell construction memory
 
 The shell builder packs transformed faces directly into the existing indexed geometry. Seven sampled hull and paint combinations produced byte-identical position, normal, color and index buffers before and after. All sampled leases returned to zero. Native fleet detail, capital combat and fleet command passed. The largest immediate post-build V8 heap sample across those hulls fell from 103.08 to 66.53 MiB after collecting between hull builds. This isolated construction sample does not measure browser frame pacing or whole-operation residence. Independent Low replay against 412b4f4f confirms eight complete position/normal/color/index hashes and exact triangle counts (Sentinel, Wayfarer, Resolute, Aegis, Imperium, Ark, Eternity and Dominion dreadnought), zero remaining leases; registered as node-fleet-packing. Two immediate post-build Node samples saw maximum 138.2→132.4 MiB and 136.9→131.3 MiB; individual smaller-hull readings varied, not a universal memory claim. The initial unmatched tint state caused expected hash mismatch; identical canonical tints.replay and random seed restored exact buffers. Exact combined software fleet-load (original four laps, unchanged gates) passes both profiles. Phone Low battle 122 draws/717k triangles/80 geometries/10 textures, 175 MiB forced-GC heap+backing, P95 script 6.3ms (<8); return heaps 183,193,194,194 (<200). Desktop 168 draws/855k/76/23, 179 MiB, P95 5.7ms; returns 191,203,204,201 (<245). Both preserve retention thresholds, zero page errors. These are absolute candidate measurements, not causal before/after browser or physical hardware FPS; hardware evidence remains open.
