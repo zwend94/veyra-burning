@@ -5,6 +5,7 @@
 // Every box stays between y -858 and -832, within 40 m of a chunk line outside chunk (-2,3), and out of every district chunk.
 // Own rng streams and flat tints, so nothing elsewhere moves. No pads (`under`, craft wait at `home`).
 import { THREE, G, V3, Kit, rng, sign, damp } from './core.js';
+import { urbanMaterial, SURF } from './urban.js';
 import { roots, addProvider } from './world.js';
 import { linkNodes, populate, addNamed } from './crowd.js';
 import { LOOKS, makePerson, animatePerson } from './people.js';
@@ -71,6 +72,10 @@ for (const e of [
 const f = (o = {}) => ({ ...o, flat: true });
 const AMB = 0xffa63a, SICK = 0x9dff5a, TEAL = 0x3fd0c8, BRICK = 0x54423a, STONE = 0x66707a, PALE = 0x8a98a8, DARK = 0x221e1c, IRON = 0x4a443c, RUST = 0x7a4228, WOOD = 0x6a4c34, CHALK = 0xd8d4c4, MOSS = 0x3a5a4a;
 
+// The drains are old brick with the damp showing, over worn flags; iron and timber keep their own grain.
+const DRAINS = { surface: { grime: 1, brick: [.62, .2], paving: 1.3, puddles: .4, damp: .5, moss: [0x2f4636, .55], panel: [2.4, 1.6, .4] } };
+const FLAGS = 0x4b443d, FACING = new Map([[BRICK, SURF.masonry], [STONE, SURF.masonry], [PALE, SURF.masonry], [IRON, SURF.metal], [RUST, SURF.metal], [WOOD, SURF.wood], [FLAGS, SURF.paving]]);
+
 // ------------------------------------------------------------ builder (local coordinates: tile centre on the street line, floor top y=0)
 function builder(def) {
   const X = def.x, Z = ZC, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], signs = [];
@@ -78,7 +83,7 @@ function builder(def) {
   const box = (x0, x1, y0, y1, z0, z1) => ({ x0: X + x0, x1: X + x1, y0: Y + y0, y1: Y + y1, z0: Z + z0, z1: Z + z1 });
   const B = {
     K, group, box, X, Z,
-    b(x, z, w, d, y0, y1, c, o) { K.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, f(o)); },
+    b(x, z, w, d, y0, y1, c, o) { K.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, f({ surf: o?.glow ? 0 : FACING.get(c), ...o })); },
     col(x, z, w, d, y0, y1) { const k = box(x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2); boxes.push(k); return k; },
     solid(x, z, w, d, y0, y1, c, o) { B.b(x, z, w, d, y0, y1, c, o); return B.col(x, z, w, d, y0, y1); },
     node(x, z) { nodes.push([X + x, Y, Z + z]); },
@@ -95,7 +100,7 @@ function builder(def) {
       for (const [s, z] of [['n', z0 - .5], ['s', z1 + .5]]) run(x0, x1, doors[s], (a, b, y0, y1) => B.solid((a + b) / 2, z, b - a, 1, y0, y1, c));
       const za = open('n') ? z0 : z0 - 1, zb = open('s') ? z1 : z1 + 1;
       for (const [s, x] of [['w', x0 - .5], ['e', x1 + .5]]) run(za, zb, doors[s], (a, b, y0, y1) => B.solid(x, (a + b) / 2, 1, b - a, y0, y1, c));
-      if (o.floor !== false) B.solid((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 2, z1 - z0 + 2, -2, 0, DARK);
+      if (o.floor !== false) B.solid((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 2, z1 - z0 + 2, -2, 0, FLAGS);
       B.solid((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 2, z1 - z0 + 2, h, h + 1, DARK).noland = true;
     },
     // paving scuffs and ceiling ribs along a run of tunnel
@@ -106,7 +111,7 @@ function builder(def) {
     // a pipe laid along x at height y, beside a wall
     pipe(x0, x1, z, y, rad, c) { K.cyl((x0 + x1) / 2, y, z, rad, rad, x1 - x0, c, f({ seg: 8, rz: PI / 2 })); },
     done() {
-      const hull = K.build({ split: 2.5, staticBuffers: true, pack: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ split: 2.5, staticBuffers: true, pack: true, mat: urbanMaterial(DRAINS) }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       for (const k of boxes) if (k.y0 > Y + 5.4) k.noland = true; // nobody parks on the roofs or the lift heads
       return { id: def.id, name: def.name, blurb: def.blurb, zone: 'city', under: true, home: def.home, x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: def.seed, folk: def.folk, group, boxes, pads: [], nodes, npcs, spots, lamps, parked: [] };

@@ -86,6 +86,31 @@ export const HABITATS = {
       violetgrass: { kind: 'tuft', size: [.8, 1.3], h: .5, blades: 22, width: .04, leaf: [0x4a4268, 0x776ba0, 0xaea2cc] },
     },
   },
+  // Veyra's streets: planes pollarded by hand, a hardy thorn in blossom, clipped box and whatever somebody waters on the way home.
+  veyra: {
+    id: 'veyra',
+    lod: { tree: [22, 52, 110, 260], shrub: [14, 34, 76, 150], plant: [10, 26, 56, 110], rock: [20, 50, 100, 200], formation: [40, 90, 180, 300], cover: [8, 18, 36, 70] },
+    tree: {
+      plane: { kind: 'tree', size: [.9, 1.15], trunk: { h: [2.3, 2.9], r: .17, lean: .05, taper: .68, sides: 6, bark: [0x5c5342, 0x7d7460, 0xa29a82], grain: .16 }, crown: { kind: 'lobes', lobes: 6, spread: 1.15, lobe: 1.05, h: 1.5, leaf: [0x2c4a2e, 0x44693a, 0x77974f], rough: .28 }, branches: 4 },
+      thorn: { kind: 'tree', size: [.85, 1.1], trunk: { h: [1.9, 2.4], r: .13, lean: .12, taper: .6, sides: 5, bark: [0x3f3128, 0x5e4a3a], grain: .12 }, crown: { kind: 'lobes', lobes: 5, spread: .95, lobe: .85, h: 1.1, leaf: [0x6a3a4c, 0xa8657a, 0xe3b3ae], rough: .28 }, branches: 4 },
+      fir: { kind: 'tree', size: [.85, 1.1], trunk: { h: [1.1, 1.5], r: .13, lean: .03, taper: .55, sides: 5, bark: [0x3a2c22, 0x584433], grain: .1 }, crown: { kind: 'column', steps: 5, spread: .85, h: 4, sides: 7, leaf: [0x1d3a32, 0x2c5244, 0x4f7a62] } },
+    },
+    shrub: {
+      box: { kind: 'hedge', size: [.95, 1.1], w: 1.25, h: .62, leaf: [0x24432c, 0x355c34, 0x557d44] },
+      pot: { kind: 'round', size: [.8, 1.1], r: .48, lobes: 3, squat: .95, leafy: 40, leaf: [0x2c4f34, 0x47703f, 0x7a9a54] },
+    },
+    plant: {
+      geranium: { kind: 'flower', size: [.8, 1.1], h: .42, stems: 7, bloom: 0xd9573f, leaf: [0x2f5232, 0x4f7a44] },
+      paperbell: { kind: 'flower', size: [.8, 1.1], h: .5, stems: 6, bloom: 0xd8c8f0, leaf: [0x35563a, 0x5c8450] },
+      marigold: { kind: 'flower', size: [.8, 1.1], h: .44, stems: 7, bloom: 0xe2a63c, leaf: [0x2f5232, 0x547c40] },
+    },
+    rock: { rubble: { kind: 'rock', size: [.5, .9], squash: .7, rough: .16, strata: 0, cluster: 2, detail: 2, tone: [0x55524d, 0x77736b, 0x98938a] },
+      brickheap: { kind: 'rock', size: [.5, .8], squash: .55, rough: .2, strata: 3, cluster: 3, detail: 2, tone: [0x5d3f33, 0x85594a, 0xa57a64] } },
+    formation: { heap: { kind: 'terrace', size: [.6, 1], h: 2, r: 2.2, tiers: 3, sides: 8, stretch: 1.2, tone: [0x55524d, 0x77736b, 0x98938a] },
+      footings: { kind: 'column', size: [.6, 1], h: 2.4, r: .5, cols: 5, tone: [0x4f4c48, 0x716d66, 0x938e85] } },
+    cover: { verge: { kind: 'tuft', size: [.7, 1.1], h: .26, blades: 14, width: .035, leaf: [0x35562f, 0x54783f, 0x86a25a] },
+      wallmoss: { kind: 'moss', size: [.6, 1.1], n: 5, leaf: [0x33502f, 0x4f7040, 0x7d9a58] } },
+  },
   // Habes: a kept garden world. Cypress and broad crowns, flowering trees, palms, clipped hedges, water-worn stone.
   habes: {
     id: 'habes',

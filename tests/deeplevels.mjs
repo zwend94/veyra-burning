@@ -46,7 +46,7 @@ globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAn
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
 const imp = p => import(new URL('js/' + p, root));
 const { G, V3, rng } = await imp('core.js'), W = await imp('world.js'), C = await imp('city.js'), { DISTRICTS } = await imp('districts.js');
-const { buildSilt } = await imp('silt.js'), { buildDeeps } = await imp('deeps.js'), D = await imp('deeplevels.js'), L = await imp('deeplife.js'), { P } = await imp('player.js'), { CODEX } = await imp('journal.js');
+const { buildSilt } = await imp('silt.js'), { buildDeeps, updateDeeps } = await imp('deeps.js'), D = await imp('deeplevels.js'), L = await imp('deeplife.js'), { P } = await imp('player.js'), { CODEX } = await imp('journal.js');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 const Y = -848, UP = V3(0, 1, 0);
 G.zone = 'city'; G.handles = [];
@@ -54,6 +54,11 @@ G.zone = 'city'; G.handles = [];
 const fake = (id, cx, cz, y) => { const x = (cx + .5) * 320, z = (cz + .5) * 320, nodes = [...Array(8)].map((_, i) => [x + Math.cos(i) * (6 + i * 4), y, z + Math.sin(i) * (6 + i * 4)]); return { id, name: id, zone: 'city', x, y, z, pos: V3(x, y, z), pads: [{ x, y, z: z - 30 }], spots: { spawn: { x, y, z } }, nodes, links: nodes.map((_, i) => nodes.map((_, j) => j).filter(j => j !== i)), npcs: [] }; };
 G.places.push(fake('halden', 0, 0, 0), fake('sump', -4, 4, -480), fake('keelside', -7, 6, -360));
 const silt = buildSilt(), deeps = buildDeeps(); G.places.push(silt, deeps); silt.spots.stair = V3(-536, -850, 820);
+// Actual mounted districts; the adjacent low Silt is inside the old 420m cull radius, but outside the Undercroft walls.
+silt.group.visible=true;
+updateDeeps(deeps.pos.clone().add(V3(0,1.5,0)),0); ok(!silt.group.visible,'roofed Undercroft interior still culls unreachable neighboring scenery');
+updateDeeps(silt.pos.clone().add(V3(0,1.5,0)),0); ok(silt.group.visible&&deeps.group.visible,'ordinary camera on adjacent low Silt deck retains the works even inside the Undercroft radius');
+updateDeeps(deeps.pos.clone().add(V3(0,35,0)),0); ok(silt.group.visible,'above the Undercroft the adjacent works remain visible');
 const tiles = D.buildDeepLevels(); G.places.push(...tiles); D.initDeepLevels();
 if (tiles.some(tile => Object.hasOwn(tile, 'B'))) throw new Error('Built deep tile retains temporary geometry builder');
 const T = Object.fromEntries(tiles.map(t => [t.id, t])), w = (id, x, z) => [T[id].x + x, T[id].z + z];
