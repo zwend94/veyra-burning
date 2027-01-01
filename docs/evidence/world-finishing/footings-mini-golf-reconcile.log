@@ -1,0 +1,40 @@
+# Footings mini-golf exact geometry and gameplay layout review
+Required Integration/Acceptance run 53098119078 (jobs 164424871078,164427787222) blocked merge at 229/230: node-mini-golf ERR_ASSERTION on both tries.
+Review run 53099343283 measured original candidate failure and main pass; run 53099515370 independently verified unchanged full layout hash on both exact revisions.
+No gameplay/collision or runtime changes in the corrected candidate. Old static cost retained as a baseline plus exact authored crate geometry delta: (12+8+6) existing crate sites × (16-1) boxes × 12 triangles = 4,680 triangles. B.solid originally called B.b and B.col, and candidate drawCrate substitutes visual B.b only, retaining one identical B.col. Actual render draws stay 11 static, 20 combined. Source mini-golf.js and mini-golf-ui.js exact matched blobs 699c76fdf22ce4d72e7af714f0e2e88630122918 and 5f21e35a4490fb9bb9df24b9ca41869e42cc16f5. Prior candidate route and figure gates preserved. The same native mini-golf corrected fixture passed earlier exact #650 runtime locally (stdin/read-only), full ordinary test path. Exact corrected final-head verification pending.
+
+## Job 164428550407
+2027-01-01T06:16:01.5267003Z commit 5b2632608212a2ee767601550de5f80e926ec1db, tree 69424d9a6037c1d264907bf8675742e18d45671c
+2027-01-01T06:16:01.6003197Z ok nine distinct holes, physics, capped recovery, scoring and one-time reward
+2027-01-01T06:16:01.9153522Z ok actual native mini-golf sheet: interrupted capture, preset Enter/gamepad, ordinary touch duplicate protection and unchanged incomplete state
+2027-01-01T06:16:02.2716910Z AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+2027-01-01T06:16:02.2717396Z + actual - expected
+2027-01-01T06:16:02.2717550Z 
+2027-01-01T06:16:02.2717646Z   {
+2027-01-01T06:16:02.2717858Z     draws: 11,
+2027-01-01T06:16:02.2718108Z +   triangles: 115150
+2027-01-01T06:16:02.2718368Z -   triangles: 110470
+2027-01-01T06:16:02.2718693Z   }
+2027-01-01T06:16:02.2718837Z 
+2027-01-01T06:16:02.2719223Z     at file:///home/runner/work/veyra-burning/veyra-burning/tests/mini-golf.mjs:77:9 {
+2027-01-01T06:16:02.2719768Z   generatedMessage: true,
+2027-01-01T06:16:02.2720064Z   code: 'ERR_ASSERTION',
+2027-01-01T06:16:02.2720386Z   actual: { draws: 11, triangles: 115150 },
+2027-01-01T06:16:02.2720809Z   expected: { draws: 11, triangles: 110470 },
+2027-01-01T06:16:02.2721242Z   operator: 'deepStrictEqual',
+2027-01-01T06:16:02.2721595Z   diff: 'simple'
+2027-01-01T06:16:02.2721873Z }
+
+## Job 164428550677
+2027-01-01T06:16:01.0433851Z commit 72d72ec213c4001d9aa31de1537e6ffb70092135, tree 4f3412a8242548320003b1437332ec52e3ea077d
+2027-01-01T06:16:01.0962284Z ok nine distinct holes, physics, capped recovery, scoring and one-time reward
+2027-01-01T06:16:01.3526743Z ok actual native mini-golf sheet: interrupted capture, preset Enter/gamepad, ordinary touch duplicate protection and unchanged incomplete state
+2027-01-01T06:16:01.8624293Z Footings actual 2 reclaimed dining booths, 6 draws/1308 tris/13896 shared bytes; graph, Mabry service, Braxton live round and ordinary routes/eviction PASS { draws: 11, triangles: 110470 }
+
+## Job 164429099025
+2027-01-01T06:17:40.0108063Z commit 5b2632608212a2ee767601550de5f80e926ec1db, tree 69424d9a6037c1d264907bf8675742e18d45671c
+2027-01-01T06:17:40.7204848Z {"boxes":463,"nodes":379,"links":379,"sha":"51eb3df54cd544c56a6bf37484f4ac94171d80c95d43ee9c471c3364194bc363"}
+
+## Job 164429099222
+2027-01-01T06:17:40.4939661Z commit 72d72ec213c4001d9aa31de1537e6ffb70092135, tree 4f3412a8242548320003b1437332ec52e3ea077d
+2027-01-01T06:17:41.0584690Z {"boxes":463,"nodes":379,"links":379,"sha":"51eb3df54cd544c56a6bf37484f4ac94171d80c95d43ee9c471c3364194bc363"}
