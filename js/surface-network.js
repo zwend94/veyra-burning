@@ -9,7 +9,7 @@ import {urbanRoad,urbanY,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urb
 import {GLASSWAY,GLASSWAY_RAMP,GLASSWAY_ANCHOR,GLASSWAY_PARKING,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './compact-glassway.js';
 import {compactBoulevardPlan,boulevardFronted} from './connected-worlds-plan.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
-import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
+import {METRO_ROADS,metroGround,BLOCK,metroRoute} from './metro-plan.js';
 import {ensureFabric,updateFabric,releaseFabric} from './metropolitan-fabric.js';
 import {rowsRoad,rowsMap,rowsMapArea,rowsDirections,ensureConcordRows,updateConcordRows,releaseConcordRows} from './concord-rows.js';
 import {DRAIN_ROAD,drainSupport,drainDirections,ensureDrainRoad,updateDrainRoad,releaseDrainRoad} from './drain-road.js';
@@ -213,7 +213,7 @@ const pathCache=new Map();
 function walkInside(id,a,b){
   const place=G.places.find(p=>p.id===id);if(!place)return null;
   const radius=G.mode==='drive'?2.75:.65,k=[id,radius,...a.map(Math.round),...b.map(Math.round)].join(',');
-  if(!pathCache.has(k)){pathCache.set(k,districtGroundPath(place,a,b,{radius}));if(pathCache.size>64)pathCache.delete(pathCache.keys().next().value);}
+  if(!pathCache.has(k)){pathCache.set(k,districtGroundPath(place,a,b,{radius,allowPads:G.mode==='foot'}));if(pathCache.size>64)pathCache.delete(pathCache.keys().next().value);}
   return pathCache.get(k);
 }
 export function surfaceDirections(me,q,skipGlassway=false){
@@ -274,7 +274,10 @@ export function surfaceDirections(me,q,skipGlassway=false){
 const inQuarter=(x,z)=>x>=BLOCK.x0&&x<=BLOCK.x1&&z>=BLOCK.z0&&z<=BLOCK.z1;
 function directionsFromNetwork(me,q,prefix=null){
   const quarter=id=>['concord','tacet','legation'].includes(id);
-  const to=SURFACE_IDS.includes(q.id)?q.id:quarter(q.id)||inQuarter(q.x,q.z)&&Math.abs((q.y??180)-180)<20?'concord':nearDistrict(q);
+  if(q.id?.startsWith('metro:')&&(quarter(me.place?.id)||inQuarter(me.x,me.z))){
+    return metroRoute({x:me.x,y:me.y??me.place?.y,z:me.z},q);
+  }
+  const to=SURFACE_IDS.includes(q.id)?q.id:q.id?.startsWith('metro:')?'concord':quarter(q.id)||inQuarter(q.x,q.z)&&Math.abs((q.y??180)-180)<20?'concord':nearDistrict(q);
   if(!to)return null;
   let from=quarter(me.place?.id)?'concord':me.place?.id,route=[];
   if(SURFACE_IDS.includes(from)||from==='concord'){
@@ -299,7 +302,15 @@ function directionsFromNetwork(me,q,prefix=null){
     steps.push(r.pedestrian?`Use the pedestrian link to ${cityNames[r.to]}.`:`Follow the city street to ${cityNames[r.to]}.`);
   }
   if(to==='pier'&&G.mode==='drive')steps.push('Park clear of the road, then walk the marked Pier approach beside the landing pad.');
-  else if(to==='concord'){if(q.x!=null)legs.push({place:'concord',pts:[[route.at(-1).points.at(-1)[0],route.at(-1).points.at(-1)[2]],[q.x,q.z]]});}
+  else if(to==='concord'){
+    if(q.id?.startsWith('metro:')){
+      const end=route.at(-1).points.at(-1);
+      const quarterRoute=metroRoute({x:end[0],y:end[1],z:end[2]},q);
+      if(!quarterRoute)return null;
+      steps.push(...quarterRoute.steps);
+      legs.push(...quarterRoute.legs);
+    }else if(q.x!=null)legs.push({place:'concord',pts:[[route.at(-1).points.at(-1)[0],route.at(-1).points.at(-1)[2]],[q.x,q.z]]});
+  }
   else if(q.x!=null&&q.z!=null)addInside(to,route.at(-1).points.at(-1),[q.x,q.y??route.at(-1).points.at(-1)[1],q.z]);
   return {steps,legs};
 }

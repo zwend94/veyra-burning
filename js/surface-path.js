@@ -1,12 +1,12 @@
 // Small in-district navigation grid, derived from existing collision and pad
 // footprints. Build only when planning; do not render paths through buildings.
 const overlaps=(b,x,z,r,y,h)=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<y+h&&b.y1>y+.05;
-export function districtGroundPath(place,from,to,{radius=2.75,step=3}={}){
+export function districtGroundPath(place,from,to,{radius=2.75,step=3,allowPads=false}={}){
   if(!place||!from||!to)return null;
   const y=place.y,boxes=place.boxes,base=boxes.filter(b=>Math.abs(b.y1-y)<.01&&b.x1-b.x0>5&&b.z1-b.z0>5);
   const walls=boxes.filter(b=>b.y0<y+3.4&&b.y1>y+.05);
-  const clear=(x,z)=>base.some(b=>b.x0+radius<=x&&b.x1-radius>=x&&b.z0+radius<=z&&b.z1-radius>=z)
-    &&!(place.pads||[]).some(p=>Math.hypot(p.x-x,p.z-z)<16+radius)&&!walls.some(b=>overlaps(b,x,z,radius,y,3.4));
+  const clear=(x,z)=>base.some(b=>allowPads?b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z:b.x0+radius<=x&&b.x1-radius>=x&&b.z0+radius<=z&&b.z1-radius>=z)
+    &&(allowPads||(place.pads||[]).every(p=>Math.hypot(p.x-x,p.z-z)>=16+radius))&&!walls.some(b=>overlaps(b,x,z,radius,y,3.4));
   return boundedGroundPath([from[0],from[2]],[to[0],to[2]],{clear,center:[place.x,place.z],step,extent:155});
 }
 // Same finite local path search with an injected support/clearance query.

@@ -429,6 +429,24 @@ assert.equal(towers,0,'no tower stands in the Concord Road');
 assert.equal(N.surfaceRoute('halden','concord').length,1);assert.equal(N.surfaceRoute('collegium','concord').length,1,'direct local compact connection replaces two-link Halden detour');assert.equal(N.surfaceRoute('collegium','concord')[0].to,'concord');
 G.mode='drive';const way=N.surfaceDirections({x:160,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
 assert.ok(way?.steps.some(t=>/Dominion Quarter/.test(t)),'directions from Halden take the Concord Road');G.mode='foot';
+
+// Foot routing may leave a landing pad; vehicle routing keeps the pad circle
+// excluded. Direction composition also delegates vertical targets to the
+// quarter's existing lift and surface-route authority.
+const {districtGroundPath}=await imp('surface-path.js');
+const haldenPath=districtGroundPath(halden,[284,0,160],[87,0,55],{radius:.65,allowPads:true});
+assert.ok(haldenPath,'a pedestrian leaves the Halden east pad and joins the Concord Road');
+assert.equal(districtGroundPath(halden,[284,0,160],[87,0,55],{radius:2.75,allowPads:false}),null,'a vehicle does not treat the landing pad as a pedestrian route');
+const spawnWay=N.surfaceDirections({x:284,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
+const spawnStart=spawnWay?.legs?.[0]?.pts?.[0];
+assert.ok(spawnStart?.[0]===284,'Halden spawn guidance starts at the player supported position');
+for(const [id,step] of [['metro:tally',/Legation service lift/],['metro:walk',/Boulevard lift/],['metro:observation',/Ministry lift/]]) {
+  const marker=P.MARKERS.find(m=>m.id===id);
+  const target={id,x:marker.p[0],y:marker.p[1],z:marker.p[2]};
+  const foot=N.surfaceDirections({x:284,y:0,z:160,place:halden},target);
+  assert.ok(foot?.steps.some(t=>step.test(t)),id+' uses the existing vertical route');
+  assert.ok(foot?.legs.some(l=>l.surface||l.place==='concord'),id+' has connected quarter legs');
+}
 report.road={metres:Math.round(length)};
 report.drive={streets:P.STREETS.length,roads:P.METRO_ROADS.length,frames:driven};
 const def=groundFor('city','apron-runabout');
