@@ -3,23 +3,34 @@
 const { run } = require('./lib.cjs');
 const phone = process.argv.includes('phone'), tag = phone ? 'phone' : 'desktop';
 run(async p => {
+  // lib.p.sim deliberately exposes raw VB.step(), which bypasses the actual
+  // frame loop's pause check. A real player does not advance economy during menus.
+  const ordinaryStep = seconds => p.evaluate(seconds => {
+    const dt = 1 / 60, n = Math.round(seconds / dt);
+    let steps = 0;
+    for (let i = 0; i < n && !VB.G.frozen; i++) { VB.step(dt); steps++; }
+    return steps;
+  }, seconds);
   const press = async locator => {
     const b = typeof locator === 'string' ? p.locator(locator) : locator;
     await b.waitFor({ timeout: 8000 }); await p.waitForTimeout(240);
     if (phone) await b.tap(); else await b.click();
-    await p.sim(.16);
+    await ordinaryStep(.16);
   };
   const button = (name, scope = p) => scope.getByRole('button', { name, exact: true });
   const pause = async () => {
-    if (phone) await press('.tb[data-act="menu"]'); else { await p.keyboard.press('KeyP'); await p.sim(.18); }
+    if (phone) await press('.tb[data-act="menu"]'); else { await p.keyboard.press('KeyP'); await ordinaryStep(.18); }
     await button('Missions').waitFor();
   };
   const read = () => p.evaluate(() => {
-    const { G, missions } = VB, model = missions.journal();
+    const { G, missions } = VB, prior = JSON.stringify(G.flags), model = missions.journal();
+    if (JSON.stringify(G.flags) !== prior) throw Error('Synchronous journal read mutated saved flags');
     return { active: model.active.filter(o => o.id === 'job:fac_traders1').map(o => o.title),
       slate: model.available.filter(o => o.id.startsWith('offer:fac_')).map(o => ({ id: o.id, title: o.title, who: o.giver, busy: !!o.busy, pos: o.pos?.toArray() })),
       done: model.completed.filter(o => /^done:fac_/.test(o.id)), membership: G.flags.fac, credits: G.credits,
-      job: missions.jobKind(), flags: JSON.stringify(G.flags) };
+      job: missions.jobKind(), flags: JSON.stringify(G.flags),
+      progression: JSON.stringify({ story: G.story, rep: G.rep, xp: G.rpg.xp, level: G.rpg.level,
+        standing: G.rpg.standing, inventory: G.rpg.inventory, cargo: G.cargo }) };
   });
   const insist = (c, label) => { p.ok(!!c, label); if (!c) throw Error(label); };
   await p.evaluate(async () => {
@@ -59,7 +70,7 @@ run(async p => {
     return null;
   });
   insist(approach, 'a clear native approach to Ngozi at the real registered giver');
-  await p.sim(.18);
+  await ordinaryStep(.18);
   const before = await read();
   insist(before.slate.map(o => o.id).join() === 'offer:fac_traders1,offer:fac_traders2' && before.slate.every(o => o.who === 'ngozi' && !o.busy && o.pos.every((v, i) => Math.abs(v - approach.target[i]) < .01)), 'only the two rank-eligible Trader contracts at the actual native giver are offered');
   await pause(); await press(button('Missions'));
@@ -75,8 +86,8 @@ run(async p => {
   // ordinary mission list. Reselect the exact offer through the actual chart.
   if (phone) {
     await press(button('Clear', card));
-    insist(await p.locator('.map .mission-pins').isVisible(), 'Clear restores the actual mission list');
-    await press(p.locator('.map .mission-pins').getByRole('button', { name: 'Mission available: The stall round · Ngozi', exact: true }));
+    insist(await p.locator('.map .panel-list [role="group"][aria-label="Chart missions"]').isVisible(), 'Clear restores the actual mission list');
+    await press(p.locator('.map .panel-list [role="group"][aria-label="Chart missions"]').getByRole('button', { name: 'Mission available: The stall round · Ngozi', exact: true }));
     insist(/The stall round/.test(await card.innerText()), 'the restored list can select the same mission again');
   }
   // The ordinary marker is automatically cleared by the HUD when we are
@@ -90,31 +101,50 @@ run(async p => {
   const waypoint = await p.evaluate(() => VB.G.waypoint && { zone: VB.G.waypoint.zone, label: VB.G.waypoint.label, pos: VB.G.waypoint.pos.toArray() });
   console.log(JSON.stringify({ waypoint, expectedGiver: before.slate[0].pos, actualGiver: approach.target }));
   insist(waypoint?.zone === 'city' && /stall round/i.test(waypoint.label) && waypoint.pos.every((v, i) => Math.abs(v - before.slate[0].pos[i]) < .01), 'ordinary map action tracks the native giver coordinate');
-  await p.sim(.16);
-  insist(await p.evaluate(() => !VB.G.waypoint), 'nearby ordinary waypoint clears on arrival after the next frame');
+  const immediately = await read();
+  // Actual map opening records its separate onboarding acknowledgement.
+  // Before any resumed frame all other flags must be byte-identical.
+  const priorFlags = JSON.parse(before.flags), immediateFlags = JSON.parse(immediately.flags);
+  for (const f of [priorFlags, immediateFlags]) if (f.tips) { delete f.tips.map; if (!Object.keys(f.tips).length) delete f.tips; }
+  const stateDiff = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => ({ key: k, before: a[k], after: b[k] }));
+  const sameContract = a => a.credits === before.credits && !a.job && a.progression === before.progression &&
+    JSON.stringify(a.membership) === JSON.stringify(before.membership) &&
+    JSON.stringify(a.slate) === JSON.stringify(before.slate) &&
+    JSON.stringify(a.done) === JSON.stringify(before.done) &&
+    JSON.stringify(a.active) === JSON.stringify(before.active);
+  const pausedDiff = stateDiff(priorFlags, immediateFlags);
+  if (pausedDiff.length) console.log(JSON.stringify({ pausedDiff }));
+  insist(!pausedDiff.length && sameContract(immediately), 'journal and waypoint do not accept, reward or change membership');
+  insist(await p.evaluate(() => { const prior = JSON.stringify(VB.G.flags); for (let i = 0; i < 5; i++) VB.missions.journal(); return prior === JSON.stringify(VB.G.flags); }), 'repeated journal reads change no saved flag');
+  const resumedSteps = await ordinaryStep(.16);
+  insist(resumedSteps > 0 && await p.evaluate(() => !VB.G.waypoint), 'nearby ordinary waypoint clears on arrival after the next frame');
   const afterRead = await read();
-  // Opening the actual map can mark its separate onboarding tip done. No
-  // other flag is allowed to change, and pure journal reads change no flag.
-  const priorFlags = JSON.parse(before.flags), afterFlags = JSON.parse(afterRead.flags);
-  // Normalize only the existing map-coach acknowledgement, not other state.
-  for (const f of [priorFlags, afterFlags]) if (f.tips) { delete f.tips.map; if (!Object.keys(f.tips).length) delete f.tips; }
-  insist(JSON.stringify(priorFlags) === JSON.stringify(afterFlags) && afterRead.credits === before.credits && !afterRead.job, 'journal and waypoint do not accept, reward or change membership');
-  insist(await p.evaluate(() => { const before = JSON.stringify(VB.G.flags); for (let i = 0; i < 5; i++) VB.missions.journal(); return before === JSON.stringify(VB.G.flags); }), 'repeated journal reads change no saved flag');
+  // The only normal time-dependent save change during these few gameplay
+  // frames is the existing market tick. Replay that exact public function on
+  // a clone; no game mutation, no random events excused, no broad whitelist.
+  const predicted = await p.evaluate(async ({ flags, steps }) => {
+    const E = await import('/js/economy.js'), copy = JSON.parse(flags);
+    for (let i = 0; i < steps; i++) E.tick(copy, 1 / 60, () => { throw Error('unexpected market event crossed this short fixture'); });
+    return copy;
+  }, { flags: immediately.flags, steps: resumedSteps });
+  const resumedDiff = stateDiff(predicted, JSON.parse(afterRead.flags));
+  if (resumedDiff.length) console.log(JSON.stringify({ resumedDiff }));
+  insist(!resumedDiff.length && sameContract(afterRead), 'resuming advances only the exact normal market clock, not faction/economic/progression rewards');
   // The existing giver retains authority to accept the actual faction contract.
-  await p.sim(.15);
+  await ordinaryStep(.15);
   // Real movement from the swept approach. Touch uses the existing virtual
   // joystick input path; desktop uses held W. No synthetic quest callbacks.
   if (phone) await p.evaluate(() => B.key('KeyW', true)); else await p.keyboard.down('KeyW');
   for (let i = 0; i < 36; i++) {
     if (await p.evaluate(() => document.querySelector('.prompt')?.innerText.includes('Talk to Ngozi'))) break;
-    await p.sim(.1);
+    await ordinaryStep(.1);
   }
   if (phone) await p.evaluate(() => B.key('KeyW', false)); else await p.keyboard.up('KeyW');
-  await p.sim(.12);
+  await ordinaryStep(.12);
   const walked = await p.evaluate(({ start }) => ({ distance: Math.hypot(VB.P.pos.x - start[0], VB.P.pos.z - start[2]), touchStick: !!B.used?.stick,
     prompt: document.querySelector('.prompt')?.innerText || '' }), approach);
   insist(walked.distance > 1 && (!phone || walked.touchStick) && /Talk to Ngozi/.test(walked.prompt), 'ordinary walk reaches the real physical Talk prompt');
-  if (phone) await press('.tb[data-act="act"]'); else { await p.keyboard.press('KeyE'); await p.sim(.18); }
+  if (phone) await press('.tb[data-act="act"]'); else { await p.keyboard.press('KeyE'); await ordinaryStep(.18); }
   const talk = p.locator('.talk');
   const choose = async (name) => {
     const pick = talk.getByRole('button', { name, exact: true });
@@ -139,7 +169,7 @@ run(async p => {
   await press(button('Continue'));
   if (await p.locator('.slots button').count()) await press(p.locator('.slots button').first());
   await p.waitForFunction(() => VB.G.mode === 'foot' && !VB.ui.isOpen(), null, { polling: 100, timeout: 30000 });
-  await p.sim(.4);
+  await ordinaryStep(.4);
   const continued = await read();
   insist(continued.job === 'fac_traders1' && continued.slate.length === 1 && continued.slate[0].busy && continued.membership.in.traders === 2 && continued.credits === taken.credits, 'ordinary Continue restores membership, job, busy discovery, and unchanged credits');
   await pause(); await press(button('Abandon job'));
