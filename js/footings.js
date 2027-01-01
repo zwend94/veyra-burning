@@ -1,6 +1,8 @@
 // The Footings: a walled street district on the city floor, directly under the Sump, whose central pillar comes down in the middle of the square.
 // Built with the Silt's district builder; own rng stream and flat tints, so nothing elsewhere moves. Reached only by lift.
 import { THREE, G, V3, Kit, rng, clamp, sign } from './core.js';
+import { SURF } from './urban.js';
+import { drawCrate } from './cargo-dress.js';
 import { roots, addProvider, solid } from './world.js';
 import { linkNodes, populate, addNamed } from './crowd.js';
 import { builder } from './silt.js';
@@ -21,6 +23,9 @@ const HULLS = [0x65544a, 0x505c60, 0x745844, 0x5c5653, 0x4c5e55, 0x7a604d, 0x5d4
 // lift cages: x, z, sign. Order matters to initFootLifts
 export const CAGES = [[-24, -22], [84, -92], [116, -92], [84, 94], [116, 94]];
 
+// The city's own footings: wet slabs underfoot, poured walls, brick tenements and a lot of rusting iron.
+const UNDERTOWN = { surface: { grime: 1, brick: [.7, .24], paving: 2.2, puddles: .6, damp: .5, moss: [0x3b4a2c, .45], panel: [2.8, 1.9, .35] } };
+const UNDER_SURFACES = { ground: SURF.paving, of: new Map([[DARK, SURF.metal], [IRON, SURF.metal], [RUST, SURF.metal], [CONC, SURF.masonry], [WALL, SURF.masonry], [0x454039, SURF.paving], [0x4a3626, SURF.wood], ...HULLS.map(c => [c, SURF.masonry])]) };
 function build(B) {
   const r = rng(91033), K = B.K, rr = (a, b) => a + r() * (b - a), pk = a => a[Math.floor(r() * a.length)];
   // street level: wet slab, patched
@@ -97,7 +102,7 @@ function build(B) {
 
   // stalls, crates and barrels: something to walk round
   const barrel = (x, z) => { B.cyl(x, .7, z, .6, .6, 1.4, pk([RUST, 0x3a4a30, 0x2b3a44]), { seg: 9 }); B.col(x, z, 1.2, 1.2, 0, 1.4); };
-  const crate = (x, z, s = 1.4) => B.solid(x, z, s, s, 0, s, pk([0x4a3626, 0x3a3e40, RUST]));
+  const crate = (x, z, s = 1.4) => { drawCrate(B.b, x, z, s, s, 0, s, pk([0x4a3626, 0x3a3e40, RUST])); B.col(x, z, s, s, 0, s); };
   function stall(x, z, c) {
     B.solid(x, z, 5, 1.6, 0, 1.1, 0x4a3626); for (const s of [-1, 1]) B.solid(x + s * 2.4, z - .9, .2, .2, 0, 3.1, IRON);
     B.b(x, z - .2, 5.4, 2.6, 3.1, 3.25, c); B.b(x, z + 1.08, 5.4, .08, 2.8, 3.1, c); B.b(x, z - .2, 2, .2, 2.95, 3.1, SOD, { glow: 1.8 });
@@ -181,7 +186,7 @@ export const suspendFootGolf=()=>{golfKiosk?.suspend();publicSeating?.suspend();
 
 const cutSupply = () => G.flags.ug?.ch === 12 && G.flags.ug.ending === 'floor';
 export function buildFootings({seatingAcquire,seatingManifest}={}) {
-  const B = builder(FOOTINGS); build(B); const pl = B.done(), X = pl.x, Z = pl.z; pl.floor = true; pl.noTaxi = true; pl.home = 'sump'; roots.city.add(pl.group);
+  const B = builder(FOOTINGS, UNDERTOWN, UNDER_SURFACES); build(B); const pl = B.done(), X = pl.x, Z = pl.z; pl.floor = true; pl.noTaxi = true; pl.home = 'sump'; roots.city.add(pl.group);
   addProvider('city', (x, z, r, o) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) o.push(k); });
   // A single bounded flooded strip marks the Bell's aftermath; it does
   // not close or move a route, pad, character or recovery marker.

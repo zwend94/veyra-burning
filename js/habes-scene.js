@@ -2,13 +2,14 @@
 // collision. Every habitable entrance is physically open and floor-supported.
 import {THREE,V3,Kit,rng,sign,G} from './core.js';
 import {createNaturalSet,fillPatch} from './natural-scatter.js';
-import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,DIRECT_ROADS,HABES_MODELS} from './habes-data.js';
+import {createMeadow,pavedMask,boxLookup} from './ground-cover.js';
+import {height,roadDistance,carve,EDGE,DISTRICTS,POINTS,ROADS,DIRECT_ROADS,HABES_MODELS} from './habes-data.js';
 import {roadPlan,roadMeshBuffers} from './road.js';
 import {dressSilverfallWater} from './habes-waterfall.js';
 import {habesKit} from './habes-kit.js';
 import {buildGlassmere} from './habes-palace.js';
 import {buildRegions} from './habes-regions.js';
-import {buildHabesGround} from './habes-terrain.js';
+import {buildHabesGround,drawnHeight} from './habes-terrain.js';
 import {habesStone} from './habes-look.js';
 import {indexStaticBatch} from './static-buffers.js';
 import {createPlanetSky} from './planet-sky.js';
@@ -45,11 +46,13 @@ export function buildHabesScene(){
    K.taper(x,h+2,z,w+2,2.6,d+2,.65,.65,C.roof,o);
    for(const s of [-1,1])for(let j=0;j<3;j++)box(x+s*(w/2+.49),h*.58,z-d/3+j*d/3,.06,h*.35,2.2,C.jade,false);
  }
+ // Trees and flowers planted by the venues below; the natural set grows them once it exists.
+ const grown=[];
  function planter(x,z,r){
   box(x,.35,z,r*2,.7,r*2,C.stone);
   K.box(x,.73,z,r*1.8,.12,r*1.8,C.grass,o);
-  K.cyl(x,2,z,.15,.23,2.5,0x795a3c,{seg:7,flat:true});
-  K.sph(x,4,z,r*2,4,r*2,0x547a4e,o);
+  grown.push(['tree','orchard',x,.78,z,.75+r*.12]);
+  for(let i=0;i<4;i++)grown.push(['plant','skyflax',x+(i%2?1:-1)*r*.55,.78,z+(i<2?1:-1)*r*.55,.8]);
  }
  // Grand avenue, landing plaza and palace with a true open public colonnade.
  pavement(0,20,38,177);pavement(0,-27,125,56);pavement(0,103,34,34,C.night,.10);
@@ -116,7 +119,7 @@ export function buildHabesScene(){
        box(x+s*11,.45,z-17,1,.9,10,C.trim);box(x+s*7,.44,z-18,5,.88,1.1,C.jade);
        box(x+s*44,.4,z-18,13,.8,13,C.stone);
        box(x+s*44,.84,z-18,11,.08,11,C.grass,false);
-       for(let j=0;j<3;j++){const xx=x+s*44-3+j*3;K.cyl(xx,2.2,z-18,.17,.28,2.7,0x795a3c,{seg:6,flat:true});K.sph(xx,3.8,z-18,3,3,3,0x507b5a,o);}
+       for(let j=0;j<3;j++){const xx=x+s*44-3+j*3;grown.push(['tree','orchard',xx,.88,z-18,.85]);}
      }
      // Layered ivory spillway facing east/west, with stone parapet at the
      // water edge. Existing governor and private review positions untouched.
@@ -134,7 +137,7 @@ export function buildHabesScene(){
        wall(hx+side*7,hz+10,6,.8,5,C.stone);
        box(hx+side*6,1,hz-4,4,2,5,C.stone);
        box(hx+side*6,2.05,hz-4,3.4,.12,4.2,C.grass,false);
-       for(let j=0;j<3;j++)K.sph(hx+side*6-1+j,2.5,hz-4,.85,.8,.85,0x6d9c66,o);
+       for(let j=0;j<3;j++)grown.push(['plant','rosebed',hx+side*6-1+j,2.11,hz-4,.9]);
      }
      // Public strategy table in the open greenhouse, separate from the
      // provisions desk and aisle. Same garden rules as the Quiet Isle venue.
@@ -144,7 +147,7 @@ export function buildHabesScene(){
      box(hx,5.3,hz,23,.6,21,C.trim);K.taper(hx,6.4,hz,22,1.6,20,.72,.8,C.roof,o);
      for(const zz of [hz+16,hz+25])for(const s of [-1,1]){
        const xx=hx+s*6;box(xx,.35,zz,8,.7,6,C.stone);box(xx,.76,zz,6,.12,5,C.grass,false);
-       for(let j=0;j<3;j++)K.sph(xx-2+j*2,1.4,zz,1.2,1.3,1.2,0x62945f,o);
+       for(let j=0;j<3;j++)grown.push(j%2?['shrub','topiary',xx-2+j*2,.82,zz,.55]:['plant','rosebed',xx-2+j*2,.82,zz,1.1]);
      }
    } else if(d.id==='tessivar-quay'){
      // Passenger shop is now visibly sheltered at its established physical
@@ -230,15 +233,16 @@ export function buildHabesScene(){
  const H=habesKit(boxes,K);buildGlassmere(H,height);buildRegions(H,height);
  // Glassmere's avenue gardens are grown by the natural kit: its trees and flower beds, with the lawn, shrubs and
  // stone between them. Collision is what the old trees recorded; the understory is walk-through, like the beds were.
- const nat=createNaturalSet('habes',{quality:G.quality??2,seed:31});group.add(nat.group);
- const KIND={cypress:['cypress',1.02],broad:['broad',.95],bloom:['blossom',.95]};
+ const nat=createNaturalSet('habes',{quality:G.quality??2,seed:31,far:950});group.add(nat.group);
+ const KIND={cypress:['cypress',1.02],broad:['broad',.95],bloom:['blossom',.95],palm:['palm',1.15],pine:['pine',.95],orchard:['orchard',1]};
  for(const t of H.nat.trees){const [name,k]=KIND[t.kind];nat.add('tree',name,t.x,t.g,t.z,t.sc*k,t.ry,(t.x*7+t.z)%10/10);}
- const bedFlower=c=>c===0x8a6fb8?'irisbed':'marigold';
+ for(const [i,[family,name,x,y,z,k]] of grown.entries())nat.add(family,name,x,y,z,k,i*2.4,(i*3%7)/7);
+ const bedFlower=c=>c===0x8a6fb8?'irisbed':c===0xe6b9c8?'rosebed':'marigold';
  for(const b of H.nat.beds){const nx=Math.max(2,Math.round(b.w/2.2)),nz=Math.max(2,Math.round(b.d/2.2));
-  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=b.x+((i+.5)/nx-.5)*b.w*.9+(((i*7+j*3)%5)-2)*.12,z=b.z+((j+.5)/nz-.5)*b.d*.9+(((i*5+j*11)%5)-2)*.12;nat.add('plant',bedFlower(b.c),x,height(x,z)+.02,z,1,i*2.1+j,.5);}
-  nat.add('cover','clover',b.x,height(b.x,b.z)+.02,b.z,Math.max(b.w,b.d)/2.2,0,.5);}
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=b.x+((i+.5)/nx-.5)*b.w*.9+(((i*7+j*3)%5)-2)*.12,z=b.z+((j+.5)/nz-.5)*b.d*.9+(((i*5+j*11)%5)-2)*.12;nat.add('plant',bedFlower(b.c),x,Math.max(height(x,z),b.g)+.02,z,1,i*2.1+j,.5);}
+  nat.add('cover','clover',b.x,Math.max(height(b.x,b.z),b.g)+.02,b.z,Math.max(b.w,b.d)/2.2,0,.5);}
  const inPool=(x,z)=>Math.abs(Math.abs(x)-25)<10&&Math.abs(z-16)<13;
- const gardenClear=(x,z,pad)=>Math.abs(x)>9&&roadDistance(x,z)>9&&!inPool(x,z)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)&&!H.nat.trees.some(t=>Math.hypot(t.x-x,t.z-z)<3+pad*.5)&&!H.nat.beds.some(b=>Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.z-z)<b.d/2+pad);
+ const gardenClear=(x,z,pad)=>Math.abs(x)>19+pad*.5&&!(z>84&&Math.abs(x)<22+pad)&&roadDistance(x,z)>9&&!inPool(x,z)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)&&!H.nat.trees.some(t=>Math.hypot(t.x-x,t.z-z)<3+pad*.5)&&!H.nat.beds.some(b=>Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.z-z)<b.d/2+pad);
  fillPatch(nat,{seed:5521,cx:0,cz:60,rx:72,rz:34,ground:height,clear:gardenClear,plan:[
   {family:'cover',names:['lawn','clover'],n:90,s:[.9,1.3],pad:1.4},{family:'shrub',names:['boxwood','flowering'],n:12,s:[.9,1.15],pad:3.4},
   {family:'plant',names:['lily','irisbed'],n:14,s:[.9,1.2],pad:2.2},{family:'rock',names:['rivered','jadestained','stoneScan','mossStones'],n:8,s:[.5,.8],pad:3}]});
@@ -268,15 +272,20 @@ export function buildHabesScene(){
  // Every attribute and triangle keeps its original value and order.
  for(const mesh of [...arch.children,...plants.children])indexStaticBatch(mesh.geometry);
  group.add(arch,plants);
+ const paved=pavedMask([...arch.children,...plants.children],height,EDGE),solid=boxLookup(boxes);
+ const meadow=createMeadow('habes',{quality:G.quality??2,seed:71,ground:drawnHeight,
+  mix:[['cover','lawn',7,1.15],['cover','clover',3,1],['plant','lily',.22,.62],['plant','marigold',.2,.62],['plant','irisbed',.22,.62]],
+  allow:(x,z)=>{const y=height(x,z);if(Math.hypot(x,z)>EDGE-6||y<-4||y>110||roadDistance(x,z)<8||carve(x,z)>.02||paved(x,z)||solid(x,z))return 0;return y<-.5?.35:y>60?.5:.82;}});
+ group.add(meadow.group);
  let disposed=false;
  return {
   group,boxes,fallbacks,
-  update(pos){if(!disposed&&pos){nat.setQuality(G.quality??2);nat.update(pos);}},
+  update(pos){if(!disposed&&pos){nat.setQuality(G.quality??2);nat.update(pos);meadow.setQuality(G.quality??2);meadow.update(pos);}},
   sky,
   dispose(){
    if(disposed)return;
    disposed=true;
-   nat.dispose();sky.dispose();
+   nat.dispose();meadow.dispose();sky.dispose();
    group.removeFromParent();
    group.traverse(m=>m.geometry?.dispose());
    for(const material of ownedMaterials){material.map?.dispose();material.dispose();}

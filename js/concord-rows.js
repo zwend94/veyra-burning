@@ -9,6 +9,8 @@ import { registerMerchant } from './merchants.js';
 import { acquireAsset, assetManifest } from './asset-library.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
+import { urbanMaterial, signMesh, SURF } from './urban.js';
+import { createNaturalSet } from './natural-scatter.js';
 
 // ---------------------------------------------------------------- the plan
 const WEST = -1280, EAST = 87, TOP = 104;               // the Concord Road's east-west leg (metro-plan.js METRO_ROADS)
@@ -23,6 +25,14 @@ export const NEIGHBORHOODS = [
   { id: 'rows-lamp', name: 'Lampwright Row', cx: -859, seed: 4139, folk: 24, wall: [0x5d5a7a, 0x6c6488, 0x4d5470], trim: 0x2a2840, neon: 0xffd27a, blurb: 'Glassworkers and lamp makers. They light the road for free and are smug about it.' },
   { id: 'rows-paper', name: 'Paper Mile', cx: -1109, seed: 4153, folk: 24, wall: [0xa59f90, 0x8b8a86, 0xb4ab98], trim: 0x3d3f4a, neon: 0xb98cff, blurb: 'Copyists, form-fillers and advocates, one short climb from the ministries that need them.' },
 ];
+// How each street is surfaced and what its shops are called. Names go on boards that face the walk.
+const LOOK = {
+  'rows-tally': { surface: { grime: .5, brick: [.62, .22], paving: 1.5, puddles: .25, panel: [2.2, 1.1, .35] }, signs: [['FIRST BELL BREAKFAST', '#ffb35c'], ['ROLLS BY THE DOZEN', '#ffe0a8'], ['BOOTS RESOLED', '#ff9a5c'], ['TALLY & SONS, WEIGHTS', '#ffd27a'], ['HOT PRESS LAUNDRY', '#9fe0d8'], ['STAMPS, STRING', '#f2e6c4']], plants: ['plane', 'marigold'], wall: SURF.masonry },
+  'rows-kettle': { surface: { grime: .7, brick: [.5, .18], paving: 1.2, puddles: .35, moss: [0x3a2a22, .35] }, signs: [['SEVEN SPICE HOUSE', '#ff7a4c'], ['KNIVES GROUND', '#ffd0a0'], ['THE SMALL KETTLE', '#ffb07a'], ['PICKLES, ALL SORTS', '#b8e07a'], ['SOUP UNTIL LATE', '#ffd27a'], ['COPPER MENDED', '#ff9a6a']], plants: ['plane', 'geranium'], wall: SURF.masonry },
+  'rows-rivet': { surface: { grime: 1, brick: [1.4, .7], paving: 2.6, puddles: .3, plate: .5, panel: [2.4, 1.6, .55] }, signs: [['GASKETS, ALL BORES', '#7fd8ff'], ['MOTORS REWOUND', '#9fe8ff'], ['BOLT LIBRARY', '#ffd27a'], ['HALF-PRICE HULLPLATE', '#7ff0d0'], ['WE FIX THAT', '#ffffff'], ['TYRES, TREADS', '#ffb35c']], plants: ['fir', 'paperbell'], wall: SURF.paint },
+  'rows-lamp': { surface: { grime: .3, brick: [.8, .3], paving: 1.8, puddles: .3, gloss: .2 }, signs: [['GLOBES BLOWN DAILY', '#ffd27a'], ['WICKS & MANTLES', '#ffb0d0'], ['SHADES TO ORDER', '#b98cff'], ['ANNET, LAMPWRIGHT', '#ffe6b0'], ['NEON BENT HERE', '#7fd8ff'], ['COLD GLASS BAR', '#9fe8d8']], plants: ['thorn', 'paperbell'], wall: SURF.masonry },
+  'rows-paper': { surface: { grime: .25, brick: [1.1, .42], paving: 2, puddles: .2, panel: [1.8, .9, .3] }, signs: [['FORMS FILLED', '#b98cff'], ['COPIES IN TRIPLICATE', '#f2e6c4'], ['ADVOCATE, 2ND FLOOR', '#c9b6ff'], ['INK BY THE PINT', '#9fc8ff'], ['SEALS RECUT', '#ffd27a'], ['APPEALS WRITTEN', '#ffb0a0']], plants: ['thorn', 'geranium'], wall: SURF.masonry },
+};
 const HALF = 125, PLAZA = 22;
 const ALLEYS = [25, 59];                                // offsets from the plaza centre, mirrored
 const HOUSES = [35, 49, 69, 83, 97, 111];               // house centres, 14 m each, mirrored
@@ -44,10 +54,11 @@ export const rowsHalfWidth = x => x < ROWS.x0 ? ROWS.lane + (ROWS.half - ROWS.la
 const box = p => ({ x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y - p.h / 2, y1: p.y + p.h / 2, z0: p.z - p.d / 2, z1: p.z + p.d / 2 });
 const jitter = (c, r) => { const k = .9 + r() * .2, f = s => Math.min(255, Math.round((c >> s & 255) * k)) << s; return f(16) | f(8) | f(0); };
 function plan(n) {
-  const r = rng(n.seed), pieces = [], models = [], lamps = [], at = (dx, z) => [n.cx + dx, rowY(n.cx + dx), z];
+  const r = rng(n.seed), L = LOOK[n.id], q = rng(n.seed + 977), pieces = [], models = [], lamps = [], signs = [], greens = [], at = (dx, z) => [n.cx + dx, rowY(n.cx + dx), z];
   const solid = (x, y, z, w, h, d, c, o = {}) => pieces.push({ x, y, z, w, h, d, c, solid: true, ...o });
   const deco = (x, y, z, w, h, d, c, glow = 0, o = {}) => pieces.push({ x, y, z, w, h, d, c, glow, ...o });
-  const slope = (x0, x1, z, d, c, lift = .03) => { const x = (x0 + x1) / 2; deco(n.cx + x, rowY(n.cx + x) + lift, z, (x1 - x0) / Math.cos(SLOPE), .05, d, c, 0, { rz: -SLOPE }); };
+  const board = (x, y, z, yaw, w) => signs.push({ cell: Math.floor(q() * L.signs.length), x, y, z, yaw, w, h: w / 4 }), grow = (family, name, x, y, z, s = 1) => greens.push([family, name, x, y, z, s, q() * 6.28, q()]);
+  const slope = (x0, x1, z, d, c, lift = .03) => { const x = (x0 + x1) / 2; deco(n.cx + x, rowY(n.cx + x) + lift, z, (x1 - x0) / Math.cos(SLOPE), .05, d, c, 0, { rz: -SLOPE, surf: SURF.paving }); };
 
   // paving: walks, plaza and the cross street at the neighborhood's edge
   for (const s of [-1, 1]) {
@@ -60,7 +71,7 @@ function plan(n) {
   for (const e of [-1, 1]) for (const s of [-1, 1]) for (const [i, off] of HOUSES.entries()) {
     const x = n.cx + e * off, y = rowY(x), terrace = e === 1 && i === 0;
     const h = terrace ? bridgeY - y : Math.min(ROOF - y, 8 + Math.floor(r() * 4) * 3), d = 14, z = s * (ROWS.walk + d / 2), face = s * ROWS.walk, c = jitter(n.wall[Math.floor(r() * 3)], r);
-    solid(x, y + h / 2 - 6, z, 14, h + 12, d, c, { far: true, house: true });
+    solid(x, y + h / 2 - 6, z, 14, h + 12, d, c, { far: true, house: true, surf: L.wall });
     // roofline
     if (!terrace) {
       const kind = Math.floor(r() * 3);
@@ -69,7 +80,7 @@ function plan(n) {
     } else {
       // roof garden reached by the footbridge: rails on three sides, open where the bridge lands
       for (const [rx, rz, rw, rd] of [[6.85, 0, .3, 14], [0, s * 6.85, 14, .3], [0, -s * 6.85, 14, .3]]) solid(x + rx, y + h + .55, z + rz, rw, 1.1, rd, n.trim);
-      for (const gx of [-2, 3]) { solid(x + gx, y + h + .35, z + s * 5, 3.4, .7, 1.4, 0x6a5a48); deco(x + gx, y + h + .95, z + s * 5, 3, .7, 1.1, 0x5f7d4a); }
+      for (const gx of [-2, 3]) { solid(x + gx, y + h + .35, z + s * 5, 3.4, .7, 1.4, 0x6a5a48); grow('shrub', 'box', x + gx - .7, y + h + .7, z + s * 5); grow('shrub', 'box', x + gx + .7, y + h + .7, z + s * 5); }
       solid(x + 2, y + h + .45, z - s * 2, 1.4, .9, 1.4, 0x7a6a55); lamps.push([x - 4, y + h + 2.6, z, n.neon]);
       deco(x - 4, y + h + 1.3, z + s * 3, .14, 2.6, .14, n.trim); deco(x - 4, y + h + 2.6, z + s * 3, .5, .5, .5, n.neon, 1.6);
     }
@@ -79,7 +90,7 @@ function plan(n) {
     deco(x + 4.2, y + 1.35, face - s * .06, 1.9, 2.7, .14, n.trim);
     for (let k = -2; k <= 1; k++) deco(x - .6 + k * 1.8, y + 1.75, face - s * .1, .12, 2.5, .1, n.trim);
     deco(x, y + 3.55, face - s * .95, 12.6, .16, 1.9, r() < .5 ? n.trim : jitter(n.neon, r), 0, { rx: s * .16 });
-    deco(x, y + 4.15, face - s * .1, 9.5, .7, .16, 0x1c1a22); deco(x - 1 + r() * 2, y + 4.15, face - s * .2, 5 + r() * 3, .34, .06, n.neon, 1.5);
+    { const bx = x - 1 + r() * 2; r(); deco(x, y + 4.3, face - s * .1, 9.5, 1, .16, 0x1c1a22); if (shop) board(bx, y + 4.3, face - s * .2, s > 0 ? Math.PI : 0, 4); else deco(bx, y + 4.3, face - s * .2, 2.4, .08, .05, n.neon, 1); }
     for (let f = 6; f < h - 1; f += 3) {
       const lit = r();
       for (let k = -2; k <= 2; k++) deco(x + k * 2.6, y + f, face - s * .05, 1.4, 1.6, .1, (lit * 97 + k * 31 + f * 7) % 10 < 4 ? warm : 0x27313a, (lit * 97 + k * 31 + f * 7) % 10 < 4 ? .7 : 0);
@@ -93,7 +104,7 @@ function plan(n) {
     if (open) {
       const wx = x + open * 7.05;
       for (let f = 3; f < h - 1; f += 3) for (const wz of [-4, 0, 4]) { const lit = r() < .4; deco(wx, y + f + .4, z + wz, .1, 1.5, 1.5, lit ? warm : 0x27313a, lit ? .7 : 0); }
-      if (r() < .6) deco(wx + open * .04, y + Math.min(h * .55, 6), z - s * 2, .08, 2.2, 7, n.neon, .55);
+      if (r() < .6) board(wx + open * .09, y + Math.min(h * .55, 6), z - s * 2, open * Math.PI / 2, 7);
       deco(wx + open * .3, y + h - .6, z, .6, .3, 13, n.trim);
     }
     // lit undercroft windows on the supporting mass, so the row reads as a city block from below
@@ -114,14 +125,14 @@ function plan(n) {
     if (Math.abs(dx) < 12) continue;
     const [x, y, z] = at(dx, s * 6.6), k = Math.round((dx + 112) / 16) % 2;
     if (k) { solid(x, y + 2, z, .18, 4, .18, 0x33383d); deco(x, y + 4.1, z + s * .5, .5, .2, 1.4, 0x33383d); deco(x, y + 3.95, z + s * .8, .4, .12, .7, 0xffe2b0, 1.8); if (lamps.length < 12) lamps.push([x, y + 3.8, z, 0xffd9a0]); }
-    else { solid(x, y + .3, z, 1.7, .6, 1.7, 0x5c554c); models.push({ id: 'street-tree', at: [x, y + .55, z], ry: r() * 6, s: 1 }); deco(x, y + 2, z, .3, 2.8, .3, 0x5a4636, 0, { tree: true }); deco(x, y + 3.9, z, 2.6, 2.4, 2.6, 0x55713f, 0, { sph: true, tree: true }); }
+    else { solid(x, y + .3, z, 1.7, .6, 1.7, 0x5c554c); r(); grow('tree', q() < .8 ? L.plants[0] : 'plane', x, y + .55, z); for (const [u, v] of [[-.5, .45], [.5, -.45]]) grow('plant', L.plants[1], x + u, y + .58, z + v, .8); }
   }
   // strings of lights over the street
   for (const dx of [-90, -62, -34, 62, 90]) { const [x, y] = at(dx, 0); for (let k = -6; k <= 6; k++) deco(x, y + 7.4 - 1.5 * (1 - (k / 6) ** 2), k * 2, .2, .22, .2, k % 3 ? 0xffd9a0 : n.neon, 1.6); }
   // garden walk behind the houses: planters, seats, washing lines
   for (const s of [-1, 1]) for (const dx of [-104, -76, -42, 42, 76, 104]) {
     const [x, y, z] = at(dx, s * 39);
-    solid(x, y + .35, z, 6, .7, 1.8, 0x635a4c); deco(x, y + .95, z, 5.6, .7, 1.4, r() < .5 ? 0x5f7d4a : 0x7a8a4f);
+    solid(x, y + .35, z, 6, .7, 1.8, 0x635a4c); { const kept = r() < .5; for (let k = -2; k <= 2; k++) kept ? grow('shrub', 'box', x + k * 1.1, y + .68, z) : grow('plant', k % 2 ? L.plants[1] : 'marigold', x + k * 1.1, y + .68, z, 1.3); }
     deco(x + 6, y + .5, z, 2.6, .12, .8, 0x7b6248); deco(x + 6, y + .24, z, 2.2, .4, .5, 0x3d3f42);
   }
   // corner kiosks at the cross streets, and the kit's storefront where it can be loaded
@@ -143,7 +154,7 @@ function plan(n) {
     solid(mx, my + 1, mz, 4, 2, 4, 0x6d6252); deco(mx, my + 6, mz, 1.2, 9, 1.2, 0x8d7a62, 0, { cyl: .6 });
     for (let k = 0; k < 5; k++) deco(mx, my + 3.4 + k * 1.5, mz, 2.6, .35, 2.6, k === 0 ? 0xffd27a : n.neon, .9 + k * .15, { cyl: 1.3 });
   } else if (n.id === 'rows-kettle') {
-    solid(mx, my + .8, mz, 5, 1.6, 5, 0x50423a); deco(mx, my + 3.6, mz, 4.6, 4.2, 4.6, 0xb3663c, 0, { sph: true }); deco(mx, my + 5.9, mz, 1.8, .6, 1.8, 0x7d432a, 0, { cyl: .9 });
+    solid(mx, my + .8, mz, 5, 1.6, 5, 0x50423a); deco(mx, my + 3.6, mz, 4.6, 4.2, 4.6, 0xb3663c, 0, { sph: true, smooth: true, surf: SURF.metal }); deco(mx, my + 5.9, mz, 1.8, .6, 1.8, 0x7d432a, 0, { cyl: .9 });
     deco(mx - 2.7, my + 4.3, mz, 2.4, .5, .5, 0xb3663c, 0, { rz: -.6 }); deco(mx, my + 1.7, mz, 3.4, .3, 3.4, 0xff6a2c, 1.8);
   } else if (n.id === 'rows-rivet') {
     for (const e of [-1, 1]) solid(mx + e * 6, my + 4, mz, .7, 8, .7, 0xc08a34); solid(mx, my + 8.2, mz, 13.4, .8, 1.2, 0xc08a34); deco(mx + 2, my + 6.2, mz, .14, 3.4, .14, 0x222222);
@@ -158,7 +169,7 @@ function plan(n) {
   for (const dx of [-16, 2]) { const [x, y, z] = at(dx, 35); models.push({ id: 'table-set', at: [x, y, z], ry: .4 * dx, s: 1 }); solid(x, y + .4, z, 1.1, .8, 1.1, 0x5f5140, { slot: 'table-set' }); }
   const boxes = pieces.filter(p => p.solid).map(box);
   // the runabout may cross the plaza but not the counter; bays sit off the walk
-  return { n, pieces, models, lamps, boxes, lifts, pad: { x: pad[0], y: pad[1], z: pad[2] }, shop: front, keeper: at(-9, 25.6), mark: at(10, 21), bridge: [bx, by, 0], cross: at(HALF - 4, 0) };
+  return { n, pieces, models, lamps, signs, greens, boxes, lifts, pad: { x: pad[0], y: pad[1], z: pad[2] }, shop: front, keeper: at(-9, 25.6), mark: at(10, 21), bridge: [bx, by, 0], cross: at(HALF - 4, 0) };
 }
 export const PLANS = NEIGHBORHOODS.map(plan);
 export const rowsBoxes = PLANS.flatMap(p => p.boxes);
@@ -226,16 +237,20 @@ let clear = null, handles = [], far = null, farKey = '';
 const live = new Map();
 export function ensureConcordRows() { clear ||= addProvider('city', near); }
 function draw(k, p, plain = false) {
-  const o = { flat: true, glow: p.glow || undefined, rx: p.rx, ry: p.ry, rz: p.rz };
+  const o = { flat: !p.smooth, glow: p.glow || undefined, surf: p.surf, rx: p.rx, ry: p.ry, rz: p.rz };
   if (plain) { k.box(p.x, p.y, p.z, p.w, p.h, p.d, p.c, { flat: true, glow: p.glow || undefined }); return; }
   if (p.cyl) k.cyl(p.x, p.y, p.z, p.cyl, p.cyl, p.h, p.c, { ...o, seg: 10 });
   else if (p.sph) k.sph(p.x, p.y, p.z, p.w, p.h, p.d, p.c, o);
   else if (p.taper) k.taper(p.x, p.y, p.z, p.w, p.h, p.d, ...p.taper, p.c, o);
   else k.box(p.x, p.y, p.z, p.w, p.h, p.d, p.c, o);
 }
-const dispose = g => { if (!g) return; g.removeFromParent(); g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); };
-const stands = (p, m) => !(p.slot && m?.has(p.slot)) && !(p.tree && m?.has('street-tree'));
-function build(p, mounted) { const k = new Kit(); for (const q of p.pieces) if (stands(q, mounted)) draw(k, q); const g = k.build({ compact: true, cast: false }); roots.city.add(g); return g; }
+const dispose = g => { if (!g) return; g.removeFromParent(); g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); const m = g.userData.signs; if (m) { m.material.map?.dispose(); m.material.dispose(); } };
+const stands = (p, m) => !(p.slot && m?.has(p.slot));
+function build(p, mounted) {
+  const k = new Kit(); for (const q of p.pieces) if (stands(q, mounted)) draw(k, q); const g = k.build({ compact: true, cast: false, mat: urbanMaterial(LOOK[p.n.id]) });
+  const m = signMesh(LOOK[p.n.id], p.signs); m.name = 'row signs'; g.add(m); g.userData.signs = m; roots.city.add(g); return g;
+}
+function plant(p, quality) { const set = createNaturalSet('veyra', { quality, seed: p.n.seed }); for (const q of p.greens) set.add(...q); roots.city.add(set.group); return set; }
 function buildFar() {
   const key = PLANS.filter(p => !live.has(p.n.id)).map(p => p.n.id).join(); if (key === farKey) return;
   dispose(far); far = null; farKey = key; if (!key) return;
@@ -279,16 +294,17 @@ export function updateConcordRows(eye, quality = G.quality) {
   const reach = quality === 0 ? 300 : 480; let added = false, changed = false;
   for (const p of PLANS) {
     const id = p.n.id, dx = Math.max(0, Math.abs(eye.x - p.n.cx) - HALF), d = Math.hypot(dx, eye.y - rowY(p.n.cx), eye.z), s = live.get(id);
-    if (!s && d < reach && !added) { live.set(id, { group: build(p), models: [], mounted: new Set() }); added = changed = true; } // one a frame, so arriving never stalls
-    else if (s && d > reach + 90) { unmount(s); dispose(s.group); live.delete(id); changed = true; continue; }
-    if (s && quality > 0 && d < 130) mount(s, p); else if (s?.asked && (quality === 0 || d > 220)) { unmount(s); dispose(s.group); live.set(id, { group: build(p), models: [], mounted: new Set() }); }
+    if (!s && d < reach && !added) { live.set(id, { group: build(p), greens: plant(p, quality), models: [], mounted: new Set() }); added = changed = true; } // one a frame, so arriving never stalls
+    else if (s && d > reach + 90) { unmount(s); dispose(s.group); s.greens.dispose(); live.delete(id); changed = true; continue; }
+    if (s && quality > 0 && d < 130) mount(s, p); else if (s?.asked && (quality === 0 || d > 220)) { unmount(s); dispose(s.group); live.set(id, { group: build(p), greens: s.greens, models: [], mounted: new Set() }); }
+    const now = live.get(id); if (now) { now.greens.setQuality(quality); now.greens.update(eye); }
   }
   const away = Math.hypot(Math.max(0, ROWS.x0 - eye.x, eye.x - ROWS.x1), eye.y - 50, eye.z);
   if (away > 3600) { if (far) { dispose(far); far = null; farKey = ''; } } else if (changed || !far && farKey === '') buildFar();
 }
-export function releaseConcordRows() { epoch++; for (const s of live.values()) { unmount(s); dispose(s.group); } live.clear(); dispose(far); far = null; farKey = ''; for (const h of handles) h.remove(); handles = []; clear?.(); clear = null; }
+export function releaseConcordRows() { epoch++; for (const s of live.values()) { unmount(s); dispose(s.group); s.greens.dispose(); } live.clear(); dispose(far); far = null; farKey = ''; for (const h of handles) h.remove(); handles = []; clear?.(); clear = null; }
 const count = g => { let n = 0; g?.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); };
-export const rowsStats = () => ({ near: [...live.keys()], models: [...live.values()].flatMap(s => [...s.mounted]), triangles: [...live.values()].reduce((a, s) => a + count(s.group) + s.models.reduce((b, m) => b + count(m.group), 0), 0), farTriangles: count(far), boxes: rowsBoxes.length });
+export const rowsStats = () => ({ near: [...live.keys()], models: [...live.values()].flatMap(s => [...s.mounted]), triangles: [...live.values()].reduce((a, s) => a + count(s.group) + s.greens.stats().tris + s.models.reduce((b, m) => b + count(m.group), 0), 0), farTriangles: count(far), boxes: rowsBoxes.length });
 
 // ---------------------------------------------------------------- map and directions
 const markers = PLANS.flatMap(p => [

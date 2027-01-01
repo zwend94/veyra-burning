@@ -165,7 +165,8 @@ export function createExpansionRegistry(manifests, policy = {}) {
 export function createExpansionLeases(registry, loadWorld) {
   const pending = new Map();
   const count = new Map();
-  const residentBytes = new Map();
+  const residentBytes = new Map(), residentAssets = new Map();
+  const setBytes = (owner, bytes) => { if (bytes) residentBytes.set(owner, bytes); else residentBytes.delete(owner); };
   return function acquire(world) {
     const owner = registry.owner('planet', world);
     if (!registry.accessible(owner)) return null;
@@ -176,10 +177,35 @@ export function createExpansionLeases(registry, loadWorld) {
       count.set(owner, occupied + 1);
       const controller = new AbortController();
       entry = { controller, leases: 0, resource: null, bytes: 0 };
+      const cap = registry.registered(owner).budgets.assetBytes;
+      const measured = new Map(), reservations = new Set(); let retired = false;
+      const budgetError = () => new Error(`Expansion asset-byte budget exceeded or unmeasured: ${world}`);
+      // A lease does not reach world code until its measured bytes have been
+      // reserved. This check and update are synchronous even when several
+      // loads complete together. Identical IDs share a reservation only
+      // within the same owner; different packs retain independent limits.
+      const reserveAsset = (id, bytes) => {
+        controller.signal.throwIfAborted();
+        if (retired || !whole(bytes) || typeof id !== 'string' || !id ||
+            measured.has(id) && measured.get(id) !== bytes) throw budgetError();
+        const assets = residentAssets.get(owner) ?? new Map(), held = assets.get(id);
+        const next = (residentBytes.get(owner) ?? 0) + (held ? 0 : bytes);
+        if (held && held.bytes !== bytes || !whole(next) || next > cap) throw budgetError();
+        const row = held ?? { bytes, refs: 0 }; row.refs++;
+        assets.set(id, row); residentAssets.set(owner, assets); setBytes(owner, next);
+        measured.set(id, bytes);
+        const release = () => {
+          if (!reservations.delete(release)) return;
+          if (--row.refs) return;
+          assets.delete(id); if (!assets.size) residentAssets.delete(owner);
+          setBytes(owner, (residentBytes.get(owner) ?? 0) - row.bytes);
+        };
+        reservations.add(release); return release;
+      };
       const retire = () => {
-        const bytes = (residentBytes.get(owner) ?? 0) - entry.bytes;
-        if (bytes) residentBytes.set(owner, bytes);
-        else residentBytes.delete(owner);
+        if (retired) return; retired = true;
+        for (const release of [...reservations]) release();
+        setBytes(owner, (residentBytes.get(owner) ?? 0) - entry.bytes);
         if (pending.get(world) === entry) pending.delete(world);
         const residents = count.get(owner) - 1;
         if (residents) count.set(owner, residents);
@@ -187,7 +213,7 @@ export function createExpansionLeases(registry, loadWorld) {
       };
       entry.ready = Promise.resolve().then(() => {
         if (controller.signal.aborted) return null;
-        return loadWorld(world, { owner, signal: controller.signal });
+        return loadWorld(world, { owner, signal: controller.signal, reserveAsset });
       }).then(resource => {
         if (!resource && controller.signal.aborted) return null;
         if (!resource || typeof resource.dispose !== 'function') throw new Error(`Missing disposal for ${world}`);
@@ -195,14 +221,19 @@ export function createExpansionLeases(registry, loadWorld) {
           resource.dispose();
           return null;
         }
-        const bytes = whole(resource.assetBytes) ? (residentBytes.get(owner) ?? 0) + resource.assetBytes : NaN;
-        if (!whole(bytes) ||
-            bytes > registry.registered(owner).budgets.assetBytes) {
+        // Preserve the conservative mount preflight over everything acquired
+        // during loading, including assets released before the mount is ready.
+        // Scoped assets are already counted by reservations; the difference is
+        // the fixed budget for callers that do not use the scoped acquire path.
+        const tracked = [...measured.values()].reduce((sum, n) => sum + n, 0);
+        const extra = whole(resource.assetBytes) ? resource.assetBytes - tracked : NaN;
+        const bytes = (residentBytes.get(owner) ?? 0) + extra;
+        if (!whole(extra) || !whole(bytes) || resource.assetBytes > cap || bytes > cap) {
           resource.dispose();
-          throw new Error(`Expansion asset-byte budget exceeded or unmeasured: ${world}`);
+          throw budgetError();
         }
-        entry.bytes = resource.assetBytes;
-        residentBytes.set(owner, bytes);
+        entry.bytes = extra;
+        setBytes(owner, bytes);
         entry.resource = resource;
         return resource.value;
       }).finally(() => {

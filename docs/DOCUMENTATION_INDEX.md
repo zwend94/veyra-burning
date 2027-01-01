@@ -46,6 +46,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [World and asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — lifecycle, streaming, catalog and building contracts, then the #379 record.
 - [Natural-environment assets](NATURAL_ASSETS.md) — draft: plant, rock and formation generators, three habitat kits, evidence, what is ready for integration and what is not.
 - [Forge handoff](handoffs/FORGE_HANDOFF.md) — draft #451: state, open items, the trial merge with #424 and traps.
+- [Free asset tools](../tools/setup/README.md) — install and use Blender, meshoptimizer, the glTF validator and a headless Chromium.
 - [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
@@ -68,7 +69,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
 - [The Long Lane: saga chronology, cast, book outlines, authoring rules and narrative conversion register](GALACTIC_SAGA.md)
 - [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
-- [Galactic asset kits](GALACTIC_ASSET_KITS.md): dormant models and settings for the planned worlds, how to build, check and use them, and which world gets which.
+- [Galactic asset kits](GALACTIC_ASSET_KITS.md): dormant models and settings for planned worlds, how to build, verify and use them.
 - [Galactic creative direction: campaign standard, rubric, sagas, companions, mechanics matrix, build order, handoffs and decisions](GALACTIC_CREATIVE_DIRECTION.md)
 - [Galactic creative handoff](GALACTIC_CREATIVE_HANDOFF.md): start here for expansion and campaign work; with the [implementation register](GALACTIC_IMPLEMENTATION_REGISTER.md), [Codex prompts](GALACTIC_CODEX_PROMPTS.md) and [closeout log](GALACTIC_CLOSEOUT_PROGRESS.md)
 - [Ten flagship campaigns and three vertical slice specifications](GALACTIC_FLAGSHIPS.md)

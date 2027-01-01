@@ -13,6 +13,8 @@ Reusable trees, shrubs, plants, rocks, formations and ground cover, grown from r
 | `js/natural-scatter.js` | `createNaturalSet(habitat, {quality, seed})` draws every placed instance, every kind and every LOD through **one `THREE.BatchedMesh`: one draw call per set**. `add(family, name, x, y, z, scale, yaw, tone)`, `update(cam)` (LOD by distance, cull past the last), `setQuality(q)`, `stats()`, `dispose()`. `fillPatch(set, {...})` scatters understory from its own seeded stream, off roads and collision. |
 | `js/natural-scans.js` | Generated, 90 KiB: eight CC0 [Poly Haven](https://polyhaven.com/license) rock models reduced to four LODs (520, 190, 70 and 30 triangles) with their diffuse texture baked into vertex colours. Credits per model are in `assets/CREDITS.md` and in the file. |
 | `tools/natural/polyhaven-scans.py` | Makes `natural-scans.js`: fetches each model from `api.polyhaven.com`, bakes colour, clusters vertices on a grid to each triangle target. Deterministic. Needs numpy and Pillow; `--cache` keeps downloads out of the repo. |
+| `js/ground-cover.js` | Camera-following ground cover, one draw per world. See [below](#extended-2026-12-31-every-ground-plant-on-four-worlds). `tests/ground-cover.mjs` is its Node job. |
+| `tools/capture/world-views.cjs` | Four headings of any playable place through the ordinary camera, with draws and triangles: `node tools/capture/world-views.cjs OUT [ids,comma\|all] [quality] [phone]`. |
 | `tests/natural-assets.mjs` | Node job `node-natural-assets`: determinism, LOD order, triangle budgets, finite and plausible sizes, quality scaling, the batched set, disposal. |
 | `tools/natural-verify.cjs` | Matched gameplay views, draw calls, triangles, GPU objects, live heap after a forced collection, traversal and leave-and-return counts. Run the same file on a worktree of main and on this branch. |
 | `tools/natural-sheet.html` | Contact sheet of a habitat family at each LOD: serve the repo, open `/tools/natural-sheet.html?h=chandra&f=tree`. |
@@ -30,7 +32,27 @@ Reusable trees, shrubs, plants, rocks, formations and ground cover, grown from r
 | Chandra | Votive avenue/public planters, Lakecrest and Orchard Rise courts, east orchard tree and five Listening Margin garden beds | 30 existing plants replaced using shared native shadecrown, layered green-violet lakepine, court foliage, rosette and blooming recipes (no new imported models) | Every original 685 collision box, planter footprint and root position retained |
 | Habes | Glassmere's avenue gardens (`js/habes-palace.js`, `js/habes-scene.js`) | Cypress rows, bloom and broad trees, and the 10 avenue flower beds; adds lawn, shrubs, flowers, stones | `tree()` still records its original box (`H.nativeTree`); beds had none |
 
-Everything outside those places is unchanged. The world's seeded layout is untouched: new placement draws only from its own streams, and the old loops keep calling their `rng` the same number of times.
+### Extended 2026-12-31: every ground plant on four worlds
+
+The kit now grows the planting everywhere on foot-level Kharuun, Chandra, Habes, Corrowmere and Elyndra. No ball, cone or fan-of-blades plant is left at a playable place on those worlds except the exceptions below. Halden (Veyra's city) has street trees from its own district kits and was not changed here.
+
+| World | Grown now | Collision |
+|---|---|---|
+| Kharuun | All boulders and thorn scrub (`khscene.js`), the Wells' palms (`khwells.js`), Kharuun Green's shade trees (`khgreen-geometry.js`) | The boulder boxes still come from the same list; palms and trees keep their recorded boxes and every `rng` draw |
+| Chandra | Street trees, hillside trees, planters and wild planting of the seven cities, the towns, the north and the wilds (`growChandra` in `chandra-seven-scene.js`) | Unchanged |
+| Habes | The palace, every region, the glasshouse, Quiet Isle, Aulren, Tessivar and Silverfall | Unchanged (`H.nativeTree` records the old boxes) |
+| Corrowmere | Oaks, firs, heather, moor rocks, three vineyards, the parterre beds of Ashvale House | Tree and rock boxes as before |
+| Elyndra | A new `elyndra` habitat: tidecrown, saltpalm, seagrape, coralbush, swordfern, tidereed, reef rocks; the upper woods and the land round each region | Plants are walk-through, as the old ones were |
+
+**What changed in the kit.** Leaves: `leaves()` puts sprays of leaf blades on crowns, shrubs and hedges up close, `fronds` crowns are pinnate, and `head()` makes petalled flowers. New kinds: `vines` (one trellis bay) and the recipes listed in `natural-habitats.js`.
+
+**Ground that grows round the visitor: `js/ground-cover.js`.** `createMeadow(habitat, {mix, ground, allow, quality, seed})` plants grass, moss and low flowers on a fixed lattice round the camera, in one `BatchedMesh` and one draw per world. Walking back finds the same plants in the same places. It keeps off solids (`boxLookup`) and off anything flat already built on the ground (`pavedMask`, read once from the built meshes, so no world lists its paving). Quality 0 draws less than half of quality 2. It has no collision. Solid-footprint clearance also includes the requested margin across spatial-cell boundaries, including late-added boxes.
+
+**Elyndra pays for its planting.** The level sea floor was 50,000 triangles of flat grid under opaque water. Level blocks are now one quad each, so a region draws 59,000 to 100,000 triangles where it drew 105,000 to 143,000.
+
+**Exceptions, on purpose:** clipped hedges and hedge mazes stay boxes, because their flat faces are what the player reads as walls; the street trees of Halden keep their district models; Chandra's GLB planters keep a simple stand-in until the model has loaded.
+
+Everything outside those places was unchanged by the first delivery. The world's seeded layout is untouched: new placement draws only from its own streams, and the old loops keep calling their `rng` the same number of times.
 
 ## Evidence (2026-12-30, software Chromium, no physical device)
 

@@ -2,7 +2,7 @@
 // the model missions.journal() builds from the live quest state; nothing here changes a mission.
 import { MISSION_FILTERS, filterAdmits, missionClass, missionPrefs } from './mission-presentation.js';
 
-// o: { model: { active, available, completed }, here: zone id, onMap(id), onBack }
+// o: { model: { active, available, completed }, here: zone id, onMap(id), onBack, readOnlyTracking? }
 export function journalScreen(o, kit) {
   const { $, button, sub, remove } = kit, { model, here } = o;
   const s = sub('missions', { label: 'Missions' });
@@ -16,7 +16,7 @@ export function journalScreen(o, kit) {
   const vbtn = {}; for (const [id, label] of VIEWS) vbtn[id] = button(tabs, label, 'btn seg', () => { view = id; paint(); });
   const fbox = $('div', 'filters journal-filters', box); fbox.setAttribute('role', 'group'); fbox.setAttribute('aria-label', 'Mission categories');
   const fbtn = {}; for (const f of MISSION_FILTERS) fbtn[f.id] = button(fbox, f.label, 'btn seg', () => { filter = f.id; paint(); });
-  const track = button(box, '', 'btn small', () => { missionPrefs.toggleVisible(); paint(); });
+  const track = o.readOnlyTracking ? null : button(box, '', 'btn small', () => { missionPrefs.toggleVisible(); paint(); });
   const list = $('ul', 'journal-list', box);
   button(box, 'Back', 'btn', back);
 
@@ -36,13 +36,13 @@ export function journalScreen(o, kit) {
     if (kind !== 'completed') {
       const a = $('div', 'acts', li), onChart = m.pos && m.zone === here;
       if (onChart && o.onMap) button(a, 'Show on map', 'btn small', () => o.onMap(m.id));
-      if (kind === 'active') { const g = o.isCollapsed ? o.isCollapsed(m.cls) : !!missionPrefs.collapsed(m.cls); button(a, g ? 'Expand in HUD' : 'Collapse in HUD', 'btn small', () => { missionPrefs.setCollapsed(m.cls, !g); paint(); }); }
+      if (kind === 'active' && !o.readOnlyTracking) { const g = o.isCollapsed ? o.isCollapsed(m.cls) : !!missionPrefs.collapsed(m.cls); button(a, g ? 'Expand in HUD' : 'Collapse in HUD', 'btn small', () => { missionPrefs.setCollapsed(m.cls, !g); paint(); }); }
     }
   }
   function paint() {
     for (const [id, label] of VIEWS) { vbtn[id].textContent = `${label} (${model[id].length})`; vbtn[id].setAttribute('aria-pressed', id === view); }
     for (const f of MISSION_FILTERS) fbtn[f.id].setAttribute('aria-pressed', f.id === filter);
-    track.textContent = missionPrefs.visible() ? 'Mission tracking: shown on HUD' : 'Mission tracking: hidden on HUD'; track.setAttribute('aria-pressed', String(missionPrefs.visible()));
+    if (track) { track.textContent = missionPrefs.visible() ? 'Mission tracking: shown on HUD' : 'Mission tracking: hidden on HUD'; track.setAttribute('aria-pressed', String(missionPrefs.visible())); }
     list.textContent = '';
     const rows = model[view].filter(m => filterAdmits(filter, m.cls));
     for (const m of rows) entry(m, view);

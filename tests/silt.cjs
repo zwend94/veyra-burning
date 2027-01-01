@@ -41,6 +41,7 @@ require('./lib.cjs').run(async p => {
     const floor = Object.entries(pl.spots).filter(([, s]) => Math.abs(W.groundAt(s.x, s.y + .5, s.z) - s.y) > .3).map(([k]) => k);
     return { nodes: pl.nodes.length, reached: seen.size, inside, tris: Math.round(tris), meshes, signs, floor, low: pl.nodes.some(n => n[1] < -850), folk: pl.people.length, pads: pl.pads.length };
   });
+  p.ok(await p.evaluate(() => { for (let i = 0; i < 20; i++) VB.step(1 / 30); return VB.G.api.place('silt').group.visible; }), 'the works can be seen by somebody standing in them');
   p.ok(world.nodes >= 25 && world.reached === world.nodes && !world.inside, `the walk graph is in one piece and clear of walls ${JSON.stringify(world)}`);
   p.ok(world.tris < 90000 && world.meshes <= 6 && world.signs < 8, 'within the draw budget'); p.ok(!world.floor.length && !world.low && world.pads >= 1, 'every spot has a floor, none below the deck'); p.ok(world.folk > 15, 'folk are about');
   await p.shot('silt-arrive');

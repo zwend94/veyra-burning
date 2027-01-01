@@ -1,6 +1,7 @@
 // The Silt: a dredging works at the bottom of the city that pulls up mud and whatever fell into it.
 // Everything here draws from its own rng stream and builds with flat tints, so nothing elsewhere in the city moves.
 import { THREE, G, V3, Kit, rng, sign } from './core.js';
+import { urbanMaterial, SURF } from './urban.js';
 import { roots, addProvider } from './world.js';
 import { linkNodes, populate, addNamed } from './crowd.js';
 import { LOOKS } from './people.js';
@@ -29,12 +30,17 @@ for (const e of [
 // ------------------------------------------------------------ builder (local coordinates, ground top at y=0)
 const UPV = V3(0, 1, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = V3();
 const f = (o = {}) => ({ ...o, flat: true });
-export function builder(def = SILT) {
+// Mud, plate and timber each keep their own grain. `surfaces` maps a colour to a surface family; anything thinner than a hand
+// on the ground is part of the ground.
+const MUDFLAT = { surface: { grime: .45, brick: [.9, .4], paving: 2, puddles: .4, damp: .25, moss: [0x3a3322, .5], panel: [3, 2, .4] } };
+const MUD_SURFACES = { ground: SURF.foliage, of: new Map([[0x66523c, SURF.foliage], [0x7a4228, SURF.metal], [0x59605c, SURF.metal], [0x241f1c, SURF.metal], [0x4a443c, SURF.metal], [0x6a4c34, SURF.wood], [0x3a2a20, SURF.wood]]) };
+export function builder(def = SILT, look = MUDFLAT, surfaces = MUD_SURFACES) {
+  const surfOf = (y1, c, o) => o?.surf ?? (o?.glow ? 0 : y1 <= .25 && y1 > -.01 && !surfaces.of.has(c) ? surfaces.ground : surfaces.of.get(c) ?? 0);
   const X = (def.cx + .5) * 320, Y = def.y, Z = (def.cz + .5) * 320, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], pads = [], signs = [], local = [];
   group.position.set(X, Y, Z);
   const B = {
     K, group,
-    b(x, z, w, d, y0, y1, c, o) { K.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, f(o)); },
+    b(x, z, w, d, y0, y1, c, o) { K.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, f({ ...o, surf: surfOf(y1, c, o) })); },
     col(x, z, w, d, y0, y1, foot) { const k = { x0: X + x - w / 2, x1: X + x + w / 2, y0: Y + y0, y1: Y + y1, z0: Z + z - d / 2, z1: Z + z + d / 2 }; if (foot) k.foot = true; boxes.push(k); },
     solid(x, z, w, d, y0, y1, c, o) { B.b(x, z, w, d, y0, y1, c, o); B.col(x, z, w, d, y0, y1); },
     cyl(x, y, z, rt, rb, h, c, o = {}) { K.cyl(x, y, z, rt, rb, h, c, f({ seg: 10, ...o })); },
@@ -54,7 +60,7 @@ export function builder(def = SILT) {
     post(x, z, c) { B.cyl(x, 2.6, z, .12, .18, 5.2, 0x2c2a28, { seg: 6 }); B.b(x, z, .7, .7, 5.1, 5.6, c, { glow: 1.8 }); B.col(x, z, .3, .3, 0, 5.4); B.lamp(x, 5.8, z, c); },
     sign(text, w, color, x, y, z, ry = 0, o) { const m = sign(text, w, color, o); m.material.side = THREE.FrontSide; m.position.set(x, y, z); m.rotation.y = ry; group.add(m); signs.push(m); },
     done() {
-      const hull = K.build({ split: 2.5, staticBuffers: true, pack: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ split: 2.5, staticBuffers: true, pack: true, mat: urbanMaterial(look) }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       const free = n => !boxes.some(b => b.x0 < n[0] + .7 && b.x1 > n[0] - .7 && b.z0 < n[2] + .7 && b.z1 > n[2] - .7 && b.y1 > n[1] + .3 && b.y0 < n[1] + 1.8) && !local.some(([x, z]) => Math.abs(n[0] - X - x) < 9.5 && Math.abs(n[2] - Z - z) < 9.5);
       // the arrival node sits outside the pad's keep-clear square, so it survives the filter
@@ -64,7 +70,7 @@ export function builder(def = SILT) {
   return B;
 }
 
-const SOD = 0xffa63a, SICK = 0x9dff5a, MUD = 0x3d3024, RUST = 0x7a4228, STEEL = 0x59605c, DARK = 0x241f1c, IRON = 0x4a443c;
+const SOD = 0xffa63a, SICK = 0x9dff5a, MUD = 0x66523c, RUST = 0x7a4228, STEEL = 0x59605c, DARK = 0x241f1c, IRON = 0x4a443c;
 
 function build(B) {
   const r = rng(60217), K = B.K, rr = (a, b) => a + r() * (b - a), pk = a => a[Math.floor(r() * a.length)];
@@ -73,7 +79,7 @@ function build(B) {
   for (let x = -90; x <= 90; x += 45) for (let z = -70; z <= 70; z += 70) { B.solid(x, z, 3, 3, -50, -2, DARK); B.b(x, z, 4, 4, -8, -7, RUST); }
   for (let z = -70; z <= 70; z += 70) B.beam(-90, -20, z, 90, -20, z, .6, DARK);
   // wet patches and clods, none tall enough to stop a boot
-  for (let i = 0; i < 170; i++) { const w = rr(2, 9), h = .01 + (i % 9) * .004; B.b(rr(-94, 94), rr(-74, 74), w, rr(1.5, 7), 0, h, pk([0x30261c, 0x4a3a2a, 0x252018, 0x55452e, 0x38382a]), { ry: rr(0, PI) }); }
+  for (let i = 0; i < 170; i++) { const w = rr(2, 9), h = .01 + (i % 9) * .004; B.b(rr(-94, 94), rr(-74, 74), w, rr(1.5, 7), 0, h, pk([0x54422f, 0x7a6144, 0x463a2a, 0x87704c, 0x5a5a40]), { ry: rr(0, PI) }); }
   for (let i = 0; i < 90; i++) B.b(rr(-95, 95), rr(-75, 75), rr(.2, .8), rr(.2, .8), 0, rr(.05, .22), pk([0x2a2119, 0x57422c, RUST]), { ry: rr(0, PI) });
   B.fence(-100, -80, 100, -80, RUST); B.fence(-100, 80, 100, 80, RUST); B.fence(-100, -80, -100, 80, RUST); B.fence(100, -80, 100, 80, RUST);
   // plank walks

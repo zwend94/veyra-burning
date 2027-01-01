@@ -2,10 +2,10 @@
 // owned-berth starting point and enemy encounter positions are staged.
 const assert = require('node:assert/strict');
 const { open } = require('./lib.cjs');
-const touch = process.argv.includes('phone');
+const touch = process.argv.includes('phone'), portrait = touch && process.argv.includes('portrait');
 (async () => {
   const [browser, p] = await open({
-    ...(touch ? { w: 844, h: 390, touch: true, tap: true } : { w: 1280, h: 800, freePointer: true }),
+    ...(touch ? { w: portrait?390:844, h: portrait?844:390, touch: true, tap: true } : { w: 1280, h: 800, freePointer: true }),
     init: [() => {
       localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
       if (localStorage.getItem('veyra-burning-2-slot1')) return;
@@ -73,11 +73,20 @@ const touch = process.argv.includes('phone');
     for (const [i,mode,secondary,cost] of [[0,'bridge','missile',2],[1,'outside','ion',3],[2,'overhead','torpedo',5]]) {
       if (i) await switchTo(mode);
       if (i === 2) { await beside(920,-860); await p.sim(1.2,1/30); }
+      // Physical console pages complement the authoritative HUD in every view.
+      assert.ok(await helm.locator('.helm-gauges').isVisible(),mode+' speed, throttle, heading gauges');
+      assert.ok(await panel.locator('.fleet-ship').isVisible(),mode+' hull and shield gauges');
+      if(!touch)assert.ok(await helm.locator('.helm-hint').isVisible(),mode+' desktop control instructions');
+      await p.sim(.3,1/30);
+      const screens=await p.evaluate(async()=>{const L=await import('/js/live-displays.js'),pl=VB.G.places.find(q=>q.id==='owned-capital-berth'),s=L.liveDisplayStats();return {atlas:s.atlas,deck:s.showing.filter(id=>id.startsWith('deck:')),pages:s.pages.filter(Boolean).map(q=>q.kind),onShip:!!pl?.cap?.group.children.find(q=>q.name==='live displays')};});
+      console.log(JSON.stringify({mode,screens}));
+      if(mode==='bridge')assert.ok(screens.deck.length>0&&screens.onShip&&screens.atlas===1&&screens.pages.length>0,'actual bridge display follows the owned hull and one atlas');
+      else assert.ok(!screens.deck.length&&!screens.onShip,mode+' releases private bridge atlas');
       assert.ok(await p.locator('.helm-reticle').isVisible(),mode+' bore');
       assert.ok(await p.locator('.helm-target').isVisible(),mode+' selected target ring/arrow');
       assert.ok(await p.locator('.helm-target.locked').isVisible(),mode+' locked target');
       for (const name of [/Primary:/,/Fire secondary:/,/Cycle secondary:/,/Broadside:/,/Target/,/Launch|Recall/,/Fleet/]) assert.ok(await panel.getByRole('button',{name}).first().isVisible(),mode+' '+name);
-      await p.shot((touch?'phone':'desktop')+'-capital-combat-'+mode);
+      await p.shot((portrait?'phone-portrait':touch?'phone':'desktop')+'-capital-combat-'+mode);
       if (touch) {
         const fit = await panel.evaluate(el => {
           const clip = el.getBoundingClientRect();
@@ -86,7 +95,29 @@ const touch = process.argv.includes('phone');
           });
           return { rows, top:clip.top, bottom:clip.bottom, ok:rows.every(r=>r.height>=40 && r.bottom<=Math.min(innerHeight,clip.bottom)+.5 && r.top>=Math.max(0,clip.top)-.5) };
         });
-        assert.ok(fit.ok,mode+' controls fit landscape '+JSON.stringify(fit));
+        assert.ok(fit.ok,mode+' controls fit '+(portrait?'portrait':'landscape')+' '+JSON.stringify(fit));
+        const layout = await p.evaluate(()=>{
+          const h=document.querySelector('.helm-panel'), f=document.querySelector('.fleet-panel'), H=h.getBoundingClientRect(), F=f.getBoundingClientRect();
+          const overlap=Math.max(0,Math.min(H.right,F.right)-Math.max(H.left,F.left))*Math.max(0,Math.min(H.bottom,F.bottom)-Math.max(H.top,F.top));
+          const centerInside=r=>r.left<innerWidth/2&&r.right>innerWidth/2&&r.top<innerHeight/2&&r.bottom>innerHeight/2;
+          const blocked=[];
+          for(const panel of [h,f]) for(const b of panel.querySelectorAll('button')) {
+            if(b.hidden||getComputedStyle(b).display==='none')continue;
+            const r=b.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, top=document.elementFromPoint(x,y);
+            if(r.height<40||!top||!b.contains(top))blocked.push({control:b.textContent,hit:top?.className||null,r:[r.left,r.top,r.width,r.height]});
+          }
+          const menu=document.querySelector('#touch > .tb[data-act=menu]'), M=menu.getBoundingClientRect(), hit=document.elementFromPoint(M.left+M.width/2,M.top+M.height/2);
+          const menuOverlap = [H,F].some(r=>Math.min(r.right,M.right)>Math.max(r.left,M.left)&&Math.min(r.bottom,M.bottom)>Math.max(r.top,M.top));
+          return {overlap,centerCovered:centerInside(H)||centerInside(F),blocked,menuAccessible:!menuOverlap&&!!hit&&menu.contains(hit)&&M.height>=40};
+        });
+        assert.equal(layout.overlap,0,mode+' touch panels overlap '+JSON.stringify(layout));
+        assert.equal(layout.centerCovered,false,mode+' bore is obscured '+JSON.stringify(layout));
+        assert.deepEqual(layout.blocked,[],mode+' inaccessible touch controls');
+        assert.ok(layout.menuAccessible,mode+' pause menu must remain reachable');
+        if(portrait&&i===0){
+          const prior=await sample();await use(p.locator('#touch > .tb[data-act=menu]'));await p.getByRole('button',{name:'Resume',exact:true}).waitFor();await p.waitForTimeout(250);await use(p.getByRole('button',{name:'Resume',exact:true}));await p.waitForFunction(()=>!document.body.classList.contains('modal'));await p.sim(.35,1/30);
+          const current=await sample();assert.equal(current.marked,prior.marked,'pause preserves selected target');assert.equal(current.ordnance,prior.ordnance,'pause preserves secondary choice');
+        }
       }
       // Same keys and hit handlers independent of perspective.
       const before = await sample(); await shoot('left');
@@ -110,10 +141,11 @@ const touch = process.argv.includes('phone');
         await p.sim(1,1/30);
       }
     }
-    await switchTo('bridge');
+    await switchTo('bridge');await p.sim(.5,1/30);
+    assert.ok(await p.evaluate(async()=>{const {liveDisplayStats}=await import('/js/live-displays.js');return liveDisplayStats().showing.some(id=>id.startsWith('deck:'));}),'ordinary return to bridge reacquires current deck displays');
     assert.ok(await p.locator('.helm-reticle').isVisible());
     assert.ok(await p.locator('.helm-target.locked').isVisible());
     assert.equal(p.errs.length,0);
-    console.log('PASS '+(touch?'real landscape touch':'desktop mouse/keys')+': bridge/outside/overhead targeting, lock, live projectiles, store use, fighter orders and Fleet menu, state preserved on camera changes');
+    console.log('PASS '+(portrait?'real portrait touch':touch?'real landscape touch':'desktop mouse/keys')+': bridge/outside/overhead targeting, lock, live projectiles, store use, fighter orders and Fleet menu, state preserved on camera changes');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
