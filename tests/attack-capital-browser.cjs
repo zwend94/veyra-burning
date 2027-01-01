@@ -39,7 +39,7 @@ require('./lib.cjs').run(async p=>{
  // Long deck navigation uses ordinary DOM input solver (also in touch profile).
  // Touch service activation and helm movement are actual mobile controls.
  const servicePrompt=d.station==='briefCapitalOps'?'Read the contract board':'Use the workshop';
- await to(d.station,servicePrompt);await act();await p.locator('.sheet:visible').waitFor({timeout:12000});
+ await to(d.station,servicePrompt);await p.shot(tag+'-service-room');await act();await p.locator('.sheet:visible').waitFor({timeout:12000});
  assert.match(await p.locator('.sheet:visible .head h2').textContent(),d.station==='briefCapitalOps'?/Contracts/:/Stores/i);
  await p.shot(tag+'-service');await close();await to('briefCapitalHelm','Take the helm');await act();await sim(.4);
  const helm=p.locator('.helm-panel');assert.ok(await helm.isVisible(),'native physical helm');
@@ -52,7 +52,7 @@ require('./lib.cjs').run(async p=>{
  else {await p.keyboard.down('KeyW');await sim(5);await p.keyboard.up('KeyW');}
  const moved=await p.evaluate(()=>VB.G.armada.flag.at.toArray());assert.ok(Math.hypot(...moved.map((v,i)=>v-seat.position[i]))>8,'actual movement at helm');
  if(touch)await click(helm.getByRole('button',{name:'Leave the wheel'}));else await act();await sim(.5);
- assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'safe moving helm exit');
+ assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'safe moving helm exit');await p.shot(tag+'-bridge-on-foot');
  const saved=await p.evaluate(()=>{VB.G.api.save();return {slot:localStorage.getItem('veyra-burning-2-slot1'),credits:VB.G.credits,owned:Object.keys(VB.G.flags.capitalFleet.owned).sort(),active:VB.G.flags.capitalFleet.active};});assert.ok(saved.slot);
  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
  await click(p.getByRole('button',{name:/^Continue$/}).first());await p.settleScene();await scripts();
@@ -70,7 +70,7 @@ require('./lib.cjs').run(async p=>{
     const b=new THREE.Box3().setFromObject(g),size=b.getSize(V3()),mid=b.getCenter(V3()),camera=new THREE.PerspectiveCamera(42,VB.renderer.domElement.width/VB.renderer.domElement.height,1,15000);
     camera.position.copy(mid).add(V3(size.z*.72,size.z*.38,size.z*.8));camera.lookAt(mid);
     s.add(new THREE.HemisphereLight(0xd9edff,0x3e3a43,2.5));const key=new THREE.DirectionalLight(0xfff0d5,3);key.position.set(900,1500,-800);s.add(key);
-    VB.renderer.render(s,camera);const count=VB.renderer.info.render;const img=VB.renderer.domElement.toDataURL('image/png');releaseMesh(g);
+    VB.renderer.info.reset();VB.renderer.render(s,camera);const count={...VB.renderer.info.render};const img=VB.renderer.domElement.toDataURL('image/png');releaseMesh(g);
     return {img,draws:count.calls,tris:count.triangles,size:size.toArray()};
    },{id:hull,q});
    require('node:fs').writeFileSync(path.join(__dirname,'shots',tag+'-native-quality-'+q+'.png'),Buffer.from(geo.img.split(',')[1],'base64'));

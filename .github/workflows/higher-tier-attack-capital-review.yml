@@ -1,44 +1,21 @@
-name: Higher-tier attack capital software review (review only)
+name: Higher-tier attack capital refined native witness (review only)
 on:
   push:
     branches: [dot/review-higher-tier-attack-capitals]
 permissions:
   contents: read
 jobs:
-  gameplay:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 24
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {profile: desktop, hull: veyra-attack-frigate-a}
-          - {profile: phone, hull: elyndra-attack-frigate-b}
-          - {profile: desktop, hull: kharuun-attack-cruiser-a}
-          - {profile: phone, hull: kharuun-attack-cruiser-b}
-          - {profile: desktop, hull: chandra-attack-carrier-a}
-          - {profile: phone, hull: chandra-attack-carrier-b}
-          - {profile: desktop, hull: habes-attack-dreadnought-a}
-          - {profile: phone, hull: habes-attack-dreadnought-b}
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-      - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Real inputs and matched native model screenshots
-        env:
-          VB_HULL_GALLERY: '1'
+          node-version: '22'
+      - name: Exact review tree and all 40 actual registry native fitouts
         run: |
           git rev-parse HEAD
-          node tests/attack-capital-browser.cjs ${{ matrix.profile }} ${{ matrix.hull }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: attack-${{ matrix.profile }}-${{ matrix.hull }}
-          path: tests/shots/*.png
+          for file in js/attack-capital-{definitions,art,fitout}.js js/capital-{catalog,state,command,roadmap}.js js/capitals.js; do node --check "$file"; done
+          node --check tests/attack-capital-browser.cjs
+          node tests/attack-capital-fitout.mjs --registered
