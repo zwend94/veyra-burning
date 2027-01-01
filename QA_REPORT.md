@@ -1,3 +1,12 @@
+## Zenith Exchange exterior, 2026-12-31
+
+Part 2 of the visual overhaul. Headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU, and no frame rate is claimed.
+
+- [Before and after from the same four cameras](docs/asset-fidelity/zenith-exterior/before-after.jpg): approach, side, rear, below. Main is on the left.
+- Flown by ordinary input (`zenith-exterior-desktop`): a ship pushed at the sphere's side is stopped by the hull; "Dock at The Zenith Exchange" taken 330 m behind the station goes over the dome, touches nothing and sets down in the bay.
+- `node-zenith-exterior`: five belts at the same heights as the five decks, lanes for the bay, walks, decks, tether and transit ring clear, 72 autopilot approaches and departures clear, boards face pilots.
+- The approach view draws about 790 thousand triangles where main draws 1,468.
+
 ## Fleet shell construction memory
 
 The shell builder packs transformed faces directly into the existing indexed geometry. Seven sampled hull and paint combinations produced byte-identical position, normal, color and index buffers before and after. All sampled leases returned to zero. Native fleet detail, capital combat and fleet command passed. The largest immediate post-build V8 heap sample across those hulls fell from 103.08 to 66.53 MiB after collecting between hull builds. This isolated construction sample does not measure browser frame pacing or whole-operation residence. Independent Low replay against 412b4f4f confirms eight complete position/normal/color/index hashes and exact triangle counts (Sentinel, Wayfarer, Resolute, Aegis, Imperium, Ark, Eternity and Dominion dreadnought), zero remaining leases; registered as node-fleet-packing. Two immediate post-build Node samples saw maximum 138.2→132.4 MiB and 136.9→131.3 MiB; individual smaller-hull readings varied, not a universal memory claim. The initial unmatched tint state caused expected hash mismatch; identical canonical tints.replay and random seed restored exact buffers. Exact combined software fleet-load (original four laps, unchanged gates) passes both profiles. Phone Low battle 122 draws/717k triangles/80 geometries/10 textures, 175 MiB forced-GC heap+backing, P95 script 6.3ms (<8); return heaps 183,193,194,194 (<200). Desktop 168 draws/855k/76/23, 179 MiB, P95 5.7ms; returns 191,203,204,201 (<245). Both preserve retention thresholds, zero page errors. These are absolute candidate measurements, not causal before/after browser or physical hardware FPS; hardware evidence remains open.

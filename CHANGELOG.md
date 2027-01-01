@@ -9,6 +9,12 @@
 
 # Changelog
 
+## Unreleased: the Zenith Exchange from outside
+- Zenith is now one great sphere, 208 m across, and its five levels read from orbit: the plated Undercurrent, the docking ring of the Meridian, the arcaded Exchange, the blue glass Crown and the domed Grand Concourse under its spire ([before and after](docs/asset-fidelity/zenith-exterior/before-after.jpg)).
+- The advertising that faced empty space is gone. Each level has one name board, turned to the pilots who arrive.
+- The autopilot no longer flies through the station when it starts from behind: it goes over the dome.
+- The bay, pads, lifts, shops and everything inside are where they were. Flying near the station now costs about half the triangles it did, because distant belt rocks are drawn more simply.
+
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 
 - The eleven planned capital hulls (Pathfinder through Eternity) no longer read as bare boxes: every structural block now carries a framed cap and corner posts, and Imperium's four industrial blocks are bridged by catwalks and conduit runs instead of floating over open gaps ([before and after](docs/asset-fidelity/capital-hull-panels/before-after.jpg), software Chromium). Purely cosmetic and bounded: no new collision, room clearance and byte budget unchanged (`node tests/capital-hulls.mjs`).

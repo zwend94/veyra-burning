@@ -1,5 +1,16 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Visual overhaul, part 2: Zenith Exchange exterior, 2026-12-31
+
+Branch `feature/visual-overhaul-2-zenith-exterior`, draft PR, not merged or deployed. Independent of part 1 (planting); either can merge first.
+
+- `js/zenith-exterior.js` builds the spherical shell round the existing station, `js/megastructure.js` is the reusable part (walls, decks, plating, arcades, glass and lamps on any sphere, in a far and a near group), meant for the future megastructure.
+- Collision is recorded boxes, 283 of them, with clear lanes for the bay, both pads, the tether, the transit dock and the autopilot. `tests/zenith-exterior.mjs` flies those lanes.
+- `js/belt-lod.js` now picks detail per rock instead of per belt half. The approach view fell from about 1,468 to 790 thousand triangles, so the shell is paid for.
+- Zenith coverage: this is the Zenith exterior itself. Interior decks, lifts, merchants, missions and saves are unchanged.
+- Details: [ZENITH_EXCHANGE](docs/ZENITH_EXCHANGE.md). Evidence: [QA](QA_REPORT.md#zenith-exchange-exterior-2026-12-31). Not seen on a phone, a tablet or a hardware GPU.
+
+
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).
