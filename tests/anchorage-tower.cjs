@@ -45,6 +45,12 @@ require('./lib.cjs').run(async p => {
       }
       if (VB.ui.isOpen()) throw new Error('could not close ordinary service panel');
     }
+    async function refocusGame() {
+      const view = document.querySelector('#view');
+      if (view && document.pointerLockElement !== view) {
+        try { await view.requestPointerLock?.(); } catch {}
+      }
+    }
     async function lift(re) {
       const rm = T.floorRoom(), use = rm?.uses.find(u => /lift/i.test(typeof u.label === 'function' ? u.label() : u.label));
       if (!use) throw new Error('floor lift missing');
@@ -62,7 +68,7 @@ require('./lib.cjs').run(async p => {
       B.tap('KeyE'); run(.1); await wait(350); run(.2);
       await choose(re); await wait(900); run(.6);
     }
-    window.H = { G, P, T, pilot, wait, run, prompt, state, use, choose, close, lift };
+    window.H = { G, P, T, pilot, wait, run, prompt, state, use, choose, close, refocusGame, lift };
   };
   await p.evaluate(helpers);
   const stage = async (name, f) => {
@@ -134,7 +140,8 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(r.floor === 'anchorage-control-operations' && r.map && r.contracts && r.floors === 1, 'map and contract services open from the same streamed service floor');
   await shot('services');
-  await p.evaluate(() => { document.activeElement?.blur?.(); document.body.focus?.(); });
+  await p.locator('#view').click({ force: true, position: { x: 900, y: 500 } });
+  await p.evaluate(() => H.refocusGame());
   await p.sim(.2);
 
   r = await stage('collision-activity', async () => {

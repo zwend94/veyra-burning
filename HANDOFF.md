@@ -99,6 +99,8 @@ Draft branch `feature/connected-worlds-anchorage-tower`: the existing compact An
 
 Native tower binding, existing Connected Worlds route/caches and surface traversal pass. The unregistered ordinary desktop diagnostic reached the Arrival Hall, completed an actual Chandlery purchase, saved/reloaded on the Anchorage deck and opened map/contracts. Per owner direction, repeated browser retries stop here: the service-floor to lift route and rooftop boarding are now an explicit owner-pretest; do not register the candidate browser fixture in CI until both profiles pass.
 
+The stacked `feature/connected-worlds-anchorage-owner-pretest` checkpoint adds a real canvas refocus gesture after modal services before the ordinary movement leg resumes. It is test-harness hardening only; it does not relocate the player or bypass collision, prompts or the lift.
+
 ## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
 
 PR #590 is merged. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan use the same runtime extended by the Anchorage candidate. Shared files include `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
