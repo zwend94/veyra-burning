@@ -178,23 +178,24 @@ export function haldenBench(F, x, z, alongX, variant) {
 
 export function haldenVending(F, x, z, ry, variant, frame0, S) {
   const v = variant % 3, dir = frame0(F, x, z, ry);
+  dir.col(0, 0, 1.4, .9, 0, 2.3);
   if (v === 0) {
     // Drinks/noodle dispenser with corrugated awning hood & lit bottle rack
-    dir.solid(0, 0, 1.4, .9, 0, 2.3, 0xc4562a, P);
+    dir.b(0, 0, 1.4, .9, 0, 2.3, 0xc4562a, P);
     dir.win(-.12, 1.45, .46, .85, 1.18, 0xffd79a, 0, { glow: 1.05 });
     dir.b(0, .55, 1.48, .38, 2.18, 2.34, 0x2b6e73, C);
     dir.b(.48, .47, .22, .03, .9, 1.5, 0x15161c, M);
     dir.b(0, .47, .9, .04, .35, .6, 0x15161c, M);
   } else if (v === 1) {
     // Cell-charger & comms cabinet with twin glowing status bars & conduit
-    dir.solid(0, 0, 1.35, .85, 0, 2.25, 0x2b6e73, M);
+    dir.b(0, 0, 1.35, .85, 0, 2.25, 0x2b6e73, M);
     dir.b(0, 0, 1.42, .92, 0, .22, 0x2c2e34, M);
     dir.win(0, 1.48, .44, .92, .72, 0x59d8ff, 0, { glow: 1.2 });
     dir.b(-.48, .44, .12, .04, .6, 1.9, 0xffb45e, { glow: 1.1 });
     dir.b(0, .52, 1.0, .22, .85, .94, 0x3a3e44, M);
   } else {
     // Transit ticket & route terminal with cantilevered visor & backlit map
-    dir.solid(0, 0, 1.4, .9, 0, 2.35, 0x3a4a6a, P);
+    dir.b(0, 0, 1.4, .9, 0, 2.35, 0x3a4a6a, P);
     dir.b(0, .52, 1.48, .42, 2.28, 2.42, 0xd9a441, M);
     dir.win(0, 1.5, .46, 1.05, .96, S.win[0], 0, { glow: 1.1 });
     dir.b(0, .48, 1.05, .14, .82, .94, 0x20242a, M);
@@ -203,21 +204,22 @@ export function haldenVending(F, x, z, ry, variant, frame0, S) {
 
 export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
   const v = variant % 3, k = frame0(F, x, z, ry);
+  k.col(0, 0, 2.2, 2.2, 0, 2.6);
   if (v === 0) {
     // Pitched-awning news & transit booth
-    k.solid(0, 0, 2.2, 2.2, 0, 2.6, 0xa4573a, P);
+    k.b(0, 0, 2.2, 2.2, 0, 2.6, 0xa4573a, P);
     k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim, M);
     k.b(0, 0, 1.7, 1.7, 2.85, 3.25, 0x2b6e73, P);
     k.b(0, 1.35, 2.35, .65, 2.35, 2.55, 0xc4562a, C);
   } else if (v === 1) {
     // Stepped-metal cargo dispatch booth with amber beacon
-    k.solid(0, 0, 2.2, 2.2, 0, 2.55, 0x4a5458, M);
+    k.b(0, 0, 2.2, 2.2, 0, 2.55, 0x4a5458, M);
     k.b(0, 0, 2.5, 2.5, 2.55, 2.8, 0x2c2e34, M);
     k.b(0, 0, 1.2, 1.2, 2.8, 3.15, 0xd9a441, M);
     k.b(0, 0, .36, .36, 3.15, 3.45, 0xffb45e, { glow: 1.6 });
   } else {
     // Chamfered timber-and-glass street booth
-    k.solid(0, 0, 2.2, 2.2, 0, 2.6, 0x6f5a4c, W);
+    k.b(0, 0, 2.2, 2.2, 0, 2.6, 0x6f5a4c, W);
     k.b(0, 0, 2.85, 2.85, 2.6, 2.82, 0x3f6a68, P);
     k.b(0, 0, 1.5, 1.5, 2.82, 3.2, 0x8a4a32, W);
     k.b(0, -1.12, 1.8, .08, .8, 2.1, 0x3a322c, W);
@@ -230,20 +232,30 @@ export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
 // ------------------------------------------------------------ 3. Multi-variant market stalls (3 variants)
 export function haldenStall(F, x, z, ry, col, variant, frame0, S, U, look, between, pk) {
   const v = variant % 3, k = frame0(F, x, z, ry), wood = 0x6a4a34, iron = 0x363a40;
+  // Sample the seeded stock before the wall and windows for every canopy variant.
+  const stock = Array.from({ length: 4 }, () => ({
+    height: between(.15, .45),
+    color: pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a, 0x58d8d0]),
+  }));
+  const wall = pk(S.walls);
   // Shared counter colliders & base footprint preserved across all 3 variants
   for (const e of [-1, 1]) {
     k.b(e * 2, 1.3, 1.7, .9, 0, 1, v === 1 ? iron : wood, v === 1 ? M : W);
     k.b(e * 2, 1.3, 1.8, 1, 1, 1.08, S.trim, M);
     k.col(e * 2.15, 1.3, 2, 1, 0, 1.1);
   }
-  k.solid(0, -2.05, 6.3, .6, 0, 2.6, pk(S.walls), P);
+  k.solid(0, -2.05, 6.3, .6, 0, 2.6, wall, P);
 
   if (v === 0) {
     // Variant 0: Produce & Spice — double-pitched striped canvas canopy + angled display bins
+    let item = 0;
     for (const e of [-1, 1]) {
       k.b(e * 3, -1.8, .22, .22, 0, 3.2, wood, W);
       k.b(e * 3, 1.4, .22, .22, 0, 3.2, wood, W);
-      for (const i of [-1, 1]) k.b(e * 2 + i * .4, 1.3, .42, .52, 1.08, 1.08 + between(.18, .48), pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a]), P);
+      for (const i of [-1, 1]) {
+        const { height, color } = stock[item++];
+        k.b(e * 2 + i * .4, 1.3, .42, .52, 1.08, 1.08 + height, color, P);
+      }
     }
     for (let i = 0; i < 5; i++) {
       k.b(-2.8 + i * 1.4, .1, 1.4, 4.2, 3.2, 3.45, i & 1 ? 0xe8dcc0 : col, C);
@@ -311,19 +323,17 @@ export function haldenPlanter(F, x, z, w, d, green, R3, look) {
   }
 }
 
-export function haldenParkBush(F, x, z, R3, look) {
+export function haldenParkBush(F, x, z, c, R3, look) {
   const leaves = look?.leaf || [0x5a8440, 0x74943e, 0x4a7240];
-  const c = leaves[Math.floor(R3() * leaves.length)];
   F.add(LEAVES, c, x, .82, z, 1.35, .95, 1.35, { ry: R3() * 3, ...FO });
   F.add(LEAVES, leaves[Math.floor(R3() * leaves.length)], x + .25, 1.08, z - .2, .9, .68, .9, { ry: R3() * 3, ...FO });
 }
 
-export function haldenDoorPots(F, look) {
-  const c = look?.leaf?.[0] || 0x5a8440;
+export function haldenDoorPots(F, leaves) {
   for (const e of [-1, 1]) {
     F.b(e * 5, 15, 1.2, 1.2, 0, .52, 0x7a5240, S_MA);
     F.b(e * 5, 15, 1.3, 1.3, .46, .56, 0x8a7a6a, S_MA);
-    F.add(LEAVES, c, e * 5, .92, 15, 1.15, .85, 1.15, { ry: e > 0 ? .8 : 2.1, ...FO });
+    F.add(LEAVES, leaves[e > 0 ? 1 : 0], e * 5, .92, 15, 1.15, .85, 1.15, { ry: e > 0 ? .8 : 2.1, ...FO });
   }
 }
 

@@ -152,7 +152,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
 
   // ------------------------------------------------------------ props (all solid ones carry colliders)
-  const R3 = rng(187103);
+  const R3 = rng(187103); // Halden visual variation, separate from the seeded district layout.
   function lampPost(F, x, z) {
     if (id === 'halden') return haldenLampPost(F, x, z, Math.floor(R3() * 3), S, U, look);
     F.cyl(x, 2.3, z, 0.09, 0.14, 4.6, 0x2c2c32, { seg: 6 }); F.b(x, z, 0.5, 0.5, 0, 0.3, S.trim);
@@ -197,7 +197,11 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     if (solid) F.col(x, z, 0.5, 0.5, y, y + 2.6 * s);
   }
   function planter(F, x, z, w = 2, d = 2, green = true) {
-    if (id === 'halden') return haldenPlanter(F, x, z, w, d, green, R3, look);
+    if (id === 'halden') {
+      // Match the original leafy planter's color, three rotations and bloom draws.
+      if (green) for (let i = 0; i < 5; i++) R();
+      return haldenPlanter(F, x, z, w, d, green, R3, look);
+    }
     F.solid(x, z, w, d, 0, 0.7, id === 'canopy' ? 0xd8d0bc : 0x6a625c); F.b(x, z, w - 0.3, d - 0.3, 0.68, 0.74, 0x3a2c22);
     if (!green) return;
     const col = id === 'sump' ? 0x6a7a2a : id === 'court' ? 0x3a4a48 : C_LEAF();
@@ -206,9 +210,10 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
   const C_LEAF = () => pk([0x4f8a4c, 0x6fae58, 0x3d7a5a]);
   function vending(F, x, z, ry) {
-    if (id === 'halden') { pk([0, 1, 2, 3]); pk(S.win); return haldenVending(F, x, z, ry, Math.floor(R3() * 3), frame0, S); }
-    const dir = frame0(F, x, z, ry), col = pk([0xc4562a, 0x2b6e73, 0x4a2f48, 0x3a4a6a]);
-    dir.solid(0, 0, 1.4, 0.9, 0, 2.3, col); dir.win(-0.15, 1.45, 0.46, 0.85, 1.2, pk(S.win), 0, { glow: 1 });
+    const col = pk([0xc4562a, 0x2b6e73, 0x4a2f48, 0x3a4a6a]), pane = pk(S.win);
+    if (id === 'halden') return haldenVending(F, x, z, ry, Math.floor(R3() * 3), frame0, S);
+    const dir = frame0(F, x, z, ry);
+    dir.solid(0, 0, 1.4, 0.9, 0, 2.3, col); dir.win(-0.15, 1.45, 0.46, 0.85, 1.2, pane, 0, { glow: 1 });
     dir.b(0.48, 0.47, 0.22, 0.03, 0.9, 1.5, 0x15161c); dir.b(0, 0.47, 0.9, 0.04, 0.35, 0.6, 0x15161c);
   }
   // helper: child frame at a point of a parent frame
@@ -227,10 +232,11 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const screens = [];
   function screen(F, x, y, z, w, h) { const [a, b] = F.at(x, z); screens.push({ x: ox + a, y: oy + y, z: oz + b, yaw: F.yaw, w, h }); }
   function kiosk(F, x, z, ry) {
-    if (id === 'halden') { pk(S.walls); pk(S.win); return haldenKiosk(F, x, z, ry, Math.floor(R3() * 3), frame0, S, screen); }
-    const k = frame0(F, x, z, ry), col = pk(S.walls);
+    const col = pk(S.walls), pane = pk(S.win);
+    if (id === 'halden') return haldenKiosk(F, x, z, ry, Math.floor(R3() * 3), frame0, S, screen);
+    const k = frame0(F, x, z, ry);
     k.solid(0, 0, 2.2, 2.2, 0, 2.6, col, sf('paint')); k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim); k.b(0, 0, 1.6, 1.6, 2.85, 3.2, col, sf('paint'));
-    k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
+    k.win(0, 1.6, 1.12, 1.7, 1, pane, 0, { glow: 1 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
   }
   function console_(F, x, z, col = S.glow) {
     F.solid(x, z, 1.6, 0.7, 0, 1, 0x2c2c34); F.b(x, z - 0.15, 1.5, 0.12, 1, 1.9, 0x1a1b22);
@@ -395,7 +401,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     }
     F.node(0, 15); F.node(0, 9); F.node(0, 3); F.node(0, -3);
     F.lamp(-6, 5.6, 2, o.light ?? 0xffc88a); F.lamp(7, 5.6, -5, o.light ?? 0xffc88a);
-    if (id === 'halden') { haldenDoorPots(F, look); for (const e of [-1, 1]) F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
+    if (id === 'halden') { haldenDoorPots(F, [C_LEAF(), C_LEAF()]); for (const e of [-1, 1]) F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
     else for (const e of [-1, 1]) { F.b(e * 5, 15, 1.2, 1.2, 0, 0.5, 0x6a625c); F.add(gem, C_LEAF(), e * 5, 0.5, 15, 0.9, 0.5, 0.9); F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
   }
 
@@ -607,8 +613,11 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       const x = sx * 9.5, z = sz * 9.5;
       F.solid(x, z, 11, 11, 0, 0.45, stone); F.b(x, z, 10, 10, 0.45, 0.48, id === 'court' ? 0x2c3038 : id === 'sump' ? 0x3a3a22 : 0x4f7a3c, sf('foliage'));
       tree(F, x + sx, z + sz, between(1.1, 1.7), 0.45);
-      if (id === 'halden') for (let i = 0; i < 2; i++) haldenParkBush(F, x + between(-4, 4), z + between(-4, 4), R3, look);
-      else for (let i = 0; i < 2; i++) F.add(gem, C_LEAF(), x + between(-4, 4), 0.55, z + between(-4, 4), 1.2, 0.6, 1.2, { ry: i });
+      for (let i = 0; i < 2; i++) {
+        const leaf = C_LEAF(), bx = x + between(-4, 4), bz = z + between(-4, 4);
+        if (id === 'halden') haldenParkBush(F, bx, bz, leaf, R3, look);
+        else F.add(gem, leaf, bx, 0.55, bz, 1.2, 0.6, 1.2, { ry: i });
+      }
       if (sx === sz) bench(F, sx * 2.6, sz * 9, false);
     }
     if (id === 'canopy') {
