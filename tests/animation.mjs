@@ -121,6 +121,25 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   rig.position.x += 50;
   animatePerson(rig, {}, DT);
   assert.equal(rig.userData.a.ph, phase, 'teleports do not take a gait step');
+  const { deck } = await import('../js/capital-frame.js');
+  deck.notePlacement();
+  rig.position.x += .9;
+  animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'short explicit same-zone placements do not take a gait step');
+  assert.equal(rig.userData.a.gait.speed, 0);
+  // Rendering the moved/rotated hull only transforms presentation; native walking uses local coordinates.
+  const local = rig.position.clone(), priorEpoch = deck.placement;
+  deck.base.set(0, 0, 0); deck.pose(382, 99, -240, Math.PI / 2);
+  const rendered = deck.toWorld(local.clone());
+  assert(rendered.distanceTo(local) > 1 && deck.toDeck(rendered).distanceTo(local) < 1e-9);
+  animatePerson(rig, {}, DT);
+  assert.equal(deck.placement, priorEpoch);
+  assert.equal(rig.userData.a.ph, phase, 'hull pose alone does not advance local gait');
+  deck.pose(0, 0, 0, 0);
+  G.zone = 'historical-training'; animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'historical entry does not take a step');
+  G.zone = 'city'; animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'historical exit does not take a step');
   body.v.y = 8;
   for (let f = 0; f < 12; f++) animatePerson(rig, { air: true }, DT);
   const tucked = at(rig, 'footL').y;
@@ -130,6 +149,12 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   body.land = 11;
   animatePerson(rig, {}, DT);
   assert(rig.userData.a.land > .65, 'real impact compresses the landing');
+  const impact = rig.userData.a.land;
+  body.land = 22 * DT; // ordinary grounded gravity tick recorded as a small contact
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.land < impact && rig.userData.a.land > impact * .8, 'landing recovery decays rather than snapping');
+  for (let f = 0; f < 60; f++) animatePerson(rig, {}, DT);
+  assert(rig.userData.a.land < .005, 'ordinary grounded contact permits complete landing recovery');
   assert.equal(rig.userData.a.ph, phase, 'airborne motion does not take a gait step');
   G.player = null;
 }

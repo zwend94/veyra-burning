@@ -1,6 +1,7 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
 import { playerStride } from './player-gait.js';
 import { sampleCombatPose } from './player-combat-pose.js';
+import { deck } from './capital-frame.js';
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
@@ -729,7 +730,7 @@ export function animatePerson(g, s, dt) {
   dt = Math.min(dt || 0, 0.1);
   const ease = (k, target, rate) => { st[k] = st.first && dt === 0 ? target : damp(st[k], target, rate, dt); };
   const player = G.mode === 'foot' && G.player?.rig === g && !s.sit && !s.ride && !s.dead ? G.player : null;
-  const gait = player && playerStride(st.gait ||= { side: 0, forward: 1 }, g.position, g.rotation.y, G.zone, dt, !s.air, player.dodge > 0);
+  const gait = player && playerStride(st.gait ||= { side: 0, forward: 1 }, g.position, g.rotation.y, G.zone, dt, !s.air, player.dodge > 0, deck.placement);
   if (!player && st.gait) st.gait.zone = null;
   const combat = player && sampleCombatPose(st.combat ||= {}, player, dt, !s.blade && s.aim > .15);
   if (!combat && st.combat) st.combat = null;
@@ -742,7 +743,7 @@ export function animatePerson(g, s, dt) {
   if (s.swing) { st.sk = s.swing.kind; st.sT = clamp(+s.swing.t || 0, 0, 1); }
   ease('sw', s.swing ? 1 : 0, 22); ease('two', (s.blade && (ud.bladeForm === 'counterpoise' || ud.bladeForm === 'ballast')) || (s.swing && s.swing.kind === 'heavy' && ud.bladeForm !== 'duet') ? 1 : 0, 14);
   st.first = false;
-  if (gait && !s.air && player.body.land > 0) st.land = smooth(2, 15, player.body.land);
+  if (gait && !s.air && player.body.land > 2) st.land = Math.max(st.land, smooth(2, 15, player.body.land));
   else if (!gait && wasAir > 0.5 && !s.air) st.land = 1;
   st.land = damp(st.land, 0, 7, dt); st.t += dt;
   const av = Math.abs(st.v), run = smooth(2.2, 4.8, av), sc = root.scale.x;
