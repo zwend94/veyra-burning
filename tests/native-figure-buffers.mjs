@@ -58,10 +58,11 @@ assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa56
 // triangles and +4,475,302 retained geometry bytes, with named actors unchanged.
 // Pin the independently measured new complete city corpus, not a looser limit.
 // Halden Terrace visual overhaul adds 3-variant furniture/stalls, tessellated pads,
-// natural foliage, overhead spans, and the Orrery-Beacon (+15,026 tris, +992,712 bytes); named actors are unchanged.
-const authoredCityTriangles=71948+15026,authoredCityBytes=4475302+992712;
-assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417+116-1012+authoredCityTriangles);
-assert.equal(city.sha,'81b109bb1b268b380acf63dcbda99017ae323bf5ee93d1f598874d2f02a35234');
+// natural foliage, overhead spans, and the Orrery-Beacon while retaining the
+// original layout RNG (+10,632 tris, +510,132 bytes); named actors are unchanged.
+const authoredCityTriangles=71948+10632,authoredCityBytes=4475302+510132;
+assert.equal(city.uniqueGeo,1004);assert.equal(city.triangles,1060417+116-1012+authoredCityTriangles);
+assert.equal(city.sha,'40dfe2ef82acb5d89e013f50cd6f4efc1639f5923b5f2aa311409ffc86ae0284');
 if(baseline){
  assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568-45284+authoredCityBytes);
 }else{

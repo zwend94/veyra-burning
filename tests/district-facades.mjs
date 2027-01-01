@@ -20,7 +20,7 @@ const loading = W.loadFittings(library.get);
   assert.ok(F.facadeStats()[0].parts > 0, 'rebuilt with the parts'); assert.equal(freed, bare.children.length, 'the bare meshes are freed'); assert.equal(pl.group.children.length, before + 1, 'one set of facades, not two');
   F.releaseFacades(); assert.equal(pl.group.children.length, before); }
 const kit = await loading, used = new Set(); assert.deepEqual([...kit.keys()], W.FITTINGS); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, 'the parts are read and let go');
-for (const [name, part] of kit) Object.defineProperty(part, 'tris', { get: (t => () => { used.add(name); return t; })(part.tris) });
+for (const [name, part] of kit) Object.defineProperty(part, 'count', { get: (count => () => { used.add(name); return count; })(part.count) });
 const styled = DISTRICTS.filter(d => F.hasFacades(d.id)), built = new Map(DISTRICTS.map(d => [d.id, buildDistrict(d, { surfaceRoads: true })]));
 assert.ok(styled.length >= 10, 'ten districts have a style');
 for (const d of styled) {

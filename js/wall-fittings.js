@@ -43,7 +43,9 @@ function read(scene) {
   tris.forEach((t, i) => { const a = panels[find(i)]; for (let k = 0; k < 3; k++) a[k] += t.rgb[k] * t.area; a[3] += t.area; });
   let sum = 0, count = 0;
   tris.forEach((t, i) => { const a = panels[find(i)]; if (a[3]) t.rgb = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; if (t.surf) { sum += t.rgb[0] + t.rgb[1] + t.rgb[2]; count += 3; } });
-  return { tris, mean: Math.max(.02, sum / count) };
+  const at = new Float32Array(tris.length * 9), rgb = new Float32Array(tris.length * 3), surf = new Uint8Array(tris.length);
+  tris.forEach((t, i) => { at.set(t.at, i * 9); rgb.set(t.rgb, i * 3); surf[i] = t.surf; });
+  return { at, rgb, surf, count: tris.length, mean: Math.max(.02, sum / count) };
 }
 
 // ------------------------------------------------------------ one copy on a wall
@@ -53,14 +55,18 @@ const tint = new THREE.Color(), out = new THREE.Color();
 // (u, y): middle of its foot on wall g. o: where its back stands. size: [width, height, depth], each kept when left out.
 // col: the district colour it is painted towards, by k. light: the colour of its lamp glass.
 function copy(lit, glow, model, g, u, y, { o = 0, size = [], lay = 'flat', col = 0x808080, k = .7, light = 0xffc890, surf } = {}) {
-  const turn = LAY[lay], pts = model.tris.map(t => [0, 3, 6].map(i => turn(t.at[i], t.at[i + 1], t.at[i + 2]))), lo = [0, 1, 2].map(i => Math.min(...pts.flat().map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.flat().map(p => p[i])));
+  const turn = LAY[lay], pts = Array.from({ length: model.count }, (_, t) => {
+    const at = t * 9;
+    return [0, 3, 6].map(i => turn(model.at[at + i], model.at[at + i + 1], model.at[at + i + 2]));
+  }), lo = [0, 1, 2].map(i => Math.min(...pts.flat().map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.flat().map(p => p[i])));
   const s = [0, 1, 2].map(i => size[i] ? size[i] / (hi[i] - lo[i]) : 1), mid = (lo[0] + hi[0]) / 2;
-  model.tris.forEach((t, i) => {
+  for (let i = 0; i < model.count; i++) {
     const face = pts[i].map(p => g.at(u + (p[0] - mid) * s[0], y + (p[1] - lo[1]) * s[1], o + (p[2] - lo[2]) * s[2]));
-    if (!t.surf) return glow.face(face, light, 0, 1.2);
-    const tone = Math.min(1.8, Math.max(.35, (t.rgb[0] + t.rgb[1] + t.rgb[2]) / 3 / model.mean)); tint.set(col).multiplyScalar(tone);
-    lit.face(face, out.setRGB(...t.rgb, THREE.LinearSRGBColorSpace).lerp(tint, k), surf || t.surf);
-  });
+    if (!model.surf[i]) { glow.face(face, light, 0, 1.2); continue; }
+    const r = i * 3, rgb = model.rgb;
+    const tone = Math.min(1.8, Math.max(.35, (rgb[r] + rgb[r + 1] + rgb[r + 2]) / 3 / model.mean)); tint.set(col).multiplyScalar(tone);
+    lit.face(face, out.setRGB(rgb[r], rgb[r + 1], rgb[r + 2], THREE.LinearSRGBColorSpace).lerp(tint, k), surf || model.surf[i]);
+  }
 }
 
 // ------------------------------------------------------------ where they go

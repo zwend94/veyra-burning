@@ -1,6 +1,7 @@
 // Halden Terrace visual gold-standard verification: 3-variant furniture/stalls, 3 tessellated pad decks,
 // natural foliage, Orrery-Beacon, near-only facades + CC0 fittings, and valid registered GLB placements.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { imp } from './node-dom.mjs';
 
@@ -20,6 +21,24 @@ assert.ok(def, 'halden district exists');
 const built = buildDistrict(def, { surfaceRoads: true });
 
 // 1. Preserved pads, spots, NPCs, counters, portals, and colliders
+const layout = {
+  pads: built.pads,
+  nodes: built.nodes,
+  npcs: built.npcs,
+  spots: built.spots,
+  lamps: built.lamps,
+  parked: built.parked,
+  nativeCounters: built.nativeCounters,
+  nativePortals: built.nativePortals,
+  boxes: built.boxes,
+  masses: built.masses,
+  screens: built.screens,
+};
+assert.equal(
+  createHash('sha256').update(JSON.stringify(layout)).digest('hex'),
+  '9e97171d6e7ba98539afe755410f8508ce996ce44331771ec3465ef2bd196e81',
+  'Halden colliders, routes, portals and First Watch anchors match main',
+);
 assert.equal(built.pads.length, 4, 'all 4 arrival pads preserved');
 for (const key of ['watchSlip', 'cantinaOut', 'garage']) assert.ok(built.spots[key], `spot ${key} preserved`);
 for (const npc of ['brannik', 'tamsin', 'fennimore', 'ressa-race', 'quill', 'sable', 'ledger', 'odessa']) {

@@ -29,7 +29,16 @@ function fixed() {
 // ---------------------------------------------------------------- the public board
 // Two posts, a hood and two glasses back to back. Only the one nearest the visitor is built.
 const NEAR = 95, W = 2.5, H = 1.34;
-function stand(tone = 0x3a434c) { const k = new Kit(), o = { flat: true }; for (const s of [-1, 1]) { k.box(s * 1.42, 1.35, 0, .14, 2.7, .2, tone, o); k.box(s * 1.42, .08, 0, .5, .16, .8, 0x23282e, o); } k.box(0, 1.72, 0, 2.7, 1.5, .16, 0x1c2127, o); k.box(0, 2.62, 0, 3.1, .12, .62, tone, o); k.box(0, .88, 0, 2.7, .1, .3, tone, o); k.box(0, 2.52, 0, 2.5, .05, .4, 0xfff0d0, { glow: 1.1 }); return k.build({ compact: true, cast: false }); }
+function stand(tone = 0x3a434c) {
+  const k = new Kit(), o = { flat: true };
+  for (const s of [-1, 1]) {
+    k.box(s * 1.42, 1.35, 0, .14, 2.7, .2, tone, o);
+    k.box(s * 1.42, .08, 0, .5, .16, .8, 0x23282e, o);
+    for (const [w, y] of [[1.9, 1.28], [1.4, 1.66], [.9, 2.02]]) k.box(0, y, s * .088, w, .045, .016, 0x5fd4d0, { glow: .8 });
+  }
+  k.box(0, 1.72, 0, 2.7, 1.5, .16, 0x27363f, o); k.box(0, 2.62, 0, 3.1, .12, .62, tone, o); k.box(0, .88, 0, 2.7, .1, .3, tone, o); k.box(0, 2.52, 0, 2.5, .05, .4, 0xfff0d0, { glow: 1.1 });
+  return k.build({ compact: true, cast: false });
+}
 export function boardSpot(pl, handles = G.handles || []) {
   const s = pl.spots?.spawn; if (!s || pl.floor && !pl.pads?.length) return null; const base = groundAt(s.x, s.y + 1.2, s.z); if (!Number.isFinite(base) || Math.abs(base - s.y) > 1.5) return null;
   for (let r = 7; r <= 20; r += 1.5) for (let k = 0, n = Math.ceil(r * 1.6); k < n; k++) {

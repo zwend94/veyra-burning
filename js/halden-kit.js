@@ -3,6 +3,8 @@
 // utility spans, and the central Orrery-Beacon. Preserves all colliders, spots, screens, and RNG streams.
 import { THREE } from './core.js';
 import { SURF, LEAVES } from './urban.js';
+import { makeNatural } from './natural-kit.js';
+import { HABITATS } from './natural-habitats.js';
 
 const PI = Math.PI, H = PI / 2;
 const M = { surf: SURF.metal }, P = { surf: SURF.paint }, C = { surf: SURF.cloth }, W = { surf: SURF.wood }, S_MA = { surf: SURF.masonry }, FO = { surf: SURF.foliage };
@@ -10,6 +12,19 @@ const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
 const oct = new THREE.CylinderGeometry(.5, .5, 1, 8).toNonIndexed();
 const diamond = new THREE.OctahedronGeometry(.5, 0).toNonIndexed();
 const arch = new THREE.TorusGeometry(1, .06, 4, 16).toNonIndexed();
+const NATURAL_TREES = [101, 202, 303].map(seed => {
+  const source = makeNatural('tree', HABITATS.veyra.tree.plane, seed, 0, 0);
+  const pos = source.attributes.position, col = source.attributes.color, leafPos = [], barkPos = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    let leaf = 0;
+    for (let j = 0; j < 3; j++) if (col.getY(i + j) > col.getX(i + j)) leaf++;
+    const out = leaf >= 2 ? leafPos : barkPos;
+    for (let j = 0; j < 3; j++) { const k = i + j; out.push(pos.getX(k), pos.getY(k), pos.getZ(k)); }
+  }
+  const geo = list => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3)); return g; };
+  source.dispose();
+  return { leaf: geo(leafPos), bark: geo(barkPos) };
+});
 
 // ------------------------------------------------------------ 1. Tessellated landing decks (3 families)
 // Single tessellated surface with recessed joints (no stacked flat quads, no z-fighting) filling the 32x32 m pad at (0, 136).
@@ -166,63 +181,76 @@ export function haldenBench(F, x, z, alongX, variant) {
     put(0, 0, 2.48, .62, .4, .52, 0x9c724c, W);
     put(0, 0, 2.54, .68, .38, .42, 0xb0863f, M);
   } else {
-    // Dockside steel-frame bench with backrest & side lantern rest
-    put(-.2, 0, 2.1, .64, .4, .52, 0x5c4a3e, W);
-    put(-.2, -.26, 2.1, .08, .54, .9, 0x464a50, M);
-    for (const e of [-1.1, .7]) put(e, 0, .18, .64, 0, .4, 0x32363c, M);
-    put(1.02, 0, .48, .56, 0, .66, 0x464a50, M);
-    put(1.02, 0, .24, .24, .66, .88, 0xffb45e, { glow: 1.1 });
+    // Low dockside bench: clear timber seat, open arms and a narrow brass end light
+    put(0, 0, 2.4, .64, .4, .52, 0x735844, W);
+    for (const e of [-1.08, 1.08]) {
+      put(e, 0, .16, .64, 0, .4, 0x32363c, M);
+      put(e, 0, .1, .58, .5, .72, 0x32363c, M);
+    }
+    put(1.25, 0, .2, .42, .42, .78, 0x7d6a4a, M);
+    put(1.25, 0, .18, .18, .78, .96, 0xffb45e, { glow: 1.1 });
   }
   F.col(x, z, w, d, 0, .6);
+}
+
+export function haldenTree(F, x, z, scale, y, variant, solid = true) {
+  const tree = NATURAL_TREES[variant % NATURAL_TREES.length], s = scale * 1.08;
+  F.add(tree.bark, 0x6a4a34, x, y, z, s, s, s, W);
+  F.add(tree.leaf, 0x527a3d, x, y, z, s, s, s, FO);
+  if (solid) F.col(x, z, .5, .5, y, y + 2.6 * scale);
 }
 
 export function haldenVending(F, x, z, ry, variant, frame0, S) {
   const v = variant % 3, dir = frame0(F, x, z, ry);
   if (v === 0) {
     // Drinks/noodle dispenser with corrugated awning hood & lit bottle rack
-    dir.solid(0, 0, 1.4, .9, 0, 2.3, 0xc4562a, P);
+    dir.b(0, 0, 1.4, .9, 0, 2.3, 0xc4562a, P);
     dir.win(-.12, 1.45, .46, .85, 1.18, 0xffd79a, 0, { glow: 1.05 });
     dir.b(0, .55, 1.48, .38, 2.18, 2.34, 0x2b6e73, C);
     dir.b(.48, .47, .22, .03, .9, 1.5, 0x15161c, M);
     dir.b(0, .47, .9, .04, .35, .6, 0x15161c, M);
   } else if (v === 1) {
     // Cell-charger & comms cabinet with twin glowing status bars & conduit
-    dir.solid(0, 0, 1.35, .85, 0, 2.25, 0x2b6e73, M);
+    dir.b(0, 0, 1.4, .9, 0, 2.3, 0x2b6e73, M);
     dir.b(0, 0, 1.42, .92, 0, .22, 0x2c2e34, M);
     dir.win(0, 1.48, .44, .92, .72, 0x59d8ff, 0, { glow: 1.2 });
     dir.b(-.48, .44, .12, .04, .6, 1.9, 0xffb45e, { glow: 1.1 });
     dir.b(0, .52, 1.0, .22, .85, .94, 0x3a3e44, M);
   } else {
     // Transit ticket & route terminal with cantilevered visor & backlit map
-    dir.solid(0, 0, 1.4, .9, 0, 2.35, 0x3a4a6a, P);
+    dir.b(0, 0, 1.4, .9, 0, 2.3, 0x3a4a6a, P);
     dir.b(0, .52, 1.48, .42, 2.28, 2.42, 0xd9a441, M);
     dir.win(0, 1.5, .46, 1.05, .96, S.win[0], 0, { glow: 1.1 });
     dir.b(0, .48, 1.05, .14, .82, .94, 0x20242a, M);
   }
+  dir.col(0, 0, 1.4, .9, 0, 2.3);
 }
 
 export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
   const v = variant % 3, k = frame0(F, x, z, ry);
   if (v === 0) {
     // Pitched-awning news & transit booth
-    k.solid(0, 0, 2.2, 2.2, 0, 2.6, 0xa4573a, P);
+    k.b(0, 0, 2.2, 2.2, 0, 2.6, 0xa4573a, P);
     k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim, M);
     k.b(0, 0, 1.7, 1.7, 2.85, 3.25, 0x2b6e73, P);
     k.b(0, 1.35, 2.35, .65, 2.35, 2.55, 0xc4562a, C);
   } else if (v === 1) {
     // Stepped-metal cargo dispatch booth with amber beacon
-    k.solid(0, 0, 2.2, 2.2, 0, 2.55, 0x4a5458, M);
+    k.b(0, 0, 2.2, 2.2, 0, 2.6, 0x4a5458, M);
     k.b(0, 0, 2.5, 2.5, 2.55, 2.8, 0x2c2e34, M);
     k.b(0, 0, 1.2, 1.2, 2.8, 3.15, 0xd9a441, M);
     k.b(0, 0, .36, .36, 3.15, 3.45, 0xffb45e, { glow: 1.6 });
   } else {
     // Chamfered timber-and-glass street booth
-    k.solid(0, 0, 2.2, 2.2, 0, 2.6, 0x6f5a4c, W);
+    k.b(0, 0, 2.2, 2.2, 0, 2.6, 0x6f5a4c, W);
     k.b(0, 0, 2.85, 2.85, 2.6, 2.82, 0x3f6a68, P);
     k.b(0, 0, 1.5, 1.5, 2.82, 3.2, 0x8a4a32, W);
     k.b(0, -1.12, 1.8, .08, .8, 2.1, 0x3a322c, W);
   }
+  k.col(0, 0, 2.2, 2.2, 0, 2.6);
   k.win(0, 1.6, 1.12, 1.7, 1, S.win[0], 0, { glow: 1 });
+  k.win(0, 1.6, -1.12, 1.7, 1, 0x3b777a, PI, { glow: .9 });
+  for (const y of [1.24, 1.57, 1.9]) k.b(0, -1.14, 1.42, .025, y, y + .045, 0xffd79a, { glow: .75 });
   screen(k, 0, 1.6, 1.14, 1.62, .92);
   k.b(0, 1.2, 1.9, .3, .95, 1.05, 0x2c2c32, M);
 }
@@ -230,20 +258,28 @@ export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
 // ------------------------------------------------------------ 3. Multi-variant market stalls (3 variants)
 export function haldenStall(F, x, z, ry, col, variant, frame0, S, U, look, between, pk) {
   const v = variant % 3, k = frame0(F, x, z, ry), wood = 0x6a4a34, iron = 0x363a40;
+  const goods = Array.from({ length: 4 }, () => ({
+    h: between(.15, .45),
+    col: pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a, 0x58d8d0]),
+  }));
+  const wall = pk(S.walls), windows = Array.from({ length: 3 }, () => pk(S.win));
   // Shared counter colliders & base footprint preserved across all 3 variants
   for (const e of [-1, 1]) {
     k.b(e * 2, 1.3, 1.7, .9, 0, 1, v === 1 ? iron : wood, v === 1 ? M : W);
     k.b(e * 2, 1.3, 1.8, 1, 1, 1.08, S.trim, M);
     k.col(e * 2.15, 1.3, 2, 1, 0, 1.1);
   }
-  k.solid(0, -2.05, 6.3, .6, 0, 2.6, pk(S.walls), P);
+  k.solid(0, -2.05, 6.3, .6, 0, 2.6, wall, P);
 
   if (v === 0) {
     // Variant 0: Produce & Spice — double-pitched striped canvas canopy + angled display bins
     for (const e of [-1, 1]) {
       k.b(e * 3, -1.8, .22, .22, 0, 3.2, wood, W);
       k.b(e * 3, 1.4, .22, .22, 0, 3.2, wood, W);
-      for (const i of [-1, 1]) k.b(e * 2 + i * .4, 1.3, .42, .52, 1.08, 1.08 + between(.18, .48), pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a]), P);
+      for (const i of [-1, 1]) {
+        const g = goods[(e < 0 ? 0 : 2) + (i > 0 ? 1 : 0)];
+        k.b(e * 2 + i * .4, 1.3, .42, .52, 1.08, 1.08 + g.h, g.col, P);
+      }
     }
     for (let i = 0; i < 5; i++) {
       k.b(-2.8 + i * 1.4, .1, 1.4, 4.2, 3.2, 3.45, i & 1 ? 0xe8dcc0 : col, C);
@@ -275,13 +311,13 @@ export function haldenStall(F, x, z, ry, col, variant, frame0, S, U, look, betwe
       k.b(e, 2.0, .34, .34, 2.42, 2.75, 0xffb45e, { glow: 1.5 });
     }
   }
-  for (let i = -1; i <= 1; i++) k.win(i * 1.6, 1.9, -1.73, .8, .6, pk(S.win), 0, { glow: 1 });
+  for (let i = -1; i <= 1; i++) k.win(i * 1.6, 1.9, -1.73, .8, .6, windows[i + 1], 0, { glow: 1 });
   k.b(0, 1.9, 5, .08, 3.05, 3.12, 0xffd9a0, { glow: 1.6 });
   if (U) { U.pool(k, 0, 2.4, 4.4, 3, look.pool.shop); U.sign(k, 0, 3.75, 2.25, 3.4); }
 }
 
 // ------------------------------------------------------------ 4. Natural vegetation (no primitive gem/blob)
-export function haldenPlanter(F, x, z, w, d, green, R3, look) {
+export function haldenPlanter(F, x, z, w, d, green, R3, look, layout) {
   const v = Math.floor(R3() * 3);
   const rimCol = v === 1 ? 0x7a5240 : v === 2 ? 0x5c5854 : 0x6a625c;
   F.solid(x, z, w, d, 0, .7, rimCol, S_MA);
@@ -290,40 +326,42 @@ export function haldenPlanter(F, x, z, w, d, green, R3, look) {
   if (!green) return;
   const leaves = look?.leaf || [0x5a8440, 0x74943e, 0x4a7240];
   const pk3 = a => a[Math.floor(R3() * a.length)];
+  const turns = layout?.turns || [R3() * 3, R3() * 3, R3() * 3];
+  const baseLeaf = layout?.leaf || pk3(leaves);
   if (v === 0) {
     // Clipped boxwood cushions + marigold blooms
     for (let i = -1; i <= 1; i++) {
       const px = x + i * w * .24, pz = z + (i & 1 ? .12 : -.12) * d;
-      F.add(LEAVES, pk3(leaves), px, 1.05, pz, 1.15, .85, 1.15, { ry: R3() * 3, ...FO });
-      F.add(LEAVES, pk3([0xe2a63c, 0xd9573f, 0xf2d060]), px + .15, 1.38, pz - .1, .42, .32, .42, { ry: R3() * 3, ...FO });
+      F.add(LEAVES, baseLeaf, px, 1.05, pz, 1.15, .85, 1.15, { ry: turns[i + 1], ...FO });
+      F.add(LEAVES, layout?.bloom || pk3([0xe2a63c, 0xd9573f, 0xf2d060]), px + .15, 1.38, pz - .1, .42, .32, .42, { ry: R3() * 3, ...FO });
     }
   } else if (v === 1) {
     // Flowering thorn sapling in deep planter
     F.cyl(x, 1.25, z, .06, .1, 1.1, 0x4a3628, { seg: 5, ...W });
-    F.add(LEAVES, pk3(leaves), x, 1.95, z, 1.4, 1.05, 1.4, { ry: R3() * 3, ...FO });
-    F.add(LEAVES, pk3([0xe3b3ae, 0xa8657a, 0x74943e]), x + .22, 2.25, z - .15, .95, .7, .95, { ry: R3() * 3, ...FO });
+    F.add(LEAVES, baseLeaf, x, 1.95, z, 1.4, 1.05, 1.4, { ry: turns[0], ...FO });
+    F.add(LEAVES, layout?.bloom || pk3([0xe3b3ae, 0xa8657a, 0x74943e]), x + .22, 2.25, z - .15, .95, .7, .95, { ry: R3() * 3, ...FO });
   } else {
     // Tiered herb & fern trough
     for (let i = 0; i < 4; i++) {
       const px = x + (R3() - .5) * w * .48, pz = z + (R3() - .5) * d * .48;
-      F.add(LEAVES, pk3(leaves), px, .98 + (i % 2) * .16, pz, .95, .72, .95, { ry: R3() * 3, ...FO });
+      F.add(LEAVES, i < 3 ? baseLeaf : pk3(leaves), px, .98 + (i % 2) * .16, pz, .95, .72, .95, { ry: turns[i % 3], ...FO });
     }
   }
 }
 
-export function haldenParkBush(F, x, z, R3, look) {
+export function haldenParkBush(F, x, z, R3, look, layoutLeaf) {
   const leaves = look?.leaf || [0x5a8440, 0x74943e, 0x4a7240];
-  const c = leaves[Math.floor(R3() * leaves.length)];
+  const c = layoutLeaf || leaves[Math.floor(R3() * leaves.length)];
   F.add(LEAVES, c, x, .82, z, 1.35, .95, 1.35, { ry: R3() * 3, ...FO });
   F.add(LEAVES, leaves[Math.floor(R3() * leaves.length)], x + .25, 1.08, z - .2, .9, .68, .9, { ry: R3() * 3, ...FO });
 }
 
-export function haldenDoorPots(F, look) {
-  const c = look?.leaf?.[0] || 0x5a8440;
-  for (const e of [-1, 1]) {
+export function haldenDoorPots(F, look, layoutLeaves = []) {
+  const fallback = look?.leaf?.[0] || 0x5a8440;
+  for (const [i, e] of [-1, 1].entries()) {
     F.b(e * 5, 15, 1.2, 1.2, 0, .52, 0x7a5240, S_MA);
     F.b(e * 5, 15, 1.3, 1.3, .46, .56, 0x8a7a6a, S_MA);
-    F.add(LEAVES, c, e * 5, .92, 15, 1.15, .85, 1.15, { ry: e > 0 ? .8 : 2.1, ...FO });
+    F.add(LEAVES, layoutLeaves[i] || fallback, e * 5, .92, 15, 1.15, .85, 1.15, { ry: e > 0 ? .8 : 2.1, ...FO });
   }
 }
 
