@@ -13,12 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: capital-baseline-desktop, revision: 711f7dbd19f1da928c41bc9bdc275b0ec6b9f9fe, tree: 535116661c7d0ade0eb941df378d87f551690748, kind: baseline, profile: desktop}
-          - {id: capital-baseline-phone, revision: 711f7dbd19f1da928c41bc9bdc275b0ec6b9f9fe, tree: 535116661c7d0ade0eb941df378d87f551690748, kind: baseline, profile: phone}
-          - {id: faction-desktop, revision: 51c2214a945877f0f1aaf4807c34bc87caf4e6c5, tree: 0e42db62101d1b742993b3fbc56b3cd8e2adebe8, kind: faction, profile: desktop}
-          - {id: faction-phone, revision: 51c2214a945877f0f1aaf4807c34bc87caf4e6c5, tree: 0e42db62101d1b742993b3fbc56b3cd8e2adebe8, kind: faction, profile: phone}
-          - {id: services-save-desktop, revision: 878296d4301cf10d0aec36f2b4a92487fe7efac9, tree: 55549fe11b276eb2e68e6ba80a18b4958f943894, kind: services, profile: desktop}
-          - {id: services-save-phone, revision: 878296d4301cf10d0aec36f2b4a92487fe7efac9, tree: 55549fe11b276eb2e68e6ba80a18b4958f943894, kind: services, profile: phone}
+          - {id: capital-baseline-desktop, revision: f63df752d9babf84bbf622a4814e759393b650ed, tree: b5dde75cbbfbc67f143a72ea455b82f59e819d76, kind: baseline, profile: desktop}
+          - {id: capital-baseline-phone, revision: f63df752d9babf84bbf622a4814e759393b650ed, tree: b5dde75cbbfbc67f143a72ea455b82f59e819d76, kind: baseline, profile: phone}
+          - {id: capital-candidate-desktop, revision: c19405ca123240af4ff6de0e4bb88aab4c505023, tree: 440437a1535829c137c3e18934e198346e139336, kind: baseline, profile: desktop}
+          - {id: capital-candidate-phone, revision: c19405ca123240af4ff6de0e4bb88aab4c505023, tree: 440437a1535829c137c3e18934e198346e139336, kind: baseline, profile: phone}
+          - {id: faction-desktop, revision: a3dd11b2dc1d6cd07fca695adf7ddd50d4f9d45d, tree: 71db6b78d7b00d34aa52c275a8960de3bc439490, kind: faction, profile: desktop}
+          - {id: faction-phone, revision: a3dd11b2dc1d6cd07fca695adf7ddd50d4f9d45d, tree: 71db6b78d7b00d34aa52c275a8960de3bc439490, kind: faction, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
