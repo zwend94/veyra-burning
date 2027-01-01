@@ -96,3 +96,187 @@ export function indexStaticBatch(geometry) {
   freeBuffer(rows.buffer); if (short) freeBuffer(index.buffer);
   return geometry;
 }
+
+
+// Provenance is local to the live geometry, never serialized. A Kit's
+// finished static/packed scenery is the only source eligible for dormancy;
+// ordinary mutable figures, leased models and externally supplied meshes
+// cannot be admitted merely because they have BufferAttributes.
+const staticGeometry = new WeakSet();
+export function markStaticGeometry(geometry) { staticGeometry.add(geometry); return geometry; }
+
+// Lossless byte-plane PackBits. A plane groups the corresponding bytes of a
+// typed vertex component so repeated colors, normals, positions and indices
+// compress without quantization. No external dependency, randomization,
+// float conversion or altered triangle order. Every block is independent.
+const ARCHIVE_BLOCK = 64 * 1024;
+function packPlane(bytes, stride, out = null) {
+  let n = 0;
+  const put = v => { if (out) out[n] = v; n++; };
+  for (let plane = 0; plane < stride; plane++) {
+    let i = plane;
+    while (i < bytes.length) {
+      let run = 1;
+      while (run < 130 && i + run * stride < bytes.length && bytes[i] === bytes[i + run * stride]) run++;
+      if (run >= 3) { put(128 | (run - 3)); put(bytes[i]); i += run * stride; continue; }
+      const start = i; i += stride;
+      while (i < bytes.length && (i - start) / stride < 128) {
+        if (i + 2 * stride < bytes.length && bytes[i] === bytes[i + stride] && bytes[i] === bytes[i + 2 * stride]) break;
+        i += stride;
+      }
+      put((i - start) / stride - 1);
+      for (let j = start; j < i; j += stride) put(bytes[j]);
+    }
+  }
+  return n;
+}
+function packBlock(bytes, stride) {
+  const size = packPlane(bytes, stride);
+  if (size >= bytes.length) return { raw: true, data: bytes.slice(), length: bytes.length };
+  const data = new Uint8Array(size);
+  packPlane(bytes, stride, data);
+  return { raw: false, data, length: bytes.length };
+}
+function unpackBlock(block, out, stride) {
+  if (block.raw) { out.set(block.data); return; }
+  const src = block.data;
+  let at = 0;
+  for (let plane = 0; plane < stride; plane++) {
+    let i = plane;
+    while (i < out.length) {
+      const code = src[at++];
+      if (code === undefined) throw new Error('Truncated static archive');
+      const run = code & 128, count = run ? (code & 127) + 3 : code + 1;
+      if (i + (count - 1) * stride >= out.length || at + (run ? 1 : count) > src.length) throw new Error('Invalid static archive block');
+      if (run) { const value = src[at++]; for (let j = 0; j < count; j++, i += stride) out[i] = value; }
+      else for (let j = 0; j < count; j++, i += stride) out[i] = src[at++];
+    }
+  }
+  if (at !== src.length) throw new Error('Unused static archive bytes');
+}
+const normalAttrs = g => [...Object.values(g.attributes), g.index].filter(Boolean);
+const allAttrs = g => [...normalAttrs(g), ...Object.values(g.morphAttributes).flat()];
+const backing = a => (a.isInterleavedBufferAttribute ? a.data : a).array?.buffer;
+function eligibleAttribute(a) {
+  const arr = a.array, bytes = arr?.byteLength, stride = a.itemSize * arr?.BYTES_PER_ELEMENT;
+  return !a.isInterleavedBufferAttribute && !a.isInstancedBufferAttribute &&
+    a.usage === THREE.StaticDrawUsage && arr?.buffer instanceof ArrayBuffer &&
+    arr.byteOffset === 0 && bytes === arr.buffer.byteLength && bytes >= 4096 &&
+    Number.isSafeInteger(stride) && stride > 0 && stride <= 32 && bytes % stride === 0;
+}
+
+// Work a hidden owning scene's explicitly authored static batches. Reference
+// scans exclude all geometry shared with another mesh (even a hidden one),
+// and backing arrays shared between geometries/attributes. Existing bounds,
+// materials, mesh/attribute identities, count, normalization and ownership
+// are retained; nothing from the logical collision world is archived.
+// No-op on older hosts lacking immediate backing-store transfer.
+export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => setTimeout(fn, 0),
+  cancel = id => clearTimeout(id), now = () => performance.now(), onError = () => {} }) {
+  let generation = 0, timer = null, queue = [], current = null, records = [], retired = new Set();
+  let peakTaskMs = 0, restoreMs = 0;
+  const forget = blocks => { for (const b of blocks) freeBuffer(b.data.buffer); };
+  function resetPending() {
+    generation++; if (timer !== null) cancel(timer); timer = null; queue = [];
+    if (current) forget(current.blocks); current = null; retired.clear();
+  }
+  function resume() {
+    resetPending();
+    const started = now();
+    // A changed array is a newer owner; do not overwrite it on restoration.
+    // A normal return retains every original BufferAttribute object.
+    for (const row of records) {
+      if (row.a.array === row.empty) {
+        const restored = new row.ctor(row.length), bytes = new Uint8Array(restored.buffer);
+        let offset = 0;
+        for (const block of row.blocks) { unpackBlock(block, bytes.subarray(offset, offset + block.length), row.stride); offset += block.length; }
+        if (offset !== bytes.length) throw new Error('Invalid static archive length');
+        row.a.array = restored; row.a.needsUpdate = true;
+      }
+      forget(row.blocks);
+    }
+    records = []; restoreMs = now() - started;
+  }
+  // Build a conservative queue only after the root really is hidden. The
+  // scene scan refuses external users as well as multiple references to a
+  // backing buffer. This catches clones without relying on mesh names.
+  function plan(roots, scene) {
+    const desired = new Set(), occurrences = new Map(), arrays = new Map();
+    for (const root of roots) root?.traverse(o => {
+      const g = o.geometry;
+      if (g && staticGeometry.has(g) && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh &&
+          !Object.keys(g.morphAttributes).length) desired.add(g);
+    });
+    const countArray = a => { const b = backing(a); if (b) arrays.set(b, (arrays.get(b) || 0) + 1); };
+    for (const root of scene ? [scene] : roots) root?.traverse(o => {
+      if (o.instanceMatrix) countArray(o.instanceMatrix);
+      if (o.instanceColor) countArray(o.instanceColor);
+      const g = o.geometry;
+      if (!g) return;
+      const count = occurrences.get(g) || 0; occurrences.set(g, count + 1);
+      if (!count) for (const a of allAttrs(g)) countArray(a);
+    });
+    for (const g of desired) if (occurrences.get(g) === 1) for (const a of normalAttrs(g)) {
+      if (eligibleAttribute(a) && arrays.get(a.array.buffer) === 1) queue.push({g,a});
+    }
+  }
+  function suspend(roots, scene) {
+    // An interrupted earlier pass has no authority after return. Duplicate
+    // unload notifications do not restart an already archived generation.
+    if (timer !== null || current || records.length || typeof ArrayBuffer.prototype.transfer !== 'function') return;
+    const tag = ++generation;
+    peakTaskMs = 0; restoreMs = 0;
+    let planned = false;
+    function tick() {
+      if (tag !== generation) return;
+      timer = null;
+      if (!canSuspend()) { resetPending(); return; }
+      const started = now();
+      try {
+        if (!planned) { plan(roots, scene); planned = true; }
+        // Work several small blocks at most, yielding before the next
+        // attribute. This is not a frame-time budget or a device FPS claim.
+        for (let blocks = 0; (current || queue.length) && blocks < 4 && (blocks === 0 || now() - started < 3); blocks++) {
+          if (!current) {
+            const row = queue.shift(), array = row.a.array;
+            if (!eligibleAttribute(row.a)) continue;
+            current = {...row, array, stride: row.a.itemSize * array.BYTES_PER_ELEMENT, offset: 0, size: 0, blocks: []};
+          }
+          const row = current, remaining = row.array.byteLength - row.offset;
+          if (row.a.array !== row.array || !remaining) { forget(row.blocks); current = null; continue; }
+          const max = Math.floor(ARCHIVE_BLOCK / row.stride) * row.stride;
+          const length = Math.min(max, remaining);
+          const block = packBlock(new Uint8Array(row.array.buffer, row.offset, length), row.stride);
+          row.blocks.push(block); row.offset += length; row.size += block.data.byteLength;
+          if (row.offset !== row.array.byteLength) continue;
+          // Do not archive incompressible input or detach a changed/shared
+          // backing. Transfer occurs only after every byte is encoded.
+          if (row.size <= row.array.byteLength * .9 && row.array.byteLength - row.size >= 4096) {
+            const empty = new row.array.constructor(0), length = row.array.length, bytes = row.array.byteLength;
+            if (!retired.has(row.g)) { releaseGpu(row.g); retired.add(row.g); }
+            // Transfer can throw on an unusual backing store; leave the
+            // original attribute in place until that operation succeeds.
+            freeBuffer(row.array.buffer);
+            row.a.array = empty;
+            records.push({a: row.a, empty, ctor: row.array.constructor, length, bytes, stride: row.stride, size: row.size, blocks: row.blocks});
+          } else forget(row.blocks);
+          current = null;
+        }
+      } catch (error) {
+        resetPending(); onError(error);
+        // All previously archived records remain restorable; a failed optional
+        // compression must not break gameplay or the ordinary return.
+        return;
+      } finally { peakTaskMs = Math.max(peakTaskMs, now() - started); }
+      if (current || queue.length) timer = schedule(tick);
+      else retired.clear();
+    }
+    timer = schedule(tick);
+  }
+  return { suspend, resume, get active() { return timer !== null || current !== null || records.length > 0; }, stats: () => ({
+    pending: timer !== null || current !== null, attributes: records.length,
+    originalBytes: records.reduce((n,row) => n+row.bytes,0),
+    archiveBytes: records.reduce((n,row) => n+row.size,0),
+    peakTaskMs, restoreMs,
+  }) };
+}

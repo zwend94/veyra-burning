@@ -40,3 +40,63 @@ if (frees) assert(rest.filter(([, q]) => detached(q)).length > rest.length / 2, 
 
 const root = new THREE.Group(), seven = createSevenScene(root); seven.complete(); whole(root, 'Sevenbridge');
 console.log('PASS working memory is handed back at once and nothing in use goes with it');
+
+
+// An offworld archive never detaches the source on partial work, and only
+// accepts explicit packed Kit output. Retain exact array types/bit patterns,
+// count, bounds, ray hits and geometry/attribute identity on return.
+const { createStaticDormancy, markStaticGeometry } = await import('../js/static-buffers.js');
+if (frees) {
+  const scene = new THREE.Scene(), district = new THREE.Group(), elsewhere = new THREE.Group();
+  scene.add(district, elsewhere);
+  const build = () => { const kit=new Kit();for(let i=0;i<300;i++)kit.box(i*2,0,0,1,1,1,0x886644,{flat:true});return kit.build({staticBuffers:true,pack:true}); };
+  const packed = build(); district.add(packed);
+  const mesh=packed.userData.lit,geometry=mesh.geometry; geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  scene.updateMatrixWorld(true);const ray=new THREE.Raycaster(new THREE.Vector3(0,10,0),new THREE.Vector3(0,-1,0));
+  const hits=()=>ray.intersectObject(mesh,true).map(h=>h.distance), originalHits=hits();
+  assert(originalHits.length, 'native ray hits before departure');
+  const attributes=[...Object.entries(geometry.attributes),['index',geometry.index]].filter(([,a])=>a);
+  const witness=attributes.map(([name,a])=>({name,a,buffer:a.array.buffer,type:a.array.constructor,count:a.count,normalized:a.normalized,bytes:Buffer.from(new Uint8Array(a.array.buffer).slice())}));
+  const box=geometry.boundingBox,sphere=geometry.boundingSphere;
+  // Same geometry on a foreign mesh, distinct geometry sharing a backing
+  // attribute, non-static geometry and dynamic attributes are never retired.
+  const shared=build();district.add(shared);elsewhere.add(new THREE.Mesh(shared.userData.lit.geometry,shared.userData.lit.material));
+  const sharedArray=build(), g2=sharedArray.userData.lit.geometry, other=new THREE.BufferGeometry().setAttribute('position',g2.attributes.position);
+  district.add(sharedArray);elsewhere.add(new THREE.Mesh(other));
+  const ordinary=cube().build();district.add(ordinary);
+  const dynamic=build();dynamic.userData.lit.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);district.add(dynamic);
+  const exclusions=[shared.userData.lit.geometry.attributes.position,g2.attributes.position,ordinary.userData.lit.geometry.attributes.position,dynamic.userData.lit.geometry.attributes.position].map(a=>[a,a.array]);
+  // A marked but arbitrary typed buffer also exercises NaN payload, signed
+  // zero, literal runs, byte-plane strides and multiple archive blocks.
+  const bits=new Uint32Array(90000);bits.fill(0x80000000);bits[0]=0x7fc12345;
+  for(let i=51200;i<51328;i++)bits[i]=Math.imul(i, 123456789)>>>0;
+  const special=markStaticGeometry(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(bits.buffer),3)));
+  const specialAttribute=special.attributes.position,specialBytes=Buffer.from(new Uint8Array(bits.buffer).slice());
+  district.add(new THREE.Mesh(special));
+  let offworld=true,id=0,returned=0;const callbacks=new Map(),retired=new Map();
+  const archive=createStaticDormancy({canSuspend:()=>offworld,releaseGpu:g=>{retired.set(g,(retired.get(g)||0)+1);g.dispose();},schedule:f=>(callbacks.set(++id,f),id),cancel:id=>callbacks.delete(id)});
+  const one=()=>{const [k,f]=callbacks.entries().next().value;callbacks.delete(k);f();};
+  const finish=()=>{for(let count=0;callbacks.size&&count<30000;count++)one();assert.equal(callbacks.size,0,'archive drain bounded');};
+  archive.suspend([district],scene);const stale=callbacks.values().next().value;one();
+  offworld=false;archive.resume();
+  for(const x of witness){assert.equal(x.a.count,x.count);assert.deepEqual(Buffer.from(x.a.array.buffer),x.bytes,'cancelled packing restores all bytes');}
+  // A stale timer cannot cancel a newer visit.
+  offworld=true;archive.suspend([district],scene);stale();finish();let metrics=archive.stats();
+  assert(metrics.attributes>0&&metrics.originalBytes>metrics.archiveBytes,'substantial backing actually compressed');
+  assert.equal(specialAttribute.array.byteLength,0);assert.equal(bits.buffer.byteLength,0,'original backing detached');
+  for(const [a,original] of exclusions)assert.equal(a.array,original,'excluded backing remains owned');
+  assert.equal(retired.get(geometry)<=2,true,'one disposal per geometry per archive generation');
+  // Fast return, repeat departure, and stale scheduler all preserve state.
+  offworld=false;archive.resume();returned++;assert.equal(archive.stats().originalBytes,0);
+  assert.equal(geometry.boundingBox,box);assert.equal(geometry.boundingSphere,sphere);assert.deepEqual(hits(),originalHits);
+  assert.deepEqual(Buffer.from(specialAttribute.array.buffer),specialBytes);
+  for(const x of witness){assert.equal(x.name==='index'?geometry.index:geometry.attributes[x.name],x.a);assert.equal(x.a.array.constructor,x.type);assert.equal(x.a.normalized,x.normalized);assert.equal(x.a.count,x.count);assert.deepEqual(Buffer.from(x.a.array.buffer),x.bytes);}
+  offworld=true;archive.suspend([district],scene);finish();assert.equal(archive.stats().originalBytes,metrics.originalBytes);
+  offworld=false;archive.resume();returned++;assert.equal(returned,2);assert.deepEqual(hits(),originalHits);
+  for(const x of witness)assert.deepEqual(Buffer.from(x.a.array.buffer),x.bytes);
+  // Older browsers keep normal scene buffers, without starting an archive.
+  const transfer=ArrayBuffer.prototype.transfer;ArrayBuffer.prototype.transfer=undefined;
+  offworld=true;archive.suspend([district],scene);assert.equal(callbacks.size,0);assert.equal(archive.active,false);
+  ArrayBuffer.prototype.transfer=transfer;
+  console.log('PASS static dormancy: exact bit patterns/bounds/rays, shared/dynamic refusal, cancellation and repeated restoration');
+}

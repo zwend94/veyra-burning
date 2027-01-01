@@ -104,3 +104,27 @@ if(!baseline){
  assert.equal(pool.entries(),1);
 }
 console.log('PASS original boot named identity, complete scene bytes, writable cloth isolation, per-geometry disposal and bounded exact interning');
+
+
+// Lossless archive on the actual complete persistent city corpus, with the
+// independent pre-existing figure hash, collider and triangle expectations
+// above unchanged. Test native allocation, not a claim of physical heap.
+if(!baseline&&typeof ArrayBuffer.prototype.transfer==='function'){
+ const {createStaticDormancy}=await import('../js/static-buffers.js');
+ const groups=G.places.filter(p=>p.zone==='city'&&p.group).map(p=>p.group);
+ const collision=JSON.stringify(G.places.map(p=>[p.id,p.boxes,p.nodes,p.links]));
+ let offworld=true,id=0;const callbacks=new Map(),seen=new Set();
+ const archive=createStaticDormancy({canSuspend:()=>offworld,releaseGpu:g=>{assert(!seen.has(g),'one GPU disposal per archived geometry');seen.add(g);g.dispose();},schedule:f=>(callbacks.set(++id,f),id),cancel:id=>callbacks.delete(id)});
+ for(let lap=0;lap<2;lap++){
+  offworld=true;seen.clear();archive.suspend(groups,roots.city);
+  for(let count=0;callbacks.size&&count<50000;count++){const [k,f]=callbacks.entries().next().value;callbacks.delete(k);f();}
+  assert.equal(callbacks.size,0,'the real city archive finishes in bounded work');
+  const measured=archive.stats(),saving=measured.originalBytes-measured.archiveBytes;
+  assert(saving>=20*1048576,'at least 20 MiB actual static backing returned, not a loosened budget');
+  assert.equal(JSON.stringify(G.places.map(p=>[p.id,p.boxes,p.nodes,p.links])),collision,'colliders and navigation stay resident exactly');
+  offworld=false;archive.resume();assert.equal(archive.stats().originalBytes,0);
+  assert.deepEqual(stats([roots.city]),city,'complete restored city byte hash, triangles and geometry count are unchanged');
+  assert.deepEqual(stats(native.map(n=>n.group)),named,'named figures are untouched');
+  console.log('Native city dormancy '+JSON.stringify({...measured,saving,restoreMs:archive.stats().restoreMs}));
+ }
+}
