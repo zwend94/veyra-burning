@@ -47,6 +47,7 @@ import { P, initPlayer, updatePlayer, seatCapitalPlayer, releaseCapitalPlayer, c
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
+import { initWorldScreens, updateWorldScreens, clearWorldScreens } from './world-screens.js';
 import { missions } from './missions.js';
 import { initFinds, updateFinds, reachable } from './finds.js';
 import { initLoose, updateLoose } from './loose.js';
@@ -927,7 +928,9 @@ function missionPinsFor(at) {
   for (const m of model.available) pin(m, 'offer', m.busy ? 'Available after your current job' : 'Available');
   return out;
 }
-function openMissions() { ui.missions({ model: missionModel(), here: G.zone, isCollapsed: id => ui.missionCollapsed(id), onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
+// A public board is read standing in front of it: the game waits, and putting the list away goes on from there.
+function readBoard() { if (G.mode !== 'foot' || ui.isOpen() || !P.alive || prologue.active) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openMissions(() => { G.frozen = false; audio.pause(false); clearEdges(); lock(); }); }
+function openMissions(onBack) { ui.missions({ onBack, model: missionModel(), here: G.zone, isCollapsed: id => ui.missionCollapsed(id), onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
 function openMap(viewId, focusPin) { // viewId: another registered planet to browse remotely; the player's own position is never changed
   const view = typeof viewId === 'string' ? remoteView(viewId) : null;
   coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = orbitalPlaceAt(P.pos), h = heading();
@@ -1178,6 +1181,7 @@ function surroundings(dt, title) {
   relight(title ? 0 : dt);
   for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, onDeck()); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title && !prologue.active) updateWork(dt, cam.position);
+  updateWorldScreens(dt, G.mode === 'foot' ? P.pos : cam.position, { onFoot: G.mode === 'foot' && P.alive, quiet: title || prologue.active });
   for (const v of G.vehicles) for (const f of v.flames) f.visible = f.scale.z > .01;   // an engine at rest costs no draw
   if (!title) { hud(dt); fleetPanel.paint(!prologue.active); if (playing && !prologue.active && G.time % 2 < dt) syncContracts(); }
 }
@@ -1309,7 +1313,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initWorldScreens({ missions: missionModel, ship: myShip, open: readBoard }); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen(), () => capitalHelm.active); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial
