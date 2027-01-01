@@ -1,0 +1,24 @@
+name: Higher-tier attack capital native witness (review only)
+on:
+  push:
+    branches: [dot/review-higher-tier-attack-capitals]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f1bf8f212a1bad112e76aa858eff4aeb70de9f93
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact draft tree and native fitout witness
+        run: |
+          git rev-parse HEAD
+          node --check js/attack-capital-definitions.js
+          node --check js/attack-capital-art.js
+          node --check js/attack-capital-fitout.js
+          node tests/attack-capital-fitout.mjs
