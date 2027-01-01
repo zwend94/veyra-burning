@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {createTutorialExercises,TUTORIAL_EXERCISES}=await imp('tutorial-exercises.js');
 const run=createTutorialExercises(), current={credits:42}, other={credits:42};
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,6);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,15);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,15);
+const {wayfarerCodexEntry}=await imp('wayfarer-codex.js');
+for(const lesson of TUTORIAL_EXERCISES)assert.ok(wayfarerCodexEntry('guide:'+lesson.guide),lesson.id+' links actual Codex guide');
 assert.equal(run.begin(null,'wayfarer-equip'),false);
 assert.equal(run.begin(current,'not-a-lesson'),false);
 for (const lesson of TUTORIAL_EXERCISES) {
@@ -29,4 +32,4 @@ assert.equal(run.begin(current,'wayfarer-equip'),true);
 assert.equal(run.begin(current,'wayfarer-craft'),true);
 assert.equal(run.observe(current,'equip',{ok:true}),false,'only one active lesson');
 assert.equal(run.observe(current,'craft',{ok:true}),true);
-console.log('PASS: six replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
+console.log('PASS: fifteen replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');

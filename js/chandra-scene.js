@@ -5,7 +5,10 @@ import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
 import {createPlanetSky,CHANDRA_SKY} from './planet-sky.js';
 import {createNaturalSet,fillPatch} from './natural-scatter.js';
-import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
+import {createMeadow,pavedMask,boxLookup} from './ground-cover.js';
+import {BUILDINGS} from './chandra-towns-data.js';
+import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS,LIMIT,waterAt} from './chandra-data.js';
+import {inValley} from './chandra-seven-data.js';
 import {addVotiveFacade} from './chandra-votive-exteriors.js';
 const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
@@ -163,7 +166,7 @@ export function buildChandraScene(){
   block(115,.12,24,1.2,1.25,1.4,C.teal); // locker
   // One existing regional foliage batch serves all Chandra gardens. Keep the
   // planter volumes and original coordinates; only replace the drawn plants.
-  const nat=createNaturalSet('chandra',{quality:G.quality??2,seed:23});group.add(nat.group);
+  const nat=createNaturalSet('chandra',{quality:G.quality??2,seed:23,far:1000});group.add(nat.group);
   // Public gardens and civic plaza. Real clusters on existing planters.
   for(const s of [-1,1])for(let i=0;i<6;i++){
     const x=s*(25+i*16),z=96;
@@ -221,7 +224,7 @@ export function buildChandraScene(){
   for(const z of [az-9,az-3,az+3,az+9])block(ax,5.6,z,20,.62,.5,C.bronze);
   for(const x of [-383,-375,-367])for(const z of [235,241,247]){
     const y=height(x,z);block(x,y,z,4,.38,4,C.stone);
-    for(let j=0;j<3;j++)K.sph(x-1.25+j*1.25,y+.85,z,.7,1.1,.7,C.leaf,{...flat,seg:6});
+    for(let j=0;j<3;j++)nat.add('plant',j%2?'orchardbloom':'orchardfrond',x-1.25+j*1.25,y+.4,z,.9,j*1.9,.5);
   }
   // Lakecrest's lakeside residents have a real public provisions exchange
   // off the passenger arrival route, with an inward-facing service counter.
@@ -298,7 +301,7 @@ export function buildChandraScene(){
     nat.add('tree','lakepine',x,y,z,.57,i*1.7,.52);
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
-  wildArchitecture(K,boxes,r);northernArchitecture(K,boxes);
+  wildArchitecture(K,boxes,r,nat.add);northernArchitecture(K,boxes,nat.add);
   // Orchard understory: from its own stream, kept off roads, named sites, civic assets and every collision box.
   const orchardClear=(x,z,pad)=>height(x,z)>.8&&roadDist(x,z)>13&&!CIVIC_ASSETS.some(a=>Math.hypot(a.x-x,a.z-z)<12+pad)&&!Object.values(WILD_SITES).some(([a,b])=>Math.hypot(a-x,b-z)<18)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad);
   const understory=fillPatch(nat,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
@@ -317,11 +320,16 @@ export function buildChandraScene(){
     float face=1.-smoothstep(.45,.95,abs(normalize(vSurf).y));
     diffuseColor.rgb*=1.+(bank*.055+grit*.036)*smoothstep(.19,.55,bright)*face;`);
   };civicMat.customProgramCacheKey=()=> 'chandra-ceramic-mineral-1';privateMats.push(civicMat);
-  group.add(K.build({compact:true,cast:true,receive:true,staticBuffers:true,mat:civicMat}));
+  const built=K.build({compact:true,cast:true,receive:true,staticBuffers:true,mat:civicMat});group.add(built);
+  // Ground cover on the old country only: Sevenbridge's valley has its own ground and planting.
+  const paved=pavedMask(built.children,height,900),solid=boxLookup(boxes),inTown=(x,z)=>BUILDINGS.some(b=>Math.hypot(b.x-x,b.z-z)<Math.max(b.w,b.d)*.5+2);
+  const meadow=createMeadow('chandra',{quality:G.quality??2,seed:79,ground:height,mix:[['cover','violetgrass',10,.9],['cover','moss',1.6,.7],['plant','orchardbloom',.3,.5],['plant','slatefrond',.35,.5]],
+    allow:(x,z)=>{if(Math.hypot(x,z)>LIMIT-8||inValley(x,z)||waterAt(x,z)||roadDist(x,z)<(northernWeight(x,z)>.4?4:6.5)||z>105&&z<134&&Math.abs(x)<112||paved(x,z)||solid(x,z)||inTown(x,z))return 0;return .92;}});
+  group.add(meadow.group);
   const sky=createPlanetSky(CHANDRA_SKY);group.add(sky.mesh);
   const uplandHemi=new THREE.Color(0xaea1d2),uplandGround=new THREE.Color(0x534761),uplandFog=new THREE.Color(0x887aaf);
   const at=new THREE.Vector3();
-  function update(cam){if(cam){at.copy(cam);nat.setQuality(G.quality??2);nat.update(cam);}}
+  function update(cam){if(cam){at.copy(cam);nat.setQuality(G.quality??2);nat.update(cam);meadow.setQuality(G.quality??2);meadow.update(cam);}}
   function light(env,lights,scene){
     lights.dir.set(.56,.81,-.2).normalize();const wild=Math.max(northernWeight(at.x,at.z),smooth(340,440,-at.x)*(1-smooth(95,150,at.z)));
     lights.sun.color.set(0xffeed7);lights.sun.intensity=2.22-.28*wild;
@@ -330,6 +338,6 @@ export function buildChandraScene(){
     // One fixed hour: say so, or haze and reflections keep the hour of the last world visited.
     env.sunDir.value.copy(lights.dir);env.night.value=0;env.fogCol.copy(scene.fog.color);sky.set({day:1,sun:lights.dir,time:G.time,quality:G.quality});return 1;
   }
-  function dispose(){nat.dispose();sky.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
+  function dispose(){nat.dispose();meadow.dispose();sky.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
   return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
 }

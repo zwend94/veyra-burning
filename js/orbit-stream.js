@@ -8,11 +8,11 @@ import { G, THREE, Kit } from './core.js';
 import { addProvider } from './world.js';
 import { reserveHull, mountHull, releaseMesh } from './hull-stream.js';
 import { makeDockPlace } from './orbit-facilities.js';
-import { createMountScope } from './world-lifecycle.js';
+import { createOrbitVisualResidency } from './orbit-visual-residency.js';
 
 export function createOrbitFacilities({ zone, root, capitals = {} }) {
   const rows = [];
-  let scope = null;
+  const visual = createOrbitVisualResidency({ zone, name: `${zone} facilities`, mount(owner) { for (const row of rows) mount(row, owner); } });
 
   // spec: { id, name, type, pos, data, radius, lampColor, reach: [x, z],
   //   dress({ kit, boxes, group, pos }), kit, finish(group), place, links,
@@ -65,13 +65,9 @@ export function createOrbitFacilities({ zone, root, capitals = {} }) {
 
   return Object.freeze({
     zone, capitals, define,
-    get mounted() { return !!scope; },
-    load() {
-      if (scope) return;
-      const owner = createMountScope(`${zone} facilities`);
-      try { for (const row of rows) mount(row, owner); } catch (error) { owner.dispose(); throw error; }
-      scope = owner;
-    },
-    unload() { scope?.dispose(); scope = null; },
+    get mounted() { return visual.mounted; },
+    get requested() { return visual.requested; },
+    load: visual.load,
+    unload: visual.unload,
   });
 }
