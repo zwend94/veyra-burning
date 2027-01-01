@@ -1,7 +1,6 @@
 // Staged location/owned craft fixtures, actual physical terminal and gameplay
 // inputs. Neither native gameplay event nor lesson completion is injected.
 const assert=require('node:assert/strict');
-const path=require('node:path');
 const {open}=require('./lib.cjs');
 const phone=process.argv[2]==='phone';
 (async()=>{
@@ -58,9 +57,15 @@ const phone=process.argv[2]==='phone';
    await start('ground-drive','glassmere','habes');await hire();
    await p.sim(.5);assert.equal((await receipt()).active,'wayfarer-ground-drive','idle & boarding deny movement receipt');
    const before=await p.evaluate(()=>VB.G.veh.pos.toArray());
-   if(phone){for(const file of ['bot.js','touchbot.js'])await p.addScriptTag({path:path.join(__dirname,file)});await p.evaluate(()=>B.key('KeyW',true));}
-   else await p.keyboard.down('KeyW');
-   await p.sim(2.8);if(phone)await p.evaluate(()=>B.key('KeyW',false));else await p.keyboard.up('KeyW');
+   if(phone){
+     // Use one real CDP thumb contact and release it before dismounting. The
+     // generic bot's throttle latch persists through mode changes, so it is
+     // not a suitable driver for this drive-to-foot archive transition.
+     const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width*.4,y=box.y+box.height*.6;
+     const owns=await p.evaluate(([x,y])=>document.querySelector('#tl-stick').contains(document.elementFromPoint(x,y)),[x,y]);assert.ok(owns,'visible unobstructed thumb area');
+     const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-50}]});
+     await p.sim(2.8);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+   }else{await p.keyboard.down('KeyW');await p.sim(2.8);await p.keyboard.up('KeyW');}
    assert.ok(await p.evaluate(a=>Math.hypot(VB.G.veh.pos.x-a[0],VB.G.veh.pos.z-a[2])>8,before),'actual controller moved over eight metres');
    await act();assert.equal(await p.evaluate(()=>VB.G.mode),'foot');await confirm('ground-drive','glassmere','habes');
    await start('ground-exit','glassmere','habes');await hire();assert.equal((await receipt()).active,'wayfarer-ground-exit','entering not exiting');
