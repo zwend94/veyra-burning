@@ -1,0 +1,3321 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "up": "+Y",
+ "assets": [
+  {
+   "id": "rootfold-root-arch",
+   "path": "assets/rootfold/rootfold-root-arch.glb",
+   "format": "glb",
+   "title": "Root arch",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Two old piers joined by a tree; landmark gate, 5 m clear along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "9f1c351b4e3a65d091b75872ccb43e573f3c3669eb518aa4e9e8a78870156d07",
+   "bytes": 25956,
+   "triangles": 574,
+   "draws": 2,
+   "geometryBytes": 23904,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    11.325,
+    11.751,
+    4.901
+   ],
+   "boundsM": [
+    [
+     -5.525,
+     0,
+     -2.469
+    ],
+    [
+     5.8,
+     11.751,
+     2.432
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.525,
+     0,
+     -2.469
+    ],
+    "max": [
+     5.8,
+     11.751,
+     2.432
+    ],
+    "boxes": [
+     [
+      -5.4,
+      0,
+      -1.9,
+      -2.8,
+      4.4,
+      1.5
+     ],
+     [
+      2.8,
+      0,
+      -1.9,
+      5.4,
+      4.4,
+      1.5
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-ruin-wall",
+   "path": "assets/rootfold/rootfold-ruin-wall.glb",
+   "format": "glb",
+   "title": "Broken wall",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Eight metres of old wall with one window left; chain or scatter.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "89d61daa73d0145844278a444070a55d7243e5bd1e12e8982631c03b0a80814f",
+   "bytes": 13920,
+   "triangles": 298,
+   "draws": 1,
+   "geometryBytes": 12668,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8,
+    5.679,
+    3.325
+   ],
+   "boundsM": [
+    [
+     -4,
+     0,
+     -1.58
+    ],
+    [
+     4,
+     5.679,
+     1.745
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4,
+     0,
+     -1.58
+    ],
+    "max": [
+     4,
+     5.679,
+     1.745
+    ],
+    "boxes": [
+     [
+      -4,
+      0,
+      -0.65,
+      0,
+      4.9,
+      0.65
+     ],
+     [
+      0,
+      0,
+      -0.65,
+      2,
+      3,
+      0.65
+     ],
+     [
+      2,
+      0,
+      -0.65,
+      4,
+      1.8,
+      0.65
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-stilt-hut",
+   "path": "assets/rootfold/rootfold-stilt-hut.glb",
+   "format": "glb",
+   "title": "Stilt hut",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Round fibre house 2.2 m up, ladder on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "5803352a4bdbfade633cc548d65bd010bdc589bfb7c24995ab841837459e94b9",
+   "bytes": 24836,
+   "triangles": 566,
+   "draws": 3,
+   "geometryBytes": 22076,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.469,
+    8.3,
+    9.441
+   ],
+   "boundsM": [
+    [
+     -4.235,
+     0,
+     -4.3
+    ],
+    [
+     4.235,
+     8.3,
+     5.141
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.235,
+     0,
+     -4.3
+    ],
+    "max": [
+     4.235,
+     8.3,
+     5.141
+    ],
+    "boxes": [
+     [
+      -2.7,
+      2.1,
+      -2.7,
+      2.7,
+      6.5,
+      2.7
+     ],
+     [
+      -3.9,
+      2.1,
+      -1.6,
+      3.9,
+      2.35,
+      1.6
+     ],
+     [
+      -1.6,
+      2.1,
+      -3.9,
+      1.6,
+      2.35,
+      3.9
+     ],
+     [
+      2.31,
+      0,
+      0.32,
+      3.11,
+      2.1,
+      1.12
+     ],
+     [
+      0.33,
+      0,
+      2.3,
+      1.13,
+      2.1,
+      3.1
+     ],
+     [
+      -2.38,
+      0,
+      1.58,
+      -1.58,
+      2.1,
+      2.38
+     ],
+     [
+      -3.11,
+      0,
+      -1.12,
+      -2.31,
+      2.1,
+      -0.32
+     ],
+     [
+      -1.13,
+      0,
+      -3.1,
+      -0.33,
+      2.1,
+      -2.3
+     ],
+     [
+      1.58,
+      0,
+      -2.38,
+      2.38,
+      2.1,
+      -1.58
+     ],
+     [
+      -0.5,
+      0,
+      3.7,
+      0.5,
+      2.3,
+      5.1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-ring-stones",
+   "path": "assets/rootfold/rootfold-ring-stones.glb",
+   "format": "glb",
+   "title": "Seven stones",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Ring of stones 10 m across round a worn bowl.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "913477c99cd91b12549812a7b61e4a767434105bb1f59f561d21453a77481767",
+   "bytes": 19208,
+   "triangles": 403,
+   "draws": 3,
+   "geometryBytes": 16438,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    10.962,
+    3.98,
+    11.339
+   ],
+   "boundsM": [
+    [
+     -5.478,
+     0,
+     -6.078
+    ],
+    [
+     5.484,
+     3.98,
+     5.26
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.478,
+     0,
+     -6.078
+    ],
+    "max": [
+     5.484,
+     3.98,
+     5.26
+    ],
+    "boxes": [
+     [
+      -1.2,
+      0,
+      -1.1,
+      1.2,
+      0.9,
+      1.1
+     ],
+     [
+      4.2,
+      0,
+      0.29,
+      5.6,
+      2.9,
+      1.69
+     ],
+     [
+      1.58,
+      0,
+      3.75,
+      2.98,
+      2.9,
+      5.15
+     ],
+     [
+      -2.76,
+      0,
+      3.86,
+      -1.36,
+      2.9,
+      5.26
+     ],
+     [
+      -5.55,
+      0,
+      0.53,
+      -4.15,
+      2.9,
+      1.93
+     ],
+     [
+      -4.68,
+      0,
+      -3.72,
+      -3.28,
+      0.75,
+      -2.32
+     ],
+     [
+      -0.82,
+      0,
+      -5.7,
+      0.58,
+      2.9,
+      -4.3
+     ],
+     [
+      3.13,
+      0,
+      -3.91,
+      4.53,
+      2.9,
+      -2.51
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-pod-plant",
+   "path": "assets/rootfold/rootfold-pod-plant.glb",
+   "format": "glb",
+   "title": "Dusk pods",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Cluster of glowing bog plants; scatter by the path that is safe.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "88b541d3e498f7b0f157ae03eb262d331a3a480539ddae649c873402243585fb",
+   "bytes": 23988,
+   "triangles": 520,
+   "draws": 2,
+   "geometryBytes": 21940,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3.64,
+    4.16,
+    3.113
+   ],
+   "boundsM": [
+    [
+     -1.717,
+     0,
+     -1.646
+    ],
+    [
+     1.923,
+     4.16,
+     1.467
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.717,
+     0,
+     -1.646
+    ],
+    "max": [
+     1.923,
+     4.16,
+     1.467
+    ],
+    "boxes": [
+     [
+      -0.3,
+      0,
+      -0.3,
+      0.4,
+      1.4,
+      0.3
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-loom-tree",
+   "path": "assets/rootfold/rootfold-loom-tree.glb",
+   "format": "glb",
+   "title": "Loom tree",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Tall fibre tree with threads to comb; canopy clear above 3 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "bd3795ad98cea101f8b230a04c6f8c69e0517212413e9e0159ababd58fe7ebd3",
+   "bytes": 35544,
+   "triangles": 784,
+   "draws": 2,
+   "geometryBytes": 33484,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    10.76,
+    12.896,
+    12.559
+   ],
+   "boundsM": [
+    [
+     -5.488,
+     0,
+     -6.509
+    ],
+    [
+     5.272,
+     12.896,
+     6.05
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.488,
+     0,
+     -6.509
+    ],
+    "max": [
+     5.272,
+     12.896,
+     6.05
+    ],
+    "boxes": [
+     [
+      -1.5,
+      0,
+      -0.9,
+      1.6,
+      8,
+      1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-fibre-bridge",
+   "path": "assets/rootfold/rootfold-fibre-bridge.glb",
+   "format": "glb",
+   "title": "Fibre bridge",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Hanging bridge along Z, 16 m, with steps up to each end at 2.1 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "b6eb97f495897e5395699114b4893a7018d4782e67c341c72a38e7d8f5ff688b",
+   "bytes": 29604,
+   "triangles": 700,
+   "draws": 2,
+   "geometryBytes": 27600,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3.141,
+    4.7,
+    20.02
+   ],
+   "boundsM": [
+    [
+     -1.57,
+     0,
+     -10.01
+    ],
+    [
+     1.57,
+     4.7,
+     10.01
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.57,
+     0,
+     -10.01
+    ],
+    "max": [
+     1.57,
+     4.7,
+     10.01
+    ],
+    "boxes": [
+     [
+      -1.1,
+      1.77,
+      -8,
+      1.1,
+      1.91,
+      -7
+     ],
+     [
+      -1.2,
+      1.91,
+      -8,
+      -1,
+      3.01,
+      -7
+     ],
+     [
+      1,
+      1.91,
+      -8,
+      1.2,
+      3.01,
+      -7
+     ],
+     [
+      -1.1,
+      1.42,
+      -7,
+      1.1,
+      1.56,
+      -6
+     ],
+     [
+      -1.2,
+      1.56,
+      -7,
+      -1,
+      2.66,
+      -6
+     ],
+     [
+      1,
+      1.56,
+      -7,
+      1.2,
+      2.66,
+      -6
+     ],
+     [
+      -1.1,
+      1.12,
+      -6,
+      1.1,
+      1.26,
+      -5
+     ],
+     [
+      -1.2,
+      1.26,
+      -6,
+      -1,
+      2.36,
+      -5
+     ],
+     [
+      1,
+      1.26,
+      -6,
+      1.2,
+      2.36,
+      -5
+     ],
+     [
+      -1.1,
+      0.87,
+      -5,
+      1.1,
+      1.01,
+      -4
+     ],
+     [
+      -1.2,
+      1.01,
+      -5,
+      -1,
+      2.11,
+      -4
+     ],
+     [
+      1,
+      1.01,
+      -5,
+      1.2,
+      2.11,
+      -4
+     ],
+     [
+      -1.1,
+      0.67,
+      -4,
+      1.1,
+      0.81,
+      -3
+     ],
+     [
+      -1.2,
+      0.81,
+      -4,
+      -1,
+      1.91,
+      -3
+     ],
+     [
+      1,
+      0.81,
+      -4,
+      1.2,
+      1.91,
+      -3
+     ],
+     [
+      -1.1,
+      0.52,
+      -3,
+      1.1,
+      0.66,
+      -2
+     ],
+     [
+      -1.2,
+      0.66,
+      -3,
+      -1,
+      1.76,
+      -2
+     ],
+     [
+      1,
+      0.66,
+      -3,
+      1.2,
+      1.76,
+      -2
+     ],
+     [
+      -1.1,
+      0.42,
+      -2,
+      1.1,
+      0.56,
+      -1
+     ],
+     [
+      -1.2,
+      0.56,
+      -2,
+      -1,
+      1.66,
+      -1
+     ],
+     [
+      1,
+      0.56,
+      -2,
+      1.2,
+      1.66,
+      -1
+     ],
+     [
+      -1.1,
+      0.37,
+      -1,
+      1.1,
+      0.51,
+      0
+     ],
+     [
+      -1.2,
+      0.51,
+      -1,
+      -1,
+      1.61,
+      0
+     ],
+     [
+      1,
+      0.51,
+      -1,
+      1.2,
+      1.61,
+      0
+     ],
+     [
+      -1.1,
+      0.37,
+      0,
+      1.1,
+      0.51,
+      1
+     ],
+     [
+      -1.2,
+      0.51,
+      0,
+      -1,
+      1.61,
+      1
+     ],
+     [
+      1,
+      0.51,
+      0,
+      1.2,
+      1.61,
+      1
+     ],
+     [
+      -1.1,
+      0.42,
+      1,
+      1.1,
+      0.56,
+      2
+     ],
+     [
+      -1.2,
+      0.56,
+      1,
+      -1,
+      1.66,
+      2
+     ],
+     [
+      1,
+      0.56,
+      1,
+      1.2,
+      1.66,
+      2
+     ],
+     [
+      -1.1,
+      0.52,
+      2,
+      1.1,
+      0.66,
+      3
+     ],
+     [
+      -1.2,
+      0.66,
+      2,
+      -1,
+      1.76,
+      3
+     ],
+     [
+      1,
+      0.66,
+      2,
+      1.2,
+      1.76,
+      3
+     ],
+     [
+      -1.1,
+      0.67,
+      3,
+      1.1,
+      0.81,
+      4
+     ],
+     [
+      -1.2,
+      0.81,
+      3,
+      -1,
+      1.91,
+      4
+     ],
+     [
+      1,
+      0.81,
+      3,
+      1.2,
+      1.91,
+      4
+     ],
+     [
+      -1.1,
+      0.87,
+      4,
+      1.1,
+      1.01,
+      5
+     ],
+     [
+      -1.2,
+      1.01,
+      4,
+      -1,
+      2.11,
+      5
+     ],
+     [
+      1,
+      1.01,
+      4,
+      1.2,
+      2.11,
+      5
+     ],
+     [
+      -1.1,
+      1.12,
+      5,
+      1.1,
+      1.26,
+      6
+     ],
+     [
+      -1.2,
+      1.26,
+      5,
+      -1,
+      2.36,
+      6
+     ],
+     [
+      1,
+      1.26,
+      5,
+      1.2,
+      2.36,
+      6
+     ],
+     [
+      -1.1,
+      1.42,
+      6,
+      1.1,
+      1.56,
+      7
+     ],
+     [
+      -1.2,
+      1.56,
+      6,
+      -1,
+      2.66,
+      7
+     ],
+     [
+      1,
+      1.56,
+      6,
+      1.2,
+      2.66,
+      7
+     ],
+     [
+      -1.1,
+      1.77,
+      7,
+      1.1,
+      1.91,
+      8
+     ],
+     [
+      -1.2,
+      1.91,
+      7,
+      -1,
+      3.01,
+      8
+     ],
+     [
+      1,
+      1.91,
+      7,
+      1.2,
+      3.01,
+      8
+     ],
+     [
+      -1.5,
+      0,
+      -8.1,
+      -1.1,
+      4.5,
+      -7.7
+     ],
+     [
+      1.1,
+      0,
+      -8.1,
+      1.5,
+      4.5,
+      -7.7
+     ],
+     [
+      -1.5,
+      0,
+      7.7,
+      -1.1,
+      4.5,
+      8.1
+     ],
+     [
+      1.1,
+      0,
+      7.7,
+      1.5,
+      4.5,
+      8.1
+     ],
+     [
+      -1.05,
+      0,
+      -8.51,
+      1.05,
+      1.66,
+      -7.99
+     ],
+     [
+      -1.05,
+      0,
+      -9.01,
+      1.05,
+      1.24,
+      -8.49
+     ],
+     [
+      -1.05,
+      0,
+      -9.51,
+      1.05,
+      0.82,
+      -8.99
+     ],
+     [
+      -1.05,
+      0,
+      -10.01,
+      1.05,
+      0.4,
+      -9.49
+     ],
+     [
+      -1.05,
+      0,
+      7.99,
+      1.05,
+      1.66,
+      8.51
+     ],
+     [
+      -1.05,
+      0,
+      8.49,
+      1.05,
+      1.24,
+      9.01
+     ],
+     [
+      -1.05,
+      0,
+      8.99,
+      1.05,
+      0.82,
+      9.51
+     ],
+     [
+      -1.05,
+      0,
+      9.49,
+      1.05,
+      0.4,
+      10.01
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-root-arch-medium",
+   "path": "assets/rootfold/rootfold-root-arch-medium.glb",
+   "format": "glb",
+   "title": "Root arch — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Two old piers joined by a tree; landmark gate, 5 m clear along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "eeae768586e90cef63dbeac1033bc1c7ae921be743efed304d24dceb92bd91db",
+   "bytes": 59260,
+   "triangles": 1536,
+   "draws": 2,
+   "geometryBytes": 57196,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    11.325,
+    11.751,
+    4.901
+   ],
+   "boundsM": [
+    [
+     -5.525,
+     0,
+     -2.469
+    ],
+    [
+     5.8,
+     11.751,
+     2.432
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.525,
+     0,
+     -2.469
+    ],
+    "max": [
+     5.8,
+     11.751,
+     2.432
+    ],
+    "boxes": [
+     [
+      -5.4,
+      0,
+      -1.9,
+      -2.8,
+      4.4,
+      1.5
+     ],
+     [
+      2.8,
+      0,
+      -1.9,
+      5.4,
+      4.4,
+      1.5
+     ]
+    ]
+   },
+   "variantOf": "rootfold-root-arch",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-root-arch remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-ruin-wall-medium",
+   "path": "assets/rootfold/rootfold-ruin-wall-medium.glb",
+   "format": "glb",
+   "title": "Broken wall — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Eight metres of old wall with one window left; chain or scatter.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "4a535f133cd332418d3c5ed1e7ee6709465eabb9632bc6ae2313cb20201ca077",
+   "bytes": 44884,
+   "triangles": 1144,
+   "draws": 1,
+   "geometryBytes": 43624,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8,
+    5.679,
+    3.325
+   ],
+   "boundsM": [
+    [
+     -4,
+     0,
+     -1.58
+    ],
+    [
+     4,
+     5.679,
+     1.745
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4,
+     0,
+     -1.58
+    ],
+    "max": [
+     4,
+     5.679,
+     1.745
+    ],
+    "boxes": [
+     [
+      -4,
+      0,
+      -0.65,
+      0,
+      4.9,
+      0.65
+     ],
+     [
+      0,
+      0,
+      -0.65,
+      2,
+      3,
+      0.65
+     ],
+     [
+      2,
+      0,
+      -0.65,
+      4,
+      1.8,
+      0.65
+     ]
+    ]
+   },
+   "variantOf": "rootfold-ruin-wall",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-ruin-wall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-stilt-hut-medium",
+   "path": "assets/rootfold/rootfold-stilt-hut-medium.glb",
+   "format": "glb",
+   "title": "Stilt hut — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Round fibre house 2.2 m up, ladder on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "6123986de3f8c5ba4afe725adc0ce260e5ee7be85f60451aa7909f3dd4b0789c",
+   "bytes": 40276,
+   "triangles": 1080,
+   "draws": 3,
+   "geometryBytes": 37500,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.469,
+    8.3,
+    9.441
+   ],
+   "boundsM": [
+    [
+     -4.235,
+     0,
+     -4.3
+    ],
+    [
+     4.235,
+     8.3,
+     5.141
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.235,
+     0,
+     -4.3
+    ],
+    "max": [
+     4.235,
+     8.3,
+     5.141
+    ],
+    "boxes": [
+     [
+      -2.7,
+      2.1,
+      -2.7,
+      2.7,
+      6.5,
+      2.7
+     ],
+     [
+      -3.9,
+      2.1,
+      -1.6,
+      3.9,
+      2.35,
+      1.6
+     ],
+     [
+      -1.6,
+      2.1,
+      -3.9,
+      1.6,
+      2.35,
+      3.9
+     ],
+     [
+      2.31,
+      0,
+      0.32,
+      3.11,
+      2.1,
+      1.12
+     ],
+     [
+      0.33,
+      0,
+      2.3,
+      1.13,
+      2.1,
+      3.1
+     ],
+     [
+      -2.38,
+      0,
+      1.58,
+      -1.58,
+      2.1,
+      2.38
+     ],
+     [
+      -3.11,
+      0,
+      -1.12,
+      -2.31,
+      2.1,
+      -0.32
+     ],
+     [
+      -1.13,
+      0,
+      -3.1,
+      -0.33,
+      2.1,
+      -2.3
+     ],
+     [
+      1.58,
+      0,
+      -2.38,
+      2.38,
+      2.1,
+      -1.58
+     ],
+     [
+      -0.5,
+      0,
+      3.7,
+      0.5,
+      2.3,
+      5.1
+     ]
+    ]
+   },
+   "variantOf": "rootfold-stilt-hut",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-stilt-hut remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-ring-stones-medium",
+   "path": "assets/rootfold/rootfold-ring-stones-medium.glb",
+   "format": "glb",
+   "title": "Seven stones — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Ring of stones 10 m across round a worn bowl.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "4c026f8691d0c1ca1cef9897ea812dd05a01f1abd591a94f264f284f585c02c5",
+   "bytes": 36944,
+   "triangles": 967,
+   "draws": 3,
+   "geometryBytes": 34162,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    10.962,
+    3.98,
+    11.339
+   ],
+   "boundsM": [
+    [
+     -5.478,
+     0,
+     -6.078
+    ],
+    [
+     5.484,
+     3.98,
+     5.26
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.478,
+     0,
+     -6.078
+    ],
+    "max": [
+     5.484,
+     3.98,
+     5.26
+    ],
+    "boxes": [
+     [
+      -1.2,
+      0,
+      -1.1,
+      1.2,
+      0.9,
+      1.1
+     ],
+     [
+      4.2,
+      0,
+      0.29,
+      5.6,
+      2.9,
+      1.69
+     ],
+     [
+      1.58,
+      0,
+      3.75,
+      2.98,
+      2.9,
+      5.15
+     ],
+     [
+      -2.76,
+      0,
+      3.86,
+      -1.36,
+      2.9,
+      5.26
+     ],
+     [
+      -5.55,
+      0,
+      0.53,
+      -4.15,
+      2.9,
+      1.93
+     ],
+     [
+      -4.68,
+      0,
+      -3.72,
+      -3.28,
+      0.75,
+      -2.32
+     ],
+     [
+      -0.82,
+      0,
+      -5.7,
+      0.58,
+      2.9,
+      -4.3
+     ],
+     [
+      3.13,
+      0,
+      -3.91,
+      4.53,
+      2.9,
+      -2.51
+     ]
+    ]
+   },
+   "variantOf": "rootfold-ring-stones",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-ring-stones remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-pod-plant-medium",
+   "path": "assets/rootfold/rootfold-pod-plant-medium.glb",
+   "format": "glb",
+   "title": "Dusk pods — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Cluster of glowing bog plants; scatter by the path that is safe.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "6e11bab812748fa4df1fe47abf3105162da7fafa34f75dbab1a971a2c6f0cff4",
+   "bytes": 29548,
+   "triangles": 752,
+   "draws": 2,
+   "geometryBytes": 27492,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3.64,
+    4.16,
+    3.113
+   ],
+   "boundsM": [
+    [
+     -1.717,
+     0,
+     -1.646
+    ],
+    [
+     1.923,
+     4.16,
+     1.467
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.717,
+     0,
+     -1.646
+    ],
+    "max": [
+     1.923,
+     4.16,
+     1.467
+    ],
+    "boxes": [
+     [
+      -0.3,
+      0,
+      -0.3,
+      0.4,
+      1.4,
+      0.3
+     ]
+    ]
+   },
+   "variantOf": "rootfold-pod-plant",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-pod-plant remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-loom-tree-medium",
+   "path": "assets/rootfold/rootfold-loom-tree-medium.glb",
+   "format": "glb",
+   "title": "Loom tree — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Tall fibre tree with threads to comb; canopy clear above 3 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "0f7a1575b1fe104263794f22563b27130f614bac12b573ad71c40d7cd0dd25f4",
+   "bytes": 68028,
+   "triangles": 1832,
+   "draws": 2,
+   "geometryBytes": 65952,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    10.76,
+    12.896,
+    12.559
+   ],
+   "boundsM": [
+    [
+     -5.488,
+     0,
+     -6.509
+    ],
+    [
+     5.272,
+     12.896,
+     6.05
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.488,
+     0,
+     -6.509
+    ],
+    "max": [
+     5.272,
+     12.896,
+     6.05
+    ],
+    "boxes": [
+     [
+      -1.5,
+      0,
+      -0.9,
+      1.6,
+      8,
+      1
+     ]
+    ]
+   },
+   "variantOf": "rootfold-loom-tree",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-loom-tree remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-fibre-bridge-medium",
+   "path": "assets/rootfold/rootfold-fibre-bridge-medium.glb",
+   "format": "glb",
+   "title": "Fibre bridge — medium detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Hanging bridge along Z, 16 m, with steps up to each end at 2.1 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "e58bd58d046a46503ff0663ecf661f7e9e48c8c837cc8af51808f9a8883c0b1c",
+   "bytes": 49188,
+   "triangles": 1192,
+   "draws": 2,
+   "geometryBytes": 47172,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3.141,
+    4.7,
+    20.02
+   ],
+   "boundsM": [
+    [
+     -1.57,
+     0,
+     -10.01
+    ],
+    [
+     1.57,
+     4.7,
+     10.01
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.57,
+     0,
+     -10.01
+    ],
+    "max": [
+     1.57,
+     4.7,
+     10.01
+    ],
+    "boxes": [
+     [
+      -1.1,
+      1.77,
+      -8,
+      1.1,
+      1.91,
+      -7
+     ],
+     [
+      -1.2,
+      1.91,
+      -8,
+      -1,
+      3.01,
+      -7
+     ],
+     [
+      1,
+      1.91,
+      -8,
+      1.2,
+      3.01,
+      -7
+     ],
+     [
+      -1.1,
+      1.42,
+      -7,
+      1.1,
+      1.56,
+      -6
+     ],
+     [
+      -1.2,
+      1.56,
+      -7,
+      -1,
+      2.66,
+      -6
+     ],
+     [
+      1,
+      1.56,
+      -7,
+      1.2,
+      2.66,
+      -6
+     ],
+     [
+      -1.1,
+      1.12,
+      -6,
+      1.1,
+      1.26,
+      -5
+     ],
+     [
+      -1.2,
+      1.26,
+      -6,
+      -1,
+      2.36,
+      -5
+     ],
+     [
+      1,
+      1.26,
+      -6,
+      1.2,
+      2.36,
+      -5
+     ],
+     [
+      -1.1,
+      0.87,
+      -5,
+      1.1,
+      1.01,
+      -4
+     ],
+     [
+      -1.2,
+      1.01,
+      -5,
+      -1,
+      2.11,
+      -4
+     ],
+     [
+      1,
+      1.01,
+      -5,
+      1.2,
+      2.11,
+      -4
+     ],
+     [
+      -1.1,
+      0.67,
+      -4,
+      1.1,
+      0.81,
+      -3
+     ],
+     [
+      -1.2,
+      0.81,
+      -4,
+      -1,
+      1.91,
+      -3
+     ],
+     [
+      1,
+      0.81,
+      -4,
+      1.2,
+      1.91,
+      -3
+     ],
+     [
+      -1.1,
+      0.52,
+      -3,
+      1.1,
+      0.66,
+      -2
+     ],
+     [
+      -1.2,
+      0.66,
+      -3,
+      -1,
+      1.76,
+      -2
+     ],
+     [
+      1,
+      0.66,
+      -3,
+      1.2,
+      1.76,
+      -2
+     ],
+     [
+      -1.1,
+      0.42,
+      -2,
+      1.1,
+      0.56,
+      -1
+     ],
+     [
+      -1.2,
+      0.56,
+      -2,
+      -1,
+      1.66,
+      -1
+     ],
+     [
+      1,
+      0.56,
+      -2,
+      1.2,
+      1.66,
+      -1
+     ],
+     [
+      -1.1,
+      0.37,
+      -1,
+      1.1,
+      0.51,
+      0
+     ],
+     [
+      -1.2,
+      0.51,
+      -1,
+      -1,
+      1.61,
+      0
+     ],
+     [
+      1,
+      0.51,
+      -1,
+      1.2,
+      1.61,
+      0
+     ],
+     [
+      -1.1,
+      0.37,
+      0,
+      1.1,
+      0.51,
+      1
+     ],
+     [
+      -1.2,
+      0.51,
+      0,
+      -1,
+      1.61,
+      1
+     ],
+     [
+      1,
+      0.51,
+      0,
+      1.2,
+      1.61,
+      1
+     ],
+     [
+      -1.1,
+      0.42,
+      1,
+      1.1,
+      0.56,
+      2
+     ],
+     [
+      -1.2,
+      0.56,
+      1,
+      -1,
+      1.66,
+      2
+     ],
+     [
+      1,
+      0.56,
+      1,
+      1.2,
+      1.66,
+      2
+     ],
+     [
+      -1.1,
+      0.52,
+      2,
+      1.1,
+      0.66,
+      3
+     ],
+     [
+      -1.2,
+      0.66,
+      2,
+      -1,
+      1.76,
+      3
+     ],
+     [
+      1,
+      0.66,
+      2,
+      1.2,
+      1.76,
+      3
+     ],
+     [
+      -1.1,
+      0.67,
+      3,
+      1.1,
+      0.81,
+      4
+     ],
+     [
+      -1.2,
+      0.81,
+      3,
+      -1,
+      1.91,
+      4
+     ],
+     [
+      1,
+      0.81,
+      3,
+      1.2,
+      1.91,
+      4
+     ],
+     [
+      -1.1,
+      0.87,
+      4,
+      1.1,
+      1.01,
+      5
+     ],
+     [
+      -1.2,
+      1.01,
+      4,
+      -1,
+      2.11,
+      5
+     ],
+     [
+      1,
+      1.01,
+      4,
+      1.2,
+      2.11,
+      5
+     ],
+     [
+      -1.1,
+      1.12,
+      5,
+      1.1,
+      1.26,
+      6
+     ],
+     [
+      -1.2,
+      1.26,
+      5,
+      -1,
+      2.36,
+      6
+     ],
+     [
+      1,
+      1.26,
+      5,
+      1.2,
+      2.36,
+      6
+     ],
+     [
+      -1.1,
+      1.42,
+      6,
+      1.1,
+      1.56,
+      7
+     ],
+     [
+      -1.2,
+      1.56,
+      6,
+      -1,
+      2.66,
+      7
+     ],
+     [
+      1,
+      1.56,
+      6,
+      1.2,
+      2.66,
+      7
+     ],
+     [
+      -1.1,
+      1.77,
+      7,
+      1.1,
+      1.91,
+      8
+     ],
+     [
+      -1.2,
+      1.91,
+      7,
+      -1,
+      3.01,
+      8
+     ],
+     [
+      1,
+      1.91,
+      7,
+      1.2,
+      3.01,
+      8
+     ],
+     [
+      -1.5,
+      0,
+      -8.1,
+      -1.1,
+      4.5,
+      -7.7
+     ],
+     [
+      1.1,
+      0,
+      -8.1,
+      1.5,
+      4.5,
+      -7.7
+     ],
+     [
+      -1.5,
+      0,
+      7.7,
+      -1.1,
+      4.5,
+      8.1
+     ],
+     [
+      1.1,
+      0,
+      7.7,
+      1.5,
+      4.5,
+      8.1
+     ],
+     [
+      -1.05,
+      0,
+      -8.51,
+      1.05,
+      1.66,
+      -7.99
+     ],
+     [
+      -1.05,
+      0,
+      -9.01,
+      1.05,
+      1.24,
+      -8.49
+     ],
+     [
+      -1.05,
+      0,
+      -9.51,
+      1.05,
+      0.82,
+      -8.99
+     ],
+     [
+      -1.05,
+      0,
+      -10.01,
+      1.05,
+      0.4,
+      -9.49
+     ],
+     [
+      -1.05,
+      0,
+      7.99,
+      1.05,
+      1.66,
+      8.51
+     ],
+     [
+      -1.05,
+      0,
+      8.49,
+      1.05,
+      1.24,
+      9.01
+     ],
+     [
+      -1.05,
+      0,
+      8.99,
+      1.05,
+      0.82,
+      9.51
+     ],
+     [
+      -1.05,
+      0,
+      9.49,
+      1.05,
+      0.4,
+      10.01
+     ]
+    ]
+   },
+   "variantOf": "rootfold-fibre-bridge",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; rootfold-fibre-bridge remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-root-arch-high",
+   "path": "assets/rootfold/rootfold-root-arch-high.glb",
+   "format": "glb",
+   "title": "Root arch — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Two old piers joined by a tree; landmark gate, 5 m clear along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "5f9ed06d98ef526ed03974fed13c6a9d391b182518b65b960fbb381f28a29958",
+   "bytes": 120476,
+   "triangles": 3444,
+   "draws": 2,
+   "geometryBytes": 118404,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    11.325,
+    11.751,
+    4.901
+   ],
+   "boundsM": [
+    [
+     -5.525,
+     0,
+     -2.469
+    ],
+    [
+     5.8,
+     11.751,
+     2.432
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.525,
+     0,
+     -2.469
+    ],
+    "max": [
+     5.8,
+     11.751,
+     2.432
+    ],
+    "boxes": [
+     [
+      -5.4,
+      0,
+      -1.9,
+      -2.8,
+      4.4,
+      1.5
+     ],
+     [
+      2.8,
+      0,
+      -1.9,
+      5.4,
+      4.4,
+      1.5
+     ]
+    ]
+   },
+   "variantOf": "rootfold-root-arch",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-root-arch remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-ruin-wall-high",
+   "path": "assets/rootfold/rootfold-ruin-wall-high.glb",
+   "format": "glb",
+   "title": "Broken wall — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Eight metres of old wall with one window left; chain or scatter.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "c94103eaf0e1b2d91be659caf29a76caf98bb4b508c3c5d17eb33033a8ee6126",
+   "bytes": 100060,
+   "triangles": 2680,
+   "draws": 1,
+   "geometryBytes": 98800,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8,
+    5.679,
+    3.325
+   ],
+   "boundsM": [
+    [
+     -4,
+     0,
+     -1.58
+    ],
+    [
+     4,
+     5.679,
+     1.745
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4,
+     0,
+     -1.58
+    ],
+    "max": [
+     4,
+     5.679,
+     1.745
+    ],
+    "boxes": [
+     [
+      -4,
+      0,
+      -0.65,
+      0,
+      4.9,
+      0.65
+     ],
+     [
+      0,
+      0,
+      -0.65,
+      2,
+      3,
+      0.65
+     ],
+     [
+      2,
+      0,
+      -0.65,
+      4,
+      1.8,
+      0.65
+     ]
+    ]
+   },
+   "variantOf": "rootfold-ruin-wall",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-ruin-wall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-stilt-hut-high",
+   "path": "assets/rootfold/rootfold-stilt-hut-high.glb",
+   "format": "glb",
+   "title": "Stilt hut — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Round fibre house 2.2 m up, ladder on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "7f12e87d6930cf1fae39769d3d41136922177c3e74ccbaa81d89c009aad4a01d",
+   "bytes": 65716,
+   "triangles": 2054,
+   "draws": 3,
+   "geometryBytes": 62944,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.469,
+    8.3,
+    9.441
+   ],
+   "boundsM": [
+    [
+     -4.235,
+     0,
+     -4.3
+    ],
+    [
+     4.235,
+     8.3,
+     5.141
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.235,
+     0,
+     -4.3
+    ],
+    "max": [
+     4.235,
+     8.3,
+     5.141
+    ],
+    "boxes": [
+     [
+      -2.7,
+      2.1,
+      -2.7,
+      2.7,
+      6.5,
+      2.7
+     ],
+     [
+      -3.9,
+      2.1,
+      -1.6,
+      3.9,
+      2.35,
+      1.6
+     ],
+     [
+      -1.6,
+      2.1,
+      -3.9,
+      1.6,
+      2.35,
+      3.9
+     ],
+     [
+      2.31,
+      0,
+      0.32,
+      3.11,
+      2.1,
+      1.12
+     ],
+     [
+      0.33,
+      0,
+      2.3,
+      1.13,
+      2.1,
+      3.1
+     ],
+     [
+      -2.38,
+      0,
+      1.58,
+      -1.58,
+      2.1,
+      2.38
+     ],
+     [
+      -3.11,
+      0,
+      -1.12,
+      -2.31,
+      2.1,
+      -0.32
+     ],
+     [
+      -1.13,
+      0,
+      -3.1,
+      -0.33,
+      2.1,
+      -2.3
+     ],
+     [
+      1.58,
+      0,
+      -2.38,
+      2.38,
+      2.1,
+      -1.58
+     ],
+     [
+      -0.5,
+      0,
+      3.7,
+      0.5,
+      2.3,
+      5.1
+     ]
+    ]
+   },
+   "variantOf": "rootfold-stilt-hut",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-stilt-hut remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-ring-stones-high",
+   "path": "assets/rootfold/rootfold-ring-stones-high.glb",
+   "format": "glb",
+   "title": "Seven stones — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Ring of stones 10 m across round a worn bowl.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "f0fa5b59b9014776ad979913485c6b0ad77077ce237ca1165792b4f203afd97c",
+   "bytes": 59508,
+   "triangles": 1648,
+   "draws": 3,
+   "geometryBytes": 56728,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    10.962,
+    3.98,
+    11.339
+   ],
+   "boundsM": [
+    [
+     -5.478,
+     0,
+     -6.078
+    ],
+    [
+     5.484,
+     3.98,
+     5.26
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.478,
+     0,
+     -6.078
+    ],
+    "max": [
+     5.484,
+     3.98,
+     5.26
+    ],
+    "boxes": [
+     [
+      -1.2,
+      0,
+      -1.1,
+      1.2,
+      0.9,
+      1.1
+     ],
+     [
+      4.2,
+      0,
+      0.29,
+      5.6,
+      2.9,
+      1.69
+     ],
+     [
+      1.58,
+      0,
+      3.75,
+      2.98,
+      2.9,
+      5.15
+     ],
+     [
+      -2.76,
+      0,
+      3.86,
+      -1.36,
+      2.9,
+      5.26
+     ],
+     [
+      -5.55,
+      0,
+      0.53,
+      -4.15,
+      2.9,
+      1.93
+     ],
+     [
+      -4.68,
+      0,
+      -3.72,
+      -3.28,
+      0.75,
+      -2.32
+     ],
+     [
+      -0.82,
+      0,
+      -5.7,
+      0.58,
+      2.9,
+      -4.3
+     ],
+     [
+      3.13,
+      0,
+      -3.91,
+      4.53,
+      2.9,
+      -2.51
+     ]
+    ]
+   },
+   "variantOf": "rootfold-ring-stones",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-ring-stones remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-pod-plant-high",
+   "path": "assets/rootfold/rootfold-pod-plant-high.glb",
+   "format": "glb",
+   "title": "Dusk pods — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Cluster of glowing bog plants; scatter by the path that is safe.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "295e7ca9494e63e3cb26793a9b40b51dac959d9752dcba96af913bda0f486ddc",
+   "bytes": 43376,
+   "triangles": 1256,
+   "draws": 2,
+   "geometryBytes": 41316,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3.64,
+    4.16,
+    3.113
+   ],
+   "boundsM": [
+    [
+     -1.717,
+     0,
+     -1.646
+    ],
+    [
+     1.923,
+     4.16,
+     1.467
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.717,
+     0,
+     -1.646
+    ],
+    "max": [
+     1.923,
+     4.16,
+     1.467
+    ],
+    "boxes": [
+     [
+      -0.3,
+      0,
+      -0.3,
+      0.4,
+      1.4,
+      0.3
+     ]
+    ]
+   },
+   "variantOf": "rootfold-pod-plant",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-pod-plant remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-loom-tree-high",
+   "path": "assets/rootfold/rootfold-loom-tree-high.glb",
+   "format": "glb",
+   "title": "Loom tree — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Tall fibre tree with threads to comb; canopy clear above 3 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "553bc4de27250b2f8dd1e0aa8d0b0d72e6648b9b6f17665000a81d4744993db8",
+   "bytes": 145612,
+   "triangles": 4392,
+   "draws": 2,
+   "geometryBytes": 143532,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    10.76,
+    12.896,
+    12.559
+   ],
+   "boundsM": [
+    [
+     -5.488,
+     0,
+     -6.509
+    ],
+    [
+     5.272,
+     12.896,
+     6.05
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.488,
+     0,
+     -6.509
+    ],
+    "max": [
+     5.272,
+     12.896,
+     6.05
+    ],
+    "boxes": [
+     [
+      -1.5,
+      0,
+      -0.9,
+      1.6,
+      8,
+      1
+     ]
+    ]
+   },
+   "variantOf": "rootfold-loom-tree",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-loom-tree remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "rootfold-fibre-bridge-high",
+   "path": "assets/rootfold/rootfold-fibre-bridge-high.glb",
+   "format": "glb",
+   "title": "Fibre bridge — high detail",
+   "family": "expansion-rootfold",
+   "facing": "+Z",
+   "use": "Hanging bridge along Z, 16 m, with steps up to each end at 2.1 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/rootfold.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/rootfold.mjs",
+   "sha256": "7481698562e358e9e5520470dfd88ccda7aebb36d918f3adce71ae5f37d529e4",
+   "bytes": 88776,
+   "triangles": 2620,
+   "draws": 2,
+   "geometryBytes": 86760,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3.141,
+    4.7,
+    20.02
+   ],
+   "boundsM": [
+    [
+     -1.57,
+     0,
+     -10.01
+    ],
+    [
+     1.57,
+     4.7,
+     10.01
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.57,
+     0,
+     -10.01
+    ],
+    "max": [
+     1.57,
+     4.7,
+     10.01
+    ],
+    "boxes": [
+     [
+      -1.1,
+      1.77,
+      -8,
+      1.1,
+      1.91,
+      -7
+     ],
+     [
+      -1.2,
+      1.91,
+      -8,
+      -1,
+      3.01,
+      -7
+     ],
+     [
+      1,
+      1.91,
+      -8,
+      1.2,
+      3.01,
+      -7
+     ],
+     [
+      -1.1,
+      1.42,
+      -7,
+      1.1,
+      1.56,
+      -6
+     ],
+     [
+      -1.2,
+      1.56,
+      -7,
+      -1,
+      2.66,
+      -6
+     ],
+     [
+      1,
+      1.56,
+      -7,
+      1.2,
+      2.66,
+      -6
+     ],
+     [
+      -1.1,
+      1.12,
+      -6,
+      1.1,
+      1.26,
+      -5
+     ],
+     [
+      -1.2,
+      1.26,
+      -6,
+      -1,
+      2.36,
+      -5
+     ],
+     [
+      1,
+      1.26,
+      -6,
+      1.2,
+      2.36,
+      -5
+     ],
+     [
+      -1.1,
+      0.87,
+      -5,
+      1.1,
+      1.01,
+      -4
+     ],
+     [
+      -1.2,
+      1.01,
+      -5,
+      -1,
+      2.11,
+      -4
+     ],
+     [
+      1,
+      1.01,
+      -5,
+      1.2,
+      2.11,
+      -4
+     ],
+     [
+      -1.1,
+      0.67,
+      -4,
+      1.1,
+      0.81,
+      -3
+     ],
+     [
+      -1.2,
+      0.81,
+      -4,
+      -1,
+      1.91,
+      -3
+     ],
+     [
+      1,
+      0.81,
+      -4,
+      1.2,
+      1.91,
+      -3
+     ],
+     [
+      -1.1,
+      0.52,
+      -3,
+      1.1,
+      0.66,
+      -2
+     ],
+     [
+      -1.2,
+      0.66,
+      -3,
+      -1,
+      1.76,
+      -2
+     ],
+     [
+      1,
+      0.66,
+      -3,
+      1.2,
+      1.76,
+      -2
+     ],
+     [
+      -1.1,
+      0.42,
+      -2,
+      1.1,
+      0.56,
+      -1
+     ],
+     [
+      -1.2,
+      0.56,
+      -2,
+      -1,
+      1.66,
+      -1
+     ],
+     [
+      1,
+      0.56,
+      -2,
+      1.2,
+      1.66,
+      -1
+     ],
+     [
+      -1.1,
+      0.37,
+      -1,
+      1.1,
+      0.51,
+      0
+     ],
+     [
+      -1.2,
+      0.51,
+      -1,
+      -1,
+      1.61,
+      0
+     ],
+     [
+      1,
+      0.51,
+      -1,
+      1.2,
+      1.61,
+      0
+     ],
+     [
+      -1.1,
+      0.37,
+      0,
+      1.1,
+      0.51,
+      1
+     ],
+     [
+      -1.2,
+      0.51,
+      0,
+      -1,
+      1.61,
+      1
+     ],
+     [
+      1,
+      0.51,
+      0,
+      1.2,
+      1.61,
+      1
+     ],
+     [
+      -1.1,
+      0.42,
+      1,
+      1.1,
+      0.56,
+      2
+     ],
+     [
+      -1.2,
+      0.56,
+      1,
+      -1,
+      1.66,
+      2
+     ],
+     [
+      1,
+      0.56,
+      1,
+      1.2,
+      1.66,
+      2
+     ],
+     [
+      -1.1,
+      0.52,
+      2,
+      1.1,
+      0.66,
+      3
+     ],
+     [
+      -1.2,
+      0.66,
+      2,
+      -1,
+      1.76,
+      3
+     ],
+     [
+      1,
+      0.66,
+      2,
+      1.2,
+      1.76,
+      3
+     ],
+     [
+      -1.1,
+      0.67,
+      3,
+      1.1,
+      0.81,
+      4
+     ],
+     [
+      -1.2,
+      0.81,
+      3,
+      -1,
+      1.91,
+      4
+     ],
+     [
+      1,
+      0.81,
+      3,
+      1.2,
+      1.91,
+      4
+     ],
+     [
+      -1.1,
+      0.87,
+      4,
+      1.1,
+      1.01,
+      5
+     ],
+     [
+      -1.2,
+      1.01,
+      4,
+      -1,
+      2.11,
+      5
+     ],
+     [
+      1,
+      1.01,
+      4,
+      1.2,
+      2.11,
+      5
+     ],
+     [
+      -1.1,
+      1.12,
+      5,
+      1.1,
+      1.26,
+      6
+     ],
+     [
+      -1.2,
+      1.26,
+      5,
+      -1,
+      2.36,
+      6
+     ],
+     [
+      1,
+      1.26,
+      5,
+      1.2,
+      2.36,
+      6
+     ],
+     [
+      -1.1,
+      1.42,
+      6,
+      1.1,
+      1.56,
+      7
+     ],
+     [
+      -1.2,
+      1.56,
+      6,
+      -1,
+      2.66,
+      7
+     ],
+     [
+      1,
+      1.56,
+      6,
+      1.2,
+      2.66,
+      7
+     ],
+     [
+      -1.1,
+      1.77,
+      7,
+      1.1,
+      1.91,
+      8
+     ],
+     [
+      -1.2,
+      1.91,
+      7,
+      -1,
+      3.01,
+      8
+     ],
+     [
+      1,
+      1.91,
+      7,
+      1.2,
+      3.01,
+      8
+     ],
+     [
+      -1.5,
+      0,
+      -8.1,
+      -1.1,
+      4.5,
+      -7.7
+     ],
+     [
+      1.1,
+      0,
+      -8.1,
+      1.5,
+      4.5,
+      -7.7
+     ],
+     [
+      -1.5,
+      0,
+      7.7,
+      -1.1,
+      4.5,
+      8.1
+     ],
+     [
+      1.1,
+      0,
+      7.7,
+      1.5,
+      4.5,
+      8.1
+     ],
+     [
+      -1.05,
+      0,
+      -8.51,
+      1.05,
+      1.66,
+      -7.99
+     ],
+     [
+      -1.05,
+      0,
+      -9.01,
+      1.05,
+      1.24,
+      -8.49
+     ],
+     [
+      -1.05,
+      0,
+      -9.51,
+      1.05,
+      0.82,
+      -8.99
+     ],
+     [
+      -1.05,
+      0,
+      -10.01,
+      1.05,
+      0.4,
+      -9.49
+     ],
+     [
+      -1.05,
+      0,
+      7.99,
+      1.05,
+      1.66,
+      8.51
+     ],
+     [
+      -1.05,
+      0,
+      8.49,
+      1.05,
+      1.24,
+      9.01
+     ],
+     [
+      -1.05,
+      0,
+      8.99,
+      1.05,
+      0.82,
+      9.51
+     ],
+     [
+      -1.05,
+      0,
+      9.49,
+      1.05,
+      0.4,
+      10.01
+     ]
+    ]
+   },
+   "variantOf": "rootfold-fibre-bridge",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; rootfold-fibre-bridge remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  }
+ ]
+}
