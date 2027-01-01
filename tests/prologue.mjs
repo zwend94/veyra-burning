@@ -739,6 +739,7 @@ assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);asse
 console.log('ok    actual optional historical dash displacement and sustained borrowed guard, gun aim and idle rejected, Retry/Continue restores, defense unchanged');
 // Optional native Hush rehearsal uses the existing defense actors and
 // measures completed physical motion, not input or generic cast signals.
+{
 prelude.start('survey');walkToLesson();prelude.interaction().f();
 const hushChoice=dialog.opts.find(o=>o.t==='Practise the borrowed Hush first');assert.ok(hushChoice);hushChoice.f();dialog.onClose();
 assert.equal(prelude.stage,'reliefPull');assert.equal(prologueCheckpoint(disk.read(1)),'reliefPull');
@@ -764,6 +765,7 @@ assert.ok(second.pos.distanceTo(secondAt)>=.6&&second.pos.distanceTo(pushPilot)>
 assert.deepEqual(liveTutorial(),originalTargets,'the original defense is not respawned on rehearsal success');
 assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
 console.log('ok    native optional historical Pull and Push cause actual foe displacement, no-target rejected, original defense actors preserved, Retry/Continue and ordinary flags unchanged');
+}
 // The direct option still preserves the original route for a player who
 // chooses to leave the sealed supplies behind.
 prelude.start('survey'); walkToLesson();
