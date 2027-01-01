@@ -13,10 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: final-visual-services-desktop, revision: f6a96e3d60e28773d874c16a7eac40659c9527c2, tree: db061239f4553fe5d112d51f962ba0dc19f045d2, kind: services, profile: desktop}
-          - {id: final-visual-services-phone, revision: f6a96e3d60e28773d874c16a7eac40659c9527c2, tree: db061239f4553fe5d112d51f962ba0dc19f045d2, kind: services, profile: phone}
-          - {id: final-visual-faction-desktop, revision: abb854d64f65da77bd37563244828178e5864a7e, tree: c98df8cebc940bc09fd527b05eb612aefdb617f1, kind: faction, profile: desktop}
-          - {id: final-visual-faction-phone, revision: abb854d64f65da77bd37563244828178e5864a7e, tree: c98df8cebc940bc09fd527b05eb612aefdb617f1, kind: faction, profile: phone}
+          - {id: dormant-final, revision: 3a8622cb60cd0761a3e47c3092a104b28e8c8bdf, tree: 26ba99dd6d5f06fba924f58bae6d5eaf6b87506a, kind: dormant, profile: desktop}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -26,7 +23,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install pinned browser test dependency (existing repo workflow)
-        if: ${{ !startsWith(matrix.kind, 'figure') }}
+        if: ${{ !startsWith(matrix.kind, 'figure') && matrix.kind != 'dormant' }}
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
@@ -66,6 +63,7 @@ jobs:
             figure-baseline) node tests/native-figure-buffers.mjs --baseline ;;
             world-before) if [ "$PROFILE" = phone ]; then node tools/world-finishing-approach.cjs ci-results/world before phone; else node tools/world-finishing-approach.cjs ci-results/world before; fi ;;
             world-after) if [ "$PROFILE" = phone ]; then node tools/world-finishing-approach.cjs ci-results/world after phone; else node tools/world-finishing-approach.cjs ci-results/world after; fi ;;
+            dormant) sh tools/setup/test-install.sh && node tests/expansion-kits.mjs ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
