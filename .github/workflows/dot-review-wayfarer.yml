@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 57c6c9df0f94b592fdf772188aa0bd448c55f904
+          ref: cd19ff7689e98a903b79ed1c31f9870b48307a00
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 57c6c9df0f94b592fdf772188aa0bd448c55f904
+          ref: cd19ff7689e98a903b79ed1c31f9870b48307a00
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -68,4 +68,5 @@ jobs:
           node tests/capital-helm.mjs
           node tests/capital-minimap.mjs
           node tests/prologue.mjs
-          node tools/check-doc-links.cjs e050ade2 HEAD
+          git fetch --depth=1 origin e050ade2eee19c57e40d76f1e3860d2e0c2609fd
+          node tools/check-doc-links.cjs e050ade2eee19c57e40d76f1e3860d2e0c2609fd HEAD
