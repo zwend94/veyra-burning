@@ -65,6 +65,8 @@ run(async p => {
   for (const [label, keys, frames, aim] of phases) {
     const result = await p.evaluate(async ([keys, frames, aim, record]) => {
       resetGait();
+      if (B.used) B.used = {};
+      if (B.blocked) B.blocked = {};
       const { P, G } = VB, start = P.body.p.clone(), j = P.rig.userData.j;
       const results = { air: false, land: 0, speed: 0, side: 0, reverse: 0, dash: 0, cpuMs: 0 };
       const dt = 1 / 30, times = [], images = [];
@@ -95,6 +97,7 @@ run(async p => {
       results.distance = Math.hypot(P.body.p.x - start.x, P.body.p.z - start.z);
       results.ankles = [j.footL, j.footR].every(p => Number.isFinite(p.quaternion.w));
       results.touch = B.used;
+      results.blocked = B.blocked;
       results.gait = !!P.rig.userData.a.gait;
       VB.draw();
       return { results, images, counts: { ...VB.renderer.info.memory, calls: VB.renderer.info.render.calls, triangles: VB.renderer.info.render.triangles, quality: G.quality } };
@@ -102,7 +105,8 @@ run(async p => {
     const r = result.results;
     const checks = { move: r.distance > 4, sprint: r.speed > 7.8, strafe: r.distance > 2 && (!r.gait || r.side > .9),
       reverse: r.distance > 2 && (!r.gait || r.reverse < -.9), jump: r.air && r.land > .2, dodge: r.speed > 15 && (!r.gait || r.dash > .7) };
-    p.ok(checks[label] && r.ankles, label + ' ' + JSON.stringify(r));
+    p.ok(checks[label] && r.ankles && r.gait, label + ' ' + JSON.stringify(r));
+    if (phone) p.ok(r.touch?.stick && (!aim || r.touch.aim) && (!keys.includes('ShiftLeft') || r.touch.boost) && (!keys.includes('Space') || r.touch.jump) && (!keys.includes('KeyC') || r.touch.down) && !Object.values(r.blocked || {}).some(Boolean), 'visible touch controls used without blocked presses ' + JSON.stringify({used:r.touch,blocked:r.blocked}));
     for (const img of result.images) require('node:fs').writeFileSync(`${path}/frame-${String(frame++).padStart(3, '0')}.png`, Buffer.from(img, 'base64'));
     counts = result.counts;
   }

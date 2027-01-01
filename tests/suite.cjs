@@ -68,7 +68,7 @@ LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-
 LIST.push(...['desktop','phone'].map(n=>['material-production-'+n,'material-production.cjs',n,'300']));
 LIST.push(['node-crowd-outfits','crowd-outfits.mjs'],['crowd-figures-desktop','crowd-figures.cjs','desktop'],['crowd-figures-phone','crowd-figures.cjs','phone'],['crowd-worlds-desktop','crowd-worlds.cjs','desktop'],['crowd-worlds-phone','crowd-worlds.cjs','phone']);
 LIST.push(['node-asset-shard','asset-shard.mjs'],['node-character-lifetime','character-lifetime.mjs']);
-LIST.push(['node-animation','animation.mjs'],['animation-live-desktop','animation-live.cjs','desktop'],['animation-live-phone','animation-live.cjs','phone']);
+LIST.push(['node-animation','animation.mjs'],['animation-live-desktop','animation-live.cjs','desktop'],['animation-live-phone','animation-live.cjs','phone'],['animation-player-desktop','animation-player.cjs','desktop'],['animation-player-phone','animation-player.cjs','phone']);
 LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik','sable','varro','mara'].map(who => ['character-'+who,'character-models.cjs',who]));
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
