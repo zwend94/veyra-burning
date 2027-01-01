@@ -96,7 +96,11 @@ export function buildZenithExterior() {
 
   // ---- What a ship meets: arcs of each belt
   const arc = (r0, r1, y0, y1, keep) => { for (let i = 0; i < 24; i++) { const a = i * TAU / 24, b = a + TAU / 24; if (!keep || keep(a, b)) S.solid(a, b, r0, r1, y0, y1); } };
-  for (const [y0, y1] of [[-76, -56], [-56, -40], [-40, -22]]) arc(rad(y0) - 5, rad(y1), y0, y1); arc(20, 60, -96, -76); arc(84, 97, -22, -4); { const open = (a, b) => !near(a, b, 0, BAY + 2 * DEG) && !near(a, b, 76 * DEG, 20 * DEG); arc(98, 109, -4, 11, (a, b) => open(a, b) && !hub(a, b)); arc(95, 103, -4, 11, (a, b) => open(a, b) && hub(a, b)); }
+  for (const [y0, y1] of [[-76, -56], [-56, -40], [-40, -22]]) arc(rad(y0) - 5, rad(y1), y0, y1); arc(20, 60, -96, -76);
+  // The closed, stepped keel is real exterior mass beneath the walkable
+  // Undercurrent. Match its authored 7→12m lower drum and 21m upper step.
+  for(const [r,y0,y1] of [[9.5,-112,-104],[12,-104,-96],[21,-96,-76]]) S.boxes.push({x0:-r,x1:r,y0,y1,z0:SHELL.center[2]-r,z1:SHELL.center[2]+r});
+  arc(84, 97, -22, -4); { const open = (a, b) => !near(a, b, 0, BAY + 2 * DEG) && !near(a, b, 76 * DEG, 20 * DEG); arc(98, 109, -4, 11, (a, b) => open(a, b) && !hub(a, b)); arc(95, 103, -4, 11, (a, b) => open(a, b) && hub(a, b)); }
   arc(92, 101, 11, 26, (a, b) => !near(a, b, 0, BAY) && !near(a, b, 76 * DEG, 20 * DEG) && !ring(a, b)); arc(88, 96, 26, 39, (a, b) => !near(a, b, 0, BAY) && !ring(a, b)); arc(84, 92, 39, 52); arc(82, 99, 52, 78); arc(66, 88, 78, 98); arc(36, 74, 98, 115); S.boxes.push({ x0: -40, x1: 40, y0: 112, y1: 127, z0: -80, z1: 0 }, { x0: -11, x1: 11, y0: 125, y1: 135, z0: -51, z1: -29 }, { x0: -2, x1: 2, y0: 134, y1: 178, z0: -42, z1: -38 });
 
   const glassMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x6f9be0, transparent: true, opacity: .16, roughness: .1, metalness: .5, depthWrite: false });

@@ -35,6 +35,18 @@ for (let i = 0; i <= 24; i++) for (const y of [-160, 20, 120]) {
   const path = new THREE.CatmullRomCurve3(zenithFlightPath({ pos: start, D }, pl, depart), false, 'centripetal');
   for (let k = 0; k <= 300; k++) { const p = path.getPoint(k / 300).sub(V3(...ZENITH_POS)), b = shell.boxes.find(q => hit(q, { x0: p.x - 4, x1: p.x + 4, y0: p.y - 2, y1: p.y + 2, z0: p.z - 4, z1: p.z + 4 })); assert.ok(!b, `path ${depart ? 'out' : Math.round(a * 57) + ' deg, ' + y} meets the shell at ${p.toArray().map(Math.round)}`); }
 }
+// Near underside approaches were absent from the radius-420 sweep. Check the
+// actual route curve at the same envelope, including the lower-front mouth.
+const nearStarts=[[0,-180,-40],[0,-180,0],[0,-200,-90],[90,-150,-40],[-90,-150,-40],[0,-130,100],[15,-20,122],[0,190,-40]];
+for(let i=0;i<24;i++)for(const r of [140,220])for(const y of [-150,-90]){
+  const a=i/24*Math.PI*2;nearStarts.push([Math.sin(a)*r,y,SHELL.center[2]+Math.cos(a)*r]);
+}
+for (const start of nearStarts) {
+  const path=new THREE.CatmullRomCurve3(zenithFlightPath({pos:V3(...ZENITH_POS).add(V3(...start)),D},pl,false),false,'centripetal');
+  for(let k=0;k<=600;k++){const p=path.getPoint(k/600).sub(V3(...ZENITH_POS));const b=shell.boxes.find(q=>hit(q,{x0:p.x-4,x1:p.x+4,y0:p.y-2,y1:p.y+2,z0:p.z-4,z1:p.z+4}));assert.ok(!b,'near approach '+start+' meets shell at '+p.toArray().map(Math.round));}
+}
+// The visible central keel must not be ghost geometry below the works decks.
+for(const y of [-110,-105,-99,-90,-80])assert.ok(shell.boxes.some(q=>hit(q,{x0:-.5,x1:.5,y0:y-.5,y1:y+.5,z0:-40.5,z1:-39.5})),'solid keel at '+y);
 assert.equal(ZENITH_POS[0] - SPINDLE.x, 150, 'the station still hangs beside the tether');
 
 // Every sign outside faces a pilot: away from the sphere's middle, toward the approach, and one-sided.
