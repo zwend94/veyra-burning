@@ -1,0 +1,3 @@
+GitHub Actions run 53086196168, job 164387013229, success; exact command output excerpt.
+2027-01-01T04:06:48.3459976Z commit 6d6baa1731f046f9436765502da2d05cc946c788, tree f250fd515989a3aee38cb742b8d887f4f793b356
+2027-01-01T04:07:07.2204439Z PASS staged actual desktop historical footwork: ordinary walking/gun aim/brief guard rejected, real dash and sustained blade stance, Retry/Continue, original defense activated, Skip and unchanged campaign state {"tally":{"dialog":true,"t":0.7200000000000002},"walk":{"stage":"reliefDodge","d":3.1857933236708864},"dash":{"stage":"reliefGuard","active":0.2866666666666667,"d":1.8999999999999457},"wrong":{"stage":"reliefGuard","gunAim":0.9999863258039343,"weapon":3},"guard":{"stage":"defend","blocking":true,"t":0.15000000000000002}}
