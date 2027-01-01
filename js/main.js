@@ -994,7 +994,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
     onTravel: async id => {
       const q = ps.find(k => k.id === id);
-      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet);
+      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet, q.liveArrival);
       if (G.heat >= 1) return ui.toast('No taxi will stop for a wanted pilot', 'bad');
       if (G.credits < 40) return ui.toast('Not enough credits', 'bad');
       const destination = place(id);
