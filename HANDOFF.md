@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Halden arrival-pad speeder service, 2027-01-01
+
+Branch `feat/halden-vehicle-activity`, not merged or deployed. `js/vehicle-berths.js` (layout in `js/vehicle-berth-plan.js`, driven by `js/transport-city.js`) adds a taxi and a freight berth beside the east pad and a speeder yard that sells through the existing garage purchase. No save change. Open: hosted checks, physical devices, a by-hand purchase in the browser; Halden street costs 12 more phone draws (187 → 199, ceiling 210), so recheck when combining Halden work. [Evidence](QA_REPORT.md#halden-arrival-pad-speeder-service--2027-01-01).
+
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
 Branch `feature/visual-overhaul-4-cockpits`, draft PR, not merged or deployed. Independent of parts 1 to 3.

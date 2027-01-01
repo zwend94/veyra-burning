@@ -2555,3 +2555,11 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+
+## Halden arrival-pad speeder service — 2027-01-01
+
+- `vehicle-berths`, `transport`, `transport-lifecycle`, `surface-transport`, `vehicle-state`, `native-vehicle-buffers`, `vehicle-tiers`, `native-figure-buffers`, `planet-package`, `city-cache` Node tests and the `transport.cjs`, `transport-city.cjs`, `garage.cjs` browser tests: PASS (software Chromium; some before the last shadow change).
+- Phone Low Halden street: draws 187 → 199 (ceiling 210), ktris 892 → 903. The north-west view from the pad exceeds the draw ceiling before and after (225 → 241).
+- `budget.cjs phone` fails heap (260 MiB) in views that differ between runs, on both current main and this branch (up to 280 MB); no heap pass is claimed.
+- Software screenshots: yard [before](docs/evidence/vehicle-berths/before-yard.png) / [after](docs/evidence/vehicle-berths/after-yard.png); taxi [before](docs/evidence/vehicle-berths/before-taxi.png) / [after](docs/evidence/vehicle-berths/after-taxi.png).
+- Not verified: physical devices, by-hand purchase, boarding passengers visible in captures, independent visual review.
