@@ -762,6 +762,10 @@ Fresh desktop exact 88313af7 and genuine landscape touch same runtime (supplemen
 
 ## Veyran attack corvette activation — #630
 
+**#660 regional continuation:** Dustneedle/Stone Lantern (Kharuun), Tideveil/Reefwarden (Elyndra), Amethyst Watch/Commonwater Shield (Chandra), Gilded Current/Jade Accord (Habes) join original Needlewatch/Wardstone. Existing catalogue, fitout, fleet, 1 combat/1 auxiliary capacity and Format-2 authority retained; all ten fixed prices, 26 total registered hulls. Corrected actual native fitout, eight ordinary software routes and independently inspected matched gallery pass; see QA. Staged Cinder procurement only, no physical-device/whole-tier completion beyond Tier I. Exact release gates remain separate.
+
+**#662 higher-tier continuation:** 40 original Tier II–V hulls, stable definitions in attack-capital modules, registry/locker/real cargo-only warehouse/skip/role and actual native deck fitout; 66 total capital hulls with 50 offensive IDs. Corrected 160 native build/quality checks and eight ordinary staged software routes passed; representative five actual galleries independently approved for scoped modular art. Prior oversized taper error fixed by correct argument ordering and finite beam/radius/height witness (no clamp). Common functional deck envelopes accepted; bespoke full interiors, individual visual coverage, physical-device and exact release remain distinct.
+
 Needlewatch and Wardstone are independently purchasable (225k/255k), fit out distinct offensive profiles, and extend existing authoritative helm, fleet and Format-2 state; 18 owned hulls, 81 lower-capital ledger assignments in TierVI native fixture. Actual staged desktop and genuine touch both hulls passed real purchase, fit, chart travel/dock, crew/service, occupied helm, primary/secondary, motion, Continue preserves both owned IDs/98 stores/fitted mod/locker, and departure; staged earned chapter/credits and target, touch walk uses existing keyboard route helper. Exact recovered runtime 87768b0c, evidence-only tree 6cf8ca5f for hosted runs. See QA evidence. No 50-vessel, natural fresh campaign or physical hardware claim.
 
 #630 release remediation: exact CI53082989806 two stale native expectations corrected without runtime change. All18 deployment/Format2 and role-specific max across original and new hulls pass focused native. Fresh exact CI follows; original failed logs retained.
@@ -791,6 +795,28 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 
 
 ## Wayfarer service/social practice and mobile Contacts
+
+**Current #659 extension:** Four optional capital lessons observe actual deck marker, helm entry, safe return and flagged successful passage carrying the same shuttle after normal stores payment. Twenty-three session-local exercises; historical prologue unchanged. [Hosted source verification](https://github.com/zwend94/veyra-burning/actions/runs/53150127384) native/desktop/touch all passed at runtime/test head `cd19ff76`; staged prerequisites, ordinary controls and cancel/clear negatives. Required exact integration separate; hardware and full historical coverage remain.
+
+**Historical #661:** optional Ashwater tally branch uses the actual temporary Hush and requires ≥0.6m live-target movement after real Pull/Push, ignores empty/wrong/stale/modal actions, retries safely when both practice targets fall, and retains original actors into defense. Exact staged desktop/touch/native evidence 53150714592; no campaign unlock/reward or full prologue claim.
+
+**Historical #665:** one actual temporary Dustrunner, surveyed native route, safe stopped dismount, immediate exit rejected; owner/parking records unchanged. Staged actual desktop/touch 23.216m/19.081m, Retry/Continue and Skip while aboard all pass. Unavailable route alternative stays playable without receipt. #665 required exact release gates remain separate.
+
+**Historical #666:** actual original relay AI-fired bolts, held block and timed reflect; optional return to tally without receipt, no XP/mastery or permanent equipment. Exact native/desktop/touch pass; timed defense varies by player, optional, not novice ease evidence. Required release gates separate.
+
+Independent fresh whole canonical prologue on actual merged `9174b973` run53157879023 both desktop/touch PASS: ordinary Begin through deck, Finch flight/rings/dogfight, actual landing/aid/defense/Malek, Halden/Odessa objective, retry/Continue/Skip and isolated save state. Optional other branches only separately verified; historical Phase II/III breadth and the first hour beyond Halden remain.
+
+**#663 ordinary Wayfarer travel:** four real existing controller receipts for public orbital docking, surface touchdown, measured drive and safe exit; 27 session-local exercises total. Corrected prompt/activation shares original strict physical archive reach and current mount identity. Actual touch elevated refusal then ordinary grounded approach and Use, plus Cinder/Ashwater/Glassmere routes and native pass. No new ownership, reward, save format, historical progression or full fresh/hardware claim.
+
+**#668 ordinary fleet practice:** actual changed formation/order, individual fighter launch and newly accepted Recall; normal eight-second turnaround respected. 31 session-local exercises, no additional credits, ownership or historical progression. Exact desktop/touch/native pass after dependency-install cancellation rerun. Historical full evacuation fleet lesson remains open.
+
+**#664 offworld performance:** frozen source `66d7cf2c` uses geometry-atomic bounded pack/restore, late alias, version, stale-owner guards, visibility-safe exact restoration and skips only wholly opaque frames during existing fade. Native 279 attributes 46,665,046→18,254,534 bytes, lossless 27.09 MiB backing saved; exact city/actor hashes and camera/geometry/collision restored. Actual paired and final same-runner desktop route passed; final matched desktop 4.144→4.470s and phone 2.392→3.282s staged descent, software-dependent residual cost. No hardware/FPS or global 170 claim; see QA.
+
+**#669 active city Low detail:** exact same original 700m/742m visibility and collision, one bounded prefetch queue; hidden distant ground-only details pack, conservative speed/boost lead prefetch restores before draw. Atomic transfer into global #664 archive preserves full original corpus/guards. Native exact and actual boosted2177.72m, 230m/s, early preload13, zero ordinary emergency or absent visible attrs; direct recovery one exact fallback16.4ms. Independent same-runner software timing/heap and source acceptance passed; no pixel/hardware/FPS or universal 170 claim.
+
+Final exact full stack `05aeb1fd` native and actual desktop/touch run53156754555 all PASS, including four fleet-practice receipts, active hidden detail and original global archive. Coarse unforced214.58 desktop/202.18 touch; physical validation and 170 target open.
+
+Independent combined native/desktop/touch run53154392486 all pass on exact 66-hull/historical/travel and archive union `056fa42f`; coarse unforced heap 189.78 phone/242.23 desktop, within existing gates but not 170. No hardware claim.
 
 Four lessons require actual buyback (exact sale reversal), confirmed dismantle (real scrap), paid repair improving actual craft, liked gift consumes owned item and improves relationship. Disliked gift does not complete; no-op/sound craft/unconfirmed destruction refused. Correct in-game instruction points to Factions→Gifts and favors. Scoped Contacts stand-alone scroll container fixes genuine clipped touch Give control, no shared CSS changed. Hosted both actual profiles and ordinary Pause/Quit/Continue preserve transactions, gift history and repaired craft exactly; optional receipts reset. See QA.
 

@@ -59,6 +59,27 @@ export function buildAttackCorvetteFitout(id,quality,Ship,buildDock){
  const S=new Ship(d.seed,-40);S.dens=.4;
  const dock=buildDeck(S,buildDock(S,0,30,P,'owned-deck'),{seed:d.seed,gap:8,rooms:['bridge']},P);
  roleFitout(S,dock,d,P);
+ // Regional deck finishes stay within the wall face above walking/crew
+ // clearance. Original two Veyran interiors retain their exact source.
+ if(!d.id.startsWith('veyra-')){
+  const planet=d.id.split('-')[0], y=dock.floorY;
+  for(const sign of [-1,1])for(const z of [-82,-67,-52]){
+   const x=sign*21.8;
+   S.box(x,y+5.8,z,.12,2.4,5.8,P.c);
+   if(planet==='kharuun'){
+    for(const v of [-1.7,0,1.7])S.box(x-sign*.09,y+5.8,z+v,.08,2,.24,P.b);
+   }else if(planet==='elyndra'){
+    for(const v of [-1,0,1])S.box(x-sign*.09,y+5.8+v*.48,z,.08,.12,4.6,P.t);
+   }else if(planet==='chandra'){
+    for(const v of [-1.55,0,1.55])S.box(x-sign*.09,y+5.4+Math.abs(v)*.48,z+v,.08,1.1,1.15,P.b);
+   }else{
+    S.box(x-sign*.09,y+5.8,z,.09,1.75,4.7,P.a);
+    for(const v of [-1.95,1.95])S.box(x-sign*.16,y+5.8,z+v,.08,1.25,.12,P.t);
+    S.box(x-sign*.16,y+6.4,z,.08,.15,4.6,P.t);
+   }
+   S.box(x-sign*.17,y+4.9,z,.07,.1,2.9,P.g,{glow:1.1});
+  }
+ }
  dock.hullFrom=S.boxes.length;
  hullProbe.exterior?.(S,dock);
  authorAttackHull({

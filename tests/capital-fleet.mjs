@@ -19,9 +19,12 @@ const {dockDecision,chartFacility}=await import('../js/orbit-facilities.js');
 const {registerOrbit,savedPlace}=await import('../js/universe.js');
 const {upgrade,stow}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
-assert.equal(Object.keys(CAPITAL_HULLS).length,18);
-for(const tier of CAPITAL_TIERS)assert.equal(Object.values(CAPITAL_HULLS).filter(h=>h.tier===tier).length,tier==='supercarrier'?1:tier==='corvette'?5:3);
-assert.equal(new Set(Object.values(CAPITAL_HULLS).map(h=>h.profile)).size,18);
+assert.equal(Object.keys(CAPITAL_HULLS).length,66);
+for(const tier of CAPITAL_TIERS)assert.equal(Object.values(CAPITAL_HULLS).filter(h=>h.tier===tier).length,tier==='supercarrier'?1:13);
+assert.equal(new Set(Object.values(CAPITAL_HULLS).map(h=>h.profile)).size,66);
+const expectedAttackIds=['veyra','kharuun','elyndra','chandra','habes'].flatMap(planet=>['corvette','frigate','cruiser','carrier','dreadnought'].flatMap(tier=>['a','b'].map(role=>`${planet}-attack-${tier}-${role}`)));
+assert.equal(expectedAttackIds.length,50);
+assert.deepEqual(Object.keys(CAPITAL_HULLS).filter(id=>id.includes('-attack-')).sort(),expectedAttackIds.sort(),'exact two offensive hulls per active world and lower capital tier');
 registerOrbit({zone:'space',capitals:()=>caps,dockPolicy:(pl)=>({ok:pl.cap.faction==='civil'})});
 const yard={id:'zenith',zone:'space'}, other={id:'halden',zone:'city'};
 const state={v:2,story:2,credits:200000,flags:{met:{intro:true}},owned:['kestrel'],ship:'kestrel',fleet:{kestrel:{wear:.6}},cargo:{ore:2},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
@@ -179,7 +182,7 @@ const blocked=createCapitalFacility({caps:isolatedCaps,definitions:isolatedDefs,
 assert.equal(blocked.purchase('sentinel',yard).ok,false);assert.equal(bad.credits,200000);
 assert.deepEqual(bad.flags,{keep:true});assert.deepEqual(isolatedCaps,{});assert.deepEqual(isolatedDefs,{});
 assert.equal(blocked.berth,null);assert.equal(bad.places.length,0);assert.equal(bad.handles.length,0);
-console.log('PASS: 18 design profiles; 5 distinct corvettes, one purchased/deployed berth, exact scoped Format-2 state, real orbital berth, chart/dock/collision and bounded remount/disposal.');
+console.log('PASS: 66 design profiles; 50 exact offensive IDs across five worlds and five lower tiers, one purchased/deployed berth, exact scoped Format-2 state, real orbital berth, chart/dock/collision and bounded remount/disposal.');
 
 // Native actual changing of a strategic berth keeps one mounted owned hull, the
 // original command graph and both owned identities. The ordinary browser fixture

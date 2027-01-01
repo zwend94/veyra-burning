@@ -13,11 +13,36 @@ const {createCapitalInterior,propRows}=await imp('capital-interior.js');
 const {releaseMesh}=await imp('hull-stream.js');
 const {addProvider,groundAt,solid,moveBody}=await imp('world.js');
 const defs=Object.values(ATTACK_CORVETTE_DEFS);
-assert.equal(defs.length,2);
+assert.equal(defs.length,10);
+assert.deepEqual(defs.map(d=>d.id),['veyra','kharuun','elyndra','chandra','habes'].flatMap(planet=>['a','b'].map(suffix=>planet+'-attack-corvette-'+suffix)));
 assert.ok(defs[0].combat.speed>defs[1].combat.speed&&defs[0].combat.turn>defs[1].combat.turn);
 assert.ok(defs[0].combat.toughness<defs[1].combat.toughness&&defs[0].combat.shield<defs[1].combat.shield);
 assert.notEqual(defs[0].station,defs[1].station);
 assert.ok(defs.every(d=>Number.isSafeInteger(d.lockerSlots)&&d.lockerSlots>0));
+for(let i=0;i<defs.length;i+=2){
+ const [a,b]=defs.slice(i,i+2);
+ assert.ok(a.combat.speed>b.combat.speed&&a.combat.turn>b.combat.turn);
+ assert.ok(a.combat.toughness<b.combat.toughness&&a.combat.shield<b.combat.shield);
+ assert.notEqual(a.station,b.station);
+}
+// Native offer, purchase and ordinary Format-2 ownership persistence for
+// each authored ID. Independent exact public prices and duplicate refusal.
+const {capitalOffer,buyCapital,capitalFleet}=await imp('capital-state.js');
+const {upgrade,stow}=await imp('saves.js');
+const {VEH}=await imp('ships.js');
+const expectedPrices=[225000,255000,228000,257000,233000,264000,238000,269000,242000,279000];
+const yard={id:'cinder',zone:'space'}, market={story:99,v:2,credits:3_000_000,owned:['kestrel'],ship:'kestrel',flags:{}};
+for(let i=0;i<defs.length;i++){
+ const d=defs[i], before=market.credits;
+ assert.equal(d.price,expectedPrices[i],d.id+' published price independent of source');
+ assert.ok(capitalOffer(market,d.id,yard).ok);
+ assert.ok(buyCapital(market,d.id,yard).ok);
+ assert.equal(market.credits,before-expectedPrices[i]);
+ assert.ok(!buyCapital(market,d.id,yard).ok);assert.equal(market.credits,before-expectedPrices[i]);
+}
+const persisted=upgrade(JSON.parse(JSON.stringify(stow({...market,last:'cinder',lastZone:'space'}))),VEH);
+assert.deepEqual(Object.keys(capitalFleet(persisted).owned),defs.map(d=>d.id));
+assert.equal(persisted.credits,market.credits);
 const baseProfile=capitalProfile('sentinel');
 assert.strictEqual(applyAttackCorvetteRole('sentinel',baseProfile),baseProfile);
 assert.equal(baseProfile.speed,1);
@@ -132,5 +157,5 @@ for(const d of defs){
   console.log(d.id,q,JSON.stringify({draws,triangles,bytes,dims,boxes:m.boxes.length,exteriorTriangles:seen}));
  }
 }
-assert.equal(fingerprints.size,2);
+assert.equal(fingerprints.size,10);
 console.log('PASS differentiated attack corvette native fit-out and role definition; factory and role adapters validated');
