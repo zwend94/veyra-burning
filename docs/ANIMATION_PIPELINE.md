@@ -115,3 +115,16 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 - **Not done:** other named people, interior patrons, other places' crowds, hands and wrists (the rig has none), props such as a slate in Odessa's hand (equipment geometry belongs to that work), a physical device.
 - **Ready to integrate:** the authoring scripts, the playback layer, and the Odessa and Halden prototypes, subject to the owner's approval.
 - **Still to do, none of it blocking the prototypes:** a look on a physical phone and GPU; interior patrons (the obvious use for `sit` and `sitTalk`); other named people; other places' crowds; more gestures.
+
+### Player locomotion evidence
+
+[Recorded forward movement, sprint, strafe, reverse, jump and dodge](evidence/player-locomotion/player-locomotion.mp4). The studio view shows the in-game rig driven by desktop controls, with its horizontal position held in the camera frame. The Halden runs used Chromium's software renderer. The phone viewport used the touch joystick and action controls. Both profiles covered all six input sequences without page errors. Paired runs on the parent reproduced the same movement distances and peak speeds.
+
+| Halden sample | Draw calls | Triangles | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop, parent | 196 | 1,093,337 | 180 | 38 |
+| Desktop, candidate | 169 | 1,129,337 | 154 | 55 |
+| Phone, parent | 153 | 848,380 | 154 | 43 |
+| Phone, candidate | 180 | 829,915 | 180 | 26 |
+
+These are final-frame scene counters from separate runs. They include streamed world and crowd resources and fluctuate across reloads. The gait adds one small CPU-side record to the player rig and allocates no geometry or texture. Native measurements covered steady contact on a level surface. Physical devices, highly uneven terrain and turning at obstacles need additional visual review.
