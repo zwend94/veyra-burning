@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: dormant-final, revision: 3a8622cb60cd0761a3e47c3092a104b28e8c8bdf, tree: 26ba99dd6d5f06fba924f58bae6d5eaf6b87506a, kind: dormant, profile: desktop}
+          - {id: sequential-static, revision: 0eb652f4a6690edb8145a975b62eb8a1a55259d3, tree: 817a531242147e40d836bc38c19d94ffaa3d66dc, kind: static-sequence, profile: desktop}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install pinned browser test dependency (existing repo workflow)
-        if: ${{ !startsWith(matrix.kind, 'figure') && matrix.kind != 'dormant' }}
+        if: ${{ !startsWith(matrix.kind, 'figure') && matrix.kind != 'dormant' && matrix.kind != 'static-sequence' }}
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
@@ -64,6 +64,7 @@ jobs:
             world-before) if [ "$PROFILE" = phone ]; then node tools/world-finishing-approach.cjs ci-results/world before phone; else node tools/world-finishing-approach.cjs ci-results/world before; fi ;;
             world-after) if [ "$PROFILE" = phone ]; then node tools/world-finishing-approach.cjs ci-results/world after phone; else node tools/world-finishing-approach.cjs ci-results/world after; fi ;;
             dormant) sh tools/setup/test-install.sh && node tests/expansion-kits.mjs ;;
+            static-sequence) git fetch --depth=20 origin "$EXPECTED_SHA"; for item in 651-653-654:7045fc1236ff1314261f9e3c8d0ba2d1e69f65cd:abf62e74b0d58a46ab98f4500a73dd1aa89b612c 652:abf62e74b0d58a46ab98f4500a73dd1aa89b612c:af02e60dc3e85b84505954cb97b4de97ddedb75e 650:af02e60dc3e85b84505954cb97b4de97ddedb75e:f7b31657d3a0ad67d007991a2bbbe135c90e8fb9 services:f7b31657d3a0ad67d007991a2bbbe135c90e8fb9:dd8ece808d1c376e3dc5d2824ea5b265c4c4cfa5 faction:dd8ece808d1c376e3dc5d2824ea5b265c4c4cfa5:64da3730f8e9f8c179693d2cffdd4b91ab9e49a0 636:64da3730f8e9f8c179693d2cffdd4b91ab9e49a0:1eb9b89d264a39b5d80c4d19c5c6f3752976dc12 638:1eb9b89d264a39b5d80c4d19c5c6f3752976dc12:67adc8f5c3d534ff44bfdc857ee6730cd4dabf4b 639:67adc8f5c3d534ff44bfdc857ee6730cd4dabf4b:b2abda9bff18fd786bdc227272adcadb5f04b23e 644:b2abda9bff18fd786bdc227272adcadb5f04b23e:0eb652f4a6690edb8145a975b62eb8a1a55259d3; do label=${item%%:*}; rest=${item#*:}; base=${rest%%:*}; head=${rest#*:}; echo "Static sequence $label $base $head"; git diff --check "$base" "$head"; git checkout --detach "$head" --quiet; node tools/check-doc-links.cjs "$base" "$head"; node tools/ci-plan.cjs "$base" "$head" >/dev/null; done ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
