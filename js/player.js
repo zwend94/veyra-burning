@@ -1,3 +1,4 @@
+import { observeTravelPractice } from './tutorial-exercises.js';
 // Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
@@ -183,13 +184,16 @@ export function exitRover() {
   P.body.p.copy(exit); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(exit).y += 1.1; audio.engine(false); audio.sfx('dock');
   const parked = recordGroundParking(v);
   const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl); else if (parked) G.api.save?.();
+  observeTravelPractice(G,'ground-exit',P.alive&&v.parked&&G.mode==='foot'&&!G.veh);
 }
 // Touch stick overrides the forward slider while reversing or feathering
 // speed; a new boarding clears a previous aircraft/vehicle's slider.
 export const groundThrottle = i => i.touch && i.thr != null && Math.abs(i.ty || 0)<.15 ? i.thr : i.y;
 function driveRover(dt) {
   const v = G.veh, D = v.D;
-  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: groundThrottle(inp), boost: down('boost') });
+  const x=v.pos.x,z=v.pos.z,throttle=groundThrottle(inp);
+  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle, boost: down('boost') });
+  if(Math.abs(throttle)>.05&&P.alive&&G.veh===v)observeTravelPractice(G,'ground-drive',true,Math.hypot(v.pos.x-x,v.pos.z-z));
   audio.engine(true, clamp(Math.abs(speed) / D.boost, .08, 1), 'car');
 }
 
@@ -253,10 +257,10 @@ function leave() {
 }
 function tryLand() {
   const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (surfaceFor(G.zone)?.landable?.(v.pos.x,v.pos.z,g) === false) return ui.toast('Find a dry marked landing area.', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
-  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), leave);
+  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), ()=>{leave();observeTravelPractice(G,'surface-land',P.alive&&v.D.space&&v.parked&&G.mode==='foot'&&!G.veh&&G.zone===v.zone);});
 }
 export const canDock = pl => dockDecision(pl, G).ok;
-function dockAt(pl) { if (pl === deck.berth?.pl) { deck.board(G.veh); camS.q.premultiply(deck.qi); } const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pl.flightPath?.(v,pl,false)||pts, pl.flightPath?8:side ? 6 : 4.6, new THREE.Quaternion(), leave); }
+function dockAt(pl) { if (pl === deck.berth?.pl) { deck.board(G.veh); camS.q.premultiply(deck.qi); } const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pl.flightPath?.(v,pl,false)||pts, pl.flightPath?8:side ? 6 : 4.6, new THREE.Quaternion(), ()=>{leave();observeTravelPractice(G,'orbital-dock',P.alive&&pl!==deck.berth?.pl&&v.parked&&G.mode==='foot'&&!G.veh&&G.api.placeAt(P.pos)===pl);}); }
 export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet, liveArrival) {
   const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return;
   if (liveArrival) {
@@ -448,7 +452,7 @@ export function interaction() {
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
   if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };
-  for (const h of G.handles) if (h.zone === G.zone) consider(h.pos, h.r || 3, h.first ? -6 : -4, // a campaign step at somebody who also has local business comes first
+  for (const h of G.handles) if (h.zone === G.zone && (h.kind!=='wayfarer'||typeof h.canUse!=='function'||h.canUse())) consider(h.pos, h.r || 3, h.first ? -6 : -4, // a campaign step at somebody who also has local business comes first
     { t: h.label, f: h.f, kind: h.kind });
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
