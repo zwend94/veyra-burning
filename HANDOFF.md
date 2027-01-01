@@ -14,6 +14,10 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 Branch `feat/ambient-banners-machinery`, not merged or deployed. `js/ambient-motion.js` draws data rows from `js/ambient-sites.js`: one draw per site, motion in the vertex shader, dropped beyond range, no shadows. Placed on Halden's arrival gate (`js/districts.js`) and two Ashwater sites (`js/kharuun-runtime.js`, with collision boxes). No gameplay or save change. Hosted checks and physical devices remain open. [Evidence](QA_REPORT.md#moving-banners-and-machinery--2027-01-01).
 
+## Working hands at Halden, 2027-01-01
+
+Branch `feat/halden-living-work`, not merged or deployed. `js/halden-work.js` places a mechanic, porter and warden around Odessa's bay (mounted by `js/odessa-workshop.js`); street-stall keepers in every district restock and turn to serve. The mechanic opens Odessa's existing Services tab for a damaged ship. Nothing new is saved. Open: hosted checks, physical devices, night look, warden visibility, phone draws at the mechanic close-up (208 → 212, ceiling 210). [Evidence](QA_REPORT.md#working-hands-at-halden--2027-01-01).
+
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
 Branch `feature/visual-overhaul-4-cockpits`, draft PR, not merged or deployed. Independent of parts 1 to 3.

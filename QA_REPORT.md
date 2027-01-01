@@ -2582,3 +2582,10 @@ The corrected #650 exact required Plan run53099744796 stopped before gameplay be
 - Software screenshots: Halden gate [before](docs/evidence/ambient-motion/before-halden-gate.png) / [after](docs/evidence/ambient-motion/after-halden-gate.png); Ashwater gate [before](docs/evidence/ambient-motion/before-ashwater-gate.png) / [after](docs/evidence/ambient-motion/after-ashwater-gate.png); works [before](docs/evidence/ambient-motion/before-ashwater-works.png) / [after](docs/evidence/ambient-motion/after-ashwater-works.png).
 - Not verified: physical devices, reduced motion by eye, browser zone re-entry, walking into the new Ashwater boxes in a browser, independent visual review.
 - Hosted run 53157008113 failed `node-native-figure-buffers`: the eager Halden site added one geometry to the pinned boot city. The site is now built on first approach; the pin is unchanged and the test, focused tests and phone budget pass locally.
+
+## Working hands at Halden — 2027-01-01
+
+- `halden-work`, `civilian-depth`, `odessa-bay`, `animation`, `shop-accessibility`, `shop-portal`, `workshop`, `crowd-outfits`, `district-looks`, `district-facades` Node tests, `odessa-workshop.cjs` (desktop and phone), `civilian-depth.cjs` and `budget.cjs phone`: PASS (software Chromium, before merging current main).
+- Draws before → after, phone Low close-ups: apron 201 → 200, porter 219 → 220, mechanic 208 → 212, stall keeper 146 → 148. The porter view already exceeds the 210 phone ceiling; the mechanic view goes over it, cause not proved. These are staged views, not budget scenes.
+- Software screenshots: mechanic [before](docs/evidence/halden-work/before-mechanic.png) / [after](docs/evidence/halden-work/after-mechanic.png); porter [before](docs/evidence/halden-work/before-porter.png) / [after](docs/evidence/halden-work/after-porter.png).
+- Not verified: physical devices, desktop budget, night look, live motion, warden visibility in captures, independent visual review.
