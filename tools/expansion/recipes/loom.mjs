@@ -33,9 +33,9 @@ function tower(k, c, t) {
 function clothBridge(k, c, t) {
   const { d, n, tone } = t, m = n(6, 10, 18), rope = z => 1.5 + 3.3 * (1 - Math.abs(z) / 5) ** 1.7;
   // Cloth bridge, 4 m wide, 10 m along Z. Whose thread you wear decides who holds the far end.
-  k.box(-2, 2, 0, .3, -5, 5, c.wood); for (let i = 0; i < n(3, 5, 9); i++) { const e = 10 / n(3, 5, 9); k.face(above(-1.7, 1.7, .305, -5 + i * e + .03, -5 + (i + 1) * e - .03), i % 2 ? c.second : c.cloth); }
+  k.box(-2, 2, .12, .3, -5, 5, c.wood); for (let i = 0; i < n(3, 5, 9); i++) { const e = 10 / n(3, 5, 9); k.face(above(-1.7, 1.7, .305, -5 + i * e + .03, -5 + (i + 1) * e - .03), i % 2 ? c.second : c.cloth); }
   k.both(s => { k.loft([rect(.22, .3, 0, 2.2, 0), rect(.15, .2, 5.3, 2.35, 0)], c.hull, { flip: false }); k.box(2.1, 2.6, 5.2, 5.6, -.35, .35, c.trim, { cut: .05 }); const p = i => { const z = -5 + 10 * i / m; return [2.24 + (rope(z) - 1.5) * .025, rope(z), z]; }; for (let i = 0; i < m; i++) { const a = p(i), b = p(i + 1), lo = z => [2.03, .25, z], col = [c.cloth, c.second, c.cloth, c.trim][i % 4]; k.face([lo(b[2]), lo(a[2]), a, b], t.shade(col, .95), { crease: 50 }); k.face([lo(b[2]), lo(a[2]), a, b].map(q => [q[0] - .05, q[1], q[2]]).reverse(), col, { crease: 50 }); } k.pipe(Array.from({ length: m + 1 }, (_, i) => p(i)), .08, c.trim, { n: n(4, 5, 8) }); });
-  for (const z of [-4, -2, 2, 4]) k.box(-2.1, 2.1, -.2, 0, z - .12, z + .12, c.hullB); k.pipe([[-2.3, 5.45, 0], [0, 4.9, 0], [2.3, 5.45, 0]], .03, c.trim, { n: 4 }); k.lathe('y', 0, 0, [[4.3, .08], [4.45, .22], [4.75, .2], [4.9, .05]], c.warm, { n: n(5, 7, 12), m: GLOW });
+  for (const z of [-4, -2, 2, 4]) k.box(-2.1, 2.1, 0, .12, z - .12, z + .12, c.hullB); k.pipe([[-2.3, 5.45, 0], [0, 4.9, 0], [2.3, 5.45, 0]], .03, c.trim, { n: 4 }); k.lathe('y', 0, 0, [[4.3, .08], [4.45, .22], [4.75, .2], [4.9, .05]], c.warm, { n: n(5, 7, 12), m: GLOW });
 }
 
 function wall(k, c, t) {

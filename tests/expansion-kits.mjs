@@ -54,6 +54,7 @@ for (const [id, contract] of Object.entries(CONTRACTS)) {
     assert.equal(lease.draws, leases[0].draws, row.id + ' keeps its draws');
     assert.ok(box.min.distanceTo(new Vector3(...contract.bounds[0])) < EPS && box.max.distanceTo(new Vector3(...contract.bounds[1])) < EPS, row.id + ' keeps its envelope');
     if (tier) assert.ok(lease.triangles > leases[tier - 1].triangles, row.id + ' adds detail');
+    lease.scene.traverse(o => { const q = o.geometry?.attributes.normal; if (q) for (let i = 0; i < q.count; i++) assert.ok(Math.abs(Math.hypot(q.getX(i), q.getY(i), q.getZ(i)) - 1) < .02, row.id + ' has a face with no direction'); });
     const seen = wrongSide(...flat(lease.scene));
     assert.ok(seen.share < .03, `${row.id} shows its wrong side over ${(seen.share * 100).toFixed(1)}% seen from ${seen.from}`);
   });
