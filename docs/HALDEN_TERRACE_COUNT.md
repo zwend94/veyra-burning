@@ -109,6 +109,18 @@ Bounty state does not matter: Sool is only described, never required, so this wo
 A short return visit. The queue at the counter or the Compass door shows the outcome. Settle Ambery, then the broken
 door from chapter 1.
 
+## Job specification (docs only, not implemented)
+
+Step lists are deterministic from the job seed and keep no closure state, so a reload rebuilds them (`js/missions.js` save rule). A job's checkpoint (`cp: true`) is the point a death rewinds to.
+
+| Job | Offered by | Gate | Steps and checkpoints | Saved on completion | Reward |
+|---|---|---|---|---|---|
+| `terrace_roll` | Brannik (`brannik`) | `won`, no `roll` | 1 Brannik hears the family (cp); 2 find Marrit Oude at the Night Bunks; 3 walk her to Pardoe's counter (cp); 4 Pardoe checks her stamp | `roll: 1` | Modest credits and XP; no standing |
+| `terrace_stamps` | Ledger at the Job Exchange | `roll: 1` | 1 collect three stamps in any order (bit field `stamps`, 0..7); 2 compare on Ledger's reader (cp); 3 name the source, re-askable until right (`named`); 4 find Ambery at Odessa's bay and decide (`die`, or "Not yet") | `stamps`, `named`, then `die` | Credits and XP; `die` choice applies its standing once |
+| `terrace_door` | Pardoe's counter, after `die` | `die` set | 1 go to the Compass queue (cp); 2 settle Ambery (`ambery`, only after a `vouched` or `reported` answer); 3 settle the broken door (`door`, only after `vouched`) | `ambery`, `door` | Credits; `door: forgiven` pays nothing |
+
+Failure: none beyond the ordinary death rewind. Nothing here requires combat or a fight. A job is refused while another job is active, and a stale callback is dropped when the flag table it was opened against has changed, as `js/first-watch.js` does.
+
 ## Decisions and consequences
 
 ### The die
