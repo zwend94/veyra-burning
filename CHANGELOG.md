@@ -1,6 +1,8 @@
-## Unreleased: Halden Terrace civilian simulation and transportation
+## Unreleased: Halden living civilization
 
-- Halden Terrace now runs street speeder traffic, scheduled freight deliveries, four public transit stops (local stops plus Concord Shuttle links to Legation Terraces, The Anchorage, and Glass Market), street vehicle access (`Terrace runabout`), and occupational NPCs (freight porters, maintenance technicians, and campaign-reactive security/Port Watch patrols).
+- Halden now has working repair, freight and security staff, animated stall keepers, bounded ambient machinery/cloth and scheduled street/freight traffic.
+- Local transit posts connect Halden destinations to the Concord network, while the east arrival berth runs a passenger cab and freight visits. Taxi and transit fares use existing credits; street vehicle access uses the existing transport promotion and the sales line still delivers to the garage.
+- The Concord Line now lets a passenger choose a destination and alights automatically on arrival. Existing road vehicles, saves, collision, campaign state and controls are unchanged.
 
 ## Unreleased: Zenith five-level exterior
 

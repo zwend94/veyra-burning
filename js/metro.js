@@ -347,16 +347,28 @@ function tramCar() {
 }
 const seat = () => { const st = P.tramState(G.time), q = P.tramPoint(st.s); return { st, q }; };
 export const riding = () => !!ride;
-function board() {
-  const { st, q } = seat(); if (!st.at || G.mode !== 'foot') return;
-  ride = { last: V3(q.x, P.TRANSIT, q.z) };
+function board(from, target) {
+  const { st, q } = seat();
+  if (!st.at || st.at.id !== from?.id || !target || target.id === from.id || G.mode !== 'foot') return;
+  ride = { origin: from, target, last: V3(q.x, P.TRANSIT, q.z) };
   G.player.body.p.copy(ride.last); G.player.body.v.set(0, 0, 0); G.player.pos.copy(ride.last).y += 1.1;
-  audio.sfx('ui'); ui.toast(`Concord Line, next stop ${st.next.name}`, 'info');
+  ui.close();
+  audio.sfx('ui'); ui.toast(`Concord Line to ${target.name}`, 'info');
 }
-function alight(stop) {
+function chooseStop(from) {
+  const { st } = seat();
+  if (ride || !st.at || st.at.id !== from.id || G.mode !== 'foot') return;
+  ui.choose({ name: 'Concord Line', sub: from.name, text: 'Choose a stop. The car follows its marked loop and lets you off on arrival.',
+    opts: [...P.TRAM_STOPS.filter(s => s.id !== from.id).map(target => ({ t: `Ride to ${target.name}`, f: () => board(from, target) })), { t: 'Stay on the platform' }] });
+}
+function alight(stop, arrived = false) {
   const r = stop.station.platform; ride = null;
-  G.api.placeAtPoint((r.x0 + r.x1) / 2, P.TRANSIT, (r.z0 + r.z1) / 2);
-  audio.sfx('ui');
+  const x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2;
+  G.api.placeAtPoint(x, P.TRANSIT, z);
+  const place = G.places?.find(p => p.zone === 'city' && p.id === P.placeOf(x, z));
+  if (place) { G.last = place.id; G.lastZone = place.zone; }
+  if (arrived) G.api.save?.();
+  audio.sfx('ui'); if (arrived) ui.toast(`Arrived at ${stop.name}.`, 'good');
 }
 // Called straight after the player's own update: carries a rider. Anything that moves the player away ends the ride.
 export function metroRide() {
@@ -367,6 +379,7 @@ export function metroRide() {
   b.p.set(q.x, P.TRANSIT, q.z); b.v.set(0, 0, 0); b.ground = true; ride.last.copy(b.p);
   p.pos.copy(b.p).y += 1.1; p.vel.set(0, 0, 0);
   if (p.rig) p.rig.position.copy(b.p);
+  if (seat().st.at?.id === ride.target.id) alight(ride.target, true);
 }
 export function nextCarIn(stop) {
   for (let t = 0; t <= P.TRAM_PERIOD; t++) if (P.tramState(G.time + t).at?.id === stop.id) return t;
@@ -512,8 +525,8 @@ function initHandles() {
     const r = stop.station.platform, mid = [(r.x0 + r.x1) / 2, P.TRANSIT, (r.z0 + r.z1) / 2];
     handle(mid, 8, () => {
       const st = P.tramState(G.time);
-      return st.at?.id === stop.id ? `Board the Concord Line to ${st.next.name}` : `Concord Line: next car in about ${Math.max(1, nextCarIn(stop) ?? 1)} s`;
-    }, () => { if (P.tramState(G.time).at?.id === stop.id) board(); }, { when: () => !ride });
+      return st.at?.id === stop.id ? 'Board the Concord Line · choose a stop' : `Concord Line: next car in about ${Math.max(1, nextCarIn(stop) ?? 1)} s`;
+    }, () => chooseStop(stop), { when: () => !ride });
   }
   // rides carry their own prompt at the seat
   const off = handle([0, 0, 0], 4, () => { const s = P.tramState(G.time).at; return s ? `Get off at ${s.name}` : ''; }, () => { const s = P.tramState(G.time).at; if (s) alight(s); }, { when: () => !!ride && !!P.tramState(G.time).at });

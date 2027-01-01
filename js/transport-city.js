@@ -6,6 +6,7 @@ import { mountTransport } from './transport-runtime.js';
 import { transportFor } from './transport.js';
 import { nearestRoadCar } from './metro.js';
 import { cityGroundSupport } from './surface-network.js';
+import { updateHaldenBerths, releaseHaldenBerths } from './vehicle-berths.js';
 
 const REACH = 7;
 // Fixed street props (deck y 30): [id, x, z]
@@ -16,6 +17,7 @@ export function updateCityTransport(pos, dt = 0) {
   if (G.zone !== 'city') { releaseCityTransport(); return; }
   svc ||= mountTransport({ zone: 'city', planet: 'city', rows: CITY_PROPS, support: cityGroundSupport, ground: () => 30 });
   svc.update(dt, pos);
+  updateHaldenBerths(pos, dt);
   cool = Math.max(0, cool - dt);
   if (G.mode !== 'foot' || cool > 0 || !transportFor('terrace-runabout')) return;
   const car = nearestRoadCar(pos.x, pos.z, REACH);
@@ -23,4 +25,4 @@ export function updateCityTransport(pos, dt = 0) {
   cool = 1.5;
   svc.adopt({ id: 'terrace-runabout', at: [car.x, car.z], y: car.y, yaw: car.yaw, onTake: car.hold, onRelease: car.release });
 }
-export function releaseCityTransport() { svc?.dispose(); svc = null; }
+export function releaseCityTransport() { svc?.dispose(); svc = null; releaseHaldenBerths(); }

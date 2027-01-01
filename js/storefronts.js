@@ -1,9 +1,9 @@
 // Street stalls for merchants who have no counter of their own (merchants.js `stall`), and discovery of the others: a
 // merchant is put on the map once the hero has stood near them. Each stall is placed beside a walk node from its own rng,
 // so no other layout moves. Past NEAR metres it is not drawn at all. main.js calls initStorefronts and updateStorefronts.
-import { THREE, G, V3, Kit, rng, mats } from './core.js';
+import { THREE, G, V3, Kit, rng, mats, angDelta } from './core.js';
 import { roots, addProvider, solid, groundAt, lineClear } from './world.js';
-import { makePerson, LOOKS } from './people.js';
+import { makePerson, animatePerson, LOOKS } from './people.js';
 import { reachable, finds } from './finds.js';
 import { loose } from './loose.js';
 import { postList } from './liberation.js';
@@ -20,6 +20,7 @@ const DRESS = {
   workshop: [0x6a4432, 0x8f8f9c, 0xb59a78, 0x4a4e54], salvage: [0x55523c, 0x6f6a5c, 0x8a4a32, 0x3a3a42], boutique: [0x6a3a6a, 0xe85d9a, 0x7ad8c0, 0xd9a441], artifact: [0x2b4a50, 0xd9a441, 0x8a7ab0, 0x2f8f8a], default: [0x46688c, 0xc9a15a, 0x7a8a9a, 0x8a5a4a],
 };
 const stalls = [], a = V3(), b = V3(); let built = false, tick = 0;
+const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: false };
 
 function shape(spec, r) {
   const k = new Kit(), [top, ...goods] = DRESS[spec] || DRESS.default, wood = 0x4a3428, iron = 0x2b2b35;
@@ -90,7 +91,7 @@ export function initStorefronts(open) {
     const keeper = makePerson(LOOKS[['marsh', 'cobb', 'brisk', 'wenna', 'pim'][i % 5]]); keeper.position.set(0, 0, -.25); g.add(keeper);
     g.visible = false; roots[pl.zone].add(g);
     const front = out(1.9);
-    stalls.push({ m, pl, pos: at.pos, front, g, near: false, box: { x0: at.pos.x - at.hx, x1: at.pos.x + at.hx, y0: at.pos.y, y1: at.pos.y + 2.8, z0: at.pos.z - at.hz, z1: at.pos.z + at.hz } });
+    stalls.push({ m, pl, pos: at.pos, front, g, keeper, reach: 0, near: false, box: { x0: at.pos.x - at.hx, x1: at.pos.x + at.hx, y0: at.pos.y, y1: at.pos.y + 2.8, z0: at.pos.z - at.hz, z1: at.pos.z + at.hz } });
     G.handles.push({ get zone() { return G.mode === 'foot' ? pl.zone : ''; }, pos: front, r: 3, label: `Browse ${m.name}`, f: () => open(m.id), remove() { } });
   });
   addProvider('city', (x, z, r, out) => { for (const s of stalls) { const k = s.box; if (s.pl.zone === 'city' && k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) out.push(k); } });
@@ -103,9 +104,33 @@ export function merchantSpot(m, { exact = false } = {}) {
   return (m.who && G.npcs[m.who]?.pos) || (!exact && G.places.find(p => p.id === m.place)?.pos) || null;
 }
 
+// A keeper turns to the shelves to restock and faces the counter to serve whoever
+// walks up. Only close stalls are posed; far ones keep their last stance.
+const KEEPER_NEAR = 30, SERVE = 5;
+let shift = 0;
+function tend(s, i, dt) {
+  const { keeper } = s, p = G.mode === 'foot' ? G.player?.pos : null, serving = !!p && s.front.distanceTo(p) < SERVE;
+  const beat = (shift + i * 2.7) % 11, stocking = !serving && beat < 5.5, turn = stocking ? Math.PI : 0;
+  keeper.rotation.y += angDelta(keeper.rotation.y, turn) * Math.min(1, dt * 5);
+  animatePerson(keeper, { speed: 0, talk: serving }, dt);
+  s.reach += ((stocking && beat > .8 ? 1 : 0) - s.reach) * Math.min(1, dt * 6);
+  if (s.reach < .01) return;
+  // one item at a time: lift it to a shelf, lower, take the next
+  const j = keeper.userData.j, up = .5 + .5 * Math.sin(shift * 3.4 + i), w = s.reach;
+  for (const [arm, fore, k] of [[j.armL, j.foreL, 1], [j.armR, j.foreR, .85]]) {
+    arm.rotation.x += (-.7 - .9 * up * k - arm.rotation.x) * w;
+    fore.rotation.x += (-1.1 + .6 * up - fore.rotation.x) * w;
+  }
+  j.torso.rotation.x += .16 * (1 - up) * w;
+}
+
 export function updateStorefronts(eye, dt) {
   updateHallShops(eye, dt);
-  for (const s of stalls) s.g.visible = s.pl.zone === G.zone && s.pos.distanceTo(eye) < NEAR;
+  shift += dt;
+  stalls.forEach((s, i) => {
+    s.g.visible = s.pl.zone === G.zone && s.pos.distanceTo(eye) < NEAR;
+    if (dt > 0 && s.g.visible && s.pos.distanceTo(eye) < KEEPER_NEAR && !still.matches) tend(s, i, dt);
+  });
   if ((tick -= dt) > 0 || G.mode !== 'foot') return; tick = .5;
   const p = G.player.pos;
   for (const s of stalls) { const near = s.pl.zone === G.zone && s.front.distanceTo(p) < 5; if (near && !s.near) audio.sfx('pickup', { vol: .18, pitch: .7 }); s.near = near; }
