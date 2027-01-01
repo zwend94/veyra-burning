@@ -123,6 +123,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
 - [docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md](handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) — handoff for Market Rise, the Arrivals Walk and the city beneath the districts (#452): state, code map, decisions, evidence and next steps.
+- [Market Rise Tariff freight handoff](handoffs/MARKET_RISE_TARIFF_HANDOFF.md) — focused PR #684 state, ownership, verification, limits and next integration action.
 - [docs/archive/MEMORY_RETENTION_RELEASE.md](archive/MEMORY_RETENTION_RELEASE.md) — verified retention release subset (archived evidence).
 - [docs/archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md](archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md) — mobile notification lane correction (archived evidence).
 - [docs/archive/OPENING_VISUAL_PASS.md](archive/OPENING_VISUAL_PASS.md) — opening visual pass, Measured Horizon (archived evidence).
