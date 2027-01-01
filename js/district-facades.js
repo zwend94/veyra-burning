@@ -10,6 +10,7 @@ import { urbanMaterial, glazing, SURF } from './urban.js';
 import { batch, pile, wallOf, shapes, shade, half } from './facade-parts.js';
 import { WORKS } from './district-works.js';
 import { fit, fittings, hasFittings, loadFittings } from './wall-fittings.js';
+import { updateHaldenVisuals, releaseHaldenVisuals } from './halden-visuals.js';
 
 // By quality: how far from a district's centre its buildings are dressed, and the most triangles it may spend.
 // FIT is the separate allowance for the free parts of wall-fittings.js.
@@ -38,6 +39,42 @@ function plinth(g, col, h = .9) { g.run(0, g.w, [[.29, 0], [.29, h - .14], [.16,
 
 // ------------------------------------------------------------ styles: one per district, each its own way of building
 const STYLES = {
+  // Halden Terrace: Coruscant / 1313-inspired layered port architecture: heavy plinths, stepped pilasters,
+  // cantilevered upper galleries on raking brackets, exposed utility risers, and rooftop exhaust crowns.
+  halden(m, F, R, look, fine) {
+    const warm = shade(m.wall, 1.15), dark = shade(m.wall, .65), iron = 0x363a40, brass = 0xd9a441, rust = 0x8a4a28;
+    for (const g of F) {
+      if (!g.upper) plinth(g, dark, 1.0);
+      grid(g, warm, { depth: .26, width: .46, sill: .18, sillCol: brass, surf: MA });
+      for (const e of [-1, 1]) g.box(e * (g.w / 2 - .35), .65, 0, .28, 0, g.top - .4, iron, ME, 'fs');
+      if (fine > 0) for (const y of g.rows) for (let i = 0; i < g.bays; i++) g.run(g.x(i), g.pitch * .64, [[0, y + 2.05], [.32, y + 2.18], [.32, y + 2.3], [0, y + 2.38]], dark, MA);
+      // Exposed utility riser with collars on one side
+      const side = R() < .5 ? -1 : 1, pu = side * (g.w / 2 - 2.6);
+      g.busy.push([pu, .9, 0, 999]);
+      g.post(pu, half(.24, 3).map(([x, o]) => [x, o + .28]), g.upper ? g.foot : 3.2, g.top - 1.2, rust, ME, { top: true, under: true });
+      for (let y = (g.upper ? g.foot : 4.2); y < g.top - 2; y += 8) g.post(pu, half(.32, 3).map(([x, o]) => [x, o + .28]), y, y + .24, iron, ME, { top: true });
+      // Cantilevered upper gallery bay on lower-tier street faces (well above 3 m)
+      if (!g.upper && g.rows.length > 2) {
+        const y = g.rows[1] - .4, bw = Math.min(g.pitch * 1.8, g.w * .45), bu = -side * g.w * .15;
+        g.busy.push([bu, bw + .6, y - 1.6, y + 3.2]);
+        g.run(bu, bw, [[0, y], [1.15, y], [1.15, y + 2.5], [0, y + 2.85]], iron, ME);
+        g.pane(bu, bw * .68, 1.18, y + .75, y + 1.85, 0xffd79a, .85);
+        g.lamp(bu, bw * .7, .4, 1.05, y - .12, y - .02, 0xffb45e, 1.3);
+        for (const e of [-1, 1]) g.run(bu + e * (bw / 2 - .2), .16, [[0, y - 1.4], [.16, y - 1.5], [1.05, y - .08], [.85, y]], rust, ME);
+      }
+      g.run(0, g.w, [[.1, g.top - 1.1], [.45, g.top - .8], [.85, g.top - .2], [.85, g.top + .65], [.3, g.top + .75]], iron, ME, { mitre: true });
+    }
+    const g = F.find(q => q.f === 0 && q.upper); if (!g) return;
+    const y = m.h + .8, o = g.out;
+    // Rooftop mechanical penthouse & twin exhaust stacks
+    g.box(0, m.w2 * .36, -o - m.d2 * .12, -o + m.d2 * .12, y, y + 2.4, iron, ME, 'fstb');
+    for (const s of [-1, 1]) {
+      const sx = s * m.w2 * .26;
+      g.post(sx, half(.65, 4).map(([x, z]) => [x, z - o]), y, y + 4.2, rust, ME, { top: true });
+      g.lamp(sx, .8, -o - .5, -o + .5, y + 3.7, y + 4.0, 0xffa53d, 1.4);
+    }
+  },
+
   // Glass Market: glazed prow fins, stacks of bay windows lit from inside, a coved cornice and a glasshouse on the roof
   glass(m, F, R, look, fine) {
     const tile = shade(m.wall, 1.18), pale = 0x8fd8d4, rose = 0xe07aa4, frame = 0x24424c;
@@ -177,10 +214,10 @@ const STYLES = {
 
 // Halls (the walk-in places): each style's cornice and corner piers, at a height nobody can walk into.
 function hall(id, m, lit, glow, look, R, fine) {
-  const col = { glass: 0x8fd8d4, court: 0x4a4954, canopy: 0xf6efdc, sump: 0x8a4a28, collegium: 0xe6d6b0, ward: 0x55536a }[id], surf = id === 'sump' ? ME : id === 'glass' ? PA : MA, top = m.h + .6;
+  const col = { halden: 0xd9a441, glass: 0x8fd8d4, court: 0x4a4954, canopy: 0xf6efdc, sump: 0x8a4a28, collegium: 0xe6d6b0, ward: 0x55536a }[id], surf = id === 'sump' || id === 'halden' ? ME : id === 'glass' ? PA : MA, top = m.h + .6;
   for (let f = 0; f < 4; f++) {
     const w = f & 1 ? m.d : m.w, g = wallOf(lit, glow, m, f, (f & 1 ? m.w : m.d) / 2);
-    const line = { glass: [[.1, 6], [.3, 6.2], [1, top], [1, top + .5], [.4, top + .6]], court: [[.2, 5.9], [.8, 6.4], [.8, top + .3], [.2, top + 1.2]], canopy: [[1.3, top - .5], [1.3, top - .3], [-.3, top + 1]], sump: [[0, 6.3], [.5, 6.5], [.5, top + .4], [.1, top + .4]], collegium: [[.2, 6], [.35, 6.2], [.35, 6.6], [1, 6.9], [1, top + .2], [.2, top + .5]], ward: [[.1, 5.6], [.9, 6.4], [.9, top + .2], [.3, top + 1.4], [-.4, top + 1.4]] }[id];
+    const line = { halden: [[.1, 6], [.4, 6.25], [.95, top], [.95, top + .5], [.35, top + .65]], glass: [[.1, 6], [.3, 6.2], [1, top], [1, top + .5], [.4, top + .6]], court: [[.2, 5.9], [.8, 6.4], [.8, top + .3], [.2, top + 1.2]], canopy: [[1.3, top - .5], [1.3, top - .3], [-.3, top + 1]], sump: [[0, 6.3], [.5, 6.5], [.5, top + .4], [.1, top + .4]], collegium: [[.2, 6], [.35, 6.2], [.35, 6.6], [1, 6.9], [1, top + .2], [.2, top + .5]], ward: [[.1, 5.6], [.9, 6.4], [.9, top + .2], [.3, top + 1.4], [-.4, top + 1.4]] }[id];
     const c = id === 'canopy' ? 0x3f8f78 : col, sf = id === 'canopy' ? PA : surf;
     if (f) g.run(0, w, line, c, sf, { mitre: true }); else for (const e of [-1, 1]) g.run(e * (w / 4 + 2.8), w / 2 - 5.6, line, c, sf, { mitre: e, ends: true }); // the name board hangs in the middle
     for (const e of [-1, 1]) g.box(e * (w / 2 - .4), 1.1, 0, .28, 0, 6.2, col, surf, 'fs');
@@ -218,12 +255,13 @@ const live = new Map(); // place id -> { group, quality } once drawn, { job, qua
 export const facadeStats = () => [...live].map(([id, e]) => ({ id, quality: e.quality, building: !!e.job, tris: e.tris || 0, left: e.left || 0, parts: e.parts || 0 }));
 function drop(id) { const e = live.get(id); live.delete(id); clearGroup(e); }
 function clearGroup(e) { if (!e?.group) return; e.group.removeFromParent(); for (const m of e.group.children) m.geometry.dispose(); e.group = null; }
-export function releaseFacades() { for (const id of [...live.keys()]) drop(id); }
+export function releaseFacades() { for (const id of [...live.keys()]) drop(id); releaseHaldenVisuals(); }
 export function updateFacades(eye, now = false) {
   const q = Math.min(3, G.quality), reach = REACH[q];
   for (const pl of G.places) {
     if (pl.zone !== 'city' || !pl.masses?.length || !hasFacades(pl.id)) continue;
     const d = Math.hypot(pl.x - eye.x, (pl.y - eye.y) * 1.4, pl.z - eye.z), e = live.get(pl.id);
+    if (pl.id === 'halden') updateHaldenVisuals(pl, d, q, reach);
     if (e && (d > reach + 50 || e.quality !== q)) { drop(pl.id); continue; }
     if (!e && d < reach) { if (hasFittings(pl.id)) loadFittings(); live.set(pl.id, { quality: q, job: buildFacades(pl.id, pl.masses, q), pl }); }
     // finished before the free parts had loaded: build it again with them, and keep the plain one up until then

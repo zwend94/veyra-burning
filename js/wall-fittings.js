@@ -131,6 +131,19 @@ const PLACES = {
     const g = wall(1); part('wall-cabinet', g, -2.9, 0, { size: [1.2, 1.5], o: -.14, col: 0xd9861f }); if (fine) part('wall-lamp', g, -2.9, 3.1, { size: [.34, .54, .18], col: 0x5a666e, light: 0xffd9a0 });
   } },
 
+  // Halden Terrace: warm port shutters, aircon units, utility cabinets and brass-hooded wall lamps
+  halden: { tower(m, { part, faces, R, fine }) {
+    const rust = 0x8a4a28, teal = 0x2b6e73, street = faces.filter(g => !g.upper), first = Math.floor(R() * 4), kind = R();
+    street.forEach((g, i) => {
+      const main = i === first, free = windows(g, R, m), wide = g.pitch * .45, side = R() < .5 ? -1 : 1, beside = R() < .5 ? -1 : 1;
+      if (fine || main) { const w = free.shift(); if (w) part('wall-shutter-small', g, w.u, w.y + .2, { size: [wide + .3, 2.05, .2], o: .09, col: i & 1 ? teal : rust }); }
+      if (main || fine && i === (first + 2) % 4) part('wall-shutter', g, g.door + side * 5, 1.2, { size: [3.3, 2.15, .2], o: .09, col: 0x5a4a40 });
+      if (!main || !fine && i & 1) return;
+      if (kind < .5) { const w = free.shift(); if (w) part('wall-aircon', g, w.u, w.y - 1.14, { size: [1.15, 1.12, .5], col: 0x9c8c78, k: .6 }); }
+      else part('wall-lamp', g, g.door + beside * 2.75, 2.35, { size: [.4, .62, .2], col: rust, light: 0xffb45e });
+    });
+  } },
+
   // caged lamps down the yard side of the outer wall and on the ends of the cell blocks
   ward: { wall(m, { part, wall, fine }) {
     for (let f = 0; f < 4; f++) {

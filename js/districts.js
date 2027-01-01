@@ -26,6 +26,7 @@ import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
+import { haldenPad, haldenLampPost, haldenBench, haldenVending, haldenKiosk, haldenStall, haldenPlanter, haldenParkBush, haldenDoorPots, haldenCentre, haldenOverheadSpan } from './halden-kit.js';
 
 // Recovered from f63e42ed's industrial wayfinding sketch. The original
 // x8 route crossed current pipes/crates and a pad; this surveyed aisle is
@@ -151,13 +152,16 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
 
   // ------------------------------------------------------------ props (all solid ones carry colliders)
+  const R3 = rng(187103);
   function lampPost(F, x, z) {
+    if (id === 'halden') return haldenLampPost(F, x, z, Math.floor(R3() * 3), S, U, look);
     F.cyl(x, 2.3, z, 0.09, 0.14, 4.6, 0x2c2c32, { seg: 6 }); F.b(x, z, 0.5, 0.5, 0, 0.3, S.trim);
     F.b(x, z, 0.8, 0.8, 4.55, 4.75, 0x2c2c32); F.b(x, z, 0.5, 0.5, 4.25, 4.55, S.lamp, { glow: id === 'court' ? 2 : 1.6 });
     F.col(x, z, 0.3, 0.3, 0, 4.6);
     if (U) U.pool(F, x, z, 4.6, 4.6, look.pool.lamp);
   }
   function bench(F, x, z, alongX) {
+    if (id === 'halden') return haldenBench(F, x, z, alongX, Math.floor(R3() * 3));
     const w = alongX ? 2.6 : 0.7, d = alongX ? 0.7 : 2.6;
     F.b(x, z, w, d, 0.4, 0.55, id === 'canopy' ? 0xf3ecd8 : 0x7a5a42);
     for (const e of [-1, 1]) F.b(x + (alongX ? e : 0), z + (alongX ? 0 : e), 0.25, 0.25, 0, 0.4, 0x2c2c32);
@@ -193,6 +197,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     if (solid) F.col(x, z, 0.5, 0.5, y, y + 2.6 * s);
   }
   function planter(F, x, z, w = 2, d = 2, green = true) {
+    if (id === 'halden') return haldenPlanter(F, x, z, w, d, green, R3, look);
     F.solid(x, z, w, d, 0, 0.7, id === 'canopy' ? 0xd8d0bc : 0x6a625c); F.b(x, z, w - 0.3, d - 0.3, 0.68, 0.74, 0x3a2c22);
     if (!green) return;
     const col = id === 'sump' ? 0x6a7a2a : id === 'court' ? 0x3a4a48 : C_LEAF();
@@ -201,6 +206,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
   const C_LEAF = () => pk([0x4f8a4c, 0x6fae58, 0x3d7a5a]);
   function vending(F, x, z, ry) {
+    if (id === 'halden') { pk([0, 1, 2, 3]); pk(S.win); return haldenVending(F, x, z, ry, Math.floor(R3() * 3), frame0, S); }
     const dir = frame0(F, x, z, ry), col = pk([0xc4562a, 0x2b6e73, 0x4a2f48, 0x3a4a6a]);
     dir.solid(0, 0, 1.4, 0.9, 0, 2.3, col); dir.win(-0.15, 1.45, 0.46, 0.85, 1.2, pk(S.win), 0, { glow: 1 });
     dir.b(0.48, 0.47, 0.22, 0.03, 0.9, 1.5, 0x15161c); dir.b(0, 0.47, 0.9, 0.04, 0.35, 0.6, 0x15161c);
@@ -221,6 +227,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const screens = [];
   function screen(F, x, y, z, w, h) { const [a, b] = F.at(x, z); screens.push({ x: ox + a, y: oy + y, z: oz + b, yaw: F.yaw, w, h }); }
   function kiosk(F, x, z, ry) {
+    if (id === 'halden') { pk(S.walls); pk(S.win); return haldenKiosk(F, x, z, ry, Math.floor(R3() * 3), frame0, S, screen); }
     const k = frame0(F, x, z, ry), col = pk(S.walls);
     k.solid(0, 0, 2.2, 2.2, 0, 2.6, col, sf('paint')); k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim); k.b(0, 0, 1.6, 1.6, 2.85, 3.2, col, sf('paint'));
     k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
@@ -388,7 +395,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     }
     F.node(0, 15); F.node(0, 9); F.node(0, 3); F.node(0, -3);
     F.lamp(-6, 5.6, 2, o.light ?? 0xffc88a); F.lamp(7, 5.6, -5, o.light ?? 0xffc88a);
-    for (const e of [-1, 1]) { F.b(e * 5, 15, 1.2, 1.2, 0, 0.5, 0x6a625c); F.add(gem, C_LEAF(), e * 5, 0.5, 15, 0.9, 0.5, 0.9); F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
+    if (id === 'halden') { haldenDoorPots(F, look); for (const e of [-1, 1]) F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
+    else for (const e of [-1, 1]) { F.b(e * 5, 15, 1.2, 1.2, 0, 0.5, 0x6a625c); F.add(gem, C_LEAF(), e * 5, 0.5, 15, 0.9, 0.5, 0.9); F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
   }
 
   const PLACE = {
@@ -556,6 +564,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   // ------------------------------------------------------------ open lots
   function stall(F, x, z, ry, col, seller) {
+    if (id === 'halden') return haldenStall(F, x, z, ry, col, Math.floor(R3() * 3), frame0, S, U, look, between, pk);
     const k = frame0(F, x, z, ry), wood = 0x6a4a34;
     for (const e of [-1, 1]) {
       k.b(e * 3, -1.8, 0.22, 0.22, 0, 3.2, wood); k.b(e * 3, 1.4, 0.22, 0.22, 0, 3.2, wood);
@@ -598,7 +607,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       const x = sx * 9.5, z = sz * 9.5;
       F.solid(x, z, 11, 11, 0, 0.45, stone); F.b(x, z, 10, 10, 0.45, 0.48, id === 'court' ? 0x2c3038 : id === 'sump' ? 0x3a3a22 : 0x4f7a3c, sf('foliage'));
       tree(F, x + sx, z + sz, between(1.1, 1.7), 0.45);
-      for (let i = 0; i < 2; i++) F.add(gem, C_LEAF(), x + between(-4, 4), 0.55, z + between(-4, 4), 1.2, 0.6, 1.2, { ry: i });
+      if (id === 'halden') for (let i = 0; i < 2; i++) haldenParkBush(F, x + between(-4, 4), z + between(-4, 4), R3, look);
+      else for (let i = 0; i < 2; i++) F.add(gem, C_LEAF(), x + between(-4, 4), 0.55, z + between(-4, 4), 1.2, 0.6, 1.2, { ry: i });
       if (sx === sz) bench(F, sx * 2.6, sz * 9, false);
     }
     if (id === 'canopy') {
@@ -612,19 +622,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
 
   const CENTRE = {
-    halden(F) {
-      // Copper dispatch tabs hang over the basin rim on the cantina side (first-watch.js).
-      F.spot('watchSlip', 0, 8, .55);
-      for (let j = -2; j <= 2; j++) {
-        F.b(j * .54, 7.63, .45, .66, .45, .51, 0xbc743c, sf('metal'));
-        F.b(j * .54, 7.63, .29, .36, .51, .535, 0xffcf77, { glow: 1.5 });
-      }
-      basin(F, 0x8a6a52); F.cyl(0, 3.5, 0, 0.8, 1.2, 5, 0x6a5648, { seg: 10 }); F.cyl(0, 6.3, 0, 2.2, 1.2, 0.6, 0x8a6a52, { seg: 10 });
-      F.cyl(0, 6.62, 0, 1.9, 1.9, 0.05, 0x3ac0c8, { seg: 10, glow: 1 });
-      for (let i = 0; i < 4; i++) { const k = frame0(F, 0, 0, i * H); k.b(0, 2.1, 0.12, 0.12, 1, 6.2, 0x7ad8e0, { glow: 0.9 }); }
-      F.cyl(0, 9, 0, 0.18, 0.3, 5, 0xd9a441); F.add(blob, 0xffc060, 0, 12, 0, 1.8, 1.8, 1.8, { glow: 2 }); F.add(arc, 0xd9a441, 0, 12, 0, 2, 2, 2); F.add(arc, 0xd9a441, 0, 12, 0, 2, 2, 2, { rz: PI });
-      F.lamp(0, 10, 0, 0xffc070);
-    },
+    halden(F) { return haldenCentre(F, frame0, basin, S, U); },
     glass(F) {
       basin(F, 0x5a6a7a);
       for (let i = 0; i < 6; i++) { const a = i * PI / 3, r = i & 1 ? 2.2 : 1.6, h = between(7, 12); F.add(gem, pk([0x6ff0e0, 0xe85dd0, 0xffd860, 0x8fa0ff]), Math.cos(a) * r, h / 2 + 0.5, Math.sin(a) * r, 2, h, 2, { glow: 0.9, ry: a }); }
@@ -1555,8 +1553,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   for (let f = 0; f < 4; f++) {
     const P = frame(0, 0, f); // built on the +z side
     P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, id === 'halden' ? 0x34343c : S.under);
-    P.add(quad, id === 'halden' ? 0x4a4a54 : S.street, 0, 0, 136, 32, 32, 1, { rx: -H });
-    P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.15 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
+    if (id === 'halden') haldenPad(P, padRing, f, S);
+    else { P.add(quad, S.street, 0, 0, 136, 32, 32, 1, { rx: -H }); P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.15 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H }); }
     for (const e of [-1, 1]) {
       P.b(e * 15.85, 136, 0.3, 32, -0.3, 0.04, S.glow, { glow: 0.95 }); P.b(0, 136 + e * 15.85, 31.4, 0.3, -0.3, 0.04, S.glow, { glow: 0.95 });
       P.add(unit, S.under, e * 9, -8, 130, 1.6, 1.6, 22, { rx: -0.5 }); P.b(e * 9, 136, 3, 30, -4, -2.4, 0x2a2a30);
@@ -1615,6 +1613,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       for (const e of [-7.6, 7.6]) { const [x, z] = at(e, sk * Math.sign(e) / 2); W.b(x, z, 0.12, 0.12, 0, top + 0.1, 0x2c2c32); }
     }
     if (R2() < 0.2) { const [x, z] = at((R2() < 0.5 ? -1 : 1) * 3.6, (R2() - 0.5) * 8); W.b(x, z, 1.3, 1.3, 0.05, 0.09, 0x26262a); for (let i = -2; i < 3; i++) W.b(x + i * 0.24, z, 0.09, 1.1, 0.09, 0.12, 0x5a5a60); vents.push([ox + x, oy + 0.1, oz + z]); }
+    if (id === 'halden' && R3() < 0.18) haldenOverheadSpan(W, v, u, ax, S);
     if (id !== 'canopy') for (let i = 0; i < 3; i++) { const [x, z] = at((R2() - 0.5) * 13, (R2() - 0.5) * 20); W.add(unit, pk2([0xb8a888, 0x8a4a32, 0x7d8590, 0xc8c0b0]), x, 0.075, z, 0.16 + R2() * 0.3, 0.02, 0.12 + R2() * 0.24, { ry: R2() * 3 }); }
   }
   // crossings and mid-street walk points, perimeter walk

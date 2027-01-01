@@ -8,7 +8,7 @@ const { createAssetLibrary } = await imp('asset-library.js'), root = new URL('..
 const print = process.argv.includes('--print'), all = (id, masses, q) => { const job = F.buildFacades(id, masses, q); let r, n = 0; do { r = job.next(); n++; } while (!r.done); return { ...r.value, steps: n - 1 }; };
 // the free parts: a failed load leaves the buildings standing, a later one is tried again, and nothing stays leased
 assert.equal(await W.loadFittings(id => id === 'wall-pipe' ? Promise.reject(Error('offline')) : library.get(id)), null, 'half a kit is no kit'); assert.equal(library.resources().leases, 0, 'a failed load keeps no lease');
-const plain = new Map(DISTRICTS.filter(d => W.hasFittings(d.id)).map(d => [d.id, all(d.id, buildDistrict(d, { surfaceRoads: true }).masses, 2)])); assert.equal(plain.size, 6);
+const plain = new Map(DISTRICTS.filter(d => W.hasFittings(d.id)).map(d => [d.id, all(d.id, buildDistrict(d, { surfaceRoads: true }).masses, 2)])); assert.equal(plain.size, 7);
 for (const [id, t] of plain) assert.ok(t.bare && !t.parts && t.tris, id + ' stands without the parts');
 // a district dressed while the parts are still on their way stays up bare, and is rebuilt with them once they arrive
 const loading = W.loadFittings(library.get);
