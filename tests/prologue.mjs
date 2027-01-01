@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, SHIPBOARD_STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -68,7 +68,9 @@ assert.deepEqual(combined.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest
 
 disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
-for (const stage of [...STAGES, ...RELIEF_STAGES]) {
+assert.equal(advancePrologue('briefing','shipboard'),'bridgeOrders');
+assert.equal(advancePrologue('bridgeDispatch','shipboardComplete'),'flight');
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...SHIPBOARD_STAGES]) {
   const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
