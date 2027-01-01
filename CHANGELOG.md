@@ -13,6 +13,13 @@
 
 # Changelog
 
+## Unreleased: private capital bridge information screens (#649)
+- Captain consoles mirror actual helm, ship systems, shield, gunnery, fighter and contact state. Original HUD remains authoritative and visible; private atlas follows the current physically mounted deck and releases on exterior views.
+
+## Unreleased: live public information screens (#645)
+- Existing landing-pad terminals, kiosks, consoles and dock walls provide real ship, market, stock, mission, notice and route information through bounded on-demand display leases.
+- A public board near landing places opens the existing missions list; ordinary desktop and touch interaction verified in the isolated candidate.
+
 ## Unreleased: living ground on every world
 - Trees, palms, bushes, flowers and ground plants on Kharuun, Chandra, Habes, Corrowmere and Elyndra are grown from the shared plant kit, with leaves and petals, in each world's own kinds. The balls, cones and blades that stood in for them are gone ([before and after](docs/asset-fidelity/planting/habes-corrowmere.jpg)).
 - Grass, moss and low flowers now cover open ground round you and keep off roads, floors and buildings. They are never in the way.
