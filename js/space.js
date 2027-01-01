@@ -11,6 +11,7 @@ import { createBeltLod } from './belt-lod.js';
 import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
 import { ZENITH, buildZenith } from './zenith.js';
+import { buildZenithExterior } from './zenith-exterior.js';
 import { createFleetDetail } from './fleet-detail.js';
 import { YARD, YARD_ID } from './veyra-orbital-expansion.js';
 
@@ -72,7 +73,7 @@ export const CAPS = {
   zenith: ZENITH,
 };
 export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
-const beltLod = createBeltLod({ center: BELT.p, radius: BELT.r });
+const beltLod = createBeltLod();
 export const caps = {};
 export const rocks = [];
 // Library exterior fittings for the hulls and Zenith, built only near the camera.
@@ -92,10 +93,12 @@ export function loadSpaceHulls() {
   hullScope = scope;
 }
 export function releaseSpaceHulls() { hullScope?.dispose(); hullScope = null; }
+let zenithShell = null;
 function zenithHull(pos) {
   const b = buildZenith(), group = new THREE.Group(), at = k => ({ x0: k.x0 + pos.x, x1: k.x1 + pos.x, y0: k.y0 + pos.y, y1: k.y1 + pos.y, z0: k.z0 + pos.z, z1: k.z1 + pos.z, foot: k.foot });
-  group.position.copy(pos); group.add(b.fore, b.aft); group.traverse(m => { m.castShadow = false; });
-  return { ...b, group, anchors: { fore: b.fore, aft: b.aft }, boxes: b.boxes.map(at) };
+  zenithShell = buildZenithExterior();
+  group.position.copy(pos); group.add(b.fore, b.aft, zenithShell.group); group.traverse(m => { m.castShadow = false; });
+  return { ...b, group, anchors: { fore: b.fore, aft: b.aft }, boxes: [...b.boxes, ...zenithShell.boxes].map(at) };
 }
 
 export function buildSpace() {
@@ -126,7 +129,7 @@ const _v = V3();
 export const clearMark = p => clearOfRocks(p, rocks);
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
 export function updateSpace(dt, eye) {
-  if (eye) { fleetDetail.update(caps, eye); beltLod.update(eye); }
+  if (eye) { zenithShell?.update(_v.copy(eye).sub(caps.zenith.pos), G.quality); fleetDetail.update(caps, eye); beltLod.update(eye); }
   planet.material.uniforms.uT.value += dt; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;

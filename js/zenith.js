@@ -8,6 +8,7 @@ import { ZENITH_FURNISHING_BOXES, ZENITH_LANDMARK_POINTS } from './zenith-furnis
 import { pavilionGeometry, ZENITH_PUBLIC_SHOPS } from './zenith-pavilions.js';
 import { zenithArchitecture, ZENITH_DECK_STYLE, zenithDeckMaterial } from './zenith-visuals.js';
 import { zenithInteriorBoxes } from './zenith-interiors.js';
+import { SHELL } from './zenith-exterior.js';
 export const ZENITH_ID = 'zenith';
 export const ZENITH_POS = [SPINDLE.x + 150, SPINDLE.y, SPINDLE.z];
 export const ZENITH = {
@@ -134,11 +135,15 @@ export function zenithTransitAllowed({zone,mode,heat,busy,prologue,orbitUnlocked
 // Zenith's original mouth faces the Spindle market row. The registered
 // autopilot climbs above its 26m canopy before crossing it, with unchanged
 // approach mouth, pads and non-Zenith flight paths.
+const crossesShell=(a,b)=>{const c=V3(...SHELL.center).add(V3(...ZENITH_POS)),d=b.clone().sub(a),t=Math.max(0,Math.min(1,c.clone().sub(a).dot(d)/(d.lengthSq()||1)));return a.clone().addScaledVector(d,t).distanceTo(c)<SHELL.R+32;};
 export function zenithFlightPath(v,pl,depart){
   const at=(x,y,z)=>V3(ZENITH_POS[0]+x,ZENITH_POS[1]+y,ZENITH_POS[2]+z);
   const m=pl.mouth,p=pl.pads[0],near=at(0,12,118),above=at(0,65,151),far=at(0,65,418);
   if(depart)return [v.pos.clone(),V3(v.pos.x,v.pos.y+5,v.pos.z),m.clone(),near,above,far];
   const close=Math.abs(v.pos.x-m.x)<20&&v.pos.z>=m.z&&v.pos.z<near.z+20;
-  const head=close?[v.pos.clone()]:[v.pos.clone(),V3(v.pos.x,Math.max(v.pos.y,far.y),v.pos.z),at(0,65,275),above];
+  const level=V3(v.pos.x,Math.max(v.pos.y,far.y),v.pos.z),lead=at(0,65,275);
+  // From behind or beside the station the straight run to the lead-in crosses the sphere: go over its mast instead.
+  const over=!close&&crossesShell(level,lead)?[V3(v.pos.x,Math.max(v.pos.y,at(0,240,0).y),v.pos.z),at(0,240,60)]:[];
+  const head=close?[v.pos.clone()]:[v.pos.clone(),...(over.length?over:[level]),lead,above];
   return [...head,near,m.clone(),V3(p.x,p.y+v.D.rest+2,p.z+3),V3(p.x,p.y+v.D.rest,p.z)];
 }
