@@ -294,7 +294,9 @@ export function openHangar(tab = 'fleet') {
         } else if (r.why) ui.toast(r.why, 'info');
       }
       draw();
-    }, { can: onDeck, activate: k => { activate(k); view.sel = k; } });
+    }, { can: onDeck, activate: k => { activate(k); view.sel = k; },
+      // Release the real hangar sheet and its control freeze before changing a native berth.
+      board: ref => { sh.close(); return G.api.boardStrategicCapital?.(ref, pl); } });
   }
   function garage() {
     const g = Cars.garage(), v = Cars.waiting(), done = (ok, words) => { audio.sfx(ok ? 'buy' : 'deny'); if (ok) { G.api.save(); if (words) ui.toast(words, 'good'); } draw(); };
