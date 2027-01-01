@@ -13,8 +13,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: combined-live-displays-desktop, revision: 77cd7de7bf80c6486e9096db21e4c6684965a081, tree: 36199180092988107c5a1f2fcf0b75e5ee827cff, kind: live-displays, profile: desktop}
-          - {id: combined-live-displays-phone, revision: 77cd7de7bf80c6486e9096db21e4c6684965a081, tree: 36199180092988107c5a1f2fcf0b75e5ee827cff, kind: live-displays, profile: phone}
+          - {id: combined-cockpit-combined-desktop, revision: 5c75224c8cd8cd9488b682e0e64f9884726b6883, tree: 29e13b6062f4bfc57331f9b2d1edc0fd2fd0020a, kind: cockpit-combined, profile: desktop}
+          - {id: combined-cockpit-combined-phone, revision: 5c75224c8cd8cd9488b682e0e64f9884726b6883, tree: 29e13b6062f4bfc57331f9b2d1edc0fd2fd0020a, kind: cockpit-combined, profile: phone}
+          - {id: combined-bridge-desktop, revision: 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree: e8df2775ed57d1d728ebcd8de69cf852474290b7, kind: bridge, profile: desktop}
+          - {id: combined-bridge-phone, revision: 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree: e8df2775ed57d1d728ebcd8de69cf852474290b7, kind: bridge, profile: phone}
+          - {id: combined-bridge-portrait, revision: 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree: e8df2775ed57d1d728ebcd8de69cf852474290b7, kind: bridge, profile: portrait}
+          - {id: combined-cast-desktop, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: cast, profile: desktop}
+          - {id: combined-cast-phone, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: cast, profile: phone}
+          - {id: combined-crew-desktop, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: crew, profile: desktop}
+          - {id: combined-crew-phone, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: crew, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -57,6 +64,8 @@ jobs:
             live-displays) node tests/live-displays.mjs && if [ "$PROFILE" = phone ]; then node tests/live-displays-browser.cjs phone; else node tests/live-displays-browser.cjs; fi ;;
             natural-before) if [ "$PROFILE" = phone ]; then HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural before phone; else HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural before; fi ;;
             natural-after) if [ "$PROFILE" = phone ]; then HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural after phone; else HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural after; fi ;;
+            cockpit-combined) node tests/cockpit-instruments.mjs && if [ "$PROFILE" = phone ]; then node tests/cockpit-browser.cjs phone && node tests/flight-vector.cjs phone; else node tests/cockpit-browser.cjs && node tests/flight-vector.cjs; fi ;;
+            bridge) node tests/capital-displays.mjs && node tests/live-displays.mjs && node tests/capital-interior.mjs && node tests/capital-helm-seat.mjs && node tests/ci-plan.cjs && if [ "$PROFILE" = portrait ]; then node tests/capital-combat-views.cjs phone portrait; elif [ "$PROFILE" = phone ]; then node tests/capital-combat-views.cjs phone; else node tests/capital-combat-views.cjs; fi ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
