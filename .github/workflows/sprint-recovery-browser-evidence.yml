@@ -13,14 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: combined-zenith-exterior-desktop, revision: 27589f25c3dde1cba5109ab57f7100f037a79833, tree: 2f6c742af83a168f27341905dcb358892902451a, kind: zenith-exterior, profile: desktop}
-          - {id: combined-zenith-exterior-phone, revision: 27589f25c3dde1cba5109ab57f7100f037a79833, tree: 2f6c742af83a168f27341905dcb358892902451a, kind: zenith-exterior, profile: phone}
-          - {id: combined-gait-desktop, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: gait, profile: desktop}
-          - {id: combined-gait-phone, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: gait, profile: phone}
-          - {id: combined-combat-animation-desktop, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: combat-animation, profile: desktop}
-          - {id: combined-combat-animation-phone, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: combat-animation, profile: phone}
-          - {id: combined-ride-desktop, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: ride, profile: desktop}
-          - {id: combined-ride-phone, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: ride, profile: phone}
+          - {id: combined-live-displays-desktop, revision: 77cd7de7bf80c6486e9096db21e4c6684965a081, tree: 36199180092988107c5a1f2fcf0b75e5ee827cff, kind: live-displays, profile: desktop}
+          - {id: combined-live-displays-phone, revision: 77cd7de7bf80c6486e9096db21e4c6684965a081, tree: 36199180092988107c5a1f2fcf0b75e5ee827cff, kind: live-displays, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
