@@ -5,17 +5,28 @@ const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', '
 // Optional historical exercises still own resumable checkpoints, without
 // renumbering the original twelve scenes or touching ordinary campaign state.
 export const SHIPBOARD_STAGES = Object.freeze(['bridgeOrders','bridgeManifest','bridgeLift','bridgeDispatch']);
-export const isShipboardStage = stage => SHIPBOARD_STAGES.includes(stage);
-export const nextShipboardStage = stage => isShipboardStage(stage) ? SHIPBOARD_STAGES[SHIPBOARD_STAGES.indexOf(stage)+1] || 'flight' : null;
+export const SHIPBOARD_PRACTICE_STAGES = Object.freeze(['bridgeInventory','bridgeJournal','bridgeChart']);
+// A historical issue ledger, not an equipable pack or campaign inventory.
+// Definitions are existing catalogue IDs; quantities never enter G or a save.
+export const SHIPBOARD_FIELD_KIT = Object.freeze([
+  {id:'work_coat',n:1}, {id:'work_boots',n:1}, {id:'medkit',n:2}, {id:'repair_kit',n:1},
+].map(Object.freeze));
+const PRACTICE_NEXT = Object.freeze({bridgeInventory:'bridgeJournal',bridgeJournal:'bridgeChart',bridgeChart:'bridgeLift'});
+const PRACTICE_RECEIPT = Object.freeze({bridgeInventory:'inventory-filter',bridgeJournal:'journal-show-map',bridgeChart:'deck-lift-marker'});
+export const isShipboardPractice = stage => SHIPBOARD_PRACTICE_STAGES.includes(stage);
+export const isShipboardStage = stage => SHIPBOARD_STAGES.includes(stage) || isShipboardPractice(stage);
+export const nextShipboardStage = stage => isShipboardPractice(stage) ? PRACTICE_NEXT[stage] : SHIPBOARD_STAGES.includes(stage) ? SHIPBOARD_STAGES[SHIPBOARD_STAGES.indexOf(stage)+1] || 'flight' : null;
+export const validShipboardReceipt = (stage,receipt) => isShipboardPractice(stage) && PRACTICE_RECEIPT[stage] === receipt;
 export const RELIEF_STAGES = Object.freeze(['reliefCollect', 'reliefDeliver']);
-export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || isShipboardStage(value);
+export const FOOTWORK_STAGES = Object.freeze(['reliefDodge','reliefGuard']);
+export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || FOOTWORK_STAGES.includes(value) || isShipboardStage(value);
 // Scene code is required only when the saved stage places the player on Kharuun.
 // The orbital chart and both films do not build its surface.
-export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
 
 // This is borrowed, checkpoint-derived memory equipment, never an inventory
 // grant or a permanent Hush/blade flag. Real touchdown owns the walk stage.
-export const memoryGroundStage = stage => ['walk','survey',...RELIEF_STAGES,'defend','confront','duel'].includes(stage);
+export const memoryGroundStage = stage => ['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,'defend','confront','duel'].includes(stage);
 export const memoryKit = g => g.prologueActive === true && g.zone === 'kharuun' &&
   g.mode === 'foot' && memoryGroundStage(g.flags?.prologue);
 export const hushAvailable = g => g.prologueActive ? memoryKit(g) : !!g.flags?.hush;
@@ -30,8 +41,13 @@ export function prologueCheckpoint(s) {
 }
 export function advancePrologue(stage, event) {
   if (stage === 'briefing' && event === 'shipboard') return SHIPBOARD_STAGES[0];
-  if (isShipboardStage(stage) && event === 'shipboardComplete') return nextShipboardStage(stage);
+  if (stage === 'bridgeManifest' && event === 'shipboardPractice') return SHIPBOARD_PRACTICE_STAGES[0];
+  if (isShipboardStage(stage) && !isShipboardPractice(stage) && event === 'shipboardComplete') return nextShipboardStage(stage);
+  if (validShipboardReceipt(stage,event)) return nextShipboardStage(stage);
   if (stage === 'survey' && event === 'aid') return 'reliefCollect';
+  if (stage === 'survey' && event === 'practiceFootwork') return FOOTWORK_STAGES[0];
+  if (stage === 'reliefDodge' && event === 'movedDuringDodge') return 'reliefGuard';
+  if (stage === 'reliefGuard' && event === 'heldBladeGuard') return 'defend';
   if (stage === 'reliefCollect' && event === 'collectAid') return 'reliefDeliver';
   if (stage === 'reliefDeliver' && event === 'deliverAid') return 'defend';
   return Object.hasOwn(NEXT, stage) && NEXT[stage][0] === event ? NEXT[stage][1] : stage;

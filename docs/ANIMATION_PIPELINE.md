@@ -42,6 +42,12 @@ A change of clip starts from the pose on screen. Resting clips cross in 0.8 to 0
 
 Outside that range a person keeps the procedural pose. State is one small record per performer; there are no GPU resources, downloads or saved fields.
 
+## Wasp rider contact
+
+The rider uses both grips and footpeg tops defined by the Wasp hull builder. The existing two-bone solve holds wrists and ankles at those points through roll. The torso leans into the reach and banks against the turn. The last seated pose eases out on the ordinary dismount. No changes to boarding, flight, steering, landing or saving are needed.
+
+[Watch the live Wasp bank](evidence/wasp-rider/wasp-rider.mp4). The native rig check covers both bank limits with the real Wasp boarding offset (not the skycar offset) and verifies that the last seated contact pose clears on ordinary dismount. The desktop and touch Chromium checks boarded through the real prompt, banked through flight input and used Set down to return to normal foot control. Wrist and ankle target errors stayed below a millimetre in the sampled frames. The touch bank sampled 147 draw calls, 639,536 triangles, 152 geometries and 25 textures. The pose reuses the hull and rig buffers.
+
 ## Free sources first
 
 Owner direction, 2026-12-30: for graphics work, find, adapt and integrate free, commercially usable assets before making them from scratch, without costing performance. Licences follow [the asset rules](../assets/CREDITS.md). So before authoring a new clip, look for one to retarget.
@@ -128,3 +134,30 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 | Phone, candidate | 180 | 829,915 | 180 | 26 |
 
 These are final-frame scene counters from separate runs. They include streamed world and crowd resources and fluctuate across reloads. The gait adds one small CPU-side record to the player rig and allocates no geometry or texture. Native measurements covered steady contact on a level surface. Explicit same-zone placements reset continuity using the existing deck placement epoch; moved hull rendering cannot introduce fake gait, and ordinary grounded gravity contacts no longer overwrite landing compression before its natural decay. Physical devices, highly uneven terrain and turning at obstacles need additional visual review.
+
+
+### Player weapon and injury reactions
+
+The player pose reads actual shot heat together with the existing cooldown. This keeps aim, dry fire and weapon selection from producing false recoil. A short hand arc passes the holster during aim-in and aim-out. After overheating, the gun drops to a lower two-handed hold until normal cooling restores readiness. The game uses heat instead of a firearm magazine, so this is a cooling reaction. A timed health loss drives the existing stagger layer for the player, with a graded return to stance. Weapons, projectiles, Hush effects, controls, combat clocks and save records retain their normal authority.
+
+[Recorded aim, recoil, cooling, stagger and holster](evidence/player-combat/player-combat.mp4). The browser fixture witnessed an actual Sidearm projectile, the original 0.17 s fire cooldown, full cooling recovery and the existing damaging-hit path. It stages the heat bar near its limit and supplies a hit through the game's damage method.
+
+| Halden sample | Draw calls | Triangles | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop after weapon and injury sequence | 175 | 1,071,686 | 164 | 38 |
+| Touch viewport after weapon and injury sequence | 155 | 755,611 | 156 | 26 |
+
+`node tests/animation-player.cjs desktop combat` or `phone combat` reproduces the checks. These software Chromium measurements include ambient scene resources.
+
+### Combined gait, combat and rider verification
+
+The three animation changes have a single native-tested semantic union. Software Chromium hosted [run 53089084509](https://github.com/zwend94/veyra-burning/actions/runs/53089084509) ran all six routes on exact commit `fefc2812f832dce94cfeb2457aa2e6c7355b514f`, tree `093b254592fef0467344ed04b4df9912a32bc89d`. Both control profiles passed, with zero page errors and no blocked touch controls. The native animation, Stillblade forms, capital-frame, native figure-buffer and CI-plan checks passed on that tree; the integrated visual sequence needs its own exact-tree acceptance. Gait measured 0–0.3% mid-stance drift, combat preserved the 0.17 s cooldown and actual projectile/recoil/cooling/staged hit/holster, and Wasp grip/peg errors remained below 0.055 mm while boarding and banking. These routes are staged ordinary control sequences, not a complete campaign or physical-device verification. The renderer counters in the logs are scene samples, not hardware performance or mandatory budget measurements.
+
+| Exact route log | Original ZIP artifact ID | SHA-256 digest |
+| --- | ---: | --- |
+| [gait-desktop](evidence/player-locomotion/combined-desktop.log) | 18380434695 | `bbafcd31ab2192d2434bccb0deb69c99e9914ec39bcc5c05e6dc240000ebb655` |
+| [gait-phone](evidence/player-locomotion/combined-phone.log) | 18381486383 | `5dba91c8e2c21604fb62d209ec92af3f9195482ff15ef2fe277a50e77af7cf3e` |
+| [combat-animation-desktop](evidence/player-combat/combined-desktop.log) | 18380334075 | `be3ba08aa277c0625751a3d57021c3cac777c5f01a7df33e7e822c1e974ee496` |
+| [combat-animation-phone](evidence/player-combat/combined-phone.log) | 18381077269 | `f7cfdd1965bed9de1dda8ba5eca3b93f364df26db80a5b40c663d6e6fec8b879` |
+| [ride-desktop](evidence/wasp-rider/combined-desktop.log) | 18381441896 | `6a4756830c5b2b3def4cffcbdcaa33ddc7157ea447db8a0a996375525e8fa381` |
+| [ride-phone](evidence/wasp-rider/combined-phone.log) | 18381660729 | `dc79c696304b347e82f803217d5936e3162434a4af7dae50dfa441a689ac4351` |

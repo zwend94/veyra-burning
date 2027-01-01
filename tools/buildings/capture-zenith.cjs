@@ -7,6 +7,8 @@ const [out, q = '2', ids = 'all', size = '', mode = 'fixed'] = process.argv.slic
 const VIEWS = {
   arrival: [[0, 0, 12], [0, 1.9, 16], [0, 3, -40]], hall: [[0, 0, -30], [0, 1.9, -6], [-30, 3, -50]],
   lift: [[0, 0, -70], [0, 1.9, -66], [0, 3, -86]], exterior: [[0, 0, 0], [205, 135, 282], [0, 24, -10]],
+  approach: [[0, 0, 0], [0, 65, 418], [0, 20, -40]], mouth: [[0, 0, 0], [70, 60, 190], [0, 22, 60]], side: [[0, 0, 0], [330, 40, -60], [0, 20, -40]],
+  rear: [[0, 0, 0], [190, 90, -330], [0, 20, -40]], below: [[0, 0, 0], [170, -140, 190], [0, 0, -40]], far: [[0, 0, 0], [500, 220, 1050], [-40, 20, 0]], terraces: [[0, 0, 0], [92, 62, 70], [30, 40, -10]],
   undercurrent: [[10, -24, -68], [14, -21.2, 8], [0, -22, -45]], meridian: [[10, -12, -68], [14, -9.2, 8], [0, -10, -45]],
   crown: [[10, 12, -68], [14, 14.8, 8], [0, 14, -45]], grand: [[10, 60, -68], [14, 62.8, 8], [0, 62, -45]],
   'undercurrent-room': [[12, -24, -52], [4, -22.1, -44], [18, -22, -55]], 'meridian-room': [[-12, -12, -52], [-4, -10.1, -44], [-18, -10, -55]],
@@ -40,7 +42,7 @@ for (const [name, side, z] of [['pantry', -1, -6], ['clinic', -1, -20], ['fabric
           const target=c.clone().add(V3(...at));
           for(let i=0;i<25;i++){B.face(target.x,target.y,target.z,.55);VB.step(1/30);}
           // Keep the player's actual camera, character and stance.
-        }else {cam.position.copy(c).add(V3(...eye)); cam.lookAt(c.clone().add(V3(...at))); cam.updateMatrixWorld();}
+        }else {cam.position.copy(c).add(V3(...eye)); cam.lookAt(c.clone().add(V3(...at))); cam.updateMatrixWorld(); (await import('/js/space.js')).updateSpace(0, cam.position);}
         for (const e of document.body.children) if (e.tagName !== 'CANVAS') e.style.visibility = 'hidden';
         VB.draw();
         const { render, memory } = renderer.info;

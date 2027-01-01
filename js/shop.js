@@ -203,7 +203,7 @@ export function openShop(mid, tab) {
     $('h3','',side,it.name);$('p','',side,'Quality: '+R.itemQuality(it));
     const up=R.equipmentQuote(it.uid,'upgrade'),down=R.equipmentQuote(it.uid,'dismantle');
     $('p','',side,up.ok?'Improve to '+up.quality+' for '+up.scrap+' scrap and '+up.cost+' cr.':up.why);
-    button(side,'Improve','btn primary','upgrade-equipment',()=>commit(R.equipmentWorkshop(it.uid,'upgrade'),x=>'Improved to '+x.quality)).setAttribute('aria-disabled',!up.ok);
+    button(side,'Improve','btn primary','upgrade-equipment',()=>commit(R.equipmentWorkshop(it.uid,'upgrade'),x=>'Improved to '+x.quality,'upgrade')).setAttribute('aria-disabled',!up.ok);
     $('p','',side,down.ok?'Recover one scrap. The selected piece is consumed.':down.why);
     let armed=false;const confirm=button(side,'Dismantle…','btn','dismantle-equipment',()=>{if(!down.ok)return;if(!armed){armed=true;confirm.textContent='Confirm dismantling';return;}gone(R.equipmentWorkshop(it.uid,'dismantle'),()=>true,()=>it.name+' dismantled');});
     confirm.setAttribute('aria-disabled',!down.ok);

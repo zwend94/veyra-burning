@@ -19,6 +19,41 @@ const gap = (a, b, names = JOINTS) => Math.max(...names.map(n => Math.max(a.user
 // The rig the clips were authored on is the rig the game builds.
 const [rig] = pair(), j = rig.userData.j, close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 close(j.foreL.position.y, -RIG.upper); close(j.shinL.position.y, -RIG.thigh); close(j.footL.position.y, -RIG.shin); close(j.head.position.y, RIG.headY); close(j.armL.position.x, RIG.shoulder * (rig.userData.look.build ?? 1));  // a look widens or narrows the shoulders only close(j.armL.position.y, RIG.shoulderY);
+{
+  const { WASP_GRIP, WASP_PEG } = await import('../js/vehicle-rig-points.js');
+  const rig = makePerson(LOOKS.hero), inner = new THREE.Group();
+  inner.add(rig);
+  // Production player.js boarding places Wasp rig at [0, seatY - .62, .25], not the skycar .35.
+  const { VEH } = await import('../js/ships.js');
+  rig.position.set(0, VEH.wasp.seatY - .62, .25);
+  rig.rotation.y = Math.PI;
+  G.mode = 'fly';
+  G.player = { rig, body: { v: new THREE.Vector3(), land: 0 } };
+  G.veh = { type: 'wasp', inner, bank: 0 };
+  const sc = rig.children[0].scale.x;
+  for (const bank of [0, .75, -.75]) {
+    G.veh.bank = bank;
+    inner.rotation.z = bank;
+    for (let f = 0; f < 90; f++) animatePerson(rig, { ride: true }, DT);
+    inner.updateMatrixWorld(true);
+    for (const [side, label] of [[-1, 'L'], [1, 'R']]) {
+      const grip = new THREE.Vector3(side * WASP_GRIP[0], WASP_GRIP[1], WASP_GRIP[2]);
+      const peg = new THREE.Vector3(side * WASP_PEG[0], WASP_PEG[1] + .085 * sc, WASP_PEG[2]);
+      const handError = inner.worldToLocal(at(rig, 'fore' + label, -RIG.fore)).distanceTo(grip);
+      const footError = inner.worldToLocal(at(rig, 'foot' + label)).distanceTo(peg);
+      assert(handError < .035, `Wasp ${label} hand misses by ${handError.toFixed(3)} m at bank ${bank}`);
+      assert(footError < .045, `Wasp ${label} foot misses by ${footError.toFixed(3)} m at bank ${bank}`);
+    }
+  }
+  // The last Wasp contact pose releases on normal dismount; never apply it to another seated craft.
+  G.mode = 'foot'; G.veh = null;
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.wasp, 'the contact pose eases out instead of jumping');
+  for (let f = 0; f < 90; f++) animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.wasp, null, 'released contacts cannot affect the next ride');
+  G.player = null;
+}
+
 // Data: whole frames, finite, small angles, loops that close.
 for (const [name, c] of Object.entries(CLIPS)) {
   assert.equal(c.n, Math.round(c.s * FPS), name);
@@ -157,5 +192,31 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   assert(rig.userData.a.land < .005, 'ordinary grounded contact permits complete landing recovery');
   assert.equal(rig.userData.a.ph, phase, 'airborne motion does not take a gait step');
   G.player = null;
+}
+{
+  const { sampleCombatPose } = await import('../js/player-combat-pose.js');
+  const pose = {}, state = { weapon: 0, energy: .15, cd: 0, hp: 100, since: 2, hot: false };
+  const step = () => sampleCombatPose(pose, Object.freeze({ ...state }), DT, true);
+  assert.equal(step().recoil, 0, 'a resumed pose has no old shot');
+  state.cd = .25;
+  assert.equal(step().recoil, 0, 'dry fire has no recoil');
+  state.weapon = 1;
+  assert.equal(step().recoil, 0, 'the equipment selector has no recoil');
+  state.energy += .2;
+  assert.equal(step().recoil, 0, 'a restored heat bar has no recoil');
+  state.energy += .27;
+  state.cd = .8;
+  assert.equal(step().recoil, .24, 'a committed shot kicks back');
+  state.hot = true;
+  for (let i = 0; i < 60; i++) step();
+  assert(pose.vent > .99 && pose.recoil < .001);
+  state.since = 0; state.hp -= 12;
+  assert(step().flinch > .5, 'a damaging hit interrupts the pose');
+  state.since = 2; state.hp += 4;
+  for (let i = 0; i < 90; i++) step();
+  assert(pose.flinch < .001, 'recovering health is not another hit');
+  state.hot = false;
+  for (let i = 0; i < 60; i++) step();
+  assert(pose.vent < .001, 'readiness blends back after cooling');
 }
 console.log('ok: clips fit the rig and blend; feet, root and combat are unchanged; crowd layer bounded');

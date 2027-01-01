@@ -3,8 +3,8 @@
 const { run } = require('./lib.cjs');
 const { mkdirSync } = require('node:fs');
 const mode = process.argv[2] || 'desktop', phone = mode === 'phone';
-const record = process.argv.includes('record');
-const path = 'tests/shots/player-gait-' + mode;
+const record = process.argv.includes('record'), combat = process.argv.includes('combat');
+const path = 'tests/shots/player-' + (combat ? 'combat-' : 'gait-') + mode;
 
 run(async p => {
   if (phone) await p.addScriptTag({ path: require.resolve('./touchbot.js') });
@@ -52,6 +52,65 @@ run(async p => {
       }
     };
   });
+  if (combat) {
+    const result = await p.evaluate(async record => {
+      resetGait();
+      if (B.used) B.used = {};
+      if (B.blocked) B.blocked = {};
+      const { G, P } = VB, { bolts } = await import('/js/fx.js');
+      const frames = [], out = {};
+      window.gaitStartY = P.rig.position.y;
+      const tick = n => {
+        for (let i = 0; i < n; i++) {
+          VB.step(1 / 60);
+          if (record && i % 4 === 0) frames.push(gaitFrame());
+        }
+      };
+      const reaction = () => P.rig.userData.a.combat;
+      P.camPitch = .42; // skyward in the clear Halden test area
+      B.mouse(2, true);
+      tick(30);
+      const prior = new Set(bolts.filter(b => b.on && b.own === P));
+      P.energy = .98; // stage the existing heat bar just before a real shot
+      tick(1);
+      B.mouse(0, true);
+      tick(1);
+      out.shot = bolts.some(b => b.own === P && !prior.has(b));
+      out.cooldown = P.cd;
+      out.hot = P.hot;
+      B.mouse(0, false);
+      tick(1);
+      out.recoil = reaction()?.recoil;
+      tick(23);
+      out.vent = reaction()?.vent;
+      tick(115);
+      out.recovered = !P.hot && reaction()?.vent < .12;
+      const oldSafe = G.safe, hp = P.hp;
+      G.safe = false;
+      P.hit(12, null); // exercise the same damage path as hits in play
+      G.safe = oldSafe;
+      tick(6);
+      out.damage = hp - P.hp;
+      out.stagger = P.rig.userData.a.stag;
+      B.mouse(2, false);
+      tick(26);
+      out.holstered = P.rig.userData.holstered?.visible && !P.rig.userData.j.gun.visible;
+      out.touch = B.used; out.blocked = B.blocked;
+      VB.draw();
+      return { out, frames, counts: { ...VB.renderer.info.memory, calls: VB.renderer.info.render.calls, triangles: VB.renderer.info.render.triangles } };
+    }, record);
+    const r = result.out;
+    p.ok(r.shot && Math.abs(r.cooldown - .17) < .001 && r.hot && r.recoil > .04, 'real shot, original cooldown and recoil ' + JSON.stringify(r));
+    p.ok(r.vent > .6 && r.recovered, 'heat recovery lowers the gun and returns to ready');
+    p.ok(r.damage === 12 && r.stagger > .2 && r.holstered, 'real damage staggers the player and release stows the firearm');
+    if (phone) p.ok(r.touch?.aim && r.touch?.fire && !Object.values(r.blocked || {}).some(Boolean), 'visible touch Aim and Fire inputs used ' + JSON.stringify({used:r.touch,blocked:r.blocked}));
+    console.log('render counters ' + JSON.stringify(result.counts));
+    if (record) {
+      mkdirSync(path, { recursive: true });
+      result.frames.forEach((img, i) => require('node:fs').writeFileSync(`${path}/frame-${String(i).padStart(3, '0')}.png`, Buffer.from(img, 'base64')));
+    }
+    return;
+  }
   const phases = [
     ['move', ['KeyW'], 42, false],
     ['sprint', ['KeyW', 'ShiftLeft'], 42, false],

@@ -59,18 +59,15 @@ const corvette = [
   ]),
   ['fleet-dome', 0, 40, 22, '+y', .8],
 ];
+// Zenith's fittings stand on the landing bay's prow and on the docking ring. The sphere (zenith-exterior.js) encloses
+// the old wings and roof, so nothing is fitted there; the crown spire and the keel now finish the sphere's two poles.
 const zenith = [
-  ['zenith-crown-spire', 0, 72, -38, '+y', 1],
-  ['zenith-keel', 0, -25, -38, '-y', 1.15],
+  ['zenith-crown-spire', 0, 134, -40, '+y', 1.3],
+  ['zenith-keel', 0, -112, -40, '-y', 1],
   ...both(s => [
-    ['zenith-wing', s * 46, 27, -52, s > 0 ? '+x' : '-x', 1.35], ['zenith-wing', s * 46, 27, 44, s > 0 ? '+x' : '-x', 1],
-    ['fleet-dome', s * 24, 28, 64, '+y', 1.05], ['fleet-dish', s * 32, 72, -8, '+y', .8],
-    ['fleet-gantry', s * 40, 28, 80, '+y', .7],
-    ['fleet-armour-bay', s * 47, 5, -66, s > 0 ? '+x' : '-x', .6],
-    ['fleet-armour-bay', s * 47, 13, 52, s > 0 ? '+x' : '-x', .75],
-    ['fleet-radiator', s * 28, 28, 34, '+y', .7],
+    ['fleet-sensor-mast', s * 44, 31.4, 76, '+y', .8], ['fleet-dish', s * 50, 35.6, 57, '+y', .8],
+    ['fleet-radiator', s * 27, 34.6, 61, '+y', .7],
   ]),
-  ['fleet-dome', 0, 72, -68, '+y', 1.1],
 ];
 
 // Keyed by hull type; `split` matches the fore/aft break of the procedural hull

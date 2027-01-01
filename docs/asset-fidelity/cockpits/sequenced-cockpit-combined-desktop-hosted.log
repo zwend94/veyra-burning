@@ -1,0 +1,12 @@
+Exact review-only run53090537831 job164400800242, source 5a8231d08cf0ab759e92a0899df31d034a140d42 tree 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc.
+2027-01-01T04:49:28.5176385Z commit 5a8231d08cf0ab759e92a0899df31d034a140d42, tree 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc
+2027-01-01T04:49:43.0680030Z ok    the chase view keeps its panels {".bl":true,".br":true,".radar":true,".ret":true,"#tl-thr":false,".tl .obj":true}
+2027-01-01T04:49:43.1515950Z ok    seated, with the dash in front {"shown":true,"hull":true}
+2027-01-01T04:49:43.1634221Z ok    panels the dash repeats are gone; collision radar remains if needed; sight and controls stay {"inn":{".bl":false,".br":false,".radar":true,".ret":true,"#tl-thr":false,".tl .obj":true},"needsRadar":true}
+2027-01-01T04:49:44.2497392Z ok    native Target selects a real eligible orbital contact {"id":null,"eligible":2}
+2027-01-01T04:49:44.3979830Z ok    native Fire advances actual hardpoint counter and heat {"beforeFire":{"gi":0,"heat":0,"cd":-3.949999999999992},"fired":{"gi":2,"heat":0.0010000000000000009,"cd":0.005000000000000011}}
+2027-01-01T04:49:44.4351751Z ok    the dash is redrawn as speed and hull change {"a":15,"b":48,"c":61,"fast":187}
+2027-01-01T04:49:47.4007562Z ok    leaving the seat brings the panels back
+2027-01-01T04:49:47.4037576Z ok    no page errors
+2027-01-01T04:49:56.7510102Z PASS fighter launch, reverse thrust, lateral translation and return to standard flight controls
+2027-01-01T04:49:58.8286423Z Artifact review-sequenced-cockpit-combined-desktop-1.zip successfully finalized. Artifact ID 18382350705
