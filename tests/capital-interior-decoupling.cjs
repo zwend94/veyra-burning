@@ -27,11 +27,12 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
  const snapshot=()=>p.evaluate(async()=>{
   const {deck}=await import('/js/capital-frame.js'),{groundAt}=await import('/js/world.js'),{captainHelmPose}=await import('/js/capital-viewport.js');
   const {G,P,cam}=VB,b=deck.berth,craft=G.vehicles.find(v=>v.owned),pose=b&&captainHelmPose(b);const flag=G.armada?.report?.();
+  const centre=b?.centre;const mooringPoint=centre?deck.at.clone().add(centre.clone().applyQuaternion(deck.q).sub(centre)).toArray():deck.at.toArray();
   let eyeLocal=null,nearSections=[];if(b)deck.world(()=>{b.cap.group.updateWorldMatrix(true,false);const eye=b.cap.group.worldToLocal(cam.position.clone());eyeLocal=eye.toArray();const high=Math.abs(eye.y-b.cap.dock.floorY-8)>40,range=G.quality>0?62:36;nearSections=b.interior.sections.filter(s=>!high&&Math.hypot(Math.max(s.room.x0-eye.x,0,eye.x-s.room.x1),Math.max(s.room.z0-eye.z,0,eye.z-s.room.z1))<range).map(s=>s.room.id);});
   return {mode:G.mode,zone:G.zone,alive:P.alive,quality:G.quality,aboard:deck.aboard,free:deck.free,hull:b?.id,
     mounted:!!b?.cap.group.parent,hullVisible:b?.cap.group.visible,eyeLocal,nearSections,sections:b?.interior.sections.map(s=>({id:s.room.id,kind:s.room.kind,built:!!s.built,visible:!!s.visible})),
     boxes:b?.pl.boxes.length,placeCount:G.places.filter(q=>q.id==='owned-capital-berth').length,docked:G.api.dockedAt(),
-    at:deck.at.toArray(),base:deck.base.toArray(),heading:deck.heading,speed:deck.vel.length(),pos:P.body.p.toArray(),camera:cam.position.toArray(),
+    at:deck.at.toArray(),base:deck.base.toArray(),mooringPoint,heading:deck.heading,speed:deck.vel.length(),pos:P.body.p.toArray(),camera:cam.position.toArray(),
     floor:groundAt(P.body.p.x,P.body.p.y+1,P.body.p.z),exit:pose&&P.body.p.distanceTo(pose.approach),prompt:document.querySelector('.prompt')?.textContent||'',
     helm:document.body.classList.contains('helming'),reticle:!!document.querySelector('.helm-reticle')?.offsetParent,
     craft:craft&&{pos:craft.pos.toArray(),wear:craft.hull/craft.hullMax,missiles:craft.missiles,parked:craft.parked},
@@ -152,7 +153,7 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
   const raw=await p.evaluate(key=>{VB.G.api.save();return localStorage.getItem(key);},slotKey);assert.ok(raw,'actual Format-2 slot exists');
   const saved=JSON.parse(raw);assert.equal(saved.v,2);assert.equal(saved.last,'owned-capital-berth');assert.equal(saved.lastZone,zone);assert.equal(saved.flags.capitalFleet.active,hull);assert.equal(saved.credits,returned.after.credits);assert.deepEqual(saved.flags.capitalLockers[hull],returned.after.locker);
   const moor=saved.flags.capitalFleet.mooring,helm=saved.flags.capitalCommand.helm;
-  assert.ok(Array.isArray(moor)&&moor.length===2&&moor.every(Number.isFinite));assert.ok(helm?.hull===hull&&helm.zone===zone&&Number.isFinite(helm.h)&&Number.isFinite(helm.t),'saved moving helm identity/course');const birth=report.rows[0].after.base;const persistedAt=[birth[0]+moor[0],birth[2]+moor[1]];assert.ok(Math.hypot(persistedAt[0]-returned.after.at[0],persistedAt[1]-returned.after.at[2])<2,'save records live mooring relative to birth anchor');
+  assert.ok(Array.isArray(moor)&&moor.length===2&&moor.every(Number.isFinite));assert.ok(helm?.hull===hull&&helm.zone===zone&&Number.isFinite(helm.h)&&Number.isFinite(helm.t),'saved moving helm identity/course');const birth=report.rows[0].after.base;const persistedAt=[birth[0]+moor[0],birth[2]+moor[1]];report.savePose={birth,persistedAt,renderOrigin:returned.after.at,mooringPoint:returned.after.mooringPoint};assert.ok(Math.hypot(persistedAt[0]-returned.after.mooringPoint[0],persistedAt[1]-returned.after.mooringPoint[2])<2,'save records live centre-pivot mooring relative to birth anchor '+JSON.stringify(report.savePose));
   report.save={sha256:createHash('sha256').update(raw).digest('hex'),bytes:Buffer.byteLength(raw),v:saved.v,last:saved.last,lastZone:saved.lastZone,credits:saved.credits,active:saved.flags.capitalFleet.active,moor,helm,ownership:saved.flags.capitalFleet.owned,locker:saved.flags.capitalLockers[hull],links:saved.flags.capitalCommand.links||[]};
   await input('KeyP','menu');const quit=p.getByRole('button',{name:'Quit to title',exact:true});await quit.waitFor({state:'visible'});
   const navigation=p.waitForNavigation({waitUntil:'domcontentloaded',timeout:2000}).then(()=>true,()=>false);
@@ -162,7 +163,7 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
   [browser,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone,freePointer:true,init:[restore]});cdp=await p.context().newCDPSession(p);
   const reloaded=await p.evaluate(key=>localStorage.getItem(key),slotKey);assert.equal(createHash('sha256').update(reloaded).digest('hex'),report.save.sha256,'fresh browser contains only exact persisted slot bytes');
   await setup();const resumed=await snapshot();assert.ok(resumed.aboard&&resumed.docked==='owned-capital-berth'&&resumed.mode==='foot'&&resumed.hull===hull&&resumed.zone===zone);
-  assert.ok(Math.hypot(resumed.at[0]-persistedAt[0],resumed.at[2]-persistedAt[1])<80,'restored moving hull near saved mooring after ordinary setup ticks');assert.ok(Math.abs(Math.atan2(Math.sin(resumed.heading-helm.h),Math.cos(resumed.heading-helm.h)))<.05,'restored heading');assert.ok(Math.abs(resumed.command.helm.t-helm.t)<.05,'restored throttle');
+  assert.ok(Math.hypot(resumed.mooringPoint[0]-persistedAt[0],resumed.mooringPoint[2]-persistedAt[1])<80,'restored moving hull near saved mooring after ordinary setup ticks');assert.ok(Math.abs(Math.atan2(Math.sin(resumed.heading-helm.h),Math.cos(resumed.heading-helm.h)))<.05,'restored heading');assert.ok(Math.abs(resumed.command.helm.t-helm.t)<.05,'restored throttle');
   const restored=await measure('continue');assert.equal(restored.after.credits,returned.after.credits);assert.deepEqual(restored.after.locker,returned.after.locker);assert.deepEqual(restored.after.ownership,returned.after.ownership);assert.deepEqual(restored.after.command.links,returned.after.command.links);assert.equal(restored.after.owned,1);
   assert.equal(p.errs.length,0);report.passed=true;
  }catch(e){report.error=String(e.stack||e);throw e;}
