@@ -7,6 +7,30 @@ Merged #105 after #100 implements five connected levels: The Undercurrent, The M
 
 **Status:** #75 foundation was merged at ec84548. The commercial-interiors expansion (#82) merged as part of the four-PR release; its Spindle market row, local merchants, games, services and sandbox are playable slices. #100 is a separate inward-facing eleven-storefront correction in release reconciliation; do not confuse it with the deployed #82 layout or verified rendered acceptance. The owner designated Zenith a premier canonical destination and permanent reusable RPG test hub. Preserve original IP; thematic inspiration is adaptive reuse of a former orbital shipyard, not a reproduction of any licensed station, vessel or character.
 
+## The sphere outside — 2026-12-31
+
+From orbit Zenith is now one great sphere, 208 m across, cut by lit trenches into the same five levels that are walked inside. The landing bay comes out of its front as a prow; the tether's transit ring enters it on the other side; the covered walk to the price boards passes through its flank. `js/zenith-exterior.js` composes it (`ZENITH_LEVELS`), `js/megastructure.js` has the building blocks.
+
+| Level | Where on the sphere | How a pilot knows it |
+|---|---|---|
+| 1 Undercurrent | The whole underside | Ribbed copper hull, cargo cradles and tanks, sparse amber slits, the keel with its landing lamps |
+| 2 Meridian | A drum set back under a lip | Violet, blue and rose light fins of uneven height |
+| 3 Exchange | The docking ring on the equator | Silver ring, cyan double line, berths with lit mouths and lead-in lamps, the landing bay's prow |
+| 4 Crown | Three setbacks above the ring | Ivory and jade, paired arched windows, planted terraces |
+| 5 Grand Concourse | A two-storey glass belt under the dome | Platinum mullions over a blue lit gallery; the dome above carries the crown spire |
+
+**Nothing moved inside.** The shell stands outside every deck, pad, lift, shop, walk, fixture, price board and mission point; the station's own mesh, its 646 boxes and its counts are unchanged, and the tests pin them. The shell adds 283 boxes of its own, so ships meet what they see. Its faces look outward and it is not drawn from the decks or the bay, so the panoramic windows keep their view.
+
+**Flight.** The bay mouth, pads and the climb over the price boards are as before. From behind or beside the station the autopilot used to run straight through it at 65 m; it now goes over the spire. `tests/zenith-exterior.mjs` flies every 15 degrees at three heights.
+
+**Signs.** Inside, every shop sign faces the aisle its customers walk (#100). Outside there are only boards a pilot needs: the five level boards over the approach, the berth and clearance board, the arrivals lintel and the price boards, which face arriving ships and the walk in front of them. The test refuses an outside board that does not face the approach. There is no advertising on the hull.
+
+**Fittings.** The crown spire and the keel (`fleet-detail-data.js`) now finish the sphere's poles, and masts, dishes and radiators stand on the prow. The domes, wings and roof plates that the sphere would have swallowed are gone.
+
+**Cost.** Hull and lamps 17,300 triangles in two draws, glass one; plating, windows, gardens and boards 9,800 more near by, and sooner dropped on Low. `js/belt-lod.js` now picks per rock: only belt rocks close for their size are drawn whole. The same approach view went from 1,468,000 to about 800,000 triangles, so the sphere costs orbit nothing.
+
+**For the megastructure.** `createShell()` places walls, floors, proud plates, blocks, lamps, panes and arches by azimuth, radius and height, and ends in three batches plus a near pair whatever the size. A later section is another table of belts on the same helper.
+
 ## Deck interiors — 2026-12-31
 
 `js/zenith-interiors.js` owns what makes each deck its own place. Only the walked deck is resident (`createZenithInteriorDressing`, mounted beside the forecourt dressing in `main.js`); one layout per deck feeds both the meshes and `zenithInteriorBoxes()`, so a solid fitting is always where it is drawn.
@@ -187,3 +211,8 @@ In response, proportional desk/exhibit signs replace oversized placards; five ad
 
 - Escort, module and fighter purchase: live. Zenith is a capital yard, so its hangar sheet carries the same Squadron page and writes the ordinary ledger through the normal shop route.
 - Battles, orders and boarding: reasoned native exception. They need an orbit, a walkable moving hull and lasting losses; a sandbox copy would either write progression or be a second fleet engine. `tests/fleet-battle.cjs` is the isolated fixture.
+
+
+### Corrected near-under approach acceptance
+
+On #643's reviewed head, low arrivals retreat at their current altitude before climbing; the visible closed keel has solid collision. Native near approaches and actual desktop/touch rear and near-underside docking/departure passed on the reviewed head. [Exact software evidence and limitations](asset-fidelity/zenith-exterior/hosted-qa.md). Exact combined software desktop/touch passed with the P0 presentation lifecycle on `27589f25`; required CI and final sequenced release reconciliation remain pending.
