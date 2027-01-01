@@ -182,9 +182,15 @@ Historical Phase IV (#665) adds an optional native ownerless utility rover lesso
 
 Historical Phase IV (#666) adds optional actual incoming-shot absorption and timed reflection; guard stance alone cannot advance, native effect and original attacker required, no historical reward leakage. Both ordinary staged desktop/touch and native pass; timing variability and complete fresh/hardware acceptance remain open.
 
+Independent full fresh original aid-route desktop and landscape touch passed on merged main `9174b973`, [run53157879023](https://github.com/zwend94/veyra-burning/actions/runs/53157879023): Begin Story through Halden/Odessa, retries, canonical Malek, save isolation and Continue/Skip. This closes the bounded canonical natural opening witness, not every alternate lesson or post-Halden first hour.
+
 Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
 
+Four more optional ordinary fleet lessons (#668): actual changed formation, protective escort order, individual fighter launch and fresh Recall. Thirty-one replayable exercises; native, staged software desktop/touch pass; historical capital fleet battle and physical device acceptance still open.
+
 Offworld city resource dormancy (#664) advances P0/milestone 13: losslessly pack 279 explicitly authored immutable static attributes only while hidden, restore exact buffers before city render, native 27.09 MiB backing reduction and identical original geometry/collision/actor fingerprints. Actual paired desktop/touch and same-runner sequential desktop pass; normal unforced software heap still varies and exceeds 170 MiB on some routes. Device-specific physical performance remains open; no gameplay/fidelity degradation or ceiling relaxation.
+
+Low-tier active-city hidden detail (#669) preloads original already-invisible authored details before existing visibility hysteresis, with 11.01 MiB additional backing savings at Halden (not additive offworld), native exact full corpus and matched software desktop/touch passed. Same-runner timing has mixed flight P99 and direct recovery +23ms; no missing visible attributes/ordinary sync restorations observed. Hardware and universal 170 MiB remain open.
 
 
 Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
