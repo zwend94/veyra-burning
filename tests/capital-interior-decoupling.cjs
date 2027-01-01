@@ -96,7 +96,12 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
      else assert.equal(drawn.length,0,`${label}: remote fit-out unexpectedly visible in open hangar`);
      if(['enclosed-stores','walked-bridge','moving-helm-exit'].includes(label))assert.ok(after.nearSections.length&&drawn.length,`${label}: expected actual enclosed/bridge section`);
    }
-   await p.screenshot({path:path.join(path.dirname(out),`${profile}-${label}.png`)});
+   // Page screenshot waits on the stopped RAF/compositor in hosted desktop
+   // Chromium. Capture the exact rendered canvas synchronously at this
+   // already-verified camera (not the DOM/HUD); retain the path and method.
+   const capture=path.join(path.dirname(out),`${profile}-${label}.png`);
+   let err;try{const png=await p.evaluate(()=>{VB.draw();return VB.renderer.domElement.toDataURL('image/png').split(',')[1];});const bytes=Buffer.from(png,'base64');assert.ok(bytes.length>1024&&bytes.subarray(1,4).toString()==='PNG','valid rendered canvas PNG');fs.writeFileSync(capture,bytes);row.capture='canvas-vb.draw';}catch(e){err=String(e);await p.sim(.1);await p.evaluate(()=>VB.draw());await p.screenshot({path:capture,timeout:30000});row.capture='page-fallback';row.canvasCaptureError=err;}
+   fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
    return row;
  };
  const walk=async(spot,regex)=>{
@@ -123,9 +128,23 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
   // Normal flight away until the chart offers a local Skip. Keep the exact
   // active berth alive and moving, never position the craft programmatically.
   const away=await p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js'),v=VB.G.veh,V=v.pos.constructor,goal=v.pos.clone().addScaledVector(new V(0,0,-1).applyQuaternion(v.q),12000);let t=0;while(v.pos.distanceTo(deck.at)<Math.max(3400,deck.berth.cap.r+3000)&&t<90){B.flyTo(goal,.9);B.sim(.1);t+=.1;await new Promise(r=>setTimeout(r,0));}B.key('KeyW',false);B.key('KeyS',false);return {range:v.pos.distanceTo(deck.at),t};});assert.ok(away.t<90&&away.range>=3400,JSON.stringify(away));
-  await input('KeyM','map');const row=p.locator('.places li').filter({hasText:'Eternity • your ship'});await use(row.getByRole('button',{name:/skip drive/i}));assert.ok(await p.evaluate(()=>!!VB.G.skip),'actual chart skip');
+  const chartState=()=>p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js'),{chartFacility,dockDecision}=await import('/js/orbit-facilities.js'),G=VB.G,v=G.veh,pl=deck.berth.pl,c=chartFacility(pl.id,pl.cap,pl),live=c?.liveArrival?.();return {mode:G.mode,zone:G.zone,range:c?.p.distanceTo(v.pos),required:(c?.skipRadius??1400)+1500,live:!!live,mouthRange:deck.toWorld(pl.mouth.clone()).distanceTo(v.pos),dock:dockDecision(pl,G),skip:G.skip&&{t:G.skip.t},prompt:B.prompt(),toast:[...document.querySelectorAll('.toast')].map(n=>n.textContent)};});
+  report.chartBefore=await chartState();assert.ok(report.chartBefore.live&&report.chartBefore.range>=report.chartBefore.required,JSON.stringify(report.chartBefore));
+  await input('KeyM','map');await p.waitForTimeout(240);const row=p.locator('.places li').filter({hasText:'Eternity • your ship'});await row.waitFor({state:'visible',timeout:10000});const skip=row.getByRole('button',{name:/skip drive/i});await skip.waitFor({state:'visible',timeout:10000});report.chartSelection=await chartState();if(phone)await skip.tap();else await skip.click();
+  // Use the same deferred real-time map close/choice as the verified #635
+  // route. No simulation advances until the real click has started Skip.
+  await p.waitForTimeout(400);try{await p.waitForFunction(()=>!!VB.G.skip,null,{polling:50,timeout:5000});}catch(e){report.chartAfter=await chartState();throw Error('actual chart skip did not initiate '+JSON.stringify(report.chartAfter));}
+  report.chartAfter=await chartState();assert.ok(report.chartAfter.skip,'actual chart skip');
   await p.evaluate(async()=>{for(let i=0;i<900&&(VB.G.skip||i<30);i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});await p.sim(.2);
-  assert.match((await snapshot()).prompt,/Dock at Eternity/i);await measure('return-approach');await input('KeyE','act');await p.sim(7,1/30);assert.equal(await p.evaluate(()=>VB.G.api.dockedAt()),'owned-capital-berth');const returned=await measure('returned');
+  report.chartArrival=await chartState();assert.match(report.chartArrival.prompt,/Dock at Eternity/i,JSON.stringify(report.chartArrival));assert.ok(report.chartArrival.dock.ok&&report.chartArrival.mouthRange<1000,JSON.stringify(report.chartArrival));
+  await measure('return-approach');
+  // Measurement consumes 72 live simulation ticks. If the still-moving hull
+  // crosses the docking boundary during those ticks, ordinary steering
+  // reacquires the prompt; never substitute a teleport or force docking.
+  if(!/Dock at Eternity/i.test((await snapshot()).prompt)){
+    const approach=await p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js');let t=0;while(t<30&&!/Dock at Eternity/i.test(B.prompt())&&VB.G.mode==='fly'){const m=deck.toWorld(deck.berth.pl.mouth.clone());B.flyTo(m,.2);B.sim(.1);t+=.1;await new Promise(r=>setTimeout(r,0));}B.key('KeyW',false);B.key('KeyS',false);return {t,prompt:B.prompt()};});assert.match(approach.prompt,/Dock at Eternity/i,JSON.stringify(approach));
+  }
+  await input('KeyE','act');await p.sim(7,1/30);assert.equal(await p.evaluate(()=>VB.G.api.dockedAt()),'owned-capital-berth');const returned=await measure('returned');
   await input('KeyP','menu');const quit=p.getByRole('button',{name:'Quit to title',exact:true});await quit.waitFor({state:'visible'});await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded',timeout:90000}),phone?quit.tap():quit.click()]);await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
   const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),slotKey);assert.equal(saved.v,2);assert.equal(saved.last,'owned-capital-berth');assert.equal(saved.lastZone,zone);assert.equal(saved.flags.capitalFleet.active,hull);assert.equal(saved.credits,returned.after.credits);assert.deepEqual(saved.flags.capitalLockers[hull],returned.after.locker);
   await setup();const restored=await measure('continue');assert.equal(restored.after.credits,returned.after.credits);assert.deepEqual(restored.after.locker,returned.after.locker);assert.deepEqual(restored.after.ownership,returned.after.ownership);assert.deepEqual(restored.after.command.links,returned.after.command.links);assert.equal(restored.after.owned,1);
