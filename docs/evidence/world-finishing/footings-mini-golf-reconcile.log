@@ -9,13 +9,13 @@ No gameplay/collision or runtime changes in the corrected candidate. Old static 
 2027-01-01T06:16:01.9153522Z ok actual native mini-golf sheet: interrupted capture, preset Enter/gamepad, ordinary touch duplicate protection and unchanged incomplete state
 2027-01-01T06:16:02.2716910Z AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
 2027-01-01T06:16:02.2717396Z + actual - expected
-2027-01-01T06:16:02.2717550Z 
+2027-01-01T06:16:02.2717550Z
 2027-01-01T06:16:02.2717646Z   {
 2027-01-01T06:16:02.2717858Z     draws: 11,
 2027-01-01T06:16:02.2718108Z +   triangles: 115150
 2027-01-01T06:16:02.2718368Z -   triangles: 110470
 2027-01-01T06:16:02.2718693Z   }
-2027-01-01T06:16:02.2718837Z 
+2027-01-01T06:16:02.2718837Z
 2027-01-01T06:16:02.2719223Z     at file:///home/runner/work/veyra-burning/veyra-burning/tests/mini-golf.mjs:77:9 {
 2027-01-01T06:16:02.2719768Z   generatedMessage: true,
 2027-01-01T06:16:02.2720064Z   code: 'ERR_ASSERTION',
