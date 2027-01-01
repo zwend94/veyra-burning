@@ -1,0 +1,89 @@
+name: Independent union focused review
+on:
+  push:
+    branches: [qa/review-union-056fa42f]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 056fa42f75fc0c11da610d769afee563146a8a45
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Native exact union and planner
+        run: |
+          set -eu
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = '7982bba7d5270cc7a51ce51b28937afce4819d46'
+          mkdir -p union-qa
+          rc=0
+          for t in freed-buffers native-figure-buffers tutorial-exercises wayfarer-terminal prologue; do
+            if node "tests/$t.mjs" > "union-qa/$t.log" 2>&1; then echo "PASS $t"; else echo "FAIL $t"; rc=1; fi
+            tail -n 16 "union-qa/$t.log"
+          done
+          if node tests/ci-plan.cjs > union-qa/planner.log 2>&1; then echo PASS planner; else rc=1; fi
+          cat union-qa/planner.log
+          if node tools/ci-plan.cjs HEAD^1 HEAD > union-qa/plan-selection.log 2>&1; then echo PASS exact-selection; else rc=1; fi
+          cat union-qa/plan-selection.log
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: union-native-logs
+          path: union-qa/
+          if-no-files-found: ignore
+  software:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 056fa42f75fc0c11da610d769afee563146a8a45
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned Playwright
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then ./node_modules/.bin/playwright install-deps chromium; else ./node_modules/.bin/playwright install --with-deps chromium; fi
+      - name: Actual software routes
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -eu
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = '7982bba7d5270cc7a51ce51b28937afce4819d46'
+          mkdir -p union-qa
+          rc=0
+          for t in render-lifecycle-static-city wayfarer-travel-exercises; do
+            if node "tests/$t.cjs" "$PROFILE" > "union-qa/$t.log" 2>&1; then echo "PASS $t"; else echo "FAIL $t"; rc=1; fi
+            tail -n 30 "union-qa/$t.log"
+          done
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: union-software-${{ matrix.profile }}
+          path: |
+            union-qa/
+            tests/shots/
+          if-no-files-found: ignore
