@@ -13,10 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: world-before-desktop, revision: 8e115c2e4d5e7732a1c8fab10a9f7cdca32278e5, tree: e80045507607f1cb679517c62d19bf49e0659fb5, kind: world-before, profile: desktop}
-          - {id: world-before-phone, revision: 8e115c2e4d5e7732a1c8fab10a9f7cdca32278e5, tree: e80045507607f1cb679517c62d19bf49e0659fb5, kind: world-before, profile: phone}
-          - {id: world-after-desktop, revision: 9f49c32803726258cd4466dddb1033655f0314fd, tree: d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2, kind: world-after, profile: desktop}
-          - {id: world-after-phone, revision: 9f49c32803726258cd4466dddb1033655f0314fd, tree: d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2, kind: world-after, profile: phone}
+          - {id: figure-corrected, revision: d8817ebd421ae651b1189b4393b2898ef22ca7c8, tree: d888fe8fd284705bed2bba1ec724c194decf4e76, kind: figure, profile: desktop}
+          - {id: figure-corrected-baseline, revision: d8817ebd421ae651b1189b4393b2898ef22ca7c8, tree: d888fe8fd284705bed2bba1ec724c194decf4e76, kind: figure-baseline, profile: desktop}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
