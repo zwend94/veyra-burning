@@ -113,6 +113,7 @@ for(const d of defs){
   const bytes=[...buffers].reduce((n,b)=>n+b.byteLength,0),dims=new THREE.Box3().setFromObject(group).getSize(V3()).toArray().map(x=>+x.toFixed(2));
   assert.ok(draws<=4&&bytes<8*1048576,d.id+' geometry exceeds native 4-draw/8 MiB bound: '+[draws,bytes]);
   assert.ok(Math.abs(dims[2]-d.length)<d.length*.08,d.id+' exterior class length');
+  assert.ok(Number.isFinite(m.r)&&m.r>=d.length*.65&&m.r<=d.length*1.2,d.id+' finite physical radius matching class length '+m.r);
   if(env){assert.deepEqual(dims,env,d.id+' envelope changed by quality');assert.ok(tris>prior,d.id+' quality seams absent');}
   else{env=dims;fingerprints.add(dims.join()+':'+tris);}
   prior=tris;

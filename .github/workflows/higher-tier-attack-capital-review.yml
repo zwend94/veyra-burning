@@ -29,6 +29,7 @@ jobs:
           VB_HULL_GALLERY: '1'
         run: |
           git rev-parse HEAD
+          node tests/attack-capital-fitout.mjs --registered
           node tests/attack-capital-browser.cjs ${{ matrix.profile }} ${{ matrix.hull }}
       - uses: actions/upload-artifact@v4
         if: always()
