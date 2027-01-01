@@ -132,6 +132,9 @@ for (let i = 0; i < 20; i++) {
   updateCrowd(G.player.pos, 0.1);
 }
 assert.ok(st.cars[0].s > 0, 'boulevard speeder moves');
+for (const h of st.hulls.values()) for (const m of [h.lit,h.glow]) {
+  assert.ok(m.frustumCulled && m.boundingSphere, 'live road traffic refreshes conservative bounds');
+}
 
 // Verify nearestHaldenCar finds a speeder when player stands next to it
 const c0 = st.cars[0];

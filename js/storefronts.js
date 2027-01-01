@@ -11,6 +11,9 @@ import { merchants } from './merchants.js';
 import * as C from './commerce.js';
 import { audio } from './audio.js';
 import {initHallShops, updateHallShops} from './shop-accessibility.js';
+import { bindStreetStallShadows } from './crowd.js';
+import { syncNamedCivilian, clearNamedCivilian } from './rig-batch.js';
+import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import {initPortalPrototype} from './shop-portal.js';
 
 const NEAR = 85, SEEN = 30;
@@ -81,6 +84,7 @@ export function initStorefronts(open) {
   if (built) return; built = true;
   initHallShops(open);
   initPortalPrototype(open);
+  bindStreetStallShadows(prepareStreetStallShadows);
   const list = merchants().filter(m => m.stall&&!m.spot), sign = signs(list.map(m => m.name));
   list.forEach((m, i) => {
     const pl = G.places.find(p => p.id === m.place); if (!pl) return;
@@ -124,11 +128,22 @@ function tend(s, i, dt) {
   j.torso.rotation.x += .16 * (1 - up) * w;
 }
 
+const clearStallBatch = s => { clearRigShadow(s.keeper); clearNamedCivilian(s.keeper); };
+// Exactly the existing articulated bodies, gear, materials and posed shadows.
+// The street-stall animation keeps its own joints; only Halden's visible
+// stall keepers reuse the verified rigid color/shadow draw reduction.
+export function prepareStreetStallShadows() {
+  for (const s of stalls) if (s.pl.zone === 'city' && s.pl.id === 'halden') {
+    if (G.zone === 'city' && s.g.visible) { syncNamedCivilian(s.keeper); syncRigShadow(s.keeper); }
+    else clearStallBatch(s);
+  }
+}
 export function updateStorefronts(eye, dt) {
   updateHallShops(eye, dt);
   shift += dt;
   stalls.forEach((s, i) => {
     s.g.visible = s.pl.zone === G.zone && s.pos.distanceTo(eye) < NEAR;
+    if (!s.g.visible && s.pl.zone === 'city' && s.pl.id === 'halden') clearStallBatch(s);
     if (dt > 0 && s.g.visible && s.pos.distanceTo(eye) < KEEPER_NEAR && !still.matches) tend(s, i, dt);
   });
   if ((tick -= dt) > 0 || G.mode !== 'foot') return; tick = .5;

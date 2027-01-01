@@ -14,6 +14,7 @@ import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { urbanMaterial, SURF } from './urban.js';
 import * as P from './metro-plan.js';
+import {surfaceDirections} from './surface-network.js';
 import { ASSET_QUALITY, qualityAssetId, compatibleQualityAsset } from './asset-quality.js';
 import { characterManifest } from './character-shard.js';
 import { mergeGeometries } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -601,6 +602,9 @@ export function metroDirections(me, q) {
   // at the wheel, the Concord Road and the streets are the way in (js/surface-network.js)
   if (G.mode === 'drive') return null;
   if (!inQuarter(me.x, me.z) || G.mode !== 'foot') {
+    // External map selections must use the same clearance-aware surface
+    // connector as local destinations before falling back to travel advice.
+    if(q.id?.startsWith('metro:')){const route=surfaceDirections(me,q);if(route)return route;}
     const s = P.surfaceAt(to.x, to.y, to.z); if (!s || s.id === 'deck') return null;
     const l = P.LIFTS.find(k => P.surfaceAt(...k.head)?.id === s.id);
     return l ? { steps: ['Get to the Dominion Quarter by the Concord Road from Halden, by air or by sky-taxi.', `Take the ${l.name} ${l.head[1] > l.foot[1] ? 'up' : 'down'} to the ${l.level}.`], legs: [] } : null;

@@ -122,7 +122,7 @@ function build(place) {
   for (const model of new Set(uses.map(u => u.model))) {
     const n = uses.filter(u => u.model === model).length;
     const lit = new THREE.InstancedMesh(geos[model].lit, mats.lit, n), glow = new THREE.InstancedMesh(geos[model].glow, mats.glow, n);
-    for (const m of [lit, glow]) { m.frustumCulled = false; m.name = 'berth-speeder-' + model; group.add(m); }
+    for (const m of [lit, glow]) { m.name = 'berth-speeder-' + model; group.add(m); }
     // No shadow casting: the Halden street view sits close to the draw ceiling, and these hang over open air.
     lit.receiveShadow = true;
     hulls.set(model, { lit, glow, n: 0 });
@@ -137,7 +137,7 @@ function build(place) {
   const additive = opacity => new THREE.MeshBasicMaterial({ color: 0x59d8ff, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
   const plumes = new THREE.InstancedMesh(plumeGeo, additive(.75), VISITS.length * 2);
   const washes = new THREE.InstancedMesh(washGeo, additive(.14), VISITS.length + YARD.length);
-  plumes.frustumCulled = washes.frustumCulled = false; plumes.name = 'berth-plumes'; washes.name = 'berth-washes';
+  plumes.name = 'berth-plumes'; washes.name = 'berth-washes';
   group.add(plumes, washes);
 
   // Curb furniture: a sales post on the pad edge and lit mooring strips under the craft.
@@ -209,8 +209,11 @@ function animate(dt, eye) {
     const low = p.visible ? Math.max(0, 1 - p.y / 5) : 0;
     put(y.washes, wash++, p.x, .02, p.z, p.yaw, 1.8 * low, 1, 3.4 * low);
   }
-  for (const h of y.hulls.values()) for (const m of [h.lit, h.glow]) m.instanceMatrix.needsUpdate = true;
-  y.plumes.instanceMatrix.needsUpdate = y.washes.instanceMatrix.needsUpdate = true;
+  // Every moved batch must refresh its bounds before Three.js tests the actual
+  // view frustum. Berth art behind the camera costs no draws; all visible
+  // craft, wash and plumes retain their exact original geometry and poses.
+  for (const h of y.hulls.values()) for (const m of [h.lit, h.glow]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+  for (const m of [y.plumes, y.washes]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
 
   const figures = y.figures;
   figures.begin(0, 'city'); // the crowd's own call already advances the shared figure clock
@@ -221,6 +224,16 @@ function animate(dt, eye) {
     figures.add(person.body, x, py, z, p.yaw, 0, person.body.h, gait(p.phase), Math.hypot(x - eye.x, z - eye.z));
   }
   figures.end();
+  // The ordinary large city crowd uses its own camera-aware selection, but
+  // the travelling passengers have private, tiny pools. A genuine updated
+  // instance bound also handles a camera turn after simulation. The shadow
+  // pool normally has count=0 until onBeforeShadow; use its populated count
+  // only for the bound and restore it so the color pass stays unchanged.
+  for (const [name, l] of Object.entries(figures.levels)) {
+    const m = l.m, count = m.count;
+    m.frustumCulled = true;
+    if (l.n) { if (name === 'shade') m.count = l.n; m.computeBoundingSphere(); m.count = count; }
+  }
 }
 
 export function updateHaldenBerths(pos, dt = 0) {
@@ -244,6 +257,6 @@ export function releaseHaldenBerths() {
   for (const m of [y.plumes, y.washes]) { m.geometry.dispose(); m.material.dispose(); m.dispose(); }
   y.furniture.traverse(o => o.geometry?.dispose());
   y.title.geometry.dispose(); y.title.material.map?.dispose(); y.title.material.dispose();
-  y.group.removeFromParent(); y.figures.dispose(); y.figureRoot.removeFromParent();
+  y.group.removeFromParent(); y.figures.dispose(); y.figures = null; y.figureRoot.removeFromParent();
 }
 export const haldenBerthState = () => yard;

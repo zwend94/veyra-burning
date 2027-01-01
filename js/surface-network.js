@@ -1,7 +1,7 @@
 // Approved existing-district network. Bridge geometry is streamed by nearby
 // batch; actual deck/rail contact is generated from the same sampled rows.
 import {G,THREE,V3,Kit} from './core.js';
-import {roots,addDeck} from './world.js';
+import {roots,addDeck,solid} from './world.js';
 import {roadPlan,roadBatches,makeRoadSupport} from './road.js';
 import {bridgeCollider} from './bridge-collision.js';
 import {districtGroundPath} from './surface-path.js';
@@ -9,7 +9,7 @@ import {urbanRoad,urbanY,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urb
 import {GLASSWAY,GLASSWAY_RAMP,GLASSWAY_ANCHOR,GLASSWAY_PARKING,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './compact-glassway.js';
 import {compactBoulevardPlan,boulevardFronted} from './connected-worlds-plan.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
-import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
+import {METRO_ROADS,metroGround,BLOCK,metroRoute} from './metro-plan.js';
 import {ensureFabric,updateFabric,releaseFabric} from './metropolitan-fabric.js';
 import {rowsRoad,rowsMap,rowsMapArea,rowsDirections,ensureConcordRows,updateConcordRows,releaseConcordRows} from './concord-rows.js';
 import {DRAIN_ROAD,drainSupport,drainDirections,ensureDrainRoad,updateDrainRoad,releaseDrainRoad} from './drain-road.js';
@@ -210,10 +210,31 @@ function nearestLink(me){
   return best&&best.d<30?best:null;
 }
 const pathCache=new Map();
+let haldenObstacleKey=null;
+// Read the collision providers themselves (including parked vehicles and
+// live provider geometry). Never retain the recycled solid() buffer or
+// mutable box identities. The existing district deck remains the support.
+export function haldenPathObstacles(place){
+  const {x,y,z}=place;
+  const seen=new Set(place.boxes);
+  return solid(x,y+1.725,z,158,1.675).filter(b=>!seen.has(b)&&b.y0<y+3.4&&b.y1>y+.05)
+    .map(({x0,x1,y0,y1,z0,z1})=>({x0,x1,y0,y1,z0,z1}));
+}
 function walkInside(id,a,b){
   const place=G.places.find(p=>p.id===id);if(!place)return null;
-  const radius=G.mode==='drive'?2.75:.65,k=[id,radius,...a.map(Math.round),...b.map(Math.round)].join(',');
-  if(!pathCache.has(k)){pathCache.set(k,districtGroundPath(place,a,b,{radius}));if(pathCache.size>64)pathCache.delete(pathCache.keys().next().value);}
+  const radius=G.mode==='drive'?2.75:.65;
+  let obstacles=[];
+  if(id==='halden'){
+    obstacles=haldenPathObstacles(place);
+    // Revalidate positive and negative results when any provider footprint
+    // moves, appears or disappears. No new save state or provider registry.
+    const signature=[G.zone,place.y,...[...place.boxes,...obstacles].map(b=>[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].join(',')).sort()].join('|');
+    if(signature!==haldenObstacleKey){for(const k of pathCache.keys())if(k.startsWith('halden,'))pathCache.delete(k);haldenObstacleKey=signature;}
+  }
+  // Exact Halden endpoints: rounding can return a previous route crossing
+  // a narrow edge or obstruction when the real player has moved.
+  const k=[id,radius,...(id==='halden'?a:a.map(Math.round)),...(id==='halden'?b:b.map(Math.round))].join(',');
+  if(!pathCache.has(k)){pathCache.set(k,districtGroundPath(place,a,b,{radius,allowPads:G.mode==='foot',obstacles}));if(pathCache.size>64)pathCache.delete(pathCache.keys().next().value);}
   return pathCache.get(k);
 }
 export function surfaceDirections(me,q,skipGlassway=false){
@@ -274,7 +295,10 @@ export function surfaceDirections(me,q,skipGlassway=false){
 const inQuarter=(x,z)=>x>=BLOCK.x0&&x<=BLOCK.x1&&z>=BLOCK.z0&&z<=BLOCK.z1;
 function directionsFromNetwork(me,q,prefix=null){
   const quarter=id=>['concord','tacet','legation'].includes(id);
-  const to=SURFACE_IDS.includes(q.id)?q.id:quarter(q.id)||inQuarter(q.x,q.z)&&Math.abs((q.y??180)-180)<20?'concord':nearDistrict(q);
+  if(q.id?.startsWith('metro:')&&(quarter(me.place?.id)||inQuarter(me.x,me.z))){
+    return metroRoute({x:me.x,y:me.y??me.place?.y,z:me.z},q);
+  }
+  const to=SURFACE_IDS.includes(q.id)?q.id:q.id?.startsWith('metro:')?'concord':quarter(q.id)||inQuarter(q.x,q.z)&&Math.abs((q.y??180)-180)<20?'concord':nearDistrict(q);
   if(!to)return null;
   let from=quarter(me.place?.id)?'concord':me.place?.id,route=[];
   if(SURFACE_IDS.includes(from)||from==='concord'){
@@ -291,15 +315,24 @@ function directionsFromNetwork(me,q,prefix=null){
   function addInside(id,a,b){
     const pts=walkInside(id,a,b);if(pts){legs.push({place:id,pts});return true;}return false;
   }
-  if(SURFACE_IDS.includes(from))addInside(from,[me.x,me.y,me.z],route[0].points[0]);
+  const blockedHalden=()=>({steps:[...steps,'No clear route inside Halden Terrace. Move to a clear street or landing-pad approach and check directions again.'],legs});
+  if(SURFACE_IDS.includes(from)){if(!addInside(from,[me.x,me.y,me.z],route[0].points[0])&&from==='halden')return blockedHalden();}
   else if(from==='concord')legs.push({place:'concord',pts:[[me.x,me.z],[route[0].points[0][0],route[0].points[0][2]]]});
   for(let i=0;i<route.length;i++){
-    const r=route[i];if(i&&SURFACE_IDS.includes(r.from))addInside(r.from,route[i-1].points.at(-1),r.points[0]);
+    const r=route[i];if(i&&SURFACE_IDS.includes(r.from)&&!addInside(r.from,route[i-1].points.at(-1),r.points[0])&&r.from==='halden')return blockedHalden();
     legs.push({place:r.from,pts:r.points.map(([x,y,z])=>[x,z])});
     steps.push(r.pedestrian?`Use the pedestrian link to ${cityNames[r.to]}.`:`Follow the city street to ${cityNames[r.to]}.`);
   }
   if(to==='pier'&&G.mode==='drive')steps.push('Park clear of the road, then walk the marked Pier approach beside the landing pad.');
-  else if(to==='concord'){if(q.x!=null)legs.push({place:'concord',pts:[[route.at(-1).points.at(-1)[0],route.at(-1).points.at(-1)[2]],[q.x,q.z]]});}
-  else if(q.x!=null&&q.z!=null)addInside(to,route.at(-1).points.at(-1),[q.x,q.y??route.at(-1).points.at(-1)[1],q.z]);
+  else if(to==='concord'){
+    if(q.id?.startsWith('metro:')){
+      const end=route.at(-1).points.at(-1);
+      const quarterRoute=metroRoute({x:end[0],y:end[1],z:end[2]},q);
+      if(!quarterRoute)return null;
+      steps.push(...quarterRoute.steps);
+      legs.push(...quarterRoute.legs);
+    }else if(q.x!=null)legs.push({place:'concord',pts:[[route.at(-1).points.at(-1)[0],route.at(-1).points.at(-1)[2]],[q.x,q.z]]});
+  }
+  else if(q.x!=null&&q.z!=null&&!addInside(to,route.at(-1).points.at(-1),[q.x,q.y??route.at(-1).points.at(-1)[1],q.z])&&to==='halden')return blockedHalden();
   return {steps,legs};
 }

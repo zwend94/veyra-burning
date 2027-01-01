@@ -136,7 +136,6 @@ function build(pl) {
     const count = HALDEN_SPEEDERS.filter(s => s.model === model).length;
     const lit = new THREE.InstancedMesh(geos[model].lit, mats.lit, count);
     const glow = new THREE.InstancedMesh(geos[model].glow, mats.glow, count);
-    lit.frustumCulled = glow.frustumCulled = false;
     lit.receiveShadow = true;
     lit.name = 'halden-traffic-' + model;
     glow.name = 'halden-traffic-glow-' + model;
@@ -257,8 +256,10 @@ function stepTraffic(dt) {
     c.h.glow.setMatrixAt(c.idx, m4);
   }
   for (const h of state.hulls.values()) {
-    h.lit.instanceMatrix.needsUpdate = true;
-    h.glow.instanceMatrix.needsUpdate = true;
+    // The traffic moves every step; stale instance bounds could hide a car
+    // entering view. Refresh both conservative bounds rather than bypassing
+    // frustum culling and drawing the whole district through the camera.
+    for (const m of [h.lit, h.glow]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
   }
 }
 

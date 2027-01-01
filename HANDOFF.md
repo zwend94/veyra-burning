@@ -7,11 +7,13 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
 
-# Halden living-civilization integration candidate
+# Halden living-civilization integration candidate (#692)
 
-Branch `feat/halden-living-civilization`, implementation `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b`, is the focused reconciliation of #671, #674 and #675. It keeps the existing crowd scheduler, animation, garage/transport, interaction and save systems: scheduled Halden workers perform and talk, the east pad has bounded taxi/freight visits, the Concord Line accepts a selected stop and auto-arrives, and the Halden cab carries a passenger to an approved district spawn without changing Format 2. No road, commercial interior, narrative or mission system changed.
+Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
 
-Local exact-tree Node, ordinary software desktop, 390×844 touch-control, metro and phone/desktop budget checks pass; physical-device and hosted exact-PR evidence remain separate. Next action: exact Actions acceptance on the PR, resolve any integration findings, then obtain the release coordinator's independent merge decision.
+Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transport routes but failed unchanged Halden draw budgets (236/210 phone, 242/225 desktop). Matched draw ownership identified the existing visible stall keeper; the narrow correction reuses #667 exact rigid color and shadow batching and correctly refreshes moving instance bounds. Native pose/shadow equality and release pass. See [QA evidence](QA_REPORT.md#halden-living-civilization--2027-01-01). Next: combined actual desktop/touch, unchanged budgets and exact required validation on the reconciled candidate; release coordination owns merge. No physical-device or production claim.
+
+#688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
 # Wayfarer encyclopedia integration candidate (#673)
 
@@ -868,3 +870,25 @@ Visual-stack reconciliation: source/test blobs retained from exact previous reco
 ## Dormant galactic kit stack — #638/#639/#644
 
 Preserve author model bytes, 12 shards and 12 environments, 273 tier files (91 models, 12.5 MiB). Native root combined tree a9f832952d4b1ba8160b30c16ffad32faa01c8b8 tested on #642 budget enforcement: all 12 scoped Low/Medium/High/Low, rapid change cancellation, close during detail load, and Low-only refusal; measured largest 1330 of 1904 KiB, per-package candidate budgets only. No base catalogue IDs or world activation; Vercel excludes expansions and authoring tools. #638/#639 exact independent native passes 87/183 assets; preserve all earlier native/browser registrations. #636 free tooling independent synthetic 8 refused/no writes, 4 accepted, no downloads. Exact hosted candidate checks required per slice.
+
+# Halden infrastructure navigation — draft PR #697
+
+Branch `feature/halden-infrastructure-navigation`, exact runtime candidate `4611779`, is a draft and is not merged or deployed. It fixes pedestrian local routing from the supported Halden east-pad spawn to the existing Concord Road and composes lower, upper and rooftop Dominion destinations through the existing `metroRoute`/lift authority. The candidate also retains vehicle landing-pad exclusion.
+
+Preserve the draft scope: no merchants, NPC behavior, assets, narrative events or save changes. Passed node metro, mounted surface and surface-network fixtures are listed in [QA](QA_REPORT.md#halden-infrastructure-navigation--pr-697-2027-01-01). Matched desktop/touch browser route captures exist, but the touch surface fixture was flaky (first run missed boarding, retry passed) and no physical-device or hardware budget pass is claimed.
+
+# Next-agent handoff — Halden infrastructure supersession
+
+The focused superseding work is [PR #697](https://github.com/zwend94/veyra-burning/pull/697). Runtime source `4611779` changes only `js/surface-path.js`, `js/surface-network.js` and the existing metro fixture. PR `#682` remains a separate draft contract checkpoint and is not a prerequisite or second route/collision authority.
+
+- Completed: recovered current Dominion, Connected Worlds and Halden infrastructure sources; fixed foot routing from the Halden east pad to Concord; reused existing `metroRoute` lift/surface routing for lower, upper and roof markers; added matched desktop/touch software captures and exact QA/HANDOFF records.
+- Verified: `node tests/metro.mjs`, `node tests/surface-play.mjs`, `node tests/surface-network.mjs`, `node tests/suite.cjs --tier=1 --json`, `node tests/saves.mjs`, and `node tests/surface-transport.mjs` pass. Ordinary desktop `node tests/surface.cjs halden-collegium` passes. Touch is FLaky: the first boarding attempt selected an NPC prompt, the permitted retry passed.
+- Not claimed: merge, deployment, physical devices, hardware budgets, repeated touch reliability, ordinary save/Continue acceptance beyond the existing surface fixture, or citywide expansion.
+- Ownership: the integrator owns shared `js/surface-network.js` integration. `js/districts.js` remains coordinated with #671/#679. No merchant, civilian, narrative or transport file is owned by this PR.
+- Next executable: approve exact GitHub validation for PR #697, run the exact candidate/risk-based checks, preserve the retry as a real FLaky result, then complete independent visual/resource and device gates before an owner-authorized merge.
+
+Recovery correction: the earlier candidate's point-only pad clearance is replaced by full-footprint deck-union support; Halden's live parked/provider collision snapshot is copied from world.solid and invalidates cached blocked/unblocked routes on change. Existing metro map dispatch delegates external vertical markers to the complete surface connector before generic travel advice. The historical screenshots and software results above remain evidence only for the earlier candidate. New targeted native checks passed (exact ordinary pad/seam, monument/edge rejection, real parked route detour and provider removal/reentry); full exact combined CI and the new desktop/touch map regression are still required. No physical device or release pass is claimed.
+
+Hosted checkpoint [53218021895](https://github.com/zwend94/veyra-burning/actions/runs/53218021895) on prior combined exact tree: desktop ordinary marker selection, waypoint, pad exit/reentry, Halden–Collegium drive, parking and Continue passed with zero page errors; native route and persistence job passed. Touch selected Tally Walk and got the full correct route, then a second list row was clipped behind the route card in the short landscape map. The revised test uses the existing visible search and Clear controls with ordinary touch, preserving all route/waypoint/joystick assertions; exact combined verification remains pending. Reconciled with the integrated historical prologue registry, retaining its test jobs.
+
+Corrected hosted touch [53218883204 / job 164804559343](https://github.com/zwend94/veyra-burning/actions/runs/53218883204/job/164804559343) passed through all three visible marker searches and Clear actions, waypoint selection, actual joystick pad seam exit/reentry, full 6,644-step drive, parking and exact Continue pose/uniqueness, zero page errors. Reconciled against the merged Halden commerce and prologue releases; runtime and dedicated test blobs preserved identically from the accepted candidates, with only additive suite/selector union and documentation. Mandatory combined acceptance remains a separate status; no physical device or deployment is claimed.

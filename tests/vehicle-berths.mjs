@@ -42,7 +42,7 @@ for (const person of PASSENGERS) {
   assert.ok(seen > 50, person.id);
 }
 
-const { G, V3 } = await import('../js/core.js');
+const { G, V3, THREE } = await import('../js/core.js');
 const { roots, solid } = await import('../js/world.js');
 const { trafficGeos } = await import('../js/ships.js');
 const { updateHaldenBerths, releaseHaldenBerths, haldenBerthState, HIDE_RANGE } = await import('../js/vehicle-berths.js');
@@ -75,6 +75,22 @@ const matrices = () => JSON.stringify(hulls.map(h => [...h.lit.instanceMatrix.ar
 const before = matrices();
 for (let i = 0; i < 100; i++) updateCityTransport(near, .05);
 assert.notEqual(matrices(), before, 'visiting craft move');
+// Culling is conservative for actual transforms, not a distance-based visual
+// downgrade: every transformed source sphere is contained by its batch bound.
+const allBatches = [...hulls.flatMap(h => [h.lit, h.glow]), yard.plumes, yard.washes];
+for (const m of allBatches) {
+  assert.ok(m.frustumCulled && m.boundingSphere, 'moving batch has an actual frustum bound');
+  const local = new THREE.Matrix4();
+  for (let i = 0; i < m.count; i++) {
+    m.getMatrixAt(i, local); const part = m.geometry.boundingSphere.clone().applyMatrix4(local);
+    assert.ok(part.center.distanceTo(m.boundingSphere.center) + part.radius <= m.boundingSphere.radius + 1e-4, 'no visible instance can fall outside its refreshed bound');
+  }
+}
+const camera = new THREE.PerspectiveCamera(55, 844/390, .1, 500);
+camera.position.set(place.x - 20, 5, place.z); camera.lookAt(place.x - 90, 5, place.z); camera.updateMatrixWorld();
+yard.group.updateMatrixWorld(true); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+assert.ok(allBatches.every(m => !fr.intersectsObject(m)), 'yard instances behind the actual view do not submit draws');
+
 
 // Parked hulls are solid through a provider; the pad middle and the walk are not.
 assert.ok(solid(160 + YARD[0].x, 1, 160 + YARD[0].z, .4).length > 0, 'parked speeder is solid');
@@ -146,7 +162,9 @@ assert.equal(sharedDisposed, 0);
 updateHaldenBerths(near, .05);
 assert.notEqual(haldenBerthState().figureRoot, passengerRoot);
 assert.equal(haldenBerthState().figureRoot.children.length, 4, 'fresh instance group on reentry');
-assert.equal(await oldRide.f(), false, 'detached provider cannot complete the old fare');
+haldenBerthState().clock = 7; updateHaldenBerths(near, .016);
+approach(haldenBerthState().taxiHandle);
+assert.equal(await oldRide.f(), false, 'detached provider cannot charge even with replacement taxi docked and reachable');
 assert.equal(handles.filter(h => h.label === 'Browse the speeder yard').length, 1);
 releaseHaldenBerths(); // remounts cleanly
 assert.equal(haldenBerthState(), null);

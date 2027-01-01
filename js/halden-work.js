@@ -65,7 +65,7 @@ export function initHaldenWork(pl, site) {
 
   // one unit box, placed and dyed per instance: crates, bands, spanner, lamp
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .75, metalness: .15 }), 16);
-  mesh.name = 'Halden work props'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true; mesh.visible = false;
+  mesh.name = 'Halden work props'; mesh.castShadow = false; mesh.receiveShadow = true; mesh.visible = false;
   roots.city.add(mesh);
 
   G.handles.push({
@@ -147,7 +147,7 @@ export function updateHaldenWork(cam, dt, still = false) {
     box(i++, hand[0], hand[1] - .21, hand[2], .14, .17, .14, LIT, warden.yaw);
     box(i++, hand[0], hand[1] - .115, hand[2], .17, .035, .17, BRASS, warden.yaw);
   }
-  mesh.count = i; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+  mesh.count = i; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere();
 }
 
 export const haldenWorkState = () => work;

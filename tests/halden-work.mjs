@@ -99,7 +99,40 @@ assert.ok(keeper, 'the stall has a keeper');
 const tendFor = (secs, player) => { const turns = [], arms = []; G.player.pos = player; for (let i = 0; i < secs * 30; i++) { S.updateStorefronts(front, 1 / 30); turns.push(keeper.rotation.y); arms.push(keeper.userData.j.armL.rotation.x); } return { turns, arms }; };
 const alone = tendFor(22, V3(front.x + 20, front.y, front.z));
 assert.ok(Math.max(...alone.turns.map(Math.abs)) > 2.8 && Math.min(...alone.arms) < -1.2, 'turns to the shelves and lifts stock');
+const { figureMat } = await import('../js/people.js');
+const { syncRigShadow, clearRigShadow } = await import('../js/rig-shadow.js');
+const bodyMeshes = () => { const a = []; keeper.traverseVisible(m => { if (m.isMesh && m.material === figureMat) a.push(m); }); return a; };
+const shadowShape = () => {
+  const geo = keeper.getObjectByName('namedRigShadow').geometry;
+  return [...geo.index.array.slice(0, geo.drawRange.count)].map(i =>
+    [...geo.attributes.position.array.slice(i*3, i*3+3)].map(x => x.toFixed(4)).join());
+};
+assert.equal(bodyMeshes().length, 13, 'original authored stall person has its thirteen opaque meshes');
+syncRigShadow(keeper); const unbatchedShadow = shadowShape(); clearRigShadow(keeper);
+S.prepareStreetStallShadows();
+const batch = bodyMeshes()[0];
+assert.equal(bodyMeshes().length, 1, 'actual stall keeper uses one exact rigid color batch');
+assert.equal(batch.isSkinnedMesh, true);
+assert.deepEqual(shadowShape(), unbatchedShadow, 'stocking pose casts the identical original shadow');
+const casters = () => { let n = 0; keeper.traverseVisible(m => { if (m.isMesh && m.castShadow) n++; }); return n; };
+assert.equal(casters(), 1, 'actual stall keeper casts once instead of thirteen times');
+roots.city.updateMatrixWorld(true); batch.skeleton.update();
+const position = batch.geometry.attributes.position, skin = batch.geometry.attributes.skinIndex;
+for (let i = 0; i < position.count; i++) {
+  const part = batch.skeleton.bones[skin.getX(i)].parent;
+  const expected = V3().fromBufferAttribute(position,i).applyMatrix4(part.matrixWorld);
+  const local = V3().fromBufferAttribute(position,i); batch.applyBoneTransform(i,local);
+  assert.ok(batch.boundingSphere.containsPoint(local), 'actual stocking vertex is inside the conservative rig bound');
+  assert.ok(local.applyMatrix4(batch.matrixWorld).distanceTo(expected)<1e-4,'actual stocking vertex matches original joint pose');
+}
+
 const served = tendFor(3, front);
 assert.ok(Math.abs(served.turns.at(-1)) < .05 && served.arms.at(-1) > -1, 'faces a customer');
+S.prepareStreetStallShadows(); assert.equal(bodyMeshes()[0], batch, 'ordinary service animation reuses the exact color batch');
+assert.equal(casters(), 1);
+S.updateStorefronts(V3(front.x + 1000, front.y, front.z), .1); S.prepareStreetStallShadows();
+assert.equal(bodyMeshes().length, 13, 'hidden stall releases its private batch and restores all authored body parts');
+assert.equal(keeper.getObjectByName('namedRigShadow'), undefined, 'hidden stall releases shadow resource');
+
 console.log('ok halden work: 3 workers, 1 prop draw, clear posts, moving poses, existing shop, stocking keeper');
 process.exit(0);
