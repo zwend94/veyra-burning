@@ -5,7 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: True registry native finite bounds and physical deck witness
+        run: |
+          git rev-parse HEAD
+          node tests/attack-capital-fitout.mjs --registered
   gameplay:
+    needs: native
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     strategy:
@@ -13,6 +26,13 @@ jobs:
       matrix:
         include:
           - {profile: desktop, hull: veyra-attack-frigate-a}
+          - {profile: phone, hull: elyndra-attack-frigate-b}
+          - {profile: desktop, hull: kharuun-attack-cruiser-a}
+          - {profile: phone, hull: kharuun-attack-cruiser-b}
+          - {profile: desktop, hull: chandra-attack-carrier-a}
+          - {profile: phone, hull: chandra-attack-carrier-b}
+          - {profile: desktop, hull: habes-attack-dreadnought-a}
+          - {profile: phone, hull: habes-attack-dreadnought-b}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +49,6 @@ jobs:
           VB_HULL_GALLERY: '1'
         run: |
           git rev-parse HEAD
-          node tests/attack-capital-fitout.mjs --registered
           node tests/attack-capital-browser.cjs ${{ matrix.profile }} ${{ matrix.hull }}
       - uses: actions/upload-artifact@v4
         if: always()
