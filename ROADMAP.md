@@ -85,6 +85,8 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 
 - **Stillblade customization (2026-12-29):** implemented on `feature/stillblade-customization`: opening blade colors, eight hues, twelve frames in five tiers, Gear-tab workshop, shared `js/workshop.js`. Browser verification of the workshop UI and CI pending; see [HANDOFF.md](HANDOFF.md).
 
+**Milestone 6/6B P0 recovery checkpoint — 2026-12-31:** #633 activation, moving-helm release and offworld live culling merged at `6ec74cd2`. #635 independently addresses moving owned-berth Skip return exposed during the uninterrupted Grand Battle QA route. Existing Hadda enrollment, actual mounted-primary blockade victory, fighter/air objectives, ordinary landing and ground Titan capture were witnessed; final capital receipt/Continue and the independent full route remain acceptance work. Preserve the 1,000 m docking rule, save identity and physical-device checks.
+
 ## Parallel support tracks
 
 - **Accessible buildings (2026-12-31):** two Legation towers and The Spires of Dominion implemented on `claude/kind-thompson-joqpzd` (PR #590), not integrated; original Jedi Twilight-inspired narrative and native four-ending/save verification; length target, full touch and alternative browser routes remain open ([status](docs/TOWERS.md#still-to-do)).
@@ -123,12 +125,16 @@ SwiftShader absolute FPS/frame time is diagnostic, not an independent commercial
 
 **Dec 27 integration checkpoint:** #115 performance and #132 existing civilian depth prepared together with #108 main-only CI/CD; exact combined QA pending. Scope remains existing worlds and current roadmap; comprehensive architecture/remediation scheduled later by owner. #135 external selective asset intake and #134 player-intelligence UX merged in `ef98fcf` main; deployment independent.
 
-All fifteen capital designs have a runtime; merge and acceptance status is in step 6 above. Capital tiers I–V now have independently allocated combat and auxiliary craft pools with existing upgrades and owned craft transfer. Tier VI remains dormant until its hull, docking, storage and deployment are functional. See [Capital ships](docs/CAPITAL_SHIPS.md) for actual source and acceptance ledger.
+All fifteen capital designs have a runtime; merge and acceptance status is in step 6 above. P0 owner-reported flagship selection and moving helm exit have candidate corrections through existing guarded yard deployment, atomic berth lifecycle and deck-local recovery; actual desktop/touch acceptance includes long-distance moving release beyond the old offworld visibility radius, preserving the single live mount (QA). Existing owned hulls now have role-assigned protected crew, real console duty and patrols; crew persistence and shared friendly-fire paths have native and ordinary desktop/touch evidence. Capital tiers I–V now have independently allocated combat and auxiliary craft pools with existing upgrades and owned craft transfer. Tier VI remains dormant until its hull, docking, storage and deployment are functional. Individual and group held-branch deployment and orbit-safe persistence strengthen current fleet ownership; unbounded strategic storage remains dormant. See [Capital ships](docs/CAPITAL_SHIPS.md) for actual source and acceptance ledger.
 
 
 
 At this historical checkpoint, independently verified slices included three playable corvettes, twelve vehicle tiers and Halden curated exhibitions. Combined candidate acceptance was pending at that date. Full capital fleet, metropolitan redesign, planetary parity, flagship/Act I and RPG expansion remain distinct tracked obligations.
 
 Wayfarer’s Codex advances first-time player experience and commercial polish: one read-only searchable galactic manual and physical public terminals with local waypoint support. See HANDOFF and QA for coverage and exact evidence; new campaigns are not activated by guide entries.
+
+The Uncounted Run now has an optional actual Ashwater medical supply collection and return exercise, with save-isolated historical checkpoints. The canonical 54 authored-guide coverage matrix separates partial and uncovered mechanics; the historical flagship phase now has a bounded playable orders, manifest, lift and hangar route, with scoped desktop/touch Retry/Continue/Skip and a fresh desktop opening to ordinary tutorial payout. All-mechanic coverage and a full fresh touch route remain open.
+
+Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage.
 
 Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.
