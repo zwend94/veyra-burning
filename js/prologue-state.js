@@ -4,8 +4,11 @@ export const STAGES = Object.freeze(['briefing', 'flight', 'battle', 'chart', 'l
 const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', 'battle'], battle: ['raiders', 'chart'], chart: ['arrival', 'landing'], landing: ['landed', 'walk'], walk: ['atRelay', 'survey'], survey: ['readTally', 'defend'], defend: ['drones', 'confront'], confront: ['challenge', 'duel'], duel: ['overpowered', 'listen'], listen: ['transmit', 'debrief'], debrief: ['close', 'done'] });
 // Optional historical exercises still own resumable checkpoints, without
 // renumbering the original twelve scenes or touching ordinary campaign state.
+export const SHIPBOARD_STAGES = Object.freeze(['bridgeOrders','bridgeManifest','bridgeLift','bridgeDispatch']);
+export const isShipboardStage = stage => SHIPBOARD_STAGES.includes(stage);
+export const nextShipboardStage = stage => isShipboardStage(stage) ? SHIPBOARD_STAGES[SHIPBOARD_STAGES.indexOf(stage)+1] || 'flight' : null;
 export const RELIEF_STAGES = Object.freeze(['reliefCollect', 'reliefDeliver']);
-export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value);
+export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || isShipboardStage(value);
 // Scene code is required only when the saved stage places the player on Kharuun.
 // The orbital chart and both films do not build its surface.
 export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
@@ -26,6 +29,8 @@ export function prologueCheckpoint(s) {
     ? s.flags.prologue : null;
 }
 export function advancePrologue(stage, event) {
+  if (stage === 'briefing' && event === 'shipboard') return SHIPBOARD_STAGES[0];
+  if (isShipboardStage(stage) && event === 'shipboardComplete') return nextShipboardStage(stage);
   if (stage === 'survey' && event === 'aid') return 'reliefCollect';
   if (stage === 'reliefCollect' && event === 'collectAid') return 'reliefDeliver';
   if (stage === 'reliefDeliver' && event === 'deliverAid') return 'defend';

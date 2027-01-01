@@ -5,19 +5,23 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { open } = require('./lib.cjs');
 const phone = process.argv.includes('phone');
+const grand = process.argv.includes('grand');
+const independent = process.argv.includes('independent');
+assert.ok(!(grand&&independent),'choose one full Waterline route');
+const grandRoute = require('./grand-battle-path.cjs');
 
 (async () => {
-  const [browser, page] = await open({ w: phone ? 844 : 1280, h: phone ? 390 : 800, touch: phone, tap: phone, freePointer: true, init: [() => {
+  const [browser, page] = await open({ w: phone ? 844 : 1280, h: phone ? 390 : 800, touch: phone, tap: phone, freePointer: true, init: [new Function(`
     if (localStorage.getItem('veyra-burning-2-slot1')) return;
     localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
     localStorage.setItem('veyra-burning-2-slot1', JSON.stringify({
-      v: 2, story: 99, step: 0, last: 'owned-capital-berth', lastZone: 'kharuun-orbit',
+      v: 2, story: 99, step: 0, last: '${grand||independent?'ashwater':'owned-capital-berth'}', lastZone: '${grand||independent?'kharuun':'kharuun-orbit'}',
       ship: 'kestrel', owned: ['kestrel'], flags: {
         orbit: 1, flown: 1, kharuun: { step: 5, choice: 'cut' },
-        capitalFleet: { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' },
+        ${independent?'':`capitalFleet: { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' },`}
       },
     }));
-  }] });
+  `)] });
   const use = (l, timeout) => phone ? l.tap({ timeout }) : l.click({ timeout });
   const resume = () => use(page.getByRole('button', { name: 'Continue', exact: true }), 90000);
   // The full route measures ordinary camera submissions, without forcing GC.
@@ -77,9 +81,16 @@ const phone = process.argv.includes('phone');
       await page.waitForTimeout(350);
     };
     const initial = await getState();
-    assert.equal(initial.zone, 'kharuun-orbit');
+    assert.equal(initial.zone, grand||independent?'kharuun':'kharuun-orbit');
     assert.equal(initial.mode, 'foot');
     assert.equal(initial.dispatch, undefined);
+    if(grand||independent){
+      await measure('Hadda enrollment approach');
+      await grandRoute.enlistAndDock(page,{phone,use,act,walk,measure,getState,independent});
+      assert.equal((await getState()).zone,'kharuun-orbit');
+      assert.equal((await getState()).mode,independent?'fly':'foot');
+    }
+    if(!independent){
     await measure('initial berth');
     const berth = await page.evaluate(() => {
       const p = VB.G.places.find(place => place.id === 'owned-capital-berth');
@@ -89,6 +100,9 @@ const phone = process.argv.includes('phone');
     });
     for (const point of berth.axial) await walk(point);
     await walk(berth.dispatch, 'Read the Waterline dispatch');
+    if (grand) {
+      await grandRoute.breakBlockade(page,{phone,use,act,walk,measure,getState,berth});
+    } else {
     await act();
     assert.equal((await getState()).dispatch?.objectives.picket, 'dominion');
     await act();
@@ -107,12 +121,14 @@ const phone = process.argv.includes('phone');
     if (phone) { await use(page.locator('.helm-panel').getByRole('button', {name:'Leave the wheel', exact:true})); await page.sim(.25); }
     else await act();
     assert.equal(await page.locator('.helm-panel').isVisible(), false);
+    }
     for (const point of berth.axial.reverse()) await walk(point);
     const pad = await page.evaluate(() => VB.G.vehicles.find(v => v.owned).pos.toArray());
     await walk(pad, 'Board');
     await act();
     await page.sim(8);
     assert.equal((await getState()).mode, 'fly');
+    }
     assert.equal((await getState()).dispatch?.objectives.picket, 'dominion');
     if(phone) await page.locator('.tb[data-act=map]').tap();
     else await page.keyboard.press('KeyM');
@@ -262,6 +278,12 @@ const phone = process.argv.includes('phone');
         assert.equal(captured.dispatch.objectives.approach,'kindling');
         console.log('PASS actual ground capture and relief delivery');
         await measure('ground capture');
+        if(independent){
+          await grandRoute.reportAtHadda(page,{phone,use,act,walk,measure,getState});
+          assert.equal(page.errs.length,0);
+          console.log('PHASES',JSON.stringify(measurements));
+          return;
+        }
     // Use the game's own Call Ship interaction from the relief site, then
     // board through the normal prompt. No repositioning is injected.
     const recovery = await page.evaluate(async () => {
@@ -298,7 +320,9 @@ const phone = process.argv.includes('phone');
     const near = page.locator('.places li').filter({ hasText: 'Sentinel • your ship' });
     await near.waitFor({state:'visible',timeout:10000});
     const jump = near.getByRole('button', {name:/skip drive/i});
+    if(grand)console.log('RETURN chart selected',JSON.stringify(await grandRoute.dockSnapshot(page)));
     await use(jump);
+    if(grand)console.log('RETURN Skip started',JSON.stringify(await grandRoute.dockSnapshot(page)));
     await page.waitForTimeout(400);
     await page.evaluate(async () => {
       for (let i=0;i<900 && (VB.G.skip || i<30);i++) {
@@ -307,6 +331,7 @@ const phone = process.argv.includes('phone');
       }
     });
     await page.sim(.25);
+    if(grand)console.log('RETURN Sky arrival',JSON.stringify(await grandRoute.dockSnapshot(page)));
     assert.match(await page.evaluate(() => B.prompt()), /Dock at Sentinel/);
     await act();
     await page.sim(7);
@@ -341,8 +366,9 @@ const phone = process.argv.includes('phone');
 
         if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
         const slot = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
+        if(grand){assert.equal(slot.flags.militaryOperations['kharuun:waterline'].pathway,'flagship');assert.equal(slot.flags.militaryOperations['kharuun:waterline'].objectives['blockade-line'],'kindling');}
         assert.equal(slot.flags.militaryOperations['kharuun:waterline'].settlement, 'witnesses');
-        fs.writeFileSync(path.join(__dirname, 'shots', 'waterline-receipt-' + (phone ? 'phone' : 'desktop') + '.json'), JSON.stringify(slot, null, 2));
+        fs.writeFileSync(path.join(__dirname, 'shots', 'waterline-receipt-' + (grand?'grand-':'') + (phone ? 'phone' : 'desktop') + '.json'), JSON.stringify(slot, null, 2));
         console.log('PASS receipt, payment once and saved settlement');
         await page.reload();
         await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
@@ -351,8 +377,9 @@ const phone = process.argv.includes('phone');
         const continued = await getState();
         assert.equal(continued.dispatch?.ended, true);
         assert.equal(continued.dispatch?.settlement, 'witnesses');
+        if(grand) assert.equal(continued.dispatch.objectives['blockade-line'],'kindling');
         assert.equal(continued.credits, done.credits);
-        console.log('PASS full same-operation route from dispatch through receipt and Continue');
+        console.log('PASS full same-operation route from '+(grand?'Hadda + owned blockade victory':'dispatch')+' through receipt and Continue');
       }
     }
     assert.equal(page.errs.length, 0);

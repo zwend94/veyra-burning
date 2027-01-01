@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 
-const { V3 } = await imp('core.js');
+const { V3, THREE } = await imp('core.js');
 const { registerOrbit, registerPlanet } = await imp('universe.js');
 const { upgrade } = await imp('saves.js');
 const { DISPATCH, createWaterlineOperation, registerWaterlineOperation, waterlineAirPoint } = await imp('kharuun-operation.js');
@@ -74,6 +74,20 @@ dialog.opts.find(option => option.t === 'Prioritize the picket leader').f();
 assert.equal(battle().orders.orbit, 'priority');
 assert.equal(saved, 2);
 assert.equal(run.marker('kharuun'), null);
+
+// A physical flagship can move and turn in orbit while its berth remains in
+// immutable deck coordinates. Both briefing and recovery markers follow it.
+const originalMouth = berth.mouth.clone();
+berth.cap = { pos: V3(95, 58, 10), at: V3(2300, 90, -2000),
+  group: { quaternion: new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.PI / 2) } };
+const assertMovedMouth = marker => assert.ok(marker.pos.distanceTo(V3(2310, 92, -2005)) < 1e-6, 'moving/turned berth marker follows the live hull');
+const priorLine = battle().objectives['blockade-line'];
+battle().objectives['blockade-line'] = 'dominion';
+const briefingMarker = run.marker(state.zone);
+assert.equal(briefingMarker.label, 'Flagship Waterline briefing');
+assertMovedMouth(briefingMarker);
+battle().objectives['blockade-line'] = priorLine;
+assert.deepEqual(berth.mouth.toArray(), originalMouth.toArray(), 'deck coordinates remain unchanged');
 
 const orbit = run.marker(state.zone);
 assert.equal(orbit.label, 'Waterline picket');
@@ -155,6 +169,9 @@ run.unload();
 assert.equal(actors.size + handles.size, 0);
 assert.deepEqual(released, packed, 'all surface-owned render batches release exactly once');
 assert.equal(run.marker('kharuun-orbit').label, 'Rejoin your capital ship');
+assertMovedMouth(run.marker('kharuun-orbit'));
+assert.deepEqual(berth.mouth.toArray(), originalMouth.toArray());
+delete berth.cap;
 console.log('PASS native Waterline runtime gates, bounded actors, reload, captures and zone cleanup');
 
 state.zone = 'kharuun-orbit';
