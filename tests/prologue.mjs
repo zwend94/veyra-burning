@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -78,12 +78,13 @@ for(const [id,receipt,next] of [['bridgeInventory','inventory-filter','bridgeJou
 }
 assert.equal(advancePrologue('bridgeJournal','inventory-filter'),'bridgeJournal','stale receipt does not advance a later review');
 assert.equal(advancePrologue('survey','practiceFootwork'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','heldBladeGuard'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','heldBladeGuard'),'defend');
-for(const id of FOOTWORK_STAGES)assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
-  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+assert.equal(advancePrologue('survey','practiceHush'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPushed'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPushed'),'defend');
+for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
+  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,'defend','confront','duel'].includes(stage);
+  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,'defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -736,6 +737,33 @@ set(aim,true);until(()=>prelude.stage==='defend',noop,2);set(aim,false);frame();
 assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.deepEqual(liveTutorial().map(e=>e.type).sort(),['thug','wisp'],'mandatory original defense still activates');
 assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
 console.log('ok    actual optional historical dash displacement and sustained borrowed guard, gun aim and idle rejected, Retry/Continue restores, defense unchanged');
+// Optional native Hush rehearsal uses the existing defense actors and
+// measures completed physical motion, not input or generic cast signals.
+prelude.start('survey');walkToLesson();prelude.interaction().f();
+const hushChoice=dialog.opts.find(o=>o.t==='Practise the borrowed Hush first');assert.ok(hushChoice);hushChoice.f();dialog.onClose();
+assert.equal(prelude.stage,'reliefPull');assert.equal(prologueCheckpoint(disk.read(1)),'reliefPull');
+assert.match(prelude.objective().sub,/Scene 7 of 12/);assert.equal(memoryKit(G),true);
+assert.deepEqual(liveTutorial().map(e=>e.type).sort(),['thug','wisp']);
+prelude.retry();assert.equal(prelude.stage,'reliefPull');
+const absent=V3(P.pos.x,P.pos.y,P.pos.z+50);lookAt(absent);frame();tap('KeyR');assert.equal(prelude.stage,'reliefPull','empty Pull not a receipt');
+for(let i=0;i<45;i++)frame();
+const wrongActor=liveTutorial().find(e=>e.type==='thug');for(let i=0;i<4;i++){lookAt(wrongActor.pos);frame();}
+const wrongHull=wrongActor.hull;tap('KeyF');for(let i=0;i<10;i++)frame();assert.ok(wrongActor.hull<wrongHull,'real wrong-power cast still affects attacker');assert.equal(prelude.stage,'reliefPull','wrong power does not complete Pull');prelude.retry();
+const first=liveTutorial().find(e=>e.type==='thug'), firstAt=first.pos.clone(), playerAt=P.pos.clone();
+for(let i=0;i<4;i++){lookAt(first.pos);frame();}
+const pullFocus=P.focus;tap('KeyR');assert.ok(P.pullCd>0&&P.focus<pullFocus,'actual Pull spends focus');
+until(()=>prelude.stage==='reliefPush',noop,2);
+assert.ok(first.pos.distanceTo(firstAt)>=.6&&first.pos.distanceTo(playerAt)<firstAt.distanceTo(playerAt),'real raider moves toward the pilot');
+assert.equal(prologueCheckpoint(disk.read(1)),'reliefPush');assert.ok(liveTutorial().includes(first),'same original defense actor retained');
+prelude.start(prologueCheckpoint(disk.read(1)));assert.equal(prelude.stage,'reliefPush');assert.equal(memoryKit(G),true);
+const second=liveTutorial().find(e=>e.type==='thug');const originalTargets=liveTutorial();const secondAt=second.pos.clone(), pushPilot=P.pos.clone();
+for(let i=0;i<4;i++){lookAt(second.pos);frame();}
+const pushFocus=P.focus;tap('KeyF');assert.ok(P.pushCd>0&&P.focus<pushFocus,'actual Push spends focus');
+until(()=>prelude.stage==='defend',noop,2);
+assert.ok(second.pos.distanceTo(secondAt)>=.6&&second.pos.distanceTo(pushPilot)>secondAt.distanceTo(pushPilot),'real raider moves away');
+assert.deepEqual(liveTutorial(),originalTargets,'the original defense is not respawned on rehearsal success');
+assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
+console.log('ok    native optional historical Pull and Push cause actual foe displacement, no-target rejected, original defense actors preserved, Retry/Continue and ordinary flags unchanged');
 // The direct option still preserves the original route for a player who
 // chooses to leave the sealed supplies behind.
 prelude.start('survey'); walkToLesson();
