@@ -16,18 +16,38 @@
   {
    "file": "manifest-lesson.json",
    "bytes": 36137,
-   "sha256": "af0f248b5e3795309f0ba3ade7dac52d39f9abf81a8d9697a538299df77fc304"
+   "sha256": "bf2c14ad4b2b95622037f68eb0b4c25c2385eefd9b4c2af9c35911a1bf0eaf0b"
   },
   {
    "file": "manifest-seat.json",
    "bytes": 46063,
-   "sha256": "3eddaf690cc7a34825126b238d416747cb225e119b0bc58a2e5eb99766939b3e"
+   "sha256": "e7c0039cd45a131bc8cfc16dd40f6f24d30effedd2cd163c3ec45fc86292f257"
+  },
+  {
+   "file": "manifest-stair.json",
+   "bytes": 60950,
+   "sha256": "549087affe117d484639546b5dd81cb0d2ffc5ed2c8e3288036c184f7aa51b02"
+  },
+  {
+   "file": "manifest-drybed.json",
+   "bytes": 44865,
+   "sha256": "b70e87856c2ce6ca13d5e6fdf4b460f5b31dedd59c7ff8e5aeb342c4423eed8c"
+  },
+  {
+   "file": "manifest-lagoon.json",
+   "bytes": 58627,
+   "sha256": "12699c78785b75b0f162b749b050ff90ace791e780293e79afde329365c6820a"
+  },
+  {
+   "file": "manifest-rootfold.json",
+   "bytes": 53006,
+   "sha256": "4c621e38ad324d7180720c65b4cb3416eab4bfcd6d7e90ac83c28d23d150af83"
   }
  ],
  "index": {
   "file": "catalogue-index.json",
-  "bytes": 1989,
-  "sha256": "a7830411415399de07827b76ad9c25ec997d59a29da4e48c650339fc29703be3"
+  "bytes": 4301,
+  "sha256": "5bcc7c393c8ee39bda6dbc9a51d0301aa7ec0d1a74aedb23ae0c1626b90f1497"
  },
  "assets": []
 }
