@@ -1,5 +1,6 @@
 // The character screen (hero, skills, gear, journal) and the role-playing part of the save.
 import { G } from './core.js';
+import { tutorialExercises } from './tutorial-exercises.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as R from './rpg.js';
@@ -234,7 +235,7 @@ function gear(body, redraw,view) {
   const panel=$('div','card',body),label=$('label','',panel,'Save a named configuration');
   const input=$('input','',label);input.maxLength=32;input.placeholder='My loadout';input.setAttribute('aria-label','Loadout name');
   const msg=$('p','note',panel,view.loadoutMsg||'');
-  button(panel,'Save configuration','btn','save-loadout',()=>{const q=R.saveLoadout(input.value);view.loadoutMsg=q.ok?'Configuration saved':q.why;if(q.ok)changed();else msg.textContent=q.why;});
+  button(panel,'Save configuration','btn','save-loadout',()=>{const q=R.saveLoadout(input.value);view.loadoutMsg=q.ok?'Configuration saved':q.why;if(q.ok){tutorialExercises.observe(G.flags,'loadout',q);changed();}else msg.textContent=q.why;});
   for(const v of s.loadouts){const row=$('div','row',panel);$('b','',row,v.name);
     button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok)changed();else msg.textContent=q.why;});
     button(row,'Remove','btn small','remove-loadout-'+v.name,()=>{R.removeLoadout(v.name);changed();});
@@ -279,6 +280,7 @@ function gear(body, redraw,view) {
       const blocked = R.unmet(R.ITEMS[it.id]?.req);
       if (blocked) return finish(false, blocked);
       const fitted = R.equip(it.uid, target);
+      if (fitted) tutorialExercises.observe(G.flags,'equip',{ok:true});
       finish(!!fitted, fitted ? `Equipped ${it.name} · ${SLOT[fitted]}` : 'Equipment unavailable');
     }).setAttribute('aria-disabled', !!why);
     if (bays.length) {

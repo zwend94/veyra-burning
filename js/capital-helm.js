@@ -274,6 +274,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
   // Hand the wheel to the watch. Position, heading, way and course all stay exactly as they are.
   function finish() {
     if (!manned) return false;
+    if(!run||facility.berth!==run.berth||state.zone!==run.berth.pl.zone){release();onDone(false,true);return false;}
     const kept = keep();
     release(); onDone(kept);
     return kept;
