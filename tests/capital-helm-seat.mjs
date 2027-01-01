@@ -70,7 +70,7 @@ for (const [id, definition] of Object.entries(CAPITAL_HULLS)) {
   fit.dispose(); facility.clear();
   assert.equal(leases, releases, 'interior leases released');
 }
-assert.equal(activations, 26);
+assert.equal(activations, 66);
 assert.equal(widths.size, 6);
 for (let i = 1; i < widths.size; i++) assert.ok(widths.get(i) > widths.get(i - 1));
 console.table(rows);

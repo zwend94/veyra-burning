@@ -140,6 +140,8 @@ The native combat module can attach a bounded complement of shield emitters, eng
 ## Catalogue
 
 Tier I offensive expansion (#660): ten original attack corvettes, two per developed world. Fixed prices: Needlewatch/Wardstone retain existing published values; Dustneedle 228,000, Stone Lantern 257,000, Tideveil 233,000, Reefwarden 264,000, Amethyst Watch 238,000, Commonwater Shield 269,000, Gilded Current 242,000, Jade Accord 279,000. Each pair has distinct native regional silhouettes and mobile/line profiles, the existing 1 combat/1 auxiliary allocations, physical captain chair/crew/service/locker and normal purchase/saves. See QA for staged Cinder verification and exact visual evidence; no higher-tier activation claimed here.
+
+Tier II–V offensive expansion (#662): forty additional original regional capital ships, two per tier per existing world, author-defined stable IDs, native fitout/service/helm and distinct role profiles; current normal shipyard/ownership/locker/warehouse/route facilities apply without a second state authority. Combined catalogue has 50 offensive hulls (66 total) after exact release; native all forty/four qualities and eight sampled actual desktop/touch including correct docking/persistence pass. Representative five visual sets independently reviewed; remaining individual exterior/unique interior quality and device performance not claimed.
 | Class | Models | Starting price |
 |---|---|---:|
 | Corvette | Sentinel, Wayfarer, Bastion | 150,000 cr |

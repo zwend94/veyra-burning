@@ -11,9 +11,25 @@ import { STAR } from './celestial.js';
 import { liftLane } from './metro-plan.js';
 import { cityCellReserved } from './city-reservations.js';
 import { updateFacades, releaseFacades } from './district-facades.js';
+import { createStaticDormancy } from './static-buffers.js';
+import { retireGpuResource } from './gpu.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
+// Only persistent authored place batches. The streamed skyline already
+// releases instance buffers, and leased/dynamic content keeps its own
+// lifecycle. Pack while the city is hidden, never on the active world.
+const sleepingCity = createStaticDormancy({
+  canSuspend: () => G.zone !== 'city' && !root.visible,
+  releaseGpu: retireGpuResource,
+  onError: error => globalThis.VBTelemetry?.capture('city-static-archive', error),
+});
+export const cityStaticMemory = () => sleepingCity.stats();
+export function restoreCityStatics() { sleepingCity.resume(); }
+export function prepareCityStatics() { return sleepingCity.active ? sleepingCity.resumeAsync() : true; }
+export function archiveCityStatics() {
+  sleepingCity.suspend(G.places.filter(p => p.zone === 'city' && p.group).map(p => p.group), root.parent ?? root);
+}
 export const env = { night: { value: 0 }, sunDir: { value: V3(0, 1, 0) }, fogCol: new THREE.Color(), t: 0.70 }; // t: 0 noon .25 dusk .5 midnight .75 dawn
 
 // ------------------------------------------------------------ building shader
@@ -232,6 +248,9 @@ export function releaseCityChunks() {
   cache.clear(); detailCache.clear(); last = ''; job = null; releaseFacades();
   // Shared geometry and materials stay; the instance buffers are filled again on return.
   for (const m of [...Object.values(inst), ...det]) empty(m);
+  // ZoneSession changes visibility before the scheduled first archive block.
+  // A rollback/fast return cancels this work without replacing the scene.
+  archiveCityStatics();
 }
 function* rebuild(cx, cz, R) {
   const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = [-1, 2, 5, 8][G.quality];
@@ -260,6 +279,7 @@ function* rebuild(cx, cz, R) {
   adMesh.forEach((m, k) => { m.count = an[k]; m.instanceMatrix.needsUpdate = true; });
 }
 export function streamCity(p, now = false) {
+  if (G.zone === 'city' && sleepingCity.active) restoreCityStatics();
   const R = G.quality === 0 ? 8 : G.quality === 1 ? 10 : 12, cx = Math.floor(p.x / CH), cz = Math.floor(p.z / CH), k = cx + ',' + cz + ',' + G.quality;
   if (k !== last) { last = k; job = rebuild(cx, cz, R); }
   if (job) { do { if (job.next().done) { job = null; break; } } while (now); }

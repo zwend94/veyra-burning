@@ -1,5 +1,6 @@
 // Optional Format-2 capital ownership. Small-craft roster, active ship,
 // fitting, damage and cargo are never mutated here.
+import { ATTACK_CAPITAL_DEFS } from './attack-capital-definitions.js';
 import { ATTACK_CORVETTE_DEFS } from './attack-corvette-definitions.js';
 import { CAPITAL_HULLS, STRATEGIC_CARRIER_ID, capitalDefinition } from './capital-catalog.js';
 import { GOODS } from './economy.js';
@@ -24,7 +25,7 @@ export const CAPITAL_AVAILABLE = Object.freeze(Object.keys(CAPITAL_HULLS));
 // Personal storage slots, not freight capacity. The available hull registry
 // remains the only ownership authority; no locker can commission a vessel.
 const LOCKER_SLOTS=Object.freeze({sentinel:32,wayfarer:48,bastion:40,resolute:64,pathfinder:72,aegis:68,
-  horizon:96,ascendant:88,imperium:128,sanctuary:144,ark:176,citadel:160,colossus:224,dominion:208,eternity:192,[STRATEGIC_CARRIER_ID]:256,...Object.fromEntries(Object.entries(ATTACK_CORVETTE_DEFS).map(([id,d])=>[id,d.lockerSlots]))});
+  horizon:96,ascendant:88,imperium:128,sanctuary:144,ark:176,citadel:160,colossus:224,dominion:208,eternity:192,[STRATEGIC_CARRIER_ID]:256,...Object.fromEntries(Object.entries(ATTACK_CORVETTE_DEFS).map(([id,d])=>[id,d.lockerSlots])),...Object.fromEntries(Object.entries(ATTACK_CAPITAL_DEFS).map(([id,d])=>[id,d.lockerSlots]))});
 // The larger classes are commissioned in order: each needs a hull of the class before it.
 export const CAPITAL_REQUIRES=Object.freeze({cruiser:'frigate',carrier:'cruiser',dreadnought:'carrier',supercarrier:'dreadnought'});
 export const capitalHasTier=(state,tier)=>Object.keys(capitalFleet(state).owned).some(id=>CAPITAL_HULLS[id].tier===tier);
@@ -109,7 +110,7 @@ export const capitalUsed=(state,hull,key)=>!!care(state,hull)[key];
 export const spendCapitalUse=(state,hull,key)=>!capitalUsed(state,hull,key)&&patchHull(state,hull,h=>{h[key]=true;});
 
 // Freight left aboard hulls with a warehouse deck. Contraband is refused.
-const WAREHOUSE=Object.freeze({imperium:120,ark:240,colossus:180,[STRATEGIC_CARRIER_ID]:480});
+const WAREHOUSE=Object.freeze({imperium:120,ark:240,colossus:180,[STRATEGIC_CARRIER_ID]:480,...Object.fromEntries(Object.entries(ATTACK_CAPITAL_DEFS).filter(([,d])=>d.warehouseSlots>0).map(([id,d])=>[id,d.warehouseSlots]))});
 export const capitalWarehouseRoom=(state,hull)=>Math.round((capitalDefinition(hull)?WAREHOUSE[hull]||0:0)*(capitalHas(state,hull,'quartermaster')?1.5:1));
 export function cleanCapitalStores(value,fleet) {
   const owned=cleanCapitalFleet(fleet).owned,out={};
