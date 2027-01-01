@@ -26,10 +26,15 @@ const UP = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Vector3(0, 0, 0), col = 
 
 let state = null, hailHandle = null, hailCar = null, transit = false;
 
-function openTransitMenu(stop) {
+const reachHandle = h => !!h && G.handles.includes(h) && G.player?.body?.p &&
+  Math.abs(h.pos.y - G.player.body.p.y) <= 3.2 &&
+  Math.hypot(h.pos.x - G.player.body.p.x, h.pos.z - G.player.body.p.z) <= h.r;
+const liveMount = current => !!current && state === current && current.shown &&
+  G.places?.find(p => p.id === 'halden') === current.pl && G.zone === 'city';
+function openTransitMenu(stop, current, handle) {
   const blocked = transitBlocked();
-  if (blocked) return ui.toast(blocked, 'info');
-  const free = isFree('halden');
+  if (blocked || !liveMount(current) || !reachHandle(handle)) return ui.toast(blocked || 'That transit stop is no longer available.', 'info');
+  const flags = G.flags, body = G.player.body, free = isFree('halden');
   const opts = transitDestinations(stop.id, free).flatMap(d => {
     const target = transitTarget(d);
     if (!target) return [];
@@ -37,7 +42,7 @@ function openTransitMenu(stop) {
     return [{
       t: `${d.name} — ${fareLabel}`,
       off: d.cost > 0 && G.credits < d.cost,
-      f: () => travelTransit(d, target),
+      f: () => travelTransit({ destination: d, target: { place: target.place, at: [...target.at] }, stop, current, handle, flags, body }),
     }];
   });
   ui.choose({
@@ -48,8 +53,8 @@ function openTransitMenu(stop) {
   });
 }
 
-const transitBlocked = () => {
-  if (G.prologueActive || G.crossing || G.frozen || G.mode !== 'foot' || G.zone !== 'city' || !G.player?.alive) return 'Halden Transit is outside this scene.';
+const transitBlocked = (duringFade = false) => {
+  if (G.prologueActive || G.crossing || (!duringFade && G.frozen) || G.mode !== 'foot' || G.zone !== 'city' || !G.player?.alive) return 'Halden Transit is outside this scene.';
   if (G.heat >= 1) return 'The transit line is holding for patrol clearance. Lose the pursuit first.';
   if (G.api.busy?.()) return 'Finish the active job before using fast transit.';
   return '';
@@ -62,29 +67,43 @@ function transitTarget(destination) {
   const place = G.places?.find(p => p.zone === 'city' && p.id === destination.id && p.spots?.spawn);
   return place ? { at: [place.spots.spawn.x, place.spots.spawn.y, place.spots.spawn.z], place } : null;
 }
-async function travelTransit(destination, target) {
-  const blocked = transitBlocked(), body = G.player?.body;
-  if (transit || !body || blocked || destination.cost > G.credits || !target) {
+async function travelTransit(quote) {
+  const { destination, target, stop, current, handle, flags, body } = quote;
+  const valid = duringFade => {
+    if (flags !== G.flags || body !== G.player?.body || !liveMount(current) ||
+        !reachHandle(handle) || transitBlocked(duringFade)) return false;
+    const d = transitDestinations(stop.id, isFree('halden')).find(q => q.id === destination.id && q.local === destination.local);
+    const t = d && transitTarget(d);
+    return !!t && d.cost === destination.cost && t.place === target.place &&
+      t.at.every((n, i) => Number.isFinite(n) && n === target.at[i]);
+  };
+  const blocked = transitBlocked();
+  if (transit || !body || !valid(false) || destination.cost > G.credits || typeof G.api.placeAtPoint !== 'function') {
     if (blocked) ui.toast(blocked, 'info');
     else if (destination.cost > G.credits) ui.toast('Not enough credits for the fare.', 'bad');
+    else ui.toast('That transit offer is no longer available.', 'info');
     return false;
   }
-  const flags = G.flags, from = body.p.clone(), frozen = G.frozen;
+  const from = body.p.clone(), frozen = G.frozen;
   transit = true; G.frozen = true;
   let faded = false;
   try {
     faded = await ui.fade(true, .2);
-    if (faded === false || G.flags !== flags || G.player.body !== body || body.p.distanceTo(from) > 2 || G.zone !== 'city' || G.mode !== 'foot') return false;
-    if (destination.cost > 0 && !spend(destination.cost)) return false;
-    G.api.placeAtPoint(...target.at);
+    if (faded === false || !valid(true) || body.p.distanceTo(from) > 2 || !spend(destination.cost)) return false;
+    try {
+      if (G.api.placeAtPoint(...target.at) === false) { G.credits += destination.cost; return false; }
+    } catch (error) {
+      G.credits += destination.cost; throw error;
+    }
     G.last = target.place.id; G.lastZone = target.place.zone;
     audio.sfx('ui');
     ui.banner(destination.name, destination.local ? 'Halden Public Transit' : `Concord Shuttle · ${destination.blurb}`);
     G.api.save?.();
     return true;
   } finally {
-    transit = false; G.frozen = frozen;
-    if (faded !== false) ui.fade(false, .35);
+    transit = false;
+    if (G.flags === flags && G.player?.body === body && G.zone === 'city' && G.mode === 'foot' && !G.crossing) G.frozen = frozen;
+    if (faded !== false && !G.crossing) ui.fade(false, .35);
   }
 }
 
@@ -142,14 +161,15 @@ function build(pl) {
   });
 
   // 2. Transit interactions use the approved walk/door points. No extra sign meshes.
-  const handles = [];
+  const handles = []; let mounted;
   for (const stop of HALDEN_TRANSIT_STOPS) {
     const [sx, sy, sz0] = stop.at;
-    handles.push(G.api.interact({
+    const handle = G.api.interact({
       zone: 'city', pos: V3(sx, sy, sz0), r: 2.8, footOnly: true,
       label: `Board Halden Transit (${stop.name})`,
-      f: () => openTransitMenu(stop),
-    }));
+      f: () => openTransitMenu(stop, mounted, handle),
+    });
+    handles.push(handle);
   }
 
   // 3. Dynamic collision provider for active street speeders
@@ -177,6 +197,9 @@ function build(pl) {
       });
       a.duty = { kind: w.duty, t: (w.seed % 17) * 0.37, stride: null };
       a.crewTalk = () => {
+        const p = G.player?.body?.p;
+        if (!liveMount(mounted) || G.mode !== 'foot' || !G.player?.alive || !p || !pl.people.includes(a) || a.down || a.in ||
+            Math.abs(a.y - p.y) > 3.2 || Math.hypot(a.x - p.x, a.z - p.z) > 2.1) return;
         const line = haldenDutyLine(w, G.flags, { rain: env.rain || 0, night: env.night?.value || 0 }, G.heat || 0);
         ui.toast(`${a.name} (${a.job}): "${line}"`, 'info');
       };
@@ -184,7 +207,7 @@ function build(pl) {
     }
   }
 
-  return { pl, group, hulls, cars, handles, unprovide, workers, shown: true };
+  return mounted = { pl, group, hulls, cars, handles, unprovide, workers, shown: true };
 }
 
 function stepTraffic(dt) {
@@ -273,6 +296,7 @@ export function initHaldenActivity(pl) {
 
 export function updateHaldenActivity(pos, dt = 0) {
   if (G.zone !== 'city' || !pos) { releaseHaldenActivity(); return; }
+  if (state && state.pl !== G.places?.find(p => p.id === 'halden')) releaseHaldenActivity();
   if (!state) {
     const pl = G.places?.find(p => p.id === 'halden');
     if (pl) initHaldenActivity(pl);
@@ -291,11 +315,13 @@ export function updateHaldenActivity(pos, dt = 0) {
   if (hailHandle && hailCar === car.source) { hailHandle.pos.set(car.x, car.y, car.z); return; }
   hailHandle?.remove();
   hailCar = car.source;
-  hailHandle = G.api.interact({
+  const mounted = state;
+  const handle = hailHandle = G.api.interact({
     zone: 'city', pos: V3(car.x, car.y, car.z), r: ADOPT_REACH, footOnly: true,
     label: 'Board the Terrace runabout',
     f: () => {
-      if (G.mode !== 'foot' || G.zone !== 'city' || car.source.held) return;
+      if (G.mode !== 'foot' || !G.player?.alive || G.crossing || G.frozen || !liveMount(mounted) || hailHandle !== handle || !reachHandle(handle) ||
+          !mounted.cars.includes(car.source) || car.source.held || Math.hypot(car.source.pose.x - G.player.body.p.x, car.source.pose.z - G.player.body.p.z) > ADOPT_REACH) return;
       adoptCityVehicle({ id: 'terrace-runabout', at: [car.source.pose.x, car.source.pose.z], y: 0, yaw: Math.atan2(-car.source.pose.dx, -car.source.pose.dz), onTake: car.hold, onRelease: car.release });
     },
   });

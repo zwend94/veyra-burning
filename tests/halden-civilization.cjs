@@ -84,4 +84,36 @@ require('./lib.cjs').run(async p => {
   const restored = await p.evaluate(() => ({ credits: VB.G.credits, cars: VB.G.flags.garage?.cars?.length || 0, near: VB.G.api.placeAt(VB.P.pos)?.id, y: VB.P.body.p.y }));
   p.ok(restored.credits === arrived.credits && restored.cars === 1 && restored.near === 'anchorage' && Math.abs(restored.y - 30) < 1, 'Continue restores fare, vehicle and destination ' + JSON.stringify(restored));
   if (touch) p.ok(usedStick, 'native touch joystick drove the journey approach');
+
+  // Stage only the interplanetary boundary so the real lifecycle hooks run,
+  // in addition to the ordinary fare/garage/Continue route above.
+  await p.evaluate(async () => { await VB.spawnAt('halden'); for (let i = 0; i < 5; i++) VB.step(1 / 30); });
+  const mounted = await p.evaluate(async () => {
+    const b = await import('/js/vehicle-berths.js'), a = await import('/js/halden-activity.js'), y = b.haldenBerthState();
+    if (!y || !a.haldenActivityState()) return false;
+    const disposed = new Set();
+    for (const m of y.figureRoot.children) {
+      for (const item of [m, m.geometry, m.material, m.customDepthMaterial])
+        item.addEventListener('dispose', () => disposed.add(item));
+    }
+    window.haldenLifecycleWitness = { root: y.figureRoot, group: y.group, disposed, actors: a.haldenActivityState().workers.map(w => w.actor) };
+    return y.figureRoot.children.length === 4;
+  });
+  p.ok(mounted, 'four actual passenger figure pools mounted');
+  await p.evaluate(async () => { await VB.setZone('space'); VB.step(1 / 30); });
+  const exited = await p.evaluate(async () => {
+    const b = await import('/js/vehicle-berths.js'), a = await import('/js/halden-activity.js'), w = window.haldenLifecycleWitness;
+    return { empty: w.root.children.length === 0, detached: !w.root.parent && !w.group.parent, disposed: w.disposed.size,
+      mounts: !!b.haldenBerthState() || !!a.haldenActivityState(),
+      oldActors: VB.G.places.find(p => p.id === 'halden').people.filter(q => w.actors.includes(q)).length };
+  });
+  p.ok(exited.empty && exited.detached && exited.disposed === 10 && !exited.mounts && exited.oldActors === 0, 'offworld releases owned figure resources and old actors ' + JSON.stringify(exited));
+  await p.evaluate(async () => { await VB.spawnAt('halden'); for (let i = 0; i < 5; i++) VB.step(1 / 30); });
+  const returned = await p.evaluate(async () => {
+    const b = await import('/js/vehicle-berths.js'), a = await import('/js/halden-activity.js'), y = b.haldenBerthState(), s = a.haldenActivityState(), w = window.haldenLifecycleWitness;
+    const result = { fresh: y?.figureRoot !== w.root && y?.figureRoot.children.length === 4, actors: s?.workers.length,
+      duplicate: s?.pl.people.filter(q => w.actors.includes(q)).length, salesHandles: VB.G.handles.filter(h => /Browse the speeder yard/.test(h.label)).length };
+    delete window.haldenLifecycleWitness; return result;
+  });
+  p.ok(returned.fresh && returned.actors === 6 && !returned.duplicate && returned.salesHandles === 1, 're-entry mounts one fresh yard and occupational roster ' + JSON.stringify(returned));
 }, touch ? { w: 390, h: 844, touch: true, tap: true } : { w: 1280, h: 720 });

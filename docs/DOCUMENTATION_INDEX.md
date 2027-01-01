@@ -31,6 +31,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [CONTRACT.md](../CONTRACT.md)
 - [HANDOFF.md](../HANDOFF.md)
 - [docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md](BASE_GAME_IMPLEMENTATION_HANDOFF.md) (closeout register, Codex prompts and log alongside it)
+- [Historical work recovery register](HISTORICAL_RECOVERY_REGISTER.md) — complete branch/PR archaeology, deduplicated recovery backlog, roadmap alignment and exhaustive ref inventory
 - [QA_REPORT.md](../QA_REPORT.md)
 - [README.md](../README.md)
 - [ROADMAP.md](../ROADMAP.md)
@@ -78,6 +79,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [Mission conversion and reusable-content ledger](MISSION_CONVERSION_LEDGER.md)
 - [Galactic external resources, licensing and build-versus-reuse decisions](GALACTIC_EXTERNAL_RESOURCES.md)
 - [docs/CONVERGENCE.md](CONVERGENCE.md): the first campaign, its contract, routing and evidence
+- [Halden Terrace: The Count at the Door](HALDEN_TERRACE_COUNT.md): proposed post-Act I district narrative package; not implemented, waits on interfaces
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
 - [docs/TRANSPORT.md](TRANSPORT.md) — universal transport contract, catalog, promotion lifecycle, status and research items
@@ -121,7 +123,9 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/handoffs/ASSET_BATCHES_HANDOFF.md](handoffs/ASSET_BATCHES_HANDOFF.md) — asset batches of 2026-12-30: what is ready, how to integrate and how to make the next one.
 - [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
+- [docs/METROPOLITAN_INVENTORY.md](METROPOLITAN_INVENTORY.md) — read-only register of metropolitan districts, storefronts, interiors, merchants, transit stops and placeholders, classified by functionality and priority, with the opening route first.
 - [docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md](handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) — handoff for Market Rise, the Arrivals Walk and the city beneath the districts (#452): state, code map, decisions, evidence and next steps.
+- [Market Rise Tariff freight handoff](handoffs/MARKET_RISE_TARIFF_HANDOFF.md) — focused PR #684 state, ownership, verification, limits and next integration action.
 - [docs/archive/MEMORY_RETENTION_RELEASE.md](archive/MEMORY_RETENTION_RELEASE.md) — verified retention release subset (archived evidence).
 - [docs/archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md](archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md) — mobile notification lane correction (archived evidence).
 - [docs/archive/OPENING_VISUAL_PASS.md](archive/OPENING_VISUAL_PASS.md) — opening visual pass, Measured Horizon (archived evidence).

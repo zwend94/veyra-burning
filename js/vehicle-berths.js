@@ -16,14 +16,28 @@ export const SHOW_RANGE = 230, HIDE_RANGE = 260;
 const SCALE = 1.3; // ships.js CAR_SCALE: the size these hulls have when owned and driven
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), size = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const pose = {}, walk = {}, limbs = new Float32Array(11), colour = new THREE.Color();
-let yard = null, figures = null, figureRoot = null, transit = false;
+let yard = null, transit = false;
 
-function offer() {
+// A modal may outlive its provider, visit or scene. Match the very same
+// mounted handle and the ordinary foot-interaction reach at selection time.
+const reachable = h => !!h && G.handles.includes(h) && G.player?.body?.p &&
+  Math.abs(h.pos.y - G.player.body.p.y) <= 3.2 &&
+  Math.hypot(h.pos.x - G.player.body.p.x, h.pos.z - G.player.body.p.z) <= h.r;
+const active = (current, handle, duringFade = false) =>
+  current && yard === current && current.shown && current.place === G.places?.find(p => p.id === 'halden') &&
+  !G.prologueActive && !G.crossing && (duringFade || !G.frozen) && G.mode === 'foot' &&
+  G.zone === 'city' && G.player?.alive && reachable(handle);
+
+function offer(current = yard) {
+  if (!active(current, current?.handle)) return;
+  const flags = G.flags, body = G.player.body;
+  let purchased = false;
   const opts = YARD.map(({ model, colour: paint }) => {
     const price = carBuyPrice(model), name = carName({ m: model });
     return { t: `Buy ${name} — ${price} cr`, off: G.credits < price || full() || G.heat >= 1, f: () => {
+      if (purchased || flags !== G.flags || body !== G.player?.body || !active(current, current?.handle) || price !== carBuyPrice(model)) return ui.toast('The yard offer is no longer available.', 'info');
       if (!buyCar(model, paint)) return ui.toast(full() ? 'Your garage bays are full.' : G.heat >= 1 ? 'No sales while you are wanted.' : 'Not enough credits.', 'bad');
-      G.api.save?.(); ui.toast(`${name} registered. Find it on your hangar's Garage page.`, 'good');
+      purchased = true; G.api.save?.(); ui.toast(`${name} registered. Find it on your hangar's Garage page.`, 'good');
     } };
   });
   ui.choose({ name: 'Halden speeder yard', sub: 'New plates · garage delivery',
@@ -34,52 +48,65 @@ function offer() {
 const taxi = () => yard && visitPose(VISITS[0], yard.clock, pose);
 const freight = () => yard && visitPose(VISITS[1], yard.clock, pose);
 const taxiStops = () => TAXI_STOPS.map(stop => ({ ...stop, place: G.places?.find(p => p.zone === 'city' && p.id === stop.id && p.spots?.spawn) })).filter(s => s.place);
-const serviceBlocked = () => {
-  if (G.prologueActive || G.crossing || G.frozen || G.mode !== 'foot' || G.zone !== 'city' || !G.player?.alive) return 'The cab rank is outside this scene.';
+const serviceBlocked = (duringFade = false) => {
+  if (G.prologueActive || G.crossing || (!duringFade && G.frozen) || G.mode !== 'foot' || G.zone !== 'city' || !G.player?.alive) return 'The cab rank is outside this scene.';
   if (G.heat >= 1) return 'The air taxi is holding for patrol clearance. Lose the pursuit first.';
   if (G.api.busy?.()) return 'Finish the active job before taking the passenger line.';
   return '';
 };
-function taxiMenu() {
+function taxiMenu(current = yard) {
   const p = taxi();
-  if (!p?.docked) return ui.toast('The air taxi is between berths.', 'info');
+  if (!active(current, current?.taxiHandle) || !p?.docked) return ui.toast('The air taxi is between berths.', 'info');
   const blocked = serviceBlocked();
   if (blocked) return ui.toast(blocked, 'info');
-  const stops = taxiStops();
+  const stops = taxiStops(), flags = G.flags, body = G.player.body;
+  const visit = Math.floor((current.clock + VISITS[0].offset) / VISITS[0].period);
   ui.choose({ name: 'Halden air taxi', sub: 'Passenger service',
     text: ((G.flags.posts?.halden | 0) & 7) === 7
       ? 'The checkpoints are gone. The cab line is running its normal district rounds.'
       : 'A civil cab links the approved district arrivals. Your vehicle stays where you left it.',
-    opts: [...stops.map(stop => ({ t: `Ride to ${stop.place.name} — ${stop.fare} cr`, off: G.credits < stop.fare, f: () => rideTaxi(stop) })), { t: 'Not now' }] });
+    opts: [...stops.map(stop => ({ t: `Ride to ${stop.place.name} — ${stop.fare} cr`, off: G.credits < stop.fare, f: () => rideTaxi({ stop, arrival: { ...stop.place.spots.spawn }, current, flags, body, visit }) })), { t: 'Not now' }] });
 }
-async function rideTaxi(stop) {
-  const p = taxi(), current = yard, blocked = serviceBlocked();
-  if (transit || !p?.docked || !stop?.place?.spots?.spawn || blocked || G.credits < stop.fare || yard !== current) {
+async function rideTaxi(quote) {
+  const { stop, arrival, current, flags, body, visit } = quote;
+  const valid = duringFade => {
+    const live = taxiStops().find(s => s.id === stop.id), p = taxi();
+    return flags === G.flags && body === G.player?.body && active(current, current?.taxiHandle, duringFade) &&
+      !serviceBlocked(duringFade) && p?.docked && Math.floor((current.clock + VISITS[0].offset) / VISITS[0].period) === visit &&
+      live?.place === stop.place && live.fare === stop.fare && ['x', 'y', 'z'].every(k =>
+        Number.isFinite(arrival[k]) && live.place.spots.spawn[k] === arrival[k]);
+  };
+  const blocked = serviceBlocked();
+  if (transit || !valid(false) || G.credits < stop.fare || typeof G.api.placeAtPoint !== 'function') {
     if (blocked) ui.toast(blocked, 'info');
     else if (G.credits < stop.fare) ui.toast('Not enough credits for that cab.', 'bad');
-    else ui.toast('The taxi has already left the berth.', 'info');
+    else ui.toast('The taxi offer is no longer available.', 'info');
     return false;
   }
-  const state = G.flags, body = G.player.body, from = body.p.clone(), frozen = G.frozen, arrival = stop.place.spots.spawn;
+  const from = body.p.clone(), frozen = G.frozen;
   transit = true; G.frozen = true; ui.close(); audio.sfx('dock', { vol: .45 });
   let faded = false;
   try {
     faded = await ui.fade(true, .3);
-    if (faded === false || G.flags !== state || G.player.body !== body || body.p.distanceTo(from) > 2 || G.zone !== 'city' || G.mode !== 'foot') return false;
-    if (!spend(stop.fare)) return false;
-    G.api.placeAtPoint(arrival.x, arrival.y, arrival.z);
+    if (faded === false || !valid(true) || body.p.distanceTo(from) > 2 || !spend(stop.fare)) return false;
+    try {
+      if (G.api.placeAtPoint(arrival.x, arrival.y, arrival.z) === false) { G.credits += stop.fare; return false; }
+    } catch (error) {
+      G.credits += stop.fare; throw error;
+    }
     G.last = stop.place.id; G.lastZone = stop.place.zone;
     ui.banner(stop.place.name, 'Halden air taxi');
     audio.sfx('dock', { vol: .45 });
     G.api.save?.();
     return true;
   } finally {
-    transit = false; G.frozen = frozen;
-    if (faded !== false) ui.fade(false, .45);
+    transit = false;
+    if (G.flags === flags && G.player?.body === body && G.zone === 'city' && G.mode === 'foot' && !G.crossing) G.frozen = frozen;
+    if (faded !== false && !G.crossing) ui.fade(false, .45);
   }
 }
-function freightMenu() {
-  if (!freight()?.docked) return ui.toast('The freight berth is being turned for its next delivery.', 'info');
+function freightMenu(current = yard) {
+  if (!active(current, current?.freightHandle) || !freight()?.docked) return ui.toast('The freight berth is being turned for its next delivery.', 'info');
   const quiet = ((G.flags.posts?.halden | 0) & 7) === 7;
   ui.choose({ name: 'Pell Freight manifest', sub: 'East arrival berth',
     text: quiet ? 'The Hauler has cleared its load: machine stock for Odessa and provisions for Halden. No checkpoint hold remains.' : 'The Hauler is unloading machine stock for Odessa and provisions for Halden. Curb space stays clear while the apron crew takes the pallets.',
@@ -131,15 +158,17 @@ function build(place) {
     boxes.push(solid(y.x - 1.8, -.25, 16.7, y.x + 1.8, -.03, 25.1), solid(y.x - 1.5, 0, y.z - hz, y.x + 1.5, y.rest + 1.2, y.z + hz));
   }
   const unprovide = addProvider('city', (x, z, r, out) => { for (const b of boxes) if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) out.push(b); });
-  const handle = G.api.interact({ zone: 'city', pos: V3(place.x + cx, place.y, place.z + cz), r: 2.6, footOnly: true, label: 'Browse the speeder yard', f: offer });
-  const taxiHandle = G.api.interact({ zone: 'city', pos: V3(place.x + TAXI_CURB[0], place.y + TAXI_CURB[1], place.z + TAXI_CURB[2]), r: 3, footOnly: true, label: 'Board the Halden air taxi', f: taxiMenu });
-  const freightHandle = G.api.interact({ zone: 'city', pos: V3(place.x + FREIGHT_CURB[0], place.y + FREIGHT_CURB[1], place.z + FREIGHT_CURB[2]), r: 3.2, footOnly: true, label: 'Check the freight manifest', f: freightMenu });
+  let mounted;
+  const handle = G.api.interact({ zone: 'city', pos: V3(place.x + cx, place.y, place.z + cz), r: 2.6, footOnly: true, label: 'Browse the speeder yard', f: () => offer(mounted) });
+  const taxiHandle = G.api.interact({ zone: 'city', pos: V3(place.x + TAXI_CURB[0], place.y + TAXI_CURB[1], place.z + TAXI_CURB[2]), r: 3, footOnly: true, label: 'Board the Halden air taxi', f: () => taxiMenu(mounted) });
+  const freightHandle = G.api.interact({ zone: 'city', pos: V3(place.x + FREIGHT_CURB[0], place.y + FREIGHT_CURB[1], place.z + FREIGHT_CURB[2]), r: 3.2, footOnly: true, label: 'Check the freight manifest', f: () => freightMenu(mounted) });
 
-  if (!figures) { figureRoot = new THREE.Group(); figureRoot.name = 'halden-berth-people'; figures = createCrowdFigures(figureRoot, PASSENGERS.length); }
+  const figureRoot = new THREE.Group(); figureRoot.name = 'halden-berth-people';
+  const figures = createCrowdFigures(figureRoot, PASSENGERS.length);
   roots.city.add(figureRoot);
   const people = PASSENGERS.map(p => ({ plan: p, body: { sp: 'human', species: 'human', name: '', job: 'traveller', robe: false, ...p.look } }));
 
-  return { place, group, hulls, parked, visitors, people, plumes, washes, furniture, title, unprovide, handle, taxiHandle, freightHandle, clock: 0, shown: true };
+  return mounted = { place, group, figureRoot, figures, hulls, parked, visitors, people, plumes, washes, furniture, title, unprovide, handle, taxiHandle, freightHandle, clock: 0, shown: true };
 }
 
 function put(mesh, i, x, y, z, yaw, sx = 1, sy = sx, sz = sx) {
@@ -183,6 +212,7 @@ function animate(dt, eye) {
   for (const h of y.hulls.values()) for (const m of [h.lit, h.glow]) m.instanceMatrix.needsUpdate = true;
   y.plumes.instanceMatrix.needsUpdate = y.washes.instanceMatrix.needsUpdate = true;
 
+  const figures = y.figures;
   figures.begin(0, 'city'); // the crowd's own call already advances the shared figure clock
   for (const person of y.people) {
     const p = passengerPose(person.plan, t, walk);
@@ -197,10 +227,11 @@ export function updateHaldenBerths(pos, dt = 0) {
   const place = G.places?.find(p => p.id === 'halden');
   if (G.zone !== 'city' || !place || !pos) { releaseHaldenBerths(); return; }
   const d = Math.hypot(pos.x - place.x - 133, pos.y - place.y, pos.z - place.z);
+  if (yard && yard.place !== place) releaseHaldenBerths();
   if (!yard) { if (d > SHOW_RANGE) return; yard = build(place); }
   yard.clock += Math.min(.1, Math.max(0, dt || 0));
   const shown = yard.shown ? d < HIDE_RANGE : d < SHOW_RANGE;
-  yard.shown = yard.group.visible = figureRoot.visible = shown;
+  yard.shown = yard.group.visible = yard.figureRoot.visible = shown;
   if (shown) animate(dt, G.cam?.position || pos);
 }
 
@@ -213,6 +244,6 @@ export function releaseHaldenBerths() {
   for (const m of [y.plumes, y.washes]) { m.geometry.dispose(); m.material.dispose(); m.dispose(); }
   y.furniture.traverse(o => o.geometry?.dispose());
   y.title.geometry.dispose(); y.title.material.map?.dispose(); y.title.material.dispose();
-  y.group.removeFromParent(); figureRoot.removeFromParent(); figures.rest();
+  y.group.removeFromParent(); y.figures.dispose(); y.figureRoot.removeFromParent();
 }
 export const haldenBerthState = () => yard;

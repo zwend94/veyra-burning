@@ -1,3 +1,15 @@
+# Market Rise Tariff Freight — focused candidate (2027-01-01)
+
+`feat/market-rise-tariff-dispatch` adds the first non-Halden settlement dispatch portal at the existing Tariff House forecourt. The sign, handle and portal metadata use the existing metropolitan sign batch and transit room; the room is created only on entry and no persistent merchant, asset lease, job authority or save field is introduced.
+
+- Native `node tests/shop-portal.mjs`: PASS. All six dispatch offices now run through the exact existing courier quote, stale-callback refusal, pickup/delivery, reward/loot, rewind and cleanup checks; Tariff's ordinary physical approach and exit are covered.
+- Ordinary desktop `node tests/market-rise-dispatch.cjs desktop`: PASS. The test walks from the authored Anchorage outer point, enters Tariff House, reaches Talin Rusk, accepts the real courier job, exits to the exact forecourt and restores the same job state after Continue.
+- Ordinary landscape touch `node tests/market-rise-dispatch.cjs phone`: PASS. The real touch stick reached the front and desk, with zero blocked input and unchanged credits/cargo on acceptance.
+- Resource suites `node tests/budget.cjs phone` and `desktop`: PASS without changed ceilings. Anchorage was 167 draws / 189.8 MiB / 961k triangles in phone Low and 193 draws / 242.2 MiB / 1,367k triangles in desktop High. The transient room returned persistent room and stale-handle counts to their baseline.
+- `node tests/ci-plan.cjs`: PASS, including registration and risk routing.
+
+These are software-rendered local results. No physical-device, hardware-GPU, full natural courier journey or hosted exact-head claim is made.
+
 ## Halden living civilization — 2027-01-01
 
 Focused implementation `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b` reconciles the reusable runtime from #671, #674 and #675 without changing roads, interiors, missions or the save schema. It adds bounded occupational and passenger behavior through the existing crowd, animation, traffic, garage, interaction and save systems.
@@ -2507,6 +2519,8 @@ Owner takeover preserves cockpit authored image, one shared atlas/mesh/draw. Nat
 
 **Fresh natural prologue on merged exact main `9174b97341637892d54d57cd942356e5fd00a577` tree `ad602daf`:** unchanged full harness [53157879023](https://github.com/zwend94/veyra-burning/actions/runs/53157879023) desktop164611511318, landscape touch164611511061 both PASS (artifacts18408753016,18408709858). Actual Begin, orders/manifest/lift/dispatch, ordinary ring/dogfight input, death/escort retry negative, same-craft chart/skip and real descent/touchdown, borrowed Hush/Stillblade no permanent flags, aid delivery and two original defense attackers, scripted Malek disarm, relay/stinger Halden/Odessa, Continue/Skip/three slots, exact stock fleet/cargo/upgrades/RPG and no page errors. Canonical fresh aid route, not every optional branch/physical/gamepad/post-Halden first hour.
 
+**#672 historical flight practice:** exact `9f774ea6aff539366ad161c05d4bed541608e857` tree dd727a72 [hosted run53158796813](https://github.com/zwend94/veyra-burning/actions/runs/53158796813) all five PASS native164614391550, fresh optional desktop164614391694/touch164614391717, fresh direct desktop164614391769/touch164614391716. Actual title/film/deck, camera and native roll4.395m both; boost charge1→.959, travel34.989/34.998m, speed202.44/202.51 vs200; original two rings3.8/3.9s, same Finch/raider/shuttle, unlocked ammo2→1 retains practice, real lock and actual homing launch advances original battle. Retry/Continue/Skip and stock campaign unchanged, zero blocked touch/page errors. Earlier native speed sample post-release corrected to active sample without changing threshold, optional/direct actual both had passed. No claim of historical capital operation, all controls, hardware/gamepad or full every-mechanic coverage.
+
 **#663 exact travel practice:** source/test `e227c824254cdbbc9b06b18558b938b061dd9964` [hosted run 53152848025](https://github.com/zwend94/veyra-burning/actions/runs/53152848025) native164595719627, desktop164595719812, touch164595719800 PASS. Real public docking and landing, eight metres drive and safe exit; original phone failed archive prompt after raised taxi (3.75m eye reach, callback refused); strict shared offer/action and exact mounted identity corrected without widening threshold. Three repeat elevated refusals then ordinary thumb walked 2.895m to grounded same floor and 1.603m reach; actual Use succeeded. Existing Cinder/Ashwater/Glassmere desktop/touch physical routes and native stale/elevated/remote rejection pass. Staged prerequisites, no new persistent rewards; no physical/fresh whole-prologue claim.
 
 **#668 fleet practice:** exact runtime/test `937426c261af08fe6d533581d77b3a99b2d11a74` tree7c32900a [hosted run53153901022](https://github.com/zwend94/veyra-burning/actions/runs/53153901022) latest desktop164604970472, touch164604971911, native164604972543 all PASS. Real changed formation and protective order, actual commissioned Stiletto launch/Recall and retained ownership/hull80/50,000 credits, duplicate/cancelled/no-op guard. Initial routes passed first Recall but second launch missed native 8s turnaround; corrected fixture waits actual remainder (~1.6s) and asserts flight before Recall. Desktop first exact install cancelled at Ubuntu apt, no gameplay result; exact job retried once and passed. Staged fleet prerequisite only, not full natural historical journey/physical hardware.
@@ -2574,6 +2588,16 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+## Named Halden rig batching — 2027-01-01
+
+PR #667. The batch covers thirteen opaque rigid body meshes on compatible named actors in place `halden` within 100 m (125 m release); gear, glow and animation are unchanged, and the shadow proxy keeps casting from the original parts.
+
+- `node tests/halden-rig-batch.mjs`: PASS. Vertex-exact animated parity (talk, walk, run), culling bound, shadow-proxy parity in both activation orders, once-only cleanup.
+- `node tests/planet-package.mjs`, `civilian-depth.mjs`, `animation.mjs`, `kharuun-waterline-render.mjs`, `kharuun-frontier.mjs`, `city-cache.mjs`: PASS.
+- `node tests/odessa-workshop.cjs phone` and `node tests/budget.cjs phone`: PASS.
+- Staged 844×390 Low workshop view, software Chromium, main then branch: 293 → 280 draws, 241 → 222 geometries, 52 → 58 textures, one heap sample each 218.3 → 205.9 MiB (single samples are noisy; no memory saving is claimed). This is not a budget scene and stays above 210 draws. [Before](docs/evidence/halden-rig-batch/before.png), [after](docs/evidence/halden-rig-batch/after.png).
+- Not verified: desktop measurement of this view, hosted Integration/Acceptance, physical devices.
+
 
 ## Moving banners and machinery — 2027-01-01
 

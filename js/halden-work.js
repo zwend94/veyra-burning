@@ -7,6 +7,7 @@ import { THREE, G, V3, clamp, angDelta } from './core.js';
 import { roots, addProvider } from './world.js';
 import { addStation } from './crowd.js';
 import { ui } from './ui.js';
+import { myShip } from './player.js';
 import { audio } from './audio.js';
 import { WORK_POSTS, STACKS, CRATE, PATROL_SPEED, PATROL_REST, stockBeat, handAt } from './halden-work-data.js';
 
@@ -18,7 +19,7 @@ const place = (site, [x, z]) => { const c = Math.cos(site.yaw), s = Math.sin(sit
 
 // The ship the player is flying, read from the same vehicle Odessa repairs.
 export function shipDamage() {
-  const v = G.veh?.type === G.ship ? G.veh : G.vehicles.find(q => q.type === G.ship);
+  const v = myShip();
   const max = v?.hullMax || v?.D?.hull;
   return v && max && v.hull < max ? Math.ceil(max - v.hull) : 0;
 }

@@ -87,8 +87,8 @@ W.updateHaldenWork(V3(site.x + 500, 0, site.z), .1); assert.equal(mesh.visible, 
 const handle = G.handles.find(q => /about your ship/.test(q.label)), opened = [];
 G.api = { shop: (...a) => opened.push(a) }; G.ship = 'kestrel';
 const { ui } = await import('../js/ui.js'), said = []; ui.toast = msg => said.push(msg);
-G.vehicles = [{ type: 'kestrel', hull: 100, hullMax: 100 }]; handle.f(); assert.deepEqual(opened, []);
-G.vehicles[0].hull = 40; assert.equal(W.shipDamage(), 60); handle.f(); assert.deepEqual(opened, [['odessa', 'serve']]);
+G.vehicles = [{ type: 'kestrel', hull: 5, hullMax: 100 }, { type: 'kestrel', owned: true, hull: 100, hullMax: 100 }]; G.veh = G.vehicles[0]; handle.f(); assert.deepEqual(opened, []);
+G.vehicles[1].hull = 40; assert.equal(W.shipDamage(), 60); handle.f(); assert.deepEqual(opened, [['odessa', 'serve']]);
 // Croy's keeper restocks the shelves, and turns back to serve whoever walks up
 const S = await import('../js/storefronts.js'), { roots } = await import('../js/world.js');
 G.npcs ??= {}; S.initStorefronts(() => { });

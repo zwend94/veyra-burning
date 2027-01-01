@@ -103,13 +103,25 @@ assert.equal(G.handles.length, HALDEN_TRANSIT_STOPS.length);
 let menu = null;
 ui.choose = o => { menu = o; }; ui.toast = noop; ui.banner = noop;
 const transitHandle = G.handles.find(h => h.label.includes('Broken Compass'));
+G.player.body.p.copy(transitHandle.pos); G.player.pos.copy(transitHandle.pos);
 transitHandle.f();
 const local = menu.opts.find(o => o.t.includes('Concord Road North Gate'));
 const beforeTransit = G.player.body.p.clone();
 G.credits = 100; ui.fade = () => Promise.resolve(false);
 assert.equal(await local.f(), false);
 assert.equal(G.credits, 100); assert.equal(G.player.body.p.distanceTo(beforeTransit), 0); assert.equal(G.frozen, false);
+ui.fade = async on => { if (on) G.flags.posts.halden = 7; return true; };
+assert.equal(await local.f(), false);
+assert.equal(G.credits, 100, 'a stale occupation fare cannot charge after liberation');
+G.flags.posts.halden = 0;
+ui.fade = async on => { if (on) G.heat = 1; return true; };
+assert.equal(await local.f(), false); assert.equal(G.credits, 100);
+G.heat = 0;
 ui.fade = () => Promise.resolve(true);
+const placeAtPoint = G.api.placeAtPoint;
+G.api.placeAtPoint = () => false;
+assert.equal(await local.f(), false); assert.equal(G.credits, 100);
+G.api.placeAtPoint = placeAtPoint;
 assert.equal(await local.f(), true);
 assert.equal(G.credits, 96); assert.equal(G.last, 'halden'); assert.equal(saves, 1);
 
@@ -133,6 +145,8 @@ const pWorker = st.workers.find(w => w.spec.duty === 'patrol');
 assert.equal(pWorker.actor.job, 'port watch', 'patrol updates to port watch on liberation');
 
 // Verify release cleans up handles and state, and re-entry works
+G.player.body.p.copy(transitHandle.pos); G.player.pos.copy(transitHandle.pos);
+transitHandle.f(); const staleTrip = menu.opts.find(o => o.t.includes('Concord Road North Gate'));
 releaseHaldenActivity();
 assert.equal(haldenActivityState(), null, 'state cleared on release');
 assert.equal(G.handles.length, 0, 'all transit handles removed on release');
@@ -140,6 +154,8 @@ assert.equal(pl.people.length, basePeopleCount, 'station actors are removed on r
 initHaldenActivity(pl);
 assert.equal(pl.people.length, basePeopleCount + HALDEN_WORK_ROSTER.length, 're-entry adds the owned station actors once');
 assert.equal(G.handles.length, HALDEN_TRANSIT_STOPS.length, 're-entry restores only the registered transit handles');
+assert.equal(await staleTrip.f(), false, 'a detached stop cannot charge against a replacement mount');
+assert.equal(G.credits, 96);
 releaseHaldenActivity();
 assert.equal(pl.people.length, basePeopleCount, 'second release removes the replacement actors');
 

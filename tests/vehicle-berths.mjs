@@ -50,7 +50,7 @@ const { updateCityTransport, releaseCityTransport } = await import('../js/transp
 const { garage, carBuyPrice } = await import('../js/garage.js');
 const { ui } = await import('../js/ui.js');
 
-const handles = [];
+const handles = []; G.handles = handles;
 let menu = null, saves = 0;
 G.api = { busy: () => false, interact(o) { const h = { ...o, remove() { handles.splice(handles.indexOf(h), 1); } }; handles.push(h); return h; }, placeAtPoint(x, y, z) { G.player.body.p.set(x, y, z); G.player.pos.set(x, y, z); }, save() { saves++; } };
 ui.choose = o => { menu = o; }; ui.toast = noop; ui.close = noop; ui.banner = noop;
@@ -58,6 +58,7 @@ G.zone = 'city'; G.mode = 'foot'; G.flags = {}; G.credits = 0; G.heat = 0;
 G.player = { alive: true, pos: V3(284, 1, 160), body: { p: V3(284, 0, 160) } }; G.frozen = false; G.crossing = false; G.prologueActive = false;
 const place = { id: 'halden', x: 160, y: 0, z: 160 }, destination = { id: TAXI_STOPS[0].id, name: 'The Anchorage', zone: 'city', spots: { spawn: { x: 2400, y: 30, z: 896 } } }; G.places = [place, destination];
 const near = V3(284, 1, 160);
+const approach = h => { G.player.body.p.copy(h.pos); G.player.pos.copy(h.pos); };
 
 // Mounted through the existing city transport frame hook, not a new one in main.js.
 updateCityTransport(near, .016);
@@ -83,9 +84,13 @@ for (const curb of [TAXI_CURB, FREIGHT_CURB]) assert.equal(solid(160 + curb[0], 
 
 // The stand sells into the existing garage record, at the existing price.
 const stand = handles.find(h => h.label === 'Browse the speeder yard');
-stand.f();
+approach(stand); stand.f();
 assert.equal(menu.opts.filter(o => /^Buy /.test(o.t) && o.off).length, YARD.length, 'no credits, no sale');
-G.credits = 2000; stand.f(); menu.opts[0].f();
+G.credits = 2000; stand.f();
+const staleSale = menu.opts[0]; G.player.body.p.x += 20; staleSale.f();
+assert.equal(G.credits, 2000, 'an offer cannot be bought away from the yard');
+approach(stand); stand.f(); menu.opts[0].f();
+menu.opts[0].f(); // repeated callback cannot execute the same sale twice
 assert.deepEqual(garage().cars, [{ m: YARD[0].model, c: YARD[0].colour }]);
 assert.equal(G.credits, 2000 - carBuyPrice(YARD[0].model)); assert.equal(saves, 1);
 assert.deepEqual(Object.keys(G.flags), ['garage'], 'no new save fields');
@@ -94,25 +99,56 @@ assert.deepEqual(Object.keys(G.flags), ['garage'], 'no new save fields');
 // moves the player through the normal placement API and saves the arrival.
 ui.fade = () => Promise.resolve(true);
 const fare = TAXI_STOPS[0].fare, beforeFare = G.credits, taxiHandle = handles.find(h => h.label === 'Board the Halden air taxi');
-taxiHandle.f(); const ride = menu.opts.find(o => o.t.includes(destination.name)); assert.ok(ride && !ride.off);
+approach(taxiHandle); taxiHandle.f(); const ride = menu.opts.find(o => o.t.includes(destination.name)); assert.ok(ride && !ride.off);
+ui.fade = async on => { if (on) G.heat = 1; return true; };
+assert.equal(await ride.f(), false);
+assert.equal(G.credits, beforeFare, 'pursuit acquired during fade cannot spend fare');
+G.heat = 0;
+ui.fade = async on => { if (on) destination.spots.spawn.x += 1; return true; };
+assert.equal(await ride.f(), false);
+assert.equal(G.credits, beforeFare, 'changed destination cannot spend fare');
+destination.spots.spawn.x -= 1;
+ui.fade = async () => true;
+const placeAtPoint = G.api.placeAtPoint;
+G.api.placeAtPoint = () => false;
+assert.equal(await ride.f(), false);
+assert.equal(G.credits, beforeFare, 'refused placement refunds fare');
+G.api.placeAtPoint = placeAtPoint;
 assert.equal(await ride.f(), true);
 assert.equal(G.credits, beforeFare - fare);
 assert.equal(G.last, destination.id); assert.equal(G.lastZone, destination.zone);
 assert.deepEqual(G.player.body.p.toArray(), [destination.spots.spawn.x, destination.spots.spawn.y, destination.spots.spawn.z]);
 assert.equal(saves, 2); assert.deepEqual(Object.keys(G.flags), ['garage'], 'transport adds no save fields');
-const freight = handles.find(h => h.label === 'Check the freight manifest'); freight.f();
+const freight = handles.find(h => h.label === 'Check the freight manifest'); approach(freight); freight.f();
 assert.match(menu.text, /machine stock|freight/i, 'freight has a bounded delivery manifest');
 
 // Distance aware, then fully released with the zone, leaving shared traffic buffers alone.
+const passengerRoot = yard.figureRoot, passengerMeshes = [...passengerRoot.children], disposed = new Set();
+for (const m of passengerMeshes) {
+  m.addEventListener('dispose', () => disposed.add(m));
+  m.geometry.addEventListener('dispose', () => disposed.add(m.geometry));
+  m.material.addEventListener('dispose', () => disposed.add(m.material));
+  m.customDepthMaterial.addEventListener('dispose', () => disposed.add(m.customDepthMaterial));
+}
+approach(taxiHandle); taxiHandle.f();
+const oldRide = menu.opts.find(o => o.t.includes(destination.name));
 updateHaldenBerths(V3(284 + HIDE_RANGE + 50, 0, 160), .05);
 assert.equal(yard.group.visible, false);
 releaseCityTransport();
 assert.equal(haldenBerthState(), null);
 assert.equal(yard.group.parent, null);
+assert.equal(passengerRoot.parent, null);
+assert.equal(passengerRoot.children.length, 0, 'offworld passenger root does not retain four figure shells');
+assert.equal(disposed.size, 10, 'four owned meshes, four shells and two private materials disposed immediately');
 assert.equal(handles.filter(h => h.label === 'Browse the speeder yard').length, 0);
 assert.equal(solid(160 + YARD[0].x, 1, 160 + YARD[0].z, .4).length, 0);
 assert.equal(sharedDisposed, 0);
-updateHaldenBerths(near, .05); releaseHaldenBerths(); // remounts cleanly
+updateHaldenBerths(near, .05);
+assert.notEqual(haldenBerthState().figureRoot, passengerRoot);
+assert.equal(haldenBerthState().figureRoot.children.length, 4, 'fresh instance group on reentry');
+assert.equal(await oldRide.f(), false, 'detached provider cannot complete the old fare');
+assert.equal(handles.filter(h => h.label === 'Browse the speeder yard').length, 1);
+releaseHaldenBerths(); // remounts cleanly
 assert.equal(haldenBerthState(), null);
 console.log('ok halden speeder berths');
 process.exit(0);

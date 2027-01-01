@@ -32,11 +32,17 @@ function compactSource(attr) {
   compactPositions.set(attr,compact);return compact;
 }
 
+// A color batch (kh-cast-render.js) redraws parts this proxy already shadows.
+function castFromColorBatch(rig, cast) {
+  for (const mesh of rig.children) if (mesh.userData.colorBatch) mesh.castShadow = cast;
+}
+
 export function clearRigShadow(rig) {
   const b = batches.get(rig);
   if (!b) return;
   b.proxy.removeFromParent(); retireGpuResource(b.proxy.geometry);
   for (const mesh of b.sources) mesh.castShadow = true;
+  castFromColorBatch(rig, true);
   batches.delete(rig);
 }
 
@@ -44,7 +50,7 @@ export function syncRigShadow(rig) {
   let b = batches.get(rig);
   if (!b) {
     const sources = [];
-    rig.traverse(mesh => { if (mesh.isMesh && mesh.castShadow) sources.push(mesh); });
+    rig.traverse(mesh => { if (mesh.isMesh && mesh.castShadow && !mesh.userData.colorBatch) sources.push(mesh); });
     // These are baked rigid procedural meshes, not arbitrary models. Reject
     // unsupported material/geometry semantics rather than alter their shadows.
     if (sources.length < 3 || sources.some(mesh => {
@@ -69,13 +75,14 @@ export function syncRigShadow(rig) {
     rig.add(proxy);
     b={sources,compact,proxy,positions,indices}; batches.set(rig,b);
   }
+  castFromColorBatch(rig, false);
   rig.updateWorldMatrix(true,true);
   inverse.copy(rig.matrixWorld).invert();
   let indexCount=0,radiusSq=0,changed=false;
   for(let i=0;i<b.sources.length;i++) {
     const mesh=b.sources[i],entry=b.compact[i];
     let visible=true;
-    for(let m=mesh;m!==rig;m=m.parent)if(!m.visible){visible=false;break;}
+    for(let m=mesh;m!==rig;m=m.parent)if(!m.visible&&!m.userData.batched){visible=false;break;}
     if(visible!==entry.visible){entry.visible=visible;changed=true;}
     if(!visible)continue;
     matrix.multiplyMatrices(inverse,mesh.matrixWorld);
