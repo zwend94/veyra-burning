@@ -2,6 +2,7 @@
 import { ODESSA_BAY_SOLIDS } from './odessa-bay-data.js';
 import { vents } from './fx.js';
 import { G, THREE, Kit, mats, sign, rng } from './core.js';
+import { drawCrate, drawGoods } from './cargo-dress.js';
 
 import {compactDistrict,COMPACT_LAYOUT,ALL_COMPACT_PARCELS} from './connected-worlds-plan.js';
 import {buildCompactSignBatches} from './compact-signs.js';
@@ -164,7 +165,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
   function crate(F, x, z, s, y = 0, col = pk([0x8a6a42, 0x6f7a5a, 0x7d8590, 0x8a4a32]), solid = true) {
     if (solid) F.col(x, z, s, s, y, y + s);
-    F.b(x, z, s, s, y, y + s, col); F.b(x, z, s + 0.04, s + 0.04, y + s * 0.42, y + s * 0.56, 0x3a3230);
+    drawCrate(F.b, x, z, s, s, y, y + s, col);
   }
   function crates(F, x, z) {
     const c = [0x8a6a42, 0x6f7a5a, 0x7d8590, 0x8a4a32];
