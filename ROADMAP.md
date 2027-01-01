@@ -145,4 +145,6 @@ Dormant expansion readiness candidate #642: enforce owner-scoped measured resour
 
 Historical flagship optional training (#641): actual Inventory filter/search over isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint; fresh staged desktop and touch routes include retry, Continue and skip. Not full interactive mechanic coverage.
 
+Fleet expansion #630: first two authored Veyran offensive corvettes operational, with distinct interception and armored assault roles. This advances the 50-vessel attack roster only 2 of 50 and preserves Tier VI strategic storage. Source and staged actual desktop/touch purchase, fit, dock, crew, helm, combat, save/Continue and departure verified; remaining 48 hulls not delivered.
+
 Owner P0 capital interior rendering separation: ordinary foot traversal uses a bounded registry-derived viewport while all helm/camera/targeting/combat modes retain live orbit. First candidate isolates submitted render groups only; live resource residency/deferred loading and paired performance acceptance remain mandatory outstanding requirements, not completed.
