@@ -425,7 +425,7 @@ export function interaction() {
   const liftEntrance = G.handles.some(h => h.noBoard && h.zone === G.zone && Math.abs(h.pos.y - P.body.p.y) <= 3.2 && Math.hypot(h.pos.x - p.x, h.pos.z - p.z) <= h.r);
   if (!liftEntrance) for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
-    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;G.api.talkCrowd(q);}};
+    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;if(q.crewTalk){document.exitPointerLock?.();q.crewTalk();}else G.api.talkCrowd(q);}};
     consider(q,witness?3:2.1,witness?-3:.8,o);
     // Only candidates actually winning selection need a retained identity.
     if(best===o)Object.assign(o,{crowdRecipient:q,crowdPlace:pl,crowdName:q.name,crowdWitness:witness});
@@ -495,10 +495,11 @@ export function releaseCapitalPlayer(pose) {
   animatePerson(rig, { speed: 0 }, .1);
   if (pose) {
     placePlayer(pose.approach.x, pose.approach.y, pose.approach.z, pose.yaw);
+    if(deck.berth&&deck.aboard){P.orbitalFootDeck=deck.berth.pl;P.body.ground=true;}
     rig.position.copy(P.body.p);
   }
   rig.visible = true;
 }
-export function placePlayer(x, y, z, yaw) { P.leap = null; P.orbitalFootDeck = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
+export function placePlayer(x, y, z, yaw) { P.leap = null; P.orbitalFootDeck = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.position.copy(P.body.p); rig.visible = true; deck.notePlacement(); }
 export function hardFoot() { report = null; P.orbitalFootDeck = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };

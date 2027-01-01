@@ -226,7 +226,17 @@ export function capitalDeploymentOffer(state,id,facility){
 }
 export function deployCapital(state,id,facility){
   const offer=capitalDeploymentOffer(state,id,facility);if(!offer.ok||!plain(state?.flags))return false;
-  const f=capitalFleet(state);f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
+  const f=capitalFleet(state);f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;
+  // Selecting a canonical hull at a public yard is independent of escort rank.
+  // Only its former incoming assignment is released; its subordinates, kits,
+  // crew and every other saved link are unchanged. Strategic boarding is separate.
+  const command=state.flags.capitalCommand;
+  if(plain(command)&&Array.isArray(command.links)&&command.links.some(link=>link?.ship===id)){
+    const links=command.links.filter(link=>link?.ship!==id),next={...command};
+    if(links.length)next.links=links;else delete next.links;
+    state.flags.capitalCommand=next;
+  }
+  state.flags.capitalFleet=f;return true;
 }
 
 export function capitalOffer(state, id, facility) {
