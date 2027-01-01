@@ -2579,15 +2579,26 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+## Halden Terrace visual overhaul — 2027-01-01
+
+The legacy first-pass measurements/screenshots below are historical, not current final candidate acceptance.
+
+- **Node checks:** `node tests/halden-visuals.mjs`, `district-looks.mjs`, `district-facades.mjs`, `native-figure-buffers.mjs`, `native-city-detail.mjs`, `city-cache.mjs` all PASS.
+- **Halden `gfx.cjs` (software Chromium, desktop quality 2):** `halden-noon` 199 draws / 1,435 ktris (`lum` 0.382, `con` 0.176, `dark` 0.001, `hot` 0); `halden-night` 199 draws / 1,412 ktris; `halden-rain` 200 draws / 1,406 ktris; `halden-dusk` 296 draws / 1,410 ktris; zero page errors.
+- **Matched desktop (960×540, quality 2) and phone (844×390, quality 0) captures:** [desktop plaza](docs/evidence/halden-visuals/desktop-plaza.png) (212 draws, 1,416 ktris) / [phone plaza](docs/evidence/halden-visuals/phone-plaza.png) (189 draws, 951 ktris); [desktop pad](docs/evidence/halden-visuals/desktop-pad.png) (203 draws, 1,417 ktris) / [phone pad](docs/evidence/halden-visuals/phone-pad.png) (190 draws, 977 ktris); [desktop market](docs/evidence/halden-visuals/desktop-market.png) (267 draws, 1,434 ktris) / [phone market](docs/evidence/halden-visuals/phone-market.png) (249 draws, 954 ktris); [desktop night](docs/evidence/halden-visuals/desktop-night.png) (199 draws, 1,425 ktris) / [phone night](docs/evidence/halden-visuals/phone-night.png) (178 draws, 963 ktris).
+- **Limits:** Software WebGL (SwiftShader) only; physical device frame rates, full `budget.cjs` CI suite, and natural playthrough remain for hosted CI and hardware verification. The phase 2 lit-window variation has Node coverage and no new screenshot.
+**Consolidated #693 recovery:** exact earlier corrected outdoor head `97d38a9` [matched hosted renders](https://github.com/zwend94/veyra-burning/actions/runs/53218880964) show readable gate and Keys Cut signs, stocked warm storefront displays and three materially distinct deck families with no stacked surface. Independent Low review still found faceted canopy lobes in the park; the subsequent bounded tree-only correction preserves native leaf normal/color, smooths shared canopy vertices, increases native leaf density and reduces spray size in one packed mesh. Exact measured city corpus 1,168,933 triangles and 60,920,986 packed bytes, SHA256 `1304520ef852b83abf206221231fb89ddcf6cd2950c7255b44ae4cacb03e93b1`; interning-off 69,901,006 bytes and exact 8,980,020 saving, unchanged 48 named actor hash/count and layout SHA256 `9e97171d6e7ba98539afe755410f8508ce996ce44331771ec3465ef2bd196e81`. Targeted park capture for refined tree, exact combined gates, physical-device validation and later #692 ambient performance remain separate. #688 combined native service/commerce/portal/resource checks passed on `5d976519`; [actual combined storefront browser run](https://github.com/zwend94/veyra-burning/actions/runs/53219105506) pending. Older [review run](https://github.com/zwend94/veyra-burning/actions/runs/53218318797) is superseded for candidate screenshots; unchanged baseline remains historical evidence.
+
+
 ## Named Halden rig batching — 2027-01-01
 
-PR #667. The batch covers thirteen opaque rigid body meshes on compatible named actors in place `halden` within 100 m (125 m release); gear, glow and animation are unchanged, and the shadow proxy keeps casting from the original parts.
+PR #667, merged. The batch covers thirteen opaque rigid body meshes on compatible named actors in place `halden` within 100 m (125 m release); gear, glow and animation are unchanged, and the shadow proxy keeps casting from the original parts.
 
 - `node tests/halden-rig-batch.mjs`: PASS. Vertex-exact animated parity (talk, walk, run), culling bound, shadow-proxy parity in both activation orders, once-only cleanup.
 - `node tests/planet-package.mjs`, `civilian-depth.mjs`, `animation.mjs`, `kharuun-waterline-render.mjs`, `kharuun-frontier.mjs`, `city-cache.mjs`: PASS.
 - `node tests/odessa-workshop.cjs phone` and `node tests/budget.cjs phone`: PASS.
 - Staged 844×390 Low workshop view, software Chromium, main then branch: 293 → 280 draws, 241 → 222 geometries, 52 → 58 textures, one heap sample each 218.3 → 205.9 MiB (single samples are noisy; no memory saving is claimed). This is not a budget scene and stays above 210 draws. [Before](docs/evidence/halden-rig-batch/before.png), [after](docs/evidence/halden-rig-batch/after.png).
-- Not verified: desktop measurement of this view, hosted Integration/Acceptance, physical devices.
+- Not verified on this note: a fresh desktop measurement of this view and physical devices. PR Integration and Acceptance passed before merge.
 
 # Halden infrastructure navigation — PR #697, 2027-01-01
 

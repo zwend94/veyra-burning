@@ -11,6 +11,7 @@ export const LOOKS = {
     metal: [0x5a5c62, 0x7d6a5a, 0x4a5458, 0x8a4a32],
     stock: [0xe0622d, 0xd9a441, 0x6fae58, 0x58d8d0, 0xe8dcc0],
     leaf: [0x5a8440, 0x74943e, 0x4a7240, 0x92a04a],
+    // Ordered cells are the native shutter and market counter identities.
     signs: [
       ['GREASE & GASKET', '#ffb45e'], ['HOT BROTH', '#ff7a4a'], ['RIVET ROW', '#ffd79a'], ['SECOND-HAND HELMS', '#58e0d8'],
       ['BRASS KETTLE', '#ffb02e'], ['NIGHT BUNKS', '#9fd0ff'], ['STITCH & PATCH', '#ff7a8a'], ['CELLS CHARGED', '#59d8ff'],

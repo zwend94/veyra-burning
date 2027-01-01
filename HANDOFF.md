@@ -13,9 +13,13 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Halden Terrace visual work, 2027-01-01
+
+Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
-Not merged or deployed. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. Hosted Integration/Acceptance and physical-device checks remain open. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
+Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
