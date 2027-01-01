@@ -1,3 +1,15 @@
+# Market Rise Tariff Freight — focused candidate (2027-01-01)
+
+`feat/market-rise-tariff-dispatch` adds the first non-Halden settlement dispatch portal at the existing Tariff House forecourt. The sign, handle and portal metadata use the existing metropolitan sign batch and transit room; the room is created only on entry and no persistent merchant, asset lease, job authority or save field is introduced.
+
+- Native `node tests/shop-portal.mjs`: PASS. All six dispatch offices now run through the exact existing courier quote, stale-callback refusal, pickup/delivery, reward/loot, rewind and cleanup checks; Tariff's ordinary physical approach and exit are covered.
+- Ordinary desktop `node tests/market-rise-dispatch.cjs desktop`: PASS. The test walks from the authored Anchorage outer point, enters Tariff House, reaches Talin Rusk, accepts the real courier job, exits to the exact forecourt and restores the same job state after Continue.
+- Ordinary landscape touch `node tests/market-rise-dispatch.cjs phone`: PASS. The real touch stick reached the front and desk, with zero blocked input and unchanged credits/cargo on acceptance.
+- Resource suites `node tests/budget.cjs phone` and `desktop`: PASS without changed ceilings. Anchorage was 167 draws / 189.8 MiB / 961k triangles in phone Low and 193 draws / 242.2 MiB / 1,367k triangles in desktop High. The transient room returned persistent room and stale-handle counts to their baseline.
+- `node tests/ci-plan.cjs`: PASS, including registration and risk routing.
+
+These are software-rendered local results. No physical-device, hardware-GPU, full natural courier journey or hosted exact-head claim is made.
+
 ## Wayfarer hierarchy #673 (owner approved final integration)
 
 Reconciled exact `80db2703e82de1d4cc88207fc643d37fd801e717` / `118f52be021efe2118fd3695da3e145d6e11d9ca`, base79a95813: [53161786656](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) all four passed, native 164623769879, desktop164623770102, landscape164623770170, portrait164623770094; exact 31 practice count, actual terminal, nested tree, expand/collapse, search, locked-giver disclosure, related/back, public waypoint, exact saved Format-2 slot and flags, reload/Continue, keyboard focus, three earlier cross-world terminal routes desktop+touch. [Required gate 53161766315](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) passed Plan/Integration/Acceptance. Earlier isolated [53161078664](https://github.com/zwend94/veyra-burning/actions/runs/53161078664) also passed all four; original diagnostic fixture failures retained. Matched screenshots attached to both runs. Final rebased candidate after #669 must pass exact mandatory gates and focused actual checks. No physical-device or production pass claimed.
@@ -2567,3 +2579,12 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+## Named Halden rig batching — 2027-01-01
+
+PR #667. The batch covers thirteen opaque rigid body meshes on compatible named actors in place `halden` within 100 m (125 m release); gear, glow and animation are unchanged, and the shadow proxy keeps casting from the original parts.
+
+- `node tests/halden-rig-batch.mjs`: PASS. Vertex-exact animated parity (talk, walk, run), culling bound, shadow-proxy parity in both activation orders, once-only cleanup.
+- `node tests/planet-package.mjs`, `civilian-depth.mjs`, `animation.mjs`, `kharuun-waterline-render.mjs`, `kharuun-frontier.mjs`, `city-cache.mjs`: PASS.
+- `node tests/odessa-workshop.cjs phone` and `node tests/budget.cjs phone`: PASS.
+- Staged 844×390 Low workshop view, software Chromium, main then branch: 293 → 280 draws, 241 → 222 geometries, 52 → 58 textures, one heap sample each 218.3 → 205.9 MiB (single samples are noisy; no memory saving is claimed). This is not a budget scene and stays above 210 draws. [Before](docs/evidence/halden-rig-batch/before.png), [after](docs/evidence/halden-rig-batch/after.png).
+- Not verified: desktop measurement of this view, hosted Integration/Acceptance, physical devices.

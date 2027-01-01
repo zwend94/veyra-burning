@@ -7,7 +7,7 @@
 
 **Phase II continuation:** `feature/cinematic-prologue-phase-2` reconciled with main `efb7078db95f92f0e790e44d58245caf3d9f5dfc` (changelog only after verified code `329573b5`), retaining the eased tutorial, Galactic Noir, shared celestial sky, registered asset loader, mobile layout and pointer-lock retry fix. This is a cinematic-only staging upgrade; actual gameplay and saves remain unchanged.
 
-Historical navigation rehearsal candidate (#676): the optional passenger-console choice directs the player to the existing bridge Navigation console to review the Veyra–Ashwater route and acknowledge Kharuun. It reuses the lift waypoint and historical checkpoints; it does not operate the capital ship or grant permanent state. Fresh desktop/touch acceptance and exact-head CI remain required before release.
+Historical navigation rehearsal candidate (#676): the optional passenger-console choice directs the player to the existing bridge Navigation console to review the Veyra–Ashwater route and acknowledge Kharuun. It reuses the lift waypoint and historical checkpoints; it does not operate the capital ship or grant permanent state. The six runtime/test blobs passed native plus direct and optional desktop/touch checks in [hosted run 53169957554](https://github.com/zwend94/veyra-burning/actions/runs/53169957554) on `0f188595`; reconciled current-main acceptance remains pending. Physical-device testing and operational historical helm/engineering remain open.
 
 ## 2026-12-31 continuation: optional evacuation aid and mechanic coverage
 

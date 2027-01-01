@@ -1,8 +1,21 @@
+# Market Rise Tariff Freight candidate (2027-01-01)
+
+Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The existing Tariff House forecourt gains one real, non-Halden courier-dispatch entrance. It uses the current transient dispatch room, `missions.offerCourier`, Format-2 job save and existing fade/return lifecycle. No new asset, permanent room, merchant, vehicle, save field, crowd, visual-overhaul file or active Halden PR file is touched.
+
+- Ordinary desktop and landscape-touch routes each enter from the authored Anchorage outer point, walk to Talin Rusk, accept the existing courier quote without advance pay/cargo, exit to the same forecourt, and Continue with the exact job seed/reward plus Anchorage recovery.
+- Native `tests/shop-portal.mjs` exercises all six dispatch offices, including the full Tariff courier pickup/delivery/payout path and stale-callback refusal.
+- Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
+- This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
+
+## Named Halden rig batching, 2027-01-01 (PR #667)
+
+Not merged or deployed. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. Hosted Integration/Acceptance and physical-device checks remain open. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 

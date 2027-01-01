@@ -3,6 +3,7 @@
 // and the existing animator; only combine its rigid mesh render work.
 import { THREE } from './core.js';
 import { figureMat } from './people.js';
+import { BODY_JOINTS, compactRigidParts } from './rig-batch.js';
 
 export function compactAshwaterContact(group) {
   const parts = [];
@@ -23,7 +24,6 @@ export function compactAshwaterContact(group) {
 // the thirteen opaque body pieces; all gear and glow keep their original
 // draw, visibility, animation, and attachment path. Unsupported imported or
 // deforming figures do not use the batch.
-const BODY_JOINTS=['hips','torso','head','armL','armR','foreL','foreR','legL','legR','shinL','shinR','footL','footR'];
 export function compactWaterlineInfantry(group) {
   const j=group?.userData?.j;
   if(!j || group.userData.figure || group.userData.cloth || !group.children[0]?.visible)return null;
@@ -38,43 +38,4 @@ export function compactWaterlineInfantry(group) {
     parts.push(m);
   }
   return compactRigidParts(group,parts,'Waterline rigid-joint infantry',2.8);
-}
-function compactRigidParts(group,parts,name,radius) {
-  const count = parts.reduce((n,m) => n+m.geometry.attributes.position.count,0);
-  const geometry = new THREE.BufferGeometry();
-  for (const k of ['position','normal','color']) {
-    const array = new Float32Array(count*3); let start=0;
-    for (const m of parts) { const src=m.geometry.attributes[k].array; array.set(src,start); start+=src.length; }
-    geometry.setAttribute(k,new THREE.BufferAttribute(array,3));
-  }
-  const indices = new Uint8Array(count*4), weights = new Uint8Array(count*4), bones=[]; let vertex=0;
-  parts.forEach((m,i) => {
-    // A bone attached to each original rigid mesh inherits exactly its
-    // original world transform, including the existing joint animation.
-    const bone = new THREE.Bone(); m.add(bone); bones.push(bone);
-    for (let j=0;j<m.geometry.attributes.position.count;j++,vertex++) {
-      indices[vertex*4]=i; weights[vertex*4]=255;
-    }
-    m.visible=false;
-  });
-  geometry.setAttribute('skinIndex',new THREE.BufferAttribute(indices,4));
-  geometry.setAttribute('skinWeight',new THREE.BufferAttribute(weights,4,true));
-  const mesh=new THREE.SkinnedMesh(geometry,figureMat);
-  mesh.name=name;
-  mesh.castShadow=mesh.receiveShadow=true;
-  // The appended render mesh is not the animator's first child (the rig).
-  // Positions are deliberately joint-local, so each inverse bind is identity.
-  // Attached mode cancels the mesh world transform each frame: the original
-  // world position = jointWorld * jointLocal. Normals use the same transform.
-  group.add(mesh);
-  const skeleton=new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4()));
-  mesh.bind(skeleton,new THREE.Matrix4());
-  // Conservative local standing/gesture bound for the same 1.66–1.78m rigs.
-  mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),radius);
-  let disposed=false;
-  return () => {
-    if(disposed)return; disposed=true;
-    mesh.removeFromParent(); geometry.dispose(); skeleton.dispose();
-    parts.forEach((m,i)=>{bones[i].removeFromParent();m.visible=true;});
-  };
 }

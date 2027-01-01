@@ -6,6 +6,26 @@ const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');const {REGIONS,CAMPAIGN,CHARTER_FIELD,CHARTER_START,CHARTER_RECOMMENDATIONS,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
 const {sidePoint,studyFor,charterAftermath}=await import('../js/elyndra-studies.js');
+const {buildElyndraPad,elyndraPadFamily}=await import('../js/elyndra-pad-kit.js');
+assert.deepEqual(REGIONS.map(r=>elyndraPadFamily(r.kind)),['civic','survey','service','survey','survey','service']);
+{const {Kit}=await import('../js/core.js'),layouts=new Map();
+ for(const r of REGIONS){
+  const k=new Kit();buildElyndraPad(k,0,0,0,r.kind,{trim:0x335b62,glow:0x74e2da});
+  // The deck surface is every upward face between the joint depth and the finished level.
+  const faces=[];let area=0;
+  for(const {p} of k.l)for(let i=0;i<p.length;i+=9){
+   const t=[[p[i],p[i+2]],[p[i+3],p[i+5]],[p[i+6],p[i+8]]],ys=[p[i+1],p[i+4],p[i+7]];
+   const up=((t[1][1]-t[0][1])*(t[2][0]-t[0][0])-(t[1][0]-t[0][0])*(t[2][1]-t[0][1]))/2;
+   if(up>0&&Math.min(...ys)>-.021&&Math.max(...ys)<.011){faces.push(t);area+=up;}}
+  assert.ok(Math.abs(area-(34*34-30))<.5,`${r.id} deck covers its support up to the plaza: ${area}`);
+  const side=(a,b,x,z)=>(b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]);
+  for(let x=-16.87;x<17;x+=1.31)for(let z=-16.83;z<17;z+=1.27){if(x>16&&Math.abs(z)<15)continue;
+   const hits=faces.filter(([a,b,c])=>{const q=[side(a,b,x,z),side(b,c,x,z),side(c,a,x,z)];return q.every(v=>v>0)||q.every(v=>v<0);}).length;
+   assert.equal(hits,1,`${r.id} deck at ${x.toFixed(2)},${z.toFixed(2)}`);}
+  for(const {p} of [...k.l,...k.g])for(let i=1;i<p.length;i+=3)assert.ok(p[i]<.08,'nothing on the deck trips a walker');
+  layouts.set(elyndraPadFamily(r.kind),faces.length);
+ }
+ assert.equal(new Set(layouts.values()).size,3);}
 const {buildElyndraScene}=await import('../js/elyndra-scene.js');const {surfaceFor,orbitFor,registerOrbit,orbitJump,planetTransit,findPlace,savedPlace,prepareZone}=await import('../js/universe.js');
 const {groundAt,solid,lineClear,addProvider,setFloor,moveBody}=await import('../js/world.js');const {merchant}=await import('../js/merchants.js');
 await import('../js/veyra.js');await import('../js/kharuun.js');await import('../js/elyndra.js');
@@ -93,6 +113,23 @@ dressing.update(V3(-10,8,39));await flush();assert.equal(leased[1],'metro-transi
 const refused=createElyndraDressing(galleryParent,s,async()=>{throw Error('offline');});refused.update(V3(-6,8,-48));await flush();assert.equal(tableFallback.visible,true);refused.dispose();
 let respond;const pending=new Promise(r=>respond=r),lateDressing=createElyndraDressing(galleryParent,s,()=>pending);lateDressing.update(V3(-6,8,-48));await flush();lateDressing.dispose();respond({scene:new THREE.Group(),release(){releases++;}});await flush();assert.equal(releases,3);assert.equal(galleryParent.children.length,0);assert.equal(tableFallback.visible,true);
 console.log(JSON.stringify({elyndraStaticMinimumDraws:min,elyndraStaticPeakTriangles:max,boxes:s.boxes.length}));s.dispose();assert.equal(skyFreed,1,'the sky material leaves with the world');undo();unbox();
+// Landing-deck fittings, mounted from the real models at all six settlements.
+{
+ const {readFile:read}=await import('node:fs/promises'),{PAD_PROPS}=await import('../js/elyndra-asset-catalog.js'),{createAssetLibrary}=await import('../js/asset-library.js'),{placeAssets}=await import('../js/asset-places.js');
+ const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await read(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+ const original=buildElyndraScene(),unfloor=setFloor(ELYNDRA,groundHeight),unsolid=addProvider(ELYNDRA,(x,z,r,out)=>out.push(...original.boxes)),zone=G.zone;G.zone=ELYNDRA;
+ for(const r of REGIONS){
+  const [px,py,pz]=padPoint(r),near=PAD_PROPS.filter(q=>Math.hypot(q.at[0]-px,q.at[1]-pz)<40),parent=new THREE.Group(),clear=()=>{
+   for(let u=-13;u<=16;u+=1)for(let v=-13;v<=13;v+=1)if(Math.hypot(u,v)<14||u>0)assert.equal(solid(px+u,py+1,pz+v,.35,.75).length,0,`${r.id} landing circle and approach at ${u},${v}`);};
+  clear();for(const q of near)if(q.y===py)assert.equal(solid(q.at[0],py+.5,q.at[1],.2,.3).length,0,`${r.id} ${q.id} stands on free deck`);
+  const placed=placeAssets({parent,zone:ELYNDRA,rows:near,ground:groundHeight,manifest:lib.listing,acquire:lib.get,quality:()=>0});
+  placed.update(0,V3(px,py+1.7,pz));assert.equal(await placed.ready,near.length,r.id+' fittings mount');clear();
+  for(const model of placed.group.children){const b=new THREE.Box3().setFromObject(model);assert.ok(b.min.x>px-17&&b.max.x<px+16&&b.min.z>pz-17&&b.max.z<pz+17,`${r.id} ${model.userData.placementId} stays on the deck`);assert.ok(Math.abs(b.min.y-py)<.02||b.min.y>py+.7,'rests on the deck or the crate below');}
+  assert.ok(solid(px-13.6,py+.5,pz-15.6,.2,.3).length,'fuel skid is solid');
+  placed.dispose();assert.equal(parent.children.length,0);assert.equal(solid(px-13.6,py+.5,pz-15.6,.2,.3).length,0,'colliders leave with the models');
+ }
+ original.dispose();unsolid();unfloor();G.zone=zone;
+}
 let f=cleanElyndra({step:-2,choice:'unknown'});assert.equal(f.step,0);assert.equal(f.choice,undefined);assert.equal(progress(f,'silent-basin'),false);for(let i=0;i<6;i++){assert.equal(progress(f,CAMPAIGN[i].region),true);assert.equal(dailySurvey(f,CAMPAIGN[i].region,200),true);assert.equal(dailySurvey(f,CAMPAIGN[i].region,200),false);}assert.equal(progress(f,'crownwater','invalid'),false);assert.equal(progress(f,'crownwater','sealed'),true);assert.equal(rank(f),'Charter keeper');assert.equal(progress(f,'crownwater','licensed'),false);assert.deepEqual(cleanElyndra(f),f);assert.equal(dailySurvey(f,'crownwater',201),true);assert.equal(dailySurvey(f,'crownwater',200),false);
 G.places=[];orb.init({});assert.equal(G.places.length,2);for(const pl of G.places){assert.ok(pl.cap.alive&&pl.pads.length>0);assert.equal(savedPlace(G.places,pl.id,EORBIT),pl);assert.equal(merchant(pl.id+'-supply').zone,EORBIT);}
 console.log('Elyndra registration, six physical sites, terrain budget, independent campaign and scoped orbit checks passed.');
@@ -175,7 +212,7 @@ assert.equal(G.handles.length,84);/* 60 plus Emberstrand: 18 places and 6 reside
  assert.equal(draws,6);assert.equal(tris,2008);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,40172+manifest.find(a=>a.id==='pump-skid').bytes);
  let staticDraws=0,staticTris=0;original.group.traverseVisible(o=>{if(o.isMesh){staticDraws++;staticTris+=drawn(o);}});
  let nearestDraws=0,nearestTris=0;nearestRoot.traverseVisible(o=>{if(o.isMesh){nearestDraws++;nearestTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
- assert.equal(staticDraws,24);assert.equal(staticTris,64942);/* includes the always-drawn Emberstrand terrain patch (1 draw, 1,456 triangles), the plants and the ground cover (1 draw each); the level sea floor is drawn as large quads */assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
+ assert.equal(staticDraws,24);assert.equal(staticTris,67742);/* includes the always-drawn Emberstrand terrain patch (1 draw, 1,456 triangles), the plants and the ground cover (1 draw each); the level sea floor is drawn as large quads */assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
  assert.ok(staticDraws+draws+nearestDraws<35&&staticTris+tris+nearestTris<145000,'complete local region and both existing lease streams within previous limits');
  assert.deepEqual(boxesAt(),beforeCollision);
  const walker={p:V3(676,6,615),v:V3(),w:.32,h:1.75,ground:true};

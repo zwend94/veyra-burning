@@ -1,4 +1,10 @@
+## Owner Policy — January 1, 2027
+
+All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
+
 **Wayfarer encyclopedia (#673; owner approved merge after final checks, not yet deployed):** Nine collapsible categories and 38 nested topics, registry-backed search, articles, related navigation and public waypoints. Required CI and focused native plus actual desktop/landscape-touch/portrait-touch checks passed on `80db2703`; final current-base verification remains required. Original terminal sites, marker, feature flag and Format-2 saves are preserved.
+
+**Market Rise Tariff Freight (candidate; not merged):** the existing Anchorage forecourt now has one playable courier-dispatch destination using the shared transient settlement-room and mission/save contract. It advances Connected World milestones 3/4 and provides the first non-Halden reuse point for future planetary settlement services without adding assets, a permanent room or a save schema. Scoped native, ordinary desktop/touch and unchanged city budget evidence is in [QA](QA_REPORT.md#market-rise-tariff-freight--focused-candidate-2027-01-01); physical-device and full route acceptance remain open.
 
 **2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](docs/CONVERGENCE.md).
 
