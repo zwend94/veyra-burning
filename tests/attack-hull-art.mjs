@@ -4,7 +4,8 @@ const {THREE}=await imp('core.js');
 const keepClear=new THREE.Box3(new THREE.Vector3(-47.98,.02,-109.98),new THREE.Vector3(47.98,28.98,64.98));
 const triangle=new THREE.Triangle();
 const {ATTACK_HULL_ART,buildAttackHullPreview}=await imp('attack-hull-art.js');
-assert.equal(Object.keys(ATTACK_HULL_ART).length,2);
+assert.equal(Object.keys(ATTACK_HULL_ART).length,10);
+assert.deepEqual(Object.keys(ATTACK_HULL_ART),['veyra','kharuun','elyndra','chandra','habes'].flatMap(planet=>['a','b'].map(suffix=>planet+'-attack-corvette-'+suffix)));
 const profiles=new Set(),fingerprints=new Set();
 for(const [id,d] of Object.entries(ATTACK_HULL_ART)){
  profiles.add(d.profile);let bounds,prev=0;const checks=[];
@@ -35,7 +36,7 @@ for(const [id,d] of Object.entries(ATTACK_HULL_ART)){
  assert.equal(d.mountPads.length,4);assert.equal(new Set(d.mountPads.map(p=>p.join())).size,4);
  fingerprints.add(bounds.join());console.log(id,JSON.stringify(checks));
 }
-assert.equal(profiles.size,2);assert.equal(fingerprints.size,2);
+assert.equal(profiles.size,10);assert.equal(fingerprints.size,10);
 assert.throws(()=>buildAttackHullPreview('missing',0),RangeError);
 console.log('attack hull native visual checks passed (no deployed gameplay claim)');
 

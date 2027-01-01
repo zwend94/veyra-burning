@@ -5,6 +5,7 @@ import { PLANNED_HULLS, builderName, plannedHull, hullProbe } from './capital-hu
 import { buildDeck } from './capital-deck.js';
 import { SOVEREIGN_ART, SOVEREIGN_PALETTE, authorSovereignShell } from './sovereign-carrier-art.js';
 import { ATTACK_HULL_ART, ATTACK_ART_PALETTE, authorAttackHull } from './attack-hull-art.js';
+import { ATTACK_CAPITAL_DEFS, buildAttackCapitalFitout } from './attack-capital-fitout.js';
 import { ATTACK_CORVETTE_DEFS, buildAttackCorvetteFitout } from './attack-corvette-fitout.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
@@ -1009,6 +1010,7 @@ BUILD[builderName(SOVEREIGN_ART.id)] = ownedSovereign;
 // The planned hulls share the walkable dock and chain their own rooms behind it.
 for (const id of PLANNED_HULLS) BUILD[builderName(id)] = () => plannedHull(id, Ship, buildDock);
 for (const id of Object.keys(ATTACK_CORVETTE_DEFS)) BUILD[builderName(id)] = quality => buildAttackCorvetteFitout(id,quality,Ship,buildDock);
+for (const id of Object.keys(ATTACK_CAPITAL_DEFS)) BUILD[builderName(id)] = quality => buildAttackCapitalFitout(id,quality,Ship,buildDock);
 // Capital hulls are immutable in local coordinates; destruction animates their
 // groups, not their vertices. Keep every geometry/attribute and tint independent
 // for GPU disposal and appearance, but share byte-identical CPU position/normal
