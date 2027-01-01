@@ -8,7 +8,7 @@ const route=[
   ['bridgeLift','Ride the lift aft',null,'bridgeDispatch'],
   ['bridgeDispatch','Confirm the flight dispatch','Launch the Finch','flight'],
 ];
-exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false,flightPractice=false}={})=>{
+exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false,flightPractice=false,navigation=false}={})=>{
   const ensureDriver=async()=>{if(!await p.evaluate(()=>!!window.B?.inp)){
     await p.addScriptTag({path:path.join(__dirname,'bot.js')});
     await p.waitForFunction(()=>window.B?.inp,null,{polling:50});
@@ -58,7 +58,24 @@ exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false,flightPrac
     const reached=await approach(id,prompt);
     if(choice){assert.equal(reached.dialog,true,JSON.stringify(reached));
       for(let i=0;i<8&&await p.locator('.talk button.next:visible').count();i++){await p.waitForTimeout(220);await click(p.locator('.talk button.next:visible'));}
-      await click(p.locator('.talk button.opt').filter({hasText:practice&&id==='bridgeManifest'?'Review the field kit and route first':choice}));
+      await click(p.locator('.talk button.opt').filter({hasText:navigation&&id==='bridgeManifest'?'Mark Navigation and review the convoy route':practice&&id==='bridgeManifest'?'Review the field kit and route first':choice}));
+    }
+    if(navigation&&id==='bridgeManifest'){
+      assert.equal(await stage(),'bridgeNavigation');
+      const mark=await p.evaluate(()=>({target:VB.prologue.historicalDeck.map.target,pos:VB.P.pos.toArray(),at:VB.prologue.markers()[0].pos.toArray()}));
+      assert.equal(mark.target,'briefCapitalNav');assert.ok(Math.hypot(mark.pos[0]-mark.at[0],mark.pos[2]-mark.at[2])>3.4,'must walk to the distinct real nav console');
+      await onReached(id,'bridgeNavigation');await ensureDriver();
+      const start=await p.evaluate(()=>VB.P.pos.toArray());
+      const visited=await approach('bridgeNavigation','Review the convoy route');assert.ok(visited.dialog,JSON.stringify(visited));if(touch)assert.ok(visited.used?.act);
+      const walked=await p.evaluate(start=>Math.hypot(VB.P.pos.x-start[0],VB.P.pos.z-start[2]),start);assert.ok(walked>1,'actual physical nav walk');
+      for(let i=0;i<8&&await p.locator('.talk button.next:visible').count();i++)await click(p.locator('.talk button.next:visible'));
+      await click(p.locator('.talk button.opt').filter({hasText:'Keep the route open for another review'}));assert.equal(await stage(),'bridgeNavigation','review alone cannot complete');
+      await approach('bridgeNavigation','Review the convoy route');for(let i=0;i<8&&await p.locator('.talk button.next:visible').count();i++)await click(p.locator('.talk button.next:visible'));
+      await p.shot('historical-navigation-'+(touch?'phone':'desktop')+'-route');
+      await click(p.locator('.talk button.opt').filter({hasText:'Confirm Ashwater on Kharuun and mark the lift'}));assert.equal(await stage(),'bridgeLift');
+      assert.equal(await p.evaluate(()=>VB.prologue.historicalDeck.map.target),'briefCapitalTransitFore');
+      console.log('actual navigation waypoint walk metres',walked,'and lift marker confirmed');
+      await onReached('bridgeNavigation','bridgeLift');continue;
     }
     if(practice&&id==='bridgeManifest'){assert.equal(await stage(),'bridgeInventory');await onReached(id,'bridgeInventory');await review();continue;}
     assert.equal(await stage(),next,JSON.stringify(reached));

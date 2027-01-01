@@ -10,12 +10,20 @@ require('./lib.cjs').run(async p=>{
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await run(.3);
   const start=await p.go(()=>({pos:VB.P.body.p.toArray(),zone:VB.G.zone,ground:VB.P.body.ground,mode:VB.G.mode}));
   p.ok(start.zone==='city'&&start.mode==='foot'&&start.ground&&Math.hypot(start.pos[0]-284,start.pos[2]-160)<1,'actual fresh Halden pad spawn');
+  const choose=async name=>{
+    // The landscape map's details card can use the entire short list area.
+    // Use the visible destination-search control and an ordinary finger tap,
+    // then clear the card before choosing a different destination.
+    if(phone){await p.tap('.map .destination-search');await p.locator('.map .destination-search').fill(name);await wait(180);}
+    await press('.map .places li b:text-is("'+name+'")');
+  };
   await map();
   await press('.map .layers button:text-is("All levels")');
   for(const [name,lift] of [['Tally Walk','Legation service lift'],['Plaza upper walk','Boulevard lift'],['Ministry observation deck','Ministry lift']]){
-    await press('.map .places li b:text-is("'+name+'")');
+    await choose(name);
     const steps=await p.go(()=>[...document.querySelectorAll('.map .pick .route li')].map(e=>e.textContent));
     p.ok(steps.some(t=>/Follow the city street to the Dominion Quarter/.test(t))&&steps.some(t=>t.includes(lift)),'ordinary map '+name+' composes the Halden street and correct lift: '+steps.join(' | '));
+    if(phone&&name!=='Ministry observation deck'){await press('.map .pick button:text-is("Clear")');p.ok(await p.locator('.map .pick').isHidden(),'touch Clear releases the previous route card');}
   }
   await p.shot('halden-navigation-'+(phone?'touch':'desktop'));
   await press('.map .pick button:text-is("Set waypoint")');await run(.2);
@@ -30,6 +38,6 @@ require('./lib.cjs').run(async p=>{
   };
   await walk(276,160);await walk(284,160);
   if(phone)p.ok(await p.evaluate(()=>B.used.stick>0),'coarse-touch movement uses the visible joystick');
-  await map();await press('.map .layers button:text-is("All levels")');await press('.map .places li b:text-is("Tally Walk")');
+  await map();await press('.map .layers button:text-is("All levels")');await choose('Tally Walk');
   p.ok((await p.locator('.map .pick .route').innerText()).includes('Legation service lift'),'route reopens after pad reentry');
 },{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1;});
