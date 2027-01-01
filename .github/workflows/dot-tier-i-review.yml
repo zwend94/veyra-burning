@@ -1,0 +1,62 @@
+name: Regional attack corvette exact review evidence
+on:
+  push:
+    branches: [dot/review-tier-i-refined-97864e59]
+permissions:
+  contents: read
+jobs:
+  routes:
+    name: Ordinary regional route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        planet: [kharuun, elyndra, chandra, habes]
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 97864e59edba7f1ab5f1cc58a1b68876b96c4c34
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact original staged player input and resource route
+        shell: bash
+        env:
+          PLANET: ${{ matrix.planet }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          git log -1 --format='%H %T'
+          test "$(git rev-parse HEAD)" = 97864e59edba7f1ab5f1cc58a1b68876b96c4c34
+          if [ "$PROFILE" = desktop ]; then hull=a; else hull=b; fi
+          mkdir -p evidence
+          node tests/attack-corvettes-browser.cjs "$PROFILE" "$hull" "$PLANET" 2>&1 | tee evidence/route.log
+          git diff --exit-code -- tests/baseline.json
+      - name: Preserve actual screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: regional-hull-${{ matrix.planet }}-${{ matrix.profile }}
+          path: |
+            tests/shots/*.png
+            evidence/route.log
+          if-no-files-found: warn
