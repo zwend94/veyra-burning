@@ -2543,11 +2543,10 @@ Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
 ## Named Halden rig batching — 2027-01-01
 
-Branch `fix/halden-rig-render-batch`; scoped source change only. The named-rig batch guards imported/deforming/cloth rigs and batches only thirteen opaque rigid body meshes, preserving original mesh and triangle data, procedural pose, gear and shadows. It is distance/visibility scoped and releases once-only.
+PR #667. The batch covers thirteen opaque rigid body meshes on compatible named actors in place `halden` within 100 m (125 m release); gear, glow and animation are unchanged, and the shadow proxy keeps casting from the original parts.
 
-- `node tests/halden-rig-batch.mjs`: PASS. Repeat activation, 13-to-1 body submissions, unsupported-rig fallback and once-only cleanup.
-- `node tests/civilian-depth.mjs`: PASS. Existing Halden routes, arrivals, dwell stops, merchant save and crowd-overlap profiles remain.
-- `node tests/animation.mjs`: PASS.
-- `node tests/odessa-workshop.cjs phone`: PASS. All five Odessa counters, the existing dialogue/shop sheets, room quality swap, zone teardown and save recovery pass with zero page errors.
-- Staged software Chromium 844×390 Low fixture: before 293 draws/216.6 MiB, after 279 draws/206.0 MiB. This is a matched diagnostic, not an ordinary-input campaign, fixed budget-suite, hardware-GPU or physical-device verdict.
-- CI plan base/main to candidate is broad and reports deterministic plus browser smoke areas; final hosted acceptance remains pending.
+- `node tests/halden-rig-batch.mjs`: PASS. Vertex-exact animated parity (talk, walk, run), culling bound, shadow-proxy parity in both activation orders, once-only cleanup.
+- `node tests/planet-package.mjs`, `civilian-depth.mjs`, `animation.mjs`, `kharuun-waterline-render.mjs`, `kharuun-frontier.mjs`, `city-cache.mjs`: PASS.
+- `node tests/odessa-workshop.cjs phone` and `node tests/budget.cjs phone`: PASS.
+- Staged 844×390 Low workshop view, software Chromium, main then branch: 293 → 280 draws, 241 → 222 geometries, 52 → 58 textures, one heap sample each 218.3 → 205.9 MiB (single samples are noisy; no memory saving is claimed). This is not a budget scene and stays above 210 draws. [Before](docs/evidence/halden-rig-batch/before.png), [after](docs/evidence/halden-rig-batch/after.png).
+- Not verified: desktop measurement of this view, hosted Integration/Acceptance, physical devices.

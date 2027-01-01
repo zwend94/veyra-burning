@@ -13,7 +13,15 @@ globalThis.matchMedia=()=>({matches:false,addEventListener:noop});globalThis.inn
 
 const {G,THREE,V3}=await import('../js/core.js');
 const {makePerson,animatePerson,LOOKS,figureMat}=await import('../js/people.js');
-const {syncNamedCivilian,clearNamedCivilian}=await import('../js/kh-cast-render.js');
+const {syncNamedCivilian,clearNamedCivilian}=await import('../js/rig-batch.js');
+const {syncRigShadow,clearRigShadow}=await import('../js/rig-shadow.js');
+
+const shadowOf=g=>{
+  syncRigShadow(g);
+  const proxy=g.children.find(m=>m.name==='namedRigShadow'), geo=proxy.geometry, count=geo.drawRange.count;
+  return [...geo.index.array.slice(0,count)].map(i=>[0,1,2].map(k=>geo.attributes.position.array[i*3+k].toFixed(4)).join());
+};
+const casters=g=>{let n=0;g.traverseVisible(m=>{if(m.isMesh&&m.castShadow)n++;});return n;};
 
 G.zone='city'; G.flags={}; G.mode='foot';
 const visibleMeshes=g=>{const a=[];g.traverseVisible(m=>{if(m.isMesh)a.push(m)});return a};
@@ -36,15 +44,29 @@ for(const id of ['odessa','quill','brannik','ledger']){
   for(const pose of [{talk:true},{speed:2},{speed:6}]){
     for(let i=0;i<30;i++)animatePerson(g,pose,1/60);
     g.updateMatrixWorld(true);
-    const mesh=bodyAfter[0];
-    for(let i=0;i<mesh.geometry.attributes.position.count;i++){
-      const source=V3().fromBufferAttribute(mesh.geometry.attributes.position,i);
-      mesh.applyBoneTransform(i,source); source.applyMatrix4(mesh.matrixWorld);
-      const boneIndex=mesh.geometry.attributes.skinIndex.getX(i);
-      assert.ok(source.length()>=0,id+' animated batch remains finite');
-      assert.ok(boneIndex>=0&&boneIndex<13,id+' bone identity is intact');
+    const mesh=bodyAfter[0], position=mesh.geometry.attributes.position;
+    mesh.skeleton.update();
+    for(let i=0;i<position.count;i++){
+      const part=mesh.skeleton.bones[mesh.geometry.attributes.skinIndex.getX(i)].parent;
+      const expected=V3().fromBufferAttribute(position,i).applyMatrix4(part.matrixWorld);
+      const local=V3().fromBufferAttribute(position,i); mesh.applyBoneTransform(i,local);
+      assert.ok(mesh.boundingSphere.containsPoint(local),id+' stays inside its culling bound');
+      assert.ok(local.applyMatrix4(mesh.matrixWorld).distanceTo(expected)<1e-4,id+' follows its animated joint');
     }
   }
+
+  // Shadow proxy made with the batch active must match the unbatched shadow.
+  const batched=shadowOf(g);
+  assert.equal(casters(g),1,id+' casts only through the shadow proxy');
+  clearRigShadow(g);clearNamedCivilian(g);
+  assert.deepEqual(batched,shadowOf(g),id+' batched and unbatched shadows match');
+  // Proxy first, batch second: the next sync must stop the batch casting.
+  syncNamedCivilian(g);
+  assert.deepEqual(shadowOf(g),batched,id+' keeps its shadow when batched later');
+  assert.equal(casters(g),1,id+' does not double-cast');
+  clearRigShadow(g);
+  assert.ok(g.children.find(m=>m.userData.colorBatch).castShadow,id+' batch casts without a proxy');
+
   clearNamedCivilian(g);clearNamedCivilian(g);
   assert.equal(visibleMeshes(g).filter(m=>m.material===figureMat).length,13,id+' restores every body mesh');
   g.removeFromParent();

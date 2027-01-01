@@ -13,7 +13,7 @@ import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import { prepareHallShopShadows } from './shop-accessibility.js';
-import { syncNamedCivilian, clearNamedCivilian } from './kh-cast-render.js';
+import { syncNamedCivilian, clearNamedCivilian } from './rig-batch.js';
 import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
 import { remark } from './deeds.js';
 import { protectedCrew, advanceCrewDuty } from './capital-crew.js';
