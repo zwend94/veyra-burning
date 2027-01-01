@@ -4,6 +4,10 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Named Halden rig batching, 2027-01-01 (PR #667)
+
+Not merged or deployed. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. Hosted Integration/Acceptance and physical-device checks remain open. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
+
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
 Branch `feature/visual-overhaul-4-cockpits`, draft PR, not merged or deployed. Independent of parts 1 to 3.

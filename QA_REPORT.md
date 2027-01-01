@@ -2567,3 +2567,12 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+## Named Halden rig batching — 2027-01-01
+
+PR #667. The batch covers thirteen opaque rigid body meshes on compatible named actors in place `halden` within 100 m (125 m release); gear, glow and animation are unchanged, and the shadow proxy keeps casting from the original parts.
+
+- `node tests/halden-rig-batch.mjs`: PASS. Vertex-exact animated parity (talk, walk, run), culling bound, shadow-proxy parity in both activation orders, once-only cleanup.
+- `node tests/planet-package.mjs`, `civilian-depth.mjs`, `animation.mjs`, `kharuun-waterline-render.mjs`, `kharuun-frontier.mjs`, `city-cache.mjs`: PASS.
+- `node tests/odessa-workshop.cjs phone` and `node tests/budget.cjs phone`: PASS.
+- Staged 844×390 Low workshop view, software Chromium, main then branch: 293 → 280 draws, 241 → 222 geometries, 52 → 58 textures, one heap sample each 218.3 → 205.9 MiB (single samples are noisy; no memory saving is claimed). This is not a budget scene and stays above 210 draws. [Before](docs/evidence/halden-rig-batch/before.png), [after](docs/evidence/halden-rig-batch/after.png).
+- Not verified: desktop measurement of this view, hosted Integration/Acceptance, physical devices.
