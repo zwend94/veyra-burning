@@ -100,9 +100,12 @@ for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'imme
 LIST.push(['prologue-hush-desktop','prologue-hush.cjs','desktop','240'],['prologue-hush-phone','prologue-hush.cjs','phone','240']);
 LIST.push(...['desktop','phone'].flatMap(device=>[['prologue-rover-'+device,'prologue-rover.cjs',device,'240'],['prologue-rover-skip-'+device,'prologue-rover.cjs',device,'skip','240']]));
 LIST.push(...['desktop','phone'].map(device=>['prologue-projectile-'+device,'prologue-projectile.cjs',device,'240']));
+LIST.push(...['desktop','phone'].map(device=>['prologue-flight-practice-'+device,'prologue-flight-practice.cjs',device,'240']));
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);
+LIST.push(...['desktop','phone'].map(profile=>['render-lifecycle-static-city-'+profile,'render-lifecycle-static-city.cjs',profile,'360']));
+LIST.push(['node-city-detail-residency','city-detail-residency.mjs'],['node-native-city-detail','native-city-detail.mjs'],...['desktop','phone'].map(profile=>['city-detail-browser-'+profile,'city-detail-browser.cjs',profile,'360']));
 LIST.push(['node-gpu-sweep', 'gpu-sweep.mjs']);
 LIST.push(['node-surface-overlaps','surface-overlaps.mjs'],['node-pack-surface','pack-surface.mjs']);
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
@@ -166,6 +169,8 @@ LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['d
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
 LIST.push(['node-wayfarer-exercises','tutorial-exercises.mjs'],...['desktop','phone'].map(profile=>['wayfarer-services-save-'+profile,'wayfarer-services-save.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-capital-exercises-'+profile,'wayfarer-capital-exercises.cjs',profile,'240']));
+LIST.push(...['desktop','phone'].map(profile=>['wayfarer-travel-exercises-'+profile,'wayfarer-travel-exercises.cjs',profile,'240']));
+LIST.push(...['desktop','phone'].map(profile=>['wayfarer-fleet-exercises-'+profile,'wayfarer-fleet-exercises.cjs',profile,'240']));
 LIST.push(['node-wayfarer-codex','wayfarer-codex.mjs'],['node-wayfarer-terminal','wayfarer-terminal.mjs'],...['desktop','phone'].map(profile=>['wayfarer-terminal-'+profile,'wayfarer-terminal-browser.cjs',profile]));
 LIST.push(['node-faction-work-journal','faction-work-journal.mjs'],...['desktop','phone'].map(profile=>['faction-work-journal-'+profile,'faction-work-journal.cjs',profile,'240']));
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
