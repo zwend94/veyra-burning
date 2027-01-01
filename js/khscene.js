@@ -2,6 +2,7 @@ import { setSkyLight } from './sky-light.js';
 import {indexStaticBatch} from './static-buffers.js';
 import {graphicsLevel} from './graphics-quality.js';
 import {createNaturalSet, fillPatch} from './natural-scatter.js';
+import {createMeadow, pavedMask, boxLookup} from './ground-cover.js';
 import {buildGreen} from './khgreen-geometry.js';
 import { buildFrontier } from './khfrontier-geometry.js';
 // Kharuun's look: chunked terrain, rock and scrub, Ashwater and the landmarks, the sky and the dust. Everything made here is
@@ -204,17 +205,6 @@ function horizonEast(K) {
     n++; const r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25 - (n % 7) * .45; // stepped, so overlapping ring rocks never top out level
     prism(K, x, y, z, r, h * .55 + 20, R.rust, rr, 11); if (rr() < .7) prism(K, x + rr() * 20 - 10, y + h * .55 + 20, z + rr() * 20 - 10, r * (.3 + rr() * .4), h * .45, R.rose, rr, 9);
   }
-}
-function boulderGeo(seed) {
-  const g = new THREE.IcosahedronGeometry(1, 1), a = g.attributes.position, r = mulberry(seed), seen = new Map(), col = new Float32Array(a.count * 3);
-  for (let i = 0; i < a.count; i++) { const key = a.getX(i).toFixed(2) + a.getY(i).toFixed(2) + a.getZ(i).toFixed(2); let k = seen.get(key); if (k === undefined) seen.set(key, k = .68 + r() * .6); a.setXYZ(i, a.getX(i) * k, a.getY(i) * k * .72, a.getZ(i) * k); col.set([1, 1, 1], i * 3); }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
-}
-// dry thorn: a fan of thin blades
-function tuftGeo() {
-  const v = [], col = [], r = mulberry(31), base = new THREE.Color(0x6a4a2a), tip = new THREE.Color(0xc2a060);
-  for (let i = 0; i < 26; i++) { const a = r() * 6.283, lean = .25 + r() * .75, h = .45 + r() * .65, x = Math.cos(a) * lean * h, z = Math.sin(a) * lean * h, w = .035, px = -Math.sin(a) * w, pz = Math.cos(a) * w; v.push(px, 0, pz, x, h, z, -px, 0, -pz); col.push(...base.toArray(), ...tip.toArray(), ...base.toArray()); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3)); g.computeVertexNormals(); return g;
 }
 
 // ---------------------------------------------------------------- Ashwater
@@ -455,39 +445,31 @@ export function buildScene() {
   for (const m of MESAS) boxes.push(...mesaBoxes(m));
 
   const SCREE = { x: 150, z: -270, r: 120 };
-  const stones = [...boulders(), ...farBoulders()], tints = [new THREE.Color(R.rose), new THREE.Color(R.rust), new THREE.Color(R.ochre)];
-  // The Redscar scree, north-east of Ashwater: its boulders and thorn are drawn by the natural kit (natural-habitats.js
-  // 'kharuun') instead of the old lumps and fans. Collision below still reads the whole stones list.
-  const nat = createNaturalSet('kharuun', { quality: 2, seed: 17 }); group.add(nat.group);
-  const inScree = b => Math.hypot(b.x - SCREE.x, b.z - SCREE.z) < SCREE.r;
-  for (const b of stones) if (inScree(b)) {
+  const stones = [...boulders(), ...farBoulders()];
+  // Every boulder and bush is drawn by the natural kit (natural-habitats.js 'kharuun'), and the Redscar scree, north-east
+  // of Ashwater, is thickened with formations and understory. Collision below still reads the whole stones list.
+  const nat = createNaturalSet('kharuun', { quality: 2, seed: 17, far: 700 }); group.add(nat.group);
+  for (const g of [...WL.palms, ...green.greens]) nat.add(...g);
+  for (const b of stones) {
     // big stones are CC0 Poly Haven scans (natural-scans.js), small ones the generated sandstone
     const name = b.s > 2.4 ? 'scanBoulders' : b.s > 1.2 ? ['scanRidge', 'scanTumble'][b.v % 2] : b.s > .9 ? 'caprock' : 'sandstone';
     nat.add('rock', name, b.x, height(b.x, b.z) + b.s * .05, b.z, b.s * (name === 'scanBoulders' ? .45 : .8), b.yaw, b.tone);
   }
-  for (let v = 0; v < 3; v++) {
-    const list = stones.filter(b => b.v === v && !inScree(b)), m = new THREE.InstancedMesh(boulderGeo(91 + v * 7), M.rock, list.length);
-    list.forEach((b, i) => { const y = height(b.x, b.z); _q.setFromAxisAngle(UP, b.yaw); m.setMatrixAt(i, _m.compose(_p.set(b.x, y + b.s * .22, b.z), _q, _s.setScalar(b.s))); m.setColorAt(i, _c.copy(tints[Math.floor(b.tone * 3)]).multiplyScalar(.85 + b.tone * .3)); });
-    add(m);
-  }
   for (const b of stones) if (b.s > 1.1) { const y = height(b.x, b.z), w = b.s * .72; boxes.push({ x0: b.x - w, x1: b.x + w, y0: y - 1, y1: y + b.s * .8, z0: b.z - w, z1: b.z + w }); }
 
-  // thorn scrub is only placed near the camera; the list is refilled as it moves
   const allScrub = [...scrub(), ...farScrub()];
-  for (const b of allScrub) if (inScree(b)) nat.add('shrub', b.s > .9 ? 'saltbush' : 'thorn', b.x, height(b.x, b.z) - .05, b.z, b.s * (b.s > .9 ? .75 : .9), b.yaw, b.s / 1.3);
+  for (const b of allScrub) nat.add('shrub', b.s > .9 ? 'saltbush' : 'thorn', b.x, height(b.x, b.z) - .05, b.z, b.s * (b.s > .9 ? .75 : .9), b.yaw, b.s / 1.3);
   const clearOfStone = (x, z, pad) => !stones.some(b => Math.hypot(b.x - x, b.z - z) < b.s + pad * .5) && roadDist(x, z) > 9 && !MESAS.some(m => Math.hypot(m.x - x, m.z - z) < m.tiers[0][0] + 8);
   const understory = fillPatch(nat, { seed: 9031, cx: SCREE.x, cz: SCREE.z, rx: SCREE.r, ground: height, clear: clearOfStone, plan: [
     { family: 'formation', names: ['hoodoo', 'ledge'], n: 5, s: [.8, 1.25], pad: 14 }, { family: 'tree', names: ['ashwood', 'emberthorn'], n: 14, s: [.85, 1.2], pad: 9 },
     { family: 'plant', names: ['spearleaf', 'driedreed'], n: 48, s: [.8, 1.2], pad: 2.6 }, { family: 'cover', names: ['drygrass', 'gravel'], n: 90, s: [.9, 1.3], pad: 1.4 } ] });
   // formations are big enough to bump into: a box inside each foot, like the boulders over 1.1 m
   for (const f of understory) if (f.family === 'formation') { const w = (f.name === 'ledge' ? 3.2 : 1.7) * f.s; boxes.push({ x0: f.x - w, x1: f.x + w, y0: f.y - 1, y1: f.y + (f.name === 'ledge' ? 4 : 7) * f.s, z0: f.z - w, z1: f.z + w }); }
-  const bushes = allScrub.filter(b => !inScree(b)), tufts = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), 320); tufts.frustumCulled = false; own.push(tufts.material); group.add(tufts); const at = V3(1e9, 0, 0);
-  function refill(cam, quality) {
-    nat.setQuality(quality); nat.update(cam, true);
-    const limit = [120, 220, 320, 320][quality];
-    let n = 0; for (const b of bushes) { if (n >= limit) break; if (Math.abs(b.x - cam.x) > 170 || Math.abs(b.z - cam.z) > 170) continue; _q.setFromAxisAngle(UP, b.yaw); tufts.setMatrixAt(n++, _m.compose(_p.set(b.x, height(b.x, b.z) - .05, b.z), _q, _s.setScalar(b.s))); }
-    tufts.count = n; tufts.instanceMatrix.needsUpdate = true; at.copy(cam);
-  }
+  // The watered districts keep grass underfoot; the open desert keeps a thin scatter of dry tufts and gravel.
+  const solidAt = boxLookup(boxes), onLane = pavedMask([green.roadMesh, ...green.groups.flatMap(g => [g.fixed, g.water, ...g.variants])], height, 1900, 900, 300);
+  const meadow = createMeadow('kharuun', { quality: 2, seed: 83, ground: height, mix: [['cover', 'drygrass', 7, 1], ['cover', 'gravel', 2, 1], ['plant', 'driedreed', .35, .5], ['plant', 'spearleaf', .3, .55]],
+    allow: (x, z) => { if (roadDist(x, z) < 5 || Math.hypot(x, z) < 90 || onLane(x, z) || solidAt(x, z)) return 0; const g = greenness(x, z); return g > .3 ? .35 + g * .5 : .1 * (1 - sandiness(x, z)) + .015; } });
+  group.add(meadow.group);
 
   // water in the cistern, once the line runs again
   const wm = new THREE.MeshStandardMaterial({ color: 0x3a8a92, roughness: .08, metalness: .5 }); own.push(wm);
@@ -510,8 +492,8 @@ export function buildScene() {
       if(near){for(const m of spinners){m.visible=Math.hypot(m.position.x-cam.x,m.position.z-cam.z)<200;if(m.visible)m.rotation.x+=dt*m.userData.spin*(.8+.5*Math.sin(time*.31));}
         for(const s of wellSigns)s.visible=Math.hypot(s.position.x-cam.x,s.position.z-cam.z)<165;}
 
-      if (tier !== lastTier || Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam, tier);
-      nat.update(cam);
+      if (tier !== lastTier) { nat.setQuality(tier); meadow.setQuality(tier); }
+      nat.update(cam); meadow.update(cam);
       lastTier = tier;
       dust.geometry.setDrawRange(0, [120, 240, 420, 420][tier]);
       M.cloth.userData.time.value = time; U.uTime.value = time;
@@ -540,7 +522,7 @@ export function buildScene() {
     },
     dispose() {
       group.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
-      nat.dispose(); for (const m of own) m.dispose(); sky.material.dispose(); dust.material.dispose(); group.removeFromParent();
+      nat.dispose(); meadow.dispose(); for (const m of own) m.dispose(); sky.material.dispose(); dust.material.dispose(); group.removeFromParent();
     },
   };
 }

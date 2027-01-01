@@ -6,38 +6,22 @@ import {height,roadDist} from './chandra-data.js';
 // authored geometries join the existing Kit. No material/test budget expansion.
 const C={basalt:0x333744,slate:0x565065,ash:0x7b758d,stone:0xab9bb6,pale:0xd5c5d0,metal:0x9b7f71,leaf:0x302b45,old:0x6b5c7b,lamp:0xd4c8ac};
 const flat={flat:true},glow={flat:true,glow:1.4};
-export function wildArchitecture(K,boxes,random){
+export function wildArchitecture(K,boxes,random,grow){
  const slab=(x,y,z,w,h,d,c,collide=true)=>{K.box(x,y+h/2,z,w,h,d,c,flat);if(collide)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});};
  const post=(x,z,h,w,c)=>{const y=height(x,z);slab(x,y,z,w,h,w,c);K.cyl(x,y+h+.17,z,w*.35,w*.71,.34,C.stone,{seg:6,...flat});};
  // A distant layered skyline, visible from the approach. The slope is part
  // of the sampled terrain (not scenery blocks); trees avoid roads and spaces.
- // Layered foliage is a low-triangle irregular radial canopy, not a
- // pyramid/cone placed on every trunk. Clustered groves leave the real roads
+ // The scene's natural set grows them; clustered groves leave the real roads
  // and all named interaction approaches clear.
- const canopy=(()=>{
-  const verts=[],N=6,ring=(level,i)=>{const a=i*Math.PI*2/N+(level===1?.22:0),r=[.58,1,.65][level]*(i%2?.76:1.17),y=[.10,.43,.73][level]+Math.sin(a*3)*.045;return [Math.cos(a)*r,y,Math.sin(a)*r];};
-  for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i+1),d=ring(j+1,i);verts.push(...a,...c,...b,...a,...d,...c);}
-  for(let i=0;i<N;i++)verts.push(...ring(2,i),0,1,0,...ring(2,i+1));
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();return g;
- })();
  for(const [gx,gz,count] of [[-490,63,17],[-495,-45,18],[-509,-156,18],[-379,-83,15],[-369,-231,15],[-470,-293,20],[-385,49,12]]){
   for(let i=0;i<count;i++){
    const a=i*2.39996,dist=5+random()*37,x=gx+Math.cos(a)*dist,z=gz+Math.sin(a)*dist;
    if(Math.hypot(x,z)>588||roadDist(x,z)<12.8||Object.values(S).some(([a,b])=>Math.hypot(x-a,z-b)<18))continue;
    const y=height(x,z),h=6.2+random()*11.8,r=2.8+random()*3.7;
    boxes.push({x0:x-.26,x1:x+.26,y0:y,y1:y+h,z0:z-.26,z1:z+.26});
-   K.cyl(x,y+h*.54,z,.11,.24,h*1.03,C.basalt,{seg:4,...flat});
-   const tint=[C.leaf,0x393145,0x433656,0x4e475d][i%4];
-   K.add(canopy,tint,x,y+h*.43,z,r,h*.54,r,{ry:a,flat:true});
-   // Lateral irregular crown and narrow exposed branch: woodland rather
-   // than a single repeated triangular silhouette.
-   if(i%3===0){const b=a+1.3,dx=Math.cos(b)*r*.67,dz=Math.sin(b)*r*.67;
-    K.cyl(x+dx*.42,y+h*.62,z+dz*.42,.10,.18,h*.32,C.basalt,{seg:4,rx:Math.sin(b)*.48,rz:-Math.cos(b)*.48,flat:true});
-    K.add(canopy,0x393348,x+dx,y+h*.49,z+dz,r*.75,h*.36,r*.68,{ry:b,flat:true});}
-
+   grow('tree',i%4?'shadecrown':'inkspire',x,y-.15,z,h/(i%4?9:13),a,.2+(i%4)*.2);
   }
  }
- canopy.dispose();
  // A discontinuous set of mineral outcrops follows the native ridge. All
  // larger bases have matching colliders and remain clear of the marked trail.
  for(const [cx,cz] of [[-510,-79],[-397,-278],[-505,-230],[-392,-44]])for(let i=0;i<4;i++){

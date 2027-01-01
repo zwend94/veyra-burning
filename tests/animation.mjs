@@ -16,9 +16,68 @@ const step = (rigs, s) => { G.time += DT; for (const g of rigs) animatePerson(g,
 const at = (g, name, y = 0) => { g.updateMatrixWorld(true); return new THREE.Vector3(0, y, 0).applyMatrix4(g.userData.j[name].matrixWorld); };
 const gap = (a, b, names = JOINTS) => Math.max(...names.map(n => Math.max(a.userData.j[n].quaternion.angleTo(b.userData.j[n].quaternion), a.userData.j[n].position.distanceTo(b.userData.j[n].position))));
 
+// Duty clips use the same instanced channels as the civic crowd. A real
+// workstation selects work, conversation takes priority and walking returns
+// to locomotion, with no state retained beyond the distance budget.
+{
+  const crew = { capitalDuty: { protected: true, workstation: 'command-console' }, ph: .7, talk: 0 };
+  const pose = new Float32Array(11);
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, 4);
+  assert.equal(crew.perf.track.clip, 'civicWork');
+  crew.talk = 4;
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, 4);
+  assert.notEqual(crew.perf.track.clip, 'civicWork');
+  crew.talk = 0;
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, RANGE.at(-1) * 2);
+  assert.equal(crew.perf.weight, 0);
+  const [listener, reference] = [makePerson(LOOKS.odessa), makePerson(LOOKS.odessa)];
+  for (const g of [listener, reference]) { g.userData.perform = createPerformer('watch', 1); g.userData.a.t = 0; }
+  for (let i = 0; i < 60; i++) {
+    animatePerson(listener, { talk: true, lookYaw: .6 }, DT);
+    animatePerson(reference, { talk: true, lookYaw: 0 }, DT);
+  }
+  assert(listener.userData.j.head.rotation.y - reference.userData.j.head.rotation.y > .22);
+  assert(gap(listener, reference, ['hips', 'legL', 'legR', 'footL', 'footR']) < .006);
+}
+
 // The rig the clips were authored on is the rig the game builds.
 const [rig] = pair(), j = rig.userData.j, close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 close(j.foreL.position.y, -RIG.upper); close(j.shinL.position.y, -RIG.thigh); close(j.footL.position.y, -RIG.shin); close(j.head.position.y, RIG.headY); close(j.armL.position.x, RIG.shoulder * (rig.userData.look.build ?? 1));  // a look widens or narrows the shoulders only close(j.armL.position.y, RIG.shoulderY);
+{
+  const { WASP_GRIP, WASP_PEG } = await import('../js/vehicle-rig-points.js');
+  const rig = makePerson(LOOKS.hero), inner = new THREE.Group();
+  inner.add(rig);
+  // Production player.js boarding places Wasp rig at [0, seatY - .62, .25], not the skycar .35.
+  const { VEH } = await import('../js/ships.js');
+  rig.position.set(0, VEH.wasp.seatY - .62, .25);
+  rig.rotation.y = Math.PI;
+  G.mode = 'fly';
+  G.player = { rig, body: { v: new THREE.Vector3(), land: 0 } };
+  G.veh = { type: 'wasp', inner, bank: 0 };
+  const sc = rig.children[0].scale.x;
+  for (const bank of [0, .75, -.75]) {
+    G.veh.bank = bank;
+    inner.rotation.z = bank;
+    for (let f = 0; f < 90; f++) animatePerson(rig, { ride: true }, DT);
+    inner.updateMatrixWorld(true);
+    for (const [side, label] of [[-1, 'L'], [1, 'R']]) {
+      const grip = new THREE.Vector3(side * WASP_GRIP[0], WASP_GRIP[1], WASP_GRIP[2]);
+      const peg = new THREE.Vector3(side * WASP_PEG[0], WASP_PEG[1] + .085 * sc, WASP_PEG[2]);
+      const handError = inner.worldToLocal(at(rig, 'fore' + label, -RIG.fore)).distanceTo(grip);
+      const footError = inner.worldToLocal(at(rig, 'foot' + label)).distanceTo(peg);
+      assert(handError < .035, `Wasp ${label} hand misses by ${handError.toFixed(3)} m at bank ${bank}`);
+      assert(footError < .045, `Wasp ${label} foot misses by ${footError.toFixed(3)} m at bank ${bank}`);
+    }
+  }
+  // The last Wasp contact pose releases on normal dismount; never apply it to another seated craft.
+  G.mode = 'foot'; G.veh = null;
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.wasp, 'the contact pose eases out instead of jumping');
+  for (let f = 0; f < 90; f++) animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.wasp, null, 'released contacts cannot affect the next ride');
+  G.player = null;
+}
+
 // Data: whole frames, finite, small angles, loops that close.
 for (const [name, c] of Object.entries(CLIPS)) {
   assert.equal(c.n, Math.round(c.s * FPS), name);
@@ -80,5 +139,108 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   }
   assert.equal(p.perf, state); assert.ok(jump < .2, 'crowd arms jump ' + jump.toFixed(3));
   const strap = person({ strap: true }), q = flat(); q[4] = -.3; q[5] = -1.75; G.time += DT; crowdPerform('halden', strap, q, 0, DT, 3); assert.deepEqual([q[4], q[5]], [Math.fround(-.3), -1.75]);
+}
+// Compare steady mid-contact travel on the same rig with the same root
+// movement. The reference is the unchanged gait on other on-foot actors.
+{
+  const measure = (vx, vz, player) => {
+    const rig = makePerson(LOOKS.odessa);
+    const body = { v: new THREE.Vector3(vx, 0, vz), land: 0 };
+    G.player = player ? { rig, body } : null;
+    G.mode = 'foot';
+    G.zone = 'city';
+    const speed = Math.hypot(vx, vz);
+    let slide = 0, samples = 0, last;
+    for (let i = 0; i < 240; i++) {
+      rig.position.addScaledVector(body.v, DT);
+      animatePerson(rig, { speed }, DT);
+      const { ph, v } = rig.userData.a;
+      const run = THREE.MathUtils.smoothstep(v, 2.2, 4.8);
+      const beta = THREE.MathUtils.lerp(.6, .3, run);
+      const foot = at(rig, 'footL');
+      if (i > 70 && ph / beta > .24 && ph / beta < .66) {
+        slide += Math.hypot(foot.x - last.x, foot.z - last.z);
+        samples++;
+      }
+      last = foot;
+    }
+    return slide / (samples * speed * DT);
+  };
+  for (const [x, z] of [[0, 5], [0, 8.6], [2.6, 0], [0, -2.6]]) {
+    const revised = measure(x, z, true), reference = measure(x, z, false);
+    assert(revised < .22, `mid-stance slide ${revised.toFixed(3)} at ${x},${z}; reference ${reference.toFixed(3)}`);
+    if (x || z < 0) assert(revised < reference * .3);
+    console.log(`gait ${x},${z}: mid-stance horizontal ankle travel ${(revised * 100).toFixed(1)}% of root travel (reference ${(reference * 100).toFixed(1)}%)`);
+  }
+  const rig = makePerson(LOOKS.odessa);
+  const body = { v: new THREE.Vector3(), land: 0 };
+  G.player = { rig, body };
+  animatePerson(rig, {}, DT);
+  const phase = rig.userData.a.ph;
+  rig.position.x += 50;
+  animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'teleports do not take a gait step');
+  const { deck } = await import('../js/capital-frame.js');
+  deck.notePlacement();
+  rig.position.x += .9;
+  animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'short explicit same-zone placements do not take a gait step');
+  assert.equal(rig.userData.a.gait.speed, 0);
+  // Rendering the moved/rotated hull only transforms presentation; native walking uses local coordinates.
+  const local = rig.position.clone(), priorEpoch = deck.placement;
+  deck.base.set(0, 0, 0); deck.pose(382, 99, -240, Math.PI / 2);
+  const rendered = deck.toWorld(local.clone());
+  assert(rendered.distanceTo(local) > 1 && deck.toDeck(rendered).distanceTo(local) < 1e-9);
+  animatePerson(rig, {}, DT);
+  assert.equal(deck.placement, priorEpoch);
+  assert.equal(rig.userData.a.ph, phase, 'hull pose alone does not advance local gait');
+  deck.pose(0, 0, 0, 0);
+  G.zone = 'historical-training'; animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'historical entry does not take a step');
+  G.zone = 'city'; animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'historical exit does not take a step');
+  body.v.y = 8;
+  for (let f = 0; f < 12; f++) animatePerson(rig, { air: true }, DT);
+  const tucked = at(rig, 'footL').y;
+  body.v.y = -11;
+  animatePerson(rig, { air: true }, DT);
+  assert(at(rig, 'footL').y < tucked - .1, 'descent reaches for the ground');
+  body.land = 11;
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.land > .65, 'real impact compresses the landing');
+  const impact = rig.userData.a.land;
+  body.land = 22 * DT; // ordinary grounded gravity tick recorded as a small contact
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.land < impact && rig.userData.a.land > impact * .8, 'landing recovery decays rather than snapping');
+  for (let f = 0; f < 60; f++) animatePerson(rig, {}, DT);
+  assert(rig.userData.a.land < .005, 'ordinary grounded contact permits complete landing recovery');
+  assert.equal(rig.userData.a.ph, phase, 'airborne motion does not take a gait step');
+  G.player = null;
+}
+{
+  const { sampleCombatPose } = await import('../js/player-combat-pose.js');
+  const pose = {}, state = { weapon: 0, energy: .15, cd: 0, hp: 100, since: 2, hot: false };
+  const step = () => sampleCombatPose(pose, Object.freeze({ ...state }), DT, true);
+  assert.equal(step().recoil, 0, 'a resumed pose has no old shot');
+  state.cd = .25;
+  assert.equal(step().recoil, 0, 'dry fire has no recoil');
+  state.weapon = 1;
+  assert.equal(step().recoil, 0, 'the equipment selector has no recoil');
+  state.energy += .2;
+  assert.equal(step().recoil, 0, 'a restored heat bar has no recoil');
+  state.energy += .27;
+  state.cd = .8;
+  assert.equal(step().recoil, .24, 'a committed shot kicks back');
+  state.hot = true;
+  for (let i = 0; i < 60; i++) step();
+  assert(pose.vent > .99 && pose.recoil < .001);
+  state.since = 0; state.hp -= 12;
+  assert(step().flinch > .5, 'a damaging hit interrupts the pose');
+  state.since = 2; state.hp += 4;
+  for (let i = 0; i < 90; i++) step();
+  assert(pose.flinch < .001, 'recovering health is not another hit');
+  state.hot = false;
+  for (let i = 0; i < 60; i++) step();
+  assert(pose.vent < .001, 'readiness blends back after cooling');
 }
 console.log('ok: clips fit the rig and blend; feet, root and combat are unchanged; crowd layer bounded');

@@ -1,13 +1,14 @@
 // Mounted landmarks, not a generated new terrain tile. One visible batch
 // for the settlement and its ruin, with authored collision on the same floor.
 import { THREE, Kit, mats } from './core.js';
+import { bakedBlock, bakedMaterial } from './kh-baked-walls.js';
 import { REACH, REACH_SITES as Q } from './khreach-data.js';
 const STONE=0x9a7962, LIGHT=0xc1a28b, DARK=0x474e4d, RED=0x884c37, MINT=0x84c4b8, IVORY=0xb9c5bb;
 export function buildReach() {
   const g = new THREE.Group(), k = new Kit(), glow = new Kit(), boxes = [];
   g.name = 'Forgotten Reach'; g.position.set(REACH.x, 0, REACH.z); g.visible = false;
   function solid(x,z,w,d,h,col,y=0) {
-    k.box(x,y+h/2,z,w,h,d,col,{flat:true});
+    bakedBlock(k,x,z,w,d,h,col,y);
     boxes.push({x0:REACH.x+x-w/2,x1:REACH.x+x+w/2,y0:y,y1:y+h,z0:REACH.z+z-d/2,z1:REACH.z+z+d/2});
   }
   function post(x,z,h=3,col=STONE){solid(x,z,1.2,1.2,h,col);k.box(x,h+.1,z,1.45,.2,1.45,LIGHT,{flat:true});}
@@ -44,7 +45,7 @@ export function buildReach() {
     const x=site.x-REACH.x,z=site.z-REACH.z;
     solid(x+.9,z-1.3,.6,.6,.6,DARK);glow.box(x+.9,.62,z-1.3,.48,.12,.48,MINT,{glow:1.4});
   }
-  const lit=new THREE.Mesh(k.litGeo(),mats.lit), gl=new THREE.Mesh(glow.glowGeo(),mats.glow);
+  const lit=new THREE.Mesh(k.litGeo(),bakedMaterial()), gl=new THREE.Mesh(glow.glowGeo(),mats.glow);
   lit.castShadow=true;lit.receiveShadow=true;g.add(lit,gl);
   return {group:g,boxes,triangles:(lit.geometry.attributes.position.count+gl.geometry.attributes.position.count)/3};
 }

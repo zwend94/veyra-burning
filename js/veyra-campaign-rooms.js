@@ -28,7 +28,7 @@ export const CAMPAIGN_ROOMS = [
     sign: 'COUNTERWEIGHT', col: '#70d7c8', door: [DARK, STONE, TEAL], h: 5.4, seed: 7117, amb: [0xc0efe1, .87], clear: .8,
     open: () => !!G.flags.veyraCampaign?.stillwater,
     build(B) {
-      B.shell(12, 21, STONE, DARK, 0x253337);
+      B.shell(12, 21, STONE, 0x3a4c50, 0x253337);
       for (const side of [-1, 1]) {
         B.solid(side * 8.75, 7, 6.5, 1.1, 0, B.H, STONE);
         B.solid(side * 8.75, -6, 6.5, 1.1, 0, B.H, STONE);
@@ -53,7 +53,7 @@ export const CAMPAIGN_ROOMS = [
     sign: 'ANNEX INTAKE', col: '#a56bff', door: [DARK, STONE, VIOLET], h: 5.2, seed: 7119, amb: [0xe5d6f4, .75], clear: .8,
     open: () => (G.flags.ug?.ch || 0) >= 5 || (G.flags.ug?.ch === 4 && !!G.flags.ug.ingress),
     build(B) {
-      B.shell(14, 19, 0x494753, 0x2b2c36, 0x302a38);
+      B.shell(14, 19, 0x5c5968, 0x413f4e, 0x302a38);
       // Side approach and central processing desk. The partitions leave
       // continuous walkable lines along both flanks and between the consoles.
       B.solid(0, 11, 6, 1.2, 0, 1.1, DARK);
