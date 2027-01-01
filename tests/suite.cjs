@@ -95,7 +95,7 @@ LIST.push(['node-hull-boxes','hull-boxes.mjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-presentation','immersion-presentation.mjs']);
-for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }
+for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-footwork-'+device,'prologue-footwork.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);
@@ -148,7 +148,8 @@ LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop'
 // routine suites retain bounded chapter-specific jobs rather than repeating it.
 LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs'],['node-freed-buffers','freed-buffers.mjs']);
 LIST.push(['node-native-vehicle-buffers','native-vehicle-buffers.mjs']);
-LIST.push(['node-natural-assets','natural-assets.mjs']);
+LIST.push(['node-zenith-exterior','zenith-exterior.mjs'],['zenith-exterior-desktop','zenith-exterior-browser.cjs'],['zenith-exterior-phone','zenith-exterior-browser.cjs','phone']);
+LIST.push(['node-natural-assets','natural-assets.mjs'],['node-ground-cover','ground-cover.mjs']);
 LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-systems','rpg-systems.mjs'],['node-rpg-acquisition','rpg-acquisition.mjs'],['node-rpg-survey','rpg-survey.mjs'],['rpg-systems-desktop','rpg-systems-browser.cjs','desktop'],['rpg-systems-phone','rpg-systems-browser.cjs','phone']);
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);

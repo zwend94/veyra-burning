@@ -6,18 +6,9 @@ import {NORTHERN_SITES as S,NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN
 // geometry at the taller trees; a dark woodland palette and understory
 // texture continue across the terrain between the actual collidable trunks.
 const flat={flat:true},stone=0x64536f,slate=0x81708e,basalt=0x40374e;
-export function northernArchitecture(K,boxes){
+export function northernArchitecture(K,boxes,grow){
  const random=rng(42785);
  const block=(x,y,z,w,h,d,c,solid=true)=>{K.box(x,y+h/2,z,w,h,d,c,flat);if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});};
- const crown=(()=>{
-  const v=[],p=[[1.02,.34,0],[.51,.52,.91],[-.56,.41,1.1],[-.86,.30,.09],[-.48,.52,-.8],[.50,.40,-.66]],top=[.11,1,.12],bottom=[-.13,.03,-.12];
-  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];v.push(...a,...top,...b,...a,...b,...bottom);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;
- })();
- const trunks=(()=>{
-  const v=[-.25,0,-.22,.25,0,-.22,0,1,0,.25,0,-.22,0,0,.30,0,1,0,0,0,.30,-.25,0,-.22,0,1,0];
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;
- })();
  // Groves have different size/density, with clearings and the actual public
  // road kept free; no random flora in settlement routes or cave access.
  for(const [gx,gz,count,radius] of [[-648,-477,25,52],[-562,-531,28,50],[-486,-607,23,43],[-361,-657,21,52],[-243,-685,19,48],[-100,-720,17,42],[120,-665,23,55],[325,-579,18,42],[475,-425,17,54],[-542,-582,15,27],[-586,-635,14,25],[-206,-749,10,20],[414,-615,10,24]]){
@@ -25,14 +16,10 @@ export function northernArchitecture(K,boxes){
    const a=i*2.399963,dist=radius*Math.sqrt(random()),x=gx+Math.cos(a)*dist,z=gz+Math.sin(a)*dist;
    if(Math.hypot(x,z)>NORTHERN_LIMIT-12||roadDist(x,z)<9||Math.hypot(x-NORTHERN_PAD[0],z-NORTHERN_PAD[1])<21||Math.hypot(x-NORTHERN_CIRCLE[0],z-NORTHERN_CIRCLE[1])<9||Object.values(S).some(([sx,sz])=>Math.hypot(x-sx,z-sz)<12))continue;
    const y=height(x,z),h=9+random()*14,w=4.3+random()*5.6;
-   K.add(trunks,basalt,x,y,z,1.6,h*.72,1.6,{ry:a,...flat});
-   const c=[0x524367,0x655378,0x705b83,0x4d4b68][i%4];
-   K.add(crown,c,x,y+h*.36,z,w,h*.64,w*.88,{ry:a,...flat});
-   if(i%3===0)K.add(crown,c,x+w*.36,y+h*.43,z-w*.2,w*.63,h*.40,w*.6,{ry:a+1,...flat});
+   grow('tree',i%3?'shadecrown':'inkspire',x,y-.15,z,h/(i%3?9.5:13),a,.3+(i%4)*.2);
    boxes.push({x0:x-.34,x1:x+.34,y0:y,y1:y+h*.72,z0:z-.34,z1:z+.34});
   }
  }
- crown.dispose();trunks.dispose();
  // Weathered stone at the ridge overlook, with a clear path through.
  const [rx,rz]=S.ridge,ry=height(rx,rz);
  for(const side of [-1,1]){

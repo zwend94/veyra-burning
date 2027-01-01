@@ -16,7 +16,7 @@ function craft(H,x,y,z,len,ry,tone=HC.hull,boat=false){
 }
 
 export function buildRegions(H,height){
- const {K,N,R,box,block,column,villa,dome,tower,lamp,statue,fountain,tree,rock,balustrade,solid}=H,o={flat:true};
+ const {K,N,R,box,block,column,villa,dome,tower,lamp,statue,fountain,rock,balustrade,solid}=H,tree=H.nativeTree,o={flat:true};
  const at=id=>DISTRICTS.find(d=>d.id===id),g=(x,z)=>height(x,z);
  // Aulren Terrace: the stewards' estates, glasshouses, reservoir and fields.
  {const {x,z}=at('aulren-terrace');
@@ -25,7 +25,7 @@ export function buildRegions(H,height){
   for(const [gx,gz] of [[x+47,z-52],[x+47,z-30]]){
     K.cyl(gx,0,gz,6,6,22,HC.glass,{rz:Math.PI/2,seg:16,glow:1.02});for(let t=-10;t<=10;t+=4)K.tor(gx+t,0,gz,6.05,.12,HC.brass,{ry:Math.PI/2,seg:20,rs:4,arc:Math.PI,flat:true});
     block(gx,0,gz,23,.5,13,HC.shade);solid(gx-11,gx+11,0,6,gz-6,gz+6);
-    for(let t=-8;t<=8;t+=4)N.sph(gx+t,1.2,gz,2.2,1.8,2.2,t%8?HC.bloom:HC.leaf,o);
+    H.nativeBed(gx,.5,gz,20,4,HC.blossom);
   }
   for(let row=0;row<9;row++){const fz=z+10+row*7,fx=x-110;for(let k=0;k<7;k++){const cx=fx-k*9,y=g(cx,fz);N.box(cx,y+.12,fz,8.6,.25,6.2,row%2?0x5f8d3c:0x7d9a43,o);}}
   H.setFar(true);for(let i=0;i<6;i++)for(let k=0;k<5;k++){const tx=x-55-i*9,tz=z+48+k*9;tree(tx,g(tx,tz),tz,'orchard',1);}H.setFar(false);

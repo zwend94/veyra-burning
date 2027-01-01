@@ -39,15 +39,30 @@ export function overlaps(root) {
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
     if (!mat || mat.depthWrite === false || mat.transparent || mat.visible === false) return;
     const g = m.geometry, pos = g.attributes.position, col = g.attributes.color, idx = g.index;
-    for (let i = 0, count = idx ? idx.count : pos.count; i < count; i += 3) {
+    const scan = (start, count, matrix, tint = null) => {
+    for (let i = start; i < start + count; i += 3) {
       const [ia, ib, ic] = idx ? [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)] : [i, i + 1, i + 2];
-      a.fromBufferAttribute(pos, ia).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(pos, ib).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(pos, ic).applyMatrix4(m.matrixWorld);
+      a.fromBufferAttribute(pos, ia).applyMatrix4(matrix); b.fromBufferAttribute(pos, ib).applyMatrix4(matrix); c.fromBufferAttribute(pos, ic).applyMatrix4(matrix);
       n.subVectors(b, a).cross(t.subVectors(c, a)); if (n.length() / 2 < AREA) continue; n.normalize();
       if (n.y < -.5) continue; // undersides are only seen from below
-      const colour = col && mat.vertexColors ? [col.getX(ia), col.getY(ia), col.getZ(ia)].map(v => Math.round(v * 40)).join() : (mat.color?.getHexString() ?? mat.type);
+      const colour = col && mat.vertexColors ? [col.getX(ia), col.getY(ia), col.getZ(ia)].map((v,k) => Math.round(v * (tint ? tint[k] : 1) * 40)).join() : (tint && mat.color ? mat.color.clone().multiply(new THREE.Color(...tint)).getHexString() : mat.color?.getHexString() ?? mat.type);
       const key = [Math.round(n.x * 100), Math.round(n.y * 100), Math.round(n.z * 100)].join();
       (buckets.get(key) || buckets.set(key, []).get(key)).push({ p: [a.clone(), b.clone(), c.clone()], n: n.clone(), d: n.dot(a), colour });
     }
+    };
+    // A BatchedMesh stores pooled local faces, not their actual drawn locations.
+    // Audit every visible placement using its actual geometry range and world transform.
+    if (m.isBatchedMesh) {
+      const matrix = new THREE.Matrix4(), local = new THREE.Matrix4(), color = new THREE.Color();
+      for (let j = 0; j < m.maxInstanceCount; j++) {
+        if (!m.getVisibleAt(j)) continue;
+        const range = m.getGeometryRangeAt(m.getGeometryIdAt(j));
+        m.getMatrixAt(j, local); matrix.multiplyMatrices(m.matrixWorld, local);
+        // Three r170 allocates the instance-color texture lazily on the first setColorAt.
+        const tint = m._colorsTexture ? (m.getColorAt(j, color), [color.r, color.g, color.b]) : null;
+        scan(range.start, range.count, matrix, tint);
+      }
+    } else scan(0, idx ? idx.count : pos.count, m.matrixWorld);
   });
   const found = [];
   for (const list of buckets.values()) {
@@ -73,6 +88,26 @@ export function overlaps(root) {
   // Only what can be seen: nothing solid within 4 m in front of the face.
   const ray = new THREE.Raycaster(); ray.far = 4;
   return found.filter(h => { ray.set(h.at.clone().addScaledVector(h.n, .03), h.n); return !ray.intersectObject(root, true).some(x => x.object.visible && x.object.material?.transparent !== true); });
+}
+
+// Detector regression: two translated, differently coloured batched slabs
+// overlap only in world space. Hiding/moving either placement must clear it.
+{
+  const group = new THREE.Group(), geometry = new THREE.PlaneGeometry(4,4).rotateX(-Math.PI / 2).toNonIndexed();
+  const batch = new THREE.BatchedMesh(3,geometry.attributes.position.count,0,new THREE.MeshBasicMaterial());
+  const gid = batch.addGeometry(geometry), a = batch.addInstance(gid), b = batch.addInstance(gid), hidden = batch.addInstance(gid);
+  const matrix = new THREE.Matrix4();
+  group.position.set(70,3,-40); group.add(batch);
+  batch.setMatrixAt(a,matrix.makeTranslation(8,0,12));
+  batch.setMatrixAt(b,matrix.makeTranslation(8,.01,12));
+  batch.setColorAt(a,new THREE.Color(0x993322)); batch.setColorAt(b,new THREE.Color(0x22aa55));
+  batch.setMatrixAt(hidden,matrix.makeTranslation(8,.012,12)); batch.setVisibleAt(hidden,false);
+  const hit = overlaps(group);
+  assert.ok(hit.length > 0 && hit.every(h=>Math.abs(h.at.x-78)<3&&Math.abs(h.at.z+28)<3),'the detector observes transformed visible batched faces at their real position');
+  batch.setVisibleAt(b,false); assert.equal(overlaps(group).length,0,'hidden batch members do not count');
+  batch.setVisibleAt(b,true); batch.setMatrixAt(b,matrix.makeTranslation(24,.01,12)); assert.equal(overlaps(group).length,0,'separated batch members are not compared at a fictitious pooled origin');
+  batch.dispose(); batch.material.dispose(); geometry.dispose();
+  console.log('ok    visible batched world transforms and hidden members checked');
 }
 
 let bad = 0;
