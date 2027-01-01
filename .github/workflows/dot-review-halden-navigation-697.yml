@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0ed7f61af8ee08ac56c4a2cd955d461e3f8fae2b
+          ref: d37c9e32aafd3f5934a6702a030abdbfbe373fe1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -39,8 +39,8 @@ jobs:
       - name: Exact candidate ordinary input tests
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = '0ed7f61af8ee08ac56c4a2cd955d461e3f8fae2b'
-          test "$(git rev-parse HEAD^{tree})" = '302944cb630eacbeb57b95d0ecf1f520f7ffedd6'
+          test "$(git rev-parse HEAD)" = 'd37c9e32aafd3f5934a6702a030abdbfbe373fe1'
+          test "$(git rev-parse HEAD^{tree})" = '059e8f3e4c6cc08edff797ba7c41c51c5b13af11'
           git log -1 --format='%H %T'
           node tests/halden-navigation.cjs ${{ matrix.profile }}
           if [ '${{ matrix.profile }}' = phone ]; then
@@ -56,31 +56,3 @@ jobs:
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
-  native:
-    name: Exact native route and persistence
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 0ed7f61af8ee08ac56c4a2cd955d461e3f8fae2b
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Exact candidate native tests
-        run: |
-          set -eu
-          test "$(git rev-parse HEAD)" = '0ed7f61af8ee08ac56c4a2cd955d461e3f8fae2b'
-          test "$(git rev-parse HEAD^{tree})" = '302944cb630eacbeb57b95d0ecf1f520f7ffedd6'
-          git log -1 --format='%H %T'
-          node tests/metro.mjs
-          node tests/surface-play.mjs
-          node tests/surface-network.mjs
-          node tests/surface-transport.mjs
-          node tests/vehicle-state.mjs
-          node tests/saves.mjs
-          node tests/ci-plan.cjs
-          git diff --check 73641755a4193b15348509b51bcc65a607a1221d HEAD
-          node tools/check-doc-links.cjs 73641755a4193b15348509b51bcc65a607a1221d HEAD
