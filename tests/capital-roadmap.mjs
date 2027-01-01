@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { imp } from './node-dom.mjs';
-const { CAPITAL_HULLS } = await imp('capital-catalog.js'), R = await imp('capital-roadmap.js'), S = await imp('capital-state.js');
+const { CAPITAL_HULLS, STRATEGIC_CARRIER_ID, STRATEGIC_CARRIER_SPEC } = await imp('capital-catalog.js'), R = await imp('capital-roadmap.js'), S = await imp('capital-state.js');
 const { createSkipDrive } = await imp('galactic-travel.js'), { BASE_GALACTIC_NODES } = await imp('galactic-geography.js');
 const catalogue = JSON.parse(readFileSync(new URL('../docs/data/galactic-campaign-catalogue.json', import.meta.url)));
 
@@ -38,4 +38,16 @@ assert.equal(S.capitalOrbitName('fixture-orbit'), 'Fixture');
 assert.deepEqual(S.capitalOrbitAnchor('fixture-orbit'), [100, 200, 300]);
 assert.ok(S.capitalYard({ id: 'fixture-yard', zone: 'fixture-orbit' }));
 assert.deepEqual(S.cleanCapitalFleet(saved), saved);
-console.log('PASS capital roadmap: fifteen skip-drive hull profiles, ten regions served, registrable future berth orbit');
+console.log('PASS capital roadmap: eighteen skip-drive hull profiles, ten regions served, registrable future berth orbit');
+
+assert.equal(STRATEGIC_CARRIER_SPEC.tier,'supercarrier');
+assert.equal(STRATEGIC_CARRIER_SPEC.length,2760);
+assert.ok(STRATEGIC_CARRIER_SPEC.price>CAPITAL_HULLS.eternity.price);
+assert.equal(S.CAPITAL_REQUIRES.supercarrier,'dreadnought');
+assert.equal(R.capitalSkipHulls().some(h=>h.id===STRATEGIC_CARRIER_ID),true);
+assert.equal(S.CAPITAL_AVAILABLE.includes(STRATEGIC_CARRIER_ID),true);
+assert.equal(S.capitalLockerCapacity(STRATEGIC_CARRIER_ID),256);
+assert.equal(S.capitalWarehouseRoom({},STRATEGIC_CARRIER_ID),480);
+assert.equal(S.capitalOffer({flags:{},credits:1e8},STRATEGIC_CARRIER_ID,{zone:'space',id:'cinder'}).ok,false,'dreadnought progression still required');
+assert.ok(S.capitalOffer({flags:{capitalFleet:{owned:{colossus:{owned:true}},active:'colossus'}},credits:1e8},STRATEGIC_CARRIER_ID,{zone:'space',id:'cinder'}).ok);
+console.log('PASS actual sixth strategic carrier profile and required dreadnought progression');

@@ -1,0 +1,1706 @@
+{
+  "runId": 53090796516,
+  "conclusion": "all four original exact jobs pass",
+  "baseline": "1e6df987da90cc76f01ebbf2f0f0e4d62a04ea16",
+  "candidateRuntime": "89cdce2362b0204a8a4616c2896f6aec92bef918",
+  "candidateRuntimeTree": "83ee5d0489c719b4c34b132be15a8754a711e053",
+  "correctedNative": "d8817ebd421ae651b1189b4393b2898ef22ca7c8",
+  "correctedFigureRun": 53090908811,
+  "correctedJobs": [
+    164401976361,
+    164401976664
+  ],
+  "artifactIds": [
+    {
+      "name": "review-world-after-desktop-1",
+      "id": 18382711741,
+      "bytes": 12675963
+    },
+    {
+      "name": "review-world-after-phone-1",
+      "id": 18382171462,
+      "bytes": 8402484
+    },
+    {
+      "name": "review-world-before-desktop-1",
+      "id": 18381453510,
+      "bytes": 11246532
+    },
+    {
+      "name": "review-world-before-phone-1",
+      "id": 18381044558,
+      "bytes": 7291492
+    }
+  ],
+  "results": [
+    {
+      "name": "world-before-phone",
+      "id": 164401623177,
+      "commit": [
+        "8e115c2e4d5e7732a1c8fab10a9f7cdca32278e5",
+        "e80045507607f1cb679517c62d19bf49e0659fb5"
+      ],
+      "report": {
+        "label": "before",
+        "profile": "phone",
+        "routes": {
+          "rows-kettle": {
+            "start": {
+              "x": -357,
+              "y": 33.77907827359181,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 75,
+              "triangles": 491286,
+              "geo": 99,
+              "tex": 31,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 73,
+              "triangles": 464522,
+              "geo": 99,
+              "tex": 31,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 72,
+              "triangles": 221603,
+              "geo": 135,
+              "tex": 42,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "rows-lamp": {
+            "start": {
+              "x": -857,
+              "y": 71.81858083394295,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 80,
+              "triangles": 480457,
+              "geo": 77,
+              "tex": 22,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 78,
+              "triangles": 468787,
+              "geo": 77,
+              "tex": 22,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 72,
+              "triangles": 221603,
+              "geo": 59,
+              "tex": 23,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "silt": {
+            "start": {
+              "x": -426,
+              "y": -850,
+              "z": 840,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -426,
+                -850,
+                840
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 81,
+              "triangles": 383874,
+              "geo": 75,
+              "tex": 25,
+              "heap": 189.78,
+              "siteVisible": false,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -426,
+                -850,
+                846.9866441400745
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 77,
+              "triangles": 368970,
+              "geo": 74,
+              "tex": 25,
+              "heap": 189.78,
+              "siteVisible": false,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "footings": {
+            "start": {
+              "x": -1144,
+              "y": -899,
+              "z": 1427,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -1144,
+                -899,
+                1427
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 112,
+              "triangles": 649927,
+              "geo": 106,
+              "tex": 25,
+              "heap": 189.78,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -1144,
+                -899,
+                1433.986644140074
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 112,
+              "triangles": 651351,
+              "geo": 106,
+              "tex": 25,
+              "heap": 189.78,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          },
+          "reach": {
+            "start": {
+              "x": 751,
+              "y": 0,
+              "z": -639,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                751,
+                0,
+                -639
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 169,
+              "triangles": 281703,
+              "geo": 152,
+              "tex": 22,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                751,
+                0,
+                -632.0133558599255
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 164,
+              "triangles": 279083,
+              "geo": 152,
+              "tex": 22,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "redscar": {
+            "start": {
+              "x": 1098,
+              "y": 0,
+              "z": -162,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                1098,
+                0,
+                -162
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 137,
+              "triangles": 275723,
+              "geo": 135,
+              "tex": 20,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                1098,
+                0,
+                -155.01335585992553
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 130,
+              "triangles": 270990,
+              "geo": 135,
+              "tex": 20,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074475
+          },
+          "irongrave": {
+            "start": {
+              "x": 518,
+              "y": 0,
+              "z": 388,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                518,
+                0,
+                388
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 117,
+              "triangles": 259832,
+              "geo": 126,
+              "tex": 19,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                518,
+                0,
+                394.9866441400747
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 120,
+              "triangles": 258998,
+              "geo": 135,
+              "tex": 19,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074702
+          },
+          "sevenbridge": {
+            "start": {
+              "x": 18,
+              "y": 4,
+              "z": 1330,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                18,
+                4,
+                1330
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 76,
+              "triangles": 595132,
+              "geo": 65,
+              "tex": 22,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                18,
+                4,
+                1336.986644140074
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 87,
+              "triangles": 596598,
+              "geo": 77,
+              "tex": 22,
+              "heap": 189.78,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          }
+        },
+        "cap": {
+          "draws": 210,
+          "triangles": 1460000,
+          "geo": 550,
+          "tex": 85,
+          "heap": 260
+        }
+      }
+    },
+    {
+      "name": "world-after-phone",
+      "id": 164401623401,
+      "commit": [
+        "9f49c32803726258cd4466dddb1033655f0314fd",
+        "d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2"
+      ],
+      "report": {
+        "label": "after",
+        "profile": "phone",
+        "routes": {
+          "rows-kettle": {
+            "start": {
+              "x": -357,
+              "y": 33.77907827359181,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 78,
+              "triangles": 501462,
+              "geo": 105,
+              "tex": 41,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 3,
+              "rowPlants": 90
+            },
+            "after": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 76,
+              "triangles": 477445,
+              "geo": 105,
+              "tex": 41,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 3,
+              "rowPlants": 91
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 72,
+              "triangles": 221699,
+              "geo": 137,
+              "tex": 42,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "rows-lamp": {
+            "start": {
+              "x": -857,
+              "y": 71.81858083394295,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 81,
+              "triangles": 490960,
+              "geo": 81,
+              "tex": 32,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 3,
+              "rowPlants": 88
+            },
+            "after": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 79,
+              "triangles": 484903,
+              "geo": 81,
+              "tex": 32,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 3,
+              "rowPlants": 88
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 72,
+              "triangles": 221699,
+              "geo": 59,
+              "tex": 23,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "silt": {
+            "start": {
+              "x": -426,
+              "y": -850,
+              "z": 840,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -426,
+                -850,
+                840
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 93,
+              "triangles": 456858,
+              "geo": 85,
+              "tex": 26,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -426,
+                -850,
+                846.9866441400745
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 89,
+              "triangles": 442284,
+              "geo": 84,
+              "tex": 26,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "footings": {
+            "start": {
+              "x": -1144,
+              "y": -899,
+              "z": 1427,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -1144,
+                -899,
+                1427
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 112,
+              "triangles": 661933,
+              "geo": 108,
+              "tex": 26,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -1144,
+                -899,
+                1433.986644140074
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 112,
+              "triangles": 664680,
+              "geo": 108,
+              "tex": 26,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          },
+          "reach": {
+            "start": {
+              "x": 751,
+              "y": 0,
+              "z": -639,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                751,
+                0,
+                -639
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 169,
+              "triangles": 288387,
+              "geo": 152,
+              "tex": 22,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                751,
+                0,
+                -632.0133558599255
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 164,
+              "triangles": 285671,
+              "geo": 152,
+              "tex": 22,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "redscar": {
+            "start": {
+              "x": 1098,
+              "y": 0,
+              "z": -162,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                1098,
+                0,
+                -162
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 137,
+              "triangles": 279911,
+              "geo": 135,
+              "tex": 20,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                1098,
+                0,
+                -155.01335585992553
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 130,
+              "triangles": 275082,
+              "geo": 135,
+              "tex": 20,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074475
+          },
+          "irongrave": {
+            "start": {
+              "x": 518,
+              "y": 0,
+              "z": 388,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                518,
+                0,
+                388
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 117,
+              "triangles": 265076,
+              "geo": 126,
+              "tex": 19,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                518,
+                0,
+                394.9866441400747
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 120,
+              "triangles": 264146,
+              "geo": 135,
+              "tex": 19,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074702
+          },
+          "sevenbridge": {
+            "start": {
+              "x": 18,
+              "y": 4,
+              "z": 1330,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                18,
+                4,
+                1330
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 76,
+              "triangles": 598176,
+              "geo": 65,
+              "tex": 22,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                18,
+                4,
+                1336.986644140074
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 0,
+              "draws": 87,
+              "triangles": 591374,
+              "geo": 77,
+              "tex": 22,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          }
+        },
+        "cap": {
+          "draws": 210,
+          "triangles": 1460000,
+          "geo": 550,
+          "tex": 85,
+          "heap": 260
+        }
+      }
+    },
+    {
+      "name": "world-after-desktop",
+      "id": 164401623412,
+      "commit": [
+        "9f49c32803726258cd4466dddb1033655f0314fd",
+        "d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2"
+      ],
+      "report": {
+        "label": "after",
+        "profile": "desktop",
+        "routes": {
+          "rows-kettle": {
+            "start": {
+              "x": -357,
+              "y": 33.77907827359181,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 116,
+              "triangles": 816203,
+              "geo": 121,
+              "tex": 52,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 4,
+              "rowPlants": 127
+            },
+            "after": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 100,
+              "triangles": 802812,
+              "geo": 113,
+              "tex": 62,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 4,
+              "rowPlants": 127
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 89,
+              "triangles": 255439,
+              "geo": 138,
+              "tex": 60,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "rows-lamp": {
+            "start": {
+              "x": -857,
+              "y": 71.81858083394295,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 105,
+              "triangles": 789951,
+              "geo": 90,
+              "tex": 53,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 4,
+              "rowPlants": 132
+            },
+            "after": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 102,
+              "triangles": 769843,
+              "geo": 89,
+              "tex": 53,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 4,
+              "rowPlants": 132
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 89,
+              "triangles": 255439,
+              "geo": 62,
+              "tex": 41,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "silt": {
+            "start": {
+              "x": -426,
+              "y": -850,
+              "z": 840,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -426,
+                -850,
+                840
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 106,
+              "triangles": 837896,
+              "geo": 81,
+              "tex": 43,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -426,
+                -850,
+                846.9866441400745
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 103,
+              "triangles": 820190,
+              "geo": 80,
+              "tex": 43,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "footings": {
+            "start": {
+              "x": -1144,
+              "y": -899,
+              "z": 1427,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -1144,
+                -899,
+                1427
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 130,
+              "triangles": 1021547,
+              "geo": 107,
+              "tex": 43,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -1144,
+                -899,
+                1433.986644140074
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 114,
+              "triangles": 1023481,
+              "geo": 107,
+              "tex": 43,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          },
+          "reach": {
+            "start": {
+              "x": 751,
+              "y": 0,
+              "z": -639,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                751,
+                0,
+                -639
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 192,
+              "triangles": 341172,
+              "geo": 160,
+              "tex": 39,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                751,
+                0,
+                -632.0133558599255
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 189,
+              "triangles": 338512,
+              "geo": 160,
+              "tex": 39,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "redscar": {
+            "start": {
+              "x": 1098,
+              "y": 0,
+              "z": -162,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                1098,
+                0,
+                -162
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 153,
+              "triangles": 305165,
+              "geo": 133,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                1098,
+                0,
+                -155.01335585992553
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 148,
+              "triangles": 300311,
+              "geo": 133,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074475
+          },
+          "irongrave": {
+            "start": {
+              "x": 518,
+              "y": 0,
+              "z": 388,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                518,
+                0,
+                388
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 136,
+              "triangles": 299172,
+              "geo": 128,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                518,
+                0,
+                394.9866441400747
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 139,
+              "triangles": 306361,
+              "geo": 137,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074702
+          },
+          "sevenbridge": {
+            "start": {
+              "x": 18,
+              "y": 4,
+              "z": 1330,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                18,
+                4,
+                1330
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 89,
+              "triangles": 627488,
+              "geo": 63,
+              "tex": 40,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                18,
+                4,
+                1336.986644140074
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 99,
+              "triangles": 620059,
+              "geo": 75,
+              "tex": 40,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          }
+        },
+        "cap": {
+          "draws": 225,
+          "triangles": 1460000,
+          "geo": 540,
+          "tex": 100,
+          "heap": 245
+        }
+      }
+    },
+    {
+      "name": "world-before-desktop",
+      "id": 164401623543,
+      "commit": [
+        "8e115c2e4d5e7732a1c8fab10a9f7cdca32278e5",
+        "e80045507607f1cb679517c62d19bf49e0659fb5"
+      ],
+      "report": {
+        "label": "before",
+        "profile": "desktop",
+        "routes": {
+          "rows-kettle": {
+            "start": {
+              "x": -357,
+              "y": 33.77907827359181,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 103,
+              "triangles": 836842,
+              "geo": 110,
+              "tex": 49,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -357,
+                33.77907827359181,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 100,
+              "triangles": 810050,
+              "geo": 109,
+              "tex": 49,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 89,
+              "triangles": 255343,
+              "geo": 138,
+              "tex": 60,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "rows-lamp": {
+            "start": {
+              "x": -857,
+              "y": 71.81858083394295,
+              "z": 17,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                17
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 107,
+              "triangles": 791046,
+              "geo": 88,
+              "tex": 40,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -857,
+                71.81858083394295,
+                23.98664414007454
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 104,
+              "triangles": 767079,
+              "geo": 87,
+              "tex": 40,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074539,
+            "away": {
+              "pos": [
+                -28,
+                0,
+                9
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 89,
+              "triangles": 255343,
+              "geo": 62,
+              "tex": 41,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            }
+          },
+          "silt": {
+            "start": {
+              "x": -426,
+              "y": -850,
+              "z": 840,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -426,
+                -850,
+                840
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 95,
+              "triangles": 765322,
+              "geo": 72,
+              "tex": 42,
+              "heap": 202.18,
+              "siteVisible": false,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -426,
+                -850,
+                846.9866441400745
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 92,
+              "triangles": 757597,
+              "geo": 71,
+              "tex": 42,
+              "heap": 202.18,
+              "siteVisible": false,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "footings": {
+            "start": {
+              "x": -1144,
+              "y": -899,
+              "z": 1427,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                -1144,
+                -899,
+                1427
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 130,
+              "triangles": 1019742,
+              "geo": 105,
+              "tex": 42,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                -1144,
+                -899,
+                1433.986644140074
+              ],
+              "zone": "city",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 114,
+              "triangles": 1020252,
+              "geo": 105,
+              "tex": 42,
+              "heap": 202.18,
+              "siteVisible": true,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          },
+          "reach": {
+            "start": {
+              "x": 751,
+              "y": 0,
+              "z": -639,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                751,
+                0,
+                -639
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 192,
+              "triangles": 334680,
+              "geo": 160,
+              "tex": 39,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                751,
+                0,
+                -632.0133558599255
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 189,
+              "triangles": 332020,
+              "geo": 160,
+              "tex": 39,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074532
+          },
+          "redscar": {
+            "start": {
+              "x": 1098,
+              "y": 0,
+              "z": -162,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                1098,
+                0,
+                -162
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 153,
+              "triangles": 300977,
+              "geo": 133,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                1098,
+                0,
+                -155.01335585992553
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 148,
+              "triangles": 296219,
+              "geo": 133,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074475
+          },
+          "irongrave": {
+            "start": {
+              "x": 518,
+              "y": 0,
+              "z": 388,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                518,
+                0,
+                388
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 136,
+              "triangles": 293928,
+              "geo": 128,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                518,
+                0,
+                394.9866441400747
+              ],
+              "zone": "kharuun",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 139,
+              "triangles": 301213,
+              "geo": 137,
+              "tex": 37,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074702
+          },
+          "sevenbridge": {
+            "start": {
+              "x": 18,
+              "y": 4,
+              "z": 1330,
+              "yaw": 0
+            },
+            "before": {
+              "pos": [
+                18,
+                4,
+                1330
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 90,
+              "triangles": 639524,
+              "geo": 64,
+              "tex": 40,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "after": {
+              "pos": [
+                18,
+                4,
+                1336.986644140074
+              ],
+              "zone": "chandra",
+              "mode": "foot",
+              "quality": 2,
+              "draws": 100,
+              "triangles": 632097,
+              "geo": 76,
+              "tex": 40,
+              "heap": 202.18,
+              "siteVisible": null,
+              "rowBatches": 0,
+              "rowPlants": 0
+            },
+            "dist": 6.986644140074077
+          }
+        },
+        "cap": {
+          "draws": 225,
+          "triangles": 1460000,
+          "geo": 540,
+          "tex": 100,
+          "heap": 245
+        }
+      }
+    }
+  ],
+  "facility": "Software Chromium; matched registered arrival and collision pose fixtures, genuine keyboard and thumbstick actual walking; not physical hardware or full natural trips. Original desktop infrastructure install delayed; original job eventually passed unchanged."
+}

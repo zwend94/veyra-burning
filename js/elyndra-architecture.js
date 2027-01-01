@@ -40,7 +40,7 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
    const base=y+1;k.cyl(bx+x,base+h*.45,bz+z,rad*.72,rad,h*.9,C.shell,{seg:14});
    k.sph(bx+x,base+h*.82,bz+z,rad*2.4,rad*1.4,rad*2.4,C.lagoon,o);
    k.tor(bx+x,base+h*.82,bz+z,rad*1.05,.16,C.teal,{rx:Math.PI/2,seg:24,rs:5,glow:1.2});
-   box(x,base+h*.45,z,rad*.95,h*.9,rad*.95,C.shell,true); // core collision, visually inside curved exterior
+   box(x,base+h*.45-.05,z,rad*.95,h*.9-.1,rad*.95,C.shell,true); // core collision, inside the curved exterior and just under its cap
    k.cyl(bx+x,base+h+2,bz+z,.33,.67,4,C.trim,{seg:8});
    k.sph(bx+x,base+h+4,bz+z,1.4,1.1,1.4,C.teal,{glow:1});
   }

@@ -19,9 +19,9 @@ const {dockDecision,chartFacility}=await import('../js/orbit-facilities.js');
 const {registerOrbit,savedPlace}=await import('../js/universe.js');
 const {upgrade,stow}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
-assert.equal(Object.keys(CAPITAL_HULLS).length,15);
-for(const tier of CAPITAL_TIERS)assert.equal(Object.values(CAPITAL_HULLS).filter(h=>h.tier===tier).length,3);
-assert.equal(new Set(Object.values(CAPITAL_HULLS).map(h=>h.profile)).size,15);
+assert.equal(Object.keys(CAPITAL_HULLS).length,18);
+for(const tier of CAPITAL_TIERS)assert.equal(Object.values(CAPITAL_HULLS).filter(h=>h.tier===tier).length,tier==='supercarrier'?1:tier==='corvette'?5:3);
+assert.equal(new Set(Object.values(CAPITAL_HULLS).map(h=>h.profile)).size,18);
 registerOrbit({zone:'space',capitals:()=>caps,dockPolicy:(pl)=>({ok:pl.cap.faction==='civil'})});
 const yard={id:'zenith',zone:'space'}, other={id:'halden',zone:'city'};
 const state={v:2,story:2,credits:200000,flags:{met:{intro:true}},owned:['kestrel'],ship:'kestrel',fleet:{kestrel:{wear:.6}},cargo:{ore:2},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
@@ -179,4 +179,44 @@ const blocked=createCapitalFacility({caps:isolatedCaps,definitions:isolatedDefs,
 assert.equal(blocked.purchase('sentinel',yard).ok,false);assert.equal(bad.credits,200000);
 assert.deepEqual(bad.flags,{keep:true});assert.deepEqual(isolatedCaps,{});assert.deepEqual(isolatedDefs,{});
 assert.equal(blocked.berth,null);assert.equal(bad.places.length,0);assert.equal(bad.handles.length,0);
-console.log('PASS: 15 design profiles; 3 distinct corvettes, one purchased/deployed berth, exact scoped Format-2 state, real orbital berth, chart/dock/collision and bounded remount/disposal.');
+console.log('PASS: 18 design profiles; 5 distinct corvettes, one purchased/deployed berth, exact scoped Format-2 state, real orbital berth, chart/dock/collision and bounded remount/disposal.');
+
+// Native actual changing of a strategic berth keeps one mounted owned hull, the
+// original command graph and both owned identities. The ordinary browser fixture
+// separately verifies walking, parked shuttle motion, fades and arrival controls.
+{
+  const C=await import('../js/capital-command.js'),carrier='sovereign-carrier';
+  facility.clear();state.zone=G.zone='space';state.mode='foot';state.player={alive:true};
+  state.flags={capitalFleet:{owned:{[carrier]:{owned:true},sentinel:{owned:true}},active:carrier},met:{intro:true}};
+  state.api.dockedAt=()=>CAPITAL_BERTH;
+  assert.ok(facility.sync('space'));
+  assert.ok(C.assignEscort(state,'sentinel',carrier).ok);
+  const held=JSON.stringify(C.capitalCommand(state).links),credits=state.credits,first=facility.berth;
+  assert.ok(C.strategicBoardingOffer(state,'sentinel').ok);
+  assert.equal(facility.transfer('sentinel',{...first.pl}),false,'stale fabricated berth cannot initiate transfer');
+  const priorFlags=JSON.stringify(state.flags);
+  caps['strategic-blocked-transfer']={pos:first.cap.pos.clone(),r:10,alive:true};
+  assert.equal(facility.transfer('sentinel',first.pl),false,'unavailable strategic berth must deny before retiring live hull');
+  assert.equal(facility.berth,first);assert.equal(caps[CAPITAL_BERTH],first.cap);assert.equal(JSON.stringify(state.flags),priorFlags);assert.equal(state.places.length,1);
+  delete caps['strategic-blocked-transfer'];
+  assert.ok(facility.transfer('sentinel',first.pl));
+  assert.equal(activeCapital(state),'sentinel');assert.equal(first.cap.group.parent,null);
+  const second=facility.berth;assert.equal(state.places.length,1);assert.ok(C.strategicBoardingOffer(state,carrier).ok);
+  assert.ok(facility.transfer(carrier,second.pl));
+  assert.equal(activeCapital(state),carrier);assert.equal(second.cap.group.parent,null);assert.equal(state.places.length,1);
+  assert.equal(JSON.stringify(C.capitalCommand(state).links),held);assert.equal(state.credits,credits);
+  assert.ok(facility.relocate('kharuun-orbit'));
+  state.zone=G.zone='kharuun-orbit';
+  assert.equal(capitalStoredLocation(state,'sentinel'),'kharuun-orbit');
+  assert.ok(C.strategicBoardingOffer(state,'sentinel').ok);
+  assert.equal(JSON.stringify(C.capitalCommand(state).links),held);
+  const occupied=V3(...facility.anchor('habes-orbit')).add(V3(2500,0,0));
+  extraCaps['habes-orbit'].strategicOverlap={pos:occupied,r:100};
+  const before=JSON.stringify(state.flags);
+  assert.equal(facility.relocate('habes-orbit'),false,'oversized native hull cannot enter a reserved approach that fits only ordinary capitals');
+  assert.equal(JSON.stringify(state.flags),before,'failed strategic berth reserve restores held transport and ownership');
+  assert.equal(facility.berth.pl.zone,'kharuun-orbit');
+  delete extraCaps['habes-orbit'].strategicOverlap;
+  facility.clear();
+}
+console.log('PASS real strategic capital berth switching, stale mount denial, linked command preservation and five-world transport source contract');

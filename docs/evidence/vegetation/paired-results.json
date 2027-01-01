@@ -1,0 +1,2170 @@
+{
+  "runtimeSource": {
+    "baseline": "635a3d4819eba9ac4c5c193285b3d4faa6dbbdfc",
+    "candidate": "f5d0876a4526a468975a0f52a98468490b562ef3",
+    "candidateTree": "00ff79b8869676fce67d59b3272cec37edd5e30a"
+  },
+  "method": "Software Chromium, fixed registered arrival/clearance pose fixture, real Keyboard W or native CDP touchscreen thumbstick, renderer.info and unforced performance.memory MiB. Staged arrival and departure; not natural whole-game flight or hardware FPS. Candidate source parity verified to both review-only source refs: only tools/natural-approach.cjs added.",
+  "runs": [
+    {
+      "runId": 53088440736,
+      "artifactIds": [
+        {
+          "name": "review-natural-after-phone-1",
+          "id": 18381795498,
+          "size": 5459491
+        },
+        {
+          "name": "review-natural-before-phone-1",
+          "id": 18381530659,
+          "size": 5210946
+        },
+        {
+          "name": "review-natural-after-desktop-1",
+          "id": 18381485755,
+          "size": 8722687
+        },
+        {
+          "name": "review-natural-before-desktop-1",
+          "id": 18379629893,
+          "size": 7989611
+        }
+      ],
+      "jobs": [
+        {
+          "name": "natural-before-desktop",
+          "id": 164394172940,
+          "conclusion": "success",
+          "commit": [
+            "bf3b3c108553990be1e57d1f8e6866ed4298aa41",
+            "d63a5e9b7d7db669f3721ca8a7a664d8ea86692f"
+          ],
+          "failures": [],
+          "report": {
+            "label": "before",
+            "profile": "desktop",
+            "routes": {
+              "veyra": {
+                "start": {
+                  "x": 284,
+                  "y": 0,
+                  "z": 160,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 112,
+                  "triangles": 1301811,
+                  "geo": 108,
+                  "tex": 52,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    284,
+                    0,
+                    166.98664414007447
+                  ],
+                  "quality": 2,
+                  "draws": 104,
+                  "triangles": 1157060,
+                  "geo": 108,
+                  "tex": 52,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 98,
+                  "triangles": 1065128,
+                  "geo": 108,
+                  "tex": 52,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "kharuun": {
+                "start": {
+                  "x": 120,
+                  "y": -0.468723299725192,
+                  "z": -215,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    120,
+                    -0.468723299725192,
+                    -215
+                  ],
+                  "quality": 2,
+                  "draws": 118,
+                  "triangles": 493008,
+                  "geo": 84,
+                  "tex": 37,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    120,
+                    0.2592882929533269,
+                    -208.01335585992553
+                  ],
+                  "quality": 2,
+                  "draws": 124,
+                  "triangles": 514178,
+                  "geo": 94,
+                  "tex": 37,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1066896,
+                  "geo": 71,
+                  "tex": 38,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "chandra": {
+                "start": {
+                  "x": -250,
+                  "y": 10.693919281393223,
+                  "z": 40,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -250,
+                    10.693919281393223,
+                    40
+                  ],
+                  "quality": 2,
+                  "draws": 64,
+                  "triangles": 163658,
+                  "geo": 44,
+                  "tex": 33,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    -250,
+                    9.906117201810568,
+                    46.98664414007455
+                  ],
+                  "quality": 2,
+                  "draws": 64,
+                  "triangles": 163669,
+                  "geo": 44,
+                  "tex": 33,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1066896,
+                  "geo": 75,
+                  "tex": 38,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 2,
+                  "draws": 149,
+                  "triangles": 254686,
+                  "geo": 105,
+                  "tex": 36,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 2,
+                  "draws": 134,
+                  "triangles": 248699,
+                  "geo": 97,
+                  "tex": 36,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1064250,
+                  "geo": 125,
+                  "tex": 38,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "elyndra": {
+                "start": {
+                  "x": -630,
+                  "y": 16.0996836138956,
+                  "z": -375,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -630,
+                    16.0996836138956,
+                    -375
+                  ],
+                  "quality": 2,
+                  "draws": 65,
+                  "triangles": 125878,
+                  "geo": 45,
+                  "tex": 29,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    -630,
+                    16.662224828077264,
+                    -368.0133558599253
+                  ],
+                  "quality": 2,
+                  "draws": 50,
+                  "triangles": 116490,
+                  "geo": 45,
+                  "tex": 29,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074702,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1066896,
+                  "geo": 82,
+                  "tex": 38,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "corrowmere": {
+                "start": {
+                  "x": 1475,
+                  "y": 4.0175495500280265,
+                  "z": 1000,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    1475,
+                    4.0175495500280265,
+                    1000
+                  ],
+                  "quality": 2,
+                  "draws": 94,
+                  "triangles": 444921,
+                  "geo": 58,
+                  "tex": 32,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    1475,
+                    4,
+                    1005.289
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 443429,
+                  "geo": 58,
+                  "tex": 32,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 5.288999999999987,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1065573,
+                  "geo": 95,
+                  "tex": 38,
+                  "heap": 227.93,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 225,
+              "triangles": 1460000,
+              "geo": 540,
+              "tex": 100,
+              "heap": 245
+            }
+          }
+        },
+        {
+          "name": "natural-after-desktop",
+          "id": 164394173128,
+          "conclusion": "success",
+          "commit": [
+            "25e04a2917c5c46abdef90318c60f9d0022fb0bd",
+            "4274c8e083547ba3a4aa95b473d38f5d14debba8"
+          ],
+          "failures": [],
+          "report": {
+            "label": "after",
+            "profile": "desktop",
+            "routes": {
+              "veyra": {
+                "start": {
+                  "x": 284,
+                  "y": 0,
+                  "z": 160,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 118,
+                  "triangles": 1223229,
+                  "geo": 108,
+                  "tex": 39,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    284,
+                    0,
+                    166.98664414007447
+                  ],
+                  "quality": 2,
+                  "draws": 117,
+                  "triangles": 1135799,
+                  "geo": 115,
+                  "tex": 42,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 111,
+                  "triangles": 1026808,
+                  "geo": 115,
+                  "tex": 42,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "kharuun": {
+                "start": {
+                  "x": 120,
+                  "y": -0.468723299725192,
+                  "z": -215,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    120,
+                    -0.468723299725192,
+                    -215
+                  ],
+                  "quality": 2,
+                  "draws": 112,
+                  "triangles": 284806,
+                  "geo": 95,
+                  "tex": 40,
+                  "heap": 214.58,
+                  "placements": 23,
+                  "nearby": 6,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    120,
+                    0.2592882929533269,
+                    -208.01335585992553
+                  ],
+                  "quality": 2,
+                  "draws": 118,
+                  "triangles": 306126,
+                  "geo": 91,
+                  "tex": 40,
+                  "heap": 214.58,
+                  "placements": 22,
+                  "nearby": 6,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1037508,
+                  "geo": 71,
+                  "tex": 38,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "chandra": {
+                "start": {
+                  "x": -250,
+                  "y": 10.693919281393223,
+                  "z": 40,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -250,
+                    10.693919281393223,
+                    40
+                  ],
+                  "quality": 2,
+                  "draws": 65,
+                  "triangles": 149950,
+                  "geo": 46,
+                  "tex": 39,
+                  "heap": 214.58,
+                  "placements": 760,
+                  "nearby": 200,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    -250,
+                    9.906117201810568,
+                    46.98664414007455
+                  ],
+                  "quality": 2,
+                  "draws": 65,
+                  "triangles": 149253,
+                  "geo": 46,
+                  "tex": 39,
+                  "heap": 214.58,
+                  "placements": 798,
+                  "nearby": 191,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1036185,
+                  "geo": 75,
+                  "tex": 38,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 2,
+                  "draws": 148,
+                  "triangles": 227946,
+                  "geo": 105,
+                  "tex": 39,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 2,
+                  "draws": 135,
+                  "triangles": 228082,
+                  "geo": 98,
+                  "tex": 39,
+                  "heap": 214.58,
+                  "placements": 4,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1038831,
+                  "geo": 125,
+                  "tex": 38,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "elyndra": {
+                "start": {
+                  "x": -630,
+                  "y": 16.0996836138956,
+                  "z": -375,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -630,
+                    16.0996836138956,
+                    -375
+                  ],
+                  "quality": 2,
+                  "draws": 66,
+                  "triangles": 88394,
+                  "geo": 45,
+                  "tex": 35,
+                  "heap": 214.58,
+                  "placements": 671,
+                  "nearby": 174,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    -630,
+                    16.662224828077264,
+                    -368.0133558599253
+                  ],
+                  "quality": 2,
+                  "draws": 51,
+                  "triangles": 79056,
+                  "geo": 45,
+                  "tex": 35,
+                  "heap": 214.58,
+                  "placements": 708,
+                  "nearby": 176,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074702,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1038831,
+                  "geo": 82,
+                  "tex": 38,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "corrowmere": {
+                "start": {
+                  "x": 1475,
+                  "y": 4.0175495500280265,
+                  "z": 1000,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    1475,
+                    4.0175495500280265,
+                    1000
+                  ],
+                  "quality": 2,
+                  "draws": 91,
+                  "triangles": 281084,
+                  "geo": 57,
+                  "tex": 41,
+                  "heap": 214.58,
+                  "placements": 56,
+                  "nearby": 22,
+                  "meadowMeshes": 2,
+                  "retainedMeadowMeshes": 2
+                },
+                "after": {
+                  "pos": [
+                    1475,
+                    4,
+                    1005.289
+                  ],
+                  "quality": 2,
+                  "draws": 88,
+                  "triangles": 281526,
+                  "geo": 56,
+                  "tex": 41,
+                  "heap": 214.58,
+                  "placements": 56,
+                  "nearby": 16,
+                  "meadowMeshes": 2,
+                  "retainedMeadowMeshes": 2
+                },
+                "dist": 5.288999999999987,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 92,
+                  "triangles": 1037508,
+                  "geo": 95,
+                  "tex": 38,
+                  "heap": 214.58,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 225,
+              "triangles": 1460000,
+              "geo": 540,
+              "tex": 100,
+              "heap": 245
+            }
+          }
+        },
+        {
+          "name": "natural-before-phone",
+          "id": 164394173187,
+          "conclusion": "success",
+          "commit": [
+            "bf3b3c108553990be1e57d1f8e6866ed4298aa41",
+            "d63a5e9b7d7db669f3721ca8a7a664d8ea86692f"
+          ],
+          "failures": [],
+          "report": {
+            "label": "before",
+            "profile": "phone",
+            "routes": {
+              "veyra": {
+                "start": {
+                  "x": 284,
+                  "y": 0,
+                  "z": 160,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 97,
+                  "triangles": 878478,
+                  "geo": 108,
+                  "tex": 34,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    284,
+                    0,
+                    166.98664414007447
+                  ],
+                  "quality": 0,
+                  "draws": 85,
+                  "triangles": 754979,
+                  "geo": 108,
+                  "tex": 34,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 79,
+                  "triangles": 664051,
+                  "geo": 108,
+                  "tex": 34,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "kharuun": {
+                "start": {
+                  "x": 120,
+                  "y": -0.468723299725192,
+                  "z": -215,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    120,
+                    -0.468723299725192,
+                    -215
+                  ],
+                  "quality": 0,
+                  "draws": 110,
+                  "triangles": 499835,
+                  "geo": 94,
+                  "tex": 19,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    120,
+                    0.2592882929533269,
+                    -208.01335585992553
+                  ],
+                  "quality": 0,
+                  "draws": 109,
+                  "triangles": 497563,
+                  "geo": 94,
+                  "tex": 19,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 669627,
+                  "geo": 69,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "chandra": {
+                "start": {
+                  "x": -250,
+                  "y": 10.693919281393223,
+                  "z": 40,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -250,
+                    10.693919281393223,
+                    40
+                  ],
+                  "quality": 0,
+                  "draws": 50,
+                  "triangles": 169579,
+                  "geo": 44,
+                  "tex": 15,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    -250,
+                    9.906117201810568,
+                    46.98664414007455
+                  ],
+                  "quality": 0,
+                  "draws": 49,
+                  "triangles": 146614,
+                  "geo": 44,
+                  "tex": 15,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 669627,
+                  "geo": 73,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 0,
+                  "draws": 150,
+                  "triangles": 232488,
+                  "geo": 106,
+                  "tex": 21,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 0,
+                  "draws": 124,
+                  "triangles": 231990,
+                  "geo": 103,
+                  "tex": 21,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 668304,
+                  "geo": 123,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "elyndra": {
+                "start": {
+                  "x": -630,
+                  "y": 16.0996836138956,
+                  "z": -375,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -630,
+                    16.0996836138956,
+                    -375
+                  ],
+                  "quality": 0,
+                  "draws": 53,
+                  "triangles": 117451,
+                  "geo": 48,
+                  "tex": 11,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    -630,
+                    16.662224828077264,
+                    -368.0133558599253
+                  ],
+                  "quality": 0,
+                  "draws": 39,
+                  "triangles": 109891,
+                  "geo": 48,
+                  "tex": 11,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074702,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 669627,
+                  "geo": 80,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "corrowmere": {
+                "start": {
+                  "x": 1475,
+                  "y": 4.0175495500280265,
+                  "z": 1000,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    1475,
+                    4.0175495500280265,
+                    1000
+                  ],
+                  "quality": 0,
+                  "draws": 79,
+                  "triangles": 427274,
+                  "geo": 58,
+                  "tex": 14,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    1475,
+                    4,
+                    1005.289
+                  ],
+                  "quality": 0,
+                  "draws": 77,
+                  "triangles": 425782,
+                  "geo": 58,
+                  "tex": 14,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 5.288999999999987,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 670950,
+                  "geo": 93,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 210,
+              "triangles": 1460000,
+              "geo": 550,
+              "tex": 85,
+              "heap": 260
+            }
+          }
+        },
+        {
+          "name": "natural-after-phone",
+          "id": 164394173223,
+          "conclusion": "failure",
+          "commit": [
+            "25e04a2917c5c46abdef90318c60f9d0022fb0bd",
+            "4274c8e083547ba3a4aa95b473d38f5d14debba8"
+          ],
+          "failures": [
+            "2027-01-01T04:29:01.4371619Z FAIL  habes mounted native live meadow actually draws visible plants"
+          ],
+          "report": {
+            "label": "after",
+            "profile": "phone",
+            "routes": {
+              "veyra": {
+                "start": {
+                  "x": 284,
+                  "y": 0,
+                  "z": 160,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 95,
+                  "triangles": 841453,
+                  "geo": 106,
+                  "tex": 34,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    284,
+                    0,
+                    166.98664414007447
+                  ],
+                  "quality": 0,
+                  "draws": 85,
+                  "triangles": 743200,
+                  "geo": 106,
+                  "tex": 34,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 79,
+                  "triangles": 633661,
+                  "geo": 106,
+                  "tex": 34,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "kharuun": {
+                "start": {
+                  "x": 120,
+                  "y": -0.468723299725192,
+                  "z": -215,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    120,
+                    -0.468723299725192,
+                    -215
+                  ],
+                  "quality": 0,
+                  "draws": 104,
+                  "triangles": 291503,
+                  "geo": 91,
+                  "tex": 22,
+                  "heap": 189.78,
+                  "placements": 7,
+                  "nearby": 5,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    120,
+                    0.2592882929533269,
+                    -208.01335585992553
+                  ],
+                  "quality": 0,
+                  "draws": 103,
+                  "triangles": 289233,
+                  "geo": 91,
+                  "tex": 22,
+                  "heap": 189.78,
+                  "placements": 9,
+                  "nearby": 6,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074475,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 640560,
+                  "geo": 69,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "chandra": {
+                "start": {
+                  "x": -250,
+                  "y": 10.693919281393223,
+                  "z": 40,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -250,
+                    10.693919281393223,
+                    40
+                  ],
+                  "quality": 0,
+                  "draws": 51,
+                  "triangles": 141519,
+                  "geo": 46,
+                  "tex": 21,
+                  "heap": 189.78,
+                  "placements": 275,
+                  "nearby": 183,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    -250,
+                    9.906117201810568,
+                    46.98664414007455
+                  ],
+                  "quality": 0,
+                  "draws": 50,
+                  "triangles": 121354,
+                  "geo": 46,
+                  "tex": 21,
+                  "heap": 189.78,
+                  "placements": 279,
+                  "nearby": 160,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 640560,
+                  "geo": 73,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 0,
+                  "draws": 147,
+                  "triangles": 205779,
+                  "geo": 107,
+                  "tex": 24,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 0,
+                  "draws": 124,
+                  "triangles": 204497,
+                  "geo": 104,
+                  "tex": 24,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 641883,
+                  "geo": 123,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "elyndra": {
+                "start": {
+                  "x": -630,
+                  "y": 16.0996836138956,
+                  "z": -375,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    -630,
+                    16.0996836138956,
+                    -375
+                  ],
+                  "quality": 0,
+                  "draws": 54,
+                  "triangles": 67365,
+                  "geo": 48,
+                  "tex": 17,
+                  "heap": 189.78,
+                  "placements": 222,
+                  "nearby": 154,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    -630,
+                    16.662224828077264,
+                    -368.0133558599253
+                  ],
+                  "quality": 0,
+                  "draws": 40,
+                  "triangles": 59391,
+                  "geo": 48,
+                  "tex": 17,
+                  "heap": 189.78,
+                  "placements": 241,
+                  "nearby": 143,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074702,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 638916,
+                  "geo": 80,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "corrowmere": {
+                "start": {
+                  "x": 1475,
+                  "y": 4.0175495500280265,
+                  "z": 1000,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    1475,
+                    4.0175495500280265,
+                    1000
+                  ],
+                  "quality": 0,
+                  "draws": 76,
+                  "triangles": 229378,
+                  "geo": 57,
+                  "tex": 23,
+                  "heap": 189.78,
+                  "placements": 27,
+                  "nearby": 22,
+                  "meadowMeshes": 2,
+                  "retainedMeadowMeshes": 2
+                },
+                "after": {
+                  "pos": [
+                    1475,
+                    4,
+                    1005.289
+                  ],
+                  "quality": 0,
+                  "draws": 74,
+                  "triangles": 229875,
+                  "geo": 57,
+                  "tex": 23,
+                  "heap": 189.78,
+                  "placements": 22,
+                  "nearby": 16,
+                  "meadowMeshes": 2,
+                  "retainedMeadowMeshes": 2
+                },
+                "dist": 5.288999999999987,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 638916,
+                  "geo": 93,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 210,
+              "triangles": 1460000,
+              "geo": 550,
+              "tex": 85,
+              "heap": 260
+            }
+          }
+        }
+      ]
+    },
+    {
+      "runId": 53089024231,
+      "artifactIds": [
+        {
+          "name": "review-habes-after-desktop-1",
+          "id": 18381486288,
+          "size": 2726918
+        },
+        {
+          "name": "review-habes-before-phone-1",
+          "id": 18381148673,
+          "size": 1524078
+        },
+        {
+          "name": "review-habes-before-desktop-1",
+          "id": 18380728609,
+          "size": 2364096
+        },
+        {
+          "name": "review-habes-after-phone-1",
+          "id": 18380708986,
+          "size": 1638573
+        }
+      ],
+      "jobs": [
+        {
+          "name": "habes-before-phone",
+          "id": 164396000501,
+          "conclusion": "success",
+          "commit": [
+            "c6fc0d74274b720b4f38a0927e784e2e3bb99db4",
+            "7dd6675a71e7ef6de97e6ec9043a9d934a11a0c5"
+          ],
+          "failures": [],
+          "report": {
+            "label": "before",
+            "profile": "phone",
+            "routes": {
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 0,
+                  "draws": 150,
+                  "triangles": 229622,
+                  "geo": 106,
+                  "tex": 21,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 0,
+                  "draws": 124,
+                  "triangles": 234634,
+                  "geo": 103,
+                  "tex": 21,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 571842,
+                  "geo": 123,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes-garden": {
+                "start": {
+                  "x": 164,
+                  "y": 1.5297905679150874,
+                  "z": 35,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    164,
+                    1.5297905679150874,
+                    35
+                  ],
+                  "quality": 0,
+                  "draws": 34,
+                  "triangles": 151033,
+                  "geo": 59,
+                  "tex": 16,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    164,
+                    1.8203344465137814,
+                    41.98664414007455
+                  ],
+                  "quality": 0,
+                  "draws": 34,
+                  "triangles": 151033,
+                  "geo": 59,
+                  "tex": 16,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 595656,
+                  "geo": 97,
+                  "tex": 20,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 210,
+              "triangles": 1460000,
+              "geo": 550,
+              "tex": 85,
+              "heap": 260
+            }
+          }
+        },
+        {
+          "name": "habes-after-phone",
+          "id": 164396000648,
+          "conclusion": "success",
+          "commit": [
+            "d4ea30be0fac481c0b14607851320cf586cc2adc",
+            "866aa7925ab9aff9ecefa2ade7dcc97362c8b516"
+          ],
+          "failures": [],
+          "report": {
+            "label": "after",
+            "profile": "phone",
+            "routes": {
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 0,
+                  "draws": 150,
+                  "triangles": 203827,
+                  "geo": 107,
+                  "tex": 24,
+                  "heap": 168.8,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 0,
+                  "draws": 124,
+                  "triangles": 203065,
+                  "geo": 104,
+                  "tex": 24,
+                  "heap": 168.8,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 583749,
+                  "geo": 123,
+                  "tex": 20,
+                  "heap": 168.8,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes-garden": {
+                "start": {
+                  "x": 164,
+                  "y": 1.5297905679150874,
+                  "z": 35,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    164,
+                    1.5297905679150874,
+                    35
+                  ],
+                  "quality": 0,
+                  "draws": 35,
+                  "triangles": 127031,
+                  "geo": 60,
+                  "tex": 19,
+                  "heap": 168.8,
+                  "placements": 231,
+                  "nearby": 168,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    164,
+                    1.8203344465137814,
+                    41.98664414007455
+                  ],
+                  "quality": 0,
+                  "draws": 35,
+                  "triangles": 126655,
+                  "geo": 60,
+                  "tex": 19,
+                  "heap": 168.8,
+                  "placements": 247,
+                  "nearby": 167,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 0,
+                  "draws": 73,
+                  "triangles": 610530,
+                  "geo": 97,
+                  "tex": 20,
+                  "heap": 168.8,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 210,
+              "triangles": 1460000,
+              "geo": 550,
+              "tex": 85,
+              "heap": 260
+            }
+          }
+        },
+        {
+          "name": "habes-after-desktop",
+          "id": 164396000713,
+          "conclusion": "success",
+          "commit": [
+            "d4ea30be0fac481c0b14607851320cf586cc2adc",
+            "866aa7925ab9aff9ecefa2ade7dcc97362c8b516"
+          ],
+          "failures": [],
+          "report": {
+            "label": "after",
+            "profile": "desktop",
+            "routes": {
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 2,
+                  "draws": 148,
+                  "triangles": 231616,
+                  "geo": 105,
+                  "tex": 39,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 2,
+                  "draws": 137,
+                  "triangles": 230404,
+                  "geo": 100,
+                  "tex": 39,
+                  "heap": 189.78,
+                  "placements": 4,
+                  "nearby": 0,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 91,
+                  "triangles": 958951,
+                  "geo": 124,
+                  "tex": 38,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes-garden": {
+                "start": {
+                  "x": 164,
+                  "y": 1.5297905679150874,
+                  "z": 35,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    164,
+                    1.5297905679150874,
+                    35
+                  ],
+                  "quality": 2,
+                  "draws": 50,
+                  "triangles": 152298,
+                  "geo": 60,
+                  "tex": 37,
+                  "heap": 189.78,
+                  "placements": 647,
+                  "nearby": 170,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "after": {
+                  "pos": [
+                    164,
+                    1.8203344465137814,
+                    41.98664414007455
+                  ],
+                  "quality": 2,
+                  "draws": 49,
+                  "triangles": 151622,
+                  "geo": 60,
+                  "tex": 37,
+                  "heap": 189.78,
+                  "placements": 655,
+                  "nearby": 173,
+                  "meadowMeshes": 1,
+                  "retainedMeadowMeshes": 1
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 91,
+                  "triangles": 977473,
+                  "geo": 98,
+                  "tex": 38,
+                  "heap": 189.78,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 225,
+              "triangles": 1460000,
+              "geo": 540,
+              "tex": 100,
+              "heap": 245
+            }
+          }
+        },
+        {
+          "name": "habes-before-desktop",
+          "id": 164396000864,
+          "conclusion": "success",
+          "commit": [
+            "c6fc0d74274b720b4f38a0927e784e2e3bb99db4",
+            "7dd6675a71e7ef6de97e6ec9043a9d934a11a0c5"
+          ],
+          "failures": [],
+          "report": {
+            "label": "before",
+            "profile": "desktop",
+            "routes": {
+              "habes": {
+                "start": {
+                  "x": 48,
+                  "y": 0,
+                  "z": -30,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    48,
+                    0,
+                    -30
+                  ],
+                  "quality": 2,
+                  "draws": 161,
+                  "triangles": 248339,
+                  "geo": 111,
+                  "tex": 26,
+                  "heap": 179.29,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    48,
+                    0,
+                    -23.01335585992546
+                  ],
+                  "quality": 2,
+                  "draws": 135,
+                  "triangles": 251577,
+                  "geo": 98,
+                  "tex": 36,
+                  "heap": 179.29,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074539,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 91,
+                  "triangles": 938496,
+                  "geo": 124,
+                  "tex": 38,
+                  "heap": 179.29,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              },
+              "habes-garden": {
+                "start": {
+                  "x": 164,
+                  "y": 1.5297905679150874,
+                  "z": 35,
+                  "yaw": 0
+                },
+                "before": {
+                  "pos": [
+                    164,
+                    1.5297905679150874,
+                    35
+                  ],
+                  "quality": 2,
+                  "draws": 49,
+                  "triangles": 167714,
+                  "geo": 59,
+                  "tex": 34,
+                  "heap": 179.29,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "after": {
+                  "pos": [
+                    164,
+                    1.8203344465137814,
+                    41.98664414007455
+                  ],
+                  "quality": 2,
+                  "draws": 48,
+                  "triangles": 167712,
+                  "geo": 59,
+                  "tex": 34,
+                  "heap": 179.29,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                },
+                "dist": 6.986644140074553,
+                "away": {
+                  "pos": [
+                    284,
+                    0,
+                    160
+                  ],
+                  "quality": 2,
+                  "draws": 91,
+                  "triangles": 959664,
+                  "geo": 98,
+                  "tex": 38,
+                  "heap": 179.29,
+                  "placements": 0,
+                  "nearby": 0,
+                  "meadowMeshes": 0,
+                  "retainedMeadowMeshes": 0
+                }
+              }
+            },
+            "cap": {
+              "draws": 225,
+              "triangles": 1460000,
+              "geo": 540,
+              "tex": 100,
+              "heap": 245
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

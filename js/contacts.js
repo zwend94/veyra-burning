@@ -1,5 +1,6 @@
 // The contacts screen: who the player knows, what a gift or a favor would do, and what the friendship is worth. Rules: bonds.js.
 import * as Rel from './relations.js';
+import { tutorialExercises } from './tutorial-exercises.js';
 import { bondOf, BONDS, courier, giftList, give, giftsGiven, favor, askFavor, perkText, rankWith } from './bonds.js';
 import { merchant } from './merchants.js';
 import { callFrom, answer, settled } from './calls.js';
@@ -16,7 +17,9 @@ function board({ $, button, openSheet }, audio, G, onClose) {
   let who = null, said = '';
   const sh = openSheet({ title: 'People you know', tabs: Object.fromEntries(worlds.map(w => [w, w])), show: () => { who = null; said = ''; draw(); }, onClose: () => { G.api?.refresh?.(); G.api?.save?.(); onClose?.(); } });
   if (!sh) return;
-  const body = $('div', 'body', sh.box); body.style.flex = '1';
+  // Contacts has no .main wrapper: keep its own scroll container even on
+  // narrow touch layouts where the common sheet delegates scrolling to .main.
+  const body = $('div', 'body', sh.box); body.style.flex = '1'; body.style.overflowY = 'auto';
   const done = (r, text) => { audio.sfx(r.ok ? 'win' : 'deny'); said = r.ok ? text : r.why; if (r.ok) { G.api?.refresh?.(); G.api?.save?.(); } draw(); };
   const standing = c => `${Rel.STAGE_NAME[c.stage]}, ${c.value > 0 ? '+' : ''}${c.value}`;
   function draw() {
@@ -56,7 +59,7 @@ function board({ $, button, openSheet }, audio, G, onClose) {
     for (const g of gifts) {
       const card = $('div', 'card', grid), h = $('b', '', card); $('span', '', h, g.name); if (g.have > 1) $('span', '', h, 'x' + g.have);
       $('small', '', card, g.had ? 'They have had one from you' : WORDS(g.taste));
-      if (!g.had) button(card, 'Give', 'btn small', 'give-' + g.id, () => { const r = give(c.id, g.ref); done(r, r.ok ? `${r.line} (${r.n >= 0 ? '+' : ''}${r.n})` : ''); });
+      if (!g.had) button(card, 'Give', 'btn small', 'give-' + g.id, () => { const r = give(c.id, g.ref); if(!G.prologueActive&&r.ok&&r.n>0)tutorialExercises.observe(G.flags,'gift',r); done(r, r.ok ? `${r.line} (${r.n >= 0 ? '+' : ''}${r.n})` : ''); });
     }
   }
   sh.start();

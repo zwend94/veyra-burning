@@ -15,8 +15,9 @@ rainMesh.frustumCulled = false; rainMesh.visible = false; env.wet = env.rain = 0
 const UP = new THREE.Vector3(0, 1, 0); let shelter = 0, chk = 0;
 // About one third of the time is rain, in spells of a few minutes. env.force (0-1) overrides it for tests.
 const sky = t => smooth(.35, .8, Math.sin(t / 97) * .6 + Math.sin(t / 41 + 1.7) * .55);
-export function updateWeather(cam, vel, dt) {
-  sweepGpu(roots.city.parent, cam, dt);
+export function updateWeather(cam, vel, dt, presentationScope) {
+  const sweep=()=>sweepGpu(roots.city.parent,cam,dt);
+  if(presentationScope)presentationScope(sweep);else sweep();
   const out = G.zone === 'city' && G.mode !== 'title' && cam.position.y < 1500, want = G.zone === 'city' ? env.force ?? sky(G.time) : 0; env.rain += clamp(want - env.rain, -dt * .12, dt * .12); if (env.force != null) env.rain = want;
   env.wet = env.force != null ? want : clamp(env.wet + (env.rain > .15 ? env.rain * dt * .06 : -dt * .012), 0, 1); if (G.zone !== 'city') env.wet = 0;
   if ((chk -= dt) <= 0) { chk = .3; shelter = raycast(cam.position, UP, 60) < 60 ? 1 : 0; }
