@@ -1,0 +1,56 @@
+name: Regional capital halls matched native and software review
+on:
+  push:
+    branches: [dot/review-regional-capital-halls]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git rev-parse HEAD
+          node tests/capital-regional-halls.mjs
+          node tests/capital-interior.mjs
+  gameplay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: desktop, hull: veyra-attack-frigate-b, mode: baseline}
+          - {profile: phone, hull: habes-attack-carrier-b, mode: baseline}
+          - {profile: desktop, hull: veyra-attack-frigate-b, mode: candidate}
+          - {profile: phone, hull: habes-attack-carrier-b, mode: candidate}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 6}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Exact source selection
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code 550154ca630ac1c4e5e4858fec0ce343accaddf9 -- . ':!.github/workflows/regional-capital-halls-review.yml'
+          if [ "${{matrix.mode}}" = baseline ]; then
+            git checkout 2ebce0a22ee1946aa987128d37b54fbf60601de0 -- js/capital-interior.js
+          fi
+          git diff --cached --stat
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Matched actual gameplay and hall views
+        env: {VB_HALL_GALLERY: '1'}
+        run: node tests/attack-capital-browser.cjs ${{ matrix.profile }} ${{ matrix.hull }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-${{matrix.mode}}-${{ matrix.profile }}-${{ matrix.hull }}
+          path: tests/shots/*.png
