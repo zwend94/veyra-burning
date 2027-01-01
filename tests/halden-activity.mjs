@@ -21,6 +21,7 @@ const {
   loopLength, loopPose, inWay, transitFare, transitDestinations, dutyPose, haldenDutyLine,
 } = await import('../js/halden-activity-plan.js');
 const { initHaldenActivity, updateHaldenActivity, releaseHaldenActivity, haldenActivityState, nearestHaldenCar } = await import('../js/halden-activity.js');
+const { ui } = await import('../js/ui.js');
 
 // 1. Build actual Halden geometry and verify all loops, stops, and work posts are collision-clear
 const D = DISTRICTS.find(q => q.id === 'halden');
@@ -65,7 +66,7 @@ assert.equal(transitFare({ local: true }, false), 4);
 assert.equal(transitFare({ local: true }, true), 0);
 assert.equal(transitFare({ fare: 12 }, false), 12);
 assert.equal(transitFare({ fare: 12 }, true), 6);
-assert.equal(transitDestinations('halden-east-gate', false).length, 6);
+assert.equal(transitDestinations('halden-compass', false).length, 5);
 
 const pose = new Float32Array(11);
 for (const kind of ['maintain', 'freight', 'patrol']) {
@@ -80,10 +81,11 @@ assert.notEqual(occupiedLine, freeLine, 'patrol dialogue reflects campaign liber
 
 // 3. Runtime lifecycle: mount, step, yield, liberation shift, release & re-entry
 G.zone = 'city'; G.mode = 'foot'; G.places = [pl]; G.handles = [];
-G.flags = { posts: { halden: 0 } };
+G.flags = { posts: { halden: 0 } }; G.frozen = false; G.crossing = false; G.prologueActive = false; G.heat = 0; G.credits = 100;
+let saves = 0;
 G.api = {
   interact(h) { const item = { ...h, remove() { const i = G.handles.indexOf(item); if (i >= 0) G.handles.splice(i, 1); } }; G.handles.push(item); return item; },
-  placeAtPoint: noop, save: noop,
+  busy: () => false, placeAtPoint(x,y,z) { G.player.body.p.set(x,y,z); G.player.pos.set(x,y,z); }, save() { saves++; },
 };
 G.player = { pos: V3(268, 0, 144), body: { p: V3(268, 0, 144) }, alive: true };
 G.cam = { position: V3(268, 2, 144), getWorldDirection: v => v.set(0, 0, -1) };
@@ -95,6 +97,21 @@ assert.equal(st.cars.length, HALDEN_SPEEDERS.length);
 assert.equal(st.workers.length, HALDEN_WORK_ROSTER.length);
 assert.equal(pl.people.length, basePeopleCount + HALDEN_WORK_ROSTER.length);
 assert.equal(G.handles.length, HALDEN_TRANSIT_STOPS.length);
+
+// A cancelled fade cannot charge or move the player. A successful local trip
+// charges once and updates the same recovery place used by the save system.
+let menu = null;
+ui.choose = o => { menu = o; }; ui.toast = noop; ui.banner = noop;
+const transitHandle = G.handles.find(h => h.label.includes('Broken Compass'));
+transitHandle.f();
+const local = menu.opts.find(o => o.t.includes('Concord Road North Gate'));
+const beforeTransit = G.player.body.p.clone();
+G.credits = 100; ui.fade = () => Promise.resolve(false);
+assert.equal(await local.f(), false);
+assert.equal(G.credits, 100); assert.equal(G.player.body.p.distanceTo(beforeTransit), 0); assert.equal(G.frozen, false);
+ui.fade = () => Promise.resolve(true);
+assert.equal(await local.f(), true);
+assert.equal(G.credits, 96); assert.equal(G.last, 'halden'); assert.equal(saves, 1);
 
 // Step simulation and verify crowd + workers + traffic advance without errors
 for (let i = 0; i < 20; i++) {
@@ -119,5 +136,11 @@ assert.equal(pWorker.actor.job, 'port watch', 'patrol updates to port watch on l
 releaseHaldenActivity();
 assert.equal(haldenActivityState(), null, 'state cleared on release');
 assert.equal(G.handles.length, 0, 'all transit handles removed on release');
+assert.equal(pl.people.length, basePeopleCount, 'station actors are removed on release');
+initHaldenActivity(pl);
+assert.equal(pl.people.length, basePeopleCount + HALDEN_WORK_ROSTER.length, 're-entry adds the owned station actors once');
+assert.equal(G.handles.length, HALDEN_TRANSIT_STOPS.length, 're-entry restores only the registered transit handles');
+releaseHaldenActivity();
+assert.equal(pl.people.length, basePeopleCount, 'second release removes the replacement actors');
 
 console.log('ok   Halden Terrace civilian simulation, traffic, transit, occupational NPCs, and lifecycle');

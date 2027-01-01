@@ -1,20 +1,18 @@
 // Halden Terrace civilian simulation & transportation runtime:
 // - Street speeder traffic and scheduled freight deliveries (instanced trafficGeos, yielding & solid)
 // - Public transit stops with boarding, destination selection, fare, travel & arrival
-// - Vehicle access: adopt nearby street speeders or hail a Terrace Runabout at the East Arrival Gate
+// - Vehicle access: promote nearby street speeders through transport-runtime
 // - Occupational NPCs (freight porters, maintenance techs, campaign-reactive security patrols) via addStation
-import { THREE, G, V3, Kit, mats, clamp, angDelta } from './core.js';
+import { THREE, G, V3, mats, clamp, angDelta } from './core.js';
 import { roots, addProvider } from './world.js';
 import { addStation } from './crowd.js';
 import { trafficGeos, carSpec } from './ships.js';
-import { registerGround, groundFor, makeGround } from './ground.js';
-import { enterRover, removeVehicle, P } from './player.js';
-import { cityGroundSupport } from './surface-network.js';
 import { spend } from './commerce.js';
 import { isFree } from './liberation.js';
 import { env } from './city.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
+import { adoptCityVehicle } from './transport-city.js';
 import {
   HALDEN_BOULEVARD, HALDEN_FREIGHT_LOOP, HALDEN_SPEEDERS,
   HALDEN_TRANSIT_STOPS, transitDestinations, transitFare,
@@ -22,95 +20,72 @@ import {
 } from './halden-activity-plan.js';
 
 export const SHOW_RANGE = 230, HIDE_RANGE = 260;
-const CAR_SCALE = 1.3, ADOPT_REACH = 7, RUNABOUT_TYPE = 'halden-runabout', RUNABOUT_FARE = 20;
+const CAR_SCALE = 1.3, ADOPT_REACH = 7;
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), at = new THREE.Vector3(), sz = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Vector3(0, 0, 0), col = new THREE.Color();
 
-let state = null, adopted = null, hailHandle = null;
-
-function ensureRunaboutType() {
-  if (groundFor('city', RUNABOUT_TYPE)) return RUNABOUT_TYPE;
-  const spec = carSpec(0);
-  registerGround('city', RUNABOUT_TYPE, {
-    spec: { ...spec, name: 'Terrace runabout', max: 20, boost: 28, bodyHeight: 2.2 },
-    maxRise: 0.7, maxDrop: 0.9, support: cityGroundSupport,
-    build() {
-      const geo = trafficGeos()[0];
-      const group = new THREE.Group(), inner = new THREE.Group();
-      const lit = new THREE.Mesh(geo.lit, mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
-      lit.scale.setScalar(CAR_SCALE); glow.scale.setScalar(CAR_SCALE);
-      inner.add(lit, glow); group.add(inner);
-      return { group, inner, seatY: 0.85, dispose() {} };
-    },
-    animate(v, speed, dt) {
-      v.clock = (v.clock || 0) + dt;
-      v.inner.position.y = Math.sin(v.clock * 2.5) * 0.03 + Math.min(0.1, Math.abs(speed) * 0.004);
-    },
-  });
-  return RUNABOUT_TYPE;
-}
-
-function dropAdopted() {
-  if (!adopted) return;
-  const { v, onRelease } = adopted;
-  adopted = null;
-  if (v && G.veh !== v) removeVehicle(v);
-  onRelease?.();
-}
-
-function boardRunabout(x, y, z, yaw, onRelease = null) {
-  dropAdopted();
-  const type = ensureRunaboutType();
-  const v = makeGround(type, 'city', V3(x, y + carSpec(0).rest, z), yaw);
-  if (!v) { onRelease?.(); return false; }
-  adopted = { v, onRelease };
-  enterRover(v);
-  return true;
-}
+let state = null, hailHandle = null, hailCar = null, transit = false;
 
 function openTransitMenu(stop) {
-  if (G.mode !== 'foot' || G.zone !== 'city') return;
+  const blocked = transitBlocked();
+  if (blocked) return ui.toast(blocked, 'info');
   const free = isFree('halden');
-  const dests = transitDestinations(stop.id, free);
-  const opts = dests.map(d => {
+  const opts = transitDestinations(stop.id, free).flatMap(d => {
+    const target = transitTarget(d);
+    if (!target) return [];
     const fareLabel = d.cost === 0 ? 'Free' : `${d.cost} cr`;
-    return {
+    return [{
       t: `${d.name} — ${fareLabel}`,
       off: d.cost > 0 && G.credits < d.cost,
-      f: () => {
-        if (G.mode !== 'foot' || G.zone !== 'city') return;
-        if (d.cost > 0 && !spend(d.cost)) return ui.toast('Not enough credits for the fare.', 'bad');
-        const travel = () => {
-          G.api.placeAtPoint(d.at[0], d.at[1], d.at[2]);
-          audio.sfx('ui');
-          ui.banner(d.name, d.local ? 'Halden Public Transit' : `Concord Shuttle · ${d.blurb}`);
-          G.api.save?.();
-        };
-        if (typeof ui.fade === 'function') {
-          ui.fade(true, 0.2).then(() => { travel(); ui.fade(false, 0.35); });
-        } else travel();
-      },
-    };
+      f: () => travelTransit(d, target),
+    }];
   });
-  if (stop.id === 'halden-east-gate') {
-    const hireCost = free ? Math.ceil(RUNABOUT_FARE / 2) : RUNABOUT_FARE;
-    opts.push({
-      t: `Hail Terrace Runabout — ${hireCost} cr`,
-      off: G.credits < hireCost,
-      f: () => {
-        if (G.mode !== 'foot' || G.zone !== 'city') return;
-        if (!spend(hireCost)) return ui.toast('Not enough credits.', 'bad');
-        if (!boardRunabout(256, 0, 144, Math.PI / 2)) return ui.toast('Lane is blocked right now.', 'bad');
-        ui.toast('Terrace runabout ready on the east lane.', 'good');
-      },
-    });
-  }
   ui.choose({
     name: `Halden Transit · ${stop.name}`,
     sub: free ? 'Port Watch · Free local service' : 'Terrace Loop & Concord Shuttle',
     text: `${stop.blurb}. Board for local districts or take the Concord Shuttle to connected quarters.`,
     opts: [...opts, { t: 'Leave' }],
   });
+}
+
+const transitBlocked = () => {
+  if (G.prologueActive || G.crossing || G.frozen || G.mode !== 'foot' || G.zone !== 'city' || !G.player?.alive) return 'Halden Transit is outside this scene.';
+  if (G.heat >= 1) return 'The transit line is holding for patrol clearance. Lose the pursuit first.';
+  if (G.api.busy?.()) return 'Finish the active job before using fast transit.';
+  return '';
+};
+function transitTarget(destination) {
+  if (destination.local) {
+    const at = destination.at;
+    return state?.pl && Array.isArray(at) ? { at, place: state.pl } : null;
+  }
+  const place = G.places?.find(p => p.zone === 'city' && p.id === destination.id && p.spots?.spawn);
+  return place ? { at: [place.spots.spawn.x, place.spots.spawn.y, place.spots.spawn.z], place } : null;
+}
+async function travelTransit(destination, target) {
+  const blocked = transitBlocked(), body = G.player?.body;
+  if (transit || !body || blocked || destination.cost > G.credits || !target) {
+    if (blocked) ui.toast(blocked, 'info');
+    else if (destination.cost > G.credits) ui.toast('Not enough credits for the fare.', 'bad');
+    return false;
+  }
+  const flags = G.flags, from = body.p.clone(), frozen = G.frozen;
+  transit = true; G.frozen = true;
+  let faded = false;
+  try {
+    faded = await ui.fade(true, .2);
+    if (faded === false || G.flags !== flags || G.player.body !== body || body.p.distanceTo(from) > 2 || G.zone !== 'city' || G.mode !== 'foot') return false;
+    if (destination.cost > 0 && !spend(destination.cost)) return false;
+    G.api.placeAtPoint(...target.at);
+    G.last = target.place.id; G.lastZone = target.place.zone;
+    audio.sfx('ui');
+    ui.banner(destination.name, destination.local ? 'Halden Public Transit' : `Concord Shuttle · ${destination.blurb}`);
+    G.api.save?.();
+    return true;
+  } finally {
+    transit = false; G.frozen = frozen;
+    if (faded !== false) ui.fade(false, .35);
+  }
 }
 
 function nearestHaldenCar(x, z, reach) {
@@ -122,6 +97,7 @@ function nearestHaldenCar(x, z, reach) {
     if (d < bd) { bd = d; best = c; }
   }
   return best && {
+    source: best,
     x: best.pose.x, y: 0, z: best.pose.z,
     yaw: Math.atan2(-best.pose.dx, -best.pose.dz),
     hold: () => { best.held = true; best.v = 0; },
@@ -165,23 +141,16 @@ function build(pl) {
     };
   });
 
-  // 2. Transit stop posts (single batched Kit mesh) + interaction handles
-  const k = new Kit();
+  // 2. Transit interactions use the approved walk/door points. No extra sign meshes.
   const handles = [];
   for (const stop of HALDEN_TRANSIT_STOPS) {
     const [sx, sy, sz0] = stop.at;
-    k.box(sx, sy + 0.75, sz0, 0.24, 1.5, 0.24, 0x2c2c32, { flat: true });
-    k.box(sx, sy + 1.65, sz0, 0.85, 0.48, 0.14, 0x20242c, { flat: true });
-    k.box(sx, sy + 1.65, sz0 + 0.08, 0.7, 0.32, 0.02, 0x59d8ff, { glow: 1.0 });
     handles.push(G.api.interact({
       zone: 'city', pos: V3(sx, sy, sz0), r: 2.8, footOnly: true,
       label: `Board Halden Transit (${stop.name})`,
       f: () => openTransitMenu(stop),
     }));
   }
-  const postsMesh = k.build({ cast: false });
-  postsMesh.name = 'halden-transit-posts';
-  group.add(postsMesh);
 
   // 3. Dynamic collision provider for active street speeders
   const unprovide = addProvider('city', (x, z, r, out) => {
@@ -215,7 +184,7 @@ function build(pl) {
     }
   }
 
-  return { pl, group, hulls, cars, handles, postsMesh, unprovide, workers, shown: true };
+  return { pl, group, hulls, cars, handles, unprovide, workers, shown: true };
 }
 
 function stepTraffic(dt) {
@@ -304,9 +273,6 @@ export function initHaldenActivity(pl) {
 
 export function updateHaldenActivity(pos, dt = 0) {
   if (G.zone !== 'city' || !pos) { releaseHaldenActivity(); return; }
-  if (adopted && G.veh !== adopted.v && Math.hypot(pos.x - adopted.v.pos.x, pos.z - adopted.v.pos.z) > 26) {
-    dropAdopted();
-  }
   if (!state) {
     const pl = G.places?.find(p => p.id === 'halden');
     if (pl) initHaldenActivity(pl);
@@ -315,38 +281,36 @@ export function updateHaldenActivity(pos, dt = 0) {
   const d = Math.hypot(pos.x - state.pl.x, pos.y - state.pl.y, pos.z - state.pl.z);
   const shown = state.shown ? d < HIDE_RANGE : d < SHOW_RANGE;
   state.shown = state.group.visible = shown;
-  if (!shown) return;
+  if (!shown) { hailHandle?.remove(); hailHandle = hailCar = null; return; }
   stepTraffic(dt);
   stepWorkers(dt, pos);
 
-  // Update street speeder boarding prompt when on foot near a moving speeder
-  hailHandle?.remove(); hailHandle = null;
-  if (G.mode === 'foot' && !adopted) {
-    const car = nearestHaldenCar(pos.x, pos.z, ADOPT_REACH);
-    if (car) {
-      hailHandle = G.api.interact({
-        zone: 'city', pos: V3(car.x, car.y, car.z), r: ADOPT_REACH, footOnly: true,
-        label: 'Board Terrace runabout',
-        f: () => {
-          if (G.mode !== 'foot' || G.zone !== 'city') return;
-          car.hold();
-          boardRunabout(car.x, car.y, car.z, car.yaw, car.release);
-        },
-      });
-    }
-  }
+  // Promotion, hire, movement, exit and parking remain transport-runtime's job.
+  const car = G.mode === 'foot' ? nearestHaldenCar(pos.x, pos.z, ADOPT_REACH) : null;
+  if (!car) { hailHandle?.remove(); hailHandle = hailCar = null; return; }
+  if (hailHandle && hailCar === car.source) { hailHandle.pos.set(car.x, car.y, car.z); return; }
+  hailHandle?.remove();
+  hailCar = car.source;
+  hailHandle = G.api.interact({
+    zone: 'city', pos: V3(car.x, car.y, car.z), r: ADOPT_REACH, footOnly: true,
+    label: 'Board the Terrace runabout',
+    f: () => {
+      if (G.mode !== 'foot' || G.zone !== 'city' || car.source.held) return;
+      adoptCityVehicle({ id: 'terrace-runabout', at: [car.source.pose.x, car.source.pose.z], y: 0, yaw: Math.atan2(-car.source.pose.dx, -car.source.pose.dz), onTake: car.hold, onRelease: car.release });
+    },
+  });
 }
 
 export function releaseHaldenActivity() {
-  hailHandle?.remove(); hailHandle = null;
-  dropAdopted();
+  hailHandle?.remove(); hailHandle = hailCar = null;
   if (!state) return;
   const s = state;
   state = null;
+  const workers = new Set(s.workers.map(w => w.actor));
+  for (let i = s.pl.people.length - 1; i >= 0; i--) if (workers.has(s.pl.people[i])) s.pl.people.splice(i, 1);
   for (const h of s.handles) h.remove();
   s.unprovide();
   for (const h of s.hulls.values()) { h.lit.dispose(); h.glow.dispose(); }
-  s.postsMesh.traverse(o => o.geometry?.dispose());
   s.group.removeFromParent();
 }
 
