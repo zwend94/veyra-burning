@@ -1,26 +1,26 @@
-name: Review only - Halden exact first-street object ownership #692
+name: Review only - Halden civilian lifecycle #692
 on:
   push:
     branches: [dot/review-halden-civilization-692]
 permissions:
   contents: read
 jobs:
-  profile:
-    name: Matched Halden street (${{ matrix.revision.name }})
+  routes:
+    name: Actual Halden ${{ matrix.route }} (${{ matrix.profile }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        revision:
-          - name: actual-main
-            sha: 73641755a4193b15348509b51bcc65a607a1221d
-          - name: candidate
-            sha: 836e50f65931f21c3b9fa963aa55356737d619d3
+        profile: [desktop, phone]
+        route: [civilization, activity, budget, commerce, metro]
+        exclude:
+          - profile: phone
+            route: metro
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.revision.sha }}
+          ref: 1f290cfafde123d84a79ff2f076ad92cef088f10
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -40,23 +40,22 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Matched first-street diagnostic (not acceptance)
+      - name: Exact candidate route
         run: |
           git log -1 --format='%H %T'
-          python3 - <<'PY'
-          from pathlib import Path
-          s=Path('tests/budget.cjs').read_text()
-          s=s.replace("const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type].join(' | ');", "const chain=[]; for(let q=object;q;q=q.parent){ if(q.userData?.j){const v=q.getWorldPosition(new V()); chain.push('rig@'+v.toArray().map(n=>n.toFixed(1)).join(','));} else if(q.name){chain.push(q.name);} else if(q.isGroup && q.position.lengthSq()>16){const v=q.getWorldPosition(new V());chain.push('group@'+v.toArray().map(n=>n.toFixed(1)).join(','));}} const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type,chain.join('>')].join(' | ');")
-          s=s.replace('.slice(0, 25)', '.slice(0, 500)')
-          s=s.replace("const ids = await p.evaluate(() => VB.G.places.filter(pl => pl.zone === 'city').map(pl => pl.id));", "const ids = ['halden'];")
-          s=s.replace("    rows.push(['hangar:dry-measure'", "    console.log('FIRST-STREET DIAGNOSTIC ONLY: '+JSON.stringify(rows)); return 0;\n    rows.push(['hangar:dry-measure'")
-          Path('tests/dot-draw-owner-detail.cjs').write_text(s)
-          PY
-          VB_BUDGET_PROFILE=halden node tests/dot-draw-owner-detail.cjs phone
+          test "$(git rev-parse HEAD^{tree})" = e8aeb204af683b351ace70809840f3717b811ba6
+          case '${{ matrix.route }}' in
+            civilization) node tests/halden-civilization.cjs ${{ matrix.profile }} ;;
+            activity) node tests/halden-activity.cjs ${{ matrix.profile }} ;;
+            budget) VB_BUDGET_PROFILE=halden node tests/budget.cjs ${{ matrix.profile }} ;;
+            commerce) node tests/shop-portal-browser.cjs ${{ matrix.profile }} ;;
+            metro) node tests/metro.cjs && node tests/gfx.cjs halden-noon ;;
+          esac
+          git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: halden-profile-${{ matrix.revision.name }}
+          name: halden-${{ matrix.route }}-${{ matrix.profile }}
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
