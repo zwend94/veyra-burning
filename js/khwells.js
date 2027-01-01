@@ -6,7 +6,6 @@ import { THREE, Kit, sign } from './core.js';
 import { height, SITES, WELLS, SPRING, greenness, roadDist, noise, mulberry } from './khland.js';
 
 export const WC = { lime: 0xe6dcc4, lime2: 0xd2c4a0, terra: 0xb9663e, sage: 0x5e8a80, indigo: 0x35507a, mint: 0x86b69c, saffron: 0xdca43a, wood: 0x6a4a30, wood2: 0x8c6a44, stone: 0xa89a80, stone2: 0x867a66, iron: 0x6e6a64, dark: 0x2a1c16, water: 0x3a9aa6, cream: 0xefe4c8, rust: 0x8a4a30, red: 0xa8432c, wheat: 0xc9a85a, reed: 0x9ab04a };
-const LEAF = [0x6c9c3a, 0x82b048, 0x5a8c34, 0x90bc50];
 
 // The flume's spine: the spring, and the foot of the terraces where it falls into the Great Well
 export const FLUME = { x0: SPRING.x - 14, z0: SPRING.z + 2, x1: WELLS.x + 12, z1: WELLS.z + 1 };
@@ -29,15 +28,8 @@ function strut(K, a, b, th, c) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(out), 3)); K.add(g, c, 0, 0, 0, 1, 1, 1, { flat: true });
 }
-// a palm frond: a bent leaf along +x, drawn once and turned about y
-let frondG = null;
-const frond = () => frondG ||= (() => {
-  const v = [0, 0, 0, 1.5, .7, -.5, 1.5, .7, .5, 1.5, .7, -.5, 3.3, .1, 0, 1.5, .7, .5];
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); return g;
-})();
-
 export function wells(boxes, lamps, rr) {
-  const S = new Kit(), M = new Kit(), T = new Kit(), L = new Kit(), A = new Kit(), Wt = new Kit(), cloths = [], signs = [], rotors = [], fields = [];
+  const S = new Kit(), M = new Kit(), T = new Kit(), L = new Kit(), A = new Kit(), Wt = new Kit(), cloths = [], signs = [], rotors = [], fields = [], palms = [];
   const _c = new THREE.Color(), Cx = WELLS.x, Cz = WELLS.z;
   const gy = (x, z) => height(x, z);
   const block = (x, z, w, d, h, y0 = 0) => boxes.push({ x0: x - w / 2, x1: x + w / 2, y0: y0 - .3, y1: y0 + h, z0: z - d / 2, z1: z + d / 2 });
@@ -63,10 +55,9 @@ export function wells(boxes, lamps, rr) {
   };
   const palm = (x, z, h = 6 + rr() * 3) => {
     const y = gy(x, z), lean = (rr() - .5) * .9, lz = (rr() - .5) * .9;
-    for (let k = 0; k < 5; k++) { const t0 = k / 5, t1 = (k + 1) / 5; strut(T, [x + lean * t0 * t0 * h * .22, y + t0 * h, z + lz * t0 * t0 * h * .22], [x + lean * t1 * t1 * h * .22, y + t1 * h, z + lz * t1 * t1 * h * .22], .42 - t0 * .16, k % 2 ? WC.wood2 : WC.wood); }
-    const tx = x + lean * h * .22, tz = z + lz * h * .22;
-    for (let i = 0; i < 9; i++) A.add(frond(), LEAF[i % 4], tx, y + h, tz, 1 + rr() * .3, 1, 1 + rr() * .2, { ry: i / 9 * 6.283 + rr() * .3 });
-    A.sph(tx, y + h - .1, tz, .7, .55, .7, WC.wood2, { flat: true }); block(x, z, .6, .6, h);
+    // Drawn by the scene's natural set; the village layout keeps its place in the random stream (27 draws per palm).
+    for (let i = 0; i < 27; i++) rr();
+    palms.push(['tree', 'datepalm', x, y - .05, z, h / 6.8, Math.atan2(lz, lean), (h * 3) % 1]); block(x, z, .6, .6, h);
   };
 
   // ---- the gate on the west road, where travellers from Ashwater arrive
@@ -206,7 +197,7 @@ export function wells(boxes, lamps, rr) {
       fields.push({ x: px, y: h, z: pz, s: grain ? .85 + r() * .5 : .7 + r() * .5, sy: grain ? 1 : .55, yaw: r() * 6.283, c });
     }
   }
-  return { S, M, T, L, A, Wt, cloths, signs, rotors, fields, rotorGeo: rotorGeo() };
+  return { S, M, T, L, A, Wt, cloths, signs, rotors, fields, palms, rotorGeo: rotorGeo() };
 }
 
 // one rotor: twelve slatted blades and a hub, turning about x

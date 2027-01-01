@@ -87,6 +87,8 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 
 **Milestone 6/6B P0 recovery checkpoint — 2026-12-31:** #633 activation, moving-helm release and offworld live culling merged at `6ec74cd2`. #635 independently addresses moving owned-berth Skip return exposed during the uninterrupted Grand Battle QA route. Existing Hadda enrollment, actual mounted-primary blockade victory, fighter/air objectives, ordinary landing and ground Titan capture were witnessed; final capital receipt/Continue and the independent full route remain acceptance work. Preserve the 1,000 m docking rule, save identity and physical-device checks.
 
+Vegetation candidate #640: actual regional plants and dynamic ground cover across Kharuun, Chandra, Habes/Corrowmere and Elyndra; native cross-cell clearance and batch overlap, staged matched desktop/touch walks and resource evidence verified (Veyra unchanged control). Current combined P0 exact hosted validation pending. Physical-device and complete natural journey remain open.
+
 ## Parallel support tracks
 
 - **Accessible buildings (2026-12-31):** two Legation towers and The Spires of Dominion implemented on `claude/kind-thompson-joqpzd` (PR #590), not integrated; original Jedi Twilight-inspired narrative and native four-ending/save verification; length target, full touch and alternative browser routes remain open ([status](docs/TOWERS.md#still-to-do)).
