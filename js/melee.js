@@ -147,6 +147,9 @@ export function guardBolt(bt, d) {
     const o = bt.own; if (!G.prologueActive) emit('deflect', { own: o, melee: false }); if (o?.alive && o.pos) a.copy(o.pos).sub(bt.p).normalize(); else a.copy(d).negate();
     bt.v.copy(a).multiplyScalar(Math.max(90, bt.v.length())); bt.own = P; bt.fac = 'player'; bt.col.set(COL.player).multiplyScalar(3.2); bt.dmg = Math.max(30, bt.dmg * 3) * (stat('deflectAim', 0) > 0 ? 1.5 : 1); bt.l = 1.6; bt.t = 0; bt.home = null;
     sparks(bt.p, 14, col, 12, .2, .35); flash(bt.p, 1.2, col, .14); audio.sfx('deflect'); addFocus(18); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good');
-  } else { bt.on = false; sparks(bt.p, 7, col, 7, .16, .3); audio.sfx('clash', { vol: .7 }); shake.v = Math.min(1, shake.v + .05); }
+    if(G.prologueActive&&G.flags.prologue==='reliefDeflectShot'&&o?.prologue)emit('memory-projectile-guard',{id:'deflect',owner:o,bolt:bt});
+  } else { const o=bt.own; bt.on = false; sparks(bt.p, 7, col, 7, .16, .3); audio.sfx('clash', { vol: .7 }); shake.v = Math.min(1, shake.v + .05);
+    if(G.prologueActive&&G.flags.prologue==='reliefBlockShot'&&o?.prologue)emit('memory-projectile-guard',{id:'block',owner:o,bolt:bt});
+  }
   return true;
 }

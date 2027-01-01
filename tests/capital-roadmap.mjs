@@ -38,7 +38,7 @@ assert.equal(S.capitalOrbitName('fixture-orbit'), 'Fixture');
 assert.deepEqual(S.capitalOrbitAnchor('fixture-orbit'), [100, 200, 300]);
 assert.ok(S.capitalYard({ id: 'fixture-yard', zone: 'fixture-orbit' }));
 assert.deepEqual(S.cleanCapitalFleet(saved), saved);
-console.log('PASS capital roadmap: eighteen skip-drive hull profiles, ten regions served, registrable future berth orbit');
+console.log('PASS capital roadmap: sixty-six skip-drive hull profiles, ten regions served, registrable future berth orbit');
 
 assert.equal(STRATEGIC_CARRIER_SPEC.tier,'supercarrier');
 assert.equal(STRATEGIC_CARRIER_SPEC.length,2760);
