@@ -28,6 +28,22 @@ Themes and where they live:
 | Black market | Dapper Sool's bad forgeries; a buyer for the good die |
 | Propaganda | The Meter notice against the chalk reply |
 
+## Source technique map (original catalogue entries only)
+
+`docs/data/galactic-campaign-catalogue.json` has no *Aftermath* entry. The techniques below come from existing original
+entries. Only the mechanic is borrowed; no plot, cast or beat is carried over. Each entry's own review still governs it.
+
+| Need in this package | Catalogue entry (`id`, family) | Technique taken |
+|---|---|---|
+| A counter kept open after hours for people the count does not list | `the-counter-that-stayed` (act of `lost-institutions-route-below-the-number`) | A desk that keeps serving off the register |
+| Hired hands identified by shift, not name | `shift-of-borrowed-names` (`lost-institutions`) | Crew known by roster position; a replaced name shows in the record |
+| Goods with unclear provenance on a nervous landlord's shelves | `no-quarter-on-paper` (`meridian-squadron`) | Trade that a buyer must check by its marks |
+| People shut out of a service while its stores burn | `the-wards-that-waited` (`meridian-squadron`) | Access rationed by an office's own queue |
+| Several offices each blaming the next for the same shortfall | `the-partition-of-commons` (`second-republic`) | A public record that each party must answer for its own entry |
+
+Correction of an earlier draft: `charter-after-appointment` is an act-level entry of `ancient-hush-common-ledger-of-roads`,
+not a `second-republic` campaign, and is not used here.
+
 ## Timing and compatibility
 
 - All missions, choices and outcome lines require `flags.won` (Act I complete). No chapter, step list, checkpoint,
