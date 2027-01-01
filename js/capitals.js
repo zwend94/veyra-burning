@@ -1,7 +1,10 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
 import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
-import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
+import { PLANNED_HULLS, builderName, plannedHull, hullProbe } from './capital-hulls.js';
+import { buildDeck } from './capital-deck.js';
+import { SOVEREIGN_ART, SOVEREIGN_PALETTE, authorSovereignShell } from './sovereign-carrier-art.js';
+import { ATTACK_HULL_ART, ATTACK_ART_PALETTE, authorAttackHull } from './attack-hull-art.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
@@ -985,7 +988,23 @@ function ownedResolute(quality){
   S.cyl(0,58,-108,6,9,9,P.b,{seg:14});S.mast(0,63,-108,13,1,P.g);
   return Object.assign(S.out(345,dock),{palette:P});
 }
+// Native Sovereign factory shares the established owned-hull builder and
+// physical deck contracts. Catalogue registration remains the integration lead's
+// independent step; geometry and collider state have one owner.
+function ownedSovereign(quality) {
+  const p=SOVEREIGN_PALETTE,P={a:p.shell,b:p.bright,c:p.dark,t:p.band,g:p.engine,win:[p.window,p.engine]};
+  const S=new Ship(SOVEREIGN_ART.deck.seed,-360);
+  // Large hulls use a bounded detail density. Essential geometry and rooms
+  // remain present at every quality.
+  S.dens=.10;
+  const dock=buildDeck(S,buildDock(S,0,30,P,'owned-deck'),SOVEREIGN_ART.deck,P);
+  dock.hullFrom=S.boxes.length;
+  hullProbe.exterior?.(S,dock);
+  S.boxes.push(...authorSovereignShell(S,quality));
+  return Object.assign(S.out(SOVEREIGN_ART.length,dock),{palette:P});
+}
 const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion, ownedResolute };
+BUILD[builderName(SOVEREIGN_ART.id)] = ownedSovereign;
 // The planned hulls share the walkable dock and chain their own rooms behind it.
 for (const id of PLANNED_HULLS) BUILD[builderName(id)] = () => plannedHull(id, Ship, buildDock);
 // Capital hulls are immutable in local coordinates; destruction animates their
@@ -1032,6 +1051,28 @@ export function buildCapital(type, quality=G.quality) {
   shareHullArrays(type, model);
   for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) holdArrays(m.geometry); });
   return model;
+}
+
+// Dormant capital design witness: reuse the existing physical corvette dock,
+// fore/aft native batches and axis-aligned collision. Deliberately not in
+// BUILD, CAPITAL_HULLS or any runtime registration. Future activation must
+// add distinct service/helm fitout, gameplay profiles and release evidence.
+export function buildAttackCapitalWitness(id, quality=G.quality) {
+  const d=ATTACK_HULL_ART[id];
+  if(!d)throw new RangeError('Unknown attack capital witness: '+id);
+  const a=ATTACK_ART_PALETTE;
+  const P={a:a.hull,b:a.armor,c:a.inset,t:a.trim,g:a.engine,win:[a.window,a.engine]};
+  const S=new Ship(d.style==='needle'?1611:1612, -40);
+  S.dens=.4;
+  const dock=buildDock(S,0,30,P,d.style==='needle'?'owned-sentinel':'owned-bastion');
+  dock.hullFrom=S.boxes.length;
+  // Both primitives and collision remain in the existing Ship/Kit ownership.
+  authorAttackHull({
+    box:S.box.bind(S),wedge:S.wedge.bind(S),cyl:S.cyl.bind(S),taper:S.taper.bind(S),
+    tor:S.tor.bind(S),col:S.col.bind(S),
+    plate:(pts,y,th,c,o)=>S.k(pts.reduce((z,p)=>z+p[1],0)/pts.length).plate(pts,y,th,c,o)
+  },id,quality);
+  return Object.assign(S.out(d.length,dock),{palette:P});
 }
 
 // ---------------------------------------------------------------- asteroids

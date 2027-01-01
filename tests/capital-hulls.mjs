@@ -14,7 +14,7 @@ const { hullFor } = await imp('fleet-detail-data.js');
 const noop = () => {};
 
 const ids = Object.keys(CAPITAL_HULLS), only = process.argv[2];
-assert.equal(ids.length, 15);
+assert.equal(ids.length, 16);
 assert.deepEqual([...S.CAPITAL_AVAILABLE], ids, 'every catalogue hull has a runtime');
 assert.equal(PLANNED_HULLS.length, 11);
 assert.equal(new Set(PLANNED_HULLS.map(id => PLANS[id].rooms.join())).size, 11, 'each planned hull has its own deck plan');
@@ -67,7 +67,7 @@ for (const id of ids) {
   rows.push({ id, tier: d.tier, length: d.length, span: Math.round(span), width: Math.round(x1 * 2), height: Math.round(y1 - y0), tris, MB: +(bytes / 1048576).toFixed(2) });
   assert.ok(meshes <= 4, id + ' draws at most four meshes, got ' + meshes);
   assert.ok(bytes < 8 * 1048576, id + ' attribute buffers ' + bytes); // the existing corvette bound
-  if (PLANS[id]) assert.ok(Math.abs(span - d.length) <= d.length * .08, `${id} exterior matches class length: ${span.toFixed(0)} vs ${d.length}`);
+  if (PLANS[id] || id==='sovereign-carrier') assert.ok(Math.abs(span - d.length) <= d.length * .08, `${id} exterior matches class length: ${span.toFixed(0)} vs ${d.length}`);
   fingerprints.add([span, x1, y0, y1, tris].map(Math.round).join());
   for (const g of [model.fore, model.aft]) g.traverse(o => o.geometry?.dispose());
 
@@ -132,5 +132,5 @@ for (const id of ids) {
   assert.equal(G.handles.length, 0); assert.equal(caps[S.CAPITAL_BERTH], undefined);
 }
 console.table(rows);
-if (!only) assert.equal(fingerprints.size, 15, 'fifteen distinct silhouettes');
+if (!only) assert.equal(fingerprints.size, 16, 'sixteen distinct silhouettes');
 console.log('PASS capital hulls: distinct class-length exteriors, clear approach, physical walk to every service');
