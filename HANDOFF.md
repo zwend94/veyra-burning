@@ -28,6 +28,10 @@ Capital hull exterior lighting: added running lights to all eleven planned hulls
 
 Workshop-side endpoint and boarding guard; actual touch path out and back passes, native lifts/maps/saves pass. Owner explicitly authorized Dot to complete integration. Fresh exact CI and production smoke required. See QA_REPORT.md for evidence.
 
+## Long Lane offer lifecycle — #634 candidate, 2026-12-31
+
+Saga-only guard rejects spent chapters, wrong save or superseded deferred choices, and suppresses stale cold-load UI and errors while retaining synchronous cached dialogue handoff. Native all thirteen books plus existing conditional encounter tests passed. The combined current-main witness (`2abe6c35` + exact #634 source tree `c994637a`) passed staged Halden dialogue on desktop and actual landscape touch: first Lantern job → real save/Continue → explicitly completed chapter fixture → second job, no extra credits. This is not a natural full campaign or physical-device pass. Commands: `node tests/saga-dialogue-browser.cjs` and `node tests/saga-dialogue-browser.cjs --phone`.
+
 ## The Long Lane: merged PR #588, 2026-12-31
 
 Branch `claude/confident-davinci-mrbm7c`. Owner programme: one playable saga after the Convergence, built from sixteen roadmap campaigns. Authority for chronology, cast, authoring rules, the register of existing content and which books are written: [GALACTIC_SAGA.md](docs/GALACTIC_SAGA.md). Engine: `js/campaign-kit.js` (step verbs), `js/saga-books.js` (contract), `js/saga-state.js` (optional `flags.saga`), `js/saga.js` (runtime; `WRITTEN` lists the books a player can open). Local campaigns are retained and never required. No zone, asset or dependency is added. Shared files touched: `js/missions.js` (wiring only), `js/mission-presentation.js`, `tests/suite.cjs`, `tools/ci-plan.cjs`.
