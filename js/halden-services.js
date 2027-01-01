@@ -15,6 +15,8 @@ export const SPARE_KEY_PRICE = 65;
 export const TUMBLER_KIT_PRICE = 35;
 export const TUMBLER_KIT_SECS = 600;
 export const CHIT_NET_PAY = 80;
+export const CHIT_BENCH_FEE = 15;
+export const CHIT_GROSS_PAY = CHIT_NET_PAY + CHIT_BENCH_FEE;
 export const STEAM_WASH_PRICE = 30;
 export const STEAM_WASH_SECS = 600;
 export const DEEP_DECON_PRICE = 55;
@@ -138,18 +140,22 @@ export function openKeysCutService(keeper, name, available, choose, pointName = 
       },
       {
         t: `Unseal credit chit (+${CHIT_NET_PAY} cr net)`,
-        note: chits > 0 ? `Held: ${chits}. Opens one sealed credit chit cleanly after a 15 cr bench fee.` : 'Requires a sealed credit chit from salvage or jobs.',
-        off: chits < 1,
+        note: chits > 0 ? `Held: ${chits}. Opens one sealed credit chit after a ${CHIT_BENCH_FEE} cr bench fee (+${CHIT_GROSS_PAY} cr gross / +${CHIT_NET_PAY} cr net).` : 'Requires a sealed credit chit from salvage or jobs.',
+        off: chits < 1 || G.credits < CHIT_BENCH_FEE,
         f() {
-          if (used || !valid() || R.itemCount('chit') < 1) return false;
+          if (used || !valid() || R.itemCount('chit') < 1 || G.credits < CHIT_BENCH_FEE) return false;
           if (R.takeItem('chit', 1) !== 1) return false;
+          if (!spend(CHIT_BENCH_FEE)) {
+            R.addItem('chit', 1);
+            return false;
+          }
           used = true;
-          earn(CHIT_NET_PAY, 'service');
+          earn(CHIT_GROSS_PAY, 'service');
           writeServices(s => { s.keysCount = (s.keysCount || 0) + 1; });
           applyStats();
           audio.sfx('buy');
           G.api?.save?.();
-          ui.toast(`Credit chit unsealed cleanly. +${CHIT_NET_PAY} cr net`, 'good');
+          ui.toast(`Credit chit unsealed cleanly. −${CHIT_BENCH_FEE} cr fee, +${CHIT_GROSS_PAY} cr gross (+${CHIT_NET_PAY} cr net)`, 'good');
           return true;
         },
       },

@@ -1,6 +1,7 @@
 // Node check of the interiors (no browser): rooms, collision, walk graphs, things to use, doors on a stand-in street, the indoor light
 // hooks and the garrison's squads and roster. node tests/interiors.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
 import { register } from 'node:module';
+import { createHash } from 'node:crypto';
 const noop = () => {};
 class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = {}; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = '';
@@ -57,6 +58,9 @@ const removeFloor=W.setFloor('elyndra',e.terrain),removeBoxes=W.addProvider('ely
 const open=[];let dialogue;H.initHallShops(id=>open.push(id),opts=>dialogue=opts);H.initHallShops(()=>{});
 const shops=H.hallShopCoverage(),definitions=[...H.HALL_SHOPS,...H.PIER_SHOPS,...H.marketShopDefinitions(G.places)];check('all 101 native commerce merchants and handles registered exactly once', shops.length===101&&G.handles.length===101&&definitions.length===101);
 const nativeDefinitions=M.merchants().filter(m=>definitions.some(d=>d.id===m.id));check('all new physical stores have distinct offered assortments and named keepers',new Set(nativeDefinitions.map(m=>m.stock.map(e=>e[0]).sort().join('|'))).size===101&&new Set(nativeDefinitions.map(m=>m.keeper)).size===101);
+const haldenCounterFingerprint=definitions.filter(d=>d.place==='halden').map(d=>({id:d.id,keeper:d.keeper,spec:d.spec,mul:d.mul,stock:d.stock,buys:d.buys,services:d.services}));
+const haldenCounterHash=createHash('sha256').update(JSON.stringify(haldenCounterFingerprint)).digest('hex');
+check('exact 25 Halden counter identities, multipliers and inventories preserve the approved baseline except the two care-stock corrections','7855e90bd7bde190e32ec21635d7b5f690ba83fea4a58320dc3cb1fa9f7e127b'===haldenCounterHash);
 // Exercise the actual render-time hook on native city store rigs, preserving
 // the same color geometry/materials and every posed original shadow triangle.
 const {prepareHaldenShadows}=await import('../js/crowd.js');

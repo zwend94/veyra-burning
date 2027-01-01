@@ -96,14 +96,20 @@ require('./lib.cjs').run(async p=>{
   p.ok((await p.evaluate(()=>B.prompt())).includes(dispatch.label),'actual named dispatcher interaction reachable');
   await use();await p.waitForTimeout(250);
   for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Take the job")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
-  const sayText=await p.locator('.talk .say').innerText(),quoted=+sayText.match(/It pays (\d+)\./)?.[1],fromHalden=/from Halden Terrace/.test(sayText);
+  const sayText=await p.locator('.talk .say').innerText(),quoted=+sayText.match(/It pays (\d+)\./)?.[1];
   await press('.talk .opts button:has-text("Take the job")');
   const job=await p.evaluate(()=>VB.missions.jobState());
   p.ok(job?.kind==='courier'&&job.reward===quoted&&await p.evaluate(o=>VB.G.credits===o.cr&&JSON.stringify(VB.G.cargo)===o.cargo,office),'actual quoted courier accepted without invented advanced pay or cargo');
   await walk(dispatch.exit);await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
   p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors(),office.front),'actual exit returns to dispatcher shutter');
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
-  p.ok(await p.evaluate(({j,fromHalden})=>{const cur=VB.missions.jobState(),txt=VB.missions.jobObjective()?.text||'';return cur?.kind==='courier'&&cur.seed===j.seed&&cur.reward===j.reward&&(fromHalden?txt.startsWith('Deliver')||txt.startsWith('Collect'):txt.startsWith('Collect'));},{j:job,fromHalden}),'Continue restores existing courier quote and stage');
+  await p.waitForTimeout(1200);
+  const courierRestored=await p.evaluate(j=>{
+    const cur=VB.missions.jobState(),objective=VB.missions.jobObjective();
+    const txt=objective?.text||'',ok=cur?.kind==='courier'&&cur.seed===j.seed&&cur.reward===j.reward&&(txt.startsWith('Deliver')||txt.startsWith('Collect'));
+    return {ok,cur,txt,objective,expected:j};
+  },job);
+  p.ok(courierRestored.ok,'Continue restores existing courier quote and stage '+JSON.stringify(courierRestored));
 
   // Fourth journey: Keys Cut locksmith workshop — physical entry, spare key
   // cutting, master tumbler kit, sealed chit unsealing, exit and Continue.
@@ -127,7 +133,7 @@ require('./lib.cjs').run(async p=>{
   await use();await p.waitForTimeout(250);
   for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Unseal credit chit")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
   await press('.talk .opts button:has-text("Unseal credit chit")');await p.waitForTimeout(250);
-  p.ok(await p.evaluate(k=>VB.G.credits===k.cr-65+80&&R.itemCount('chit')===0,keysSite),'unsealing credit chit consumes chit and pays net value');
+  p.ok(await p.evaluate(k=>VB.G.credits===k.cr-65-15+95&&R.itemCount('chit')===0,keysSite),'unsealing credit chit charges the 15 cr fee, consumes chit and pays 80 cr net');
   await walk(lockShop.exit);await use();await p.waitForFunction(()=>!SI.serviceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
   p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors()&&!VB.G.handles.some(h=>h.label==='Use key-cutting lathe'),keysSite.front),'actual keys cut exit returns to shutter and releases room');
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);

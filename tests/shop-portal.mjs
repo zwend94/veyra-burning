@@ -46,7 +46,7 @@ const RPGUI=await import('../js/rpgui.js');
 const {G,V3,THREE}=await import('../js/core.js'),W=await import('../js/world.js'),{DISTRICTS,buildDistrict}=await import('../js/districts.js');
 const I=await import('../js/interiors.js'),P=await import('../js/player.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js'),M=await import('../js/merchants.js'),S=await import('../js/saves.js'),U=await import('../js/universe.js'),{ui}=await import('../js/ui.js'),{initPortalPrototype,PORTAL_SHOP,portalShopId,SERVICE_SHUTTERS,NIGHT_BUNK_PRICE}=await import('../js/shop-portal.js');
 const {serviceInteriorView}=await import('../js/halden-service-interiors.js');
-const {SPARE_KEY_PRICE,TUMBLER_KIT_PRICE,CHIT_NET_PAY,STEAM_WASH_PRICE,DEEP_DECON_PRICE,cleanHaldenServices,haldenServiceStatus}=await import('../js/halden-services.js');
+const {SPARE_KEY_PRICE,TUMBLER_KIT_PRICE,CHIT_NET_PAY,CHIT_BENCH_FEE,CHIT_GROSS_PAY,STEAM_WASH_PRICE,DEEP_DECON_PRICE,cleanHaldenServices,haldenServiceStatus}=await import('../js/halden-services.js');
 const {env}=await import('../js/city.js');
 let fail=0;const check=(name,ok)=>{console.log((ok?'ok ':'FAIL ')+name);if(!ok)fail++;};
 Object.assign(G,{zone:'city',mode:'foot',places:[],handles:[],npcs:{},vehicles:[],flags:{},credits:2000,cargo:{},mods:[],ship:'kestrel',story:1,fleet:{},last:'halden',lastZone:'city',heat:0,quality:1});
@@ -253,7 +253,8 @@ for(const site of sites.filter(s=>s.label==='KEYS CUT')){
     check('unseal chit unavailable when none held '+id,dialogue.opts[2].off===true&&dialogue.opts[2].f()===false);
     R.addItem('chit',1);P.interaction()?.f();
     const crBeforeChit=G.credits;
-    check('unseal chit consumes chit and pays net value '+id,dialogue.opts[2].off===false&&dialogue.opts[2].f()===true&&R.itemCount('chit')===0&&G.credits===crBeforeChit+CHIT_NET_PAY);
+    G.credits=CHIT_BENCH_FEE-1;check('unseal chit rejects an unaffordable bench fee '+id,dialogue.opts[2].f()===false&&R.itemCount('chit')===1&&G.credits===CHIT_BENCH_FEE-1);G.credits=crBeforeChit;
+    check('unseal chit charges fee, consumes chit and pays net value '+id,dialogue.opts[2].off===false&&dialogue.opts[2].f()===true&&R.itemCount('chit')===0&&G.credits===crBeforeChit-CHIT_BENCH_FEE+CHIT_GROSS_PAY&&G.credits===crBeforeChit+CHIT_NET_PAY);
     G.api.save();const saved=disk.read(1);
     check('format-2 save preserves haldenServices without changing district recovery '+id,saved.last==='halden'&&saved.lastZone==='city'&&saved.flags.haldenServices?.spareKey===1&&saved.flags.haldenServices?.lockKitUntil>0);
   }else{

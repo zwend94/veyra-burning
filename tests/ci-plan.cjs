@@ -236,7 +236,7 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   const {execFileSync}=require('node:child_process'),{tmpdir}=require('node:os'),{join}=require('node:path');
   const dir=fs.mkdtempSync(join(tmpdir(),'veyra-ci-cadence-')),cwd=process.cwd();
   const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-  const commit=()=>{git('add','.');git('-c','user.name=CI fixture','-c','user.email=ci@example.invalid','commit','-qm','fixture');return git('rev-parse','HEAD');};
+  const commit=()=>{git('add','.');git('-c','user.name=CI fixture','-c','user.email=ci@example.invalid','commit','-qm','fixture','-m','Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>');return git('rev-parse','HEAD');};
   try{
     git('init','-q');for(const d of ['js','tests','api','docs'])fs.mkdirSync(join(dir,d));
     fs.writeFileSync(join(dir,'js','game.js'),'one');const x=commit();
@@ -377,8 +377,10 @@ const portalRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-shop-p
 const portalDiff='+++ b/tests/suite.cjs\n+'+portalRow;
 assert.ok(registrationOnly(portalDiff));
 assert.ok(!registrationOnly(portalDiff+'\n+// unrelated edit'));
+const haldenServiceRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-halden-services'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+haldenServiceRow));
 const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-portal-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:registrationOnly(portalDiff)});
 assert.equal(portalPlan.risk,'targeted');
-for(const test of ['node-shop-portal','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
+for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
 for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
 assert.equal(plan(['js/interiors.js']).risk,'broad');
