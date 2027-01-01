@@ -62,3 +62,9 @@ for (const p of HALDEN_GLB_PLACEMENTS) {
 }
 
 console.log('ok    halden visuals');
+
+const { PAD_FAMILY } = await imp('halden-kit.js');
+assert.equal(PAD_FAMILY.length, 4, 'every arrival pad has a deck family');
+for (const kind of PAD_FAMILY) assert.ok(['civic', 'service', 'transit'].includes(kind), `known deck family: ${kind}`);
+assert.ok(new Set(PAD_FAMILY).size >= 2, 'arrival pads are not one repeated construction');
+console.log('ok    halden pad families');

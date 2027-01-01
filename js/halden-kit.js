@@ -18,7 +18,7 @@ const PAD_TONES = {
   service: { field: [0x4c545c, 0x444c54, 0x565e66], band: [0x2e363e, 0x363e46], outer: [0x78746c, 0x6c6860], mark: 0xd9861f, joint: 0x22262a },
   transit: { field: [0x7d634a, 0x705842, 0x8a6e54], band: [0x3d5c5a, 0x466866], outer: [0x62686e, 0x565c62], mark: 0x43e0d4, joint: 0x2c2824 },
 };
-const PAD_FAMILY = ['civic', 'service', 'transit', 'service']; // S (arrival), E (freight), N (transit), W (freight)
+export const PAD_FAMILY = ['civic', 'service', 'transit', 'service']; // S (arrival), E (freight), N (transit), W (freight)
 const hash2 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const pickH = (list, a, b) => list[Math.floor(hash2(a, b) * list.length)];
 
