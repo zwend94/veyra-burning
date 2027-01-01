@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'longwick-hollow', title: 'Longwick hollow', bounds: [-32, -36, 32, 40],
+  id: 'longwick-hollow', title: 'Longwick hollow', bounds: [-32, -36, 32, 40], assetBytes: 1_130_000,
   rows: [
     ['rootfold-root-arch', 0, 26], ['rootfold-ring-stones', 0, 2],
     ['rootfold-loom-tree', -13, 9], ['rootfold-loom-tree', 15, -6, 1], ['rootfold-loom-tree', -5, -25, 2], ['rootfold-loom-tree', 20, 20, 3],

@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'salt-town', title: 'Salt town', bounds: [-34, -34, 34, 42],
+  id: 'salt-town', title: 'Salt town', bounds: [-34, -34, 34, 42], assetBytes: 710_000,
   rows: [
     ['drybed-town-gate', 0, 30], ...[-25, -15, -5, 5].flatMap((x, i) => i < 2 ? [['drybed-town-wall', x + 5, 30], ['drybed-town-wall', -x - 5, 30]] : []),
     ['drybed-cistern', 0, 2], ['drybed-post-house', 0, -20], ['drybed-dew-mast', -12, -20], ['drybed-dew-mast', 13, -17, 1], ['drybed-dew-mast', 24, 16, 2],
