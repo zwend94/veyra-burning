@@ -1,3 +1,9 @@
+## Unreleased: Halden living civilization
+
+- Halden now has working repair, freight and security staff, animated stall keepers and bounded ambient machinery/cloth.
+- Its east arrival berth runs scheduled passenger cabs and freight deliveries. The taxi uses existing credits and approved district arrivals; vehicle sales still go through the garage.
+- The Concord Line now lets a passenger choose a destination and alights automatically on arrival. Existing road vehicles, saves, collision, campaign state and controls are unchanged.
+
 ## Unreleased: Zenith five-level exterior
 
 - Original authored sphere with five identifiable belts and pilot-facing signs; closed keel and protected low approach, unchanged interior decks and docking destinations. Corrected native and actual software desktop/touch evidence is linked in the [Zenith exterior QA](docs/asset-fidelity/zenith-exterior/hosted-qa.md); exact combined software desktop/touch passed; required CI and final release reconciliation pending.

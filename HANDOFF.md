@@ -1,3 +1,9 @@
+# Halden living-civilization integration candidate
+
+Branch `feat/halden-living-civilization`, implementation `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b`, is the focused reconciliation of #671, #674 and #675. It keeps the existing crowd scheduler, animation, garage/transport, interaction and save systems: scheduled Halden workers perform and talk, the east pad has bounded taxi/freight visits, the Concord Line accepts a selected stop and auto-arrives, and the Halden cab carries a passenger to an approved district spawn without changing Format 2. No road, commercial interior, narrative or mission system changed.
+
+Local exact-tree Node, ordinary software desktop, 390×844 touch-control, metro and phone/desktop budget checks pass; physical-device and hosted exact-PR evidence remain separate. Next action: exact Actions acceptance on the PR, resolve any integration findings, then obtain the release coordinator's independent merge decision.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
