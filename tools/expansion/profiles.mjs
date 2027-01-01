@@ -14,4 +14,12 @@ export const LOOKS = Object.freeze({
   lesson: look({ hull: 0xb3a588, hullB: 0x948a72, trim: 0x6f6a58, accent: 0x5f7a4a, second: 0x9a7a4c, dark: 0x3a3a32, deck: 0x857c67, wood: 0x6b4f38, cloth: 0x4f7a78, leaf: 0x55703a, leafB: 0x6f8748, moss: 0x8f9468, bark: 0x5d4b3a }),
   // The quarry seat: black basalt, rust veins, tallow light.
   seat: look({ hull: 0x4a4644, hullB: 0x383536, trim: 0x5f3e33, accent: 0x85583a, second: 0x6d6258, dark: 0x1f1d1f, deck: 0x55504c, wood: 0x4c382c, cloth: 0x7a3226, warm: 0xff9a4a }),
+  // The one road: pale stone, bronze, verdigris and lit glass.
+  stair: look({ hull: 0xcfc3aa, hullB: 0xa99c86, trim: 0x8a6b45, accent: 0xb0563c, second: 0x4f8580, dark: 0x36322e, deck: 0x938a78, wood: 0x6e4f38, cloth: 0x9c4a3c, leaf: 0x56713c, leafB: 0x718a4c }),
+  // Towns on the sea floor: clay, bleached hull planks, faded marine paint.
+  drybed: look({ hull: 0xcaa77e, hullB: 0xa88462, trim: 0x6d8f92, accent: 0xb25f38, second: 0x3f7078, dark: 0x3d332c, deck: 0xa48a68, wood: 0x80603f, cloth: 0xdcc796, leaf: 0x7d8450, leafB: 0x979a62 }),
+  // Canal palaces: cream plaster, rose brick, green copper.
+  lagoon: look({ hull: 0xe6dac2, hullB: 0xc59d86, trim: 0x5d8d84, accent: 0xc58a48, second: 0x3d7c88, dark: 0x3b3a3a, deck: 0xb7a990, wood: 0x76543a, cloth: 0xa8485a, leaf: 0x4f7340, leafB: 0x6e8f50 }),
+  // Forest ruins: wet stone, dark bark, ochre fibre.
+  rootfold: look({ hull: 0x8d877a, hullB: 0x6e695f, trim: 0xa07a4a, accent: 0x9a4d38, second: 0x5c7d78, dark: 0x2c2a26, deck: 0x6f6250, wood: 0x6b5240, cloth: 0xbd9452, leaf: 0x566b42, leafB: 0x78854f, moss: 0x77854f, bark: 0x59473a }),
 });
