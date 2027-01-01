@@ -138,3 +138,5 @@ The Uncounted Run now has an optional actual Ashwater medical supply collection 
 Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage.
 
 Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.
+
+Historical flagship optional training candidate: actual Inventory filter/search on isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint. Native state and preference isolation verified; actual desktop/touch practice and broader interactive coverage remain open.

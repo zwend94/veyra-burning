@@ -71,11 +71,15 @@ export function atShip() {
   const v = (G.vehicles || []).find(q => q.owned); return !!v && v.zone === G.zone && v.pos.distanceTo(G.player.pos) < 40;
 }
 
-export function inventory(body, redraw, view, { effect }) {
+export function inventory(body, redraw, view, { effect, historicalKit }) {
   style();
-  const capital=C.capitalLocker(), filters=capital?{...FILTERS,capital:capital.tier[0].toUpperCase()+capital.tier.slice(1)+' locker'}:FILTERS;
-  if(view.filter==='capital'&&!capital)view.filter='all';
-  const s = R.rpgState(), filter = view.filter || 'all', sort = view.sort || 'kind';
+  // Historical issue ledger: same filters, search and cards, but neither reads
+  // the live campaign pack nor creates a locker/transaction/equipment action.
+  const historical=Array.isArray(historicalKit);
+  const issue=historical?historicalKit.flatMap(({id,n})=>{const d=R.def(id);return d&&['gear','use'].includes(d.kind)&&Number.isInteger(n)&&n>0?[{key:id,kind:d.kind,name:d.name,rarity:d.rarity,value:0,n,d}]:[];}):null;
+  const capital=historical?null:C.capitalLocker(), filters=historical?{all:FILTERS.all,gear:FILTERS.gear,use:FILTERS.use}:capital?{...FILTERS,capital:capital.tier[0].toUpperCase()+capital.tier.slice(1)+' locker'}:FILTERS;
+  if((historical&&!Object.hasOwn(filters,view.filter))||(view.filter==='capital'&&!capital))view.filter='all';
+  const s = historical?null:R.rpgState(), filter = view.filter || 'all', sort = view.sort || 'kind';
   const done = (msg, good = true) => { view.msg = msg; view.bad = !good; view.armed = null; audio.sfx(good ? 'pickup' : 'deny'); redraw(); };
   const moved = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } done(r.ok ? msg : r.why, r.ok); };
   // a drop needs a second press on the same button
@@ -83,11 +87,16 @@ export function inventory(body, redraw, view, { effect }) {
   const refOf = r => (r.kind === 'gear' ? { gear: r.it.uid } : r.kind === 'hold' ? { cargo: r.d.id } : { item: r.d.id });
 
   const top = $('div', 'inv-top', body);
-  $('h3', '', top, `Pack ${R.packUsed()}/${R.CAP}`).style.margin = '0';
-  $('i', '', $('div', 'cap', top)).style.transform = `scaleX(${Math.min(1, R.packUsed() / R.CAP)})`;
-  $('span', '', top, `${G.credits} cr`);
+  if(historical){
+    $('h3', '', top, 'Relief flight issue').style.margin='0';
+    $('span', '', top, 'Historical issue record · review only');
+  }else{
+    $('h3', '', top, `Pack ${R.packUsed()}/${R.CAP}`).style.margin = '0';
+    $('i', '', $('div', 'cap', top)).style.transform = `scaleX(${Math.min(1, R.packUsed() / R.CAP)})`;
+    $('span', '', top, `${G.credits} cr`);
+  }
   const find = $('input', '', top); find.type = 'search'; find.placeholder = 'Search'; find.value = view.q || ''; find.dataset.k = 'inv-search'; find.setAttribute('aria-label', 'Search the pack');
-  button(top, `Sort: ${SORTS[sort]}`, 'btn small', 'inv-sort', () => { const k = Object.keys(SORTS); view.sort = k[(k.indexOf(sort) + 1) % k.length]; if (view.sort === 'kind') R.sortPack(); done(`Sorted by ${SORTS[view.sort].toLowerCase()}`); });
+  if(!historical)button(top, `Sort: ${SORTS[sort]}`, 'btn small', 'inv-sort', () => { const k = Object.keys(SORTS); view.sort = k[(k.indexOf(sort) + 1) % k.length]; if (view.sort === 'kind') R.sortPack(); done(`Sorted by ${SORTS[view.sort].toLowerCase()}`); });
   button(top, view.rows ? 'Grid' : 'List', 'btn small', 'inv-view', () => { view.rows = !view.rows; redraw(); });
   const msg = $('span', `msg${view.bad ? ' no' : ''}`, top, view.msg || '');
   msg.setAttribute('aria-live', 'polite');
@@ -106,11 +115,17 @@ export function inventory(body, redraw, view, { effect }) {
   if (filter === 'locker') return locker(body, { make, acts, search, done, moved, view });
   if (filter === 'capital') return locker(body, { make, acts, search, done, moved, view },capital);
 
-  const list = rows().filter(r => filter === 'all' || (filter === 'worn' ? r.on : r.kind === filter)).sort(by[sort]);
+  const list = (historical?issue:rows()).filter(r => filter === 'all' || (filter === 'worn' ? r.on : r.kind === filter)).sort(by[sort]);
   if (!list.length) return $('p', 'note', body, filter === 'hold' ? 'The hold is empty. Materials and trade goods ride in your ship.' : filter === 'worn' ? 'Nothing equipped.' : 'Nothing of that kind. Fights, jobs and merchants all hand things over.');
   const grid = $('div', `list${view.rows ? ' rows' : ''}`, body);
   for (const r of list) {
     const card = make(grid, r, r.kind === 'quest' ? ' kq' : '');
+    if(historical){
+      $('small','',card,r.kind==='gear'?`Issued gear · ${SLOT[r.d.slot]||r.d.slot}`:'Evacuation consumable');
+      $('p','',card,r.d.desc);
+      card.tabIndex=0;
+      continue; // never register mutators, compare with live gear, or quote sale values
+    }
     if (r.kind === 'gear') {
       const it = r.it, on = r.on, why = R.unmet(R.ITEMS[it.id]?.req);
       $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot] || it.slot}${on ? ', equipped' : ''}. Worth about ${R.sellValue(it)} cr`);

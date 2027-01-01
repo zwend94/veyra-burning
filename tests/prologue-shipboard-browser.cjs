@@ -8,19 +8,15 @@ const route=[
   ['bridgeLift','Ride the lift aft',null,'bridgeDispatch'],
   ['bridgeDispatch','Confirm the flight dispatch','Launch the Finch','flight'],
 ];
-exports.shipboard=async(p,touch,{onReached=async()=>{}}={})=>{
+exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false}={})=>{
   const ensureDriver=async()=>{if(!await p.evaluate(()=>!!window.B?.inp)){
     await p.addScriptTag({path:path.join(__dirname,'bot.js')});
     await p.waitForFunction(()=>window.B?.inp,null,{polling:50});
     if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
   }};
   await ensureDriver();
-  const click=e=>touch?e.tap():e.click(), stage=()=>p.evaluate(()=>VB.prologue.stage);
-  const current=await stage();const start=route.findIndex(r=>r[0]===current);assert.ok(start>=0);
-  for(const [id,prompt,choice,next] of route.slice(start)){
-    await ensureDriver();
-    assert.equal(await stage(),id);
-    const reached=await p.evaluate(async({id,prompt})=>{
+  const click=async e=>{await p.waitForTimeout(220);return touch?e.tap():e.click();}, stage=()=>p.evaluate(()=>VB.prologue.stage);
+  const approach=(id,prompt)=>p.evaluate(async({id,prompt})=>{
       let t=0;const stop=()=>{B.key('KeyW',false);};
       for(;t<75&&VB.prologue.stage===id&&VB.P.alive;t+=.06){
         const m=VB.prologue.markers()[0];
@@ -31,10 +27,32 @@ exports.shipboard=async(p,touch,{onReached=async()=>{}}={})=>{
       }
       stop();return {stage:VB.prologue.stage,dialog:VB.ui.isOpen(),t,pos:VB.P.pos.toArray(),marker:VB.prologue.markers()[0]?.pos.toArray(),prompt:B.prompt(),alive:VB.P.alive,used:B.used,blocked:B.blocked};
     },{id,prompt});
+  const review=async()=>{
+    await ensureDriver();await approach('bridgeInventory','Review the field kit');
+    const char=p.getByRole('dialog',{name:'Character'});await char.waitFor({timeout:15000});
+    assert.match(await char.innerText(),/Ivo Serrat/);assert.match(await char.innerText(),/Historical issue record/);assert.match(await char.innerText(),/Dock Coat/);assert.match(await char.innerText(),/Field medkit/);assert.doesNotMatch(await char.innerText(),/\d+ cr|skill points|Worth about/);assert.equal(await char.locator('button[data-k="tab-hero"]').count(),0,'no ordinary character tabs');
+    assert.equal(await char.locator('button[data-k^="inv-off-"],button[data-k^="inv-fit-"],button[data-k^="inv-on-"],button[data-k^="inv-drop-"],button[data-k^="inv-use-"],button[data-k^="inv-q-"],button[data-k="inv-sort"],button[data-k="inv-f-locker"]').count(),0,'read-only historical review');
+    await click(char.getByRole('button',{name:'Close',exact:true}));assert.equal(await stage(),'bridgeInventory','opening alone cannot grant receipt');
+    await approach('bridgeInventory','Review the field kit');await char.waitFor({timeout:15000});
+    await click(char.getByRole('button',{name:'Consumables',exact:true}));assert.equal(await char.getByRole('button',{name:'Consumables',exact:true}).getAttribute('aria-pressed'),'true');
+    await click(char.getByRole('button',{name:'Close',exact:true}));assert.equal(await stage(),'bridgeJournal');await onReached('bridgeInventory','bridgeJournal');
+    await ensureDriver();await approach('bridgeJournal','Open the mission journal');const journal=p.getByRole('dialog',{name:'Missions'});await journal.waitFor({timeout:15000});
+    assert.match(await journal.innerText(),/The Uncounted Run/);assert.equal(await journal.locator('.journal-entry').count(),1,'only the historical objective');assert.equal(await journal.getByRole('button',{name:/Mission tracking:|Collapse in HUD|Expand in HUD/}).count(),0,'historical journal cannot change HUD preferences');
+    await click(journal.getByRole('button',{name:'Show on map',exact:true}));assert.equal(await stage(),'bridgeChart');await onReached('bridgeJournal','bridgeChart');
+    const plan=p.getByRole('dialog',{name:'Deck plan'});await plan.waitFor({timeout:15000});
+    await click(plan.getByRole('button',{name:'Navigation',exact:true}));assert.equal(await stage(),'bridgeChart','wrong deck marker does not complete the lesson');
+    await click(plan.getByRole('button',{name:'Lift (forward)',exact:true}));assert.equal(await stage(),'bridgeLift');assert.match(await plan.locator('.deck-note').innerText(),/Marked: Lift \(forward\)/);
+    await click(plan.getByRole('button',{name:'Close',exact:true}));await onReached('bridgeChart','bridgeLift');
+  };
+  const current=await stage();const start=route.findIndex(r=>r[0]===current);assert.ok(start>=0);
+  for(const [id,prompt,choice,next] of route.slice(start)){
+    await ensureDriver();assert.equal(await stage(),id);
+    const reached=await approach(id,prompt);
     if(choice){assert.equal(reached.dialog,true,JSON.stringify(reached));
       for(let i=0;i<8&&await p.locator('.talk button.next:visible').count();i++){await p.waitForTimeout(220);await click(p.locator('.talk button.next:visible'));}
-      await click(p.locator('.talk button.opt').filter({hasText:choice}));
+      await click(p.locator('.talk button.opt').filter({hasText:practice&&id==='bridgeManifest'?'Review the field kit and route first':choice}));
     }
+    if(practice&&id==='bridgeManifest'){assert.equal(await stage(),'bridgeInventory');await onReached(id,'bridgeInventory');await review();continue;}
     assert.equal(await stage(),next,JSON.stringify(reached));
     if(touch)assert.ok(reached.used?.act,'Use control reached by touch');
     await onReached(id,next);

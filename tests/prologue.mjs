@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, SHIPBOARD_STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -70,7 +70,14 @@ disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
 assert.equal(advancePrologue('briefing','shipboard'),'bridgeOrders');
 assert.equal(advancePrologue('bridgeDispatch','shipboardComplete'),'flight');
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...SHIPBOARD_STAGES]) {
+assert.equal(advancePrologue('bridgeManifest','shipboardPractice'),'bridgeInventory');
+for(const [id,receipt,next] of [['bridgeInventory','inventory-filter','bridgeJournal'],['bridgeJournal','journal-show-map','bridgeChart'],['bridgeChart','deck-lift-marker','bridgeLift']]){
+  assert.equal(advancePrologue(id,'shipboardComplete'),id,'opening a screen alone cannot advance the review');
+  assert.equal(advancePrologue(id,'invalid'),id);assert.equal(validShipboardReceipt(id,receipt),true);
+  assert.equal(advancePrologue(id,receipt),next);assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+}
+assert.equal(advancePrologue('bridgeJournal','inventory-filter'),'bridgeJournal','stale receipt does not advance a later review');
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
   const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};

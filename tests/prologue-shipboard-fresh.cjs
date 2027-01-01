@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const {open}=require('./lib.cjs');
 const {shipboard}=require('./prologue-shipboard-browser.cjs');
-const touch=process.argv[2]==='phone',award=process.argv.includes('award');
+const touch=process.argv[2]==='phone',award=process.argv.includes('award'),practice=process.argv.includes('practice');
 const path=require('node:path');
 (async()=>{
  const [b,p]=await open({w:touch?844:960,h:touch?390:640,touch,tap:touch,freePointer:!touch,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
@@ -21,13 +21,14 @@ const path=require('node:path');
  const skip=async(n)=>{await pause();await click(btn('Skip to Halden Terrace'));await p.waitForFunction(()=>VB.G.zone==='city'&&VB.G.mode==='foot'&&VB.prologue.stage===null,null,{polling:100,timeout:30000});assert.equal(await historicalPlaces(),0);const s=await pending(n);assert.equal(s.flags.prologue,undefined);};
  try{
   await enterDeck();await p.shot('historical-deck-'+(touch?'phone':'desktop')+'-orders');
-  await shipboard(p,touch,{onReached:async(id,next)=>{
+  await shipboard(p,touch,{practice,onReached:async(id,next)=>{
     await pending(1,next);
     if(id==='bridgeOrders'){
       await pause();await click(btn('Restart prologue checkpoint'));await p.settleScene();assert.equal(await stage(),'bridgeManifest');assert.equal(await historicalPlaces(),1);await pending(1,'bridgeManifest');
     }
-    if(id==='bridgeManifest'){
-      await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await click(btn('Continue'));await p.waitForFunction(()=>VB.prologue.stage==='bridgeLift'&&VB.G.mode==='foot',null,{polling:100,timeout:30000});await p.settleScene();assert.equal(await historicalPlaces(),1);await pending(1,'bridgeLift');
+    if(id==='bridgeManifest'&&next==='bridgeLift'||id==='bridgeInventory'){
+      const restore=next;
+      await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await click(btn('Continue'));await p.waitForFunction(s=>VB.prologue.stage===s&&VB.G.mode==='foot',restore,{polling:100,timeout:30000});await p.settleScene();assert.equal(await historicalPlaces(),1);await pending(1,restore);
     }
     if(next==='bridgeDispatch'){await p.settleScene();await p.shot('historical-deck-'+(touch?'phone':'desktop')+'-hangar');}
   }});
@@ -40,6 +41,6 @@ const path=require('node:path');
     const after=await save(1);assert.equal(after.credits,result.credits);assert.deepEqual(after.flags.startingCreditsGrant,{amount:10000000});console.log('PASS combined actual new tutorial one-time award after natural flagship route and Continue',JSON.stringify(result));
   }
   await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await enterDeck(2);await skip(2);
-  assert.equal(p.errs.length,0);console.log('PASS natural fresh '+(touch?'landscape touch':'desktop')+' historical bridge orders, manifest, lift, dispatch, live Finch, Retry/Continue, direct deck Skip and unchanged pending tutorial grant (credits 0)');
+  assert.equal(p.errs.length,0);console.log('PASS natural fresh '+(touch?'landscape touch':'desktop')+' historical bridge orders, manifest, lift, dispatch, live Finch, Retry/Continue, direct deck Skip and unchanged pending tutorial grant (credits 0)'+(practice?' including actual read-only Inventory filter, historical mission Show on map and correct deck marker receipts':''));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
