@@ -25,7 +25,7 @@ const LOAD = {
 // Books whose module is written. The rest stay closed, whatever a save says, until theirs is added here
 export const WRITTEN = ['rooms', 'lanterns', 'fleet', 'school', 'lull', 'company', 'shift', 'lastlamps', 'roads', 'seat', 'lamps', 'clock', 'heirs'];
 
-export function createSaga(H) {
+export function createSaga(H, loadBook = id => LOAD[id]()) {
   const { choose, converse, later, toast, npcMark, makeJob, startJob, uiOpen, running } = H;
   const ctx = book => ({ flags: G.flags, book, member: members() });
   const loaded = {}, waiting = {};
@@ -35,8 +35,7 @@ export function createSaga(H) {
       settle: (key, value) => { if (!S.pick(G.flags, id, key, value)) return false; for (const [who, n] of loaded[id].bonds?.[key]?.[value] || []) nudge(who, n, `saga-${id}-${key}`); return true; } });
     return make({ ...kit, G, V3, picked: key => S.bookState(G.flags, id).picks[key], fits: when => S.fits(when, ctx(id)), said: list => S.said(list, ctx(id)), leaning: () => S.leaning(G.flags), lean: n => R.lean(n, n > 0 ? 'mercy' : 'cruelty') });
   }
-  const fetchBook = id => (waiting[id] ||= LOAD[id]().then(m => (loaded[id] = bind(id, m.default))).catch(e => { waiting[id] = null; throw e; }));
-  const withBook = (id, f) => { if (loaded[id]) return f(loaded[id]); const flags = G.flags; fetchBook(id).then(b => { if (flags === G.flags) f(b); }, () => toast('That record could not be fetched. Try again in a moment.', 'bad')); };
+  const fetchBook = id => (waiting[id] ||= loadBook(id).then(m => (loaded[id] = bind(id, m.default))).catch(e => { waiting[id] = null; throw e; }));
 
   // Stand-ins: the real steps are made once, when the module is here, and everything asked of the stand-in is asked of them
   function chapterSteps(kind) {
@@ -75,17 +74,27 @@ export function createSaga(H) {
     const { book } = locate(kind); return startJob(Object.assign(makeJob(kind), { from: S.bookState(flags, book.id).aside }));
   };
   // The giver tells it once, before the first chapter; after that they only hold the place
+  let offerRequest = 0;
   const offer = (b, flags) => {
     if (flags !== G.flags || G.prologueActive || running()) return;
-    return withBook(b.id, m => {
-      const kind = S.nextKind(flags, b.id); if (!canBegin(kind, flags)) return;
+    const kind = S.nextKind(flags, b.id); if (!canBegin(kind, flags)) return;
+    const request = ++offerRequest;
+    const current = () => request === offerRequest && canBegin(kind, flags);
+    const show = m => {
+      if (!current()) return;
       const s = S.bookState(flags, b.id);
       if (s.done || s.aside || !m.offer) return begin(kind, flags);
       const [who, line, reply] = m.offer[m.offer.length - 1];
-      const ask = () => { if (canBegin(kind, flags)) choose(who, b.title, line, [{ t: reply, note: `${b.chapters.length} chapters`, f: later(() => begin(kind, flags)) }, { t: 'Another time', f: later() }]); };
+      const ask = () => { if (current()) choose(who, b.title, line, [{ t: reply, note: `${b.chapters.length} chapters`, f: later(() => { if (current()) begin(kind, flags); }) }, { t: 'Another time', f: later() }]); };
       const before = m.offer.slice(0, -1).filter(p => S.fits(p[3], ctx(b.id)));
       if (before.length) converse(before.map(p => p.slice(0, 3)), ask); else ask();
-    });
+    };
+    // A cached book hands off inside the existing dialogue's click callback.
+    // A cold import settles later, when that dialogue has closed; never replace
+    // a different screen or notify a different save about a stale request.
+    if (loaded[b.id]) return show(loaded[b.id]);
+    const deferredCurrent = () => current() && !uiOpen();
+    return fetchBook(b.id).then(m => { if (deferredCurrent()) show(m); }, () => { if (deferredCurrent()) toast('That record could not be fetched. Try again in a moment.', 'bad'); });
   };
   let calm = 0, turn = null; // the book whose next chapter is about to offer itself
   const giver = b => npcMark(b.giver).label;
