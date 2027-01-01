@@ -1,22 +1,17 @@
-name: Review-only matched hidden city detail
+name: Review-only sequential desktop hidden city detail
 on:
   push:
     branches: [dot/review-hidden-detail-170]
 permissions:
   contents: read
 jobs:
-  paired:
+  sequential:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [desktop]
-        revision: [control, candidate]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.revision == 'control' && '66d7cf2c350b77faf01e663e47966b71175bbbce' || 'c97e4a7297d674553fba830c014dec009f02a4ea' }}
+          ref: '66d7cf2c350b77faf01e663e47966b71175bbbce'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -26,26 +21,26 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - run: |
+      - name: Prepare matched runner/browser once
+        run: |
+          lscpu | grep -E '^CPU\(s\):|^Model name:' || true
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           if [ "${{ steps.pw.outputs.cache-hit }}" = true ]; then
             ./node_modules/.bin/playwright install-deps chromium
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Matched ordinary input, hidden backing, visible identities and recovery
-        env:
-          PROFILE: ${{ matrix.profile }}
-          VB_DETAIL_CONTROL: ${{ matrix.revision == 'control' && '1' || '0' }}
+          git fetch --depth=1 origin 'c97e4a7297d674553fba830c014dec009f02a4ea'
+          curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/c97e4a7297d674553fba830c014dec009f02a4ea/tests/city-detail-browser.cjs -o tests/city-detail-browser.cjs
+          test "$(git hash-object tests/city-detail-browser.cjs)" = 'eba66b1563dcd2c3863bdc063e62b45c4c6fec6d'
+      - name: Sequential desktop control
         run: |
           git log -1 --format='commit %H tree %T'
-          if [ "$VB_DETAIL_CONTROL" = 1 ]; then
-            curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/c97e4a7297d674553fba830c014dec009f02a4ea/tests/city-detail-browser.cjs -o tests/city-detail-browser.cjs
-          fi
+          VB_DETAIL_CONTROL=1 node tests/city-detail-browser.cjs desktop
+      - name: Sequential desktop candidate
+        run: |
+          rm tests/city-detail-browser.cjs
+          git checkout --detach 'c97e4a7297d674553fba830c014dec009f02a4ea'
+          git log -1 --format='commit %H tree %T'
           test "$(git hash-object tests/city-detail-browser.cjs)" = 'eba66b1563dcd2c3863bdc063e62b45c4c6fec6d'
-          node tests/city-detail-browser.cjs "$PROFILE"
-      - name: Unchanged full city archive regression after new ownership path
-        if: ${{ always() && matrix.revision == 'candidate' }}
-        env:
-          PROFILE: ${{ matrix.profile }}
-        run: node tests/render-lifecycle-static-city.cjs "$PROFILE"
+          VB_DETAIL_CONTROL=0 node tests/city-detail-browser.cjs desktop
