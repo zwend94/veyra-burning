@@ -1,3 +1,7 @@
+# Wayfarer encyclopedia integration candidate (#673)
+
+Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
+
 # Current verified handoff — 2026-12-30 vehicles batch
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31

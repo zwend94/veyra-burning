@@ -7,6 +7,8 @@
 
 **Phase II continuation:** `feature/cinematic-prologue-phase-2` reconciled with main `efb7078db95f92f0e790e44d58245caf3d9f5dfc` (changelog only after verified code `329573b5`), retaining the eased tutorial, Galactic Noir, shared celestial sky, registered asset loader, mobile layout and pointer-lock retry fix. This is a cinematic-only staging upgrade; actual gameplay and saves remain unchanged.
 
+Historical navigation rehearsal candidate (#676): the optional passenger-console choice directs the player to the existing bridge Navigation console to review the Veyra–Ashwater route and acknowledge Kharuun. It reuses the lift waypoint and historical checkpoints; it does not operate the capital ship or grant permanent state. Fresh desktop/touch acceptance and exact-head CI remain required before release.
+
 ## 2026-12-31 continuation: optional evacuation aid and mechanic coverage
 
 The source baseline `5be49269e61cebfc0a35cfd4d08e3f542702d3e4` already plays the twelve authored historical scenes. During the required unanswered-tally conversation, the player may now recover a sealed medical pack from the existing relief crates relocated near the approach flats, then physically return it to the relay handover point. Both actions use the existing proximity-gated Use control. Optional `reliefCollect` and `reliefDeliver` checkpoints are historical Format-2 values; Continue resumes the selected leg, Retry is free, Skip remains the normal whole-prologue exit, and neither stage grants permanent inventory, credits, powers, or blade. The other tally response still proceeds directly to the original defense. The aid handover is not proof of refugee arrival and does not resolve the nine-second mystery or change Malek's historical defeat.
