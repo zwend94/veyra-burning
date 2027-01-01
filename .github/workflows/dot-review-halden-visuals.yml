@@ -1,4 +1,4 @@
-name: Review only - Halden visual consolidation
+name: Review only - Corrected Halden gate and displays
 on:
   push:
     branches: [dot/review-halden-visuals-7928799]
@@ -13,11 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         profile: [desktop, phone]
-        revision: [baseline, candidate]
+        revision: [candidate]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.revision == 'baseline' && '73641755a4193b15348509b51bcc65a607a1221d' || '792879901c1c76e7407602e6165ce5b38b1201b6' }}
+          ref: ${{ matrix.revision == 'baseline' && 'd383a214a9c9c85d482eef4a1bfaf594fdda2af6' || '97d38a9ba0180ee6c40e96a4d71e075162efb335' }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 792879901c1c76e7407602e6165ce5b38b1201b6
+          ref: 97d38a9ba0180ee6c40e96a4d71e075162efb335
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
