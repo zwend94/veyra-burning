@@ -32,6 +32,7 @@ LIST.push(['node-capital-battle', 'capital-battle.mjs'], ['node-fleet-command', 
 LIST.push(...['desktop','phone'].map(profile => ['flagship-ordnance-' + profile, 'flagship-ordnance.cjs', profile, '240']));
 LIST.push(['kharuun-wheel-instancing-phone','kharuun-wheel-instancing.cjs','phone','240']);
 LIST.push(['node-capital-walking-view','capital-walking-view.mjs']);
+LIST.push(['node-orbit-visual-residency','orbit-visual-residency.mjs']);
 LIST.push(['node-capital-helm-seat','capital-helm-seat.mjs'],['node-capital-combat-views','capital-combat-views.mjs'],
  ['capital-helm-occupancy-desktop','capital-helm-occupancy.cjs','desktop','sentinel','240'],
  ['capital-helm-occupancy-phone','capital-helm-occupancy.cjs','phone','eternity','240'],

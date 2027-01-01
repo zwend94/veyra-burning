@@ -4,6 +4,7 @@
 // registry and authored paint, never a per-planet lookup or a live planet mesh.
 import { THREE } from './core.js';
 import { homeBody, paintMap, STAR } from './celestial.js';
+import { retireGpuResource } from './gpu.js';
 
 const WIDTH = 192, EMPTY = Object.freeze([]);
 const vertex = `varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
@@ -33,7 +34,7 @@ function makePreview(body) {
     uniforms:{uMap:{value:texture},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}}});
   const geometry=new THREE.SphereGeometry(1,32,16);geometry.deleteAttribute('normal');geometry.deleteAttribute('uv');
   const mesh=new THREE.Mesh(geometry,material);mesh.name='capital walking planet preview';mesh.renderOrder=-90;mesh.frustumCulled=false;mesh.visible=false;
-  return {body,mesh,geometry,material,texture,dispose(){mesh.removeFromParent();geometry.dispose();material.dispose();texture.dispose();}};
+  return {body,mesh,geometry,material,texture,dispose(){mesh.removeFromParent();retireGpuResource(geometry);material.dispose();texture.dispose();}};
 }
 
 // Only ordinary foot movement inside the selected owned, locally mounted deck
