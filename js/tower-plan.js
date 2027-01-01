@@ -31,6 +31,11 @@ export function defineTower(t) {
 }
 // the roof walking surface, above the cornice the city draws
 export const roofY = t => t.base + (t.roof?.height ?? t.h) + .35;
+export const floorY = (t, floorId) => {
+  const floor = FLOORS.get(floorId);
+  if (!t || !floor) throw new Error(`tower floor altitude: unknown ${t?.id || 'tower'} / ${floorId}`);
+  return t.base + floor.up;
+};
 export const towersOf = floorId => [...TOWERS.values()].filter(t => t.floors.includes(floorId));
 
 // Bind a playable tower to an existing district shell. The district owns the

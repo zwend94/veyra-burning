@@ -4,7 +4,7 @@
 import { G, V3 } from './core.js';
 import { mountRoom, releaseRoom, enter, indoors, updateInteriors } from './interiors.js';
 import { linkNodes } from './crowd.js';
-import { TOWERS, FLOORS, towersOf, roofY } from './tower-plan.js';
+import { TOWERS, FLOORS, towersOf, roofY, floorY } from './tower-plan.js';
 import { FLOOR_BUILDERS } from './tower-floors.js';
 import { liftDoors, panorama } from './tower-kit.js';
 import { placePlayer } from './player.js';
@@ -62,12 +62,12 @@ function mountFloor(floorId) {
         },
       };
       build(B, T);
-      panorama(B, { x: at.x, z: at.z }, at.towers[0].base + f.up, at.towers.map(t => t.id));
+      panorama(B, { x: at.x, z: at.z }, floorY(at.towers[0], floorId), at.towers.map(t => t.id));
       for (const s of list) s.build?.(B, T);
     },
   };
   const rm = mountRoom(def, { guard: canEnter, onRelease: room => { const i = G.places.indexOf(room); if (i >= 0) G.places.splice(i, 1); } });
-  rm.towerFloor = floorId; rm.scenes = list; rm.viewAlt = at.towers[0].base + f.up; // the sky its windows show is the one at its real height
+  rm.towerFloor = floorId; rm.scenes = list; rm.viewAlt = floorY(at.towers[0], floorId); // the sky its windows show is the one at its real height
   G.places.push(rm); // a native place while it stands: the HUD names it, lamps light it, walkers have its graph
   return rm;
 }

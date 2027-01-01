@@ -100,6 +100,7 @@ Draft branch `feature/connected-worlds-anchorage-tower`: the existing compact An
 Native tower binding, existing Connected Worlds route/caches and surface traversal pass. The unregistered ordinary desktop diagnostic reached the Arrival Hall, completed an actual Chandlery purchase, saved/reloaded on the Anchorage deck and opened map/contracts. Per owner direction, repeated browser retries stop here: the service-floor to lift route and rooftop boarding are now an explicit owner-pretest; do not register the candidate browser fixture in CI until both profiles pass.
 
 The stacked `feature/connected-worlds-anchorage-owner-pretest` checkpoint adds a real canvas refocus gesture after modal services before the ordinary movement leg resumes. It is test-harness hardening only; it does not relocate the player or bypass collision, prompts or the lift.
+Native follow-up centralizes floor altitude in `floorY(tower, floorId)` and asserts both compact Anchorage (30–64 m) and Spire (180 m base) views. This keeps city panorama and indoor sky lighting district-generic.
 
 ## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
 

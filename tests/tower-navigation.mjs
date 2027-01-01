@@ -5,7 +5,7 @@ const { G, V3 } = await imp('core.js');
 const { engine } = await imp('tower-scenes.js');
 const { guide, createTowerOps } = await imp('tower-ops.js');
 const { grantKey } = await imp('spires-state.js');
-const { TOWERS, roofY } = await imp('tower-plan.js');
+const { TOWERS, roofY, floorY } = await imp('tower-plan.js');
 const { DISTRICTS, buildDistrict } = await imp('districts.js');
 const anchorage = DISTRICTS.find(d => d.id === 'anchorage');
 buildDistrict(anchorage); buildDistrict(anchorage);
@@ -16,6 +16,9 @@ assert.deepEqual([control.door.front.x, control.door.front.y, control.door.front
 assert.deepEqual([control.w, control.d, control.h], [7, 7, 41.6], 'exact authored shell dimensions preserved');
 assert.ok(Math.abs(roofY(control) - 71.95) < 1e-9, 'roof lift uses the authored observation crown');
 assert.equal(control.floors.length, 4);
+assert.equal(floorY(control, 'anchorage-control-lobby'), 30);
+assert.equal(floorY(control, 'anchorage-control-lounge'), 64);
+assert.equal(floorY(TOWERS.get('standing'), 'standing-concourse'), 189);
 G.flags = {}; const lift = V3(1,2,3), other = V3(4,5,6), street = V3(7,8,9), spawn=V3(3,2,1);
 const rm = { towerFloor:'standing-command', spots:{'lift:standing':lift,'lift:vigil':other, street,spawn} }; engine.floorRoom=()=>rm;
 assert.equal(guide('standing-registry').pos,lift);
