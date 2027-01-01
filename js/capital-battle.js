@@ -10,6 +10,7 @@ import { bolt, flash, explode, debris, smoke } from './fx.js';
 import { audio } from './audio.js';
 import { capitalHandling } from './capital-helm.js';
 import { capitalProfile } from './capital-command.js';
+import { applyAttackCorvetteMounts } from './attack-corvette-definitions.js';
 import { fleetModel } from './fleet-models.js';
 import { deck } from './capital-frame.js';
 import { ORDNANCE, PRIMARY_COMMAND } from './flagship-ordnance.js';
@@ -20,11 +21,11 @@ export const WEAPONS = Object.freeze({
   battery: Object.freeze({ range: 2600, speed: 560, cd: 6, dmg: 58, shots: 3, arc: .3, spread: .012, w: 2.2, len: 34, big: true }),
   flak: Object.freeze({ range: 720, speed: 900, cd: .5, dmg: 5, shots: 1, arc: -.6, spread: .03, w: .5, len: 10, small: true }),
 });
-// Per tier, corvette to dreadnought. Batteries are counted a side.
-const FIT = Object.freeze({ turret: [2, 2, 3, 4, 5], battery: [0, 1, 1, 2, 3], flak: [1, 2, 2, 3, 4], shield: [1, 1, 1, 2, 2], sensor: [0, 1, 1, 1, 1], hangar: [0, 1, 1, 1, 1], engine: [1, 1, 2, 2, 2] });
-const HULL = Object.freeze({ turret: [170, 230, 300, 380, 460], battery: [0, 320, 420, 520, 640], flak: [90, 120, 150, 180, 210], shield: [240, 320, 460, 520, 640], sensor: [0, 220, 280, 340, 400], hangar: [0, 340, 480, 640, 820], engine: [300, 460, 520, 680, 860], core: [1000, 2000, 3600, 7500, 14000] });
+// Per tier, corvette through strategic supercarrier. Batteries are counted a side.
+const FIT = Object.freeze({ turret: [2, 2, 3, 4, 5, 6], battery: [0, 1, 1, 2, 3, 3], flak: [1, 2, 2, 3, 4, 4], shield: [1, 1, 1, 2, 2, 3], sensor: [0, 1, 1, 1, 1, 1], hangar: [0, 1, 1, 1, 1, 1], engine: [1, 1, 2, 2, 2, 2] });
+const HULL = Object.freeze({ turret: [170, 230, 300, 380, 460, 560], battery: [0, 320, 420, 520, 640, 780], flak: [90, 120, 150, 180, 210, 260], shield: [240, 320, 460, 520, 640, 850], sensor: [0, 220, 280, 340, 400, 500], hangar: [0, 340, 480, 640, 820, 1100], engine: [300, 460, 520, 680, 860, 1200], core: [1000, 2000, 3600, 7500, 14000, 22000] });
 const RADIUS = Object.freeze({ turret: 12, battery: 14, flak: 9, shield: 15, sensor: 12, hangar: 18, engine: 17 });
-export const FACE_SHIELD = Object.freeze([280, 520, 860, 1500, 2500]);
+export const FACE_SHIELD = Object.freeze([280, 520, 860, 1500, 2500, 3500]);
 export const FACES = Object.freeze(['bow', 'stern', 'port', 'starboard']);
 const LABEL = { turret: 'turret', battery: 'broadside battery', flak: 'point defence', shield: 'shield emitter', sensor: 'sensor mast', hangar: 'hangar deck', engine: 'main drive', core: 'hull' };
 const GUNS = ['turret', 'battery', 'flak'], UP = V3(0, 1, 0), REGEN = .03, QUIET = 6;
@@ -52,7 +53,7 @@ export function outline(root, slices = 24) {
     topAt: f => { const t = slice(f).top; return Number.isFinite(t) ? Math.min(t, top + size.y * .22) : top; }, sideAt: f => Math.max(slice(f).side, side * .55), z: f => box.min.z + size.z * f };
 }
 export function battleStations(rank, shape, { toughness = 1, mouth = null } = {}) {
-  const i = clamp(rank, 1, 5) - 1, out = [], { centre: c, half } = shape;
+  const i = clamp(rank, 1, FACE_SHIELD.length) - 1, out = [], { centre: c, half } = shape;
   const add = (kind, n, name, pos) => out.push({ id: kind === 'core' ? 'core' : kind + '-' + n, kind, name, hull: Math.round(HULL[kind][i] * toughness), radius: kind === 'core' ? Math.max(20, half.y) : RADIUS[kind] * (.8 + i * .15), pos: pos.map(v => Math.round(v * 10) / 10) });
   const along = (n, a, b) => Array.from({ length: n }, (_, k) => (n === 1 ? (a + b) / 2 : a + (b - a) * k / (n - 1)));
   add('core', 0, LABEL.core, [shape.mid.x, shape.mid.y, shape.mid.z]);
@@ -79,11 +80,11 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
   function add(def) {
     const berth = def.berth || null, lease = berth ? null : fleetModel(def.model, def.paint);
     const group = berth ? berth.cap.group : lease.group, shape = berth ? (berth.outline ||= flatOutline(berth)) : outlineOf(def.model, lease);
-    const profile = capitalProfile(def.hull || def.model, def.mods || def.kit?.mods || [], shape.size.z), rank = def.rank || profile.rank || 1;
+    const profile = capitalProfile(def.hull || def.model, def.mods || def.kit?.mods || [], shape.size.z), rank = clamp(def.rank || profile.rank || 1, 1, FACE_SHIELD.length);
     const drive = capitalHandling(def.hull || def.model, shape.size.z), full = FACE_SHIELD[rank - 1] * profile.shield * (def.tough || 1);
     const v = {
       id: def.id || 'vessel-' + ++serial, name: def.name, rank, faction: def.faction, angry: def.angry ?? !(['player', 'kindling', 'civil'].includes(def.faction) || NAVIES.has(def.faction)), ref: def.ref ?? null, berth, lease, group, shape, profile, model: def.model, paint: def.paint,
-      parts: battleStations(rank, shape, { toughness: profile.toughness * (def.tough || 1), mouth: berth ? berth.cap.dock.mouth : lease.mouth }),
+      parts: applyAttackCorvetteMounts(def.hull || def.model,battleStations(rank, shape, { toughness: profile.toughness * (def.tough || 1), mouth: berth ? berth.cap.dock.mouth : lease.mouth })),
       at: V3(), q: new THREE.Quaternion(), heading: def.heading || 0, speed: 0, vel: V3(), roll: 0, r: Math.hypot(shape.half.x, shape.half.z),
       max: drive.max * profile.speed * (def.pace || 1), ease: drive.ease * profile.speed, turn: drive.turn * profile.turn,
       faces: [full, full, full, full], faceMax: full, faceHit: [99, 99, 99, 99], sinceHit: 99,

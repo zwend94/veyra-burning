@@ -66,7 +66,7 @@ export function mapScreen(o, kit) {
   for (const f of MISSION_FILTERS) mbtn[f.id] = button(mrow, f.label, 'btn seg', () => { missionFilter = f.id; apply(); });
   const ROLE = { offer: 'Mission available', active: 'Active objective', turnin: 'Turn-in' };
   const pinShown = m => showMissions && !viewing && filterAdmits(missionFilter, m.cls);
-  const pinCard = m => ({ ...m, name: m.title, what: `${ROLE[m.role]} \u00b7 ${missionClass(m.cls).label}`,
+  const pinCard = m => ({ ...m, kind: 'mission', name: m.title, what: `${ROLE[m.role]} \u00b7 ${missionClass(m.cls).label}`,
     blurb: [m.giverName && `${m.role === 'offer' ? 'Offered by' : m.role === 'turnin' ? 'Report to' : 'Contact'}: ${m.giverName}`, m.text, m.status && `Status: ${m.status}`, m.place && `Location: ${m.place}`, m.role === 'active' && 'Tracked on the HUD while mission tracking is shown.'].filter(Boolean).join('. ') });
   const pinRows = [];
   const groups = ['All', ...new Set(places.filter(p => p.kind === 'shop').map(p => p.group))], tbtn = {};
@@ -246,7 +246,7 @@ export function mapScreen(o, kit) {
       else if (onWaypointAt && q.x != null) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypointAt({ x: q.x, y: q.y ?? 0, z: q.z, label: q.name || q.label }); });
       button(a, 'Clear', 'btn small', () => pick(null));
       if (!fromList) rows.get(q)?.scrollIntoView?.({ block: 'nearest' });
-      if (q.kind === 'npc' && narrow()) sheet = 'open';
+      if ((q.kind === 'npc' || q.kind === 'mission') && narrow()) sheet = 'open';
       else if (sheet === 'shut') sheet = 'peek';
       if (multi && layer !== 'all' && !onLayer(q) && !fromList) layer = q.layer || layer;
       layout(false); reveal(q);
@@ -312,6 +312,10 @@ export function mapScreen(o, kit) {
     showObjectiveList();
     showNpcList();
     find.hidden = narrow() && sel?.kind === 'npc';
+    panel.dataset.selectedMission = sel?.kind === 'mission' ? 'true' : 'false';
+    // A compact Missions list must have its own available scroll area rather
+    // than compete with the ordinary destination and NPC lists in a short stage.
+    panel.dataset.missionList = !sel && sheet !== 'shut' && pinRows.some(({ m }) => pinShown(m)) ? 'true' : 'false';
     panel.dataset.sheet = sheet; panel.dataset.searching = query ? 'true' : 'false'; s.el.style.setProperty?.('--sheet', (narrow() ? panel.offsetHeight || 0 : 0) + 'px'); s.el.style.setProperty?.('--side', (!narrow() && sheet !== 'shut' ? (panel.offsetWidth || 0) + 20 : 10) + 'px');
     handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${[...rows.keys()].filter(shownPlace).length})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
     if (redraw) { settle(); draw(); }

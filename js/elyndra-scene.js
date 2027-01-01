@@ -1,5 +1,7 @@
 // Terrain, livable courts and original landmarks. Bounded batches, only nearby region details visible.
-import { THREE, Kit, rng } from './core.js';
+import { G, THREE, Kit, rng } from './core.js';
+import {createNaturalSet,fillPatch} from './natural-scatter.js';
+import {createMeadow,pavedMask,boxLookup} from './ground-cover.js';
 import {buildArchipelagoScene} from './elyndra-archipelago-scene.js';
 import {geographicTrail} from './elyndra-archipelago.js';
 import {buildHarbour} from './elyndra-harbour-scene.js';
@@ -10,8 +12,6 @@ import {extendElyndraArchitecture,extendElyndraSkyline} from './elyndra-architec
 import {sidePoint} from './elyndra-studies.js';
 import {createPlanetSky} from './planet-sky.js';
 import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-data.js';
-// Flat leaf blades form an irregular, open canopy rather than faceted ball trees.
-function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
 const color=(h,x,z)=>{
  const off=Math.hypot(Math.max(QUAY.x0-x,0,x-QUAY.x1),Math.max(QUAY.z0-z,0,z-QUAY.z1)); // rock under and around the built quay; the causeway keeps its sand top
  if(off<19&&(h<3.95||off<3.5&&!(x<QUAY.x0&&Math.abs(z-806)<11)))return h<-9?0x1f4352:h<0?0x3b5258:0x5c5458;
@@ -22,8 +22,10 @@ const color=(h,x,z)=>{
  const verdant=x< -760&&z< -335;if(verdant)return Math.sin(x*.021+z*.025)>0?0x35684e:0x4f805f;
  return Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
 };
+// Every built mesh except the terrain itself and the sea.
+function gatherMeshes(group,finePatches,land){const out=[];group.updateMatrixWorld(true);group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o!==land&&!finePatches.includes(o)&&!/ocean|cloud|vents/i.test(o.name)&&o.material!==land.material)out.push(o);});return out;}
 export function buildElyndraScene(){
- const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
+ const woods=createNaturalSet('elyndra',{quality:G.quality??2,seed:53,shadow:true,far:900}),group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
  // Tall sea cumulus and a wide clear zenith; the shared dome draws at the far plane, so no clip distance can cut it.
  const sky=createPlanetSky({bounce:{day:0x4f8f8f,night:0x4e4636,nightOnly:true},nightGain:4.6,cloud:[.62,.62,1,.9],
   day:{top:0x2f7fae,hor:0xc3dedd,low:0x4f8f8f,sun:0xfff0d2,lit:0xfdfaf0,shade:0x8fb0bd},
@@ -61,7 +63,13 @@ export function buildElyndraScene(){
   [-680,-475,750,860,3,'Emberstrand causeway']
  ].map(([ax,bx,az,bz,refine,name])=>({x0:Math.floor((ax-origin)/dx),x1:Math.ceil((bx-origin)/dx),z0:Math.floor((az-origin)/dx),z1:Math.ceil((bz-origin)/dx),refine,name}));
  const indices=terrain.index.array,kept=[];
- for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(patchSpecs.some(q=>i>=q.x0&&i<q.x1&&j>=q.z0&&j<q.z1))continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}
+ // The abyssal plain is dead level under opaque sea. Draw each level block of it as one quad: its edge vertices share
+ // that height, so no seam opens, and the triangles saved pay for the planting on land.
+ const patched=(i,j)=>patchSpecs.some(q=>i>=q.x0&&i<q.x1&&j>=q.z0&&j<q.z1),PLAIN=5,plain=new Set();
+ for(let j=0;j<200;j+=PLAIN)for(let i=0;i<200;i+=PLAIN){const at=(u,v)=>(j+v)*201+i+u,h=a.getY(at(0,0));let level=h<-20;
+  for(let v=0;v<=PLAIN&&level;v++)for(let u=0;u<=PLAIN&&level;u++)level=a.getY(at(u,v))===h&&!(u<PLAIN&&v<PLAIN&&patched(i+u,j+v));
+  if(!level)continue;plain.add(j/PLAIN*200+i/PLAIN);const A=at(0,0),B=at(0,PLAIN),C4=at(PLAIN,PLAIN),D=at(PLAIN,0);kept.push(A,B,D,B,C4,D);}
+ for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(patched(i,j)||plain.has(Math.floor(j/PLAIN)*200+Math.floor(i/PLAIN)))continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}
  terrain.setIndex(kept);
  const lerp=(p,q,t)=>p+(q-p)*t,coarse=(i,j)=>a.getY(j*201+i);
  const land=new THREE.Mesh(terrain,tm);land.receiveShadow=true;group.add(land);
@@ -122,7 +130,7 @@ export function buildElyndraScene(){
      const gx=s*21;
      box(gx,y+.36,46,15,.72,12,stone);
      box(gx,y+.78,46,13,.12,10,0x507f62,false);
-     for(let i=0;i<5;i++){const px=bx+gx-5+i*2.5;k.cyl(px,y+1.6,bz+46,.15,.3,1.8,wood,{seg:5});k.sph(px,y+2.7,bz+46,2.4,2.4,2.4,0x54846b,{flat:true});}
+     for(let i=0;i<5;i++){const px=bx+gx-5+i*2.5;woods.add('tree',i%2?'saltpalm':'tidecrown',px,y+.84,bz+46,.52,i*2.4,i/5);if(i<4)woods.add('plant','swordfern',px+1.25,y+.84,bz+46+(i%2?1.6:-1.6),.8,i);}
      box(gx,y+.44,36,8,.88,1.1,trim);
    }
    // Small study-table GLB fits this same physical envelope; fallback remains
@@ -138,9 +146,8 @@ export function buildElyndraScene(){
 
    for(let i=0;i<4;i++) {const x=55+i%2*14,z=-19+Math.floor(i/2)*16;if(i===0){for(const dx of [-4.7,4.7])box(x+dx,y+2.5,z,.6,5,9,stone);box(x,y+2.5,z-4.2,10,5,.6,stone);box(x-2.4,y+.6,z-1.8,2,1.2,3,wood);box(x+2.3,y+.5,z-2,2,1,1.6,trim);box(x,y-.12,z,10,.24,9,stone,true,.04);}else box(x,y+2.5,z,10,5,9,stone);box(x,y+5.1,z,11,.7,10,roof);}
   }else if(r.kind==='forest'){
-   // Fixed foliage away from walks and pad; reused low-poly model instances.
-   const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.65,5,6),new THREE.MeshStandardMaterial({color:0x634939}),54),leaves=new THREE.InstancedMesh(leafCanopy(),new THREE.MeshStandardMaterial({color:0x367b51,side:THREE.DoubleSide}),54),dummy=new THREE.Object3D();ownMats.add(trunks.material);ownMats.add(leaves.material);
-   for(let i=0;i<54;i++){const t=i*2.39996,d=36+rr()*45,x=bx+Math.cos(t)*d,z=bz+Math.sin(t)*d,h=groundHeight(x,z);if(Math.hypot(x-(bx-49),z)<21||Math.abs(z-bz)<14||Math.hypot(x-(bx+30),z-(bz+14))<7||Math.hypot(x-(bx-31),z-(bz+27))<7||(x>bx+34&&x<bx+64&&z>bz+14&&z<bz+60)){dummy.scale.setScalar(0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);leaves.setMatrixAt(i,dummy.matrix);continue;}dummy.position.set(x,h+2.5,z);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+5;dummy.scale.set(3.7,3.6,3.7);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);boxes.push({x0:x-.6,x1:x+.6,y0:h,y1:h+5,z0:z-.6,z1:z+.6});}local.add(trunks,leaves);
+   // Fixed foliage away from walks and pad; grown by the scene's one natural set.
+   for(let i=0;i<54;i++){const t=i*2.39996,d=36+rr()*45,x=bx+Math.cos(t)*d,z=bz+Math.sin(t)*d,h=groundHeight(x,z);if(Math.hypot(x-(bx-49),z)<21||Math.abs(z-bz)<14||Math.hypot(x-(bx+30),z-(bz+14))<7||Math.hypot(x-(bx-31),z-(bz+27))<7||(x>bx+34&&x<bx+64&&z>bz+14&&z<bz+60))continue;woods.add('tree',i%3?'tidecrown':'saltpalm',x,h-.1,z,1+(i%5)*.06,t,(i%4)/3);boxes.push({x0:x-.6,x1:x+.6,y0:h,y1:h+5,z0:z-.6,z1:z+.6});}
    // Public conservation blind: a direct walking approach from the court
    // to an open viewing deck. No inaccessible roof jump or hidden collision.
    box(48,y-.06,27,6,.14,24,stone,false);
@@ -265,9 +272,19 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
   for(const row of patchHeightRows){if(u<row.x0||u>row.x1||v<row.z0||v>row.z1)continue;const P=row.positions,W=(row.x1-row.x0)*row.refine+1,H=(row.z1-row.z0)*row.refine+1,X=(u-row.x0)*row.refine,Z=(v-row.z0)*row.refine,i=Math.min(W-2,Math.floor(X)),j=Math.min(H-2,Math.floor(Z)),p=j*W+i;return triangular(P.getY(p),P.getY(p+W),P.getY(p+W+1),P.getY(p+1),X-i,Z-j);}
   const i=Math.min(199,Math.max(0,Math.floor(u))),j=Math.min(199,Math.max(0,Math.floor(v)));return triangular(coarse(i,j),coarse(i,j+1),coarse(i+1,j+1),coarse(i+1,j),u-i,v-j);
  };
- const archipelago=buildArchipelagoScene(mineral,boxes,ownMats,renderedHeight);group.add(archipelago.group);
+ const archipelago=buildArchipelagoScene(mineral,boxes,ownMats,renderedHeight,woods);group.add(archipelago.group);
  const harbour=buildHarbour(mineral,boxes,ownMats);group.add(harbour.group);
- function update(camera,time=0){tickElyndraLook(time);archipelago.update(camera,time);harbour.update(camera);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
- function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
+ // Shore and court planting: palms, sea grape and ferns on the open ground round each court, then living ground cover.
+ const solid=boxLookup(boxes),onPaving=pavedMask(gatherMeshes(group,finePatches,land),groundHeight,EDGE);
+ const open=(x,z,pad)=>{const y=groundHeight(x,z);return y>3.2&&y<120&&volcanic(x,z)<.2&&geographicTrail(x,z).distance>7+pad&&!solid(x,z,pad)&&![[0,0],[pad,0],[-pad,0],[0,pad],[0,-pad]].some(([a,b])=>onPaving(x+a,z+b))&&Math.abs(groundHeight(x+2,z)-y)+Math.abs(groundHeight(x,z+2)-y)<1.6&&!REGIONS.some(r=>Math.hypot(x-(r.x-49),z-r.z)<24||Math.abs(z-r.z)<9&&Math.abs(x-r.x)<75);};
+ for(const [i,r] of REGIONS.entries())fillPatch(woods,{seed:3301+i*17,cx:r.x-6,cz:r.z,rx:92,rz:74,ground:renderedHeight,clear:open,plan:[
+  {family:'tree',names:r.kind==='forest'?['tidecrown']:['saltpalm','saltpalm','tidecrown'],n:r.kind==='volcanic'?6:16,s:[.85,1.2],pad:5},{family:'rock',names:['reefstone','mossreef'],n:9,s:[.5,1.1],pad:3.5},
+  {family:'shrub',names:['seagrape','coralbush'],n:22,s:[.8,1.25],pad:2.6},{family:'plant',names:['swordfern','tidereed'],n:34,s:[.8,1.2],pad:1.6}]});
+ group.add(woods.group);
+ const meadow=createMeadow('elyndra',{quality:G.quality??2,seed:73,ground:renderedHeight,mix:[['cover','tidegrass',8,1.2],['cover','seamoss',3,1],['plant','swordfern',.4,.55]],
+  allow:(x,z)=>{const y=groundHeight(x,z);if(y<3||y>130||volcanic(x,z)>.25||geographicTrail(x,z).distance<4.5||onPaving(x,z)||solid(x,z))return 0;return y<9?.28:.8;}});
+ group.add(meadow.group);
+ function update(camera,time=0){tickElyndraLook(time);archipelago.update(camera,time);if(camera){woods.setQuality(G.quality??2);woods.update(camera);meadow.setQuality(G.quality??2);meadow.update(camera);}harbour.update(camera);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
+ function dispose(){woods.dispose();meadow.dispose();group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
  return {group,sky,boxes,regions,finePatches,archipelago,harbour,renderedHeight,fallbacks,update,dispose};
 }

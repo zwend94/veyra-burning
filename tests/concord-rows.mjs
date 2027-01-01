@@ -69,10 +69,15 @@ globalThis.location={href:root.href};
 const eye=V3(-109,20,9);for(let i=0;i<6;i++)R.updateConcordRows(eye,2);
 const end=Date.now()+5000;while(R.rowsStats().models.length<4&&Date.now()<end){R.updateConcordRows(eye,2);await new Promise(r=>setTimeout(r,20));}
 const near=R.rowsStats();assert.ok(near.models.length>=4,'the kit models mount: '+near.models);assert.ok(near.near.length<=3);assert.ok(near.triangles<75000,'near triangles '+near.triangles);
+const greens=()=>W.roots.city.children.filter(g=>g.name==='natural-veyra');
+const batches=greens().flatMap(g=>g.children.filter(m=>m.isBatchedMesh));assert.equal(batches.length,near.near.length,'one native vegetation batch per occupied neighborhood');
+assert.ok(batches.some(m=>Array.from({length:m.maxInstanceCount},(_,i)=>i).some(i=>m.getVisibleAt(i))),'at least one real neighborhood plant is visible from the ordinary eye');
+let plantDisposals=0;for(const m of batches)m.geometry.addEventListener('dispose',()=>plantDisposals++);
 R.updateConcordRows(V3(1500,60,0),2);const mid=R.rowsStats();assert.equal(mid.near.length,0);assert.ok(mid.farTriangles>0&&mid.farTriangles<9000,'far outline '+mid.farTriangles);
+assert.equal(greens().length,0,'unoccupied neighborhood vegetation groups are removed');assert.equal(plantDisposals,batches.length,'every near native vegetation geometry releases on departure');
 R.updateConcordRows(V3(9000,60,0),2);assert.equal(R.rowsStats().farTriangles,0,'gone when out of sight');
 for(let i=0;i<4;i++)R.updateConcordRows(eye,0);assert.deepEqual(R.rowsStats().models,[],'no library models on low quality');
 G.handles.find(h=>/Browse Tally/.test(h.label)).f();assert.equal(shop,'s_rows_tally');
-R.releaseConcordRows();assert.equal(R.rowsStats().near.length,0);assert.ok(!G.handles.some(h=>/Rows|footbridge|Browse/.test(h.label)));N.releaseSurfaceRoads();
+R.releaseConcordRows();assert.equal(R.rowsStats().near.length,0);assert.equal(greens().length,0,'no native neighborhood vegetation survives release');assert.ok(!G.handles.some(h=>/Rows|footbridge|Browse/.test(h.label)));N.releaseSurfaceRoads();
 report.near={triangles:near.triangles,models:near.models.length,far:mid.farTriangles};report.people=places.map(p=>p.people.length);
 console.log(JSON.stringify(report));

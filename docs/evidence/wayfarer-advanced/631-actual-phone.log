@@ -1,0 +1,22 @@
+ok    actual skill learns exactly one rank at one earned point
+ok    skill native success witnessed in the physical archive
+ok    unchanged loadout does not complete practice
+ok    native application restores displaced equipment
+ok    apply-loadout native success witnessed in the physical archive
+ok    same appearance does not complete practice
+ok    actual owned hue selection changes cosmetic state
+ok    appearance native success witnessed in the physical archive
+ok    existing real counter reachable: Work at Odessa's bench
+ok    actual equipment improve changes quality, spends real credits and scrap
+ok    upgrade native success witnessed in the physical archive
+ok    advanced practice persisted in this session: skill
+ok    advanced practice persisted in this session: apply-loadout
+ok    advanced practice persisted in this session: appearance
+ok    advanced practice persisted in this session: upgrade
+ok    all actual target receipts present before Continue
+Ordinary pause menu Quit to title checkpoint used
+ok    Continue preserves exact actual action state: skills, equipment, hue, loadout, credits, scrap, consumables, locker and quick slots
+ok    Continue starts a new optional practice session, no historical/ordinary lesson-state leak
+PRE-CONTINUE {"rank":1,"points":1,"coat":{"id":"work_coat","quality":"professional","uid":1},"loadouts":[{"name":"Wayfarer exercise","equipped":{"blade":null,"grip":null,"frame":null,"gun":null,"visor":null,"coat":1,"boots":null,"charm":null,"rig":null,"ship1":null,"ship2":null,"head":null,"neck":null,"hands":null,"legs":null,"back":null,"mainhand":null,"offhand":null,"ring":null,"relic":null,"utility":null}}],"blade":"azure","credits":9828,"scrap":5,"medkits":2,"locker":[],"quick":["","",""],"receipts":{"active":null,"completed":["wayfarer-skill","wayfarer-apply-loadout","wayfarer-appearance","wayfarer-upgrade"]}}
+POST-CONTINUE {"rank":1,"points":1,"coat":{"id":"work_coat","quality":"professional","uid":1},"loadouts":[{"name":"Wayfarer exercise","equipped":{"blade":null,"grip":null,"frame":null,"gun":null,"visor":null,"coat":1,"boots":null,"charm":null,"rig":null,"ship1":null,"ship2":null,"head":null,"neck":null,"hands":null,"legs":null,"back":null,"mainhand":null,"offhand":null,"ring":null,"relic":null,"utility":null}}],"blade":"azure","credits":9828,"scrap":5,"medkits":2,"locker":[],"quick":["","",""],"receipts":{"active":null,"completed":[]}}
+ok    no page errors

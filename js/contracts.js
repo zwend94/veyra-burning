@@ -2,7 +2,6 @@
 // They count the journal's own statistics from a baseline taken when the period is first seen; state is G.flags.contracts.
 // The logic is pure and runs in Node (tests/contracts.mjs); the screen loads the interface only when opened.
 import { G, rng, hash2 } from './core.js';
-import { journalState } from './journal.js';
 import { addItem, itemFits, def } from './rpg.js';
 
 const DAY = 864e5;
@@ -35,7 +34,7 @@ export function contractsFor(kind, key) {
 
 // ---------------------------------------------------------------- state
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const statNow = k => { const v = journalState().stats[k]; return Number.isFinite(v) ? v : 0; };
+const statNow = k => { const v = G.journal?.stats?.[k]; return Number.isFinite(v) ? v : 0; };
 // One period's record. A key from the past starts afresh; one from the future stands, so a clock set back pays nothing twice.
 function period(old, kind, key) {
   const keep = plain(old) && Number.isInteger(old.k) && old.k >= key, k = keep ? old.k : key;
@@ -50,7 +49,14 @@ export function syncContracts(now = Date.now(), flags = G.flags) {
   return (flags.contracts = { d: period(s.d, 'day', day), w: period(s.w, 'week', weekKey(day)) });
 }
 export function contracts(now = Date.now(), flags = G.flags) {
-  const s = syncContracts(now, flags);
+  return contractRows(syncContracts(now, flags), now);
+}
+// Same rollback-safe projection as the open contract screen, without syncing any saved period.
+export function previewContracts(now = Date.now(), flags = G.flags) {
+  const s = plain(flags.contracts) ? flags.contracts : {}, day = dayKey(now);
+  return contractRows({ d: period(s.d, 'day', day), w: period(s.w, 'week', weekKey(day)) }, now);
+}
+function contractRows(s, now) {
   return ['day', 'week'].flatMap(kind => {
     const p = s[kind[0]], end = kind === 'day' ? (p.k + 1) * DAY : ((p.k + 1) * 7 - 3) * DAY;
     return contractsFor(kind, p.k).map((c, i) => {

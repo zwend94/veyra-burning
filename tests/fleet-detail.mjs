@@ -12,7 +12,7 @@ globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
 const {THREE,V3,Kit,G}=await import('../js/core.js');
 const {buildCapital}=await import('../js/capitals.js');
-const {buildZenith,zenithFlightPath,ZENITH_POS}=await import('../js/zenith.js');
+const {buildZenith,zenithFlightPath,ZENITH_POS}=await import('../js/zenith.js');const {buildZenithExterior}=await import('../js/zenith-exterior.js');
 const {HULLS,PAINT,hullFor}=await import('../js/fleet-detail-data.js');
 const {createFleetDetail,mergeDetail,rowMatrix,detailRange}=await import('../js/fleet-detail.js');
 const {createAssetLibrary,memoryBudget}=await import('../js/asset-library.js');
@@ -71,7 +71,7 @@ console.log('all original capital hulls exact immutable compact buffers',JSON.st
 
 
 for(const [type,hull] of Object.entries(HULLS)){
-  const m=models[type],body=new THREE.Group();body.add(m.fore,m.aft);body.updateMatrixWorld(true);
+  const m=models[type],body=new THREE.Group();body.add(m.fore,m.aft);if(type==='zenith')body.add(buildZenithExterior().group);body.updateMatrixWorld(true);
   body.traverse(o=>{if(o.material)o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});});
   assert.ok(PAINT[hull.paint]);
   const placed=hull.rows.map(row=>({row,box:bounds(row[0]).applyMatrix4(rowMatrix(row))}));
@@ -147,6 +147,16 @@ for(const [type,hull] of Object.entries(HULLS)){
   // A model that fails to load leaves the rest.
   const partial=createFleetDetail({acquire:id=>id==='fleet-radiator'?Promise.reject(new Error('offline')):acquire(id)});
   partial.update(caps,near);await partial.ready;assert.ok(partial.meshes(caps.vigil).length>=2);partial.clear();assert.equal(taken,returned);
+  // Private deck suspension retains the selected hull's fittings at the same
+  // camera position, retires only external detail and cancels late leases.
+  const owned={...cap('owned-capital-berth','corvette',0),ownedHull:'sentinel',length:210},full={...caps,owned};
+  detail.update(full,near);await detail.ready;
+  const ownerMeshes=detail.meshes(owned),external=detail.meshes(caps.vigil);assert.ok(ownerMeshes.length&&external.length);
+  let externalRetired=0,ownerRetired=0;for(const m of external)m.geometry.addEventListener('dispose',()=>externalRetired++);for(const m of ownerMeshes)m.geometry.addEventListener('dispose',()=>ownerRetired++);
+  const priorAcquired=taken;for(let i=0;i<20;i++)detail.update({owned},near);
+  assert.deepEqual(detail.meshes(owned),ownerMeshes);assert.equal(externalRetired,external.length);assert.equal(ownerRetired,0);assert.equal(detail.meshes(caps.vigil).length,0);assert.equal(taken,priorAcquired);
+  detail.update(full,near);const reenter=detail.ready;detail.update({owned},near);await reenter;assert.equal(detail.meshes(caps.vigil).length,0);assert.equal(taken,returned,'late outside acquisition released on return to deck');
+  detail.update(full,near);await detail.ready;assert.ok(detail.meshes(caps.vigil).length);assert.deepEqual(detail.meshes(owned),ownerMeshes);detail.clear();assert.equal(ownerRetired,ownerMeshes.length);assert.equal(taken,returned);
   console.log('ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease');
 }
 // Only Zenith's real civic crown switches authored quality. Same merged
@@ -163,7 +173,7 @@ for(const [type,hull] of Object.entries(HULLS)){
  const markers=()=>new Set(detail.meshes(zenith).map(m=>m.userData.fleetQualityVariant));
  const direct=d=>detail.update(caps,d);
  direct(near);await detail.ready;const baseline=count(zenith),other=count(shared),base=detail.meshes(zenith),ordinary=detail.meshes(shared);
- assert.equal(base.length,2);assert.equal(baseline,7124);assert.deepEqual([...markers()],['zenith-crown-spire']);assert.equal(other,13540);assert.equal(taken,returned);
+ assert.equal(base.length,2);assert.equal(baseline,2946);assert.deepEqual([...markers()],['zenith-crown-spire']);assert.equal(other,13540);assert.equal(taken,returned);
  const retired=[];for(const m of base)m.geometry.addEventListener('dispose',()=>retired.push(m.geometry.id));
  q=1;direct(near);assert.deepEqual(detail.meshes(zenith),base,'old crown stays until validated complete mesh replacement');await detail.ready;
  const medium=detail.meshes(zenith);assert.equal(count(zenith),baseline+948-272);assert.equal(medium.length,2);assert.deepEqual([...markers()],['zenith-crown-spire-medium']);assert.equal(retired.length,2);assert.equal(taken,returned);

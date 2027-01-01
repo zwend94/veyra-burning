@@ -6,7 +6,8 @@ import { ownedShips, ownsShip } from './vehicle-state.js';
 import { hangarRole } from './vehicle-tiers.js';
 import { fitOf } from './fleet.js';
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
-import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE, CAPITAL_ZONES, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { applyAttackCorvetteRole } from './attack-corvette-definitions.js';
+import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, capitalLockerAccess, CAPITAL_AVAILABLE, CAPITAL_ZONES, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => plain(o) && Object.hasOwn(o, k) ? o[k] : undefined;
@@ -18,7 +19,6 @@ const NO = why => ({ ok: false, why }), YES = extra => ({ ok: true, why: '', ...
 // escorts: how many of tier I, II, III and IV may sail with a flagship of this tier, the flagship
 // itself not counted. Every commissioned captain has the same tier limits.
 const tier = (rank, label, fighters, room, slots, escorts, auxiliary = fighters) => Object.freeze({ rank, label, fighters, auxiliary, room, slots, escorts: Object.freeze(escorts) });
-// Dormant until a verified Sovereign-class capital hull, interior and fleet runtime are registered.
 // Infinity is a policy value only; saved command rows keep their existing serializable IDs.
 export const STRATEGIC_SUPERCARRIER_TIER = tier(6, 'Strategic Supercarrier', Infinity, 0, 10, [Infinity, Infinity, Infinity, Infinity, Infinity]);
 export const COMMAND_TIERS = Object.freeze({
@@ -224,13 +224,13 @@ export const capitalSupply = state => { const c = capitalCommand(state), room = 
 // Everything a fight needs to know about one vessel, with its modules applied.
 export function capitalProfile(hull, mods = [], length = CAPITAL_HULLS[hull]?.length || 200) {
   const rank = rankOf(hull), has = id => mods.includes(id);
-  return {
+  return applyAttackCorvetteRole(hull,{
     hull, rank, length, mods: [...mods], fighters: fighterCap(hull, mods),
     toughness: (has('armour') ? 1.33 : 1), shield: (has('shields') ? 1.35 : 1), recharge: has('reactor') ? 1.25 : 1,
     reach: has('sensors') ? 1.25 : 1, heavy: has('batteries') ? 1.4 : 1, flak: has('flak') ? 2 : 1,
     speed: (has('engines') ? 1.2 : 1) * (has('armour') ? .9 : 1), turn: has('engines') ? 1.25 : 1,
     aim: has('command') ? .7 : 1, jam: has('jamming') ? 1.8 : 1, mends: has('repair'), boarders: 2 + rank + (has('boarding') ? 4 : 0),
-  };
+  });
 }
 
 const wreckOf = kit => kit?.dmg?.core === 0;
@@ -598,6 +598,25 @@ export function moveFighter(state, from, to, id) {
   transferFighterRow(state, command, from, to, vesselKit(command, from).wing.find(f => f.id === id));
   return YES();
 }
+// The strategic shuttle is the existing personally parked small craft, not a
+// duplicated logistics asset. Record its current hull fraction in its matching
+// commissioned ledger row before a physical berth transfer, so Continue restores
+// the observed craft damage even if it changed after the previous recovery.
+export function moveParkedShuttle(state, to) {
+  const command = capitalCommand(state), assignment = commissionedFighter(state, state.ship, command);
+  if (!assignment) return YES();
+  const craft = state.vehicles?.find(v => v.owned && v.parked && v.type === state.ship && v.zone === state.zone);
+  if (state.mode !== 'foot' || !craft || !(craft.hullMax > 0) || !Number.isFinite(craft.hull) || assignment.fighter.out) return NO('Park the selected commissioned shuttle first.');
+  if (assignment.ref !== to) {
+    const offer = fighterTransferOffer(state, assignment.ref, to, assignment.fighter.id, command);
+    if (!offer.ok) return offer;
+  }
+  const fraction = Math.max(.05, Math.min(1, craft.hull / craft.hullMax));
+  if (fraction < 1) assignment.fighter.hp = fraction; else delete assignment.fighter.hp;
+  if (assignment.ref === to) keep(state, command);
+  else transferFighterRow(state, command, assignment.ref, to, assignment.fighter);
+  return YES();
+}
 function transferFighterRow(state, command, from, to, row) {
   const source = vesselKit(command, from);
   source.wing = source.wing.filter(f => f.id !== row.id);
@@ -706,3 +725,30 @@ export function resupplyFleet(state, facility) {
 }
 // A passage costs stores for every ship that makes it.
 export const passageSupply = state => rankOf(activeCapital(state)) + sailingEscorts(state).reduce((sum, e) => sum + rankOf(e.hull), 0) * .5;
+
+// Pure routing witness for the eventual physical carrier transfer. A transfer is local and
+// canonical owned hulls only; an escort sold under a numeric identity has no walkable
+// personal berth. The caller must still mount the destination and place the player there.
+export function strategicBoardingRoute(fleet, command, from, to, rank = rankOf) {
+  if (typeof from !== 'string' || typeof to !== 'string' || from === to ||
+      !Object.hasOwn(fleet.owned, from) || !Object.hasOwn(fleet.owned, to) ||
+      (fleet.owned[from].zone || 'space') !== (fleet.owned[to].zone || 'space')) return false;
+  const carrier = rank(from) === 6 ? from : rank(to) === 6 ? to : null;
+  const other = carrier === from ? to : from;
+  if (!carrier || !rank(other) || rank(other) >= 6) return false;
+  const checked = new Set([other]);
+  for (let ref = escortCommander(command, other); ref !== null && !checked.has(ref); ref = escortCommander(command, ref)) {
+    if (typeof ref === 'string' && (!Object.hasOwn(fleet.owned, ref) || (fleet.owned[ref].zone || 'space') !== (fleet.owned[from].zone || 'space'))) return false;
+    if (typeof ref === 'number' && vesselKit(command, ref)?.zone && vesselKit(command, ref).zone !== (fleet.owned[from].zone || 'space')) return false;
+    if (ref === carrier) return true;
+    checked.add(ref);
+  }
+  return false;
+}
+export function strategicBoardingOffer(state, target) {
+  const fleet = capitalFleet(state), from = capitalLockerAccess(state), command = capitalCommand(state);
+  if (!from || state.armada?.hot || state.armada?.action || state.api?.busy?.() ||
+      !strategicBoardingRoute(fleet, command, from, target)) return NO('A local assigned capital docking route is required.');
+  if (wreckOf(vesselKit(command, target))) return NO('A wreck needs a yard first.');
+  return YES();
+}

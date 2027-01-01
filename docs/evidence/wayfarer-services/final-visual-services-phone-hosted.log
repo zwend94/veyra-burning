@@ -1,0 +1,66 @@
+Exact review-only hosted job 164405505492; see recorded commit/tree and actual assertions.
+2027-01-01T05:03:52.8873054Z [36;1mnpm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1[0m
+2027-01-01T05:03:52.8873361Z [36;1m./node_modules/.bin/playwright install --with-deps chromium[0m
+2027-01-01T05:03:54.4527179Z Switching to root user to install dependencies...
+2027-01-01T05:03:59.9556326Z libatk-bridge2.0-0t64 set to manually installed.
+2027-01-01T05:03:59.9557430Z libatk1.0-0t64 set to manually installed.
+2027-01-01T05:03:59.9558469Z libatspi2.0-0t64 set to manually installed.
+2027-01-01T05:03:59.9559431Z libcairo2 set to manually installed.
+2027-01-01T05:03:59.9560665Z libdrm2 set to manually installed.
+2027-01-01T05:03:59.9562421Z libgbm1 set to manually installed.
+2027-01-01T05:03:59.9563510Z libglib2.0-0t64 set to manually installed.
+2027-01-01T05:03:59.9564346Z libnspr4 set to manually installed.
+2027-01-01T05:03:59.9565206Z libnss3 set to manually installed.
+2027-01-01T05:03:59.9566066Z libx11-6 set to manually installed.
+2027-01-01T05:03:59.9566997Z libxcb1 set to manually installed.
+2027-01-01T05:03:59.9567918Z libxcomposite1 set to manually installed.
+2027-01-01T05:03:59.9568913Z libxdamage1 set to manually installed.
+2027-01-01T05:03:59.9569964Z libxext6 set to manually installed.
+2027-01-01T05:03:59.9570822Z libxfixes3 set to manually installed.
+2027-01-01T05:03:59.9571505Z libxkbcommon0 set to manually installed.
+2027-01-01T05:03:59.9572148Z libxrandr2 set to manually installed.
+2027-01-01T05:03:59.9573265Z libfontconfig1 set to manually installed.
+2027-01-01T05:03:59.9573746Z libfreetype6 set to manually installed.
+2027-01-01T05:03:59.9574376Z fonts-liberation set to manually installed.
+2027-01-01T05:03:59.9574604Z The following additional packages will be installed:
+2027-01-01T05:03:59.9794803Z The following NEW packages will be installed:
+2027-01-01T05:03:59.9976288Z 13 upgraded, 9 newly installed, 0 to remove and 246 not upgraded.
+2027-01-01T05:04:01.7661594Z (Reading database ... 217194 files and directories currently installed.)
+2027-01-01T05:04:20.4866680Z commit f6a96e3d60e28773d874c16a7eac40659c9527c2, tree db061239f4553fe5d112d51f962ba0dc19f045d2
+2027-01-01T05:04:20.6330020Z PASS: nineteen replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation
+2027-01-01T05:04:20.8379567Z PASS: actual Contacts native DOM-gift receipts; disliked gift denial, liked gift consumes item and improves standing; direct buyback/salvage transactions do not fake UI receipts
+2027-01-01T05:04:30.4644830Z ok    existing real counter reachable: Browse Odessa's parts stores
+2027-01-01T05:04:31.8064482Z ok    genuine merchant sale creates buyback prerequisite
+2027-01-01T05:04:32.4936460Z ok    selling alone does not complete buyback
+2027-01-01T05:04:32.7924098Z ok    existing real counter reachable: Browse Odessa's parts stores
+2027-01-01T05:04:33.9343706Z ok    genuine buyback restores sold item and reverses exactly its sales proceeds
+2027-01-01T05:04:34.8221619Z ok    buyback native success witnessed in the physical archive
+2027-01-01T05:04:35.1499837Z ok    existing real counter reachable: Work at Odessa's bench
+2027-01-01T05:04:36.2668058Z ok    first dismantle tap only arms confirmation, no destruction or scrap
+2027-01-01T05:04:36.8703308Z ok    unconfirmed dismantle does not complete
+2027-01-01T05:04:37.1730953Z ok    existing real counter reachable: Work at Odessa's bench
+2027-01-01T05:04:38.5672062Z ok    confirmed native dismantle consumes spare piece and produces one actual scrap
+2027-01-01T05:04:39.4549243Z ok    dismantle native success witnessed in the physical archive
+2027-01-01T05:04:39.8032864Z ok    existing real counter reachable: Browse Odessa's parts stores
+2027-01-01T05:04:40.6668741Z ok    sound craft repair refusal spends nothing
+2027-01-01T05:04:41.2715969Z ok    sound craft refusal leaves repair lesson active
+2027-01-01T05:04:41.5717299Z ok    existing real counter reachable: Browse Odessa's parts stores
+2027-01-01T05:04:42.1522472Z ok    actual native positive repair quote
+2027-01-01T05:04:42.4175579Z ok    paid real repair spends exact quote and restores actual ship health/ammunition
+2027-01-01T05:04:43.3045078Z ok    repair native success witnessed in the physical archive
+2027-01-01T05:04:45.4534952Z ok    real Contacts body is a viewport-bounded vertical scroll container
+2027-01-01T05:04:45.7472797Z ok    ordinary disliked gift consumes owned item but lowers real relationship
+2027-01-01T05:04:46.3502928Z ok    relationship loss does not complete gift lesson
+2027-01-01T05:04:48.7269909Z ok    ordinary liked gift consumes owned item and genuinely improves relationship
+2027-01-01T05:04:48.7279505Z ok    already-given gift cannot be repeated
+2027-01-01T05:04:49.6042086Z ok    gift native success witnessed in the physical archive
+2027-01-01T05:04:49.6054277Z ok    service/social practice witnessed: buyback
+2027-01-01T05:04:49.6069823Z ok    service/social practice witnessed: dismantle
+2027-01-01T05:04:49.6083134Z ok    service/social practice witnessed: repair
+2027-01-01T05:04:49.6098128Z ok    service/social practice witnessed: gift
+2027-01-01T05:04:49.8847896Z ok    four genuine service receipts and both gift histories exist before checkpoint
+2027-01-01T05:04:56.1200023Z SERVICE CHECKPOINT {"before":{"balance":9825,"scrap":9,"consumables":{"medkit":3,"vacuum_gin":0,"night_coffee":0},"gear":[["work_coat",1]],"buyback":[],"contact":{"standing":16,"gifts":2,"gin":true,"coffee":true},"craft":{"type":"kestrel","hull":120,"max":120,"missiles":8,"rack":8},"practice":{"active":null,"completed":["wayfarer-buyback","wayfarer-dismantle","wayfarer-repair","wayfarer-gift"]}},"after":{"balance":9825,"scrap":9,"consumables":{"medkit":3,"vacuum_gin":0,"night_coffee":0},"gear":[["work_coat",1]],"buyback":[],"contact":{"standing":16,"gifts":2,"gin":true,"coffee":true},"craft":{"type":"kestrel","hull":120,"max":120,"missiles":8,"rack":8},"practice":{"active":null,"completed":[]}}}
+2027-01-01T05:04:56.1240741Z ok    ordinary Quit to title and Continue preserve exact transactions, gift history and repaired ship
+2027-01-01T05:04:56.1293890Z ok    optional exercise receipts are session-local and restart after Continue
+2027-01-01T05:04:56.1294654Z ok    no page errors
+2027-01-01T05:04:57.1749754Z Artifact review-final-visual-services-phone-1.zip successfully finalized. Artifact ID 18383195214

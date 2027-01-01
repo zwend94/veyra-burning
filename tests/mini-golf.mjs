@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import { upgrade } from '../js/saves.js';
 const M=await import('data:text/javascript,'+encodeURIComponent(fs.readFileSync(new URL('../js/mini-golf.js',import.meta.url),'utf8')));
 const roll=(s)=>{for(let i=0;i<2000&&s.phase==='moving';i++)M.advance(s,1/60);assert.notEqual(s.phase,'moving');};
@@ -74,7 +75,18 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
  const meshCounts=objects=>{let draws=0,triangles=0;for(const root of objects)root.traverseVisible(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});return {draws,triangles};};
  const staticCounts=()=>meshCounts(pl.group.children.filter(o=>o!==preview));
  const before=staticCounts(),removeFloor=setFloor('city',()=>Y);
- assert.deepEqual(before,{draws:11,triangles:110470});
+ // World finishing authored 26 detailed crate skins: 16 boxes each replace one.
+ // Retain the old exact static draw/triangle baseline plus only that measured delta.
+ const {drawCrate}=await imp('cargo-dress.js'); let crateBoxes=0;
+ drawCrate(()=>{crateBoxes++;},0,0,1.4,1.4,0,1.4,0x4a3626);
+ assert.equal(crateBoxes,16,'authored crate primitive count');
+ const crateDetailTriangles=26*(crateBoxes-1)*12;
+ assert.equal(crateDetailTriangles,4680,'only the authored crate skins change the static cost');
+ assert.deepEqual(before,{draws:11,triangles:110470+crateDetailTriangles});
+ // Fingerprint the whole collision and navigation contract, not the new visible skin.
+ const layout={boxes:pl.boxes,nodes:pl.nodes,links:pl.links,pads:pl.pads,spots:pl.spots,npcs:pl.npcs};
+ assert.equal(pl.boxes.length,463);assert.equal(pl.nodes.length,379);assert.equal(pl.links.length,379);
+ assert.equal(createHash('sha256').update(JSON.stringify(layout)).digest('hex'),'51eb3df54cd544c56a6bf37484f4ac94171d80c95d43ee9c471c3364194bc363','original Footings layout, collision envelopes, navigation and service locations unchanged');
  // Low draws the original furniture; its exact cost is pinned first.
  const quality=G.quality;G.quality=0;
  const cam=V3(X+29,Y+1.7,Z+29);updateFootings(cam,0);
@@ -89,7 +101,7 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
   assert.ok(solid(X+x,Y+.45,Z+z,.2,.35).length,'actual table component collision');
   m.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;geos.add(o.geometry);}});
  }
- assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');assert.deepEqual(meshCounts([pl.group,group]),{draws:20,triangles:112544},'actual combined original static, preview and seating native cost');
+ assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');assert.deepEqual(meshCounts([pl.group,group]),{draws:20,triangles:112544+crateDetailTriangles},'actual combined authored static, original preview and seating native cost');
  // High swaps in the detail file up close: same draws, one shared copy, and
  // the original is released.
  const {assetManifest}=await import('../js/asset-library.js'),fine=(await assetManifest(['zenith-dining-booth-high'])).find(q=>q.id==='zenith-dining-booth-high');

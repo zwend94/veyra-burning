@@ -1,0 +1,5 @@
+hangar {"draws":56,"ktris":439,"geometries":37,"textures":15,"heapMiB":179.3}
+helm combat {"draws":83,"ktris":477,"geometries":70,"textures":16,"heapMiB":179.3}
+Continue {"draws":69,"ktris":437,"geometries":114,"textures":29,"heapMiB":179.3}
+PASS attack corvette actual UI {"hull":"veyra-attack-corvette-b","profile":{"hull":"veyra-attack-corvette-b","rank":1,"length":253.5999984741211,"mods":["armour"],"fighters":1,"toughness":1.5694,"shield":1.1,"recharge":1,"reach":1,"heavy":1,"flak":0.95,"speed":0.792,"turn":0.9,"aim":1.05,"jam":1,"mends":false,"boarders":3},"max":47.52,"role":"Armored assault and sustained line pressure","crew":{"name":"Neris Tov","point":[-6784.099999999999,1800,-6338.75],"at":[-6784.099999999999,1800,-6340.75],"count":7},"restored":{"credits":98000,"stores":98,"mods":["armour"],"owned":["veyra-attack-corvette-a","veyra-attack-corvette-b"],"locker":[{"id":"medkit","n":1}],"active":"veyra-attack-corvette-b","crew":7},"touch":true}
+ok    no page errors

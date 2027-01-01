@@ -1,8 +1,11 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
 import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
-import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
+import { PLANNED_HULLS, builderName, plannedHull, hullProbe } from './capital-hulls.js';
+import { buildDeck } from './capital-deck.js';
+import { SOVEREIGN_ART, SOVEREIGN_PALETTE, authorSovereignShell } from './sovereign-carrier-art.js';
 import { ATTACK_HULL_ART, ATTACK_ART_PALETTE, authorAttackHull } from './attack-hull-art.js';
+import { ATTACK_CORVETTE_DEFS, buildAttackCorvetteFitout } from './attack-corvette-fitout.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
@@ -986,9 +989,26 @@ function ownedResolute(quality){
   S.cyl(0,58,-108,6,9,9,P.b,{seg:14});S.mast(0,63,-108,13,1,P.g);
   return Object.assign(S.out(345,dock),{palette:P});
 }
+// Native Sovereign factory shares the established owned-hull builder and
+// physical deck contracts. Catalogue registration remains the integration lead's
+// independent step; geometry and collider state have one owner.
+function ownedSovereign(quality) {
+  const p=SOVEREIGN_PALETTE,P={a:p.shell,b:p.bright,c:p.dark,t:p.band,g:p.engine,win:[p.window,p.engine]};
+  const S=new Ship(SOVEREIGN_ART.deck.seed,-360);
+  // Large hulls use a bounded detail density. Essential geometry and rooms
+  // remain present at every quality.
+  S.dens=.10;
+  const dock=buildDeck(S,buildDock(S,0,30,P,'owned-deck'),SOVEREIGN_ART.deck,P);
+  dock.hullFrom=S.boxes.length;
+  hullProbe.exterior?.(S,dock);
+  S.boxes.push(...authorSovereignShell(S,quality));
+  return Object.assign(S.out(SOVEREIGN_ART.length,dock),{palette:P});
+}
 const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion, ownedResolute };
+BUILD[builderName(SOVEREIGN_ART.id)] = ownedSovereign;
 // The planned hulls share the walkable dock and chain their own rooms behind it.
 for (const id of PLANNED_HULLS) BUILD[builderName(id)] = () => plannedHull(id, Ship, buildDock);
+for (const id of Object.keys(ATTACK_CORVETTE_DEFS)) BUILD[builderName(id)] = quality => buildAttackCorvetteFitout(id,quality,Ship,buildDock);
 // Capital hulls are immutable in local coordinates; destruction animates their
 // groups, not their vertices. Keep every geometry/attribute and tint independent
 // for GPU disposal and appearance, but share byte-identical CPU position/normal

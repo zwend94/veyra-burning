@@ -1,0 +1,13 @@
+run53090682543 job164401267356 figure-baseline failure
+2027-01-01T04:50:18.5374488Z commit 89cdce2362b0204a8a4616c2896f6aec92bef918, tree 83ee5d0489c719b4c34b132be15a8754a711e053
+2027-01-01T04:50:20.4400353Z Native boot named actor corpus {"names":["brannik","tamsin","fennimore","ressa-race","sable","ledger","odessa","quill","ngozi","pim","cassius","hale","jinx","marsh","moth","grist","wenna","oriel","tobin","rusk","ossel","mirel","brisk","cobb","ames","vane","orlo","kettle","vessa","sprat","tallant","lusk","ferrin","saffi","brine","gast","wren","pellam","yarrow","tarrow","tibbet","knuckle","sorrel","hessel","mabry","dessa","corm","braxton"],"named":{"bytes":16340292,"uniqueGeo":726,"duplicateBytes":8980020,"triangles":151299,"sha":"679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa565ad67f08"},"city":{"bytes":68658590,"uniqueGeo":1003,"duplicateBytes":9042028,"triangles":1131469,"sha":"9c4f53b04c51656268a0521bfbcce78a8a7b7e87a7b8f7ff02c219aa234a28fe"}}
+2027-01-01T04:50:20.4408316Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2027-01-01T04:50:20.4411116Z   actual: 1131469,
+2027-01-01T04:50:20.4411797Z   expected: 1059521,
+
+run53090682543 job164401267683 figure-combined failure
+2027-01-01T04:50:19.7145154Z commit 89cdce2362b0204a8a4616c2896f6aec92bef918, tree 83ee5d0489c719b4c34b132be15a8754a711e053
+2027-01-01T04:50:22.2403070Z Native boot named actor corpus {"names":["brannik","tamsin","fennimore","ressa-race","sable","ledger","odessa","quill","ngozi","pim","cassius","hale","jinx","marsh","moth","grist","wenna","oriel","tobin","rusk","ossel","mirel","brisk","cobb","ames","vane","orlo","kettle","vessa","sprat","tallant","lusk","ferrin","saffi","brine","gast","wren","pellam","yarrow","tarrow","tibbet","knuckle","sorrel","hessel","mabry","dessa","corm","braxton"],"named":{"bytes":7360272,"uniqueGeo":726,"duplicateBytes":0,"triangles":151299,"sha":"679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa565ad67f08"},"city":{"bytes":59678570,"uniqueGeo":1003,"duplicateBytes":62008,"triangles":1131469,"sha":"9c4f53b04c51656268a0521bfbcce78a8a7b7e87a7b8f7ff02c219aa234a28fe"}}
+2027-01-01T04:50:22.2416756Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2027-01-01T04:50:22.2443768Z   actual: 1131469,
+2027-01-01T04:50:22.2444344Z   expected: 1059521,

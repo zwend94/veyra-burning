@@ -3,7 +3,7 @@
 // brass marks. One town mounts at a time on approach and is released behind the
 // visitor. Built with Sevenbridge's Chandra kit and tiled surfaces.
 import { THREE, Kit } from './core.js';
-import { sevenKit } from './chandra-seven-scene.js';
+import { sevenKit, growChandra } from './chandra-seven-scene.js';
 import { sevenMaterial, SURF as S } from './chandra-seven-look.js';
 import { buildCompactSignBatches } from './compact-signs.js';
 import { C } from './chandra-seven-data.js';
@@ -147,7 +147,7 @@ function beds(Z) {
   BEDS.forEach(([x, z], i) => {
     const F = kitFrame(Z, x, z, height(x, z), 0);
     F.box(0, 0, 0, 2.6, .55, 2.6, T.soil, true); for (const s of [-1, 1]) { F.box(s * 1.36, 0, 0, .16, .65, 2.9, T.woodL, false, { surf: S.wood }); F.box(0, 0, s * 1.36, 2.6, .65, .16, T.woodL, false, { surf: S.wood }); }
-    for (let k = 0; k < 4; k++) { const a = (k % 2) * 1.2 - .6, b = (k >> 1) * 1.2 - .6; F.sph(a, .95, b, 1, .8, 1, k % 2 ? T.leaf : 0x86a27c); F.sph(a + .3, 1.2, b + .25, .28, .28, .28, i % 2 ? T.persimmon : T.butter, { glow: 1.1 }); }
+    for (let k = 0; k < 4; k++) { const a = (k % 2) * 1.2 - .6, b = (k >> 1) * 1.2 - .6; for (let n = 0; n < 2; n++) Z.grow(F, a + n * .5 - .25, .55, b + n * .4 - .2, 'plant', (k + i) % 2 ? 'orchardbloom' : 'orchardfrond', .8); }
   });
 }
 function markPost(Z, m) {
@@ -182,7 +182,7 @@ function buildTown(town, mat) {
   if (town === 'orchard') { beds(Z); noticeBoard(kitFrame(Z, ...NOTICES.orchard, height(...NOTICES.orchard), 0), T.leaf); }
   const mesh = Z.K.build({ compact: true, staticBuffers: true, cast: true, mat }); group.add(mesh);
   for (const sign of buildCompactSignBatches(townSigns(town))) group.add(sign);
-  return { group, boxes };
+  return { group, boxes, woods: growChandra(Z.greens, group, { seed: 67 }) };
 }
 function buildSmall(name, mat, make) {
   const boxes = [], Z = sevenKit(boxes); make(Z);
@@ -196,6 +196,7 @@ export const FIELD = Object.freeze([
 
 // Kit geometry is per town; the shared glow material stays, the sign atlases are our own.
 function release(part) {
+  part.woods?.dispose();
   part.group.removeFromParent();
   part.group.traverse(o => { o.geometry?.dispose(); if (o.name.startsWith('Compact')) { o.material.map.dispose(); o.material.dispose(); } });
 }
@@ -209,6 +210,7 @@ export function createTownsScene(root) {
     update(x, z) {
       for (const [town, t] of Object.entries(TOWNS)) want(town, t.centre, t.load, t.release, x, z, m => buildTown(town, m));
       for (const f of FIELD) want(f.id, f.at, FIELD_RANGE, FIELD_RANGE + 30, x, z, m => buildSmall('Chandra ' + f.id, m, f.make));
+      for (const part of live.values()) part.woods?.tend(x, z);
     },
     has: key => live.has(key), get mounted() { return [...live.keys()]; }, boxes: () => boxes,
     provide(x, z, r, out) { for (const b of boxes) if (b.x0 < x + r && b.x1 > x - r && b.z0 < z + r && b.z1 > z - r) out.push(b); },

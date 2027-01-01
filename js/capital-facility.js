@@ -12,8 +12,8 @@ import { buildCapital } from './capitals.js';
 import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
-import { transportedEscortRefs, relocateEscortMoorings, tierLabel } from './capital-command.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, deployCapitalFromCarrier, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { transportedEscortRefs, relocateEscortMoorings, strategicBoardingOffer, tierLabel } from './capital-command.js';
 import { deck } from './capital-frame.js';
 import { capitalDefinition } from './capital-catalog.js';
 import { builderName } from './capital-hulls.js';
@@ -93,9 +93,9 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     if(!local||(Object.hasOwn(local,CAPITAL_BERTH)&&local[CAPITAL_BERTH]!==prior?.cap)||!anchorOf(zone))return false;
     // Preflight before retiring the live dock. A denied activation must not
     // destroy the existing flagship, player collision or the deck attachment.
-    const center=V3(...anchorOf(zone));
-    if(Object.values(local).some(c=>c!==prior?.cap&&c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
-    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
+    const center=V3(...anchorOf(zone)),length=capitalDefinition(id).length,reserve=length>1800?length+300:1800;
+    if(Object.values(local).some(c=>c!==prior?.cap&&c?.pos&&center.distanceTo(c.pos)<(c.r||500)+reserve))return false;
+    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+reserve))return false;
     // Build off-scene; only one berth is ever registered/mounted. If the
     // factory fails, the previous live hull has not been touched.
     const next=createCapitalBerth(id,zone,capitalMooring(state));
@@ -156,6 +156,13 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     if(beforeCommand===undefined)delete state.flags.capitalCommand;else state.flags.capitalCommand=beforeCommand;
     if(current!==prior){clear();try{sync(state.zone);}catch{}}return false;
   }
+  function transfer(id,facility) {
+    if(state.mode!=='foot'||state.zone!==facility?.zone||facility!==current?.pl||state.api?.dockedAt?.()!==CAPITAL_BERTH)return false;
+    const before=state.flags.capitalFleet,zone=state.zone,prior=current;
+    if(!deployCapitalFromCarrier(state,id,strategicBoardingOffer))return false;
+    try{if(sync(zone))return true;}catch{}
+    state.flags.capitalFleet=before;if(current!==prior){clear();try{sync(zone);}catch{}}return false;
+  }
   function relocate(zone) {
     const from=capitalLocation(state),before=state.flags.capitalFleet,beforeCommand=state.flags.capitalCommand,prior=current;
     if(state.mode!=='foot'||state.zone!==from||state.api?.dockedAt?.()!==CAPITAL_BERTH||
@@ -199,5 +206,5 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
     }
   }
-  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,plot,anchor:anchorOf,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,transfer,relocate,canMoor,moorBlock,courses,plot,anchor:anchorOf,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }
