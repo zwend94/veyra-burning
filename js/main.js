@@ -19,7 +19,7 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
-import { commissionedFighter, keepPilotFighter, recoverPilotSortie, tierLabel } from './capital-command.js';
+import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveParkedShuttle, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
@@ -295,6 +295,7 @@ G.api = {
     fleet.update(0,true);
     return true;
   },
+  boardStrategicCapital,
   spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt:orbitalPlaceAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
@@ -721,10 +722,70 @@ async function travelOwnedCapital(target) {
       if(ownedCapital.berth?.pl.zone!==from)throw error;
       v.zone=from;v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
       zoneRoot(from).add(v.group);sync(v);setBox(v);
-      placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;
+      placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;deck.aboard=true;fleet.update(0,true);
     }
     window.VBTelemetry?.capture('capital-passage',error);
     ui.toast('Capital passage cancelled. The previous checkpoint remains available.','bad');return false;
+  }finally{G.crossing=false;G.frozen=frozen;G.safe=safe;releaseAll();if(faded)ui.fade(false,.45);}
+}
+// A local strategic shuttle transfer keeps the already parked personal craft and
+// its wear/equipment/ordnance. The selected capital changes through the facility,
+// never by forging a public yard or regranting ownership. Rollback restores the
+// exact mount, command assignment, craft and player if any lifecycle step fails.
+async function boardStrategicCapital(id,facility) {
+  if(G.crossing||!P.alive||prologue.active||G.mode!=='foot'||capitalHelm.active||fleet.hot||fleet.action||
+     ownedCapital.berth?.pl!==facility)return false;
+  if(fleet.wings.count){ui.toast('Recall the active wing before transferring command.','info');return false;}
+  const offer=strategicBoardingOffer(G,id),old=facility,v=myShip(),from=G.zone;
+  if(!offer.ok||!v?.owned||!v.parked||v.zone!==from||
+     !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2)){
+    ui.toast(offer.why||'Return your selected shuttle to the capital flight deck first.','info');return false;
+  }
+  const transferOffer=()=>{
+    const assignment=commissionedFighter(G,G.ship);
+    return assignment&&assignment.ref!==id ? {assignment,offer:fighterTransferOffer(G,assignment.ref,id,assignment.fighter.id)} : {assignment:null,offer:{ok:true}};
+  };
+  if(!transferOffer().offer.ok){ui.toast('The selected shuttle needs an available matching cradle on the destination hull.','info');return false;}
+  fleet.keep();
+  const origin={flags:G.flags,ledger:G.flags.capitalFleet,command:G.flags.capitalCommand,last:G.last,lastZone:G.lastZone,
+    craft:v.pos.clone(),rotation:v.q.clone(),velocity:v.vel.clone(),throttle:v.thr,
+    feet:P.body.p.clone(),yaw:P.yaw};
+  const frozen=G.frozen,safe=G.safe;
+  G.crossing=true;G.frozen=true;G.safe=true;ui.close();releaseAll();document.exitPointerLock?.();
+  let faded=false,changed=false;
+  const rollback=()=>{
+    if(G.flags!==origin.flags)return;
+    G.flags.capitalFleet=origin.ledger;
+    if(origin.command===undefined)delete G.flags.capitalCommand;else G.flags.capitalCommand=origin.command;
+    ownedCapital.sync(from);
+    v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
+    zoneRoot(from).add(v.group);sync(v);setBox(v);
+    placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;deck.aboard=true;fleet.update(0,true);
+  };
+  try{
+    faded=await ui.fade(true,.35);
+    if(!faded||G.flags!==origin.flags||!P.alive||G.zone!==from||G.mode!=='foot'||
+       orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v||ownedCapital.berth?.pl!==old)return false;
+    const transfer=transferOffer();
+    if(!transfer.offer.ok)return false;
+    // No await while temporarily clearing crossing: the physical offer uses
+    // capitalLockerAccess, and the control freeze remains active throughout.
+    G.crossing=false;
+    if(!strategicBoardingOffer(G,id).ok){G.crossing=true;return false;}
+    fleet.strike();
+    changed=true;
+    if(!moveParkedShuttle(G,id).ok)throw Error('Shuttle cradle unavailable.');
+    if(!ownedCapital.transfer(id,old))throw Error('Destination capital berth unavailable.');
+    G.crossing=true;
+    const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.spawn;
+    v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.q.setFromAxisAngle(V3(0,1,0),Math.PI);v.vel.set(0,0,0);v.thr=0;
+    zoneRoot(from).add(v.group);sync(v);setBox(v);
+    placePlayer(point.x,point.y,point.z,Math.atan2(pad.x-point.x,pad.z-point.z));
+    G.last=CAPITAL_BERTH;G.lastZone=from;deck.aboard=true;fleet.update(0,true);save();
+    ui.banner(pl.name,'Strategic shuttle transfer complete');return true;
+  }catch(error){
+    if(changed)rollback();
+    window.VBTelemetry?.capture('strategic-transfer',error);ui.toast('Transfer cancelled. Your previous berth remains available.','bad');return false;
   }finally{G.crossing=false;G.frozen=frozen;G.safe=safe;releaseAll();if(faded)ui.fade(false,.45);}
 }
 function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }
