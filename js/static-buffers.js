@@ -182,7 +182,8 @@ function eligibleAttribute(a) {
 // materials, mesh/attribute identities, count, normalization and ownership
 // are retained; nothing from the logical collision world is archived.
 // No-op on older hosts lacking immediate backing-store transfer.
-export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => setTimeout(fn, 0),
+const deferStaticTask = fn => setTimeout(fn, 0);
+export function createStaticDormancy({ canSuspend, releaseGpu, schedule = deferStaticTask,
   cancel = id => clearTimeout(id), now = () => performance.now(), onError = () => {} }) {
   let generation = 0, timer = null, queue = [], current = null, records = [], restoring = null;
   let peakTaskMs = 0, restoreMs = 0, restorePeakTaskMs = 0;
@@ -211,11 +212,16 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
     forget(row.blocks);
     return true;
   }
+  function stopRestoreTasks(job) {
+    if (job.timer !== null) cancel(job.timer);
+    job.timer = null;
+    if (job.channel) { job.channel.port1.close(); job.channel.port2.close(); job.channel = null; }
+  }
   function cancelRestore() {
     const job = restoring;
     if (!job) return;
     restoring = null;
-    if (job.timer !== null) cancel(job.timer);
+    stopRestoreTasks(job);
     if (job.work) freeBuffer(job.work.out.buffer);
     job.resolve(false);
   }
@@ -240,9 +246,25 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
     if (restoring) return restoring.promise;
     resetPending();
     if (!records.length) return true;
-    const job={timer:null,work:null,started:now(),resolve:null,promise:null};
+    const job={timer:null,channel:null,work:null,started:now(),resolve:null,promise:null};
     job.promise=new Promise(resolve=>{job.resolve=resolve;});
     restoring=job;restorePeakTaskMs=0;
+    // A temporary message channel avoids nested timer clamping during the
+    // opaque transition. Each task retains the existing work/time bounds;
+    // other input, simulation and rendering tasks continue to run. The
+    // packing scheduler stays untouched. Injected schedulers and older
+    // hosts without a working channel use the ordinary cancellable timer.
+    if (schedule === deferStaticTask && typeof MessageChannel === 'function') {
+      try { job.channel = new MessageChannel(); job.channel.port1.onmessage = tick; }
+      catch { stopRestoreTasks(job); }
+    }
+    function next() {
+      if (job.channel) {
+        try { job.channel.port2.postMessage(null); return; }
+        catch { stopRestoreTasks(job); }
+      }
+      job.timer = schedule(tick);
+    }
     function tick() {
       if (restoring!==job) return;
       job.timer=null;const started=now();
@@ -253,10 +275,10 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
         }
       }catch(error){cancelRestore();onError(error);return;}
       finally{restorePeakTaskMs=Math.max(restorePeakTaskMs,now()-started);}
-      if(records.length){job.timer=schedule(tick);return;}
-      restoreMs=now()-job.started;restoring=null;job.resolve(true);
+      if(records.length){next();return;}
+      stopRestoreTasks(job);restoreMs=now()-job.started;restoring=null;job.resolve(true);
     }
-    job.timer=schedule(tick);
+    next();
     return job.promise;
   }
   // Build a conservative queue only after the root really is hidden. The

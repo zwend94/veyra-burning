@@ -137,5 +137,24 @@ if (frees) {
   const transfer=ArrayBuffer.prototype.transfer;ArrayBuffer.prototype.transfer=undefined;
   offworld=true;archive.suspend([district],scene);assert.equal(callbacks.size,0);assert.equal(archive.active,false);
   ArrayBuffer.prototype.transfer=transfer;
-  console.log('PASS static dormancy: exact bit patterns/bounds/rays, shared/dynamic refusal, cancellation and repeated restoration');
+  // Exercise the real default task queue (rather than simulated callbacks),
+  // including cancelling a posted message before a synchronous return and
+  // the portable no-MessageChannel timer fallback.
+  const channelRoot=new THREE.Group(),channelScene=new THREE.Scene();channelScene.add(channelRoot);
+  const channelAttr=new THREE.BufferAttribute(new Float32Array(300000).fill(2.5),3);
+  channelRoot.add(new THREE.Mesh(markStaticGeometry(new THREE.BufferGeometry().setAttribute('position',channelAttr))));
+  const channelBytes=Buffer.from(new Uint8Array(channelAttr.array.buffer).slice());
+  const actual=createStaticDormancy({canSuspend:()=>offworld,releaseGpu:g=>g.dispose()});
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const leave=async()=>{offworld=true;actual.suspend([channelRoot],channelScene);
+    for(let i=0;i<500&&actual.stats().pending;i++)await sleep(10);
+    assert.equal(actual.stats().pending,false);assert.equal(channelAttr.array.byteLength,0);offworld=false;};
+  await leave();const posted=actual.resumeAsync();actual.resume();assert.equal(await posted,false);
+  await sleep(10);assert.deepEqual(Buffer.from(channelAttr.array.buffer),channelBytes);assert.equal(actual.active,false);
+  await leave();assert.equal(await actual.resumeAsync(),true);assert.deepEqual(Buffer.from(channelAttr.array.buffer),channelBytes);
+  const priorChannel=globalThis.MessageChannel;
+  try { globalThis.MessageChannel=undefined;await leave();assert.equal(await actual.resumeAsync(),true);
+    assert.deepEqual(Buffer.from(channelAttr.array.buffer),channelBytes);assert.equal(actual.active,false); }
+  finally { globalThis.MessageChannel=priorChannel; }
+  console.log('PASS static dormancy: exact bit patterns/bounds/rays, shared/dynamic refusal, cancellation, task channel/fallback and repeated restoration');
 }
