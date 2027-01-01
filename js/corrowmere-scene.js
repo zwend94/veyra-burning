@@ -1,7 +1,9 @@
 // Corrowmere's places, built in stages while a visitor approaches and
 // released when they leave the strait. Habes's own scene is untouched: this
 // adds one coarse skyline while far away and nothing else.
-import { THREE, Kit, rng } from './core.js';
+import { createNaturalSet } from './natural-scatter.js';
+import { createMeadow, pavedMask, boxLookup } from './ground-cover.js';
+import { G, THREE, Kit, rng } from './core.js';
 import { isleMaterial } from './corrowmere-look.js';
 import { roadPlan, roadMeshBuffers } from './road.js';
 import { isleKit, CC } from './corrowmere-kit.js';
@@ -115,7 +117,14 @@ function estate(T) {
   // Garden: avenue, parterres in clipped box, a long basin and two statues of nobody in particular.
   K.box(C[0] + 60, y + .02, C[1] + 262, 9, .08, 78, CC.lime, flat); K.box(C[0] + 60, y + .03, C[1] + 279, 62, .08, 6, CC.lime, flat);
   { const F = frame(60, 262, y); F.cyl(0, 0, 0, 3.6, 3.6, .7, CC.stone, { seg: 20 }); F.solid(0, 0, 0, 6.6, .7, 6.6); F.cyl(0, .66, 0, 3.2, 3.2, .06, CC.water, { seg: 20, glow: 1.02 }); F.cyl(0, .6, 0, .4, .6, 2.2, CC.lime, { seg: 9 }); F.cyl(0, 2.8, 0, 1.4, .7, .3, CC.brass, { seg: 14 }); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; F.box(Math.cos(a) * 1.4, 1, Math.sin(a) * 1.4, .07, 1.8, .07, CC.glass, false, { glow: 1.25 }); } }
-  for (const s of [-1, 1]) for (const [v, d] of [[256, 20], [293, 12]]) { const F = frame(60 + s * 19, v, y); for (const e of [-1, 1]) { F.box(e * 11, 0, 0, .7, .7, d, CC.hedge, true); F.box(0, 0, e * d / 2, 21.4, .7, .7, CC.hedge, e < 0 || v > 280); } for (let i = 0; i < 5; i++) for (let j = 0; j < d / 4 - 1; j++) F.sph(-8 + i * 4, .4, -d / 2 + 3.4 + j * 4, 2.6, 1, 2.6, [CC.bloom, CC.lamp, CC.sky, CC.rose][(i + j) % 4]); F.sph(0, 1.4, 0, 2.4, 3, 2.4, CC.hedge); }
+  for (const s of [-1, 1]) for (const [v, d] of [[256, 20], [293, 12]]) { const F = frame(60 + s * 19, v, y); for (const e of [-1, 1]) { F.box(e * 11, 0, 0, .7, .7, d, CC.hedge, true); F.box(0, 0, e * d / 2, 21.4, .7, .7, CC.hedge, e < 0 || v > 280); }
+    // Each round bed is turned soil edged in stone, planted with one flower; the clipped yew stands in the middle.
+    for (let i = 0; i < 5; i++) for (let j = 0; j < d / 4 - 1; j++) {
+      const a = -8 + i * 4, b = -d / 2 + 3.4 + j * 4; if (Math.hypot(a, b) < 2.4) continue;
+      F.cyl(a, 0, b, 1.3, 1.36, .16, CC.stone, { seg: 12 }); F.cyl(a, .1, b, 1.14, 1.14, .09, CC.soil, { seg: 12 });
+      for (let k = 0; k < 7; k++) { const t = k * 1.0472, r = k < 6 ? .74 : 0, [x, z] = F.at(a + Math.cos(t) * r, b + Math.sin(t) * r); T.greens.push(['plant', ['irisbed', 'marigold', 'skyflax', 'rosebed'][(i + j) % 4], x, y + .18, z, 1.05, t + i, .5]); }
+    }
+    const [x, z] = F.at(0, 0); T.greens.push(['shrub', 'topiary', x, y, z, 1, 0, .5]); }
   for (const s of [-1, 1]) for (const v of [225, 243, 268]) { const F = frame(60 + s * 13.4 * (v < 250 ? 1.06 : .5), v, y); post(F, 0, 0, 3.6); }
   for (const s of [-1, 1]) { const F = frame(60 + s * 6.4, 214, y); F.box(0, 0, 0, 1.6, 4.6, 1.6, CC.stone, true); F.sph(0, 5.2, 0, 1.3, 1.3, 1.3, CC.brass); F.box(s * 12, 0, 0, 22, 1.5, .8, CC.stone, true); for (let i = 0; i < 9; i++) F.cyl(s * (2 + i * 2.4), 1.5, 0, .05, .05, 1.3, CC.iron, { seg: 4 }); }
   pad(T, 60, 236, y, 10);
@@ -204,22 +213,12 @@ function plants(boxes) {
   for (const [u0, v0, rows, len, du, dv] of [[-214, 128, 11, 46, 0, 5.2], [-74, 78, 7, 44, 0, -5.2], [-60, 116, 6, 40, 0, 5.2]]) for (let r = 0; r < rows; r++) for (let k = 0; k < len; k += 2.6) { const u = u0 + k + r * du, v = v0 + r * dv; if (!free(u, v, 8)) continue; out.vine.push([u, g(u, v), v, 1, 0]); }
   return out;
 }
-const merged = list => { const K = new Kit(); list(K); const g = K.litGeo(); return g; };
-const SHAPES = {
-  // A broadleaf leaning away from the west wind, and a shorn pine.
-  tree: K => { K.cyl(0, 1.7, 0, .17, .34, 3.6, CC.timber, { seg: 5, rz: -.14, flat: true }); K.sph(.7, 4.5, 0, 4.4, 2.8, 4, 0x43602f, flat); K.sph(1.9, 3.9, .6, 3, 2, 2.8, 0x557237, flat); K.sph(-.6, 3.8, -.8, 2.6, 1.9, 2.6, 0x37522b, flat); },
-  pine: K => { K.cyl(0, 1.4, 0, .16, .3, 3, CC.timber, { seg: 5, rz: -.1, flat: true }); for (let i = 0; i < 4; i++) K.cyl(.12 * i + .1, 2.4 + i * 1.5, 0, .1, 2.1 - i * .42, 2, i % 2 ? 0x2f4a37 : 0x27402f, { seg: 7, flat: true, rz: -.08 }); },
-  tuft: K => { for (let i = 0; i < 3; i++) K.taper(Math.cos(i * 2.1) * .3, .3, Math.sin(i * 2.1) * .3, .8, .62, .7, .35, .35, 0xffffff, { ry: i * 1.3, flat: true }); },
-  rock: K => { K.sph(0, .1, 0, 2.2, 1.5, 1.7, 0x77736b, flat); K.taper(.7, .1, .4, 1.3, 1.1, 1.2, .5, .7, 0x67645e, { ry: .7, flat: true }); },
-  vine: K => { K.box(0, .55, 0, .08, 1.1, .08, CC.timber, flat); K.sph(0, 1, 0, 2.3, .85, .8, 0x4f6f34, flat); K.sph(.4, .75, .22, .34, .4, .3, 0x5b2f55, flat); },
-};
-
 // ---------------------------------------------------------------- mounting
 const STAGES = [['ground', () => null], ['mole', mole], ['terraces', terraces], ['harbour', harbour], ['lower', lowerTown], ['square', square], ['estate', estate], ['baths', baths], ['growers', growers], ['fell', fell], ['ruins', ruins], ['plants', () => null]];
 const DRAWS = { terraces: 'low', harbour: 'low', lower: 'low', square: 'high', mole: 'low', estate: 'estate', baths: 'east', ruins: 'east', growers: 'high', fell: 'fell' };
 export function createCorrowmereScene(root) {
   const group = new THREE.Group(); group.name = 'Corrowmere'; root.add(group);
-  let far = null, detail = null, stage = -1, boxes = [], cells = new Map(), kits = null, stone = null, leaf = null, flames = null, lit = 0, night = 0;
+  let far = null, detail = null, stage = -1, boxes = [], cells = new Map(), kits = null, stone = null, flames = null, lit = 0, night = 0, greens = [], nat = null, meadow = null;
   const CELL = 48, index = () => { cells = new Map(); for (const b of boxes) for (let i = Math.floor(b.x0 / CELL); i <= Math.floor(b.x1 / CELL); i++) for (let j = Math.floor(b.z0 / CELL); j <= Math.floor(b.z1 / CELL); j++) { const k = i * 4096 + j; let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(b); } };
   function skyline() {
     far = new THREE.Group(); const m = buildIsleGround(true), K = new Kit(); far.add(m); const at = (u, v, y, w, h, d, c, r = CC.slate) => { K.box(C[0] + u, y + h / 2, C[1] + v, w, h, d, c, flat); K.taper(C[0] + u, y + h + 1.6, C[1] + v, w + 1, 3.2, d + 1, .04, 1, r, flat); };
@@ -234,29 +233,38 @@ export function createCorrowmereScene(root) {
   }
   function step() {
     const [name, build] = STAGES[++stage];
-    if (name === 'ground') { detail = new THREE.Group(); detail.visible = false; group.add(detail); kits = {}; boxes = []; stone ??= isleMaterial(); leaf ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 }); detail.add(buildIsleGround()); const r = ribbons().build({ compact: true, cast: false, mat: stone }); detail.add(r); return; }
+    if (name === 'ground') { detail = new THREE.Group(); detail.visible = false; group.add(detail); kits = {}; boxes = []; greens = []; stone ??= isleMaterial(); detail.add(buildIsleGround()); const r = ribbons().build({ compact: true, cast: false, mat: stone }); detail.add(r); return; }
     if (name === 'plants') {
-      const sets = plants(boxes), M = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-      for (const [k, list] of Object.entries(sets)) { if (!list.length) continue; const m = new THREE.InstancedMesh(merged(SHAPES[k]), leaf, list.length); list.forEach(([u, y, v, z, a, t], i) => { M.compose(p.set(C[0] + u, y, C[1] + v), q.setFromAxisAngle(up, a), s.setScalar(z)); m.setMatrixAt(i, M); if (k === 'tuft') m.setColorAt(i, c.set(t ? [0x6b3f5c, 0x59405a, 0x4d4a2c][i % 3] : [0x56702f, 0x6b7a35, 0x4a6230][i % 3])); if (k === 'tree' || k === 'pine') boxes.push({ x0: C[0] + u - .35, x1: C[0] + u + .35, y0: y, y1: y + 3, z0: C[1] + v - .35, z1: C[1] + v + .35 }); else if (k === 'rock' && z > 1.3) boxes.push({ x0: C[0] + u - z * .75, x1: C[0] + u + z * .75, y0: y - 1, y1: y + z * .7, z0: C[1] + v - z * .6, z1: C[1] + v + z * .6 }); }); m.castShadow = k === 'tree' || k === 'pine'; m.receiveShadow = false; m.computeBoundingSphere(); detail.add(m); }
+      const sets = plants(boxes), put = (family, name, [u, y, v, z, a], k = 1) => greens.push([family, name, C[0] + u, y, C[1] + v, z * k, a, (Math.abs(u) * 7 + Math.abs(v)) % 10 / 10]);
+      for (const k of ['tree', 'pine']) for (const p of sets[k]) { const [u, y, v] = p; put('tree', k === 'tree' ? 'windoak' : 'windfir', p); boxes.push({ x0: C[0] + u - .35, x1: C[0] + u + .35, y0: y, y1: y + 3, z0: C[1] + v - .35, z1: C[1] + v + .35 }); }
+      for (const p of sets.tuft) put(p[5] ? 'shrub' : 'cover', p[5] ? 'heather' : 'pasture', p, p[5] ? .8 : 1.5);
+      for (const [i, p] of sets.rock.entries()) { const [u, y, v, z] = p; put('rock', i % 4 ? 'rivered' : 'mossStones', p); if (z > 1.3) boxes.push({ x0: C[0] + u - z * .75, x1: C[0] + u + z * .75, y0: y - 1, y1: y + z * .7, z0: C[1] + v - z * .6, z1: C[1] + v + z * .6 }); }
+      for (const p of sets.vine) put('shrub', 'vinerow', p);
+      // Trees and garden planting are one batched natural set: near ones leafed, far ones a few faces.
+      nat = createNaturalSet('habes', { quality: G.quality ?? 2, seed: 43, shadow: true, far: 950 }); for (const g of greens) nat.add(...g); greens = []; detail.add(nat.group);
       // Shore lamps: standing posts in the kits, flames here so one matrix turns a lamp on.
       const K = new Kit(); for (const l of LAMPS) { const [u, v] = l.at, y = g(u, v); K.cyl(C[0] + u, y + .5, C[1] + v, 1.1, 1.3, 1, CC.stone, { seg: 10, flat: true }); K.cyl(C[0] + u, y + 3.6, C[1] + v, .2, .34, 5.4, CC.iron, { seg: 8, flat: true }); K.cyl(C[0] + u, y + 6.4, C[1] + v, .9, .6, .3, CC.brass, { seg: 10, flat: true }); for (let i = 0; i < 4; i++) K.box(C[0] + u + Math.cos(i * Math.PI / 2 + .8) * .74, y + 7.3, C[1] + v + Math.sin(i * Math.PI / 2 + .8) * .74, .1, 1.7, .1, CC.iron, flat); K.cyl(C[0] + u, y + 8.4, C[1] + v, .1, 1.2, .8, CC.copper, { seg: 10, flat: true }); boxes.push({ x0: C[0] + u - .9, x1: C[0] + u + .9, y0: y, y1: y + 8, z0: C[1] + v - .9, z1: C[1] + v + .9 }); }
       detail.add(K.build({ compact: true, cast: false, mat: stone })); const f = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .58, 1.5, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd27a).multiplyScalar(2.2), toneMapped: true }), LAMPS.length); f.name = 'shore lamps'; detail.add(f); flames = f; paintFlames();
-      for (const [, T] of Object.entries(kits)) { const m = T.K.build({ compact: true, cast: true, mat: stone }); detail.add(m); } kits = null;
+      const built = []; for (const [, T] of Object.entries(kits)) { const m = T.K.build({ compact: true, cast: true, mat: stone }); detail.add(m); built.push(...m.children); } kits = null;
+      const solid = boxLookup(boxes), paved = pavedMask(built, isleHeight, 760, ...C);
+      meadow = createMeadow('habes', { quality: G.quality ?? 2, seed: 89, ground: (x, z) => isleHeight(x, z) ?? SEA, mix: [['cover', 'pasture', 9, 1.1], ['cover', 'clover', .7, .55], ['plant', 'irisbed', .22, .55], ['plant', 'skyflax', .2, .55]],
+        allow: (x, z) => { const u = x - C[0], v = z - C[1], y = isleHeight(x, z); if (y == null || y < SEA + 5 || y > 110 || shoreRatio(u, v) > 1 || inTown(u, v, 1) || isleRoad(u, v) < 6.5 || paved(x, z) || solid(x, z)) return 0; return FLATS.some(f => f.id === 'estate' && Math.hypot(u - f.u, v - f.v) < f.r) ? .12 : .85; } });
+      detail.add(meadow.group);
       index(); detail.visible = true; far.visible = false; return;
     }
-    const slot = DRAWS[name], T = kits[slot] ??= isleKit(boxes); T.boxes = boxes; build(T);
+    const slot = DRAWS[name], T = kits[slot] ??= isleKit(boxes); T.boxes = boxes; T.greens = greens; build(T);
   }
   function paintFlames() { if (!flames) return; const M = new THREE.Matrix4(); LAMPS.forEach((l, i) => { const on = lit >> i & 1; M.makeScale(on || .0001, on || .0001, on || .0001); M.setPosition(C[0] + l.at[0], g(...l.at) + 7.3, C[1] + l.at[1]); flames.setMatrixAt(i, M); }); flames.instanceMatrix.needsUpdate = true; flames.computeBoundingSphere(); }
   const drop = o => { o?.removeFromParent(); o?.traverse(m => { m.geometry?.dispose(); if (m.isInstancedMesh) m.dispose(); }); };
-  function release() { if (stage < 0) return; drop(detail); if (flames) flames.material.dispose(); detail = flames = kits = null; boxes = []; cells = new Map(); stage = -1; if (far) far.visible = true; }
+  function release() { if (stage < 0) return; nat?.dispose(); meadow?.dispose(); nat = meadow = null; greens = []; drop(detail); if (flames) flames.material.dispose(); detail = flames = kits = null; boxes = []; cells = new Map(); stage = -1; if (far) far.visible = true; }
   skyline();
   return {
     group, get ready() { return stage === STAGES.length - 1; }, get stage() { return stage; }, boxes: () => boxes,
     // Finish everything now: used when a visitor is placed on the isle rather than walking up to it.
     complete() { while (stage < STAGES.length - 1) step(); },
-    update(x, z) { const d = Math.hypot(x - C[0], z - C[1]); if (d < 700) this.complete(); else if (d < 1080 && !this.ready) step(); else if (d > 1260) release(); },
+    update(x, z) { const d = Math.hypot(x - C[0], z - C[1]); if (d < 700) this.complete(); else if (d < 1080 && !this.ready) step(); else if (d > 1260) release(); if (nat) { nat.setQuality(G.quality ?? 2); nat.update({ x, z }); meadow.setQuality(G.quality ?? 2); meadow.update(G.player?.pos ?? { x, z }); } },
     provide(x, z, r, out) { for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) for (const b of cells.get(i * 4096 + j) || []) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r && Math.max(Math.floor((x - r) / CELL), Math.floor(b.x0 / CELL)) === i && Math.max(Math.floor((z - r) / CELL), Math.floor(b.z0 / CELL)) === j) out.push(b); },
     light(mask) { if (mask !== lit) { lit = mask; paintFlames(); } },
-    dispose() { release(); drop(far); far?.children[0].material.dispose(); stone?.dispose(); leaf?.dispose(); group.removeFromParent(); },
+    dispose() { release(); drop(far); far?.children[0].material.dispose(); stone?.dispose(); group.removeFromParent(); },
   };
 }

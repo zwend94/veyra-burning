@@ -386,7 +386,7 @@ export function standingName(faction) {
   return v <= -50 ? 'hostile' : v <= -15 ? 'wary' : v < 15 ? 'neutral' : v < 60 ? 'trusted' : 'sworn';
 }
 export function priceMul(faction) {
-  const v = rpgState().standing[faction] || 0;
+  const v = G.rpg?.standing?.[faction] || 0;
   return 1 - v / 100 * (v < 0 ? .25 : .2);
 }
 

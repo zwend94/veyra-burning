@@ -1,6 +1,7 @@
 // Upper atmosphere: four sky platforms between the cloud decks and orbit, the lanes of craft to and from orbit, and job props up there.
 // Everything here draws from its own rng streams and builds with flat tints, so no district, tower or ship moves or changes colour.
 import { THREE, G, V3, Kit, rng, mats, sign, clamp } from './core.js';
+import { drawCrate, drawGoods } from './cargo-dress.js';
 import { roots, addProvider } from './world.js';
 import { linkNodes, populate, addNamed } from './crowd.js';
 import { LOOKS } from './people.js';
@@ -46,7 +47,8 @@ function builder(def) {
     K, pads, spots,
     b(x, z, w, d, y0, y1, c, o) { K.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, f(o)); },
     col(x, z, w, d, y0, y1, foot) { const k = { x0: X + x - w / 2, x1: X + x + w / 2, y0: Y + y0, y1: Y + y1, z0: Z + z - d / 2, z1: Z + z + d / 2 }; if (foot) k.foot = true; boxes.push(k); },
-    solid(x, z, w, d, y0, y1, c, o) { B.b(x, z, w, d, y0, y1, c, o); B.col(x, z, w, d, y0, y1); },
+    // a loose case-sized block on a deck is a packing case, so it is drawn as one
+    solid(x, z, w, d, y0, y1, c, o) { const h = y1 - y0; if (!o && Math.min(w, d, h) >= .7 && Math.max(w, d, h) <= 3 && Math.max(w, d, h) / Math.min(w, d, h) < 1.9) drawCrate(B.b, x, z, w, d, y0, y1, c); else B.b(x, z, w, d, y0, y1, c, o); B.col(x, z, w, d, y0, y1); },
     cyl(x, y, z, rt, rb, h, c, o = {}) { K.cyl(x, y, z, rt, rb, h, c, f({ seg: 10, ...o })); },
     beam(ax, ay, az, bx, by, bz, r, c, o = {}) { _v.set(bx - ax, by - ay, bz - az); const L = _v.length(); _e.setFromQuaternion(_q.setFromUnitVectors(UPV, _v.normalize())); K.cyl((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, r, r, L, c, f({ seg: 6, ...o, rx: _e.x, ry: _e.y, rz: _e.z })); },
     deck(x, z, w, d, c, trim, th = 3) { B.solid(x, z, w, d, -th, 0, c); B.b(x, z, w + .3, d + .3, -th * .6, -th * .35, trim, { glow: 1.2 }); },
@@ -116,7 +118,7 @@ const BUILD = {
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
       const x = -18 + i * 12, z = s * 13; B.solid(x, z, 8, 3, 0, 1.1, 0x7a5a42); B.b(x, z + s * .4, 8.6, 4.6, 3.3, 3.5, AW[(i * 2 + (s > 0)) % AW.length]);
       for (const e of [-1, 1]) B.solid(x + e * 4, z + s * 1.8, .2, .2, 0, 3.3, DARK);
-      for (let k = 0; k < 3; k++) B.b(x - 2.6 + k * 2.6, z, .9 + r(), .8, 1.1, 1.6 + r() * .6, [0xe8dcc0, 0x8a6a42, 0x6f7a5a, 0xc9973f][(i + k) % 4]);
+      for (let k = 0; k < 3; k++) { const w = .9 + r(), h = .5 + r() * .6; drawGoods(B, x - 2.6 + k * 2.6, z, w, .8, 1.1, h, [0xe8dcc0, 0x8a6a42, 0x6f7a5a, 0xc9973f][(i + k) % 4]); }
       B.b(x, z + s * .4, .45, .45, 2.8, 3.25, [0xffd79a, 0xff7ab8, 0x6ff0e0][(i + (s > 0)) % 3], { glow: 2 });
     }
     B.sign('EVERYTHING FLOATS', 10, '#ff7ab8', 12, 5.2, -15.2, 0);

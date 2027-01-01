@@ -5,6 +5,7 @@
 // buildDeeps() returns, with `under: true, home: <district>`. Life inside (barkeeps, regulars, clerks, the garrison) is interiorlife.js.
 import { THREE, G, V3, Kit, mats, rng, sign, packSurface } from './core.js';
 import { freeReplaced } from './static-buffers.js';
+import { urbanMaterial } from './urban.js';
 import { roots, addProvider, raycast, groundAt, solid } from './world.js';
 import { linkNodes, populate } from './crowd.js';
 import { placePlayer } from './player.js';
@@ -105,6 +106,8 @@ function paint(B, st, rects, walls, foot, lamps, glows) {
   return [lit, un];
 }
 
+// A room with no painted finish of its own (the sealed halls) gets cut stone and worn flags from the city's surface kit.
+const BARE = { surface: { grime: .35, brick: [1.4, .6], paving: 1.8, puddles: 0, gloss: .2, panel: [2.6, 1.7, .5] } };
 // ---------------------------------------------------------------- builder (local metres, origin at the floor's centre, way out on +z)
 export function roomBuilder(def) {
   const X = def.x, Y = def.y ?? ALT, Z = def.z, H = def.h, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], spots = {}, lamps = [], signs = [], uses = [], seats = [], grids = [];
@@ -167,7 +170,7 @@ export function roomBuilder(def) {
           if (!boxes.some(k => k.y1 > Y + .3 && k.y0 < Y + 1.8 && x > k.x0 - cl && x < k.x1 + cl && z > k.z0 - cl && z < k.z1 + cl)) nodes.push([x, Y, z]);
         }
       }
-      const hull = K.build({ pack: true }); group.add(hull);
+      const hull = K.build({ pack: true, ...(style ? {} : { mat: urbanMaterial(BARE) }) }); group.add(hull);
       if (style) {
         for (const k of boxes) { const w = k.x1 - k.x0, d = k.z1 - k.z0; if (k.y0 - Y < 1.05 && k.y1 - Y > .2 && (k.y1 - k.y0 < H - .1 || Math.max(w, d) < 2.5)) foot.push([k.x0 - X, k.x1 - X, k.z0 - Z, k.z1 - Z]); }
         const [lit, un] = paint(B, style, rects, walls, foot, pools, glows);
@@ -259,7 +262,7 @@ const DEFS = [
       rack(B, -8, -10, 3.6, 1.5, 3, [0x2b6e73, 0x8a3a30, 0xd9a441, 0xe8dcc0]); rack(B, 8, -10, 3.6, 1.5, 3, [0x2b6e73, 0x8a3a30, 0xd9a441, 0xe8dcc0]);
       for (const s of [-1, 1]) for (const z of [-3.5, 1.5, 7]) { B.b(s * 10.95, z, .05, .9, 1.5, 3.5, 0xd8c9a6); for (const y of [1.45, 3.5]) B.b(s * 10.92, z, .08, 1.05, y, y + .07, 0x2a1a14); for (let i = 0; i < 5; i++) B.b(s * 10.9, z + (B.d() - .5) * .2, .02, .18 + B.d() * .2, 2 + i * .25, 2.12 + i * .25, i ? 0x3a2a22 : 0x8a3a30); }
       // paper screens lit from behind
-      for (const z of [-6, -1, 4]) for (const s of [-1, 1]) { B.b(s * 10.94, z, .06, 3.4, .3, 3.8, 0xf0e0c0, { glow: .55 }); for (const y of [1.3, 2.5]) B.b(s * 10.9, z, .04, 3.4, y, y + .05, 0x5a3a2a); }
+      for (const z of [-6, -1, 4]) for (const s of [-1, 1]) { B.b(s * 10.94, z, .06, 3.4, .3, 3.8, 0xe8c48c, { glow: .34 }); for (const y of [.3, 1.3, 2.5, 3.72]) B.b(s * 10.89, z, .05, 3.5, y, y + .07, 0x5a3a2a); for (let i = 0; i <= 6; i++) B.b(s * 10.89, z - 1.7 + i * 3.4 / 6, .05, i % 6 ? .035 : .1, .3, 3.8, 0x5a3a2a); }
       // the kettle counter: seven kettles, tins behind
       B.solid(0, -8, 10, 1, 0, 1, 0x5a3a2a); B.b(0, -8, 10.2, 1.2, 1, 1.06, 0x8a5a3a);
       for (let i = 0; i < 7; i++) { const x = -4.5 + i * 1.5; B.K.cyl(x, 1.25, -8, .22, .3, .38, [0xb0802a, 0x8a8f98, 0xc4562a, 0x2b6e73][i % 4], f({ seg: 10 })); B.b(x + .28, -8, .18, .05, 1.36, 1.4, 0xffd79a, { glow: 1.2 }); }
@@ -275,7 +278,7 @@ const DEFS = [
       B.solid(-8.5, -6.5, 1.6, .6, 0, .5, 0x3a2a22); B.b(-8.5, -6.5, 1.5, .5, .5, .6, 0x8a5a3a); for (let i = 0; i < 6; i++) B.b(-8.5, -6.7 + i * .08, 1.3, .01, .61, .62, 0xffe6b0, { glow: 1 });
       bench(B, -8.5, -7.5, 1, .5, 0x8a3a30); B.seat('band', 'kettles_band', -8.5, -7.5, 0); B.use(-8.5, -4.8, 'Tip the zither player (5 cr)', life.tip);
       // a screened alcove for cards
-      B.solid(5.5, -4.4, .1, 3, 0, 2.4, 0xf0e0c0, { glow: .4 }); table(B, 8.5, -4, 1.3, 1, 0x5a3a2a); for (let i = 0; i < 4; i++) B.b(8.2 + i * .2, -4, .14, .2, .84, .86, 0xf0e8d8);
+      B.solid(5.5, -4.4, .1, 3, 0, 2.4, 0xe8c48c, { glow: .3 }); for (let i = 0; i <= 5; i++) B.b(5.5, -5.9 + i * .6, .14, i % 5 ? .035 : .09, 0, 2.4, 0x5a3a2a); for (const y of [0, 1.15, 2.34]) B.b(5.5, -4.4, .14, 3.08, y, y + .06, 0x5a3a2a); table(B, 8.5, -4, 1.3, 1, 0x5a3a2a); for (let i = 0; i < 4; i++) B.b(8.2 + i * .2, -4, .14, .2, .84, .86, 0xf0e8d8);
       stool(B, 8.5, -5.1); B.seat('cards', 'kettles_cards', 8.5, -5.1, 0); B.use(8.5, -2.6, () => `Play Undertow with ${life.who('kettles', 'cards')}`, life.cards);
       B.exit(0, 10, 0x2b6e73, 0x6ff0e0);
       for (const [x, z] of [[0, -6], [-6, 0], [6, 0], [0, 6], [-8, -5], [8, -3]]) B.lamp(x, z, 0xfff0d0);
@@ -355,6 +358,8 @@ const DEFS = [
       B.solid(-4.6, -4.4, .1, 3, 0, 1, 0x8a8f98);
       shelf(B, 3.5, -6.4, 7, .7, 3.4, 0x3a2a22, [0x8a8f98, 0x55585e, 0xd9a441, 0x7a4a30]);
       for (let i = 0; i < 4; i++) B.b(8.92, -4 + i * 2.4, .06, 2, .6, 3.6, [0x6a6f76, 0x55585e, 0x7a848a][i % 3]);
+      // each hung hull plate has its frames, a rivet row and the yard's paint stripe
+      for (let i = 0; i < 4; i++) { const z = -4 + i * 2.4; for (const y of [.72, 2.1, 3.48]) B.b(8.86, z, .08, 1.96, y - .05, y + .05, 0x3e4248); for (const o of [-.92, .92]) B.b(8.86, z + o, .08, .09, .6, 3.6, 0x3e4248); for (let j = 0; j < 7; j++) B.b(8.84, z - .78 + j * .26, .06, .06, 2.24, 2.3, 0x9aa0a6); B.b(8.87, z, .06, 1.7, 2.9, 3.1, [0xd9a441, 0xc4562a][i % 2]); }
       for (const [x, z] of [[7.6, 4], [-7.4, 3.6], [7.4, 1.6]]) crate(B, x, z, .9, [0x6a5a44, 0x55585e][Math.floor(B.r() * 2)]);
       B.seat('clerk', 'cobb_clerk', 0, -3.6, 0, { sit: false }); B.use(0, -1, `Buy and sell at Cobb's counter`, life.shop, { r: 2.6 });
       B.sign("COBB'S SPARES", 4, '#ffa04a', 3.5, 3.65, -5.93);

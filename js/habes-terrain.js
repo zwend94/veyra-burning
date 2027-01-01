@@ -6,11 +6,19 @@ import {THREE} from './core.js';
 import {homeHeight as height,roadDistance,EDGE,SEA,BASIN,LAGOON,carve} from './habes-data.js';
 import {habesTerrain,habesWater} from './habes-look.js';
 
+const SEGS=108,RINGS=[];
+for(let r=0;r<=EDGE+30;r+=r<120?8:r<560?11:15)RINGS.push(r);
+for(let r=EDGE+40;r<1010;r+=20)RINGS.push(r);
+for(let r=1010;r<=4200;r*=1.16)RINGS.push(r);
+// The height of the drawn triangle under a point, which differs from the walking floor between the mesh's vertices.
+export function drawnHeight(x,z){
+ const r=Math.hypot(x,z),a=(Math.atan2(z,x)/(Math.PI*2)+1)%1*SEGS,k=Math.floor(a);let j=0;while(j<RINGS.length-2&&RINGS[j+1]*Math.cos(Math.PI/SEGS)<r)j++;
+ const at=(j,k)=>{const t=k/SEGS*Math.PI*2,q=RINGS[j]||.01;return [Math.cos(t)*q,Math.sin(t)*q];},A=at(j,k),B=at(j,k+1),D=at(j+1,k),E=at(j+1,k+1);
+ const on=(p,q,s)=>{const d=(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0]);if(Math.abs(d)<1e-6)return null;const u=((x-p[0])*(s[1]-p[1])-(z-p[1])*(s[0]-p[0]))/d,w=((q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0]))/d;return [u,w,p,q,s];};
+ const t1=on(A,B,D),t=t1&&t1[0]+t1[1]<=1?t1:on(B,E,D)||t1;if(!t)return height(x,z);const [u,w,p,q,s]=t,y=height(...p);return y+(height(...q)-y)*u+(height(...s)-y)*w;
+}
 export function buildHabesGround(extra=[]){
- const rings=[],segs=108;
- for(let r=0;r<=EDGE+30;r+=r<120?8:r<560?11:15)rings.push(r);
- for(let r=EDGE+40;r<1010;r+=20)rings.push(r);
- for(let r=1010;r<=4200;r*=1.16)rings.push(r);
+ const rings=RINGS,segs=SEGS;
  const n=rings.length,pos=new Float32Array((n*segs+1)*3),col=new Float32Array((n*segs+1)*3),idx=[],c=new THREE.Color();
  const pave=new THREE.Color(0xc9c1a8),grass=new THREE.Color(0x4f7a46),sand=new THREE.Color(0xd8c79c),wet=new THREE.Color(0x9c8f6c),rock=new THREE.Color(0x6f6a5f),snow=new THREE.Color(0xe8ebec),forest=new THREE.Color(0x2f5233);
  const put=(i,x,z)=>{const y=height(x,z);pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;

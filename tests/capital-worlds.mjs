@@ -5,7 +5,7 @@ import {register} from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerHeight:540,addEventListener:()=>{},matchMedia:()=>({matches:false,addEventListener:()=>{}})});
-const {G,V3}=await import('../js/core.js');
+const {G,V3,THREE}=await import('../js/core.js');
 const {buildSpace,updateSpace,caps,CAPS,BELT,fleetDetail,PR,PC,setVeyraGlobePresentation}=await import('../js/space.js');
 const {registerOrbit,orbitFor,allOrbits,destinationsFrom,chartedPlanetsFrom,orbitJump}=await import('../js/universe.js');
 const {groundAt,zoneRoot,solid}=await import('../js/world.js');
@@ -31,11 +31,26 @@ for(const m of firstGlobes)assert.ok(m.position.equals(PC)&&!m.frustumCulled);
  const root=zoneRoot('space'),belt=root.children.filter(o=>o.isInstancedMesh&&o.geometry?.userData?.axes),before=belt.map(o=>o.geometry),planet=root.children.find(o=>o.material?.uniforms?.uT);
  assert.ok(belt.length&&planet);const eye=V3(BELT.p.x+BELT.r+5000,BELT.p.y,BELT.p.z),near=BELT.p.clone(),time=planet.material.uniforms.uT.value;
  const original=fleetDetail.update,calls=[],ownedOnly={};fleetDetail.update=(set,at)=>calls.push([set,at]);
+ // Zenith's belt now partitions full/coarse instances into sibling meshes,
+ // rather than swapping the original geometry reference in one mesh.
+ const M=new THREE.Matrix4(),positions=m=>Array.from({length:m.count},(_,i)=>{m.getMatrixAt(i,M);return Array.from(M.elements).join(',');});
+ const initial=belt.map(m=>positions(m)),all=initial.flat().sort();assert.equal(all.length,700);assert.equal(new Set(all).size,700);
+ const coarse=()=>root.children.filter(o=>o.isInstancedMesh&&!belt.includes(o)&&belt.some(m=>m.userData===o.userData));
+ const snapshot=()=>[...belt,...coarse()].map(m=>({uuid:m.uuid,geometry:m.geometry.uuid,count:m.count,visible:m.visible,matrices:Array.from(m.instanceMatrix.array)}));
+ const first=snapshot();assert.equal(coarse().length,0);
  try{
-  updateSpace(.1,eye,{capitals:ownedOnly,belt:false});assert.equal(calls.at(-1)[0],ownedOnly);assert.equal(calls.at(-1)[1],eye);assert.equal(planet.material.uniforms.uT.value,time+.1);belt.forEach((o,i)=>assert.equal(o.geometry,before[i]));
-  updateSpace(0,eye);assert.equal(calls.at(-1)[0],caps);assert.ok(belt.every((o,i)=>o.geometry!==before[i]),'live presentation restores belt LOD selection');const far=belt.map(o=>o.geometry);
-  updateSpace(0,near,{capitals:ownedOnly,belt:false});belt.forEach((o,i)=>assert.equal(o.geometry,far[i]));
-  updateSpace(0,near);assert.equal(calls.at(-1)[0],caps);belt.forEach((o,i)=>assert.equal(o.geometry,before[i]));
+  updateSpace(.1,eye,{capitals:ownedOnly,belt:false});assert.equal(calls.at(-1)[0],ownedOnly);assert.equal(calls.at(-1)[1],eye);assert.equal(planet.material.uniforms.uT.value,time+.1);assert.deepEqual(snapshot(),first,'suspended presentation keeps original instances and allocates no coarse siblings');
+  updateSpace(0,eye);assert.equal(calls.at(-1)[0],caps);const far=coarse();assert.equal(far.length,belt.length,'one coarse sibling per original pool');
+  assert.ok(belt.every((m,i)=>m.geometry===before[i]&&m.count===0&&!m.visible),'far view selects coarse instances while retaining original geometry');
+  assert.ok(far.every(m=>m.visible&&m.geometry!==belt.find(b=>b.userData===m.userData).geometry),'coarse pool visible with distinct geometry');
+  assert.deepEqual(far.flatMap(positions).sort(),all,'far view preserves exactly all 700 authored matrices');const farState=snapshot();
+  updateSpace(0,near,{capitals:ownedOnly,belt:false});assert.deepEqual(snapshot(),farState,'walking does not update or allocate belt instances');
+  updateSpace(0,near);assert.equal(calls.at(-1)[0],caps);assert.deepEqual(coarse(),far,'live restoration reuses exact coarse siblings');
+  const expected=initial.map(rows=>rows.filter(row=>{M.fromArray(row.split(',').map(Number));return V3().setFromMatrixPosition(M).distanceTo(near)<220+M.getMaxScaleOnAxis()*6;}).sort());
+  assert.ok(expected.flat().length>0&&expected.flat().length<700,'belt-centre view has both fine and coarse selections');
+  belt.forEach((m,i)=>{assert.equal(m.geometry,before[i]);assert.deepEqual(positions(m).sort(),expected[i],'live near restores exact authored fine policy');assert.equal(m.visible,m.count>0);});
+  assert.deepEqual([...belt,...far].flatMap(positions).sort(),all,'near partition preserves exactly all 700 authored matrices');
+  belt.forEach((m,i)=>{const sibling=far.find(o=>o.userData===m.userData),fine=new Set(expected[i]);assert.equal(sibling.visible,sibling.count>0);assert.deepEqual(positions(sibling).sort(),initial[i].filter(row=>!fine.has(row)).sort(),'exact coarse complement for each original pool');});
   // Presentation retirement must dispose only its exact owned pair. Time,
   // collision and original orbital placement remain live regardless.
   const counts=new Map(firstGlobes.flatMap(m=>[m.geometry,m.material]).map(resource=>[resource,0]));
