@@ -16,6 +16,20 @@ Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, 
 - Read the [master sequence](ROADMAP.md#master-development-sequence) and relevant detailed requirements. The five starting planets and existing [Convergence routing](docs/CONVERGENCE.md) describe the base game. For future expansion scope and dormant campaign restructuring, follow the [2026-12-29 owner supersession](docs/GALACTIC_EXPANSIONS.md).
 - No unasked extras, console logging, unapproved purchases or franchise imitation (one narrow owner exception: `CONTRACT.md`). Commit/push small independently verified checkpoints; maintain compact task handoff, actual commands/results and next action.
 
+## Permanent synchronized non-blocking CI policy
+
+This policy is permanent and applies equally to every AI agent, coordinator, automation, provider and model. There is no provider- or model-specific exception.
+
+- Never remain idle, sleep or repeatedly poll while CI or other required checks are running.
+- Continue independent, authorized, productive work while checks run.
+- Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
+- Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
+- Resolve documentation-only conflicts before runtime conflicts.
+- Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
+- Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
+- End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
+- Optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency.
+
 ## Delegation
 
 Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitted agents, ownership, model selection, testing tiers and session continuity. No duplicated investigations. At most three agents per milestone/at once unless owner authorizes otherwise; no nested delegation. Lead alone owns shared integration, merge and deployment.
@@ -24,8 +38,8 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 
 - Delegate routine browser regression testing to GitHub Actions. Do not duplicate CI browser suites locally.
 - Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
-- Inspect CI results asynchronously, and investigate failures before integration.
-- Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
+- Inspect CI results asynchronously under the permanent policy above, and investigate failures before integration.
+- Do not bypass or weaken acceptance gates; escalate owner intervention with exact links instead.
 - Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
 
 ## Documentation synchronization
