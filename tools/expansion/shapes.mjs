@@ -91,8 +91,9 @@ export function shapes(k, c, d, seed) {
   // Tapering limb through points: roots, trunks, ribs, horns.
   function limb(points, radii, colour, { sides = [5, 7, 11], m = MATTE, caps = true, twist = 0, crease = 80 } = {}) {
     const s = sides[d], list = d ? smooth(points, radii, d > 1 ? 3 : 2) : points.map((p, i) => [p, radii[i]]), g = undefined;
+    let side = null;  // carried along the limb, so a bend past upright does not pinch it
     const rings = list.map(([p, r], i) => {
-      const dir = unit(sub(list[Math.min(list.length - 1, i + 1)][0], list[Math.max(0, i - 1)][0])), u = unit(cross(dir, Math.abs(dir[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), v = cross(dir, u);
+      const dir = unit(sub(list[Math.min(list.length - 1, i + 1)][0], list[Math.max(0, i - 1)][0])), u = unit(side ? sub(side, mul(dir, dir.reduce((q, w, k) => q + w * side[k], 0))) : cross(dir, Math.abs(dir[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), v = cross(dir, u); side = u;
       return Array.from({ length: s }, (_, q) => { const a = Math.PI * 2 * q / s + twist * i; return add(p, add(mul(u, r * Math.cos(a)), mul(v, r * Math.sin(a)))); });
     });
     k.loft(rings.map(r => [...r].reverse()), colour, { m, crease, caps: caps ? [true, true] : [false, false], flip: true, g });
