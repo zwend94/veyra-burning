@@ -5,7 +5,7 @@ import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,next) {
   return s === 'three' ? { url: new URL('../js/vendor/three/build/three.module.min.js', ${JSON.stringify(import.meta.url)}).href, shortCircuit: true } : next(s,c);
 }`));
-const { V3 } = await import('../js/core.js');
+const { V3, THREE } = await import('../js/core.js');
 const { buildCapital } = await import('../js/capitals.js');
 const { registerOrbit } = await import('../js/universe.js');
 const { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, dockDecision,
@@ -32,6 +32,26 @@ assert.deepEqual(chart.arrival.toArray(), [
 ]);
 assert.equal(chart.skipRadius, cap.r);
 assert.equal(chartFacility('station', { ...cap, alive: false }, data), null);
+assert.equal(chart.liveArrival, undefined, 'public station keeps its static chart arrival');
+const owned = { ...cap, ownedHull: 'sentinel', pos: V3(50, 20, -80), at: V3(250, 70, -190),
+  group: { quaternion: new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.PI / 2) } };
+const berth = makeDockPlace('first-orbit', 'owned-capital-berth', owned, {});
+const liveState = { zone: berth.zone, places: [berth], armada: { flag: { ref:'sentinel', vel: V3() } } };
+const ownedChart = chartFacility(berth.id, owned, {}, { state:liveState });
+assert.deepEqual(ownedChart.liveArrival().arrival.toArray(), ownedChart.arrival.toArray(), 'stationary private hull keeps its rotated approach');
+const originalArrival = ownedChart.arrival.clone(), originalMouth = berth.mouth.clone();
+owned.at.add(V3(40, 15, -80));
+assert.ok(ownedChart.liveArrival().arrival.distanceTo(originalArrival.clone().add(V3(40, 15, -80))) < 1e-6, 'same mounted hull resolves live movement');
+liveState.armada.flag.vel.set(150,0,0);
+const moving = ownedChart.liveArrival(), regular = chartFacility(berth.id, owned, {}, { state:liveState }).arrival;
+assert.ok(Math.abs(moving.arrival.distanceTo(regular)-220) < 1e-6, 'moving berth reserves bounded exit space');
+assert.deepEqual(berth.mouth.toArray(),originalMouth.toArray(),'immutable deck/collision mouth is never moved');
+liveState.zone='second-orbit'; assert.equal(ownedChart.liveArrival(),null,'cannot redirect a Skip across zones');
+liveState.zone=berth.zone; owned.dying=1; assert.equal(ownedChart.liveArrival(),null,'destroying hull cannot receive a Skip');
+owned.dying=0; owned.alive=false; assert.equal(ownedChart.liveArrival(),null,'dead hull cannot receive a Skip');
+owned.alive=true; liveState.places=[{...berth,cap:{...owned}}]; assert.equal(ownedChart.liveArrival(),null,'replacement reusing berth id cannot receive old Skip');
+liveState.places=[berth]; assert.ok(ownedChart.liveArrival(),'bound intact berth is valid');
+console.log('ok    moving private chart approach, motion reserve and exact mounted identity');
 assert.equal(findOrbitalCapital('station', 'first-orbit').asset, cap);
 assert.equal(findOrbitalCapital('station', 'second-orbit').asset, secondCap);
 assert.equal(findOrbitalCapital('station', 'outside'), null, 'ambiguous cross-orbit ID does not leak a station');
