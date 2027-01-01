@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.revision == 'control' && 'e050ade2eee19c57e40d76f1e3860d2e0c2609fd' || '2b52c394b22a8398901c5490cb1bb0bd20da9301' }}
+          ref: ${{ matrix.revision == 'control' && 'e050ade2eee19c57e40d76f1e3860d2e0c2609fd' || '96e700370e8436efc0e052352fdd6ac4603a49cb' }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -40,7 +40,7 @@ jobs:
         run: |
           git log -1 --format='commit %H tree %T'
           if [ "$VB_CITY_CONTROL" = 1 ]; then
-            curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/2b52c394b22a8398901c5490cb1bb0bd20da9301/tests/render-lifecycle-static-city.cjs -o tests/render-lifecycle-static-city.cjs
+            curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/96e700370e8436efc0e052352fdd6ac4603a49cb/tests/render-lifecycle-static-city.cjs -o tests/render-lifecycle-static-city.cjs
           fi
-          test "$(git hash-object tests/render-lifecycle-static-city.cjs)" = '77c8156c7db748c6c636c0b0f9a89c10f0c002cd'
+          test "$(git hash-object tests/render-lifecycle-static-city.cjs)" = 'ed3d29d289e3c0b7f61eb8a47fe9dcc26f92387b'
           node tests/render-lifecycle-static-city.cjs "$PROFILE"
