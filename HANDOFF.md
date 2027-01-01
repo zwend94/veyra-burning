@@ -804,6 +804,8 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 
 **Historical #666:** actual original relay AI-fired bolts, held block and timed reflect; optional return to tally without receipt, no XP/mastery or permanent equipment. Exact native/desktop/touch pass; timed defense varies by player, optional, not novice ease evidence. Required release gates separate.
 
+Independent fresh whole canonical prologue on actual merged `9174b973` run53157879023 both desktop/touch PASS: ordinary Begin through deck, Finch flight/rings/dogfight, actual landing/aid/defense/Malek, Halden/Odessa objective, retry/Continue/Skip and isolated save state. Optional other branches only separately verified; historical Phase II/III breadth and the first hour beyond Halden remain.
+
 **#663 ordinary Wayfarer travel:** four real existing controller receipts for public orbital docking, surface touchdown, measured drive and safe exit; 27 session-local exercises total. Corrected prompt/activation shares original strict physical archive reach and current mount identity. Actual touch elevated refusal then ordinary grounded approach and Use, plus Cinder/Ashwater/Glassmere routes and native pass. No new ownership, reward, save format, historical progression or full fresh/hardware claim.
 
 **#668 ordinary fleet practice:** actual changed formation/order, individual fighter launch and newly accepted Recall; normal eight-second turnaround respected. 31 session-local exercises, no additional credits, ownership or historical progression. Exact desktop/touch/native pass after dependency-install cancellation rerun. Historical full evacuation fleet lesson remains open.

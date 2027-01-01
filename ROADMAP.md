@@ -182,6 +182,8 @@ Historical Phase IV (#665) adds an optional native ownerless utility rover lesso
 
 Historical Phase IV (#666) adds optional actual incoming-shot absorption and timed reflection; guard stance alone cannot advance, native effect and original attacker required, no historical reward leakage. Both ordinary staged desktop/touch and native pass; timing variability and complete fresh/hardware acceptance remain open.
 
+Independent full fresh original aid-route desktop and landscape touch passed on merged main `9174b973`, [run53157879023](https://github.com/zwend94/veyra-burning/actions/runs/53157879023): Begin Story through Halden/Odessa, retries, canonical Malek, save isolation and Continue/Skip. This closes the bounded canonical natural opening witness, not every alternate lesson or post-Halden first hour.
+
 Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
 
 Four more optional ordinary fleet lessons (#668): actual changed formation, protective escort order, individual fighter launch and fresh Recall. Thirty-one replayable exercises; native, staged software desktop/touch pass; historical capital fleet battle and physical device acceptance still open.
