@@ -96,18 +96,25 @@ run(async p => {
       const panel = document.querySelector('.map .panel-list'), card = panel?.querySelector('.pick'),
         list = panel?.querySelector('[aria-label="Chart missions"]'), stage = panel?.closest('.stage');
       const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, display: c.display, visibility: c.visibility, hidden: e.hidden }; };
-      return { selected: panel?.dataset.selectedMission, panel: rect(panel), card: rect(card),
+      return { selected: panel?.dataset.selectedMission, missionListMode: panel?.dataset.missionList, panel: rect(panel), card: rect(card),
         missionList: rect(list), stage: rect(stage), children: panel ? [...panel.children].map(e => ({ name: e.className, ...rect(e) })) : [] };
     });
     try {
       await p.waitForFunction(() => {
         const panel = document.querySelector('.map .panel-list');
-        return panel?.dataset.selectedMission === 'false' && panel.querySelector('.pick')?.hidden;
+        return panel?.dataset.selectedMission === 'false' && panel.dataset.missionList === 'true' && panel.querySelector('.pick')?.hidden;
       }, null, { polling: 50, timeout: 4000 });
       await missionList.waitFor({ state: 'visible', timeout: 4000 });
     } catch (e) { console.log(JSON.stringify({ compactClearFailure: await compactState() })); throw e; }
     console.log(JSON.stringify({ compactClear: await compactState() }));
     insist(await missionList.isVisible(), 'Clear restores the actual mission list');
+    const missionTab = p.locator('.map .filters button[data-tab="missions"]');
+    await press(missionTab);
+    await p.waitForFunction(() => document.querySelector('.map .panel-list')?.dataset.missionList === 'false', null, { polling: 50, timeout: 4000 });
+    insist(await p.locator('.map .destination-search').isVisible() && !await missionList.isVisible(), 'turning Missions off restores ordinary destination search');
+    await press(missionTab);
+    await p.waitForFunction(() => document.querySelector('.map .panel-list')?.dataset.missionList === 'true', null, { polling: 50, timeout: 4000 });
+    await missionList.waitFor({ state: 'visible', timeout: 4000 });
     const offer = missionList.getByRole('button', { name: 'Mission available: The stall round · Ngozi', exact: true });
     await offer.scrollIntoViewIfNeeded();
     insist(await offer.evaluate(b => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'restored mission list control is physically hittable');
@@ -173,12 +180,18 @@ run(async p => {
   insist(walked.found && walked.distance > 1 && walked.dialog && (!phone || walked.touchStick && walked.touchAct), 'ordinary walk reaches the real physical Talk prompt and activates the existing giver');
   const talk = p.locator('.talk');
   const choose = async (name) => {
-    const pick = talk.getByRole('button', { name, exact: true });
+    // ui.choose adds a visible numbered <kbd> prefix to the first nine
+    // native options, so the whole button's accessible name isn't just its
+    // option label. Select the exact authored .tx label on a real button.
+    const pick = talk.locator('button.opt').filter({ has: p.locator('.tx').filter({ hasText: new RegExp('^' + name + '$') }) });
     for (let i = 0; i < 8 && !await pick.isVisible(); i++) {
       await p.waitForTimeout(300);
       const next = talk.locator('button.next');
       if (await next.isVisible()) await press(next);
     }
+    const options = await talk.locator('button.opt').evaluateAll(bs => bs.map(b => ({ text: b.querySelector('.tx')?.textContent, number: b.querySelector('kbd')?.textContent, disabled: b.disabled, inner: b.innerText })));
+    console.log(JSON.stringify({ choosing: name, options }));
+    insist(await pick.count() === 1 && await pick.isVisible() && await pick.isEnabled() && await pick.locator('.tx').textContent() === name, 'actual native dialogue offers enabled ' + name);
     await press(pick);
   };
   await choose('Faction work');

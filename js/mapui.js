@@ -313,6 +313,9 @@ export function mapScreen(o, kit) {
     showNpcList();
     find.hidden = narrow() && sel?.kind === 'npc';
     panel.dataset.selectedMission = sel?.kind === 'mission' ? 'true' : 'false';
+    // A compact Missions list must have its own available scroll area rather
+    // than compete with the ordinary destination and NPC lists in a short stage.
+    panel.dataset.missionList = !sel && sheet !== 'shut' && pinRows.some(({ m }) => pinShown(m)) ? 'true' : 'false';
     panel.dataset.sheet = sheet; panel.dataset.searching = query ? 'true' : 'false'; s.el.style.setProperty?.('--sheet', (narrow() ? panel.offsetHeight || 0 : 0) + 'px'); s.el.style.setProperty?.('--side', (!narrow() && sheet !== 'shut' ? (panel.offsetWidth || 0) + 20 : 10) + 'px');
     handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${[...rows.keys()].filter(shownPlace).length})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
     if (redraw) { settle(); draw(); }
