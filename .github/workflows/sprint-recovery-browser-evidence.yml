@@ -13,10 +13,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: gait-desktop, revision: 7b6eeaa0111131182fcc329d80c632ac68377525, tree: 89cc08be9f37b014ef82a30a3ad44b8cf913d8b2, kind: gait, profile: desktop}
-          - {id: faction-combined-desktop, revision: b01489043599d8e54ff6c99e5186b4ccdc58a5e9, tree: b75d13b6cc05b9bbebbb3e0670f0af3f995d2f3e, kind: faction, profile: desktop}
-          - {id: gait-phone, revision: 7b6eeaa0111131182fcc329d80c632ac68377525, tree: 89cc08be9f37b014ef82a30a3ad44b8cf913d8b2, kind: gait, profile: phone}
-          - {id: faction-combined-phone, revision: b01489043599d8e54ff6c99e5186b4ccdc58a5e9, tree: b75d13b6cc05b9bbebbb3e0670f0af3f995d2f3e, kind: faction, profile: phone}
+          - {id: cockpit-desktop, revision: 6c42a2e523c0368c81785bf5613b9694e741fd0e, tree: ffeb4c8eeb66b782a384d0aaa45a89eae5c0502b, kind: cockpit, profile: desktop}
+          - {id: cockpit-phone, revision: 6c42a2e523c0368c81785bf5613b9694e741fd0e, tree: ffeb4c8eeb66b782a384d0aaa45a89eae5c0502b, kind: cockpit, profile: phone}
+          - {id: cast-desktop, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: cast, profile: desktop}
+          - {id: cast-phone, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: cast, profile: phone}
+          - {id: crew-desktop, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: crew, profile: desktop}
+          - {id: crew-phone, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: crew, profile: phone}
+          - {id: combat-animation-desktop, revision: 1897f1ecde1e3c66a75b53bc2d53a9d53ca6d145, tree: 16797615891aa3bd81e858f4c67147e5e7c9d97e, kind: combat-animation, profile: desktop}
+          - {id: combat-animation-phone, revision: 1897f1ecde1e3c66a75b53bc2d53a9d53ca6d145, tree: 16797615891aa3bd81e858f4c67147e5e7c9d97e, kind: combat-animation, profile: phone}
+          - {id: ride-desktop, revision: 631ae6df1ebce3635fd77683331298e9ba3fe3e7, tree: b0f5589749563471e42e1ae650ac658cf4f0af74, kind: ride, profile: desktop}
+          - {id: ride-phone, revision: 631ae6df1ebce3635fd77683331298e9ba3fe3e7, tree: b0f5589749563471e42e1ae650ac658cf4f0af74, kind: ride, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -50,6 +56,11 @@ jobs:
             baseline) node tests/capital-interior-decoupling.cjs "$PROFILE" "ci-results/capital-interior-$PROFILE.json" ;;
             film) VB_OPENING_FRAMES=1 node tests/prologue-motion.cjs "$PROFILE" ;;
             gait) node tests/animation.mjs && node tests/animation-player.cjs "$PROFILE" ;;
+            cockpit) node tests/cockpit-instruments.mjs && if [ "$PROFILE" = phone ]; then node tests/cockpit-browser.cjs phone; else node tests/cockpit-browser.cjs; fi ;;
+            cast) node tests/animation-scene.cjs "$PROFILE" ;;
+            crew) node tests/capital-crew.cjs "$PROFILE" ;;
+            combat-animation) node tests/animation.mjs && node tests/animation-player.cjs "$PROFILE" combat ;;
+            ride) node tests/animation.mjs && node tests/animation-ride.cjs "$PROFILE" ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
