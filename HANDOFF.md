@@ -1,5 +1,16 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Visual overhaul, part 5: capital bridge screens, 2026-12-31
+
+Branch `feature/visual-overhaul-5-capital-bridge`, built on part 3 (`feature/visual-overhaul-3-live-displays`); merge that first.
+
+- `js/capital-displays.js`: pages from `capital-helm.js` `readout()` and `fleet-command.js` `report()`, and where they hang: the dark glass already in the console models, and two hooded screens on the captain's desk. Each room's crew shows what it would watch.
+- The screens live in the hull's own frame (`updateLiveDisplays(..., { parent })`), so they sail and roll with her.
+- `css/bridge.css` hides the gauges that the desk repeats, in the bridge view only.
+- Zenith coverage: none needed, this is the player's own ship.
+- Evidence: [QA](QA_REPORT.md#capital-bridge-screens-2026-12-31).
+
+
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).
