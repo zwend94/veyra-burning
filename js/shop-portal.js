@@ -5,9 +5,9 @@ import {G,V3} from './core.js';
 import {merchant,registerMerchant} from './merchants.js';
 import {openCommerceInterior,commerceInteriorView} from './interiors.js';
 import {ui} from './ui.js';
-import {spend} from './commerce.js';
-import {env} from './city.js';
 import {missions} from './missions.js';
+import {NIGHT_BUNK_PRICE,offerNightBunkRest,makeKeysCutPortal,makeSteamWashPortal} from './halden-services.js';
+export {NIGHT_BUNK_PRICE};
 import {METROPOLITAN_PORTALS} from './metropolitan-plan.js';
 export const PORTAL_SHOP='s_halden_grease_gasket';
 const handles=new Map();
@@ -26,8 +26,7 @@ const profiles={
 };
 // Signs promising services not supplied by the existing transaction system
 // remain explicitly unactivated, rather than giving them unrelated fake wares.
-export const SERVICE_SHUTTERS=['KEYS CUT','STEAM WASH','PAWN & LOAN'];
-export const NIGHT_BUNK_PRICE=45;
+export const SERVICE_SHUTTERS=['PAWN & LOAN'];
 const first=['Lio','Kora','Tess','Pax','Tavin','Neri','Edda','Rin','Veni','Taro','Lena','Ila'];
 const last=['Arven','Fen','Linn','Rook','Vell','Sorn','Vale','Renn','Oss'];
 export const portalShopId=site=>site.id||(site.lot===0&&site.face===0?PORTAL_SHOP:'s_halden_shutter_'+site.lot+'_'+site.face);
@@ -35,15 +34,25 @@ const near=(pos,r)=>G.zone==='city'&&G.mode==='foot'&&G.player?.alive!==false&&G
 export function initPortalPrototype(open,choose=o=>ui.choose(o)){
   const pl=G.places.find(p=>p.id==='halden'&&p.zone==='city');
   const sites=[...(pl?.nativePortals||[]).map(site=>({...site,place:'halden'})),...METROPOLITAN_PORTALS];
+  let keyVariant=0,washVariant=0;
   for(const site of sites){
     const profile=profiles[site.label],id=portalShopId(site);
-    if(handles.has(id)||(!profile&&site.label!=='NIGHT BUNKS'&&site.label!=='PELL FREIGHT'&&site.label!=='TARIFF FREIGHT'))continue;
+    if(handles.has(id))continue;
     if(site.label==='NIGHT BUNKS'){
       initNightBunk(site,id,choose);continue;
     }
     if(site.label==='PELL FREIGHT'||site.label==='TARIFF FREIGHT'){
       initPellFreight(site,id);continue;
     }
+    if(site.label==='KEYS CUT'){
+      const h=makeKeysCutPortal(site,id,keyVariant++,choose,near);
+      G.handles.push(h);handles.set(id,h);continue;
+    }
+    if(site.label==='STEAM WASH'){
+      const h=makeSteamWashPortal(site,id,washVariant++,choose,near);
+      G.handles.push(h);handles.set(id,h);continue;
+    }
+    if(!profile)continue;
     const [title,spec,look,items,buys,greeting]=profile;
     const front=V3(site.front.x,site.front.y,site.front.z),original=id===PORTAL_SHOP;
     const name=original?'Grease & Gasket':title+' · '+(site.lot+1)+'-'+(site.face+1);
@@ -84,18 +93,7 @@ function initNightBunk(site,id,choose){
       if(service!=='rest'){
         choose({name:keeper,sub:name,text:'The bunks are shared, quiet and clean. Choose a bed; '+NIGHT_BUNK_PRICE+' credits pays for one rest until morning. No ownership, locker or travel privileges.',opts:[{t:'Thank you'}]});return;
       }
-      let used=false;
-      choose({name:'Night Bunks',sub:name,text:'Rest until morning. Your health, focus and pulse charges will recover. One rest costs '+NIGHT_BUNK_PRICE+' credits.',opts:[
-        {t:'Rest until morning ('+NIGHT_BUNK_PRICE+' cr)',off:G.credits<NIGHT_BUNK_PRICE,async f(){
-          if(used||!available()||G.credits<NIGHT_BUNK_PRICE||!G.api?.save||!G.api?.heal)return false;
-          used=true;
-          if(!await ui.fade(true,.45))return false;
-          if(!available()||!spend(NIGHT_BUNK_PRICE)){ui.fade(false,.5);return false;}
-          env.t=.8;G.api.heal(G.player.maxHp);G.player.focus=G.player.focusMax;G.player.charges=G.player.chargeMax??3;
-          G.api.save();ui.fade(false,.7);ui.toast('Rested until morning. −'+NIGHT_BUNK_PRICE+' cr','good');return true;
-        }},
-        {t:'Not now'}
-      ]});
+      offerNightBunkRest('Night Bunks',name,available,choose);
     });
   },remove(){}};
   G.handles.push(handle);handles.set(id,handle);
