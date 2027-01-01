@@ -26,7 +26,7 @@ const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]
 const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
 export { PROLOGUE_PILOT_LOOK } from './prologue-bridge.js';
 const TEXT = {
-  flightPracticeView: ['Try the cockpit and chase views.', 'Switch to the cockpit, then back to chase. Neither view changes who owns this borrowed Finch. Leave flight practice with Use if desired.', 'More → View · Use to leave', 'V · E to leave', 'View · X to leave', 'view'],
+  flightPracticeView: ['Try the cockpit and chase views.', 'Switch to the cockpit, then back to chase. Neither view changes who owns this borrowed Finch. Leave flight practice with Use if desired.', 'More → View · Use to leave', 'V · E to leave', 'Right stick click · X to leave', 'view'],
   flightPracticeManeuver: ['Practise a barrel roll, then boost.', 'Use the native roll to move sideways, then boost to accelerate. Leave flight practice with Use if desired.', 'More → Roll · Boost', 'Double tap A or D · Hold Shift', 'D-pad down · Hold RB', 'roll boost'],
   flightPracticeGates: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   flightPracticeSecondary: ['Lock the raider and fire a missile.', 'Target the marked raider, hold your nose on it until lock is complete, then launch a real secondary missile. Leave flight practice with Use if desired.', 'Target · wait for lock · Missile', 'R · wait for lock · Q', 'Y · wait for lock · LT', 'target missile'],
