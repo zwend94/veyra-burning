@@ -138,6 +138,8 @@ The native combat module can attach a bounded complement of shield emitters, eng
 - Zenith coverage: the capital purchase/ownership interface belongs at a public shipyard, including Zenith where feasible. The physical capital interior is a native orbital exception, never a second duplicate or a campaign-save-writing sandbox.
 
 ## Catalogue
+
+Tier I offensive expansion (#660): ten original attack corvettes, two per developed world. Fixed prices: Needlewatch/Wardstone retain existing published values; Dustneedle 228,000, Stone Lantern 257,000, Tideveil 233,000, Reefwarden 264,000, Amethyst Watch 238,000, Commonwater Shield 269,000, Gilded Current 242,000, Jade Accord 279,000. Each pair has distinct native regional silhouettes and mobile/line profiles, the existing 1 combat/1 auxiliary allocations, physical captain chair/crew/service/locker and normal purchase/saves. See QA for staged Cinder verification and exact visual evidence; no higher-tier activation claimed here.
 | Class | Models | Starting price |
 |---|---|---:|
 | Corvette | Sentinel, Wayfarer, Bastion | 150,000 cr |
