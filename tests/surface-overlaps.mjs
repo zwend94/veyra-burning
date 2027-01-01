@@ -34,7 +34,7 @@ export function overlaps(root) {
   root.updateMatrixWorld(true);
   const buckets = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), t = new THREE.Vector3();
   root.traverse(m => {
-    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return;
+    if (!m.isMesh || m.isInstancedMesh || m.isBatchedMesh || m.isSkinnedMesh) return; // a batch stores its shapes at the origin, not where they are drawn
     for (let p = m; p && p !== root; p = p.parent) if (!p.visible) return;
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
     if (!mat || mat.depthWrite === false || mat.transparent || mat.visible === false) return;

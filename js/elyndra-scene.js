@@ -63,7 +63,13 @@ export function buildElyndraScene(){
   [-680,-475,750,860,3,'Emberstrand causeway']
  ].map(([ax,bx,az,bz,refine,name])=>({x0:Math.floor((ax-origin)/dx),x1:Math.ceil((bx-origin)/dx),z0:Math.floor((az-origin)/dx),z1:Math.ceil((bz-origin)/dx),refine,name}));
  const indices=terrain.index.array,kept=[];
- for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(patchSpecs.some(q=>i>=q.x0&&i<q.x1&&j>=q.z0&&j<q.z1))continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}
+ // The abyssal plain is dead level under opaque sea. Draw each level block of it as one quad: its edge vertices share
+ // that height, so no seam opens, and the triangles saved pay for the planting on land.
+ const patched=(i,j)=>patchSpecs.some(q=>i>=q.x0&&i<q.x1&&j>=q.z0&&j<q.z1),PLAIN=5,plain=new Set();
+ for(let j=0;j<200;j+=PLAIN)for(let i=0;i<200;i+=PLAIN){const at=(u,v)=>(j+v)*201+i+u,h=a.getY(at(0,0));let level=h<-20;
+  for(let v=0;v<=PLAIN&&level;v++)for(let u=0;u<=PLAIN&&level;u++)level=a.getY(at(u,v))===h&&!(u<PLAIN&&v<PLAIN&&patched(i+u,j+v));
+  if(!level)continue;plain.add(j/PLAIN*200+i/PLAIN);const A=at(0,0),B=at(0,PLAIN),C4=at(PLAIN,PLAIN),D=at(PLAIN,0);kept.push(A,B,D,B,C4,D);}
+ for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(patched(i,j)||plain.has(Math.floor(j/PLAIN)*200+Math.floor(i/PLAIN)))continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}
  terrain.setIndex(kept);
  const lerp=(p,q,t)=>p+(q-p)*t,coarse=(i,j)=>a.getY(j*201+i);
  const land=new THREE.Mesh(terrain,tm);land.receiveShadow=true;group.add(land);
