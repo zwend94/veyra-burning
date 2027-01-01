@@ -1,5 +1,11 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Zenith five-level exterior — #643 candidate (2027-01-01)
+
+The authored five-band sphere, pilot-facing signs and original five interior decks are retained. The accepted source adds a horizontal stand-off before low/underside climbs, a vertical gate on the direct mouth approach and collision for the closed stepped keel without changing exterior art. Exact source `1d6ccf4e5e9c1fc317c6070f7b1b9c685bff9b48` passed native 104 additional near approaches, existing far/departure sweeps, five keel probes, existing Zenith interiors, fleet detail and CI routing. Hosted software desktop and genuine touch both passed actual side collision, rear and underside docking and departure with the same ship, unchanged hull and the same nine shell geometry identities. [Evidence and limitations](docs/asset-fidelity/zenith-exterior/hosted-qa.md).
+
+Reconciled against P0 candidate `ea79895c60b10078eaa698d66f6cf3c90b5bac3c` using the scoped hull residency, live globe factory, selected-detail and belt-update guards unchanged; Zenith shell visibility updates only already-owned geometry. Exact combined native and browser acceptance remain pending after an executor interruption. Not merged or deployed.
+
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).

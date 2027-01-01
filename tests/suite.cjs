@@ -146,6 +146,7 @@ LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop'
 // routine suites retain bounded chapter-specific jobs rather than repeating it.
 LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs'],['node-freed-buffers','freed-buffers.mjs']);
 LIST.push(['node-native-vehicle-buffers','native-vehicle-buffers.mjs']);
+LIST.push(['node-zenith-exterior','zenith-exterior.mjs'],['zenith-exterior-desktop','zenith-exterior-browser.cjs'],['zenith-exterior-phone','zenith-exterior-browser.cjs','phone']);
 LIST.push(['node-natural-assets','natural-assets.mjs']);
 LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-systems','rpg-systems.mjs'],['node-rpg-acquisition','rpg-acquisition.mjs'],['node-rpg-survey','rpg-survey.mjs'],['rpg-systems-desktop','rpg-systems-browser.cjs','desktop'],['rpg-systems-phone','rpg-systems-browser.cjs','phone']);
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
