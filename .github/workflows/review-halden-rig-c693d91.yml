@@ -1,0 +1,97 @@
+name: Independent Halden matched exact rig review
+on:
+  push:
+    branches: [qa/review-halden-rig-c693d91]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c693d91d11b47ccc2eebcb58f45306a558abe6da
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Native exact candidate
+        run: |
+          set -eu
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = 'f9761736d1e46013bb61d7246f888743045be2eb'
+          mkdir -p qa-results
+          rc=0
+          for t in halden-rig-batch native-figure-buffers freed-buffers native-city-detail; do
+            if node "tests/$t.mjs" > "qa-results/$t.log" 2>&1; then echo "PASS $t"; else echo "FAIL $t"; rc=1; fi
+            tail -n 20 "qa-results/$t.log"
+          done
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rig-native-logs
+          path: qa-results/
+  matched:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3a3a73c32b6e9ee4b5507258e92cb59f646d6f53
+          path: review
+          sparse-checkout: tests/review-halden-rig-matched.cjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7b0b129d93d28b31add34706f6c5cbf5d4af8bde
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c693d91d11b47ccc2eebcb58f45306a558abe6da
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned Playwright
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts --prefix "$RUNNER_TEMP/rig-pw" playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then "$RUNNER_TEMP/rig-pw/node_modules/.bin/playwright" install-deps chromium; else "$RUNNER_TEMP/rig-pw/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Matched same-runner review
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -eu
+          export NODE_PATH="$RUNNER_TEMP/rig-pw/node_modules"
+          mkdir -p qa-results
+          rc=0
+          for side in control candidate; do
+            cp review/tests/review-halden-rig-matched.cjs "$side/tests/"
+            (cd "$side"; git log -1 --format='commit %H tree %T'; if [ "$side" = candidate ]; then test "$(git rev-parse HEAD^{tree})" = 'f9761736d1e46013bb61d7246f888743045be2eb'; export VB_RIG_CANDIDATE=1; else test "$(git rev-parse HEAD)" = '7b0b129d93d28b31add34706f6c5cbf5d4af8bde'; export VB_RIG_CANDIDATE=0; fi; node tests/review-halden-rig-matched.cjs "$PROFILE") > "qa-results/$side.log" 2>&1 || rc=1
+            cat "qa-results/$side.log"
+          done
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rig-matched-${{ matrix.profile }}
+          path: |
+            qa-results/
+            control/tests/shots/
+            candidate/tests/shots/
+          if-no-files-found: ignore
