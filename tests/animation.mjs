@@ -23,7 +23,9 @@ close(j.foreL.position.y, -RIG.upper); close(j.shinL.position.y, -RIG.thigh); cl
   const { WASP_GRIP, WASP_PEG } = await import('../js/vehicle-rig-points.js');
   const rig = makePerson(LOOKS.hero), inner = new THREE.Group();
   inner.add(rig);
-  rig.position.set(0, -.16, .35);
+  // Production player.js boarding places Wasp rig at [0, seatY - .62, .25], not the skycar .35.
+  const { VEH } = await import('../js/ships.js');
+  rig.position.set(0, VEH.wasp.seatY - .62, .25);
   rig.rotation.y = Math.PI;
   G.mode = 'fly';
   G.player = { rig };
@@ -43,7 +45,13 @@ close(j.foreL.position.y, -RIG.upper); close(j.shinL.position.y, -RIG.thigh); cl
       assert(footError < .045, `Wasp ${label} foot misses by ${footError.toFixed(3)} m at bank ${bank}`);
     }
   }
-  G.player = G.veh = null;
+  // The last Wasp contact pose releases on normal dismount; never apply it to another seated craft.
+  G.mode = 'foot'; G.veh = null;
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.wasp, 'the contact pose eases out instead of jumping');
+  for (let f = 0; f < 90; f++) animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.wasp, null, 'released contacts cannot affect the next ride');
+  G.player = null;
 }
 
 // Data: whole frames, finite, small angles, loops that close.

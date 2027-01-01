@@ -52,7 +52,7 @@ run(async p => {
     }
     B.key('KeyW', false); B.key('KeyS', true); B.sim(1); B.key('KeyS', false);
     VB.draw();
-    return { bank, hand, foot, images, memory: { ...VB.renderer.info.memory }, draws: VB.renderer.info.render.calls, triangles: VB.renderer.info.render.triangles };
+    return { bank, hand, foot, images, touch:B.used, blocked:B.blocked, memory: { ...VB.renderer.info.memory }, draws: VB.renderer.info.render.calls, triangles: VB.renderer.info.render.triangles };
   }, record);
   const { images, ...measure } = banked;
   if (record) {
@@ -61,6 +61,8 @@ run(async p => {
     images.forEach((image, i) => writeFileSync(`${folder}/frame-${String(i).padStart(3, '0')}.png`, Buffer.from(image, 'base64')));
   }
   p.ok(banked.bank > .15 && banked.hand < .045 && banked.foot < .05, 'contacts hold while the vehicle banks ' + JSON.stringify(measure));
+
+  if (phone) p.ok(banked.touch?.stick && banked.touch?.thr && !Object.values(banked.blocked || {}).some(Boolean), 'actual visible touch steering and throttle used ' + JSON.stringify({used:banked.touch,blocked:banked.blocked}));
 
   // Reposition the same craft over the known clear pad for the existing Set down action.
   await p.evaluate(() => {
