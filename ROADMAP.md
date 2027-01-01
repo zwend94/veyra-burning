@@ -174,6 +174,10 @@ Four additional optional ordinary Wayfarer service/social lessons: merchant buyb
 
 Combined wayfarer-services desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
 
+Four additional optional Wayfarer capital lessons (#659) cover a real deck waypoint, occupied captain’s chair, safe deck return and successful interplanetary passage. Twenty-three replayable exercises total; staged owned-fleet desktop/touch and native pass. No full historical prologue or physical-device completion claimed.
+
+Historical Phase IV (#661): the optional borrowed Hush rehearsal requires genuine Pull and Push displacement against the original relay attackers, preserves the subsequent defense and canonical outcome, and isolates historical equipment/credits. Native and staged desktop/touch pass; full fresh campaign and physical-device acceptance remain open.
+
 
 Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
 
