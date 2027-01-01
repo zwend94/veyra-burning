@@ -1,5 +1,17 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Visual overhaul, part 3: live displays, 2026-12-31
+
+Branch `feature/visual-overhaul-3-live-displays`, draft PR, not merged or deployed. Independent of parts 1, 2 and 4; part 5 (capital bridges) is built on it.
+
+- `js/display-pages.js` makes the pages as plain data from the systems that own them (`economy.js`, `commerce.js`, `contracts.js`, the journal's read model, the parked ship, `dockDecision`). Nothing is stored and nothing is invented.
+- `js/live-displays.js` draws them: one 1024 atlas, one mesh, one draw for every screen in sight. The best placed seven hold a cell, one cell is redrawn a tick at most, and only when its words change.
+- `js/world-screens.js` says where they hang, and raises one public board by the landing place you are at, on clear ground away from pads, people and doors. Interacting opens the existing missions list; closing it goes on from there.
+- To add a screen: `addDisplay({ id, zone, pos, yaw, w, h, pages })`.
+- Zenith coverage: its own market boards already read live prices, so its halls keep them.
+- Evidence: [QA](QA_REPORT.md#live-displays-2026-12-31).
+
+
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).

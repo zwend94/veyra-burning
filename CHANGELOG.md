@@ -9,6 +9,10 @@
 
 # Changelog
 
+## Unreleased: screens that tell you something
+- Landing pad terminals, street kiosks, district consoles and dock walls now show the running game: your parked ship, the counter's prices, what a shop has on its shelf, work on offer nearest first, public notices, ports within reach and landing places with the way to them.
+- A public board stands by each landing place. Read it to open the full list of missions.
+
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 
 - The eleven planned capital hulls (Pathfinder through Eternity) no longer read as bare boxes: every structural block now carries a framed cap and corner posts, and Imperium's four industrial blocks are bridged by catwalks and conduit runs instead of floating over open gaps ([before and after](docs/asset-fidelity/capital-hull-panels/before-after.jpg), software Chromium). Purely cosmetic and bounded: no new collision, room clearance and byte budget unchanged (`node tests/capital-hulls.mjs`).
