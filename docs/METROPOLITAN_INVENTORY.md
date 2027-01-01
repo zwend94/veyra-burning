@@ -41,9 +41,9 @@ Entity IDs are inventory identifiers assigned by this document; they are not gam
 | MET-H03 | Halden | `js/shop-portal.js:72–103` | functional | Night Bunks: 45 credit rest, saves via existing snapshot; blocked during crossings, prologue and heat. | None found for the stated rule. | Existing `G.api.save` and `heal` | P2 | Duet |
 | MET-H04 | Halden | `js/shop-portal.js:104–122` | partial | Pell Freight opens a dispatch room (`dispatch:true`). | Dispatch content and trade were not audited in this pass. | `openCommerceInterior` | P1 (verify) | Duet |
 | MET-H05 | Halden | `js/shop-portal.js:28` (`SERVICE_SHUTTERS`), `:38` (skip), `js/looks.js:4–22` (signs) | decorative, inaccessible | Three signs on the street: KEYS CUT, STEAM WASH, PAWN & LOAN. The code deliberately creates no handle for them. | Every one is a visible promise with nothing behind it. The file says services are "explicitly unactivated". | None; a wired service needs a design decision | **P0** | Duet decision; Dot review |
-| MET-H06 | Halden | `js/districts.js:316–323` (`nativePortals`), `:91` (`kit`) | functional (shell) | Each shop-kit face gets a door site, a collision shutter and an entry point. Default kit applies because Halden has no `kit` override. | Exact count of Halden doors was not established without a browser run. | `nativePortals` | P2 | Duet |
+| MET-H06 | Halden | `js/districts.js:316–323` (`nativePortals`), `:91` (`kit`) | functional (shell) | The seeded build has 48 door sites, each with a collision shutter and entry point. Fifteen sign types are instantiated: 45 portals have handlers for retail, bunks or freight; KEYS CUT and STEAM WASH account for the other three shutter-only sites. | PAWN & LOAN is present in the sign pool but is not instantiated by this seed. Exterior shutters are solid; enterable rooms are virtual/portal interiors. | `nativePortals` | P2 | Duet |
 | MET-H07 | Halden | `js/shop-portal.js:123–167` (`rowKiosks`), `js/concord-rows.js:224` | functional | Ten native kiosks in Concord Rows. Test `tests/shop-portal.mjs` confirms separate receipts. | Kiosk interiors reuse the same four looks. | `initRowKiosks` | P2 | Duet |
-| MET-H08 | Halden | `tests/cantina.cjs`, `tests/npc.cjs` | unresolved | Named in the route's gameplay checks. | Source for the cantina and NPC was not audited in this pass. | n/a | **P0 (audit)** | Duet |
+| MET-H08 | Halden | `js/districts.js:395–418`; `tests/cantina.cjs`; `tests/npc.cjs` | functional | The Broken Compass is a solid, furnished cantina with a counter, booths, dice area, Saltwind nook and four NPCs: Brannik, Tamsin, Fennimore and Ressa. The browser check plays Mission 1 through Brannik and Tamsin into a winnable fight; the NPC check attacks nearby named and ordinary people. | No browser rerun was performed in this audit. The named NPCs are invulnerable, and ordinary townsfolk are damageable. | `districts.js` `PLACE.a`, named-NPC and crowd systems | P2 (regression guard) | Duet; QA Dot |
 | MET-H09 | The Hollow | `js/looks.js` (no `hollow` entry); `docs/HANDOFF.md:283` | missing | Place exists; drawn by default rules. | No urban look or kit; the handoff records this as uncovered. | `js/looks.js` template | P3 | Duet |
 
 ### Sovereign Court and the other principal districts
@@ -91,7 +91,8 @@ Entity IDs are inventory identifiers assigned by this document; they are not gam
 | Entity ID | District | Source | Class | Existing functionality | Missing functionality | Reusable implementation | Priority | Workstream |
 |---|---|---|---|---|---|---|---|---|
 | MET-E01 | All districts | `js/districts.js:177–186` (`tree`) | primitive vegetation | Cylinder trunk with three leaf masses; the fallback whenever a district has no urban kit. | Not a species or a silhouette; repeats across districts. | `street-tree` GLB (`assets/manifest.json`) | P2 | asset pipeline |
-| MET-E02 | Footings, Hollow, Sump | not audited in this pass | unresolved | n/a | n/a | n/a | n/a | Duet |
+| MET-E02 | Footings | `js/footings.js:1–20`, `:114–136`, `:220–242` | functional, inaccessible (some businesses) | Street district under the Sump with four streets, five two-way lift endpoints, NPCs, stalls, Braxton's kiosk, dining seating and Ratchet yard. Sump–Footings, Silt and Undercroft links are live; the east wall opens to Long Drain Road. | Ground-floor tenements are solid shuttered shells. Four open stalls have no merchant. The Ratchet shack is solid outside with one drawn door. The Sump supply lift closes during the Floor ending while Silt/Undercroft remain available. | `footings.js`, `initFootLifts`, `drain-road.js` | P2 | Duet |
+| MET-E03 | Zenith | `js/zenith-pavilions.js:3–38`, `:42–123`; `js/main.js:898–941` | functional, partial | Five decks have 15 pavilion interactions wired to existing interfaces (shops, games, fitting, garage, map, journal and contracts), 10 genuinely open-entry rooms and 11 retail bays. Three public pavilion shops and six interior market shops are registered. Front/rear express lifts select decks or hangar; Spindle links Anchorage. | Eleven retail bays are not all merchants: only six market shops are registered. Room decoration is shared across categories, and some walls/fixtures are still purpose-specific primitive geometry. No browser/device run in this pass. | `ZENITH_PAVILIONS`, `ZENITH_ALL_SHOPS`, `main.js` pavilion actions | P2 | Duet; asset pipeline |
 
 ## Cross-cutting findings
 
@@ -105,14 +106,12 @@ Entity IDs are inventory identifiers assigned by this document; they are not gam
 ## Priority order for the opening route
 
 1. **P0.** MET-H05: decide whether the three signs get a service or a plain sign. This is a design decision for Duet; this document does not make it.
-2. **P0 (audit).** MET-H08: read the cantina and NPC sources and record them here. They are named in the route's checks.
-3. **P1.** MET-H04 verify the Pell Freight dispatch, then MET-R01 and MET-R07, which sit on the arrival route.
+2. **P1.** MET-H04 verify the Pell Freight dispatch, then MET-R01 and MET-R07, which sit on the arrival route.
 
 ## Unresolved coverage
 
-- No browser run or device test: cantina, NPC, Halden doors and Dominion counters are listed from code and node output only.
-- Footings, Silt, Undercroft and Deeps (MET-E02) are outside this pass.
-- Zenith interiors (`js/zenith-interiors.js`) are outside this pass.
-- The Halden door count (MET-H06) was not counted; it needs a running game or a seeded layout probe.
+- No browser run or device test. Halden doors were counted by a seeded builder probe; cantina/NPC functionality is from source and existing browser-test intent, not a rerun.
+- Silt, Undercroft and Deeps beyond the Footings connection points remain outside this pass.
+- Zenith was audited from pavilions, interior geometry and action wiring, not a browser/device run.
 - The draft register in [#678](https://github.com/zwend94/veyra-burning/pull/678) is not on `main`; only its existence was used as a reference.
 - No GitHub issue named "Terra" or for the integrator exists in this repository at the time of writing. The coordination register that names the integrator is [DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md).
