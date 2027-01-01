@@ -1,6 +1,6 @@
 // Replay the real Lantern Section cast interaction at a staged Zenith checkpoint.
 const { mkdirSync, writeFileSync } = require('node:fs'), { run } = require('./lib.cjs');
-const record = process.argv.includes('record');
+const record = process.argv.includes('record'), phone = process.argv.includes('phone');
 run(async p => {
   await p.evaluate(async () => {
     const { KINDS } = await import('/js/convergence-state.js');
@@ -26,7 +26,8 @@ run(async p => {
     return document.querySelector('.prompt')?.textContent;
   });
   p.ok(/Alis Denn/.test(setup), 'Alis interaction visible ' + setup);
-  await p.keyboard.press('KeyE');
+  if (phone) await p.locator('#touch [data-act=act]').tap();
+  else await p.keyboard.press('KeyE');
   await p.sim(.3);
   const result = await p.evaluate(record => {
     const { g, lio } = castWitness, images = [], clips = new Set();
@@ -49,9 +50,9 @@ run(async p => {
     && result.lio === null && result.lioDistance > 14,
     'the nearby speaker gestures and the distant actor keeps the Low fallback ' + JSON.stringify({ clips: result.clips, lio: result.lio, lioDistance: result.lioDistance }));
   if (record) {
-    const path = 'tests/shots/animation-cast';
+    const path = 'tests/shots/animation-cast' + (phone ? '-phone' : '-desktop');
     mkdirSync(path, { recursive: true });
     result.images.forEach((img, i) => writeFileSync(`${path}/frame-${String(i).padStart(3, '0')}.png`, Buffer.from(img, 'base64')));
   }
-}, { w: 844, h: 474, freePointer: true, init: ["localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }))"] })
+}, { w: 844, h: phone ? 390 : 474, touch: phone, tap: phone, freePointer: true, init: ["localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }))"] })
   .catch(e => { console.error(e); process.exit(1); });
