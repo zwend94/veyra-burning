@@ -72,6 +72,22 @@ const SEATS = {
   glass: 'Ngozi takes new members when the market is short of backs, which is always.',
 };
 
+// The same native contract names and membership/rank rule drive both the
+// representative's repeatable work slate and the pause/map read model.
+const WORK_TITLES = {
+  kindling: ['Dead drops', 'Break the picket'],
+  dominion: ['Unlicensed collectors', 'The revenue barge'],
+  syndicate: ['Collections', 'The quiet lane'],
+  traders: ['The stall round', 'See the hauler home'],
+};
+export function factionWorkOffers(f) {
+  const d = F.FACTION[f], rank = F.rankOf(f);
+  if (!d || !rank) return [];
+  return WORK_TITLES[f].slice(0, Math.min(rank, 2)).map((title, i) => ({
+    kind: `fac_${f}${i + 1}`, title, who: d.rep, faction: f, rank: i + 1,
+  }));
+}
+
 export function createFactionLife(H) {
   const { step, kill, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob, smuggle, onJoin, CITY, PNAME } = H;
   const toughs = (b, id, n) => b.troops(['thug', 'thug', 'marksman'], 'pirate', around(posOf(id), n, 9));
@@ -83,34 +99,34 @@ export function createFactionLife(H) {
       return b.ships('scrapper', 'pirate', n, off(c, 200, 40, 100), { spread: 90, target: s.d.ward[0] });
     }, fail: s => (gone(s.d.ward) ? lost : null) });
   };
-  const contract = (f, rank, title, base, desc, steps) => ({ title, reward: worth(base, 1200), desc, steps, win: () => F.serve(f), faction: f, rank });
+  const contract = (f, rank, base, desc, steps) => ({ title: WORK_TITLES[f][rank - 1], reward: worth(base, 1200), desc, steps, win: () => F.serve(f), faction: f, rank });
 
   const jobs = {
     fac_kindling1(r) {
       const d = pick(CITY, r);
-      return contract('kindling', 1, 'Dead drops', 260, `Three message drops in ${PNAME[d]} need emptying before a patrol does it.`, () => {
+      return contract('kindling', 1, 260, `Three message drops in ${PNAME[d]} need emptying before a patrol does it.`, () => {
         const at = spots(d, r, 3);
         return [landAt(d, `Set down in ${PNAME[d]}`), visit(step, 'Empty the three drops', 'Drop', 'Open the drop', at),
           loseHeat('A patrol saw the last one. Shake them', { start: () => G.api.addHeat(1.5) })];
       });
     },
     fac_kindling2() {
-      return contract('kindling', 2, 'Break the picket', 600, 'A Dominion picket is sitting on the courier lane by the Karrow Belt. Move it.', () => [
+      return contract('kindling', 2, 600, 'A Dominion picket is sitting on the courier lane by the Karrow Belt. Move it.', () => [
         kill('Destroy the picket ships', { zone: 'space', range: 1200, at: () => off(posOf('belt'), -600, 100, 300), label: 'Picket',
           spawn: b => [...b.ships('lancet', 'dominion', 3, off(posOf('belt'), -600, 100, 300), { spread: 120 }), ...b.ships('halberd', 'dominion', 1, off(posOf('belt'), -640, 130, 380))] })]);
     },
     fac_dominion1(r) {
       const d = pick(CITY, r);
-      return contract('dominion', 1, 'Unlicensed collectors', 260, `Somebody is collecting fees in ${PNAME[d]} without a licence. The office objects to the competition.`, () => [
+      return contract('dominion', 1, 260, `Somebody is collecting fees in ${PNAME[d]} without a licence. The office objects to the competition.`, () => [
         landAt(d, `Set down in ${PNAME[d]}`), kill('Put the collectors out of business', { zone: 'city', range: 120, at: () => posOf(d), label: 'Collectors', spawn: b => toughs(b, d, 4) })]);
     },
     fac_dominion2() {
-      return contract('dominion', 2, 'The revenue barge', 600, 'A Dominion revenue barge is limping past Cinder with raiders on it. See it through.', () => [
+      return contract('dominion', 2, 600, 'A Dominion revenue barge is limping past Cinder with raiders on it. See it through.', () => [
         guard('Keep the barge alive', 'cinder', 'freighter', 'Revenue barge', 4, 'The barge is gone. So is the revenue.')]);
     },
     fac_syndicate1(r) {
       const d = pick(CITY, r);
-      return contract('syndicate', 1, 'Collections', 260, `Two accounts in ${PNAME[d]} are overdue. Someone else may also want them.`, () => {
+      return contract('syndicate', 1, 260, `Two accounts in ${PNAME[d]} are overdue. Someone else may also want them.`, () => {
         const at = spots(d, r, 2);
         return [landAt(d, `Set down in ${PNAME[d]}`), visit(step, 'Call on the two accounts', 'Account', 'Speak to the debtor', at),
           kill('Another collector objects', { zone: 'city', range: 120, at: () => posOf(d), label: 'Rival collectors', spawn: b => toughs(b, d, 4) })];
@@ -118,15 +134,15 @@ export function createFactionLife(H) {
     },
     fac_syndicate2(r) {
       const run = smuggle(r);
-      return contract('syndicate', 2, 'The quiet lane', 650, 'Unstamped crates, Cinder Dock to the city, past the scan patrol.', run.steps);
+      return contract('syndicate', 2, 650, 'Unstamped crates, Cinder Dock to the city, past the scan patrol.', run.steps);
     },
     fac_traders1(r) {
       const a = pick(CITY, r), b = pick(CITY.filter(c => c !== a), r), c = pick(CITY.filter(c => c !== a && c !== b), r);
-      return contract('traders', 1, 'The stall round', 280, `Stock for two stalls: load in ${PNAME[a]}, drop at ${PNAME[b]} and ${PNAME[c]}.`, () => [
+      return contract('traders', 1, 280, `Stock for two stalls: load in ${PNAME[a]}, drop at ${PNAME[b]} and ${PNAME[c]}.`, () => [
         landAt(a, `Load on foot in ${PNAME[a]}`), landAt(b, `First drop: ${PNAME[b]}`), landAt(c, `Second drop: ${PNAME[c]}`)]);
     },
     fac_traders2() {
-      return contract('traders', 2, 'See the hauler home', 620, 'A market hauler is crawling past Old Sorrow with company.', () => [
+      return contract('traders', 2, 620, 'A market hauler is crawling past Old Sorrow with company.', () => [
         guard('Keep the hauler alive', 'sorrow', 'freighter', 'Market hauler', 4, 'The hauler broke up. Ngozi will remember.')]);
     },
   };
@@ -152,9 +168,11 @@ export function createFactionLife(H) {
   function work(f) {
     const d = F.FACTION[f];
     const offer = kind => offerJob(d.repName, d.short, 'Faction work.', makeJob(kind));
-    if (F.rankOf(f) < 2) return offer(`fac_${f}1`);
+    const slate = factionWorkOffers(f);
+    if (!slate.length) return;
+    if (slate.length === 1) return offer(slate[0].kind);
     choose(d.repName, d.short, 'Two things on the slate.', [
-      ...[1, 2].map(n => ({ t: jobs[`fac_${f}${n}`](Math.random).title, f: later(() => offer(`fac_${f}${n}`)) })), { t: 'Not today', f: later() }]);
+      ...slate.map(o => ({ t: o.title, f: later(() => offer(o.kind)) })), { t: 'Not today', f: later() }]);
   }
   const resign = f => choose(F.FACTION[f].repName, F.FACTION[f].short, 'Leaving costs you standing with us, and your service is struck. Certain?', [
     { t: 'Yes, I am done', f: later(() => { const r = F.leave(f); for (const l of r.lines) toast(l, 'bad'); G.api.save(); }) }, { t: 'No', f: later() }]);
@@ -213,5 +231,5 @@ export function createFactionLife(H) {
     return out;
   }
 
-  return { jobs, deeds, services, update, talk };
+  return { jobs, deeds, services, offers: () => F.IDS.flatMap(factionWorkOffers), update, talk };
 }

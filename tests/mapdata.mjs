@@ -276,5 +276,28 @@ open({zone:'test-orbit',places:[{...remote,travel:false}],player:{x:0,y:0,z:0,la
 const docked=QA('.map .places li')[0]; docked.click();
 ok(!docked.querySelectorAll('button').length&&/not available/.test(Q('.pick').textContent),'unavailable interplanetary passage remains informative but cannot travel');ui.close();
 
+// Focused mission card: same model and waypoint action on compact portrait
+// and landscape charts. Native state/contract only; actual clipped action
+// hit-testing and scrolling are independently covered by the browser fixture.
+for (const [w, h] of [[390, 844], [844, 390]]) {
+  W = w; H = h; globalThis.innerWidth = W; globalThis.innerHeight = H;
+  sizes['chart'] = [w - 12, h - 150]; sizes['panel-list'] = [330, h - 170]; sizes['layers'] = [80, 34];
+  const offer = { id: 'offer:fac_traders1', cls: 'side', role: 'offer', title: 'The stall round', giverName: 'Ngozi', x: hx.x, y: 0, z: hx.z, layer: 'street' };
+  way = null; open({ missionPins: [offer], focusPin: offer.id });
+  const panel = Q('.panel-list'), detail = Q('.pick');
+  ok(panel.dataset.selectedMission === 'true' && panel.dataset.missionList === 'false' && detail.dataset.kind === 'mission' && !detail.hidden && /The stall round/.test(detail.textContent), 'compact chart opens the focused mission card: ' + w + 'x' + h);
+  if (w === 390) ok(panel.dataset.sheet === 'open', 'portrait mission selection opens its larger sheet');
+  detail.querySelectorAll('button').find(b => b.textContent === 'Clear').click();
+  ok(panel.dataset.selectedMission === 'false' && panel.dataset.missionList === 'true' && detail.hidden && !Q('.mission-pins').hidden, 'Clear restores the priority mission list');
+  const missionTab = QA('.filters button').find(b => b.textContent === 'Missions');
+  missionTab.click(); ok(panel.dataset.missionList === 'false' && Q('.mission-pins').hidden && !Q('.places').hidden, 'turning Missions off restores ordinary destinations');
+  missionTab.click(); ok(panel.dataset.missionList === 'true' && !Q('.mission-pins').hidden, 'turning Missions on restores the scrollable mission list mode');
+  const pickOffer = QA('.mission-pins button').find(b => b.textContent.includes('The stall round'));
+  pickOffer.click();
+  ok(panel.dataset.selectedMission === 'true' && panel.dataset.missionList === 'false' && !detail.hidden, 'reselecting from the existing mission list restores card priority');
+  detail.querySelectorAll('button').find(b => b.textContent === 'Set waypoint').click();
+  ok(way?.label === offer.title && way.x === offer.x && way.y === offer.y && way.z === offer.z && !Q('.map'), 'mission pin retains exact coordinates and closes via the ordinary waypoint action');
+}
+
 console.log(bad ? `${bad} FAILED` : 'all passed');
 process.exit(bad ? 1 : 0);
