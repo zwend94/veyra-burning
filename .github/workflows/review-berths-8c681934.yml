@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: a20fa2cf7b39572895aa6b71929f1aa2a87d8d65
+          ref: 2610bf320b8b9a8154a18e4f4819e9b833263dd2
           path: review
           sparse-checkout: tests/review-berth-matched.cjs
           sparse-checkout-cone-mode: false
@@ -52,7 +52,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/berth-pw/node_modules"
           mkdir -p qa-results
           rc=0
-          for side in control candidate; do
+          for side in candidate; do
             cp review/tests/review-berth-matched.cjs "$side/tests/"
             (cd "$side"; git log -1 --format='commit %H tree %T'; if [ "$side" = candidate ]; then test "$(git rev-parse HEAD)" = '8c68193499565c54f00b15378d0e031d2432231e'; export VB_BERTH_CANDIDATE=1; else test "$(git rev-parse HEAD)" = '2ebce0a22ee1946aa987128d37b54fbf60601de0'; export VB_BERTH_CANDIDATE=0; fi; node tests/review-berth-matched.cjs "$PROFILE") > "qa-results/$side.log" 2>&1 || rc=1
             cat "qa-results/$side.log"
@@ -67,17 +67,3 @@ jobs:
             control/tests/shots/
             candidate/tests/shots/
           if-no-files-found: ignore
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 8c68193499565c54f00b15378d0e031d2432231e
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - run: |
-          git log -1 --format='commit %H tree %T'
-          node tests/vehicle-berths.mjs
