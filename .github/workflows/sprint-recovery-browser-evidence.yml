@@ -13,8 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: figure-corrected, revision: d8817ebd421ae651b1189b4393b2898ef22ca7c8, tree: d888fe8fd284705bed2bba1ec724c194decf4e76, kind: figure, profile: desktop}
-          - {id: figure-corrected-baseline, revision: d8817ebd421ae651b1189b4393b2898ef22ca7c8, tree: d888fe8fd284705bed2bba1ec724c194decf4e76, kind: figure-baseline, profile: desktop}
+          - {id: sequenced-gait-desktop, revision: db26ad0d398d2af483d7c71416fedb424680ab41, tree: 5af2e980b2e7bcac72440e1514f3129cdb378cf1, kind: gait, profile: desktop}
+          - {id: sequenced-gait-phone, revision: db26ad0d398d2af483d7c71416fedb424680ab41, tree: 5af2e980b2e7bcac72440e1514f3129cdb378cf1, kind: gait, profile: phone}
+          - {id: sequenced-cast-desktop, revision: db26ad0d398d2af483d7c71416fedb424680ab41, tree: 5af2e980b2e7bcac72440e1514f3129cdb378cf1, kind: cast, profile: desktop}
+          - {id: sequenced-cast-phone, revision: db26ad0d398d2af483d7c71416fedb424680ab41, tree: 5af2e980b2e7bcac72440e1514f3129cdb378cf1, kind: cast, profile: phone}
+          - {id: sequenced-crew-desktop, revision: db26ad0d398d2af483d7c71416fedb424680ab41, tree: 5af2e980b2e7bcac72440e1514f3129cdb378cf1, kind: crew, profile: desktop}
+          - {id: sequenced-crew-phone, revision: db26ad0d398d2af483d7c71416fedb424680ab41, tree: 5af2e980b2e7bcac72440e1514f3129cdb378cf1, kind: crew, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
