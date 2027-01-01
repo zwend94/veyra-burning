@@ -12,6 +12,7 @@ import { liftLane } from './metro-plan.js';
 import { cityCellReserved } from './city-reservations.js';
 import { updateFacades, releaseFacades } from './district-facades.js';
 import { createStaticDormancy } from './static-buffers.js';
+import { createCityDetailResidency } from './city-detail-residency.js';
 import { retireGpuResource } from './gpu.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
@@ -24,11 +25,28 @@ const sleepingCity = createStaticDormancy({
   releaseGpu: retireGpuResource,
   onError: error => globalThis.VBTelemetry?.capture('city-static-archive', error),
 });
+const detailError = error => globalThis.VBTelemetry?.capture('city-detail-archive', error);
+const sleepingDetails = createCityDetailResidency({
+  archiveFor: allowed => createStaticDormancy({
+    canSuspend: () => G.zone==='city' && root.visible && allowed(),
+    releaseGpu: retireGpuResource, onError: detailError,
+  }),
+  onError: detailError,
+});
+export const cityDetailMemory=()=>sleepingDetails.stats();
+export function tickCityDetailMemory(eye, {ground, speed, flightBoost, thermal}) {
+  if(G.zone==='city')sleepingDetails.tick({places:G.places,eye,scene:root.parent??root,ground,speed,flightBoost,thermal});
+}
+export function ensureCityDetailVisible(detail){sleepingDetails.ensureVisible(detail);}
+export function ensureCityDetailsDrawn(){if(G.zone==='city')sleepingDetails.beforeDraw();}
 export const cityStaticMemory = () => sleepingCity.stats();
 export function restoreCityStatics() { sleepingCity.resume(); }
 export function prepareCityStatics() { return sleepingCity.active ? sleepingCity.resumeAsync() : true; }
 export function archiveCityStatics() {
-  sleepingCity.suspend(G.places.filter(p => p.zone === 'city' && p.group).map(p => p.group), root.parent ?? root);
+  // Already dormant detail records change owner without expanding or
+  // copying them. The ordinary exact city restore now covers both.
+  sleepingDetails.transferInto(sleepingCity);
+  sleepingCity.suspend(G.places.filter(p => p.zone === 'city' && p.group).map(p => p.group), root.parent ?? root, {extend:true});
 }
 export const env = { night: { value: 0 }, sunDir: { value: V3(0, 1, 0) }, fogCol: new THREE.Color(), t: 0.70 }; // t: 0 noon .25 dusk .5 midnight .75 dawn
 

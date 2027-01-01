@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 80db2703e82de1d4cc88207fc643d37fd801e717
+          ref: 7c226345b295da7f2d07aa7a707eb20bb4b50d8e
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -45,7 +45,7 @@ jobs:
           git log -1 --format='%H %T'
           WAYFARER_BASELINE=1 node tests/wayfarer-hierarchy.cjs ${{ matrix.profile }}
           rm tests/wayfarer-hierarchy.cjs
-          git checkout --detach 80db2703e82de1d4cc88207fc643d37fd801e717
+          git checkout --detach 7c226345b295da7f2d07aa7a707eb20bb4b50d8e
           git log -1 --format='%H %T'
           node tests/wayfarer-hierarchy.cjs ${{ matrix.profile }}
           if [ "${{ matrix.profile }}" != portrait ]; then
@@ -66,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 80db2703e82de1d4cc88207fc643d37fd801e717
+          ref: 7c226345b295da7f2d07aa7a707eb20bb4b50d8e
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
