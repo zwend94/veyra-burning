@@ -89,18 +89,25 @@ const mib=v=>Number.isFinite(v)?+(v/1048576).toFixed(2):null;
   for(let i=0;i<400&&VB.G.mode==='auto';i++){VB.step(1/30);if(i%12===0)await wait(0);}
   if(VB.G.mode!=='fly'||VB.G.veh!==ship)throw Error('ordinary dock launch did not finish');
   ship.pos.copy(world.center);ship.pos.y+=world.entryRadius-10;ship.vel.set(0,0,0);
-  let last=performance.now(),gaps=[],steps=[],frames=0;
+  const City=await import('/js/city.js'),renderer=VB.renderer,originalRender=renderer.render;
+  let last=performance.now(),gaps=[],steps=[],frames=0,drawn=0,opaqueSkipped=0,renderCount=0;
+  renderer.render=function(...args){renderCount++;return originalRender.apply(this,args);};
   const timer=setInterval(()=>{const now=performance.now();gaps.push(now-last);last=now;},10);
   const start=performance.now();
   try{for(let i=0;i<800&&(VB.G.zone!=='city'||VB.G.crossing);i++){
-   const t=performance.now();VB.step(1/60);steps.push(performance.now()-t);if(i%6===0){VB.draw();frames++;}await wait(10);
-  }}finally{clearInterval(timer);}
+   const t=performance.now();VB.step(1/60);steps.push(performance.now()-t);if(i%6===0){
+    const n=renderCount,fade=document.querySelector('.fade');
+    const covered=City.cityStaticMemory?.().pending&&fade?.classList.contains('on')&&Number(getComputedStyle(fade).opacity)>=.999;
+    VB.draw();frames++;if(renderCount>n)drawn++;else if(covered)opaqueSkipped++;
+    if(covered&&renderCount!==n)throw Error('submitted invisible orbital draws during fully covered city restoration');
+   }await wait(10);
+  }}finally{clearInterval(timer);renderer.render=originalRender;}
   const quantile=(data,q)=>{data.sort((a,b)=>a-b);return +(data[Math.max(0,Math.ceil(data.length*q)-1)]??0).toFixed(2);};
-  return {zone:VB.G.zone,crossing:!!VB.G.crossing,mode:VB.G.mode,elapsedMs:performance.now()-start,frames,
+  return {zone:VB.G.zone,crossing:!!VB.G.crossing,mode:VB.G.mode,elapsedMs:performance.now()-start,frames,drawn,opaqueSkipped,
    eventLoop:{count:gaps.length,p50:quantile(gaps,.5),p95:quantile(gaps,.95),p99:quantile(gaps,.99),max:quantile(gaps,1)},
    jsStep:{count:steps.length,p50:quantile(steps,.5),p95:quantile(steps,.95),p99:quantile(steps,.99),max:quantile(steps,1)}};
  });
- console.log('DESCENT '+JSON.stringify(crossing));assert.equal(crossing.zone,'city');assert.equal(crossing.crossing,false);assert.equal(crossing.mode,'fly');assert(crossing.frames>0);assert(await witness(false),'actual return restores the same six geometry objects, bounds, attributes and bytes');
+ console.log('DESCENT '+JSON.stringify(crossing));assert.equal(crossing.zone,'city');assert.equal(crossing.crossing,false);assert.equal(crossing.mode,'fly');assert(crossing.frames>0&&crossing.drawn>0);assert(await witness(false),'actual return restores the same six geometry objects, bounds, attributes and bytes');
  await spawn('halden','city');const returned=await sample('staged city');assert.equal(returned.cityVisible,true);if(!control)assert.equal(returned.archive.attributes,0);
  // A rapid asynchronous departure followed by checkpoint recovery must not
  // leave a stale packing task alive or expose a partially detached city.

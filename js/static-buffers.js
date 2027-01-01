@@ -247,7 +247,7 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
       if (restoring!==job) return;
       job.timer=null;const started=now();
       try {
-        for(let blocks=0;records.length&&blocks<4&&(blocks===0||now()-started<3);blocks++){
+        for(let blocks=0;records.length&&blocks<16&&(blocks===0||now()-started<3);blocks++){
           if(!job.work){job.work=restoreWork(records[0]);if(!job.work){records.shift();continue;}}
           if(restoreBlock(job.work)){job.work=null;records.shift();}
         }

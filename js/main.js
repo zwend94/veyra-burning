@@ -618,6 +618,8 @@ function resetPreludePilot() {
 }
 function respawn() { if (prologue.active) { prologue.retry(); lock(); return; } P.alive = true; P.hp = P.maxHp; P.since = 9; fleet.sweep(); clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { if (prologue.active) return prologue.retry(); const pl = recoveryPlace() || savedPlace(G.places, 'halden', 'city'); if (pl.zone !== G.zone) return spawnAt(pl.id, pl.zone); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
+// Rendering may rest only during the fully opaque part of a city archive restore.
+let cityRestoreCover = null;
 async function crossing(route) {
   const v = G.veh, from = G.zone, session = G.flags;
   if (!route || zones.blocked(route.zone) || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
@@ -635,8 +637,12 @@ async function crossing(route) {
     // archive blocks. No city mesh is exposed until all bytes are restored.
     if (route.zone === 'city') {
       restoringCity = true;
-      const restored = prepareCityStatics();
-      if (restored !== true && (!await restored || G.flags !== session || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
+      const cover = {};
+      cityRestoreCover = cover;
+      try {
+        const restored = prepareCityStatics();
+        if (restored !== true && (!await restored || G.flags !== session || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
+      } finally { if (cityRestoreCover === cover) cityRestoreCover = null; }
     }
     if (route.launchClamp != null) v.pos.y = route.launchClamp;
     const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
@@ -1364,7 +1370,16 @@ function relight(dt = 0) {
   footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors() || (G.mode === 'foot' && orbitFor(G.zone))) studioLight(); // a hangar bay is a lit room, not open sky
 }
 const sunC = new THREE.Color();
-const draw = () => deck.world(drawScene);
+const draw = () => {
+  // The original transition is already black. Avoid submitting invisible
+  // orbital geometry while the archive yields; gameplay step/timers continue.
+  // A cancelled or partially transparent fade always draws as before.
+  if (cityRestoreCover && G.crossing) {
+    const cover = document.querySelector('.fade');
+    if (cover?.classList.contains('on') && Number(getComputedStyle(cover).opacity) >= .999) return;
+  }
+  return deck.world(drawScene);
+};
 function drawScene() {
   syncWalkingPresentation(); // restore live presentation even during a modal/cinematic draw transition
   // Compact city LOD is tied to the actual render camera, including aerial
