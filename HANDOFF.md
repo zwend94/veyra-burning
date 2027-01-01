@@ -840,3 +840,13 @@ Preserve author model bytes, 12 shards and 12 environments, 273 tier files (91 m
 Branch `feature/halden-infrastructure-navigation`, exact runtime candidate `4611779`, is a draft and is not merged or deployed. It fixes pedestrian local routing from the supported Halden east-pad spawn to the existing Concord Road and composes lower, upper and rooftop Dominion destinations through the existing `metroRoute`/lift authority. The candidate also retains vehicle landing-pad exclusion.
 
 Preserve the draft scope: no merchants, NPC behavior, assets, narrative events or save changes. Passed node metro, mounted surface and surface-network fixtures are listed in [QA](QA_REPORT.md#halden-infrastructure-navigation--pr-697-2027-01-01). Matched desktop/touch browser route captures exist, but the touch surface fixture was flaky (first run missed boarding, retry passed) and no physical-device or hardware budget pass is claimed.
+
+# Next-agent handoff — Halden infrastructure supersession
+
+The focused superseding work is [PR #697](https://github.com/zwend94/veyra-burning/pull/697). Runtime source `4611779` changes only `js/surface-path.js`, `js/surface-network.js` and the existing metro fixture. PR `#682` remains a separate draft contract checkpoint and is not a prerequisite or second route/collision authority.
+
+- Completed: recovered current Dominion, Connected Worlds and Halden infrastructure sources; fixed foot routing from the Halden east pad to Concord; reused existing `metroRoute` lift/surface routing for lower, upper and roof markers; added matched desktop/touch software captures and exact QA/HANDOFF records.
+- Verified: `node tests/metro.mjs`, `node tests/surface-play.mjs`, `node tests/surface-network.mjs`, `node tests/suite.cjs --tier=1 --json`, `node tests/saves.mjs`, and `node tests/surface-transport.mjs` pass. Ordinary desktop `node tests/surface.cjs halden-collegium` passes. Touch is FLaky: the first boarding attempt selected an NPC prompt, the permitted retry passed.
+- Not claimed: merge, deployment, physical devices, hardware budgets, repeated touch reliability, ordinary save/Continue acceptance beyond the existing surface fixture, or citywide expansion.
+- Ownership: the integrator owns shared `js/surface-network.js` integration. `js/districts.js` remains coordinated with #671/#679. No merchant, civilian, narrative or transport file is owned by this PR.
+- Next executable: approve exact GitHub validation for PR #697, run the exact candidate/risk-based checks, preserve the retry as a real FLaky result, then complete independent visual/resource and device gates before an owner-authorized merge.
