@@ -13,8 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: figure-combined, revision: 89cdce2362b0204a8a4616c2896f6aec92bef918, tree: 83ee5d0489c719b4c34b132be15a8754a711e053, kind: figure, profile: desktop}
-          - {id: figure-baseline, revision: 89cdce2362b0204a8a4616c2896f6aec92bef918, tree: 83ee5d0489c719b4c34b132be15a8754a711e053, kind: figure-baseline, profile: desktop}
+          - {id: world-before-desktop, revision: 8e115c2e4d5e7732a1c8fab10a9f7cdca32278e5, tree: e80045507607f1cb679517c62d19bf49e0659fb5, kind: world-before, profile: desktop}
+          - {id: world-before-phone, revision: 8e115c2e4d5e7732a1c8fab10a9f7cdca32278e5, tree: e80045507607f1cb679517c62d19bf49e0659fb5, kind: world-before, profile: phone}
+          - {id: world-after-desktop, revision: 9f49c32803726258cd4466dddb1033655f0314fd, tree: d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2, kind: world-after, profile: desktop}
+          - {id: world-after-phone, revision: 9f49c32803726258cd4466dddb1033655f0314fd, tree: d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2, kind: world-after, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -62,6 +64,8 @@ jobs:
             bridge) node tests/capital-displays.mjs && node tests/live-displays.mjs && node tests/capital-interior.mjs && node tests/capital-helm-seat.mjs && node tests/ci-plan.cjs && if [ "$PROFILE" = portrait ]; then node tests/capital-combat-views.cjs phone portrait; elif [ "$PROFILE" = phone ]; then node tests/capital-combat-views.cjs phone; else node tests/capital-combat-views.cjs; fi ;;
             figure) node tests/native-figure-buffers.mjs ;;
             figure-baseline) node tests/native-figure-buffers.mjs --baseline ;;
+            world-before) if [ "$PROFILE" = phone ]; then node tools/world-finishing-approach.cjs ci-results/world before phone; else node tools/world-finishing-approach.cjs ci-results/world before; fi ;;
+            world-after) if [ "$PROFILE" = phone ]; then node tools/world-finishing-approach.cjs ci-results/world after phone; else node tools/world-finishing-approach.cjs ci-results/world after; fi ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
