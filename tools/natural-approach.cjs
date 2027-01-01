@@ -8,7 +8,8 @@ const routes=[
  ['veyra','halden','city',null],
  ['kharuun','ashwater','kharuun',[120,-215]],
  ['chandra','chandra-votive','chandra',[-250,40]],
- ['habes','glassmere','habes',[48,-30]],
+ ['habes','glassmere','habes',[48,-30]], // fully paved palace forecourt, intentional no grass
+ ['habes-garden','glassmere','habes',[164,35]], // authored residential estate lawn beyond x=140 villas
  ['elyndra','verdant-reach','elyndra',[-630,-375]],
  ['corrowmere','lanthorn','habes',[1475,1000]]
 ];
@@ -42,12 +43,12 @@ run(async p=>{
    }else{await p.keyboard.down('KeyW');try{await p.sim(1.4);}finally{await p.keyboard.up('KeyW');}}
    await p.sim(.25);
  };
- for(const [name,site,zone,point] of routes){
+ for(const [name,site,zone,point] of routes.filter(q=>!process.env.HABES_ONLY||q[0].startsWith('habes'))){
    await p.evaluate(async ({site,zone})=>{await VB.spawnAt(site,zone);}, {site,zone});await p.settleScene();
    const start=await p.evaluate(async ({name,point})=>{
      const {placePlayer}=await import('/js/player.js'),{groundAt,solid}=await import('/js/world.js');
      const [sx,sz]=point||[VB.P.body.p.x,VB.P.body.p.z];
-     const baseHeight=name==='kharuun'?(await import('/js/khland.js')).height:name==='chandra'?(await import('/js/chandra-data.js')).height:name==='habes'?(await import('/js/habes-data.js')).height:name==='elyndra'?(await import('/js/elyndra-data.js')).groundHeight:name==='corrowmere'?(await import('/js/corrowmere-data.js')).isleHeight:()=>VB.P.body.p.y;
+     const baseHeight=name==='kharuun'?(await import('/js/khland.js')).height:name==='chandra'?(await import('/js/chandra-data.js')).height:name.startsWith('habes')?(await import('/js/habes-data.js')).height:name==='elyndra'?(await import('/js/elyndra-data.js')).groundHeight:name==='corrowmere'?(await import('/js/corrowmere-data.js')).isleHeight:()=>VB.P.body.p.y;
      // A deterministic preflight chooses a clear direction using identical
      // existing collision and floor authorities, not vegetation presence.
      for(const [dx,dz] of [[0,0],[8,0],[-8,0],[0,8],[0,-8],[12,12],[-12,-12],[18,0],[0,18]]){
@@ -71,7 +72,14 @@ run(async p=>{
    const after=await measure(label+'-'+profile+'-'+name+'-walk');
    const dist=Math.hypot(after.pos[0]-before.pos[0],after.pos[2]-before.pos[2]);
    p.ok(dist>1.5&&Math.abs(after.pos[1]-before.pos[1])<2,name+' ordinary '+(phone?'native thumbstick':'keyboard')+' walk stays on surface, '+dist.toFixed(2)+'m');
-   if(label==='after'&&name!=='veyra')p.ok(before.placements>0||after.placements>0,name+' mounted native live meadow actually draws visible plants');
+   if(label==='after'&&name!=='veyra'){
+     if(name==='habes'&&phone){
+       // The measured low-tier forecourt sits wholly inside the existing
+       // 125x56 plaza and 34x48 arcade paving: lawn must not cover them.
+       p.ok(before.meadowMeshes>0&&after.meadowMeshes>0&&before.nearby===0&&after.nearby===0,'Habes Low paved forecourt retains its bare playable ground');
+     }else if(name==='habes-garden')p.ok((before.nearby>0||after.nearby>0)&&(before.placements>0||after.placements>0),'Habes real estate garden renders live nearby vegetation at the current quality');
+     else p.ok(before.placements>0||after.placements>0,name+' mounted native live meadow actually draws visible plants');
+   }
    for(const [which,s] of [['start',before],['walk',after]])p.ok(Object.entries(cap).every(([k,v])=>s[k]!=null&&s[k]<=v),name+' '+which+' retains existing absolute '+profile+' budget: '+JSON.stringify(s));
    records.routes[name]={start,before,after,dist};
    // Engine zone transition and scene settling fixture, not full flight.
