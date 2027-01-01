@@ -264,15 +264,18 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   bridge.add(dispatch, veyraReturn, wellReturn);
   const sky = [stars(), stars()];
   bridge.add(sky[0]); outside.add(sky[1]);
-  const wallVeyra = makeVeyraBackdrop(), orbitVeyra = makeVeyraBackdrop();
+  const orbitVeyra = makeVeyraBackdrop(), wallVeyra = orbitVeyra.clone();
   wallVeyra.scale.setScalar(.004); wallVeyra.position.set(-18, 100, -265);
   orbitVeyra.scale.setScalar(.021); orbitVeyra.position.set(-330, -440, 1100);
-  // Clone only film-specific materials; never mutate the real orbital planet.
-  const backdropMaterials=[], windowGeometries=[];
+  // One film-owned full pair shared by both views; clone film-local materials
+  // exactly as before and release their unrendered source materials once.
+  const backdropGeometries=orbitVeyra.children.map(m=>m.geometry);
+  const sourceMaterials=orbitVeyra.children.map(m=>m.material), backdropMaterials=[], windowGeometries=[];
   for(const group of [wallVeyra,orbitVeyra])group.traverse(o=>{if(!o.isMesh||!o.material?.fragmentShader)return;const m=o.material.clone();
     m.fragmentShader=m.fragmentShader.replace('a1*.14*(1.-.7*sink)+a2*.2+a3*.34','a1*.085*(1.-.7*sink)+a2*.12+a3*.18').replace(')*g*1.25',')*g*.78').replace('vec3(1.,.36,.18),vec3(.35,.68,.8)','vec3(.65,.38,.24),vec3(.30,.60,.82)').replace('vec3(1.,.4,.2),vec3(.4,.74,.9)','vec3(.68,.40,.26),vec3(.34,.65,.92)');
     o.material=m;backdropMaterials.push(m);
   });
+  for(const material of sourceMaterials)material.dispose();
   const orbitKharuun = makeKharuunBackdrop(), wallKharuun = orbitKharuun.clone();
   orbitKharuun.scale.setScalar(.25); orbitKharuun.position.set(272, -295, 1050);
   wallKharuun.scale.setScalar(.049); wallKharuun.position.set(-19, 54, -267);
@@ -316,8 +319,8 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     hero.scene.position.set(MARK.p[0], floorY, MARK.p[2]); hero.scene.rotation.y = MARK.yaw;
     for (const m of hero.meshes) { m.castShadow = true; m.receiveShadow = true; }
     // Only the bridge-window backdrop needs a lower tessellation with the
-    // detailed actor. Keep the same sphere radius, shaders and shared world
-    // globe; the exterior shots still use their original meshes.
+    // detailed actor. Keep the same sphere radius and shaders; the
+    // exterior shots retain the original full-resolution film-owned pair.
     wallVeyra.traverse(m=>{
       if(!m.isMesh||m.geometry?.type!=='SphereGeometry')return;
       const p=m.geometry.parameters, shell=m.material.side===THREE.BackSide;
@@ -560,6 +563,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       hero?.dispose(); hero = acting = null; heroMounted = false; portrait.dispose();
       for(const q of formation){q.lease?.release();q.lease=null;}
       for(const m of backdropMaterials)m.dispose();
+      for(const g of backdropGeometries)g.dispose();
       orbitKharuun.geometry.dispose(); orbitKharuun.material.dispose();
       for(const g of windowGeometries)g.dispose();
       for (const actor of actors) { actor.mixer.stopAllAction(); actor.mixer.uncacheRoot(actor.model); }

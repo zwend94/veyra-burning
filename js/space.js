@@ -5,7 +5,8 @@ import { asteroidGeos } from './capitals.js';
 import { rockBoxes, clearOfRocks } from './rock-collision.js';
 import { rockMaterial } from './rock-finish.js';
 import { reserveHull, mountHull } from './hull-stream.js';
-import { createMountScope } from './world-lifecycle.js';
+import { createOrbitVisualResidency } from './orbit-visual-residency.js';
+import { retireGpuResource } from './gpu.js';
 import { env } from './city.js';
 import { createBeltLod } from './belt-lod.js';
 import { explode, flash, sparks } from './fx.js';
@@ -19,8 +20,12 @@ export const PR = 36000, PC = V3(0, -40500, 0);
 const NOISE = `float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+7.;a*=.5;}return s;}`;
+let globeTime=0, localGlobes=null;
+// Both the live orbit and the historical film use these exact authored
+// constructors; only the owning presentation decides when to allocate them.
+function makeVeyraGlobes(){
 const planet = new THREE.Mesh(new THREE.SphereGeometry(PR, 128, 96), new THREE.ShaderMaterial({
-  uniforms: { uSun: env.sunDir, uT: { value: 0 } }, depthWrite: false,
+  uniforms: { uSun: env.sunDir, uT: { value: globeTime } }, depthWrite: false,
   vertexShader: 'varying vec3 n; varying vec3 w; void main(){n=normalize(position); vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q;}',
   fragmentShader: NOISE + `varying vec3 n; varying vec3 w; uniform vec3 uSun; uniform float uT;
 // thin winding lines where the noise crosses its middle value, faded out once finer than a pixel
@@ -43,18 +48,33 @@ void main(){vec3 N=normalize(n);vec3 V=normalize(cameraPosition-w);float l=dot(N
  vec3 c=land*(day*.85+.025)+lights*mix(1.25,.22,day*day)+vec3(1.,.85,.65)*spec*.5; c=mix(c,vec3(.68,.5,.44)*(day*day*.8+.004),cl*.62*mix(.35,1.,day));
  float rim=pow(1.-clamp(dot(N,V),0.,1.),3.2);vec3 at=mix(vec3(1.,.36,.18),vec3(.35,.68,.8),smoothstep(-.05,.4,l));c=mix(c,at*(day*.6+.012),clamp(rim,0.,.85));
  gl_FragColor=vec4(c,1.);}` }));
-planet.position.copy(PC); planet.renderOrder = -90; planet.frustumCulled = false; root.add(planet);
+planet.position.copy(PC); planet.renderOrder = -90; planet.frustumCulled = false;
 const atm = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.028, 96, 64), new THREE.ShaderMaterial({
   uniforms: { uSun: env.sunDir }, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
   vertexShader: 'varying vec3 n; varying vec3 w; void main(){n=normalize(position); vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q;}',
   fragmentShader: 'varying vec3 n; varying vec3 w; uniform vec3 uSun; void main(){vec3 V=normalize(cameraPosition-w); float d=clamp(-dot(normalize(n),V),0.,1.); float l=dot(normalize(n),uSun); float a=pow(d,2.4)*2.4; vec3 c=mix(vec3(1.,.4,.2),vec3(.4,.74,.9),smoothstep(-.05,.35,l)); gl_FragColor=vec4(c*a*smoothstep(-.25,.25,l),1.);}' }));
-atm.position.copy(PC); atm.renderOrder = -89; atm.frustumCulled = false; root.add(atm);
+atm.position.copy(PC); atm.renderOrder = -89; atm.frustumCulled = false;
+return [planet,atm];
+}
 
-// A camera-only scene can borrow the authored Veyra look without moving the
-// registered orbit's planet or owning its shared geometry and materials.
+// Ordinary orbital presentation owns exactly one pair and no e.g. collision,
+// approach anchors or facility registrations depend on either mesh.
+export function setVeyraGlobePresentation(enabled){
+  if(enabled){
+    if(localGlobes)return false;
+    localGlobes=makeVeyraGlobes();root.add(...localGlobes);return true;
+  }
+  if(!localGlobes)return false;
+  const retired=localGlobes;localGlobes=null;
+  for(const mesh of retired){mesh.removeFromParent();retireGpuResource(mesh.geometry);mesh.material.dispose();}
+  return true;
+}
+
+// Explicit caller ownership. The film shares this new pair between its two
+// camera sets, never borrowing from or keeping the ordinary orbit alive.
 export function makeVeyraBackdrop() {
   const g = new THREE.Group();
-  for (const p of [planet, atm]) { const m = p.clone(); m.position.set(0, 0, 0); g.add(m); }
+  for (const m of makeVeyraGlobes()) { m.position.set(0, 0, 0); g.add(m); }
   return g;
 }
 
@@ -84,14 +104,9 @@ export const fleetDetail = createFleetDetail();
 // back in the city too, where nothing of this orbit is drawn: the climb rebuilds
 // them behind its fade. Anchors, collision, docks and damage are not part of it.
 const hulls = [];
-let hullScope = null;
-export function loadSpaceHulls() {
-  if (hullScope) return;
-  const scope = createMountScope('space hulls');
-  try { for (const hull of hulls) mountHull(hull, scope); } catch (error) { scope.dispose(); throw error; }
-  hullScope = scope;
-}
-export function releaseSpaceHulls() { hullScope?.dispose(); hullScope = null; }
+const hullPresentation=createOrbitVisualResidency({zone:'space',name:'space hulls',mount(scope){for(const hull of hulls)mountHull(hull,scope);}});
+export function loadSpaceHulls(){hullPresentation.load();}
+export function releaseSpaceHulls(){hullPresentation.unload();}
 function zenithHull(pos) {
   const b = buildZenith(), group = new THREE.Group(), at = k => ({ x0: k.x0 + pos.x, x1: k.x1 + pos.x, y0: k.y0 + pos.y, y1: k.y1 + pos.y, z0: k.z0 + pos.z, z1: k.z1 + pos.z, foot: k.foot });
   group.position.copy(pos); group.add(b.fore, b.aft); group.traverse(m => { m.castShadow = false; });
@@ -125,9 +140,16 @@ addProvider('space', (x, z, r, out) => {
 const _v = V3();
 export const clearMark = p => clearOfRocks(p, rocks);
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
-export function updateSpace(dt, eye) {
-  if (eye) { fleetDetail.update(caps, eye); beltLod.update(eye); }
-  planet.material.uniforms.uT.value += dt; updateOrbit(dt);
+// Optionally restrict presentation-only detail acquisition while walking a
+// private capital deck. Full live caps and belt LOD are the default. The belt's
+// collision boxes are independent of its near/far visual meshes; no geometry
+// is retired here, and its visual LOD resumes on the next live update.
+export function updateSpace(dt, eye, presentation) {
+  if (eye) {
+    fleetDetail.update(presentation?.capitals ?? caps, eye);
+    if (presentation?.belt !== false) beltLod.update(eye);
+  }
+  globeTime += dt; if(localGlobes)localGlobes[0].material.uniforms.uT.value=globeTime; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;
     c.group.visible = c.alive || c.dying > 0;

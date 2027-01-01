@@ -10,6 +10,7 @@ import { bolt, flash, explode, debris, smoke } from './fx.js';
 import { audio } from './audio.js';
 import { capitalHandling } from './capital-helm.js';
 import { capitalProfile } from './capital-command.js';
+import { applyAttackCorvetteMounts } from './attack-corvette-definitions.js';
 import { fleetModel } from './fleet-models.js';
 import { deck } from './capital-frame.js';
 import { ORDNANCE, PRIMARY_COMMAND } from './flagship-ordnance.js';
@@ -83,7 +84,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     const drive = capitalHandling(def.hull || def.model, shape.size.z), full = FACE_SHIELD[rank - 1] * profile.shield * (def.tough || 1);
     const v = {
       id: def.id || 'vessel-' + ++serial, name: def.name, rank, faction: def.faction, angry: def.angry ?? !(['player', 'kindling', 'civil'].includes(def.faction) || NAVIES.has(def.faction)), ref: def.ref ?? null, berth, lease, group, shape, profile, model: def.model, paint: def.paint,
-      parts: battleStations(rank, shape, { toughness: profile.toughness * (def.tough || 1), mouth: berth ? berth.cap.dock.mouth : lease.mouth }),
+      parts: applyAttackCorvetteMounts(def.hull || def.model,battleStations(rank, shape, { toughness: profile.toughness * (def.tough || 1), mouth: berth ? berth.cap.dock.mouth : lease.mouth })),
       at: V3(), q: new THREE.Quaternion(), heading: def.heading || 0, speed: 0, vel: V3(), roll: 0, r: Math.hypot(shape.half.x, shape.half.z),
       max: drive.max * profile.speed * (def.pace || 1), ease: drive.ease * profile.speed, turn: drive.turn * profile.turn,
       faces: [full, full, full, full], faceMax: full, faceHit: [99, 99, 99, 99], sinceHit: 99,
