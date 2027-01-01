@@ -5,13 +5,13 @@
  "shards": [
   {
    "file": "manifest-watch.json",
-   "bytes": 35638,
-   "sha256": "3308801f7a3de360072669bf312c927ca54c8fe176717563206f7af3bd813155"
+   "bytes": 35640,
+   "sha256": "f5cf8b8021bae82cb4d9757b97ace5dc268f13d323f07b8396c9919b259f156e"
   },
   {
    "file": "manifest-refuge.json",
    "bytes": 36373,
-   "sha256": "7fd434c9a6dfa8d7d2ee52c7b6bd134225eec42c781caa9fc42862c3dc927553"
+   "sha256": "a3313638348caf82d4dc506eebed8bda1b911e1fa45a9a3f4e497376c4d9ccd4"
   },
   {
    "file": "manifest-lesson.json",

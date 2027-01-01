@@ -33,8 +33,8 @@ function hangarBay(k, c, t) {
     k.box(7.1, 7.5, .12, .55, -4, 4, c.dark, { open: ['-y', '-z', '+z'] });
     for (let i = 0; i < n(2, 4, 4); i++) {
       const w = 7.2 / n(2, 4, 4), z = -3.6 + i * w, q = [[7.47, .75, z + .06], [7.47, .75, z + w - .06], [7.47, 2.75, z + w - .06], [7.47, 2.75, z + .06]];
-      if (s > 0) { k.inset(q, d ? .05 : .001, .07, rnd() > .6 ? c.accent : c.hullB, { frame: c.trim }); if (d > 1) { for (let j = 0; j < 3; j++) k.box(7.42, 7.45, 2.2 + j * .12, 2.25 + j * .12, z + w * .3, z + w * .7, c.dark); metal(7.36, 7.44, 1.5, 1.8, z + w - .3, z + w - .24, c.steel); } }
-      else k.inset(q, .06, .06, i % 2 ? shade(c.warm, .8) : c.glass, { m: i % 2 ? GLOW : METAL, frame: c.trim, fm: 0 });
+      if (s > 0) { k.inset(q, d ? .02 : .001, .07, rnd() > .6 ? c.accent : c.hullB, { frame: c.trim }); if (d > 1) { for (let j = 0; j < 3; j++) k.box(7.42, 7.45, 2.2 + j * .12, 2.25 + j * .12, z + w * .3, z + w * .7, c.dark); metal(7.36, 7.44, 1.5, 1.8, z + w - .3, z + w - .24, c.steel); } }
+      else k.inset(q, .02, .06, i % 2 ? shade(c.warm, .8) : c.glass, { m: i % 2 ? GLOW : METAL, frame: c.trim, fm: 0 });
     }
     metal(6.7, 7.1, .5, .58, -3.4, 3.4, c.steel, { cut: .02 });
     if (d) for (const z of [-3, 0, 3]) metal(6.8, 7, .12, .5, z - .05, z + .05, c.iron, { open: ['-y', '+y'] });

@@ -123,7 +123,7 @@ function transport(k, c, t) {
     k.box(3.2, 4.6, 2.6, 3.4, 4.2, 9.2, c.hullB, { cut: .15 }); k.lathe('z', 5.2, 3.0, [[3.4, .4], [4.2, .95], [9.4, .95], [10.2, .8]], i => i === 1 ? c.hull : c.trim, { n: n(8, 14, 22), crease: 40, caps: [true, false] }); thruster(5.2, 3.0, 10, 11.6, .82); lamp(6.12, 6.18, 2.9, 3.1, 5, 5.6, s > 0 ? c.starboard : c.port);
     for (const z of [-9, 6]) { k.pipe([[2.4, 1.9, z], [2.9, .2, z]], .2, c.steel, { n: 8 }); k.box(2.3, 3.5, 0, .22, z - .9, z + .9, c.dark, { cut: .05, open: ['-y'] }); }
   });
-  t.pane([[1.9, 4.35, -13.95], [-1.9, 4.35, -13.95], [-2.3, 5.6, -12.9], [2.3, 5.6, -12.9]].map(([x, y, z]) => [x, y + .62, z - .2]), { border: .12, deep: .05, frame: c.dark, lit: shade(c.cool, .35) });
+  t.pane([[1.5, 5.94, -13.7], [-1.5, 5.94, -13.7], [-1.8, 6.6, -12.3], [1.8, 6.6, -12.3]], { border: .12, deep: .05, frame: c.dark, lit: shade(c.cool, .35) });
   // Boarding door, ramp, and the tag painted over an older name.
   k.box(3.55, 3.72, 1.95, 4.35, -6.6, -3.9, c.trim, { cut: .05 }); k.face(right(3.725, 2.05, 4.2, -6.4, -4.1), shade(c.warm, .8), { m: GLOW }); k.face([[3.7, 1.98, -6.3], [3.7, 1.98, -4.2], [7.2, 0.02, -4.2], [7.2, 0.02, -6.3]], c.deck); k.face([[3.7, 1.8, -6.3], [3.7, 1.8, -4.2], [7.2, 0, -4.2], [7.2, 0, -6.3]].reverse(), c.dark);
   for (const z of [-6.3, -4.2]) { k.pipe([[3.7, 2.95, z], [7.1, 1.0, z]], .035, c.accent, { n: 5, m: 0 }); for (const u of [.02, .5, .97]) k.pipe([[3.7 + 3.4 * u, 1.95 - 1.9 * u, z], [3.7 + 3.4 * u, 2.95 - 1.92 * u, z]], .03, c.accent, { n: 5, m: 0 }); k.face(z < -5 ? [[3.7, 1.98, z], [7.2, .02, z], [7.2, 0, z], [3.7, 1.8, z]] : [[3.7, 1.98, z], [7.2, .02, z], [7.2, 0, z], [3.7, 1.8, z]].reverse(), c.trim); }

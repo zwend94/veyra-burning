@@ -70,13 +70,21 @@ export function shapes(k, c, d, seed) {
       if (d < 2) k.face(q.map(p => add(p, out)), col, { m }); else k.inset(q, -rise * (.6 + rnd() * .5), 0, col, { m, wear: .6 });
     }
   }
+  // Pane standing just proud of a solid wall: a raised frame with the glass sunk
+  // back to the wall, so nothing disappears behind it.
+  function pane(quad, { border = .07, deep = .06, frame = c.dark, lit = null } = {}) {
+    const [a, b, , e] = quad, u = b.map((v, i) => v - a[i]), w = e.map((v, i) => v - a[i]), m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...m);
+    const out = quad.map(p => p.map((v, i) => v + m[i] / l * (deep + .006)));
+    k.inset(out, deep, border, lit ?? c.glass, { m: lit ? GLOW : METAL, frame, fm: 0 });
+    if (deep > .02) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; k.face([quad[i], quad[j], out[j], out[i]], frame); }
+  }
   // Grid of windows over a flat patch; `lit` is the share with somebody home.
   function windows(quad, nu, nv, { lit = .55, border = .06, deep = .07, frame = c.trim, mx = .16, my = .18, glow = c.warm } = {}) {
     const out = mul(unit(cross(sub(quad[1], quad[0]), sub(quad[3], quad[0]))), .012);
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const q = cell(quad, (i + mx) / nu, (i + 1 - mx) / nu, (j + my) / nv, (j + 1 - my) / nv), on = rnd() < lit, col = on ? shade(rnd() > .8 ? c.pale : glow, .6 + rnd() * .5) : c.glass;
       if (d < 1) { k.face(q.map(p => add(p, out)), frame); k.face(cell(q, .12, .88, .1, .9).map(p => add(p, mul(out, 2))), col, { m: on ? GLOW : METAL }); continue; }
-      t.pane(q, { border, deep, frame, lit: on ? col : null });
+      pane(q, { border, deep, frame, lit: on ? col : null });
       if (d > 1) { const s = cell(q, .46, .54, .06, .94).map(p => sub(p, mul(out, 1.5))); k.face(s, frame); }
     }
   }
@@ -118,5 +126,5 @@ export function shapes(k, c, d, seed) {
   const slab = (x0, x1, y0, y1, z, out, colour, o) => k.box(x0, x1, y0, y1, z, z + out, colour, { cut: .02, open: ['-z'], ...o });
   const strip = (x0, x1, y0, y1, z0, z1, colour = c.warm) => k.box(x0, x1, y0, y1, z0, z1, colour, { m: GLOW });
   const turnedGlow = (x, z, rows, colour = c.warm, s = [6, 8, 14]) => k.lathe('y', x, z, rows, colour, { n: s[d], m: GLOW });
-  return { ...t, shade, d, n, quarter, all4, tone, column, dome, clump, archLine, archWall, courses, windows, limb, rock, steps, slab, strip, turnedGlow };
+  return { ...t, shade, d, n, quarter, all4, tone, column, dome, clump, archLine, archWall, courses, windows, pane, limb, rock, steps, slab, strip, turnedGlow };
 }

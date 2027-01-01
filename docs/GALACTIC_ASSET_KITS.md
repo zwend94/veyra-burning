@@ -37,8 +37,8 @@ point (software Chromium, shadows not counted):
 
 | Setting | Serves | Low draws / triangles | High draws / triangles | Model files at Low |
 |---|---|---:|---:|---:|
-| `night-watch-base` | Lantern Section; Shift of Borrowed Names | 21 / 9,596 | 27 / 16,876 | 187 KiB |
-| `tidy-camp` | The Kindest Fleet books; what help costs | 20 / 11,565 | 20 / 15,285 | 178 KiB |
+| `night-watch-base` | Lantern Section; Shift of Borrowed Names | 21 / 9,644 | 27 / 17,212 | 188 KiB |
+| `tidy-camp` | The Kindest Fleet books; what help costs | 20 / 11,861 | 20 / 16,089 | 180 KiB |
 | `open-school` | An Unlicensed Lesson; The Last Lamps; The Terms of Listening | 14 / 12,649 | 19 / 21,082 | 207 KiB |
 | `last-seat` | The Last Named Seat | 20 / 9,690 | 21 / 14,994 | 145 KiB |
 
