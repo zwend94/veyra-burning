@@ -325,7 +325,7 @@ console.log('PASS held numeric escort and nested canonical child remain at their
   assert.ok(C.assignEscort(s,'sentinel','resolute').ok);
   C.keepDamage(s,'sentinel',{core:.7});const before=C.capitalCommand(s).hulls.sentinel;
   const refs=C.transportedEscortRefs(s);
-  assert.equal(refs.length,79);
+  assert.equal(refs.length,81);
   assert.ok(S.relocateCapital(s,'habes-orbit',refs));
   assert.ok(C.relocateEscortMoorings(s,'space','habes-orbit',refs));
   assert.ok(lower.every(id=>S.capitalStoredLocation(s,id)==='habes-orbit'));
@@ -337,13 +337,13 @@ console.log('PASS held numeric escort and nested canonical child remain at their
   assert.deepEqual(C.capitalCommand(saved).hulls.sentinel,before);
   assert.equal(saved.credits,s.credits);
   assert.ok(C.setSquadronStowed(saved,carrier,false).ok);
-  assert.equal(C.sailingEscorts(saved).length,78,'child retains its individual stored status');
+  assert.equal(C.sailingEscorts(saved).length,80,'child retains its individual stored status');
   assert.ok(C.setSquadronStowed(saved,'resolute',false).ok);
-  assert.equal(C.sailingEscorts(saved).length,79);
+  assert.equal(C.sailingEscorts(saved).length,81);
   assert.ok(C.setSquadronStowed(saved,carrier,true).ok);
   assert.deepEqual(C.sailingEscorts(saved),[]);
 }
-console.log('PASS Tier VI purchase, unlimited ledger with 79 lower-capital assignments and 128 craft, transport, nested hold/deploy and Format-2 persistence');
+console.log('PASS Tier VI purchase, unlimited ledger with 81 lower-capital assignments and 128 craft, transport, nested hold/deploy and Format-2 persistence');
 
 {
   const s=state('ark');s.flags.capitalFleet.owned.sentinel={owned:true};s.owned=['kestrel'];s.ship='kestrel';s.mode='foot';

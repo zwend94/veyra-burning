@@ -14,7 +14,18 @@ const hash = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 6682
 export function boxLookup(boxes, size = 12) {
   const cells = new Map(); let n = -1;
   const index = () => { cells.clear(); n = boxes.length; for (const b of boxes) { if (b.x1 - b.x0 > 400 || b.z1 - b.z0 > 400) continue; for (let i = Math.floor(b.x0 / size); i <= Math.floor(b.x1 / size); i++) for (let j = Math.floor(b.z0 / size); j <= Math.floor(b.z1 / size); j++) { const k = i * 8192 + j, l = cells.get(k); if (l) l.push(b); else cells.set(k, [b]); } } };
-  return (x, z, pad = .4) => { if (n !== boxes.length) index(); const l = cells.get(Math.floor(x / size) * 8192 + Math.floor(z / size)); return !!l && l.some(b => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad); };
+  return (x, z, pad = .4) => {
+    if (n !== boxes.length) index();
+    // The footprint is indexed without padding. Query every cell that the
+    // requested margin touches, including across negative lattice boundaries.
+    const reach = Math.max(0, pad);
+    for (let i = Math.floor((x - reach) / size); i <= Math.floor((x + reach) / size); i++)
+      for (let j = Math.floor((z - reach) / size); j <= Math.floor((z + reach) / size); j++) {
+        const l = cells.get(i * 8192 + j);
+        if (l?.some(b => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad)) return true;
+      }
+    return false;
+  };
 }
 
 // Where something flat already lies on the ground: roads, plazas, steps, beds. Read once from the built meshes, so paving

@@ -2,7 +2,7 @@
 
 ## Visual overhaul, part 6: every other world, 2026-12-31
 
-Branch `feature/visual-overhaul-6-worlds`, draft PR, built on part 1 (`feature/visual-overhaul-1-vegetation`); merge that first.
+Branch `feature/visual-overhaul-6-worlds`, draft PR, built on part 1 (`feature/visual-overhaul-1-vegetation`); merge that first. Reconciled independently with the vegetation clearance and transformed-overlap corrections; #645 owns district and hangar reconciliation, so retain this branch’s authored versions pending that verified integration. Final P0/main reconciliation and actual desktop/touch matched visual evidence remain release requirements.
 
 - Surfaces come from the city's own material (`urban.js`), one look each in `js/metro.js`, `js/silt.js`, `js/footings.js`, `js/deeplevels.js`, `js/interiors.js` and per neighbourhood in `js/concord-rows.js`. `js/silt.js` `builder(def, look, surfaces)` maps a colour to a surface family.
 - `js/kh-baked-walls.js` draws a plain solid box as a desert building. `js/cargo-dress.js` draws packing cases and stall goods with a place's own builder. Neither collides, takes a random number or costs a draw.
@@ -12,12 +12,12 @@ Branch `feature/visual-overhaul-6-worlds`, draft PR, built on part 1 (`feature/v
 
 ## Visual overhaul, part 1: planting and ground cover, 2026-12-31
 
-Branch `feature/visual-overhaul-1-vegetation`, draft PR, not merged or deployed. First of several parts of the owner's visual and interface overhaul (planting; Zenith's exterior; live displays; cockpits and mobile HUD; capital bridges; then the remaining worlds). Each part is its own branch from main and can merge in any order.
+Branch `feature/visual-overhaul-1-vegetation`, draft PR, not merged or deployed. First of several parts of the owner's visual and interface overhaul (planting; Zenith's exterior; live displays; cockpits and mobile HUD; capital bridges; then the remaining worlds). Part 1 is independently scoped; the later world-finishing branch carries this vegetation dependency and must reconcile it before integration.
 
 - Every ball, cone and fan-of-blades plant at a playable place on Kharuun, Chandra, Habes, Corrowmere and Elyndra is replaced through the shared natural kit, plus `js/ground-cover.js`, a camera-following meadow in one draw per world. What was replaced where, and the exceptions kept on purpose: [NATURAL_ASSETS](docs/NATURAL_ASSETS.md#extended-2026-12-31-every-ground-plant-on-four-worlds).
 - Collision boxes, `rng` call counts, routes, pads and missions are unchanged.
 - Elyndra's level sea floor is drawn as large quads, which saves about 50,000 triangles in every Elyndra view and pays for its planting.
-- Two tests changed how they measure, not what they allow: Elyndra's region budget counts a `BatchedMesh` by the shapes it draws (the limit stays 145,000 triangles and 35 draws), and the overlapping-faces check skips a batch's stored shapes, which sit at the origin and are never drawn there.
+- Two tests changed how they measure, not what they allow: Elyndra's region budget counts a `BatchedMesh` by the shapes it draws (the limit stays 145,000 triangles and 35 draws), and the overlapping-faces check scans each visible batch member at its real world transform, not the pooled source geometry. The ground-cover solid-margin lookup now queries adjacent spatial cells, including negative coordinates and late-added boxes.
 - Zenith coverage: no new mechanic. Zenith's own planting is unchanged here.
 - Evidence: [QA](QA_REPORT.md#planting-and-ground-cover-2026-12-31). Nothing here was seen on a phone, a tablet or a hardware GPU.
 
@@ -49,6 +49,10 @@ Capital hull exterior lighting: added running lights to all eleven planned hulls
 ## Halden freight lift relocation, PR #592
 
 Workshop-side endpoint and boarding guard; actual touch path out and back passes, native lifts/maps/saves pass. Owner explicitly authorized Dot to complete integration. Fresh exact CI and production smoke required. See QA_REPORT.md for evidence.
+
+## Long Lane offer lifecycle — #634 candidate, 2026-12-31
+
+Saga-only guard rejects spent chapters, wrong save or superseded deferred choices, and suppresses stale cold-load UI and errors while retaining synchronous cached dialogue handoff. Native all thirteen books plus existing conditional encounter tests passed. The combined current-main witness (`2abe6c35` + exact #634 source tree `c994637a`) passed staged Halden dialogue on desktop and actual landscape touch: first Lantern job → real save/Continue → explicitly completed chapter fixture → second job, no extra credits. This is not a natural full campaign or physical-device pass. Commands: `node tests/saga-dialogue-browser.cjs` and `node tests/saga-dialogue-browser.cjs --phone`.
 
 ## The Long Lane: merged PR #588, 2026-12-31
 
@@ -712,3 +716,23 @@ Universal captain's helm: all 15 owned capital hulls have a physical chair and t
 **Portrait mobile helm HUD (candidate):** existing Tier V and VI actual 390×844 portrait both panels overlap 65×202.28 px in bridge/chase/tactical; control centers still hit, but combat/status display is obscured. Actual 844×390 landscape has zero overlap. Main HUD code byte parity, #629 changes ground Pulse only; no Tier VI/visual-author regression. Narrow portrait-only CSS correction and actual all-view combat/DOM tests registered; compact portrait layout and menu reachability passed actual all-view combat and Sovereign six-view/profile witness. Existing anti-click guard needs real-time 250 ms before Resume; no gameplay change. Final exact gate pending.
 
 **Tier VI Sovereign operational candidate (#628):** independent combat/auxiliary storage, lower capital canonical boarding and local strategic transport, same personal commissioned shuttle persists, bounded active resident deployment and 24 damage records. Full actual desktop and software touch purchase, native docking, both strategic transfers, helm release, Kharuun held-child passage, exact locker/commissioned craft .73 damage restore and departure passed on source with same lifecycle code. Portrait layout issue addressed separately by #646; actual full corrected control routes and six TierVI view/profile witnesses pass. Numeric hired commission copies remain fleet-only, not individually boardable; further operational hulls, balance and hardware verification open.
+
+**Dormant package resource isolation (#642 candidate):** post-ready detail lease reserves measured bytes atomically per owner/unique asset across concurrent world mounts, forwards caller AbortSignal and releases reservations/leases on refusal, failure, cancellation and final disposal. Existing conservative mount preflight and 50-pack isolation retained. No new active world/asset; actual future accelerated hardware verification remains open.
+
+## Advanced Wayfarer practice — #631
+
+Four optional lessons use the existing RPG/shop/loadout authorities and require real successful actions; no-op and same-hue selection do not count. Staged desktop and genuine touch actual route passed 19 assertions each; desktop native save invocation then ordinary Continue, touch ordinary Pause/Quit/Continue. Persistent skill rank, equipment, loadout, hue, credits and scrap verified. Exact tested tree 1d710378d23816dda31e443353dd248a20083741; reconciled lesson source unchanged. Full natural prologue, physical hardware and exact hosted combined gates remain separate.
+
+## Wayfarer inventory practice — #632
+
+Five optional inventory lessons require actual quickslot, remedy, supply pack and locker transactions. Both staged desktop and genuine touch actual routes passed 22 assertions; ordinary Quit/Continue restores medkits 3, quickslot 2 medkit, empty locker, credits 10000 and scrap 8; practice receipts reset. Initial desktop fixture failed because passive regeneration erased the injury prerequisite; preserved original log and corrected only fixture prerequisites, no weakened assertion. Exact tested tree f9bef5e5d750e9f17b5a84894c1dd1c8a24e4d19. Exact combined hosted acceptance pending; physical device and full natural prologue still open.
+
+## Uncounted Run historical practice — #641
+
+Fresh desktop exact 88313af7 and genuine landscape touch same runtime (supplemental fixture only) PASS, zero errors. Physical manifest alternative uses native Inventory filters/search/list on four original temporary issued stock definitions, journal Show on map and deck waypoint. Wrong waypoint and search/close alone rejected; same old ordinary RPG and cargo snapshots across checkpoints; Retry, Continue and direct deck Skip keep unpaid grant, zero credits and stock Kestrel. Ordinary #631/#632 practice hooks preserved. Fixtures and three PNGs committed; no physical-device or entire prologue completion claim. Exact combined hosted gates required.
+
+## Veyran attack corvette activation — #630
+
+Needlewatch and Wardstone are independently purchasable (225k/255k), fit out distinct offensive profiles, and extend existing authoritative helm, fleet and Format-2 state; 18 owned hulls, 81 lower-capital ledger assignments in TierVI native fixture. Actual staged desktop and genuine touch both hulls passed real purchase, fit, chart travel/dock, crew/service, occupied helm, primary/secondary, motion, Continue preserves both owned IDs/98 stores/fitted mod/locker, and departure; staged earned chapter/credits and target, touch walk uses existing keyboard route helper. Exact recovered runtime 87768b0c, evidence-only tree 6cf8ca5f for hosted runs. See QA evidence. No 50-vessel, natural fresh campaign or physical hardware claim.
+
+#630 release remediation: exact CI53082989806 two stale native expectations corrected without runtime change. All18 deployment/Format2 and role-specific max across original and new hulls pass focused native. Fresh exact CI follows; original failed logs retained.

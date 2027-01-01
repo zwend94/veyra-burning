@@ -17,6 +17,20 @@ const boxes = [{ x0: -3, x1: 3, y0: 0, y1: 4, z0: -3, z1: 3 }], solid = boxLooku
 ok(solid(0, 0) && solid(3.2, 0) && !solid(6, 0), 'a solid blocks its footprint and a small margin');
 boxes.push({ x0: 20, x1: 24, y0: 0, y1: 4, z0: 20, z1: 24 }); ok(solid(22, 22), 'solids added later are seen');
 
+// A footprint entirely within its original spatial cell still blocks nearby
+// cover across a grid edge (positive, negative and corner), with exact padding.
+const edgeBoxes = [
+  { x0: 10, x1: 11.9, z0: 10, z1: 11.9 },
+  { x0: -11.9, x1: -10, z0: -11.9, z1: -10 },
+];
+const edges = boxLookup(edgeBoxes);
+ok(edges(12.1, 11) && edges(11, 12.1) && edges(12.1, 12.1), 'positive edge and corner retain the solid margin in neighboring cells');
+ok(edges(-12.1, -11) && edges(-11, -12.1) && edges(-12.1, -12.1), 'negative edge and corner retain the solid margin in neighboring cells');
+ok(!edges(12.5, 11) && !edges(-12.5, -11) && !edges(12.1, 12.1, 0), 'points outside the exact margin remain available');
+ok(edges(25, 11, 14) && !edges(26, 11, 14), 'custom padding spans more than one cell without blocking beyond its exact margin');
+edgeBoxes.push({ x0: 35, x1: 35.9, z0: -25, z1: -24.1 });
+ok(edges(36.1, -23.9), 'late-added footprints also retain their cross-cell margin');
+
 const road = new THREE.Mesh(new THREE.PlaneGeometry(6, 40).rotateX(-Math.PI / 2)); road.position.set(10, .1, 0);
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 8)); wall.position.set(-20, 4, 0);
 const roof = new THREE.Mesh(new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2)); roof.position.set(-20, 9, 20);

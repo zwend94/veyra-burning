@@ -46,7 +46,7 @@ The kit now grows the planting everywhere on foot-level Kharuun, Chandra, Habes,
 
 **What changed in the kit.** Leaves: `leaves()` puts sprays of leaf blades on crowns, shrubs and hedges up close, `fronds` crowns are pinnate, and `head()` makes petalled flowers. New kinds: `vines` (one trellis bay) and the recipes listed in `natural-habitats.js`.
 
-**Ground that grows round the visitor: `js/ground-cover.js`.** `createMeadow(habitat, {mix, ground, allow, quality, seed})` plants grass, moss and low flowers on a fixed lattice round the camera, in one `BatchedMesh` and one draw per world. Walking back finds the same plants in the same places. It keeps off solids (`boxLookup`) and off anything flat already built on the ground (`pavedMask`, read once from the built meshes, so no world lists its paving). Quality 0 draws less than half of quality 2. It has no collision.
+**Ground that grows round the visitor: `js/ground-cover.js`.** `createMeadow(habitat, {mix, ground, allow, quality, seed})` plants grass, moss and low flowers on a fixed lattice round the camera, in one `BatchedMesh` and one draw per world. Walking back finds the same plants in the same places. It keeps off solids (`boxLookup`) and off anything flat already built on the ground (`pavedMask`, read once from the built meshes, so no world lists its paving). Quality 0 draws less than half of quality 2. It has no collision. Solid-footprint clearance also includes the requested margin across spatial-cell boundaries, including late-added boxes.
 
 **Elyndra pays for its planting.** The level sea floor was 50,000 triangles of flat grid under opaque water. Level blocks are now one quad each, so a region draws 59,000 to 100,000 triangles where it drew 105,000 to 143,000.
 

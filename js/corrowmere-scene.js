@@ -117,7 +117,7 @@ function estate(T) {
   // Garden: avenue, parterres in clipped box, a long basin and two statues of nobody in particular.
   K.box(C[0] + 60, y + .02, C[1] + 262, 9, .08, 78, CC.lime, flat); K.box(C[0] + 60, y + .03, C[1] + 279, 62, .08, 6, CC.lime, flat);
   { const F = frame(60, 262, y); F.cyl(0, 0, 0, 3.6, 3.6, .7, CC.stone, { seg: 20 }); F.solid(0, 0, 0, 6.6, .7, 6.6); F.cyl(0, .66, 0, 3.2, 3.2, .06, CC.water, { seg: 20, glow: 1.02 }); F.cyl(0, .6, 0, .4, .6, 2.2, CC.lime, { seg: 9 }); F.cyl(0, 2.8, 0, 1.4, .7, .3, CC.brass, { seg: 14 }); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; F.box(Math.cos(a) * 1.4, 1, Math.sin(a) * 1.4, .07, 1.8, .07, CC.glass, false, { glow: 1.25 }); } }
-  for (const s of [-1, 1]) for (const [v, d] of [[256, 20], [293, 12]]) { const F = frame(60 + s * 19, v, y); for (const e of [-1, 1]) { F.box(e * 11, 0, 0, .7, .7, d, CC.hedge, true); F.box(0, 0, e * d / 2, 21.4, .7, .7, CC.hedge, e < 0 || v > 280); } 
+  for (const s of [-1, 1]) for (const [v, d] of [[256, 20], [293, 12]]) { const F = frame(60 + s * 19, v, y); for (const e of [-1, 1]) { F.box(e * 11, 0, 0, .7, .7, d, CC.hedge, true); F.box(0, 0, e * d / 2, 21.4, .7, .7, CC.hedge, e < 0 || v > 280); }
     // Each round bed is turned soil edged in stone, planted with one flower; the clipped yew stands in the middle.
     for (let i = 0; i < 5; i++) for (let j = 0; j < d / 4 - 1; j++) {
       const a = -8 + i * 4, b = -d / 2 + 3.4 + j * 4; if (Math.hypot(a, b) < 2.4) continue;

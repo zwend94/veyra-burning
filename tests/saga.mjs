@@ -60,6 +60,84 @@ const cvDone = (picks = {}, resolution = 'open') => ({ v: 1, done: ['cv_arrivals
   assert.equal(root.children.length, 0);
   ok('8 cast mounts/releases: cloth disposed and figure lease released once, shared geometry/material retained');
 }
+// Deferred dialogue actions must never restart a spent chapter or act on another save.
+{
+  const { createSaga } = await imp('saga.js');
+  const save = Object.fromEntries(['flags', 'mode', 'prologueActive', 'player', 'heat', 'skip', 'crossing'].map(k => [k, G[k]]));
+  let menu, active = null; const starts = [];
+  const H = { choose: (who, title, line, opts) => { menu = opts; }, converse: (pages, done) => done?.(), later: f => () => f?.(),
+    toast: () => {}, npcMark: id => ({ label: id }), makeJob: kind => ({ kind }), startJob: j => { starts.push(j); return true; }, uiOpen: () => false, running: () => active };
+  try {
+    const flags = { convergence: cvDone() }, first = kindOf('lanterns', 0), second = kindOf('lanterns', 1), third = kindOf('lanterns', 2);
+    Object.assign(G, { flags, mode: 'foot', prologueActive: false, player: { alive: true }, heat: 0, skip: null, crossing: false });
+    const saga = createSaga(H); await saga.load('lanterns');
+    const service = () => saga.services('odessa', false).find(o => o.t === 'Lantern Section');
+    service().f(); assert(menu.length > 1); const accept = menu[0].f;
+    active = 'another-job'; accept(); assert.equal(starts.length, 0); active = null;
+    G.prologueActive = true; accept(); assert.equal(starts.length, 0); G.prologueActive = false;
+    accept(); assert.equal(starts[0].kind, first, 'ordinary eligible acceptance still starts the exact chapter');
+    const previousService = service().f;
+    G.flags = JSON.parse(JSON.stringify(flags)); menu = null; previousService(); assert.equal(menu, null, 'old service cannot open in another save');
+    accept(); assert.equal(starts.length, 1, 'old dialogue cannot start in another save');
+    G.flags = flags; assert(S.finish(flags, first)); assert(saga.spent(first));
+    accept(); assert.equal(starts.length, 1, 'spent chapter callback cannot start a job eligible for reward');
+    saga.chapterDone(first); saga.update(4, false); assert(menu?.length); const next = menu[0].f;
+    next(); assert.equal(starts[1].kind, second, 'automatic continuation starts the next chapter');
+    assert(S.finish(flags, second)); next(); assert.equal(starts.length, 2, 'automatic continuation rejects a spent chapter');
+    saga.chapterDone(second); G.flags = JSON.parse(JSON.stringify(flags)); menu = null; saga.update(4, false);
+    assert.equal(menu, null, 'pending automatic offer belongs to its original save');
+    G.flags = flags; assert.equal(S.nextKind(flags, 'lanterns'), third);
+    ok('deferred offers revalidate saga chapter, campaign record, prologue and active-job state; ordinary choices still advance');
+  } finally { Object.assign(G, save); }
+}
+
+// Cold book loading must not replace a newer screen, replay an older chapter,
+// or report an obsolete load error after switching save slots. Inject only the
+// import promise; real book binding, offer and UI handoff remain unchanged.
+{
+  const { createSaga } = await imp('saga.js'), book = await imp('saga-lanterns.js');
+  const saved = Object.fromEntries(['flags', 'mode', 'prologueActive', 'player', 'heat', 'skip', 'crossing'].map(k => [k, G[k]]));
+  const first = kindOf('lanterns', 0), starts = [], messages = [], toasts = [];
+  let screen = null;
+  const H = { choose: (who, title, line, opts) => { messages.push(title); screen = { title, opts }; },
+    converse: (pages, done) => done?.(), later: f => () => f?.(), toast: (...x) => toasts.push(x),
+    npcMark: id => ({ label: id }), makeJob: kind => ({ kind }), startJob: j => { starts.push(j); return true; }, uiOpen: () => !!screen, running: () => null };
+  const fresh = () => { Object.assign(G, { flags: { convergence: cvDone() }, mode: 'foot', prologueActive: false, player: { alive: true }, heat: 0, skip: null, crossing: false }); screen = { title: 'Odessa service menu' }; };
+  const cold = () => {
+    let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+    const saga = createSaga(H, () => promise);
+    const service = () => saga.services('odessa', false).find(o => o.t === 'Lantern Section').f();
+    return { saga, service, resolve: () => resolve(book), reject: () => reject(Error('fixture network failure')) };
+  };
+  try {
+    fresh(); let q = cold(), pending = q.service();
+    const unrelated = { title: 'Unrelated merchant conversation' }; screen = unrelated; q.resolve(); await pending;
+    assert.equal(screen, unrelated); assert.equal(messages.length, 0); assert.equal(starts.length, 0);
+    // Retrying now that the module is cached must still replace its own source
+    // dialogue synchronously, which is open while the real click callback runs.
+    screen = { title: 'Odessa service menu' }; q.service();
+    assert.equal(screen.title, 'Lantern Section'); assert.equal(messages.length, 1);
+    screen.opts[0].f(); assert.equal(starts[0].kind, first);
+    fresh(); q = cold(); pending = q.service(); screen = null; q.resolve(); await pending;
+    assert.equal(screen.title, 'Lantern Section', 'an unobstructed cold offer still loads and opens');
+    assert.equal(messages.length, 2);
+    fresh(); q = cold(); pending = q.service(); screen = null; assert(S.finish(G.flags, first)); q.resolve(); await pending;
+    assert.equal(screen, null); assert.equal(starts.length, 1, 'a pending first-chapter offer does not silently start a different chapter');
+    fresh(); q = cold(); pending = q.service(); const newest = q.service(); screen = null; q.resolve(); await Promise.all([pending, newest]);
+    assert.equal(messages.length, 3, 'repeated pending requests share a load but show the latest offer only');
+    fresh(); q = cold(); pending = q.service(); screen = null; G.flags = { convergence: cvDone() }; q.reject(); await pending;
+    assert.equal(toasts.length, 0, 'a load error from the previous save is silent');
+    fresh(); q = cold(); pending = q.service(); screen = unrelated; q.reject(); await pending;
+    assert.equal(toasts.length, 0, 'a stale error does not interrupt newer dialogue');
+    fresh(); q = cold(); pending = q.service(); screen = null; q.reject(); await pending;
+    assert.equal(toasts.length, 1, 'a current load failure still reports the retry message');
+    assert.match(toasts[0][0], /Try again/);
+    fresh(); q = cold(); pending = q.service(); screen = null; G.flags = { convergence: cvDone() }; q.resolve(); await pending;
+    assert.equal(screen, null, 'a resolved book from another save is silent');
+    ok('cold saga imports respect newer screens, exact chapter, save ownership and latest request; cached handoffs and current error notification preserved');
+  } finally { Object.assign(G, saved); }
+}
+
 // ---------------------------------------------------------------- the record
 {
   const f = { convergence: cvDone() }, first = kindOf('lanterns', 0);
