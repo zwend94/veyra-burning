@@ -1,0 +1,55 @@
+name: Independent fresh prologue exact main
+on:
+  push:
+    branches: [qa/fresh-prologue-9174b973]
+permissions:
+  contents: read
+jobs:
+  software:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone-wide]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9174b97341637892d54d57cd942356e5fd00a577
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned Playwright
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then ./node_modules/.bin/playwright install-deps chromium; else ./node_modules/.bin/playwright install --with-deps chromium; fi
+      - name: Actual software routes
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -eu
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD)" = '9174b97341637892d54d57cd942356e5fd00a577'
+          mkdir -p union-qa
+          rc=0
+          for t in prologue; do
+            if node "tests/$t.cjs" "$PROFILE" > "union-qa/$t.log" 2>&1; then echo "PASS $t"; else echo "FAIL $t"; rc=1; fi
+            tail -n 30 "union-qa/$t.log"
+          done
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: union-software-${{ matrix.profile }}
+          path: |
+            union-qa/
+            tests/shots/
+          if-no-files-found: ignore
