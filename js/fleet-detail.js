@@ -135,7 +135,7 @@ export function createFleetDetail({ acquire = acquireAsset, manifest = assetMani
         if(cap.alive===false&&!cap.dying){drop(cap);continue;}
         const hull = hullFor(cap);
         if (!hull || !cap.fore || !cap.aft) continue;
-        const distance = eye.distanceTo(cap.pos), range = detailRange(cap);
+        const distance = eye.distanceTo(cap.at || cap.pos), range = detailRange(cap);
         let slot=slots.get(cap);
         if (distance > range * 1.35) {drop(cap);continue;}
         const target=cap.id==='zenith'?qualityAssetId(CROWN,quality(),distance,slot?.target||CROWN):null;

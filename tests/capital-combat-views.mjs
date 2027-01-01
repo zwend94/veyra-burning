@@ -62,4 +62,4 @@ for (const hull of Object.keys(CAPITAL_HULLS)) {
   } finally { done(r); }
 }
 assert.equal(models.fleetModelsHeld(), 0);
-console.log('PASS all 15 owned hulls share mark, lock, ordnance, stores, motion, orders and wings across bridge/chase/tactical; no hull leases left');
+console.log('PASS all 18 owned hulls share mark, lock, ordnance, stores, motion, orders and wings across bridge/chase/tactical; no hull leases left');

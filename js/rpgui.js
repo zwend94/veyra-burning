@@ -1,5 +1,6 @@
 // The character screen (hero, skills, gear, journal) and the role-playing part of the save.
 import { G } from './core.js';
+import { tutorialExercises } from './tutorial-exercises.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as R from './rpg.js';
@@ -12,6 +13,7 @@ import * as F from './factions.js';
 import * as Rel from './relations.js';
 import { applyStats, resetGrowth } from './player.js';
 import { inventory, compare } from './invui.js';
+import { SHIPBOARD_FIELD_KIT } from './prologue-state.js';
 import { icon } from './icons.js';
 import {surveyFinds} from './finds.js';
 import { createEquipmentPreview } from './equipment-preview.js';
@@ -204,7 +206,7 @@ function skills(body, redraw) {
       $('small', '', card, `Cost 1 point. Needs ${needs.join(', ')}.`);
       if (rank && !R.active(n.id)) $('small', 'why', card, 'Dormant: your alignment has moved');
       if (!c.ok) $('small', 'why', card, c.why);
-      if (rank < n.max) button(card, 'Learn', 'btn small', 'learn-' + n.id, () => { if (R.learn(n.id).ok) { audio.sfx('win'); applyStats(); J.note(`Learned ${n.name}`); redraw(); } else audio.sfx('deny'); }).setAttribute('aria-disabled', !c.ok);
+      if (rank < n.max) button(card, 'Learn', 'btn small', 'learn-' + n.id, () => { const learned=R.learn(n.id); if (learned.ok) { tutorialExercises.observe(G.flags,'skill',learned); audio.sfx('win'); applyStats(); J.note(`Learned ${n.name}`); redraw(); } else audio.sfx('deny'); }).setAttribute('aria-disabled', !c.ok);
       else card.tabIndex = 0;
     }
   }
@@ -234,9 +236,9 @@ function gear(body, redraw,view) {
   const panel=$('div','card',body),label=$('label','',panel,'Save a named configuration');
   const input=$('input','',label);input.maxLength=32;input.placeholder='My loadout';input.setAttribute('aria-label','Loadout name');
   const msg=$('p','note',panel,view.loadoutMsg||'');
-  button(panel,'Save configuration','btn','save-loadout',()=>{const q=R.saveLoadout(input.value);view.loadoutMsg=q.ok?'Configuration saved':q.why;if(q.ok)changed();else msg.textContent=q.why;});
+  button(panel,'Save configuration','btn','save-loadout',()=>{const q=R.saveLoadout(input.value);view.loadoutMsg=q.ok?'Configuration saved':q.why;if(q.ok){tutorialExercises.observe(G.flags,'loadout',q);changed();}else msg.textContent=q.why;});
   for(const v of s.loadouts){const row=$('div','row',panel);$('b','',row,v.name);
-    button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok)changed();else msg.textContent=q.why;});
+    button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const before={...R.rpgState().equipped},q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok){if(R.SLOTS.some(k=>before[k]!==R.rpgState().equipped[k]))tutorialExercises.observe(G.flags,'apply-loadout',q);changed();}else msg.textContent=q.why;});
     button(row,'Remove','btn small','remove-loadout-'+v.name,()=>{R.removeLoadout(v.name);changed();});
   }
   if(R.stat('scanRange')>0)button(panel,'Survey nearby cargo','btn','survey-cargo',()=>{const q=surveyFinds();view.loadoutMsg=q.ok?q.msg:q.why;msg.textContent=view.loadoutMsg;});
@@ -279,6 +281,7 @@ function gear(body, redraw,view) {
       const blocked = R.unmet(R.ITEMS[it.id]?.req);
       if (blocked) return finish(false, blocked);
       const fitted = R.equip(it.uid, target);
+      if (fitted) tutorialExercises.observe(G.flags,'equip',{ok:true});
       finish(!!fitted, fitted ? `Equipped ${it.name} · ${SLOT[fitted]}` : 'Equipment unavailable');
     }).setAttribute('aria-disabled', !!why);
     if (bays.length) {
@@ -309,7 +312,7 @@ function stillbladeWorkshop(body, redraw) {
   $('h3', '', panel, 'Blade hue');
   const paints = $('div', 'tabs', panel);
   for (const paint of R.bladePalette()) {
-    const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { if (R.selectBladeColor(paint.id)) { audio.sfx('ui'); G.api.save?.(); redraw(); } });
+    const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { const before=R.currentBladeColor().id;if (R.selectBladeColor(paint.id)) { if(before!==R.currentBladeColor().id)tutorialExercises.observe(G.flags,'appearance',{ok:true}); audio.sfx('ui'); G.api.save?.(); redraw(); } });
     b.setAttribute('aria-disabled', !paint.owned); b.setAttribute('aria-pressed', paint.selected);
     b.style.borderColor = '#' + paint.color.toString(16).padStart(6, '0');
     if (!paint.owned) b.title = hueSource(paint);
@@ -360,21 +363,24 @@ function journal(body, redraw, view, {locate}) {
 
 // ---------------------------------------------------------------- screen
 let screen = null, styled = false, closeScreen = null;
-// opts: {tab}
+// opts: {tab}; historicalInventory exposes only the existing read-only pack review.
 export function openCharacter(onClose, opts) {
   if (screen) return;
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
-  J.check();
-  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all' }, t0 = performance.now();
+  const historical=opts?.historicalInventory===true;
+  if(!historical)J.check();
+  const availableTabs=historical?{inventory:TABS.inventory}:TABS;
+  const view = { tab: availableTabs[opts?.tab] ? opts.tab : historical?'inventory':'hero', page: 'codex', filter: 'all' }, t0 = performance.now();
+  let historicalReviewed=false;
   const el = screen = $('div', 'screen char', document.getElementById('ui'));
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Character');
   const box = $('div', 'plate sheet', el), head = $('div', 'head', box);
-  $('h2', '', head, 'Carnivorous');
-  const pts = $('span', 'pts', head); pts.setAttribute('aria-live', 'polite');
+  $('h2', '', head, historical?'Ivo Serrat · Field kit':'Carnivorous');
+  const pts = $('span', 'pts', head); pts.setAttribute('aria-live', 'polite');if(historical)pts.hidden=true;
   const close = () => {
     if (screen !== el) return; view.preview?.dispose();view.preview=null;screen = null; removeEventListener('keydown', onKey, true); el.remove();
     if (!ui.isOpen()) document.body.classList.remove('modal');
-    onClose?.();
+    if(historical)onClose?.({inventoryFiltered:historicalReviewed});else onClose?.();
   };
   button(head, 'Close', 'btn small primary', 'close', close); closeScreen = close;
   const locate=id=>{
@@ -390,17 +396,20 @@ export function openCharacter(onClose, opts) {
   const find = k => [...box.querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
   const draw = () => {
     if(view.tab!=='gear'&&view.preview){view.preview.dispose();view.preview=null;}
-    const key = document.activeElement?.dataset?.k, top = body.scrollTop, n = R.rpgState().points;
-    pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);
+    const key = document.activeElement?.dataset?.k, top = body.scrollTop;
+    if(!historical){const n=R.rpgState().points;pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);}
     for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
     body.textContent = '';
-    ({ hero, factions, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect, locate });
+    ({ hero, factions, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect, locate,...(historical?{historicalKit:SHIPBOARD_FIELD_KIT}:{}) });
+    // A native Gear or Consumables filter selection records the review,
+    // even when returning to All. Inventory never constructs historical mutators.
+    if(historical)historicalReviewed ||= view.filter==='gear'||view.filter==='use';
     body.scrollTop = top;
     if (key) (find(key) || find('tab-' + view.tab))?.focus({ preventScroll: true });
   };
-  const show = tab => { view.tab = tab; view.msg = ''; view.armed = null; body.scrollTop = 0; draw(); };
-  for (const [k, name] of Object.entries(TABS)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
-  const turn = d => { const k = Object.keys(TABS), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
+  const show = tab => { if(!availableTabs[tab])return;view.tab = tab; view.msg = ''; view.armed = null; body.scrollTop = 0; draw(); };
+  for (const [k, name] of Object.entries(availableTabs)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
+  const turn = d => { const k = Object.keys(availableTabs), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
 
   const focusables = () => [...box.querySelectorAll('button,input,[tabindex="0"]')].filter(e => e.offsetParent !== null);
   const move = d => { const l = focusables(), i = l.indexOf(document.activeElement); l[i < 0 ? 0 : (i + d + l.length) % l.length]?.focus(); };

@@ -15,6 +15,7 @@ const worldSites=[
 ];
 const selected=process.env.HELM_SITES?worldSites.filter(q=>process.env.HELM_SITES.split(',').includes(q[2])):phone?worldSites.filter(q=>['odessa-workshop','ashwater','crownwater','chandra-votive','glassmere','zenith'].includes(q[2])):worldSites;
 run(async p=>{
+ let practiceSite;
  for(const [place,zone,id] of selected){
    await p.evaluate(async([place,zone])=>{VB.G.quality=0;await VB.spawnAt(place,zone);},[place,zone]);await p.settleScene();
    const site=await p.evaluate(async([place,zone,id])=>{
@@ -42,6 +43,7 @@ run(async p=>{
    const h=await p.evaluate(async()=>{const {interaction}=await import('/js/player.js');return {kind:interaction()?.kind,handles:VB.G.handles.filter(h=>h.kind==='wayfarer').length};});
    p.ok(h.kind==='wayfarer'&&h.handles===1,place+' has one reachable native prompt');
    if(process.env.PLACEMENT_ONLY)continue;
+   if(id==='odessa-workshop')practiceSite=site;
    // Search/select the actual chart item and set the precise physical waypoint.
    if(phone)await p.tap('[data-act="map"]');else await p.keyboard.press('KeyM');await p.sim(.12);
    const map=p.getByRole('dialog',{name:'Map',exact:true});
@@ -69,5 +71,9 @@ run(async p=>{
    }
    const close=dialog.getByRole('button',{name:'Close',exact:true});if(phone)await close.tap();else await close.click();await dialog.waitFor({state:'hidden'});
    p.ok(await p.evaluate(()=>!VB.G.frozen),place+' closes and returns control');
+ }
+ if(practiceSite){
+   await p.evaluate(async()=>{VB.G.quality=0;await VB.spawnAt('halden','city');});await p.settleScene();
+   await require('./tutorial-exercise-route.cjs')(p,phone,practiceSite);
  }
 },phone?{w:760,h:420,tap:true,touch:true}:{w:1280,h:720,freePointer:true});

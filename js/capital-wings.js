@@ -18,11 +18,12 @@ export function createWings({ battle, onLost = () => {}, onHome = () => {}, onLa
   const mouthOf = (v, out) => { const m = v.berth ? v.berth.cap.dock.mouth : v.lease?.mouth; out.set(...(m || [v.shape.mid.x, v.shape.mid.y - v.shape.half.y - 14, v.shape.z(.7)])); if (m) out.y += 13; return v.group.localToWorld(out); };
   const flying = v => { let n = 0; for (const x of up.values()) if (x.v === v) n++; return n; };
   const sideUp = f => { let n = 0; for (const x of up.values()) if (x.v.faction === f) n++; return n; };
-  const ready = v => v.wing.filter(r => !r.up && !r.out && !r.lost && (!r.craft || r.craft !== G.ship) && (r.rest || 0) <= G.time);
+  const readyToFly = r => !r.up && !r.out && !r.lost && (!r.craft || r.craft !== G.ship) && (r.rest || 0) <= G.time;
+  const ready = v => v.wing.filter(readyToFly);
   const canFly = v => v.alive && !v.disabled && !v.struck && (v.hangar ?? 1) > 0;
 
   function launch(v, id = null) {
-    const rec = ready(v).find(row => id === null || row.id === id);
+    const rec = v.wing.find(row => readyToFly(row) && (id === null || row.id === id));
     if (!rec || !canFly(v) || sideUp(v.faction) >= (v.faction === 'player' ? wingLimit() : Math.ceil(wingLimit() * .8))) return null;
     const role = FIGHTER_ROLES[rec.k], type = rec.craft || TYPES[v.faction]?.[rec.k] || role.type, at = mouthOf(v, V3()), out = v.lease?.mouth || v.berth ? 1 : -1;
     _a.set(0, 0, 1).applyQuaternion(v.q); if (out < 0) _a.set(0, -.4, -1).applyQuaternion(v.q);
@@ -58,7 +59,7 @@ export function createWings({ battle, onLost = () => {}, onHome = () => {}, onLa
       const t = v.target?.alive && v.target.stations && !v.target.struck ? v.target : battle.foes(v).sort((a, b) => a.at.distanceToSquared(e.pos) - b.at.distanceToSquared(e.pos))[0];
       return t ? battle.systemOf(v, t, e.pos) : null;
     };
-    if (role === 'recon') return null;
+    if (role === 'recon' || role === 'freighter') return null;
     if (key === 'attack') return role === 'interceptor' ? hunt(e.pos, 1500) || strike() : role === 'bomber' ? strike() : (Math.random() < .3 && hunt(e.pos, 700)) || strike();
     if (key === 'intercept') return hunt(e.pos, 6000) || null;
     if (role === 'bomber' && v.target) return strike();

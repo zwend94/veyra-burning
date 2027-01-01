@@ -1,0 +1,26 @@
+// Current active capital selection and berth transaction; moving deck-frame recovery
+// must retain one physical hull and never restore a retired player's local pose.
+import assert from 'node:assert/strict';import {imp} from './node-dom.mjs';
+const {G,V3,THREE}=await imp('core.js'),{buildSpace,caps,CAPS}=await imp('space.js');
+const S=await imp('capital-state.js'),C=await imp('capital-command.js'),{CAPITAL_HULLS}=await imp('capital-catalog.js');
+const {createCapitalFacility}=await imp('capital-facility.js'),{deck}=await imp('capital-frame.js'),{captainHelmPose}=await imp('capital-viewport.js'),{chartFacility}=await imp('orbit-facilities.js');
+const {registerOrbit}=await imp('universe.js'),{upgrade,stow}=await imp('saves.js'),{VEH}=await imp('ships.js');
+registerOrbit({zone:'space',name:'Veyra orbit',capitals:()=>caps,dockPolicy:()=>({ok:true})});buildSpace();
+const yard={id:'cinder',zone:'space'},ids=Object.keys(CAPITAL_HULLS),all=Object.fromEntries(ids.map(id=>[id,{owned:true}]));
+Object.assign(G,{zone:'space',mode:'foot',story:99,credits:12345,places:[],handles:[],vehicles:[],cargo:{},owned:['kestrel'],ship:'kestrel',flags:{capitalFleet:{owned:all,active:'horizon'},capitalCrew:{immen:'ark'},capitalCommand:{links:[{ship:'ark',commander:'eternity'},{ship:'sentinel',commander:'ark'},{ship:'resolute',commander:'ark'}],hulls:{ark:{mods:['sensors'],dmg:{core:.77},wing:[{id:123,k:'superiority',craft:'kestrel',hp:.73}]}}}},player:{alive:true,pos:V3(),vel:V3()},api:{dockedAt:()=>yard.id}});
+const f=createCapitalFacility({caps,definitions:CAPS,state:G});assert.ok(f.sync('space'));
+const old=f.berth,original=JSON.stringify(G.flags),credits=G.credits;
+// Inject actual reserve obstruction. Failure must keep identity, original ledger,
+// provider and the single previously live berth (not destroy then remake her).
+caps['p0-blocked-anchor']={pos:old.cap.pos.clone(),r:10,alive:true};
+assert.equal(f.deploy('ark',yard),false);assert.equal(f.berth,old);assert.equal(deck.berth,old);assert.equal(caps[S.CAPITAL_BERTH],old.cap);assert.equal(JSON.stringify(G.flags),original);assert.equal(G.places.filter(p=>p.id===S.CAPITAL_BERTH).length,1);delete caps['p0-blocked-anchor'];
+assert.ok(f.deploy('ark',yard),'Tier IV can be independent flagship');assert.equal(S.activeCapital(G),'ark');assert.deepEqual(G.flags.capitalCommand.links,[{ship:'sentinel',commander:'ark'},{ship:'resolute',commander:'ark'}]);assert.equal(G.flags.capitalCommand.hulls.ark.dmg.core,.77);assert.equal(G.flags.capitalCommand.hulls.ark.wing[0].id,123);assert.equal(G.flags.capitalCommand.hulls.ark.wing[0].hp,.73);assert.equal(G.flags.capitalCrew.immen,'ark');assert.equal(G.credits,credits);
+const outgoing=JSON.stringify(G.flags.capitalCommand.links);for(const id of ['eternity',...ids.filter(x=>x!=='eternity')]){if(S.activeCapital(G)===id)continue;assert.ok(S.capitalDeploymentOffer(G,id,yard).ok,id+' no escort-rank gate');assert.ok(f.deploy(id,yard),id+' deploy actual facility');assert.equal(S.activeCapital(G),id);assert.equal(f.berth.id,id);assert.equal(G.places.filter(p=>p.id===S.CAPITAL_BERTH).length,1);assert.equal(caps[S.CAPITAL_BERTH],f.berth.cap);assert.equal(G.credits,credits);assert.deepEqual(Object.keys(S.capitalFleet(G).owned),Object.keys(all));}
+// Intentional promotion of Sentinel/Resolute detaches only those former incoming links.
+assert.equal(G.flags.capitalCommand.hulls.ark.dmg.core,.77);assert.equal(G.flags.capitalCrew.immen,'ark');const save=upgrade(JSON.parse(JSON.stringify(stow({v:2,story:99,credits:G.credits,owned:G.owned,ship:G.ship,flags:G.flags,last:'cinder',lastZone:'space'}))),VEH);assert.ok(save);assert.equal(Object.keys(S.capitalFleet(save).owned).length,16);assert.equal(save.flags.capitalCommand.hulls.ark.wing[0].hp,.73);
+// Immutable local origin, current orbital representation and real rotating approach.
+const b=f.berth,base=b.cap.pos.clone(),pose=captainHelmPose(b);deck.pose(base.x+2400,base.y+300,base.z-1900,.7,new THREE.Quaternion().setFromEuler(new THREE.Euler(.17,.7,.1)));const row=chartFacility(S.CAPITAL_BERTH,b.cap,b.def),arrival=deck.toWorld(b.cap.pos.clone().add(V3(b.cap.dock.mouth[0],b.cap.dock.mouth[1]+40,b.cap.dock.mouth[2]+950)));assert.deepEqual(row.p.toArray(),deck.at.toArray());assert.ok(row.arrival.distanceTo(arrival)<1e-6);assert.ok(base.equals(b.cap.pos),'deck origin must not be mutated');
+// A tow/placement can occur inside a world callback. The old finally must not
+// silently overwrite the new local position, a cause of empty orbital anchorage.
+G.cam=new THREE.PerspectiveCamera();G.player.pos.copy(pose.eye);G.player.vel.set(1,0,0);G.player.rig=new THREE.Group();deck.aboard=true;deck.free=false;const fresh=pose.approach.clone().add(V3(1,1.1,2));deck.world(()=>{deck.free=true;deck.notePlacement();G.player.pos.copy(fresh);G.player.vel.set(0,0,0);});assert.ok(G.player.pos.equals(fresh));assert.equal(G.player.vel.length(),0);assert.equal(deck.depth,0);assert.equal(f.berth,b);assert.equal(G.places.filter(p=>p.id===S.CAPITAL_BERTH).length,1);f.clear();assert.equal(deck.berth,null);assert.equal(G.places.length,0);
+console.log('PASS all 18 actual flagship deployments, incoming link-only detach, occupied anchor atomic rollback, save/craft/crew preservation, translated Chart and scoped moving-frame placement');

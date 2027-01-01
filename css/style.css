@@ -226,6 +226,12 @@ dt { font: 700 16px var(--cond); color: var(--noir-navigation); }
 .row output { text-align: right; }
 .row .btn.seg { justify-self: start; }
 .row.mix-row { grid-template-columns: minmax(0, 1fr) auto; }
+.row.starting-credits-row { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+.starting-credits-row label { display:flex; flex:1 1 180px; min-width:0; flex-direction:column; gap:4px; }
+.starting-credits-row input { box-sizing:border-box; font:inherit; color:var(--noir-text); background:var(--noir-background); border:1px solid var(--noir-line); border-radius:5px; padding:7px 10px; }
+.starting-credits-row input[aria-invalid="true"] { border-color:var(--noir-danger, #f78d8d); }
+.starting-credits-row .btn { min-height:44px; white-space:normal; }
+
 .mix-row label { display: grid; grid-template-columns: minmax(0, 1fr) 3em; align-items: center; column-gap: 8px; }
 .mix-row label > span { grid-column: 1 / -1; }
 .row.mix-row .btn.seg { grid-column: auto; }
@@ -542,6 +548,8 @@ body.touch .tb[data-act="push"] { right: 68px; bottom:calc(137px + var(--safe-b)
 body.touch .tb[data-act="pull"] { right: 124px; bottom:calc(137px + var(--safe-b)); }
 body.touch .tb[data-act="cast"] { right: 180px; bottom:calc(137px + var(--safe-b)); }
 body.touch .tb[data-act="power"] { right: 68px; bottom:calc(193px + var(--safe-b)); }
+body.touch .tb[data-act="charge"] { right: 124px; bottom:calc(193px + var(--safe-b)); border-color: var(--noir-navigation); }
+body:not([data-mode="foot"]) .tb[data-act="charge"] { display: none; }
 body.touch .tb[data-act="char"] { right: 12px; top:auto; bottom:calc(193px + var(--safe-b)); border-radius: 8px; }
 body.touch[data-secondary="closed"] .tb[data-secondary] { display: none; }
 body.touch[data-mode="foot"][data-tip~="call"] .tb[data-act="call"],
@@ -1063,6 +1071,38 @@ body.modal .helm-panel { visibility: hidden; }
 body.touch .helm-panel { left: calc(10px + env(safe-area-inset-left)); top: calc(8px + var(--safe-t)); width: min(280px, calc(100vw - 90px)); }
 body.touch .helm-keys .btn { min-height: 40px; }
 body.touch .helm-hint { display: none; }
+
+/* Portrait helm: preserve both authoritative control groups and the bore.
+   The original opposing fixed widths overlap narrow touch screens. */
+@media (orientation: portrait) and (max-width: 520px) {
+  body.touch.helming .helm-panel, body.touch.helming .fleet-panel {
+    width: calc(50vw - 16px - max(env(safe-area-inset-left), env(safe-area-inset-right)));
+    padding: 6px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  body.touch.helming .helm-panel {
+    max-height: calc(50dvh - 12px - var(--safe-t));
+    pointer-events: auto;
+  }
+  body.touch.helming .fleet-panel { max-height: calc(50dvh - 60px - var(--safe-t)); }
+  body.touch.helming #touch > .tb[data-act="menu"] { top: calc(8px + var(--safe-t)); right: calc(10px + env(safe-area-inset-right)); }
+  body.touch.helming .helm-panel .helm-keys {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  }
+  body.touch.helming .helm-panel .helm-keys .btn {
+    min-height: 40px; padding-inline: 6px; white-space: normal; min-width: 0;
+  }
+  body.touch.helming .helm-panel .helm-keys .btn:last-child { grid-column: 1 / -1; }
+  body.touch.helming .fleet-ship { gap: 3px; }
+  body.touch.helming .fleet-panel p { margin-bottom: 3px; line-height: 1.15; }
+  body.touch.helming .fleet-panel .fleet-foe { gap: 3px; margin-top: 4px; padding-top: 4px; }
+  body.touch.helming .fleet-panel .helm-keys { margin-top: 4px; }
+  body.touch.helming .fleet-panel .helm-keys .btn {
+    font-size: 13px; line-height: 1.1; padding-block: 4px; min-height: 40px;
+  }
+}
 
 /* Deck plan of your own capital ship. */
 .tb[data-act="deck"] { display: none; width: 52px; height: 44px; border-radius: 8px; }

@@ -1,6 +1,7 @@
 // Optional Format-2 capital ownership. Small-craft roster, active ship,
 // fitting, damage and cargo are never mutated here.
-import { CAPITAL_HULLS, capitalDefinition } from './capital-catalog.js';
+import { ATTACK_CORVETTE_DEFS } from './attack-corvette-definitions.js';
+import { CAPITAL_HULLS, STRATEGIC_CARRIER_ID, capitalDefinition } from './capital-catalog.js';
 import { GOODS } from './economy.js';
 export const CAPITAL_BERTH = 'owned-capital-berth';
 export const CAPITAL_HOME_ZONE = 'space';
@@ -23,9 +24,9 @@ export const CAPITAL_AVAILABLE = Object.freeze(Object.keys(CAPITAL_HULLS));
 // Personal storage slots, not freight capacity. The available hull registry
 // remains the only ownership authority; no locker can commission a vessel.
 const LOCKER_SLOTS=Object.freeze({sentinel:32,wayfarer:48,bastion:40,resolute:64,pathfinder:72,aegis:68,
-  horizon:96,ascendant:88,imperium:128,sanctuary:144,ark:176,citadel:160,colossus:224,dominion:208,eternity:192});
+  horizon:96,ascendant:88,imperium:128,sanctuary:144,ark:176,citadel:160,colossus:224,dominion:208,eternity:192,[STRATEGIC_CARRIER_ID]:256,...Object.fromEntries(Object.entries(ATTACK_CORVETTE_DEFS).map(([id,d])=>[id,d.lockerSlots]))});
 // The larger classes are commissioned in order: each needs a hull of the class before it.
-export const CAPITAL_REQUIRES=Object.freeze({cruiser:'frigate',carrier:'cruiser',dreadnought:'carrier'});
+export const CAPITAL_REQUIRES=Object.freeze({cruiser:'frigate',carrier:'cruiser',dreadnought:'carrier',supercarrier:'dreadnought'});
 export const capitalHasTier=(state,tier)=>Object.keys(capitalFleet(state).owned).some(id=>CAPITAL_HULLS[id].tier===tier);
 // Upkeep, crew and livery are optional fields; a save without them reads as a fresh, unpainted hull.
 export const CAPITAL_PAINTS=Object.freeze({yard:{name:'Yard colours',a:null},tideglass:{name:'Tideglass',a:0x2f8f8a},ember:{name:'Ember rust',a:0xa3482c},midnight:{name:'Night blue',a:0x34466e},ivory:{name:'Pale ivory',a:0xd8d0bc}});
@@ -108,8 +109,8 @@ export const capitalUsed=(state,hull,key)=>!!care(state,hull)[key];
 export const spendCapitalUse=(state,hull,key)=>!capitalUsed(state,hull,key)&&patchHull(state,hull,h=>{h[key]=true;});
 
 // Freight left aboard hulls with a warehouse deck. Contraband is refused.
-const WAREHOUSE=Object.freeze({imperium:120,ark:240,colossus:180});
-export const capitalWarehouseRoom=(state,hull)=>Math.round((WAREHOUSE[hull]||0)*(capitalHas(state,hull,'quartermaster')?1.5:1));
+const WAREHOUSE=Object.freeze({imperium:120,ark:240,colossus:180,[STRATEGIC_CARRIER_ID]:480});
+export const capitalWarehouseRoom=(state,hull)=>Math.round((capitalDefinition(hull)?WAREHOUSE[hull]||0:0)*(capitalHas(state,hull,'quartermaster')?1.5:1));
 export function cleanCapitalStores(value,fleet) {
   const owned=cleanCapitalFleet(fleet).owned,out={};
   for(const hull of Object.keys(WAREHOUSE)) {
@@ -138,7 +139,7 @@ export function moveCapitalFreight(state,hull,id,n,holdRoom) {
   state.flags.capitalStores=all;return {ok:true,why:''};
 }
 
-export const capitalLockerCapacity=id=>Object.hasOwn(LOCKER_SLOTS,id)?LOCKER_SLOTS[id]:0;
+export const capitalLockerCapacity=id=>capitalDefinition(id)&&Object.hasOwn(LOCKER_SLOTS,id)?LOCKER_SLOTS[id]:0;
 export const CAPITAL_LOCKER_MAX_COUNT=9999;
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o,k) => plain(o) && Object.hasOwn(o,k) ? o[k] : undefined;
@@ -224,9 +225,30 @@ export function capitalDeploymentOffer(state,id,facility){
   const why=!owned||!CAPITAL_AVAILABLE.includes(id)?'Not owned.':!capitalYard(facility)?'Use a public shipyard.':fleet.active===id?'Already deployed.':state.flags?.capitalCommand?.hulls?.[id]?.dmg?.core===0?'Repair this hull first.':capitalStoredLocation(state,id)!==facility.zone?'Stored in another orbit.':state.prologueActive||state.flags?.prologue?'Unavailable during the opening.':'';
   return {ok:!why,why};
 }
+function selectOwnedCapital(state,id){
+  if(!plain(state?.flags))return false;
+  const f=capitalFleet(state);
+  if(!Object.hasOwn(f.owned,id)||f.active===id)return false;
+  f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
+}
 export function deployCapital(state,id,facility){
-  const offer=capitalDeploymentOffer(state,id,facility);if(!offer.ok||!plain(state?.flags))return false;
-  const f=capitalFleet(state);f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
+  const offer=capitalDeploymentOffer(state,id,facility);if(!offer.ok||!selectOwnedCapital(state,id))return false;
+  // Public flagship selection releases only the incoming command assignment.
+  // Direct strategic boarding below deliberately retains the link for return.
+  const command=state.flags.capitalCommand;
+  if(plain(command)&&Array.isArray(command.links)&&command.links.some(link=>link?.ship===id)){
+    const links=command.links.filter(link=>link?.ship!==id),next={...command};
+    if(links.length)next.links=links;else delete next.links;
+    state.flags.capitalCommand=next;
+  }
+  return true;
+}
+// Strategic boarding uses the same ownership mutation as the public yard, but its
+// independent physical/command-graph offer must be supplied by the facility caller.
+export function deployCapitalFromCarrier(state,id,offer){
+  if(typeof offer!=='function'||!offer(state,id).ok||!capitalLockerAccess(state)||
+     capitalStoredLocation(state,id)!==capitalLocation(state))return false;
+  return selectOwnedCapital(state,id);
 }
 
 export function capitalOffer(state, id, facility) {

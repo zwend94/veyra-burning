@@ -65,7 +65,7 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.equal(saved.flags.capitalFleet.mooring, undefined);
   facility.clear(); assert.equal(G.places.length, 0);
 }
-assert.equal(took, 15, 'every hull has a helm station');
+assert.equal(took, 18, 'every hull has a helm station');
 
 // Other hulls in the orbit and worlds keep their distance; bad saved moorings are dropped.
 G.flags = { capitalFleet: own('sentinel') };
@@ -152,7 +152,7 @@ for (const id of ['sentinel', 'eternity']) {
   assert.ok(h.setCourse('cinder')); input.x = .8; run(1); assert.equal(h.readout().course, null);
   h.cancel(); f.clear();
 }
-console.log('PASS capital helm: fifteen hulls move with their parked craft, keep their way when the wheel is left and are kept through Continue; steering, lever, autopilot and clearances hold');
+console.log('PASS capital helm: eighteen hulls move with their parked craft, keep their way when the wheel is left and are kept through Continue; steering, lever, autopilot and clearances hold');
 
 // Three-dimensional helm movement preserves the physical launch frame and Format-2 pose.
 {

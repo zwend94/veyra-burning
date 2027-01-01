@@ -39,6 +39,7 @@ assert.equal(get('guide:waterline',{...base,flags:{kharuun:{step:4}}}).status,'l
 assert.equal(get('guide:capital-helm').status,'locked');
 const fleet={...base,flags:{orbit:1,capitalFleet:{active:'resolute',owned:{resolute:{owned:true}}}}};
 assert.equal(get('guide:capital-helm',fleet).status,'available');assert.equal(get('capital:horizon',fleet).status,'available');assert.equal(get('capital:ark',fleet).status,'locked');assert.match(get('capital:ark',fleet).reason,/cruiser/);
+const strategic=get('capital:sovereign-carrier',{...base,flags:{orbit:1,capitalFleet:{active:'eternity',owned:{eternity:{owned:true}}}}});assert.equal(strategic.status,'available');assert.match(strategic.summary,/Unlimited stored combat and auxiliary craft/);assert.match(strategic.summary,/active deployments are bounded/);assert.match(strategic.summary,/Board by shuttle/);assert.doesNotMatch(strategic.summary,/Infinity|\+0/);
 assert.equal(get('capital-module:hangar',fleet).status,'available');assert.equal(get('vehicle:mule').status,'available');assert.equal(get('vehicle:lancet').status,'locked');assert.match(get('vehicle:mule').summary,/4 gun mount/);
 assert.equal(get('guide:fund-odessa',{...base,flags:{playtestFunding:true}}).status,'locked');assert.equal(get('guide:fund-marsh',{...base,flags:{playtestMode:'fleet'}}).status,'locked');assert.equal(get('guide:fund-reset').status,'available');
 assert.equal(get('lore:odessa').status,'undiscovered');assert.equal(get('lore:odessa').title,'Undiscovered person');assert.equal(get('lore:odessa').waypoint,null);assert.ok(!search('rebuilt your Kestrel').some(r=>r.id==='lore:odessa'));
@@ -55,3 +56,6 @@ const sameNames=[{id:'local-test',name:'Traveler Supplies',zone:'city',place:'ha
 assert.equal(JSON.stringify({flags:G.flags,journal:G.journal,story:G.story}),saveBefore);assert.equal(JSON.stringify({flags:base.flags,story:base.story,owned:base.owned,discoveries:base.discoveries}),contextBefore);
 const start=performance.now();for(let i=0;i<10;i++)search(i%2?'capital':'mission');console.log('Ten native searches elapsed',Math.round(performance.now()-start),'ms (diagnostic, not a physical-device budget).');
 console.log('PASS',rows.length,'unique Codex entries; actual registered catalogues, progression/discovery/merchant guards, stable mission IDs, local search ranking and unchanged save state');
+
+// Exercise receipts are part of the existing required native Codex coverage.
+await import("./tutorial-exercises.mjs");

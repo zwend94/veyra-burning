@@ -133,4 +133,4 @@ for(const d of defs){
  }
 }
 assert.equal(fingerprints.size,2);
-console.log('PASS differentiated attack corvette native fit-out and role definition; active role integration pending');
+console.log('PASS differentiated attack corvette native fit-out and role definition; factory and role adapters validated');

@@ -1,8 +1,13 @@
 // Original capital hull specifications. These are not small-craft VEH entries:
 // a capital is a walkable orbital facility, not a craft that fits a surface pad.
 // A catalogue entry is never a promise that its runtime is completed.
+import { ATTACK_CORVETTE_DEFS } from './attack-corvette-definitions.js';
 const hull = (name, tier, price, profile, length, berths, upkeep, maker, role, deck, handling) =>
   Object.freeze({ name, tier, price, profile, length, berths, upkeep, maker, role, deck, handling });
+// Sovereign-class native strategic carrier progression data. Price remains subject to playtest.
+export const STRATEGIC_CARRIER_ID = 'sovereign-carrier';
+export const STRATEGIC_CARRIER_SPEC = hull('Sovereign-class Strategic Supercarrier','supercarrier',12000000,'staged-spine',2760,24,28000,'Independent coalition shipyards','Mobile strategic fleet headquarters and transport','Command bridge, staged hangars, tactical operations, crew facilities and engineering','Strategic cruise, very slow turns');
+
 export const CAPITAL_HULLS = Object.freeze({
   sentinel: hull('Sentinel','corvette',150000,'split-keel',210,1,380,'Veyran independent yards','Reliable long-haul escort and refuge','Compact axial bridge and maintenance gallery','Nimble, limited storage'),
   wayfarer: hull('Wayfarer','corvette',175000,'twin-habitat',245,2,450,'Kharuun trade cooperatives','Passenger transport and survey','Wide communal lounge and cargo wing','Moderate turn, excellent range'),
@@ -19,6 +24,8 @@ export const CAPITAL_HULLS = Object.freeze({
   colossus: hull('Colossus','dreadnought',3000000,'industrial-spine',1520,8,7200,'Veyran independent yards','Heavy industrial base','Engineering district and long cargo concourse','Vast capacity, severe turn limits'),
   dominion: hull('Dominion','dreadnought',3450000,'modular-terrace',1600,10,9400,'Veyran private yards','Mobile headquarters','Command center, quarters and communal deck','Long range, high operating cost'),
   eternity: hull('Eternity','dreadnought',3900000,'open-garden',1740,12,10800,'Habesian private yards','Grand mobile residence','Cultural salons, conservatory and hangars','Expensive, exceptionally spacious'),
+  [STRATEGIC_CARRIER_ID]: STRATEGIC_CARRIER_SPEC,
+  ...Object.fromEntries(Object.entries(ATTACK_CORVETTE_DEFS).map(([id,d])=>[id,hull(d.name,d.tier,d.price,d.profile,d.length,d.berths,d.upkeep,d.maker,d.role,d.deck,d.handling)])),
 });
-export const CAPITAL_TIERS = Object.freeze(['corvette','frigate','cruiser','carrier','dreadnought']);
+export const CAPITAL_TIERS = Object.freeze(['corvette','frigate','cruiser','carrier','dreadnought','supercarrier']);
 export const capitalDefinition = id => typeof id === 'string' && Object.hasOwn(CAPITAL_HULLS,id) ? CAPITAL_HULLS[id] : null;
