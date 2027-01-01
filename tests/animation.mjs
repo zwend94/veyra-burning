@@ -81,4 +81,56 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   assert.equal(p.perf, state); assert.ok(jump < .2, 'crowd arms jump ' + jump.toFixed(3));
   const strap = person({ strap: true }), q = flat(); q[4] = -.3; q[5] = -1.75; G.time += DT; crowdPerform('halden', strap, q, 0, DT, 3); assert.deepEqual([q[4], q[5]], [Math.fround(-.3), -1.75]);
 }
+// Compare steady mid-contact travel on the same rig with the same root
+// movement. The reference is the unchanged gait on other on-foot actors.
+{
+  const measure = (vx, vz, player) => {
+    const rig = makePerson(LOOKS.odessa);
+    const body = { v: new THREE.Vector3(vx, 0, vz), land: 0 };
+    G.player = player ? { rig, body } : null;
+    G.mode = 'foot';
+    G.zone = 'city';
+    const speed = Math.hypot(vx, vz);
+    let slide = 0, samples = 0, last;
+    for (let i = 0; i < 240; i++) {
+      rig.position.addScaledVector(body.v, DT);
+      animatePerson(rig, { speed }, DT);
+      const { ph, v } = rig.userData.a;
+      const run = THREE.MathUtils.smoothstep(v, 2.2, 4.8);
+      const beta = THREE.MathUtils.lerp(.6, .3, run);
+      const foot = at(rig, 'footL');
+      if (i > 70 && ph / beta > .24 && ph / beta < .66) {
+        slide += Math.hypot(foot.x - last.x, foot.z - last.z);
+        samples++;
+      }
+      last = foot;
+    }
+    return slide / (samples * speed * DT);
+  };
+  for (const [x, z] of [[0, 5], [0, 8.6], [2.6, 0], [0, -2.6]]) {
+    const revised = measure(x, z, true), reference = measure(x, z, false);
+    assert(revised < .22, `mid-stance slide ${revised.toFixed(3)} at ${x},${z}; reference ${reference.toFixed(3)}`);
+    if (x || z < 0) assert(revised < reference * .3);
+    console.log(`gait ${x},${z}: mid-stance horizontal ankle travel ${(revised * 100).toFixed(1)}% of root travel (reference ${(reference * 100).toFixed(1)}%)`);
+  }
+  const rig = makePerson(LOOKS.odessa);
+  const body = { v: new THREE.Vector3(), land: 0 };
+  G.player = { rig, body };
+  animatePerson(rig, {}, DT);
+  const phase = rig.userData.a.ph;
+  rig.position.x += 50;
+  animatePerson(rig, {}, DT);
+  assert.equal(rig.userData.a.ph, phase, 'teleports do not take a gait step');
+  body.v.y = 8;
+  for (let f = 0; f < 12; f++) animatePerson(rig, { air: true }, DT);
+  const tucked = at(rig, 'footL').y;
+  body.v.y = -11;
+  animatePerson(rig, { air: true }, DT);
+  assert(at(rig, 'footL').y < tucked - .1, 'descent reaches for the ground');
+  body.land = 11;
+  animatePerson(rig, {}, DT);
+  assert(rig.userData.a.land > .65, 'real impact compresses the landing');
+  assert.equal(rig.userData.a.ph, phase, 'airborne motion does not take a gait step');
+  G.player = null;
+}
 console.log('ok: clips fit the rig and blend; feet, root and combat are unchanged; crowd layer bounded');

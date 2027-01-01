@@ -1,4 +1,5 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
+import { playerStride } from './player-gait.js';
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
@@ -726,24 +727,35 @@ export function animatePerson(g, s, dt) {
   const st = ud.a || (ud.a = { ph: 0, t: Math.random() * 20, v: 0, move: 0, air: 0, aim: 0, talk: 0, sit: 0, ride: 0, dead: 0, land: 0, hipY: HIP - 0.012, pitch: 0, blade: 0, block: 0, stag: 0, cast: 0, sw: 0, two: 0, first: true });
   dt = Math.min(dt || 0, 0.1);
   const ease = (k, target, rate) => { st[k] = st.first && dt === 0 ? target : damp(st[k], target, rate, dt); };
-  const speed = s.speed || 0, wasAir = st.air;
+  const player = G.mode === 'foot' && G.player?.rig === g && !s.sit && !s.ride && !s.dead ? G.player : null;
+  const gait = player && playerStride(st.gait ||= { side: 0, forward: 1 }, g.position, g.rotation.y, G.zone, dt, !s.air, player.dodge > 0);
+  if (!player && st.gait) st.gait.zone = null;
+  const speed = gait ? gait.speed : s.speed || 0, wasAir = st.air;
+  const dash = gait && (player.dodge > 0 || st.dash > 0.001) ? damp(st.dash || 0, player.dodge > 0 ? 1 : 0, 16, dt) : 0;
+  st.dash = dash;
   ease('v', speed, 8); ease('move', smooth(0.05, 0.6, Math.abs(speed)), 9); ease('air', s.air ? 1 : 0, 10); ease('aim', clamp(+s.aim || 0, 0, 1), 14);
   ease('talk', s.talk ? 1 : 0, 6); ease('sit', s.sit ? 1 : 0, 7); ease('ride', s.ride ? 1 : 0, 7); ease('dead', clamp(+s.dead || 0, 0, 1), 9); ease('pitch', clamp(s.pitch || 0, -1.2, 1.2), 18);
   ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', clamp(+s.stagger || 0, 0, 1), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
   if (s.swing) { st.sk = s.swing.kind; st.sT = clamp(+s.swing.t || 0, 0, 1); }
   ease('sw', s.swing ? 1 : 0, 22); ease('two', (s.blade && (ud.bladeForm === 'counterpoise' || ud.bladeForm === 'ballast')) || (s.swing && s.swing.kind === 'heavy' && ud.bladeForm !== 'duet') ? 1 : 0, 14);
   st.first = false;
-  if (wasAir > 0.5 && !s.air) st.land = 1;
+  if (gait && !s.air && player.body.land > 0) st.land = smooth(2, 15, player.body.land);
+  else if (!gait && wasAir > 0.5 && !s.air) st.land = 1;
   st.land = damp(st.land, 0, 7, dt); st.t += dt;
   const av = Math.abs(st.v), run = smooth(2.2, 4.8, av), sc = root.scale.x;
-  const cycle = clamp(0.95 + av * 0.27, 1.05, 2.7), beta = lerp(0.6, 0.3, run);
-  st.ph = (st.ph + dt * st.v / (cycle * sc) + 1) % 1;
-  const sit = st.sit, ride = st.ride, ground = (1 - sit) * (1 - ride), air = st.air * ground, move = st.move * ground * (1 - air), aim = st.aim;
+  const sideStep = gait ? Math.abs(gait.side) : 0;
+  const cycle = clamp(0.95 + av * 0.27, 1.05, 2.7) * lerp(1, 0.62, sideStep);
+  const beta = lerp(0.6, 0.3, run);
+  const stride = gait ? Math.min(cycle, 0.84 / beta) : cycle;
+  st.ph = (st.ph + (gait ? gait.distance : dt * st.v) / (stride * sc) + 1) % 1;
+  const sit = st.sit, ride = st.ride, ground = (1 - sit) * (1 - ride), air = st.air * ground;
+  const move = st.move * ground * (1 - air) * (1 - dash), aim = st.aim;
+  const descending = gait ? smooth(1, 11, -player.body.v.y) : 0;
   const dead = st.dead, buckle = smooth(0, 0.45, dead), fall = Math.pow(smooth(0.22, 1, dead), 1.6), alive = 1 - smooth(0, 0.3, dead);
   const ph = st.ph * TAU, br = Math.sin(st.t * 1.7), sway = Math.sin(st.t * 0.55);
 
   // feet: stance slides back at ground speed, swing arcs forward
-  const half = Math.min(beta * cycle / 2, 0.42), feet = [];
+  const half = Math.min(beta * stride / 2, 0.42), feet = [];
   let hipMax = HIP - lerp(0.012, 0.035 + 0.02 * run, move);
   for (const [side, off] of [[1, 0], [-1, 0.5]]) {
     const p = (st.ph + off) % 1; let z, y = 0, pitch = 0;
@@ -755,13 +767,20 @@ export function animatePerson(g, s, dt) {
       y = Math.sin(PI * Math.pow(k, lerp(1, 0.7, run))) * lerp(0.085, 0.3, run);
       pitch = lerp(0.62 + 0.55 * run, -0.26 * (1 - run), smooth(0.0, 0.9, k));
     }
-    z = z * move + 0.03 * run * move + (1 - move) * (side > 0 ? 0.035 : -0.02); y *= move; pitch *= move;
-    const x = side * lerp(0.108 + (aim > 0 ? 0.03 * aim : 0), 0.078, move);
+    const travel = z * move;
+    z = travel * (gait?.forward ?? 1) + 0.03 * run * move + (1 - move) * (side > 0 ? 0.035 : -0.02);
+    y *= move;
+    pitch *= move * lerp(1, 0.28, sideStep) * (gait?.forward < 0 ? -1 : 1);
+    const width = lerp(0.078, 0.19, sideStep);
+    const x = side * lerp(0.108 + 0.03 * aim, width, move) + travel * (gait?.side ?? 0);
     z += (1 - move) * aim * side * 0.13;
     // lift the ankle so a tipped sole never goes through the floor
     const lift = Math.max(0, pitch > 0 ? 0.17 * Math.sin(pitch) + ANKLE * (Math.cos(pitch) - 1) : -0.08 * Math.sin(pitch) + ANKLE * (Math.cos(pitch) - 1));
     y += ANKLE + lift;
-    if (p < beta || move < 0.5) hipMax = Math.min(hipMax, y + 0.01 + Math.sqrt(Math.max(0.2, (THIGH + SHIN - 0.004) ** 2 - z * z)));
+    if (p < beta || move < 0.5) {
+      const lateral = gait ? x - j[side > 0 ? 'legL' : 'legR'].position.x : 0;
+      hipMax = Math.min(hipMax, y + 0.01 + Math.sqrt(Math.max(0.2, (THIGH + SHIN - 0.004) ** 2 - z * z - lateral * lateral)));
+    }
     feet.push({ side, x, y, z, pitch });
   }
   // hips
@@ -772,10 +791,11 @@ export function animatePerson(g, s, dt) {
   j.hips.position.set(hx, hy, -sit * 0.1 - ride * 0.08);
   j.hips.rotation.set(0, yaw, Math.sin(ph) * 0.045 * move - sway * 0.015 * (1 - move) * ground);
 
-  const lean = (0.035 + av * 0.012 + run * 0.14) * move + air * 0.08 + st.land * 0.2;
+  const lean = (0.035 + av * 0.012 + run * 0.14) * move * (gait?.forward ?? 1) + air * lerp(0.08, -0.03, descending) + st.land * 0.2 + dash * 0.16;
+  const bank = gait ? -gait.side * (0.10 * move + 0.17 * dash) : 0;
   j.torso.rotation.set(
     lean * (1 - aim * 0.5) + br * 0.012 + ride * 0.55 + sit * -0.04 - aim * st.pitch * 0.25 + st.talk * 0.02 * Math.sin(st.t * 2.3) + buckle * 0.45 * (1 - fall),
-    -yaw * 2.1 - aim * 0.24 * ground, -j.hips.rotation.z * 0.8);
+    -yaw * 2.1 - aim * 0.24 * ground, -j.hips.rotation.z * 0.8 + bank);
   j.torso.position.y = br * 0.003 * (1 - move);
   j.head.rotation.set(
     -j.torso.rotation.x * 0.7 - aim * st.pitch * 0.55 + st.talk * Math.sin(st.t * 3.1) * 0.06 + buckle * 0.3 * (1 - fall) - fall * 0.15,
@@ -890,7 +910,7 @@ export function animatePerson(g, s, dt) {
   for (const f of feet) {
     const S_ = f.side > 0 ? 'L' : 'R', leg = j['leg' + S_], shin = j['shin' + S_], foot = j['foot' + S_];
     let { x, y, z, pitch } = f;
-    x = lerp(x, f.side * 0.11, air); y = lerp(y, f.side > 0 ? 0.36 : 0.2, air); z = lerp(z, f.side > 0 ? 0.2 : -0.17, air); pitch = lerp(pitch, f.side > 0 ? 0.15 : 0.55, air);
+    x = lerp(x, f.side * 0.11, air); y = lerp(y, lerp(f.side > 0 ? 0.36 : 0.2, ANKLE + 0.06, descending), air); z = lerp(z, lerp(f.side > 0 ? 0.2 : -0.17, f.side * 0.08, descending), air); pitch = lerp(pitch, f.side > 0 ? 0.15 : 0.55, air);
     x = lerp(x, f.side * 0.14, sit); y = lerp(y, ANKLE, sit); z = lerp(z, f.side > 0 ? 0.36 : 0.3, sit); pitch *= 1 - sit;
     x = lerp(x, f.side * 0.19, ride); y = lerp(y, 0.24, ride); z = lerp(z, 0.27, ride); pitch = lerp(pitch, 0.1, ride);
     x = lerp(x, f.side * 0.17, fall); y = lerp(y, f.side > 0 ? 0.075 : 0.13, fall); z = lerp(z, f.side > 0 ? -0.01 : 0.03, fall); pitch = lerp(pitch, 0.5, fall);

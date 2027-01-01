@@ -11,6 +11,14 @@ How authored animation is made, played and checked. The character models and the
 
 A prototype: nobody else is affected. In play Odessa stands, so her `walk` is checked by posing her rig. `sit` and `sitTalk` are checked in the game on a Slack Hawser patron who is given the set for the test only; no patron performs in play. Verification is software WebGL only; no phone or GPU has run it.
 
+## Player locomotion
+
+Player foot phase follows the distance actually moved after collision resolution. It uses forward, sideways and reverse displacement in the rig’s facing frame. At a steady pace the support ankle travels backward by the same distance as the root travels forward. The existing two-bone solver preserves the joint lengths, with extra stance width and lower foot pitch during a strafe. Airborne feet tuck on ascent and reach toward the ground on descent. The landing bend reads the existing impact speed. The dash interrupts the gait and eases into a balanced pose while the movement controller owns the dash itself.
+
+The change reuses the native character rig, gait poses and two-bone solver. The CC0 library supplies upper-body clips and its retarget drops foot and root channels, so it cannot drive these contact calculations. No new clip or asset is required.
+
+`node tests/animation.mjs` compares stance contact against the shared reference gait and checks teleport, jump and landing transitions. `node tests/animation-player.cjs desktop` and `phone` run the live controls on the Halden apron and report motion and renderer counters. Passing `record` captures the live rig on a simple grid for inspection.
+
 ## What a clip may move
 
 `js/anim-player.js` blends a clip over the procedural pose inside `animatePerson`, and after `posture()` for the crowd.
