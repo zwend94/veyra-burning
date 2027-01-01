@@ -128,3 +128,16 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 | Phone, candidate | 180 | 829,915 | 180 | 26 |
 
 These are final-frame scene counters from separate runs. They include streamed world and crowd resources and fluctuate across reloads. The gait adds one small CPU-side record to the player rig and allocates no geometry or texture. Native measurements covered steady contact on a level surface. Physical devices, highly uneven terrain and turning at obstacles need additional visual review.
+
+### Player weapon and injury reactions
+
+The player pose reads actual shot heat together with the existing cooldown. This keeps aim, dry fire and weapon selection from producing false recoil. A short hand arc passes the holster during aim-in and aim-out. After overheating, the gun drops to a lower two-handed hold until normal cooling restores readiness. The game uses heat instead of a firearm magazine, so this is a cooling reaction. A timed health loss drives the existing stagger layer for the player, with a graded return to stance. Weapons, projectiles, Hush effects, controls, combat clocks and save records retain their normal authority.
+
+[Recorded aim, recoil, cooling, stagger and holster](evidence/player-combat/player-combat.mp4). The browser fixture witnessed an actual Sidearm projectile, the original 0.17 s fire cooldown, full cooling recovery and the existing damaging-hit path. It stages the heat bar near its limit and supplies a hit through the game's damage method.
+
+| Halden sample | Draw calls | Triangles | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop after weapon and injury sequence | 175 | 1,071,686 | 164 | 38 |
+| Touch viewport after weapon and injury sequence | 155 | 755,611 | 156 | 26 |
+
+`node tests/animation-player.cjs desktop combat` or `phone combat` reproduces the checks. These software Chromium measurements include ambient scene resources.

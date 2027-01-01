@@ -1,5 +1,6 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
 import { playerStride } from './player-gait.js';
+import { sampleCombatPose } from './player-combat-pose.js';
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
@@ -730,12 +731,14 @@ export function animatePerson(g, s, dt) {
   const player = G.mode === 'foot' && G.player?.rig === g && !s.sit && !s.ride && !s.dead ? G.player : null;
   const gait = player && playerStride(st.gait ||= { side: 0, forward: 1 }, g.position, g.rotation.y, G.zone, dt, !s.air, player.dodge > 0);
   if (!player && st.gait) st.gait.zone = null;
+  const combat = player && sampleCombatPose(st.combat ||= {}, player, dt, !s.blade && s.aim > .15);
+  if (!combat && st.combat) st.combat = null;
   const speed = gait ? gait.speed : s.speed || 0, wasAir = st.air;
   const dash = gait && (player.dodge > 0 || st.dash > 0.001) ? damp(st.dash || 0, player.dodge > 0 ? 1 : 0, 16, dt) : 0;
   st.dash = dash;
   ease('v', speed, 8); ease('move', smooth(0.05, 0.6, Math.abs(speed)), 9); ease('air', s.air ? 1 : 0, 10); ease('aim', clamp(+s.aim || 0, 0, 1), 14);
   ease('talk', s.talk ? 1 : 0, 6); ease('sit', s.sit ? 1 : 0, 7); ease('ride', s.ride ? 1 : 0, 7); ease('dead', clamp(+s.dead || 0, 0, 1), 9); ease('pitch', clamp(s.pitch || 0, -1.2, 1.2), 18);
-  ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', clamp(+s.stagger || 0, 0, 1), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
+  ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', Math.max(clamp(+s.stagger || 0, 0, 1), combat?.flinch || 0), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
   if (s.swing) { st.sk = s.swing.kind; st.sT = clamp(+s.swing.t || 0, 0, 1); }
   ease('sw', s.swing ? 1 : 0, 22); ease('two', (s.blade && (ud.bladeForm === 'counterpoise' || ud.bladeForm === 'ballast')) || (s.swing && s.swing.kind === 'heavy' && ud.bladeForm !== 'duet') ? 1 : 0, 14);
   st.first = false;
@@ -842,7 +845,8 @@ export function animatePerson(g, s, dt) {
   }
 
   // aiming and handlebars
-  const armed = aim * alive, long = lk.trooper || lk.gun === 'carbine';
+  const armed = aim * alive, recoil = combat?.recoil || 0, vent = (combat?.vent || 0) * (1 - st.cast);
+  const long = lk.trooper || lk.gun === 'carbine';
   qT.copy(j.hips.quaternion).multiply(j.torso.quaternion); q3.copy(qT).invert();
   const toTorso = p => p.sub(j.hips.position).applyQuaternion(q2.copy(j.hips.quaternion).invert()).sub(j.torso.position).applyQuaternion(q2.copy(j.torso.quaternion).invert());
   if (ride > 0.001) for (const side of [1, -1]) {
@@ -853,11 +857,17 @@ export function animatePerson(g, s, dt) {
   dir.set(0, Math.sin(st.pitch), Math.cos(st.pitch));
   if (armed > 0.001) {
     S.set(0, 0.45, 0).applyQuaternion(j.torso.quaternion).applyQuaternion(j.hips.quaternion).add(j.hips.position);
-    hR.copy(S).addScaledVector(dir, long ? 0.31 : 0.48); hR.x -= long ? 0.11 : 0.055; hR.y -= long ? 0.06 : 0;
+    hR.copy(S).addScaledVector(dir, (long ? 0.31 : 0.48) - recoil * .32 - vent * .07);
+    hR.x -= (long ? 0.11 : 0.055) + vent * .035;
+    hR.y += recoil * .065 - (long ? 0.06 : 0) - vent * .11;
     hL.copy(hR).addScaledVector(dir, long ? 0.19 : -0.02); hL.x += long ? 0.05 : 0.052; hL.y -= long ? 0.01 : 0.02;
+    // Pass the right hand by the hip holster during aim-in and aim-out.
+    // The off hand joins only as the gun clears the hip.
+    const holster = combat && recoil < .01 ? smooth(0, .12, aim) * (1 - smooth(.14, .48, aim)) : 0;
+    if (holster > .001) hR.lerp(T.set(-.20, .10, .04).applyQuaternion(j.hips.quaternion).add(j.hips.position), holster);
     toTorso(hR); toTorso(hL);
     ik(j.armR, j.foreR, hR, pole.set(-0.8, -0.7, -0.15), UPPER, FORE, -1, armed);
-    ik(j.armL, j.foreL, hL, pole.set(0.8, -0.8, 0), UPPER, FORE, -1, armed);
+    ik(j.armL, j.foreL, hL, pole.set(0.8, -0.8, 0), UPPER, FORE, -1, armed * (1 - holster * .65));
   }
   // muzzle follows the aim direction exactly
   j.gun.rotation.set(PI / 2, 0, 0);

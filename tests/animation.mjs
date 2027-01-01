@@ -133,4 +133,30 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   assert.equal(rig.userData.a.ph, phase, 'airborne motion does not take a gait step');
   G.player = null;
 }
+{
+  const { sampleCombatPose } = await import('../js/player-combat-pose.js');
+  const pose = {}, state = { weapon: 0, energy: .15, cd: 0, hp: 100, since: 2, hot: false };
+  const step = () => sampleCombatPose(pose, Object.freeze({ ...state }), DT, true);
+  assert.equal(step().recoil, 0, 'a resumed pose has no old shot');
+  state.cd = .25;
+  assert.equal(step().recoil, 0, 'dry fire has no recoil');
+  state.weapon = 1;
+  assert.equal(step().recoil, 0, 'the equipment selector has no recoil');
+  state.energy += .2;
+  assert.equal(step().recoil, 0, 'a restored heat bar has no recoil');
+  state.energy += .27;
+  state.cd = .8;
+  assert.equal(step().recoil, .24, 'a committed shot kicks back');
+  state.hot = true;
+  for (let i = 0; i < 60; i++) step();
+  assert(pose.vent > .99 && pose.recoil < .001);
+  state.since = 0; state.hp -= 12;
+  assert(step().flinch > .5, 'a damaging hit interrupts the pose');
+  state.since = 2; state.hp += 4;
+  for (let i = 0; i < 90; i++) step();
+  assert(pose.flinch < .001, 'recovering health is not another hit');
+  state.hot = false;
+  for (let i = 0; i < 60; i++) step();
+  assert(pose.vent < .001, 'readiness blends back after cooling');
+}
 console.log('ok: clips fit the rig and blend; feet, root and combat are unchanged; crowd layer bounded');
