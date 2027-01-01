@@ -1,0 +1,17 @@
+/* In the cockpit the dash shows speed, hull, weapons and the scope, so the panels that repeat them step aside. Warnings,
+   the objective, prompts, markers and every control stay. A screen too narrow for the dash keeps its panels. */
+body.cockpit-glass #hud :is(.bl, .br, .radar) { visibility: hidden; }
+body.cockpit-glass .prompt { bottom: 33vh; }
+body.cockpit-glass :is(.radio.subtitle, .banner.subtitle) { bottom: calc(33vh + 52px); }
+body.touch.cockpit-glass[data-mode="fly"] .prompt { bottom: 31vh; }
+body.touch.cockpit-glass[data-mode="fly"] :is(.radio.subtitle, .banner.subtitle) { bottom: calc(31vh + 44px); }
+@media (orientation: landscape) { body.touch.cockpit-glass[data-mode="fly"] #hud .flight-markers { bottom: 30vh; } }
+/* with the two panels gone, what was under them moves up */
+body.touch.cockpit-glass[data-mode="fly"] #hud .tl { top: calc(5px + var(--safe-t)); }
+body.touch.cockpit-glass[data-mode="fly"] #hud .tr .credits { visibility: hidden; }
+
+/* the view switch, for touch: with the other secondary flight controls, under More */
+.tb[data-act="view"] { display: none; }
+body[data-mode="fly"] .tb[data-act="view"] { display: block; }
+body.touch[data-secondary="closed"] .tb[data-act="view"] { display: none; }
+body.touch[data-mode="fly"] .tb[data-act="view"] { width: var(--flight-key); height: var(--flight-key); font-size: 13px; left: auto; top: auto; right: calc(var(--flight-edge-r) + 3 * var(--flight-step)); bottom: calc(var(--flight-row, 0px) + var(--flight-floor) + 2 * var(--flight-step)); }
