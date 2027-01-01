@@ -5,13 +5,14 @@ import {register} from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerHeight:540,addEventListener:()=>{},matchMedia:()=>({matches:false,addEventListener:()=>{}})});
-const {G}=await import('../js/core.js');
+const {G,V3}=await import('../js/core.js');
 const {buildSpace,caps,CAPS}=await import('../js/space.js');
 const {registerOrbit,orbitFor,allOrbits,destinationsFrom,chartedPlanetsFrom,orbitJump}=await import('../js/universe.js');
 const {groundAt,zoneRoot,solid}=await import('../js/world.js');
 const {createCapitalFacility}=await import('../js/capital-facility.js');
+const {deck}=await import('../js/capital-frame.js');
 const {CAPITAL_BERTH,CAPITAL_ZONES,capitalLocation,capitalYard}=await import('../js/capital-state.js');
-const {findOrbitalCapital,dockDecision}=await import('../js/orbit-facilities.js');
+const {findOrbitalCapital,dockDecision,orbitalCapitalVisible}=await import('../js/orbit-facilities.js');
 G.places=[];G.handles=[];G.flags={capitalFleet:{owned:{sentinel:{owned:true}},active:'sentinel'}};
 G.zone='space';G.mode='foot';G.api={dockedAt:()=>CAPITAL_BERTH,interact:o=>({...o,remove(){}}),removeEnts(){}};
 registerOrbit({zone:'space',name:'Veyra orbit',capitals:()=>caps});
@@ -20,8 +21,10 @@ assert.equal([...allOrbits()].length,5);
 buildSpace();
 for(const orbit of allOrbits())if(orbit.zone!=='space')orbit.init?.({});
 const facility=createCapitalFacility({caps,definitions:CAPS});
-assert.ok(facility.sync('space'),'existing Veyra infrastructure leaves reserved approach clear');
 const initialCount=G.places.filter(p=>p.id!==CAPITAL_BERTH).length;
+for (const hull of ['sentinel','sovereign-carrier']) {
+G.flags={capitalFleet:{owned:{[hull]:{owned:true}},active:hull}};G.zone='space';
+assert.ok(facility.sync('space'),'existing Veyra infrastructure leaves reserved approach clear for '+hull);
 for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   const from=G.zone;const target=chartedPlanetsFrom(from).find(p=>p.orbit===zone);
   assert.ok(orbitJump(from,target),'actual universe route '+from+' → '+zone);
@@ -30,11 +33,25 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   assert.equal(capitalLocation(G),zone);const {cap,pl}=facility.berth;
   assert.equal(cap.group.parent,zoneRoot(zone));assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);
   assert.equal(G.places.filter(p=>p.id===CAPITAL_BERTH).length,1);assert.equal(G.places.filter(p=>p.id!==CAPITAL_BERTH).length,initialCount);
-  assert.equal(G.handles.length,5);assert.ok(G.handles.some(h=>h.label==="Open the ship's office"));assert.equal(dockDecision(pl,G).ok,true);
+  assert.equal(G.handles.length,hull==='sentinel'?5:11);assert.ok(G.handles.some(h=>h.label==="Open the ship's office"));assert.equal(dockDecision(pl,G).ok,true);
   const p=pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
-  for(const planet of destinationsFrom(zone))assert.ok(cap.pos.distanceTo(planet.center)>planet.entryRadius+1800);
-  for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+1800);
+  const reserve=Math.max(1800,cap.r+300,hull==='sovereign-carrier'?3060:1800);
+  for(const planet of destinationsFrom(zone))assert.ok(cap.pos.distanceTo(planet.center)>planet.entryRadius+reserve,hull+' world approach '+zone);
+  for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+reserve,hull+' orbital reserve '+zone+' '+c.name);
   if(zone!=='space')assert.equal(facility.chart(zone).id,CAPITAL_BERTH);
+  if(zone!=='space'){
+    // Real private berth from the production orbit. Move its orbital group
+    // 6km from immutable local boxes. Old c.pos-only culling would hide it.
+    const r=zone==='kharuun-orbit'?4200:zone==='habes-orbit'?4600:4400,base=cap.pos.clone();
+    deck.pose(base.x+6000,base.y+100,base.z,0);
+    const eye=deck.at.clone();assert.ok(eye.distanceToSquared(cap.pos)>r*r,zone+' reproduces old stale anchor denial');
+    G.mode='fly';assert.ok(orbitalCapitalVisible(cap,eye,r),zone+' approaches moving hull');
+    assert.equal(orbitalCapitalVisible(cap,base,r),false,zone+' far moved hull can still cull in free flight');
+    G.mode='foot';assert.ok(orbitalCapitalVisible(cap,eye.clone().add(V3(0,10000,0)),r),zone+' occupied hull must render even in tactical');
+    const staticCap={pos:base};assert.equal(orbitalCapitalVisible(staticCap,eye,r),false,zone+' original static culling unchanged');
+    assert.ok(orbitalCapitalVisible(staticCap,base,r));
+    assert.ok(cap.pos.equals(base),'local origin/collision unchanged');deck.pose(base.x,base.y,base.z,0);
+  }
   if(zone!=='space')assert.ok(G.places.some(q=>capitalYard(q)&&q.zone===zone),'actual public yard exists in '+zone);
   // Chandra native civic dressing must not assume a dynamic owned hull has
   // authored facility fixtures. Exercise actual load/unload with the hull mounted.
@@ -49,4 +66,5 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
 }
 facility.clear();assert.equal(G.handles.length,0);assert.equal(G.places.length,initialCount);
 for(const orbit of allOrbits())assert.equal(orbit.capitals()?.[CAPITAL_BERTH],undefined);
-console.log('PASS actual five-world capital berth reserve clearance, production public docks, chart, collision, recovery location and one controlled mount.');
+}
+console.log('PASS actual five-world Sentinel and Sovereign berth reserve clearance, production public docks, chart, collision, recovery location and one controlled mount.');

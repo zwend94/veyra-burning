@@ -19,6 +19,13 @@ const TITLE = 'Hold the Waterline';
 const COMMANDER = { npc: 'hadda', site: 'ashwater', name: 'Warden Hadda Roun' };
 export const WATERLINE_COMMANDER = COMMANDER.name;
 export const waterlineCommanderPosition = () => V3(SITES.warden.x, height(SITES.warden.x, SITES.warden.z), SITES.warden.z);
+// Registered berth points share the immutable deck/collision origin. Project
+// the mouth into the current orbital pose without mutating the berth.
+function orbitalBerthMouth(berth) {
+  const cap = berth?.cap, mouth = berth?.mouth;
+  if (!mouth || !cap?.at || !cap.group?.quaternion) return mouth;
+  return mouth.clone().sub(cap.pos).applyQuaternion(cap.group.quaternion).add(cap.at);
+}
 const PATHWAYS = ['pilot', 'flagship', 'ground'];
 const strength = { capital: 30, escort: 50, fighter: 300, infantry: 1000, armor: 100 };
 const orbitPoint = V3(KPOS.x + 1860, KPOS.y + 240, KPOS.z + KR + 2320);
@@ -619,7 +626,7 @@ export function createWaterlineOperation({
       const berth = state.api.place?.(CAPITAL_BERTH);
       if (front !== def().orbit) return null;
       if (record().pathway !== 'pilot' && record().pathway !== 'ground' && berth?.zone === front)
-        return { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' };
+        return { pos: orbitalBerthMouth(berth), zone: front, label: 'Rejoin your capital ship', kind: 'job' };
       const tender = state.api.place?.('dry-measure');
       return tender?.zone === front ? { pos: tender.mouth, zone: front, label: 'Dry Measure recovery berth', kind: 'job' } : null;
     }
@@ -638,7 +645,7 @@ export function createWaterlineOperation({
       const berth = state.api.place?.(CAPITAL_BERTH);
       const armada = state.armada;
       const course = armada?.action?.id === WATERLINE_FLEET_ACTION && armada.actionLocation(WATERLINE_FLEET_ACTION);
-      const pos = course || berth?.mouth;
+      const pos = course || orbitalBerthMouth(berth);
       return pos ? { pos, zone: front, label: course ? 'Break the blockade' : 'Flagship Waterline briefing', kind: 'job' } : null;
     }
     const point = record().objectives.picket === BLUE ? groundPoint : orbitPoint;

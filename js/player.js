@@ -255,10 +255,16 @@ function tryLand() {
 }
 export const canDock = pl => dockDecision(pl, G).ok;
 function dockAt(pl) { if (pl === deck.berth?.pl) { deck.board(G.veh); camS.q.premultiply(deck.qi); } const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pl.flightPath?.(v,pl,false)||pts, pl.flightPath?8:side ? 6 : 4.6, new THREE.Quaternion(), leave); }
-export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet) {
-  const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (!transferPlanet && v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
+export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet, liveArrival) {
+  const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return;
+  if (liveArrival) {
+    const live = liveArrival();
+    if (!live) { ui.toast('Destination no longer available', 'bad'); return; }
+    pos = heading = live.p; arrival = live.arrival;
+  }
+  if (!transferPlanet && v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
   const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
-  G.skip = { t: 0, dst, face: V3().copy(heading), name, transferPlanet, from: G.zone, craft: v }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+  G.skip = { t: 0, dst, face: V3().copy(heading), name, transferPlanet, liveArrival, from: G.zone, craft: v }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
 function setCockpit(on) { cockpitOn = on; if (on && G.veh) dash.userData.fit(G.veh.type); dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight
@@ -343,11 +349,21 @@ function fly(dt) {
 const pickTarget = createCycler();
 export function cycleTarget() { aimDir(d); const found = []; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e.inv || e.kind === 'troop' || e.faction === 'player') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; found.push({ e, s: a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0) }); } const best = pickTarget(found, G.target, d, G.time); if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
 function skipTick(dt) {
-  const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', v.D.spool)) : dt;
+  const s = G.skip, v = G.veh; if (!s) return;
+  if (s.liveArrival) {
+    const live = s.from === G.zone && s.craft === v && s.liveArrival();
+    if (!live) { G.skip = null; ui.fade(false, .4); ui.toast('Destination no longer available', 'bad'); return; }
+    // Follow the exact moving berth until the one ordinary Skip jump.
+    // After emergence only the look direction follows, never the craft's
+    // position: the player flies and docks normally.
+    if (!s.done) s.dst.copy(live.arrival);
+    s.face.copy(live.p);
+  }
+  s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', v.D.spool)) : dt;
   // the drive noses at where it is going: for another world, the planet as it hangs in this sky
   if (s.t >= 3.6) a.copy(s.face); else if (s.transferPlanet?.celestial && s.from === G.zone) apparentPoint(G.zone, s.transferPlanet.celestial.position, v.pos, a); else a.copy(s.dst);
   a.sub(v.pos).normalize(); q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a, UP)); v.q.slerp(q1, 1 - Math.exp(-3.5 * dt));
-  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; if (s.transferPlanet && (s.from !== G.zone || s.craft !== v || !G.api.arriveOrbit?.(v, s.transferPlanet))) { G.skip = null; ui.fade(false, .4); return; } v.pos.copy(s.dst); if (s.transferPlanet) v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a.copy(s.face).sub(v.pos).normalize(), UP)); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(v.D.exit); v.thr = .5; if (v.D.surge) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * v.D.surge); if (v.D.vent) { v.heat = 0; v.over = false; v.boost = 1; v.bl = 0; } ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
+  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; if (s.transferPlanet && (s.from !== G.zone || s.craft !== v || !G.api.arriveOrbit?.(v, s.transferPlanet))) { G.skip = null; ui.fade(false, .4); return; } v.pos.copy(s.dst); if (s.transferPlanet || s.liveArrival) v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a.copy(s.face).sub(v.pos).normalize(), UP)); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(v.D.exit); v.thr = .5; if (v.D.surge) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * v.D.surge); if (v.D.vent) { v.heat = 0; v.over = false; v.boost = 1; v.bl = 0; } ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
 }
 // ------------------------------------------------------------ on foot
 function foot(dt) {
@@ -495,10 +511,11 @@ export function releaseCapitalPlayer(pose) {
   animatePerson(rig, { speed: 0 }, .1);
   if (pose) {
     placePlayer(pose.approach.x, pose.approach.y, pose.approach.z, pose.yaw);
+    if(deck.berth&&deck.aboard){P.orbitalFootDeck=deck.berth.pl;P.body.ground=true;}
     rig.position.copy(P.body.p);
   }
   rig.visible = true;
 }
-export function placePlayer(x, y, z, yaw) { P.leap = null; P.orbitalFootDeck = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
+export function placePlayer(x, y, z, yaw) { P.leap = null; P.orbitalFootDeck = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.position.copy(P.body.p); rig.visible = true; deck.notePlacement(); }
 export function hardFoot() { report = null; P.orbitalFootDeck = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };

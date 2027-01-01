@@ -390,6 +390,11 @@ function touchHud(foot, bladed, hush) {
   for (const k of o.tpow) show(k.e, foot && hush);
   const sel = foot && hush && G.player.sel; show(o.tcast.e, sel); show(o.tnext, sel && sel.n > 1);
   show(o.hero, hero && !G.prologueActive);
+  if (o.pulse) {
+    show(o.pulse, foot);
+    const n=G.player.charges??0;
+    if(o.pulse._charges!==n){o.pulse._charges=n;txt(o.pulse.foot,`Pulse ${n}`);o.pulse.setAttribute('aria-label',`Pulse charge (${n} available)`);cls(o.pulse,'dim',!n);}
+  }
 }
 
 // The keys of the lesson the current step teaches, and the touch controls it lights up
@@ -747,7 +752,7 @@ const CONTROLS = [
 ];
 
 const TOUCH_CONTROLS = [
-  ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional available actions, including Down for a dash']]],
+  ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional actions, including Down for a dash and Pulse for a pulse charge']]],
   ['Aboard your capital ship', [['Deck', 'Deck plan and destination markers'], ['At the helm', 'Stick up or down sets the throttle, left or right turns']]],
   ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Open Roll, Flip and Vector. In Vector, stick sideways strafes and the center of the Speed slider brakes. Use the lower half for reverse.']]],
   ['Flagship combat', [['Target', 'Cycle hostiles'], ['Primary / Broadside', 'Fire mounted batteries'], ['Missiles / Ion beam / Proton torpedoes', 'Cycle the secondary weapon'], ['Fire secondary', 'Fire the selected weapon when its mount can bear'], ['Fleet', 'Orders and targeting priorities']]],
@@ -1085,11 +1090,14 @@ function buildTouch() {
   // the throttle of whatever is being flown: stays where the thumb leaves it (read in input.js)
   const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
   const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip', vector: 'Vector' };
-  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','vector','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
+  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','vector','push','pull','cast','power','char','charge'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   H.flightControls = {};
   for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; if (act === 'act') H.flightControls.action = b; if (act === 'vector') H.flightControls.vector = b; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
+  // Existing desktop/gamepad charge action, exposed through the same touch
+  // input dispatcher. No alternate projectile, damage, or recharge state.
+  H.pulse = add('charge', 'Pulse'); H.pulse.setAttribute('aria-label','Pulse charge'); show(H.pulse, false);
   { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }
   H.tnext = add('power', 'Next'); show(H.tnext, false);
   // Secondary controls stay discoverable without covering the viewport.
