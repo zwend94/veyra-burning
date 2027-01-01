@@ -53,7 +53,7 @@ export function buildGlassmere(H,height){
    for(let z=36;z<=80;z+=11)gbed(s*37,0,z,8,7,z%2?HC.bloom:0xd8b44e);
    fountain(s*46,0,-18,3.4);
    for(const z of [-28,-8])hedge(s*52,0,z,5,5,1);
-   for(const z of [-28,-6])bed(s*45,0,z,2.6,2.6,HC.blossom);
+   for(const z of [-28,-6])gbed(s*45,0,z,2.6,2.6,HC.blossom);
  }
  // Wealthy residential gardens between the forecourt and the ring road,
  // and estates beyond it on the rising ground.

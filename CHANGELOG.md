@@ -1,3 +1,7 @@
+## Unreleased: Zenith five-level exterior
+
+- Original authored sphere with five identifiable belts and pilot-facing signs; closed keel and protected low approach, unchanged interior decks and docking destinations. Corrected native and actual software desktop/touch evidence is linked in the [Zenith exterior QA](docs/asset-fidelity/zenith-exterior/hosted-qa.md); exact combined software desktop/touch passed; required CI and final release reconciliation pending.
+
 ## Unreleased: the Spires of Dominion
 - Two towers on Legation Terraces can be entered: ten floors with lifts, a skybridge, windows over the city and a roof you can land on.
 - Envoy Quellan offers a covert operation there: get in, get past the watch, cross to the intelligence tower, take the schedule and fly out. Guards can be avoided, put down quietly from behind, talked round or fought.
@@ -9,11 +13,11 @@
 
 # Changelog
 
-## Unreleased: the Zenith Exchange from outside
-- Zenith is now one great sphere, 208 m across, and its five levels read from orbit: the plated Undercurrent, the docking ring of the Meridian, the arcaded Exchange, the blue glass Crown and the domed Grand Concourse under its spire ([before and after](docs/asset-fidelity/zenith-exterior/before-after.jpg)).
-- The advertising that faced empty space is gone. Each level has one name board, turned to the pilots who arrive.
-- The autopilot no longer flies through the station when it starts from behind: it goes over the dome.
-- The bay, pads, lifts, shops and everything inside are where they were. Flying near the station now costs about half the triangles it did, because distant belt rocks are drawn more simply.
+## Unreleased: living ground on every world
+- Trees, palms, bushes, flowers and ground plants on Kharuun, Chandra, Habes, Corrowmere and Elyndra are grown from the shared plant kit, with leaves and petals, in each world's own kinds. The balls, cones and blades that stood in for them are gone ([before and after](docs/asset-fidelity/planting/habes-corrowmere.jpg)).
+- Grass, moss and low flowers now cover open ground round you and keep off roads, floors and buildings. They are never in the way.
+- Ashvale House has real flower beds, Corrowmere has three vineyards in leaf and heather on its moors, and Elyndra's settlements stand among palms and reef plants.
+- Nothing you walk on, fly through, land on or bump into has moved.
 
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 

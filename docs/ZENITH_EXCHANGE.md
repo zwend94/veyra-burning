@@ -211,3 +211,8 @@ In response, proportional desk/exhibit signs replace oversized placards; five ad
 
 - Escort, module and fighter purchase: live. Zenith is a capital yard, so its hangar sheet carries the same Squadron page and writes the ordinary ledger through the normal shop route.
 - Battles, orders and boarding: reasoned native exception. They need an orbit, a walkable moving hull and lasting losses; a sandbox copy would either write progression or be a second fleet engine. `tests/fleet-battle.cjs` is the isolated fixture.
+
+
+### Corrected near-under approach acceptance
+
+On #643's reviewed head, low arrivals retreat at their current altitude before climbing; the visible closed keel has solid collision. Native near approaches and actual desktop/touch rear and near-underside docking/departure passed on the reviewed head. [Exact software evidence and limitations](asset-fidelity/zenith-exterior/hosted-qa.md). Exact combined software desktop/touch passed with the P0 presentation lifecycle on `27589f25`; required CI and final sequenced release reconciliation remain pending.
