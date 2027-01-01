@@ -180,6 +180,8 @@ Historical Phase IV (#661): the optional borrowed Hush rehearsal requires genuin
 
 Historical Phase IV (#665) adds an optional native ownerless utility rover lesson with actual travel, stationary safe dismount and clean retry/skip. Staged desktop/touch and native verification pass. Other surface vehicles and full-fresh acceptance remain open.
 
+Historical Phase IV (#666) adds optional actual incoming-shot absorption and timed reflection; guard stance alone cannot advance, native effect and original attacker required, no historical reward leakage. Both ordinary staged desktop/touch and native pass; timing variability and complete fresh/hardware acceptance remain open.
+
 
 Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
 
