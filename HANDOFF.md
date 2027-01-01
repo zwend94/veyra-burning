@@ -1,3 +1,7 @@
+# Wayfarer encyclopedia review candidate (#673)
+
+Owner explicitly requests no merge without fresh authorization. The isolated `6f557778` tree `bfd55fbf` passed all four focused hosted jobs; [evidence and screenshots](https://github.com/zwend94/veyra-burning/actions/runs/53161078664). The three runtime modules and two focused tests are recovered unchanged; current-base suite/CI registration retains the #668 fleet practice additions. Revalidate the live 31-exercise registry, terminal/map/waypoint access, back/search/touch and exact save isolation on the reconciled head. No physical-device claim.
+
 # Current verified handoff — 2026-12-30 vehicles batch
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
@@ -805,6 +809,12 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 **Historical #666:** actual original relay AI-fired bolts, held block and timed reflect; optional return to tally without receipt, no XP/mastery or permanent equipment. Exact native/desktop/touch pass; timed defense varies by player, optional, not novice ease evidence. Required release gates separate.
 
 **#663 ordinary Wayfarer travel:** four real existing controller receipts for public orbital docking, surface touchdown, measured drive and safe exit; 27 session-local exercises total. Corrected prompt/activation shares original strict physical archive reach and current mount identity. Actual touch elevated refusal then ordinary grounded approach and Use, plus Cinder/Ashwater/Glassmere routes and native pass. No new ownership, reward, save format, historical progression or full fresh/hardware claim.
+
+**#668 ordinary fleet practice:** actual changed formation/order, individual fighter launch and newly accepted Recall; normal eight-second turnaround respected. 31 session-local exercises, no additional credits, ownership or historical progression. Exact desktop/touch/native pass after dependency-install cancellation rerun. Historical full evacuation fleet lesson remains open.
+
+**#664 offworld performance:** frozen source `66d7cf2c` uses geometry-atomic bounded pack/restore, late alias, version, stale-owner guards, visibility-safe exact restoration and skips only wholly opaque frames during existing fade. Native 279 attributes 46,665,046→18,254,534 bytes, lossless 27.09 MiB backing saved; exact city/actor hashes and camera/geometry/collision restored. Actual paired and final same-runner desktop route passed; final matched desktop 4.144→4.470s and phone 2.392→3.282s staged descent, software-dependent residual cost. No hardware/FPS or global 170 claim; see QA.
+
+Independent combined native/desktop/touch run53154392486 all pass on exact 66-hull/historical/travel and archive union `056fa42f`; coarse unforced heap 189.78 phone/242.23 desktop, within existing gates but not 170. No hardware claim.
 
 Four lessons require actual buyback (exact sale reversal), confirmed dismantle (real scrap), paid repair improving actual craft, liked gift consumes owned item and improves relationship. Disliked gift does not complete; no-op/sound craft/unconfirmed destruction refused. Correct in-game instruction points to Factions→Gifts and favors. Scoped Contacts stand-alone scroll container fixes genuine clipped touch Give control, no shared CSS changed. Hosted both actual profiles and ordinary Pause/Quit/Continue preserve transactions, gift history and repaired craft exactly; optional receipts reset. See QA.
 

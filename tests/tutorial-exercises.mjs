@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {createTutorialExercises,TUTORIAL_EXERCISES}=await imp('tutorial-exercises.js');
 const run=createTutorialExercises(), current={credits:42}, other={credits:42};
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,27);
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,27);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,31);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,31);
 const {wayfarerCodexEntry}=await imp('wayfarer-codex.js');
 for(const lesson of TUTORIAL_EXERCISES)assert.ok(wayfarerCodexEntry('guide:'+lesson.guide),lesson.id+' links actual Codex guide');
 assert.equal(run.begin(null,'wayfarer-equip'),false);
@@ -32,7 +32,7 @@ assert.equal(run.begin(current,'wayfarer-equip'),true);
 assert.equal(run.begin(current,'wayfarer-craft'),true);
 assert.equal(run.observe(current,'equip',{ok:true}),false,'only one active lesson');
 assert.equal(run.observe(current,'craft',{ok:true}),true);
-console.log('PASS: twenty-six action-based replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
+console.log('PASS: thirty action-based replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
 // Service receipts are UI-originated: direct native game transactions below
 // change real test state, but must not report a practice lesson by themselves.
 const { G }=await imp('core.js'), R=await imp('rpg.js'), C=await imp('commerce.js'), Rel=await imp('relations.js');
@@ -124,3 +124,14 @@ assert.equal(observeTravelPractice(traveller,'ground-drive',true,4),false,'cance
 assert.equal(observeTravelPractice(traveller,'ground-drive',true,4),true);
 assert.deepEqual(traveller.flags,{credits:29});
 console.log('PASS: real movement-distance receipt contract, failed/foreign/historical exclusion, replay reset and no persisted state');
+
+const obedient={flags:{capitalCommand:{}},prologueActive:false};
+for(const action of ['fleet-formation','escort-order','fighter-launch','fighter-recall']){
+ assert.ok(live.begin(obedient.flags,'wayfarer-'+action));
+ assert.equal(observeCapitalPractice({...obedient,prologueActive:true},action,true),false);
+ assert.equal(observeCapitalPractice(obedient,action,false),false);
+ assert.equal(observeCapitalPractice(obedient,action,true),true);
+ assert.equal(observeCapitalPractice(obedient,action,true),false);
+}
+assert.deepEqual(obedient.flags,{capitalCommand:{}},'exercise receipts never synthesize fleet state');
+console.log('PASS: fleet formation, escort, launch and recall receipt contracts');
