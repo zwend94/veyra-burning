@@ -1,8 +1,21 @@
+# Market Rise Tariff Freight candidate (2027-01-01)
+
+Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The existing Tariff House forecourt gains one real, non-Halden courier-dispatch entrance. It uses the current transient dispatch room, `missions.offerCourier`, Format-2 job save and existing fade/return lifecycle. No new asset, permanent room, merchant, vehicle, save field, crowd, visual-overhaul file or active Halden PR file is touched.
+
+- Ordinary desktop and landscape-touch routes each enter from the authored Anchorage outer point, walk to Talin Rusk, accept the existing courier quote without advance pay/cargo, exit to the same forecourt, and Continue with the exact job seed/reward plus Anchorage recovery.
+- Native `tests/shop-portal.mjs` exercises all six dispatch offices, including the full Tariff courier pickup/delivery/payout path and stale-callback refusal.
+- Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
+- This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
+
+## Named Halden rig batching, 2027-01-01 (PR #667)
+
+Not merged or deployed. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. Hosted Integration/Acceptance and physical-device checks remain open. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
@@ -810,6 +823,8 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 
 Independent fresh whole canonical prologue on actual merged `9174b973` run53157879023 both desktop/touch PASS: ordinary Begin through deck, Finch flight/rings/dogfight, actual landing/aid/defense/Malek, Halden/Odessa objective, retry/Continue/Skip and isolated save state. Optional other branches only separately verified; historical Phase II/III breadth and the first hour beyond Halden remain.
 
+**#672 Phase II:** optional ordinary hangar dispatch retains original direct/Skip; actual same borrowed Finch cockpit/chase, roll 4.395m, boosted distance ~35m with >200 speed and charge consumption, original guide rings, target lock and native secondary. Unlocked shot no receipt; same original raider/shuttle, no permanent ownership/credits. Exact native, both fresh option and both original direct profiles pass. Lead final exact release remains separate.
+
 **#663 ordinary Wayfarer travel:** four real existing controller receipts for public orbital docking, surface touchdown, measured drive and safe exit; 27 session-local exercises total. Corrected prompt/activation shares original strict physical archive reach and current mount identity. Actual touch elevated refusal then ordinary grounded approach and Use, plus Cinder/Ashwater/Glassmere routes and native pass. No new ownership, reward, save format, historical progression or full fresh/hardware claim.
 
 **#668 ordinary fleet practice:** actual changed formation/order, individual fighter launch and newly accepted Recall; normal eight-second turnaround respected. 31 session-local exercises, no additional credits, ownership or historical progression. Exact desktop/touch/native pass after dependency-install cancellation rerun. Historical full evacuation fleet lesson remains open.
@@ -835,6 +850,7 @@ Visual-stack reconciliation: source/test blobs retained from exact previous reco
 ## Dormant galactic kit stack — #638/#639/#644
 
 Preserve author model bytes, 12 shards and 12 environments, 273 tier files (91 models, 12.5 MiB). Native root combined tree a9f832952d4b1ba8160b30c16ffad32faa01c8b8 tested on #642 budget enforcement: all 12 scoped Low/Medium/High/Low, rapid change cancellation, close during detail load, and Low-only refusal; measured largest 1330 of 1904 KiB, per-package candidate budgets only. No base catalogue IDs or world activation; Vercel excludes expansions and authoring tools. #638/#639 exact independent native passes 87/183 assets; preserve all earlier native/browser registrations. #636 free tooling independent synthetic 8 refused/no writes, 4 accepted, no downloads. Exact hosted candidate checks required per slice.
+
 # Halden infrastructure navigation — draft PR #697
 
 Branch `feature/halden-infrastructure-navigation`, exact runtime candidate `4611779`, is a draft and is not merged or deployed. It fixes pedestrian local routing from the supported Halden east-pad spawn to the existing Concord Road and composes lower, upper and rooftop Dominion destinations through the existing `metroRoute`/lift authority. The candidate also retains vehicle landing-pad exclusion.
@@ -850,3 +866,5 @@ The focused superseding work is [PR #697](https://github.com/zwend94/veyra-burni
 - Not claimed: merge, deployment, physical devices, hardware budgets, repeated touch reliability, ordinary save/Continue acceptance beyond the existing surface fixture, or citywide expansion.
 - Ownership: the integrator owns shared `js/surface-network.js` integration. `js/districts.js` remains coordinated with #671/#679. No merchant, civilian, narrative or transport file is owned by this PR.
 - Next executable: approve exact GitHub validation for PR #697, run the exact candidate/risk-based checks, preserve the retry as a real FLaky result, then complete independent visual/resource and device gates before an owner-authorized merge.
+
+Recovery correction: the earlier candidate's point-only pad clearance is replaced by full-footprint deck-union support; Halden's live parked/provider collision snapshot is copied from world.solid and invalidates cached blocked/unblocked routes on change. Existing metro map dispatch delegates external vertical markers to the complete surface connector before generic travel advice. The historical screenshots and software results above remain evidence only for the earlier candidate. New targeted native checks passed (exact ordinary pad/seam, monument/edge rejection, real parked route detour and provider removal/reentry); full exact combined CI and the new desktop/touch map regression are still required. No physical device or release pass is claimed.
