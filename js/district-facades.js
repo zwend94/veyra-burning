@@ -48,6 +48,11 @@ const STYLES = {
       grid(g, warm, { depth: .26, width: .46, sill: .18, sillCol: brass, surf: MA });
       for (const e of [-1, 1]) g.box(e * (g.w / 2 - .35), .65, 0, .28, 0, g.top - .4, iron, ME, 'fs');
       if (fine > 0) for (const y of g.rows) for (let i = 0; i < g.bays; i++) g.run(g.x(i), g.pitch * .64, [[0, y + 2.05], [.32, y + 2.18], [.32, y + 2.3], [0, y + 2.38]], dark, MA);
+      // Some bays are lit from inside and some are dark: a varied street, not a repeated grid
+      for (const y of g.rows) for (let i = 0; i < g.bays; i++) {
+        const r = R();
+        if (r < .55) g.pane(g.x(i), g.pitch * .56, .04, y + .45, y + 1.75, r < .3 ? 0xffd79a : r < .45 ? 0x9fe6ff : 0xffb45e, .9);
+      }
       // Exposed utility riser with collars on one side
       const side = R() < .5 ? -1 : 1, pu = side * (g.w / 2 - 2.6);
       g.busy.push([pu, .9, 0, 999]);
