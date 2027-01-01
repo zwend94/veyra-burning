@@ -239,6 +239,14 @@ reward; skipping the package leaves the story, Convergence, First Watch, Act III
 (run `tests/saves.mjs`, `first-watch.mjs`, `prologue.mjs`, `veyra-campaign.mjs`, `convergence.mjs`,
 `campaign-persistence.mjs`); and touch and desktop can finish every path.
 
+## Verification evidence (design revision, not implementation)
+
+- `node --check --input-type=module < js/missions.js`: passes after the Act I ending text change.
+- `node tests/veyra-campaign.mjs`, `node tests/saves.mjs`, `node tests/campaign-persistence.mjs`: exit 0 on `c435e38`.
+- `node tests/suite.cjs --tier=1 node-shop-portal node-commerce node-factions node-crisis node-civilian-depth node-saves node-veyra-campaign node-convergence`: 9/9 pass on #687 head `a697dd79`, the parent of this stack.
+- Browser regression and Halden budgets are delegated to GitHub Actions. Required PR checks for #687 await owner approval (#680 audit).
+- Not verified: any Halden mission, NPC, merchant or broadcast described above; none is implemented.
+
 ## Questions and resolutions for the integrator
 
 1. **Name collision (resolved in this PR, coordinating with commerce/#684).** `js/shop-portal.js` previously used `Mara` and `Ivo` in its Halden keeper pool beside prologue's Mara Tesk and Ivo Serrat (and Habes's Ivo Dask); replaced with original names `Kora` and `Tavin`.
