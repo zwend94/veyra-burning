@@ -21,9 +21,12 @@ sh tools/setup/install.sh /path/outside/the/repo
 It needs Linux on x64 with Node 22 and Python 3.11: the packaged Chromium is a
 Linux build and does not run on macOS or Windows. Use an installed Chrome there
 and set `VB_CHROMIUM_EXECUTABLE` to it. The folder must be outside the repository,
-also when reached through a link. Installing took 12 seconds with Blender already
-downloaded (about 400 MB the first time). Installing is a step of its own: follow
-your session's rules on asking first. Run the second line again in each new shell.
+also when reached through a link, and the path may not contain `..`.
+`sh tools/setup/test-install.sh` checks those rules without installing anything.
+
+Installing took 12 seconds with Blender already downloaded (about 400 MB the
+first time). It is a step of its own: follow your session's rules on asking
+first. Run the second line again in each new shell.
 It sets `BLENDER`, `VEYRA_ASSET_TOOLS` and `VB_CHROMIUM_EXECUTABLE`, which the
 builders and tests already read.
 

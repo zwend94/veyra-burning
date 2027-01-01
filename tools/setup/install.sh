@@ -9,6 +9,8 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd -P)
 repo=$(cd "$here/../.." && pwd -P)
 outside() { case "$1/" in "$repo/"*) echo "choose a folder outside the repository" >&2; exit 2;; esac; }
+# `..` after a folder that does not exist yet could climb back in once it does.
+case "/$1/" in */../*) echo "give a path without .." >&2; exit 2;; esac
 # Look through links at the nearest folder that exists, before making anything.
 near=$1
 while [ ! -d "$near" ]; do near=$(dirname -- "$near"); done
