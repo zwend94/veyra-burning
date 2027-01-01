@@ -102,6 +102,7 @@ LIST.push(...['desktop','phone'].flatMap(device=>[['prologue-rover-'+device,'pro
 LIST.push(...['desktop','phone'].map(device=>['prologue-projectile-'+device,'prologue-projectile.cjs',device,'240']));
 LIST.push(...['desktop','phone'].map(device=>['prologue-flight-practice-'+device,'prologue-flight-practice.cjs',device,'240']));
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
+LIST.push(...['desktop','phone'].map(device=>['prologue-shipboard-navigation-'+device,'prologue-shipboard-fresh.cjs',device,'navigation']));
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);
 LIST.push(...['desktop','phone'].map(profile=>['render-lifecycle-static-city-'+profile,'render-lifecycle-static-city.cjs',profile,'360']));

@@ -76,6 +76,19 @@ for (const npc of ['brannik', 'tamsin', 'fennimore', 'ressa-race', 'quill', 'sab
 assert.ok(built.nativeCounters.length >= 20, 'market stall counters preserved');
 assert.ok(built.boxes.length > 100, 'authoritative colliders preserved');
 
+// The west gate's sign must be on the visible side of the slab. Raycast
+// through actual built geometry from both approaches, rather than assuming
+// a second rotated sign is visible through the solid gate support.
+built.group.updateMatrixWorld(true);
+for(const side of [-1,1]){
+  const targetX=side<0?115.99:117, signY=8, signZ=-22;
+  const origin=built.group.localToWorld(V3(targetX+side*.5,signY,signZ));
+  const ray=new THREE.Raycaster(origin,V3(-side,0,0),0,1);
+  const hit=ray.intersectObject(built.group,true)[0];
+  assert.ok(hit?.object.material?.map && Math.abs(hit.object.position.x-targetX)<1e-5,
+    'actual '+(side<0?'west':'east')+' gate sign is visible in front of the slab');
+}
+
 // 2. Meaningful business/destination/gameplay signs in LOOKS.halden
 assert.ok(LOOKS.halden.signs.length >= 16, 'Halden has 16+ readable signs');
 for (const [text] of LOOKS.halden.signs) {

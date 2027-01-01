@@ -9,7 +9,7 @@ import { createCapitalInterior } from './capital-interior.js';
 import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
 import { FLAGSHIP, VALECH } from './prologue-bridge.js';
 
-import { SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, FLIGHT_PRACTICE_STAGES, isShipboardPractice, isShipboardStage, nextShipboardStage } from './prologue-state.js';
+import { SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, NAVIGATION_STAGE, FLIGHT_PRACTICE_STAGES, isShipboardPractice, isShipboardStage, nextShipboardStage } from './prologue-state.js';
 import { createDeckMap } from './capital-minimap.js';
 export { SHIPBOARD_STAGES, isShipboardStage, nextShipboardStage };
 export const HISTORICAL_BERTH = 'memory-measured-horizon';
@@ -18,6 +18,8 @@ const lessons = Object.freeze({
     lines:['Serrat, the escorts can hold the lane only while it remains open. The relief commission has asked for a count.','We know who left. We do not know who reached safety. Take the open passenger record to the dispatch console.'], choice:'Accept the evacuation order'},
   bridgeManifest: {spot:'briefCapitalHelm',label:'Passenger record',prompt:'Review the passenger record',next:'bridgeLift',
     lines:['The tally records departures, not arrivals. The blank reception column belongs to the receiving crew at Ashwater.','Mara Tesk has the duplicate aboard the relay shuttle. Leave the record open until she can confirm receipt.'],choice:'Confirm the unclosed record'},
+  bridgeNavigation: {spot:'briefCapitalNav',label:'Navigation console',prompt:'Review the convoy route',next:'bridgeLift',
+    lines:['The route display carries the evacuation record from Veyra to the Ashwater receiving party on Kharuun. The passenger count remains open until Mara delivers it.','The Finch is assigned to the relay shuttle. Confirm the receiving destination, then mark the forward lift to reach the flight dispatch. This is a remembered route briefing; the flagship remains under Valech’s command.'],choice:'Confirm Ashwater on Kharuun and mark the lift'},
   bridgeInventory: {spot:'briefCapitalHelm',label:'Field kit review',prompt:'Review the field kit',instruction:'Open the real Inventory screen and select Gear or Consumables. Close when you have reviewed the filtered pack.'},
   bridgeJournal: {spot:'briefCapitalHelm',label:'Dispatch journal',prompt:'Open the mission journal',instruction:'Open the mission journal and select Show on map for the evacuation dispatch.'},
   bridgeChart: {spot:'briefCapitalHelm',label:'Historical deck plan',prompt:'Open the deck plan',instruction:'Set the marker on Lift (forward) in the real deck plan.'},
@@ -69,7 +71,7 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
     pl.blurb='A remembered civilian relief flagship above Veyra';
     root.add(cap.group);
     fit=fitOut({berth,quality:()=>state.quality,...(acquire?{acquire}:{})});
-    const points=Object.fromEntries([...SHIPBOARD_STAGES,...SHIPBOARD_PRACTICE_STAGES].map(id=>[id,openFloor(berth,pl.spots[lessons[id].spot])]));
+    const points=Object.fromEntries([...SHIPBOARD_STAGES,...SHIPBOARD_PRACTICE_STAGES,NAVIGATION_STAGE].map(id=>[id,openFloor(berth,pl.spots[lessons[id].spot])]));
     const liftEnd=openFloor(berth,pl.spots.briefCapitalTransitAft);
     const start=openFloor(berth,points.bridgeOrders?.clone().add(V3(-4,0,3)));
     if(!liftEnd||!start||Object.values(points).some(p=>!p)){dispose();return null;}
@@ -85,12 +87,14 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
       commander.position.copy(points.bridgeOrders);commander.rotation.y=Math.PI;root.add(commander);
     }
     const map=createDeckMap({berth:()=>disposed?null:berth});
+    // Restore the physical checkpoint route, not a new orbital navigation order.
+    if(stage()===NAVIGATION_STAGE&&!map.setTarget('briefCapitalNav')){dispose();return null;}
     const live=id=>!disposed&&state.prologueActive&&state.zone==='space'&&state.mode==='foot'&&stage()===id;
     const near=(id,p)=>points[id]&&p&&p.distanceTo(points[id])<=3.4;
     return {
       berth,points,start,liftEnd,map,dispose,
       get ready(){return fit.ready;},
-      spawn(id){return (id==='bridgeOrders'?start:id==='bridgeDispatch'?liftEnd:points[id])?.clone()||null;},
+      spawn(id){return (id==='bridgeOrders'?start:id==='bridgeDispatch'?liftEnd:id===NAVIGATION_STAGE?points.bridgeManifest:points[id])?.clone()||null;},
       marker(id){const p=points[id];return p?{pos:p,label:lessons[id].label}:null;},
       objective(id){const l=lessons[id];return l?{text:l.prompt+'.',sub:l.instruction|| (id==='bridgeLift'?'Use the existing aft deck lift to reach the dispatch bay.':'Follow the marker across the ship and use the interaction control.')}:null;},
       interaction(player){const id=stage(), l=lessons[id];if(!l||!live(id)||!near(id,player.pos))return null;
@@ -98,9 +102,11 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
           if(isShipboardPractice(id))return typeof practice==='function'&&practice(id)!==false;
           if(id==='bridgeLift'){if(place(liftEnd.clone())===false)return false;advance(l.next);return true;}
           opened=true;
-          choose({name:id==='bridgeOrders'?VALECH:id==='bridgeDispatch'?'Mara Tesk · Shuttle comms':'Measured Horizon · Manifest',sub:FLAGSHIP,text:l.lines,
-            opts:[{t:l.choice,f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance(l.next);}}},
+          choose({name:id==='bridgeOrders'?VALECH:id==='bridgeDispatch'?'Mara Tesk · Shuttle comms':id===NAVIGATION_STAGE?'Measured Horizon · Navigation':'Measured Horizon · Manifest',sub:FLAGSHIP,text:l.lines,
+            opts:[{t:l.choice,f:()=>{if(live(id)&&near(id,player.pos)&&(id!==NAVIGATION_STAGE||map.setTarget('briefCapitalTransitFore'))){opened=false;advance(l.next);}}},
               ...(id==='bridgeManifest'&&typeof practice==='function'?[{t:'Review the field kit and route first',f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance('bridgeInventory');}}}]:[]),
+              ...(id==='bridgeManifest'?[{t:'Mark Navigation and review the convoy route',f:()=>{if(live(id)&&near(id,player.pos)&&map.setTarget('briefCapitalNav')){opened=false;advance(NAVIGATION_STAGE);}}}]:[]),
+              ...(id===NAVIGATION_STAGE?[{t:'Keep the route open for another review',f:()=>{opened=false;}}]:[]),
               ...(id==='bridgeDispatch'?[{t:'Launch with optional flight practice',f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance(FLIGHT_PRACTICE_STAGES[0]);}}}]:[])],onClose:()=>{opened=false;}});
           return true;
         }};

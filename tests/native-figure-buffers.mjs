@@ -60,13 +60,13 @@ assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa56
 // Halden Terrace visual overhaul adds 3-variant furniture/stalls, tessellated pads,
 // native organic foliage with preserved canopy normals, overhead spans,
 // disjoint colored pad surfaces and the Orrery-Beacon while retaining the
-// original layout RNG (+22,874 triangles, +1,149,704 packed bytes).
-// Both interning-on/off runs agree on the exact 1,154,343-triangle corpus
+// original layout RNG (+23,062 triangles, +1,157,600 packed bytes).
+// Both interning-on/off runs agree on the exact 1,154,531-triangle corpus
 // and all 48 named actors remain byte-identical. This pins the new authored
 // geometry, not a relaxed ceiling or substitution of a failed budget run.
-const authoredCityTriangles=71948+22874,authoredCityBytes=4475302+1149704;
+const authoredCityTriangles=71948+23062,authoredCityBytes=4475302+1157600;
 assert.equal(city.uniqueGeo,1006);assert.equal(city.triangles,1060417+116-1012+authoredCityTriangles);
-assert.equal(city.sha,'54c01aad694e263e173b8995fde852ed03462178b15d8fef1a6c56dfac81ba98');
+assert.equal(city.sha,'c9bf40862820d004382da8c84a85e0e0949078fa72762cc487340a40dca5e8bb');
 if(baseline){
  assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568-45284+authoredCityBytes);
 }else{

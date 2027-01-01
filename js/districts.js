@@ -350,6 +350,15 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
           // its central shop sign and a walkable approach for an indoor portal.
           const point=z=>{const [ax,az]=g.at(dx,z);return {x:ox+ax,y:oy,z:oz+az};};
           nativePortals.push({lot,face:f,label:look.signs[U.signs[before]?.cell]?.[0]||'Local shop',front:point(out+1.65),outer:point(out+5),yaw:g.yaw});
+          // Existing side displays are surveyed visual shelves, not entrances.
+          // A readable warm backing lies BEHIND the original stock and shelf
+          // frames, fractionally forward of the old wall/glazing plane. This
+          // prevents crushed-black display apertures on Low without changing
+          // any native portal identity, spacing, stock or interaction point.
+          if(id==='halden')for(const e of [-1,1]){
+            const x=dx+e*5;if(Math.abs(x)>fwid/2-1.9)continue;
+            g.win(x,2.20,out+.095,3.04,1.89,0xc5a176,0,{glow:.8});
+          }
         }
         if (U.R() < (kit.blade || 0)) U.blade(g, (U.R() < 0.5 ? -1 : 1) * (fwid / 2 - 2.2), out, U.between(5.4, 8.5));
         if (U.R() < 0.09 && low > 20 && kit.repair) U.repair(g, U.between(-fwid / 5, fwid / 5), out, U.between(9, low - 9));
@@ -1665,7 +1674,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   if (id === 'halden') {
     for (const v of [-24, 24]) for (const u of [-48, 48]) string(v, u, [0xffc060, 0xff8a4a]);
     W.sign('HALDEN TERRACE', 14, '#ffb45e', 117, 8, -22, H);
-    W.sign('HALDEN TERRACE', 14, '#ffb45e', 116.8, 8, -22, -H);
+    // Gate slab west face is x=116.05; the old reverse sign at 116.8 was occluded.
+    W.sign('HALDEN TERRACE', 14, '#ffb45e', 115.99, 8, -22, -H);
     gate(117, -22);
   } else if (id === 'glass') {
     for (const v of [-24, 24]) for (const u of [-60, 36]) {
