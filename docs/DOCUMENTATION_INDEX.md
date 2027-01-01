@@ -31,6 +31,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [CONTRACT.md](../CONTRACT.md)
 - [HANDOFF.md](../HANDOFF.md)
 - [docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md](BASE_GAME_IMPLEMENTATION_HANDOFF.md) (closeout register, Codex prompts and log alongside it)
+- [Historical work recovery register](HISTORICAL_RECOVERY_REGISTER.md) — complete branch/PR archaeology, deduplicated recovery backlog, roadmap alignment and exhaustive ref inventory
 - [QA_REPORT.md](../QA_REPORT.md)
 - [README.md](../README.md)
 - [ROADMAP.md](../ROADMAP.md)
