@@ -1,0 +1,135 @@
+{
+  "dockApproach": {
+    "chartRange": 2234.2907616438692,
+    "range": 998.4059911635999,
+    "prompt": "Dock at Dry Measure",
+    "alive": true
+  },
+  "actualSlotSelection": {
+    "active": 1,
+    "last": "ashwater",
+    "lastZone": "kharuun",
+    "credits": 1130,
+    "settlement": "witnesses",
+    "other": [
+      {
+        "slot": 1,
+        "at": 1798769482540,
+        "used": true
+      },
+      {
+        "slot": 2,
+        "used": false
+      },
+      {
+        "slot": 3,
+        "used": false
+      }
+    ]
+  },
+  "continued": "PASS full independent Hadda\u2192Dry Measure\u2192orbital/atmosphere/ground\u2192Hadda receipt/Continue",
+  "measurements": [
+    {
+      "name": "Hadda enrollment approach",
+      "zone": "kharuun",
+      "mode": "foot",
+      "draws": 90,
+      "triangles": 430357,
+      "geometries": 139,
+      "textures": 33,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "Hadda orbital departure",
+      "zone": "kharuun-orbit",
+      "mode": "fly",
+      "draws": 23,
+      "triangles": 15507,
+      "geometries": 18,
+      "textures": 11,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "Dry Measure recovery dock",
+      "zone": "kharuun-orbit",
+      "mode": "foot",
+      "draws": 53,
+      "triangles": 95625,
+      "geometries": 37,
+      "textures": 17,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "orbital picket won",
+      "zone": "kharuun-orbit",
+      "mode": "fly",
+      "draws": 77,
+      "triangles": 39945,
+      "geometries": 49,
+      "textures": 12,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "atmosphere arrival",
+      "zone": "kharuun",
+      "mode": "fly",
+      "draws": 63,
+      "triangles": 356284,
+      "geometries": 60,
+      "textures": 18,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "air corridor won",
+      "zone": "kharuun",
+      "mode": "fly",
+      "draws": 63,
+      "triangles": 373086,
+      "geometries": 61,
+      "textures": 18,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "Ashwater landing",
+      "zone": "kharuun",
+      "mode": "foot",
+      "draws": 163,
+      "triangles": 492938,
+      "geometries": 143,
+      "textures": 26,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "ground victory",
+      "zone": "kharuun",
+      "mode": "foot",
+      "draws": 90,
+      "triangles": 399644,
+      "geometries": 92,
+      "textures": 29,
+      "heapMiB": 189.78118896484375,
+      "titanDraws": 1,
+      "titanWheelDraws": 0
+    },
+    {
+      "name": "ground capture",
+      "zone": "kharuun",
+      "mode": "foot",
+      "draws": 61,
+      "triangles": 374072,
+      "geometries": 77,
+      "textures": 25,
+      "heapMiB": 189.78118896484375
+    },
+    {
+      "name": "independent ground report approach",
+      "zone": "kharuun",
+      "mode": "foot",
+      "draws": 102,
+      "triangles": 456287,
+      "geometries": 99,
+      "textures": 25,
+      "heapMiB": 189.78118896484375
+    }
+  ]
+}
