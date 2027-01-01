@@ -33,7 +33,8 @@ require('./lib.cjs').run(async p=>{
  await key('close');await sim(.5);assert.ok(await walk(await pad(),'Board'));await act();await sim(4.3);assert.equal(await p.evaluate(()=>VB.G.mode),'fly');
  await input('KeyM','map');const row=p.locator('.places li').filter({hasText:d.name+' • your ship'});assert.equal(await row.count(),1);await click(row.getByRole('button',{name:/skip drive/i}));
  await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});
- await sim(.18);assert.match(await p.evaluate(()=>B.prompt()),/Dock at/);await act();await sim(7);
+ const dockState=()=>p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js'),{groundAt,solid}=await import('/js/world.js'),{G,P}=VB,b=deck.berth,pl=b?.pl,v=G.veh,pad=pl?.pads[0];return {mode:G.mode,docked:G.api.dockedAt(),prompt:B.prompt(),crossing:G.crossing,skip:!!G.skip,riding:deck.riding,aboard:deck.aboard,player:P.pos.toArray(),veh:v?.pos.toArray(),vHull:v?.hull,parked:G.vehicles.find(x=>x.owned)?.pos.toArray(),mouth:pl?.mouth.toArray(),pad:pad?.toArray(),ground:pad&&groundAt(pad.x,pad.y+2,pad.z),near:pad&&solid(pad.x+4,pad.y+1,pad.z,.45,.8).map(x=>[x.x0,x.y0,x.z0,x.x1,x.y1,x.z1]),dockBounds:b?.cap.dock.bounds,contains:pl?.contains?.(P.pos),place:G.api.placeAt(P.pos)?.id};});
+ await sim(.18);assert.match(await p.evaluate(()=>B.prompt()),/Dock at/);console.log('DOCK BEFORE',JSON.stringify(await dockState()));await act();console.log('AFTER ACT',JSON.stringify(await dockState()));await sim(7);console.log('AFTER 7',JSON.stringify(await dockState()));await p.shot(tag+'-dock-diagnostic');
  assert.equal(await berth(),'owned-capital-berth');assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'));
  await measure('hangar');await p.shot(tag+'-hangar');
  // Long deck navigation uses ordinary DOM input solver (also in touch profile).
