@@ -15,7 +15,7 @@ import {applyCompactCityLOD} from './compact-city-lod.js';
 import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
-import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk, prepareCityStatics, archiveCityStatics } from './city.js';
+import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk, prepareCityStatics, archiveCityStatics, tickCityDetailMemory, ensureCityDetailVisible, ensureCityDetailsDrawn } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, setVeyraGlobePresentation, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
@@ -1297,7 +1297,26 @@ function lampTick() { const pl = active || placeHere(), at = onDeck(); let L = [
 // city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
 // Detail is hidden a little farther out than it is shown, so standing on the line cannot make it blink.
 const within = (o, d, reach) => d < (o.visible ? reach * 1.06 : reach);
-function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = within(m, d, m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = within(v.group, v.pos.distanceTo(c), 900); }
+function farTick() {
+  if (G.zone !== 'city') return; const c = cam.position;
+  for (const pl of G.places) {
+    if (pl.zone !== 'city' || !pl.group?.userData.far) continue;
+    const d = pl.pos.distanceTo(c), det = pl.group.userData.detail;
+    for (const m of pl.group.userData.far) {
+      const show=within(m,d,m===det?700:1100);
+      if(show&&m===det)ensureCityDetailVisible(m);
+      m.visible=show;
+    }
+  }
+  for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = within(v.group, v.pos.distanceTo(c), 900);
+  const airborne=G.mode==='auto'||G.mode==='fly',v=G.veh;
+  tickCityDetailMemory(c,{
+    ground:G.mode==='foot'||G.mode==='drive',
+    speed:(v?.vel??P.vel).length(),
+    flightBoost:airborne?v?.D.boost??0:0,
+    thermal:G.quality===0&&playing&&!prologue.active&&!campaignFilm.active&&!G.frozen,
+  });
+}
 let wasOpen = false;
 export function step(dt) {
   if (campaignFilm.active) { campaignFilm.update(dt,cam.aspect,reduceSceneMotion.matches); return; }
@@ -1385,6 +1404,8 @@ function drawScene() {
   // Compact city LOD is tied to the actual render camera, including aerial
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
+  // Direct camera/Continue recovery must never submit a dormant attribute.
+  if(G.zone==='city'&&!preludeFilm)ensureCityDetailsDrawn();
   ownedCapital.updateDetail(cam.position, G.quality);
   orbitInteriors.update(G.places, G.zone, cam.position);
   renderer.info.reset();
