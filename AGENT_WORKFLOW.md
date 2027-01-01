@@ -75,8 +75,22 @@ The standalone runner works without an agent or CI. A JSON run prints one summar
 
 ## Development efficiency
 
+### Permanent synchronized non-blocking CI policy
+
+This policy is permanent and applies equally to every AI agent, coordinator, automation, provider and model. There is no provider- or model-specific exception.
+
+- Never remain idle, sleep or repeatedly poll while CI or other required checks are running.
+- Continue independent, authorized, productive work while checks run.
+- Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
+- Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
+- Resolve documentation-only conflicts before runtime conflicts.
+- Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
+- Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
+- End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
+- Optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency.
+
 - Read the files needed for the current change. Start from the handoff and QA evidence and reuse completed investigations.
-- Schedule mechanical checks as bounded commands and wait for completion; do not continuously poll long-running tests. Read the summary first and open only the artifacts that explain a specific failure. Separate infrastructure limits from gameplay defects. After two attempts on an unrelated failure, record it and defer it. Never suppress failures or weaken assertions to obtain a pass. Keep all failure classifications intact.
+- Schedule mechanical checks as bounded commands, then continue independent authorized productive work rather than waiting idle or polling repeatedly. Follow the permanent policy above. Read the summary first and open only the artifacts that explain a specific failure. Separate infrastructure limits from gameplay defects. After two attempts on an unrelated failure, record it and defer it. Never suppress failures or weaken assertions to obtain a pass. Keep all failure classifications intact.
 - Work directly unless independent review or parallel ownership is needed. Reserve high reasoning effort for difficult architectural decisions and keep status and documentation concise.
 - Plan roughly 80% implementation, 10% targeted verification, and 10% planning/integration/documentation; these are planning targets, never hard acceptance limits. Prioritize player-visible work in roadmap order, including extensible planetary content, connected districts and ground transportation.
 

@@ -10,15 +10,28 @@ For current owner assignments and cross-platform handoff, read [coordination reg
 
 Use the authoritative [risk-based testing and release policy](docs/BROWSER_VERIFICATION.md#authoritative-risk-based-testing-and-release-policy); follow affected dependencies and reuse valid evidence rather than replaying unrelated gameplay. Push recoverable verified work to its dedicated branch. Merge/deploy only with owner authorization and passing applicable gates. Never weaken tests/budgets or claim unperformed verification.
 
-
 Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) on every assignment. At 95% consumption stop initiating new work; if telemetry is unavailable checkpoint meaningful work every 15 minutes.
+
+## Permanent synchronized non-blocking CI policy
+
+This policy is permanent and applies equally to every AI agent, coordinator, automation, provider and model. There is no provider- or model-specific exception.
+
+- Never remain idle, sleep or repeatedly poll while CI or other required checks are running.
+- Continue independent, authorized, productive work while checks run.
+- Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
+- Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
+- Resolve documentation-only conflicts before runtime conflicts.
+- Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
+- Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
+- End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
+- Optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency.
 
 ## Verification and integration
 
 - Delegate routine browser regression testing to GitHub Actions. Do not duplicate CI browser suites locally.
 - Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
-- Inspect CI results asynchronously, and investigate failures before integration.
-- Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
+- Inspect CI results asynchronously under the permanent policy above, and investigate failures before integration.
+- Do not bypass or weaken acceptance gates; escalate owner intervention with exact links instead.
 - Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
 
 ## Documentation rules
