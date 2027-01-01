@@ -58,6 +58,7 @@ LIST.push(['mission-live', 'mission-live.cjs'], ['node-mission-presentation', 'm
 LIST.push(['node-deeds', 'deeds.mjs'], ['node-approaches', 'approaches.mjs'], ['node-assist', 'assist.mjs'], ['node-crisis', 'crisis.mjs'], ['node-calls', 'calls.mjs'], ['depth', 'depth.cjs'], ['crisis-phone', 'crisis-phone.cjs']);
 LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
+LIST.push(['node-expansion-kits','expansion-kits.mjs']);
 LIST.push(['node-asset-forge','asset-forge.mjs'],['node-vendor-generator','vendor-generator-recovery.mjs']);
 LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
 LIST.push(['node-orbit-interiors','orbit-interiors.mjs'],['orbit-interiors','orbit-interiors.cjs']);
@@ -233,6 +234,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-animation') && !files.includes('tools')) files.push('tools/animation/library.json');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
+    if (selected.some(([name]) => name === 'node-expansion-kits')) for (const d of ['expansions', 'tools', 'assets', 'docs/data', 'index.html', 'sw.js', 'asset-showroom.html', '.vercelignore']) if (!files.includes(d)) files.push(d);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
     fs.mkdirSync(SHOTS, { recursive: true });
     ({ code, summary } = await runSuite({
