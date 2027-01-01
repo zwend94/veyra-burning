@@ -70,8 +70,8 @@ for (const [id, definition] of Object.entries(CAPITAL_HULLS)) {
   fit.dispose(); facility.clear();
   assert.equal(leases, releases, 'interior leases released');
 }
-assert.equal(activations, 18);
+assert.equal(activations, 26);
 assert.equal(widths.size, 6);
 for (let i = 1; i < widths.size; i++) assert.ok(widths.get(i) > widths.get(i - 1));
 console.table(rows);
-console.log('PASS all eighteen physical captain helms: live approach, furniture/viewport alignment, tier scale, bounded scene geometry and disposal');
+console.log('PASS all twenty-six physical captain helms: live approach, furniture/viewport alignment, tier scale, bounded scene geometry and disposal');
