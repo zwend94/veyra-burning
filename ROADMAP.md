@@ -91,6 +91,8 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 
 Vegetation candidate #640: actual regional plants and dynamic ground cover across Kharuun, Chandra, Habes/Corrowmere and Elyndra; native cross-cell clearance and batch overlap, staged matched desktop/touch walks and resource evidence verified (Veyra unchanged control). Current combined P0 exact hosted validation pending. Physical-device and complete natural journey remain open.
 
+Visual fidelity candidate #650: authored urban/wilderness surfaces and Veyra neighborhood planting, verified native and matched actual desktop/touch approach evidence including Silt visibility; fully combined release acceptance pending. Phone Low 202.18 MiB within 260 acceptance but above 200 target.
+
 ## Parallel support tracks
 
 - **Accessible buildings (2026-12-31):** two Legation towers and The Spires of Dominion implemented on `claude/kind-thompson-joqpzd` (PR #590), not integrated; original Jedi Twilight-inspired narrative and native four-ending/save verification; length target, full touch and alternative browser routes remain open ([status](docs/TOWERS.md#still-to-do)).

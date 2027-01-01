@@ -52,14 +52,20 @@ assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa56
 // Foundry haul paint adds 58 surveyed quads to the existing batch (+116 triangles, +5,568 bytes); named actors are unchanged.
 // Odessa's bay dressing left the district hull for js/odessa-workshop.js, which builds it near the player:
 // exactly the old placeholders (1,012 triangles, 45,284 bytes in both modes); named actors are unchanged.
-assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417+116-1012);
-assert.equal(city.sha,'c85fe16b6bf674e5e0689781fa6d792e000e39cc007a04145232972d4d29e6a1');
+// #650 intentionally adds authored wall, market goods and regional surface detail.
+// Both independent interning-off/on measurements of the same exact combined
+// runtime (89cdce2362b0204a8a4616c2896f6aec92bef918) found +71,948 city
+// triangles and +4,475,302 retained geometry bytes, with named actors unchanged.
+// Pin the independently measured new complete city corpus, not a looser limit.
+const authoredCityTriangles=71948,authoredCityBytes=4475302;
+assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417+116-1012+authoredCityTriangles);
+assert.equal(city.sha,'9c4f53b04c51656268a0521bfbcce78a8a7b7e87a7b8f7ff02c219aa234a28fe');
 if(baseline){
- assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568-45284);
+ assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568-45284+authoredCityBytes);
 }else{
  assert.equal(named.bytes,7360272,'48 real named actors retain 8,980,020 fewer exact backing bytes');
  assert.equal(named.duplicateBytes,0,'all exact duplicate source actor backing arrays shared');
- assert.equal(city.bytes,55242984+5568-45284,'same packed native city root buffer contents, 8,980,020 fewer retained bytes');
+ assert.equal(city.bytes,55242984+5568-45284+authoredCityBytes,'exact updated packed native city root buffer contents, 8,980,020 fewer retained bytes');
  const control=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--baseline'],{encoding:'utf8'});
  assert.equal(control.status,0,control.stdout+'\n'+control.stderr);
  const line=control.stdout.split('\n').find(v=>v.startsWith('Native boot named actor corpus '));
