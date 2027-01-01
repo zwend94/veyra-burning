@@ -184,6 +184,8 @@ Historical Phase IV (#666) adds optional actual incoming-shot absorption and tim
 
 Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
 
+Four more optional ordinary fleet lessons (#668): actual changed formation, protective escort order, individual fighter launch and fresh Recall. Thirty-one replayable exercises; native, staged software desktop/touch pass; historical capital fleet battle and physical device acceptance still open.
+
 Offworld city resource dormancy (#664) advances P0/milestone 13: losslessly pack 279 explicitly authored immutable static attributes only while hidden, restore exact buffers before city render, native 27.09 MiB backing reduction and identical original geometry/collision/actor fingerprints. Actual paired desktop/touch and same-runner sequential desktop pass; normal unforced software heap still varies and exceeds 170 MiB on some routes. Device-specific physical performance remains open; no gameplay/fidelity degradation or ceiling relaxation.
 
 
