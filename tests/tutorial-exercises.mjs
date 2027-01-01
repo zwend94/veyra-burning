@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {createTutorialExercises,TUTORIAL_EXERCISES}=await imp('tutorial-exercises.js');
 const run=createTutorialExercises(), current={credits:42}, other={credits:42};
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,19);
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,19);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,23);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,23);
 const {wayfarerCodexEntry}=await imp('wayfarer-codex.js');
 for(const lesson of TUTORIAL_EXERCISES)assert.ok(wayfarerCodexEntry('guide:'+lesson.guide),lesson.id+' links actual Codex guide');
 assert.equal(run.begin(null,'wayfarer-equip'),false);
@@ -32,7 +32,7 @@ assert.equal(run.begin(current,'wayfarer-equip'),true);
 assert.equal(run.begin(current,'wayfarer-craft'),true);
 assert.equal(run.observe(current,'equip',{ok:true}),false,'only one active lesson');
 assert.equal(run.observe(current,'craft',{ok:true}),true);
-console.log('PASS: nineteen replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
+console.log('PASS: twenty-three replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
 // Service receipts are UI-originated: direct native game transactions below
 // change real test state, but must not report a practice lesson by themselves.
 const { G }=await imp('core.js'), R=await imp('rpg.js'), C=await imp('commerce.js'), Rel=await imp('relations.js');
@@ -78,3 +78,20 @@ try {
 } finally {
   Object.assign(G,saved);
 }
+
+// The capital success adapter is strict and refuses a historical memory even
+// when a deliberately armed practice receipt exists on the same flags object.
+const { observeCapitalPractice }=await imp('tutorial-exercises.js');
+const ordinary={flags:{credits:17},prologueActive:false};
+for(const [id,action] of [['deck-marker','deck-marker'],['capital-helm','capital-helm'],['capital-release','capital-release'],['capital-passage','capital-passage']]){
+  assert.equal(live.begin(ordinary.flags,'wayfarer-'+id),true);
+  assert.equal(observeCapitalPractice({...ordinary,prologueActive:true},action,true),false,'historical isolation');
+  assert.equal(observeCapitalPractice(ordinary,action,false),false,'unsuccessful control');
+  assert.equal(observeCapitalPractice(ordinary,action,1),false,'strict success');
+  assert.equal(observeCapitalPractice(ordinary,'other-action',true),false);
+  assert.equal(observeCapitalPractice(ordinary,action,true),true);
+  assert.equal(observeCapitalPractice(ordinary,action,true),false,'no unsolicited duplicate receipt');
+  assert.ok(live.progress(ordinary.flags).completed.includes('wayfarer-'+id));
+}
+assert.deepEqual(ordinary.flags,{credits:17},'no campaign or save-backed changes by receipts');
+console.log('PASS: four real capital success receipt contracts, historical exclusion, strict failure and duplicate refusal');

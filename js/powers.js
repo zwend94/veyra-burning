@@ -57,6 +57,10 @@ function push() {
     const k = 1 - .35 * d / RANGE, v = stat('pushForce', PUSH.speed) * k; flash(e.pos, 1.8, COL, .3, true); e.hit(PUSH.dmg, P);
     if (e.type === 'wisp') { if (e.alive) { if (raycast(e.pos, b.set(x, 0, z), 6) < 6) { sparks(e.pos, 14, COL, 9, .2, .4); e.hit(PUSH.slam, P); } e.fl.set(x * v, 3, z * v); e.stag = 1.1; } }
     else fling(e, x * v, 5, z * v, 1.1, 4, PUSH.slam);
+    if (memoryKit(G) && G.flags.prologue === 'reliefPush' && e.alive) {
+      const motion = e.type === 'wisp' ? e.fl : e.b.v, speed = Math.hypot(motion.x, motion.z);
+      if (speed > .05) emit('memory-displacement', { id: 'push', e, x: motion.x / speed, z: motion.z / speed });
+    }
   }
 }
 function pull() {
@@ -75,6 +79,10 @@ function pull() {
   const go = Math.max(0, d - 1.8);
   if (e.type === 'wisp') { e.fl.set(-x * go * 2.6, (P.pos.y + .4 - e.pos.y) * 2.6, -z * go * 2.6); e.stag = stat('pushForce', 1.4); }
   else { const vy = 4 + Math.max(0, P.pos.y - e.pos.y) * 2, air = 2 * vy / 22; fling(e, -x * go / air, vy, -z * go / air, stat('pushForce', 1.3), 25, 0); }
+  if (memoryKit(G) && G.flags.prologue === 'reliefPull' && e.alive) {
+    const motion = e.type === 'wisp' ? e.fl : e.b.v, speed = Math.hypot(motion.x, motion.z);
+    if (speed > .05) emit('memory-displacement', { id: 'pull', e, x: motion.x / speed, z: motion.z / speed });
+  }
 }
 export function updatePowers() {
   const P = G.player; placeWard(); if (!hushAvailable(G) || G.safe) return;
