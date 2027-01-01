@@ -27,6 +27,8 @@ import { spec, look, fitOf, plumeColor, TUNING } from './fleet.js';
 import { plumeGeometry, plumeFor, beacons, tickPlume } from './ship-finish.js';
 import { anchors } from './ship-fittings-art.js';
 import { cockpit } from './cockpits.js';
+import { instrumentModel } from './cockpit-instruments.js';
+import { holdSize } from './rpg.js';
 import { emit } from './combat-events.js';
 import { deck } from './capital-frame.js';
 import { commissionedFighter, recoverPilotSortie, startPilotSortie } from './capital-command.js';
@@ -265,6 +267,19 @@ export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet, liv
   if (!transferPlanet && v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
   const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
   G.skip = { t: 0, dst, face: V3().copy(heading), name, transferPlanet, liveArrival, from: G.zone, craft: v }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+}
+// What the cockpit glass needs beyond the HUD's own frame state: attitude, the rack, the hold, who is shooting, and the way in.
+const READABLE = 1.25;   // width over height; a narrower screen cannot hold the three panes, so it keeps the HUD panels
+export const cockpitGlass = () => cockpitOn && G.mode === 'fly' && cam.aspect >= READABLE;
+function wayIn(v) {
+  let best = null, d = 1e9; const orbit = !!orbitFor(G.zone);
+  for (const pl of G.places) { if (pl.zone !== G.zone || !pl.pads?.length || pl.hidden) continue; if (orbit ? !pl.cap || !pl.cap.alive : false) continue; const p = orbit ? (pl === deck.berth?.pl ? deck.toWorld(a.copy(pl.mouth)) : pl.mouth) : pl.pads.reduce((m, q) => Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < Math.hypot(m.x - v.pos.x, m.z - v.pos.z) ? q : m); if (!p) continue; const L = Math.hypot(p.x - v.pos.x, p.y - v.pos.y, p.z - v.pos.z); if (L < d) { d = L; best = { pl, rise: p.y - v.pos.y }; } }
+  if (!best || d > (orbit ? 1400 : 420)) return null; const no = orbit && dockDecision(best.pl, G); return { name: best.pl.name, dist: d, rise: best.rise, ok: !no || no.ok, why: no?.why, verb: orbit ? 'Dock' : 'Land', fast: !orbit && d < 200 && v.vel.length() >= 60 };
+}
+export function updateCockpit(dt, s) {
+  if (!cockpitOn || !G.veh || G.mode !== 'fly') return; const v = G.veh;
+  dash.userData.instruments.update(dt, () => { b.copy(F).applyQuaternion(v.q); const way = G.waypoint?.zone === G.zone ? { label: G.waypoint.label, dist: G.waypoint.pos.distanceTo(v.pos) } : null;
+    return instrumentModel(s, v, { heading: Math.atan2(-b.x, -b.z), pitch: Math.asin(clamp(b.y, -1, 1)), rack: v.D.missiles ? rack(v) : null, hold: Object.values(G.cargo || {}).reduce((n, q) => n + (q > 0 ? q : 0), 0), holdMax: v.owned ? holdSize() : 0, threats: G.ents.filter(e => e.alive && e.kind === 'ship' && e.zone === G.zone && (e.ai?.tgt === P || e.ai?.tgt === v) && hostile(e, P) && e.pos.distanceTo(v.pos) < 1800).length, dock: wayIn(v), way }); });
 }
 function setCockpit(on) { cockpitOn = on; if (on && G.veh) dash.userData.fit(G.veh.type); dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight

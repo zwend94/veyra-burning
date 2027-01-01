@@ -44,7 +44,20 @@ const phone=process.argv.includes('phone'), hull=phone?'eternity':'sentinel';
     assert.match(await p.locator('.msgs .prompt').textContent(),new RegExp('Talk to '+initial.person.name));
     if(phone)await p.locator('#touch [data-act=act]').tap();else await p.keyboard.press('KeyE');await p.sim(.2);
     assert.match(await p.locator('.talk').textContent(),/Navigation officer|passage chart/);
-    await use(p.getByRole('button',{name:'Leave',exact:true}));await p.sim(.3);
+    const performance = await p.evaluate(async () => {
+      const { deck } = await import('/js/capital-frame.js');
+      const q = deck.berth.pl.people.find(p => p.capitalDuty.role === 'navigator');
+      return q.perf?.track.clip;
+    });
+    assert.equal(performance, 'civicTalk', 'the nearby navigator gestures during the real dialogue');
+    if (process.argv.includes('record')) await p.shot('capital-crew-animation-' + (phone ? 'phone' : 'desktop'));
+    // The ordinary modal suppresses early accidental input for 180 real ms.
+    // Simulated frame time does not advance that guard, so await the dwell
+    // before one Leave input and verify the game genuinely returns to play.
+    await p.getByRole('button',{name:'Leave',exact:true}).waitFor({state:'visible'});
+    await p.waitForTimeout(250);
+    await use(p.getByRole('button',{name:'Leave',exact:true}));
+    await p.waitForFunction(()=>!VB.ui.isOpen(),null,{polling:50,timeout:5000});await p.sim(.3);
     assert.ok(await locate(2.1));await p.sim(.3);
     await p.evaluate(()=>{VB.P.focus=VB.P.focusMax;}); // earned Hush checkpoint restored at full focus
     if(phone){for(let i=0;i<4&&await p.evaluate(()=>VB.P.weapon!==0);i++)await action('KeyQ','missile');}else await action('Digit1','missile');

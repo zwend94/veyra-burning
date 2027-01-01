@@ -1,4 +1,8 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
+import { playerStride } from './player-gait.js';
+import { WASP_GRIP, WASP_PEG } from './vehicle-rig-points.js';
+import { sampleCombatPose } from './player-combat-pose.js';
+import { deck } from './capital-frame.js';
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
@@ -721,29 +725,53 @@ function faceQ(q, z, hint) {
   bX.normalize(); bY.crossVectors(bZ, bX); return q.setFromRotationMatrix(m4.makeBasis(bX, bY, bZ));
 }
 
+function waspContacts(rig, scale) {
+  const inv = rig.quaternion.clone().invert();
+  const local = (point, lift) => [1, -1].map(side => V3(-side * point[0], point[1] + lift, point[2])
+    .sub(rig.position).applyQuaternion(inv).multiplyScalar(1 / scale));
+  return { hands: local(WASP_GRIP, 0), feet: local(WASP_PEG, ANKLE * scale) };
+}
+
 export function animatePerson(g, s, dt) {
   const ud = g.userData, j = ud.j, lk = ud.look, root = g.children[0];
   const st = ud.a || (ud.a = { ph: 0, t: Math.random() * 20, v: 0, move: 0, air: 0, aim: 0, talk: 0, sit: 0, ride: 0, dead: 0, land: 0, hipY: HIP - 0.012, pitch: 0, blade: 0, block: 0, stag: 0, cast: 0, sw: 0, two: 0, first: true });
   dt = Math.min(dt || 0, 0.1);
   const ease = (k, target, rate) => { st[k] = st.first && dt === 0 ? target : damp(st[k], target, rate, dt); };
-  const speed = s.speed || 0, wasAir = st.air;
+  const player = G.mode === 'foot' && G.player?.rig === g && !s.sit && !s.ride && !s.dead ? G.player : null;
+  const gait = player && playerStride(st.gait ||= { side: 0, forward: 1 }, g.position, g.rotation.y, G.zone, dt, !s.air, player.dodge > 0, deck.placement);
+  if (!player && st.gait) st.gait.zone = null;
+  const combat = player && sampleCombatPose(st.combat ||= {}, player, dt, !s.blade && s.aim > .15);
+  if (!combat && st.combat) st.combat = null;
+  const speed = gait ? gait.speed : s.speed || 0, wasAir = st.air;
+  const dash = gait && (player.dodge > 0 || st.dash > 0.001) ? damp(st.dash || 0, player.dodge > 0 ? 1 : 0, 16, dt) : 0;
+  st.dash = dash;
   ease('v', speed, 8); ease('move', smooth(0.05, 0.6, Math.abs(speed)), 9); ease('air', s.air ? 1 : 0, 10); ease('aim', clamp(+s.aim || 0, 0, 1), 14);
   ease('talk', s.talk ? 1 : 0, 6); ease('sit', s.sit ? 1 : 0, 7); ease('ride', s.ride ? 1 : 0, 7); ease('dead', clamp(+s.dead || 0, 0, 1), 9); ease('pitch', clamp(s.pitch || 0, -1.2, 1.2), 18);
-  ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', clamp(+s.stagger || 0, 0, 1), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
+  ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', Math.max(clamp(+s.stagger || 0, 0, 1), combat?.flinch || 0), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
   if (s.swing) { st.sk = s.swing.kind; st.sT = clamp(+s.swing.t || 0, 0, 1); }
   ease('sw', s.swing ? 1 : 0, 22); ease('two', (s.blade && (ud.bladeForm === 'counterpoise' || ud.bladeForm === 'ballast')) || (s.swing && s.swing.kind === 'heavy' && ud.bladeForm !== 'duet') ? 1 : 0, 14);
   st.first = false;
-  if (wasAir > 0.5 && !s.air) st.land = 1;
+  if (gait && !s.air && player.body.land > 2) st.land = Math.max(st.land, smooth(2, 15, player.body.land));
+  else if (!gait && wasAir > 0.5 && !s.air) st.land = 1;
   st.land = damp(st.land, 0, 7, dt); st.t += dt;
   const av = Math.abs(st.v), run = smooth(2.2, 4.8, av), sc = root.scale.x;
-  const cycle = clamp(0.95 + av * 0.27, 1.05, 2.7), beta = lerp(0.6, 0.3, run);
-  st.ph = (st.ph + dt * st.v / (cycle * sc) + 1) % 1;
-  const sit = st.sit, ride = st.ride, ground = (1 - sit) * (1 - ride), air = st.air * ground, move = st.move * ground * (1 - air), aim = st.aim;
+  const sideStep = gait ? Math.abs(gait.side) : 0;
+  const cycle = clamp(0.95 + av * 0.27, 1.05, 2.7) * lerp(1, 0.62, sideStep);
+  const beta = lerp(0.6, 0.3, run);
+  const stride = gait ? Math.min(cycle, 0.84 / beta) : cycle;
+  st.ph = (st.ph + (gait ? gait.distance : dt * st.v) / (stride * sc) + 1) % 1;
+  const wasp = s.ride && G.player?.rig === g && G.veh?.type === 'wasp' && g.parent === G.veh.inner ? G.veh : null;
+  if (wasp) st.wasp ||= waspContacts(g, sc);
+  else if (st.wasp && (s.ride || s.sit || st.ride < .002)) st.wasp = null;
+  const contacts = st.wasp;
+  const sit = st.sit, ride = st.ride, ground = (1 - sit) * (1 - ride), air = st.air * ground;
+  const move = st.move * ground * (1 - air) * (1 - dash), aim = st.aim;
+  const descending = gait ? smooth(1, 11, -player.body.v.y) : 0;
   const dead = st.dead, buckle = smooth(0, 0.45, dead), fall = Math.pow(smooth(0.22, 1, dead), 1.6), alive = 1 - smooth(0, 0.3, dead);
   const ph = st.ph * TAU, br = Math.sin(st.t * 1.7), sway = Math.sin(st.t * 0.55);
 
   // feet: stance slides back at ground speed, swing arcs forward
-  const half = Math.min(beta * cycle / 2, 0.42), feet = [];
+  const half = Math.min(beta * stride / 2, 0.42), feet = [];
   let hipMax = HIP - lerp(0.012, 0.035 + 0.02 * run, move);
   for (const [side, off] of [[1, 0], [-1, 0.5]]) {
     const p = (st.ph + off) % 1; let z, y = 0, pitch = 0;
@@ -755,13 +783,20 @@ export function animatePerson(g, s, dt) {
       y = Math.sin(PI * Math.pow(k, lerp(1, 0.7, run))) * lerp(0.085, 0.3, run);
       pitch = lerp(0.62 + 0.55 * run, -0.26 * (1 - run), smooth(0.0, 0.9, k));
     }
-    z = z * move + 0.03 * run * move + (1 - move) * (side > 0 ? 0.035 : -0.02); y *= move; pitch *= move;
-    const x = side * lerp(0.108 + (aim > 0 ? 0.03 * aim : 0), 0.078, move);
+    const travel = z * move;
+    z = travel * (gait?.forward ?? 1) + 0.03 * run * move + (1 - move) * (side > 0 ? 0.035 : -0.02);
+    y *= move;
+    pitch *= move * lerp(1, 0.28, sideStep) * (gait?.forward < 0 ? -1 : 1);
+    const width = lerp(0.078, 0.19, sideStep);
+    const x = side * lerp(0.108 + 0.03 * aim, width, move) + travel * (gait?.side ?? 0);
     z += (1 - move) * aim * side * 0.13;
     // lift the ankle so a tipped sole never goes through the floor
     const lift = Math.max(0, pitch > 0 ? 0.17 * Math.sin(pitch) + ANKLE * (Math.cos(pitch) - 1) : -0.08 * Math.sin(pitch) + ANKLE * (Math.cos(pitch) - 1));
     y += ANKLE + lift;
-    if (p < beta || move < 0.5) hipMax = Math.min(hipMax, y + 0.01 + Math.sqrt(Math.max(0.2, (THIGH + SHIN - 0.004) ** 2 - z * z)));
+    if (p < beta || move < 0.5) {
+      const lateral = gait ? x - j[side > 0 ? 'legL' : 'legR'].position.x : 0;
+      hipMax = Math.min(hipMax, y + 0.01 + Math.sqrt(Math.max(0.2, (THIGH + SHIN - 0.004) ** 2 - z * z - lateral * lateral)));
+    }
     feet.push({ side, x, y, z, pitch });
   }
   // hips
@@ -769,13 +804,14 @@ export function animatePerson(g, s, dt) {
   hy = lerp(hy, HIP, air); hy = lerp(hy, 0.53, sit); hy = lerp(hy, 0.62, ride); hy -= buckle * 0.3 * (1 - fall); hy = lerp(hy, HIP - 0.02, fall);
   const hx = (Math.sin(ph) * 0.028 * (1 - run * 0.6) * move + sway * 0.012 * (1 - move) * (1 - aim)) * ground * alive;
   const yaw = -Math.cos(ph) * (0.09 + 0.05 * run) * move * (1 - aim * 0.7);
-  j.hips.position.set(hx, hy, -sit * 0.1 - ride * 0.08);
+  j.hips.position.set(hx, hy, -sit * 0.1 + ride * (contacts ? .16 : -.08));
   j.hips.rotation.set(0, yaw, Math.sin(ph) * 0.045 * move - sway * 0.015 * (1 - move) * ground);
 
-  const lean = (0.035 + av * 0.012 + run * 0.14) * move + air * 0.08 + st.land * 0.2;
+  const lean = (0.035 + av * 0.012 + run * 0.14) * move * (gait?.forward ?? 1) + air * lerp(0.08, -0.03, descending) + st.land * 0.2 + dash * 0.16;
+  const bank = gait ? -gait.side * (0.10 * move + 0.17 * dash) : 0;
   j.torso.rotation.set(
-    lean * (1 - aim * 0.5) + br * 0.012 + ride * 0.55 + sit * -0.04 - aim * st.pitch * 0.25 + st.talk * 0.02 * Math.sin(st.t * 2.3) + buckle * 0.45 * (1 - fall),
-    -yaw * 2.1 - aim * 0.24 * ground, -j.hips.rotation.z * 0.8);
+    lean * (1 - aim * 0.5) + br * 0.012 + ride * (contacts ? .68 : .55) + sit * -0.04 - aim * st.pitch * 0.25 + st.talk * 0.02 * Math.sin(st.t * 2.3) + buckle * 0.45 * (1 - fall),
+    -yaw * 2.1 - aim * 0.24 * ground, -j.hips.rotation.z * 0.8 + bank - (wasp?.bank || 0) * ride * .12);
   j.torso.position.y = br * 0.003 * (1 - move);
   j.head.rotation.set(
     -j.torso.rotation.x * 0.7 - aim * st.pitch * 0.55 + st.talk * Math.sin(st.t * 3.1) * 0.06 + buckle * 0.3 * (1 - fall) - fall * 0.15,
@@ -822,22 +858,30 @@ export function animatePerson(g, s, dt) {
   }
 
   // aiming and handlebars
-  const armed = aim * alive, long = lk.trooper || lk.gun === 'carbine';
+  const armed = aim * alive, recoil = combat?.recoil || 0, vent = (combat?.vent || 0) * (1 - st.cast);
+  const long = lk.trooper || lk.gun === 'carbine';
   qT.copy(j.hips.quaternion).multiply(j.torso.quaternion); q3.copy(qT).invert();
   const toTorso = p => p.sub(j.hips.position).applyQuaternion(q2.copy(j.hips.quaternion).invert()).sub(j.torso.position).applyQuaternion(q2.copy(j.torso.quaternion).invert());
   if (ride > 0.001) for (const side of [1, -1]) {
     const S_ = side > 0 ? 'L' : 'R';
-    T.set(side * 0.24, 0.9, 0.46); toTorso(T); hR.copy(T);
+    if (contacts) T.copy(contacts.hands[side > 0 ? 0 : 1]); else T.set(side * 0.24, 0.9, 0.46);
+    toTorso(T); hR.copy(T);
     ik(j['arm' + S_], j['fore' + S_], hR, pole.set(side, -0.4, -0.5), UPPER, FORE, -1, ride * alive);
   }
   dir.set(0, Math.sin(st.pitch), Math.cos(st.pitch));
   if (armed > 0.001) {
     S.set(0, 0.45, 0).applyQuaternion(j.torso.quaternion).applyQuaternion(j.hips.quaternion).add(j.hips.position);
-    hR.copy(S).addScaledVector(dir, long ? 0.31 : 0.48); hR.x -= long ? 0.11 : 0.055; hR.y -= long ? 0.06 : 0;
+    hR.copy(S).addScaledVector(dir, (long ? 0.31 : 0.48) - recoil * .32 - vent * .07);
+    hR.x -= (long ? 0.11 : 0.055) + vent * .035;
+    hR.y += recoil * .065 - (long ? 0.06 : 0) - vent * .11;
     hL.copy(hR).addScaledVector(dir, long ? 0.19 : -0.02); hL.x += long ? 0.05 : 0.052; hL.y -= long ? 0.01 : 0.02;
+    // Pass the right hand by the hip holster during aim-in and aim-out.
+    // The off hand joins only as the gun clears the hip.
+    const holster = combat && recoil < .01 ? smooth(0, .12, aim) * (1 - smooth(.14, .48, aim)) : 0;
+    if (holster > .001) hR.lerp(T.set(-.20, .10, .04).applyQuaternion(j.hips.quaternion).add(j.hips.position), holster);
     toTorso(hR); toTorso(hL);
     ik(j.armR, j.foreR, hR, pole.set(-0.8, -0.7, -0.15), UPPER, FORE, -1, armed);
-    ik(j.armL, j.foreL, hL, pole.set(0.8, -0.8, 0), UPPER, FORE, -1, armed);
+    ik(j.armL, j.foreL, hL, pole.set(0.8, -0.8, 0), UPPER, FORE, -1, armed * (1 - holster * .65));
   }
   // muzzle follows the aim direction exactly
   j.gun.rotation.set(PI / 2, 0, 0);
@@ -890,9 +934,14 @@ export function animatePerson(g, s, dt) {
   for (const f of feet) {
     const S_ = f.side > 0 ? 'L' : 'R', leg = j['leg' + S_], shin = j['shin' + S_], foot = j['foot' + S_];
     let { x, y, z, pitch } = f;
-    x = lerp(x, f.side * 0.11, air); y = lerp(y, f.side > 0 ? 0.36 : 0.2, air); z = lerp(z, f.side > 0 ? 0.2 : -0.17, air); pitch = lerp(pitch, f.side > 0 ? 0.15 : 0.55, air);
+    x = lerp(x, f.side * 0.11, air); y = lerp(y, lerp(f.side > 0 ? 0.36 : 0.2, ANKLE + 0.06, descending), air); z = lerp(z, lerp(f.side > 0 ? 0.2 : -0.17, f.side * 0.08, descending), air); pitch = lerp(pitch, f.side > 0 ? 0.15 : 0.55, air);
     x = lerp(x, f.side * 0.14, sit); y = lerp(y, ANKLE, sit); z = lerp(z, f.side > 0 ? 0.36 : 0.3, sit); pitch *= 1 - sit;
-    x = lerp(x, f.side * 0.19, ride); y = lerp(y, 0.24, ride); z = lerp(z, 0.27, ride); pitch = lerp(pitch, 0.1, ride);
+    if (contacts) {
+      const peg = contacts.feet[f.side > 0 ? 0 : 1];
+      x = lerp(x, peg.x, ride); y = lerp(y, peg.y, ride); z = lerp(z, peg.z, ride); pitch *= 1 - ride;
+    } else {
+      x = lerp(x, f.side * 0.19, ride); y = lerp(y, 0.24, ride); z = lerp(z, 0.27, ride); pitch = lerp(pitch, 0.1, ride);
+    }
     x = lerp(x, f.side * 0.17, fall); y = lerp(y, f.side > 0 ? 0.075 : 0.13, fall); z = lerp(z, f.side > 0 ? -0.01 : 0.03, fall); pitch = lerp(pitch, 0.5, fall);
     T.set(x, y, z).sub(j.hips.position).applyQuaternion(q2.copy(j.hips.quaternion).invert()); hR.copy(T);
     leg.quaternion.identity(); shin.quaternion.identity();

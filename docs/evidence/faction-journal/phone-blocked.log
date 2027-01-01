@@ -1,0 +1,10 @@
+Exact hosted run53084219644 job164380742962, FAIL, not release-ready. Native tests previously pass. Phone real compact Clear reveals zero-height Chart missions/places list; desktop real map/waypoint/state and physical Talk reached but Faction work not visible. Hold; do not rerun unchanged. Follow-up needed.
+2027-01-01T03:47:45.3293603Z commit 9a6a2aea4429d98a433f0562b53c43832fe375a9, tree b8b0e291fdcdd2dc3debf3890bebf3ddf3b22994
+2027-01-01T03:47:57.5944269Z ok    a clear native approach to Ngozi at the real registered giver
+2027-01-01T03:47:57.6788877Z ok    only the two rank-eligible Trader contracts at the actual native giver are offered
+2027-01-01T03:47:58.8277341Z ok    ordinary Journal shows actual giver and repeatable status
+2027-01-01T03:47:59.2111249Z ok    Show on map selects this exact mission pin
+2027-01-01T03:47:59.2984379Z ok    compact Clear control is physically hittable
+2027-01-01T03:48:03.6944253Z locator.waitFor: Timeout 4000ms exceeded.
+2027-01-01T03:48:03.6946390Z   - waiting for locator('.map .panel-list [role="group"][aria-label="Chart missions"]') to be visible
+2027-01-01T03:48:03.9550598Z ##[error]Process completed with exit code 1.

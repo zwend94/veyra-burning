@@ -79,10 +79,12 @@ assert.ok(s.archipelago.village.detail.visible||s.archipelago.village.far.visibl
 console.log('Real walking route from reef contact into all three village rooms');
 
 assert.ok(p.chart().places.some(a=>a.id===LAGOON_PLATFORM.id&&a.noTaxi));
-for(const q of GEOGRAPHIC_SITES){s.update(V3(q.x,q.y,q.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=((m.geometry.index?.count??m.geometry.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1);}});assert.ok(draws<35&&tris<145000,JSON.stringify({site:q.id,draws,tris}));console.log('Native geographic static budget',q.id,draws,tris);}
+// Triangles a mesh draws. A batch is counted by the shapes its visible instances use, not by its stored pool.
+const drawn=m=>{if(m.isBatchedMesh){let t=0;for(let i=0;i<m.instanceCount;i++)if(m.getVisibleAt(i))t+=m.getGeometryRangeAt(m.getGeometryIdAt(i)).count/3;return t;}return(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);};
+for(const q of GEOGRAPHIC_SITES){s.update(V3(q.x,q.y,q.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=drawn(m);}});assert.ok(draws<35&&tris<145000,JSON.stringify({site:q.id,draws,tris}));console.log('Native geographic static budget',q.id,draws,tris);}
 assert.ok(s.group.getObjectByName('geothermal-steam'),'bounded native steam visual');
 const walk={p:V3(94,groundAt(94,20,0),0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<1700;i++){walk.v.set(5,-.8,0);moveBody(walk,1/60);}assert.ok(walk.p.x>230&&walk.p.y>=7.9,JSON.stringify(walk.p));
-const dive={p:V3(ar.x+30,groundHeight(ar.x+30,ar.z+9),ar.z+9),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<420;i++){dive.v.set(0,-1,5);moveBody(dive,1/60);}assert.ok(dive.p.z>ar.z+40&&dive.p.y<-12,JSON.stringify(dive.p));let min=Infinity,max=0;for(const r of REGIONS){s.update(V3(r.x,r.y,r.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=((m.geometry.index?.count??m.geometry.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1);}});min=Math.min(min,draws);max=Math.max(max,tris);assert.ok(draws<35&&tris<145000,JSON.stringify({region:r.id,draws,tris}));}
+const dive={p:V3(ar.x+30,groundHeight(ar.x+30,ar.z+9),ar.z+9),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<420;i++){dive.v.set(0,-1,5);moveBody(dive,1/60);}assert.ok(dive.p.z>ar.z+40&&dive.p.y<-12,JSON.stringify(dive.p));let min=Infinity,max=0;for(const r of REGIONS){s.update(V3(r.x,r.y,r.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=drawn(m);}});min=Math.min(min,draws);max=Math.max(max,tris);assert.ok(draws<35&&tris<145000,JSON.stringify({region:r.id,draws,tris}));}
 s.update(V3(0,880,-500));assert.ok(s.regions.every(r=>r.local.visible!==r.far.visible),'every region retains either full detail or a lightweight visible landmark silhouette in flight');assert.ok(s.regions.some(r=>r.far.visible));assert.ok(s.regions.every(r=>r.far.children.length<=2),'far skyline is bounded to one kit');
 const {createElyndraDressing}=await import('../js/elyndra-runtime.js');const tableFallback=s.fallbacks.get('crownwater-study-table');assert.ok(tableFallback.visible&&solid(-6,8.8,-48,.32,.5).length>0,'physical table fallback collision');
 const galleryParent=new THREE.Group(),leased=[];let releases=0;const dressing=createElyndraDressing(galleryParent,s,async id=>{leased.push(id);return {scene:new THREE.Group(),release(){releases++;}};});const flush=()=>new Promise(r=>setImmediate(r));
@@ -171,9 +173,9 @@ assert.equal(G.handles.length,84);/* 60 plus Emberstrand: 18 places and 6 reside
   let changed=0;src.scene.traverse(o=>{if(o.isMesh){const m=native.find(n=>n.geometry===o.geometry&&n.material.name===o.material.name);assert.ok(m);if(m.material!==o.material){changed++;materials.add(m.material);}}});assert.ok(changed);src.release();
  }
  assert.equal(draws,6);assert.equal(tris,2008);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,40172+manifest.find(a=>a.id==='pump-skid').bytes);
- let staticDraws=0,staticTris=0;original.group.traverseVisible(o=>{if(o.isMesh){staticDraws++;staticTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});
+ let staticDraws=0,staticTris=0;original.group.traverseVisible(o=>{if(o.isMesh){staticDraws++;staticTris+=drawn(o);}});
  let nearestDraws=0,nearestTris=0;nearestRoot.traverseVisible(o=>{if(o.isMesh){nearestDraws++;nearestTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
- assert.equal(staticDraws,22);assert.equal(staticTris,102920);/* includes the always-drawn Emberstrand terrain patch: 1 draw, 1,456 triangles */assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
+ assert.equal(staticDraws,24);assert.equal(staticTris,64942);/* includes the always-drawn Emberstrand terrain patch (1 draw, 1,456 triangles), the plants and the ground cover (1 draw each); the level sea floor is drawn as large quads */assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
  assert.ok(staticDraws+draws+nearestDraws<35&&staticTris+tris+nearestTris<145000,'complete local region and both existing lease streams within previous limits');
  assert.deepEqual(boxesAt(),beforeCollision);
  const walker={p:V3(676,6,615),v:V3(),w:.32,h:1.75,ground:true};

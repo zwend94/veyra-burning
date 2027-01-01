@@ -1,3 +1,7 @@
+## Unreleased: Zenith five-level exterior
+
+- Original authored sphere with five identifiable belts and pilot-facing signs; closed keel and protected low approach, unchanged interior decks and docking destinations. Corrected native and actual software desktop/touch evidence is linked in the [Zenith exterior QA](docs/asset-fidelity/zenith-exterior/hosted-qa.md); exact combined software desktop/touch passed; required CI and final release reconciliation pending.
+
 ## Unreleased: the Spires of Dominion
 - Two towers on Legation Terraces can be entered: ten floors with lifts, a skybridge, windows over the city and a roof you can land on.
 - Envoy Quellan offers a covert operation there: get in, get past the watch, cross to the intelligence tower, take the schedule and fly out. Guards can be avoided, put down quietly from behind, talked round or fought.
@@ -8,6 +12,32 @@
 - The salvage shelter at Glass Expanse has two lit floor studs on the approach, either side of its visitor entrance. They are flush and walkable; collision and the aisle are unchanged.
 
 # Changelog
+
+## Unreleased: private capital bridge information screens (#649)
+- Captain consoles mirror actual helm, ship systems, shield, gunnery, fighter and contact state. Original HUD remains authoritative and visible; private atlas follows the current physically mounted deck and releases on exterior views.
+
+## Unreleased: live public information screens (#645)
+- Existing landing-pad terminals, kiosks, consoles and dock walls provide real ship, market, stock, mission, notice and route information through bounded on-demand display leases.
+- A public board near landing places opens the existing missions list; ordinary desktop and touch interaction verified in the isolated candidate.
+
+## Unreleased: finished ground, walls and market goods
+- The five Concord Road neighbourhoods, the Dominion Quarter, the Footings, the drains and the sealed halls have real paving, brick, stone and damp in place of flat colour. Concord Road's shops have their names over the door and its trees have leaves.
+- The Silt's dredging works can be seen again by anyone standing in it: the wheel, the sorting belts, the vats, the lift and the walks. They were hidden whenever you were at ground level there.
+- Kharuun's outer towns and the Forgotten Reach have block walls with footings, copings and buttresses, and ribbed sheet roofs.
+- Market stalls on the Driftmarket carry trays of produce, jars and bolts of cloth, Sevenbridge's kiosks are open for trade, and packing cases everywhere have boards, bands and labels.
+- The paper screens at Seven Kettles and the hull plates at Cobb's Spares are no longer blank panels.
+
+## Unreleased: living ground on every world
+- Trees, palms, bushes, flowers and ground plants on Kharuun, Chandra, Habes, Corrowmere and Elyndra are grown from the shared plant kit, with leaves and petals, in each world's own kinds. The balls, cones and blades that stood in for them are gone ([before and after](docs/asset-fidelity/planting/habes-corrowmere.jpg)).
+- Grass, moss and low flowers now cover open ground round you and keep off roads, floors and buildings. They are never in the way.
+- Ashvale House has real flower beds, Corrowmere has three vineyards in leaf and heather on its moors, and Elyndra's settlements stand among palms and reef plants.
+- Nothing you walk on, fly through, land on or bump into has moved.
+
+## Unreleased: cockpits that work
+- Every cockpit has live glass: speed, thrust, boost, heading, pitch, altitude or vacuum, hull, shield, guns, missiles, the hold on haulers and couriers, and a scope of who is near. One line above it says what matters most now: who is on you, the dock in reach, your target and lock, or where you are going.
+- Fighters, racers, haulers, couriers and light craft each arrange the glass their own way, and each shipyard letters it in its own colour.
+- On a phone, View under More sits you in the cockpit. The panels the dash repeats step aside there.
+- Phone screens show less: throttle is on the speed slider only, and full boost, cold guns, a full pack and the medkit count beside its own button are no longer shown twice.
 
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 

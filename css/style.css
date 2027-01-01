@@ -981,6 +981,16 @@ body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); r
 .map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
 .map .mission-pins .btn { text-align: left; white-space: normal; }
+/* On compact charts a selected mission's real action must stay inside the
+   bounded stage, even when its list is long. Clear restores every list. */
+@media (max-width: 760px), (max-height: 560px) {
+  .map .panel-list[data-selected-mission="true"] > :not(.pick):not(.grip) { display: none; }
+  .map .panel-list[data-selected-mission="true"] .pick { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+  .map .panel-list[data-mission-list="true"] > :not(.grip):not([aria-label="Chart missions"]) { display: none; }
+  .map .panel-list[data-mission-list="true"] > [aria-label="Chart missions"] { flex: 1 1 auto; min-height: 0; max-height: none; align-content: flex-start; overflow-y: auto; }
+  .map .panel-list[data-mission-list="true"] > [aria-label="Chart missions"] .btn { flex: 0 0 100%; }
+
+}
 /* NPC search results are direct actions, not part of the draggable chart. */
 .map #map-npc-options .btn { touch-action: manipulation; }
 @media (pointer: coarse) { .map #map-npc-options .btn { min-height: 44px; } }
@@ -1071,6 +1081,38 @@ body.modal .helm-panel { visibility: hidden; }
 body.touch .helm-panel { left: calc(10px + env(safe-area-inset-left)); top: calc(8px + var(--safe-t)); width: min(280px, calc(100vw - 90px)); }
 body.touch .helm-keys .btn { min-height: 40px; }
 body.touch .helm-hint { display: none; }
+
+/* Portrait helm: preserve both authoritative control groups and the bore.
+   The original opposing fixed widths overlap narrow touch screens. */
+@media (orientation: portrait) and (max-width: 520px) {
+  body.touch.helming .helm-panel, body.touch.helming .fleet-panel {
+    width: calc(50vw - 16px - max(env(safe-area-inset-left), env(safe-area-inset-right)));
+    padding: 6px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  body.touch.helming .helm-panel {
+    max-height: calc(50dvh - 12px - var(--safe-t));
+    pointer-events: auto;
+  }
+  body.touch.helming .fleet-panel { max-height: calc(50dvh - 60px - var(--safe-t)); }
+  body.touch.helming #touch > .tb[data-act="menu"] { top: calc(8px + var(--safe-t)); right: calc(10px + env(safe-area-inset-right)); }
+  body.touch.helming .helm-panel .helm-keys {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  }
+  body.touch.helming .helm-panel .helm-keys .btn {
+    min-height: 40px; padding-inline: 6px; white-space: normal; min-width: 0;
+  }
+  body.touch.helming .helm-panel .helm-keys .btn:last-child { grid-column: 1 / -1; }
+  body.touch.helming .fleet-ship { gap: 3px; }
+  body.touch.helming .fleet-panel p { margin-bottom: 3px; line-height: 1.15; }
+  body.touch.helming .fleet-panel .fleet-foe { gap: 3px; margin-top: 4px; padding-top: 4px; }
+  body.touch.helming .fleet-panel .helm-keys { margin-top: 4px; }
+  body.touch.helming .fleet-panel .helm-keys .btn {
+    font-size: 13px; line-height: 1.1; padding-block: 4px; min-height: 40px;
+  }
+}
 
 /* Deck plan of your own capital ship. */
 .tb[data-act="deck"] { display: none; width: 52px; height: 44px; border-radius: 8px; }

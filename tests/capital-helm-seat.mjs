@@ -1,4 +1,4 @@
-// The fifteen physical helms share a chair, console, collision and deck-local pose.
+// The eighteen physical helms share a chair, console, collision and deck-local pose.
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const { G, THREE, Kit, mats, rng, scratchKits } = await imp('core.js');
@@ -70,8 +70,8 @@ for (const [id, definition] of Object.entries(CAPITAL_HULLS)) {
   fit.dispose(); facility.clear();
   assert.equal(leases, releases, 'interior leases released');
 }
-assert.equal(activations, 15);
-assert.equal(widths.size, 5);
+assert.equal(activations, 18);
+assert.equal(widths.size, 6);
 for (let i = 1; i < widths.size; i++) assert.ok(widths.get(i) > widths.get(i - 1));
 console.table(rows);
-console.log('PASS all fifteen physical captain helms: live approach, furniture/viewport alignment, tier scale, bounded scene geometry and disposal');
+console.log('PASS all eighteen physical captain helms: live approach, furniture/viewport alignment, tier scale, bounded scene geometry and disposal');

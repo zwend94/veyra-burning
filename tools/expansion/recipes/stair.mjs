@@ -74,7 +74,7 @@ function terrace(k, c, t) {
 function grandSteps(k, c, t) {
   const { d, n, steps, tone, courses, lamp } = t;
   // One flight of the Stair: 6 m up, worn pale down the middle, a rail for the old.
-  steps(-3.6, 3.6, 0, 6, -5, 5, 20, c.hull); k.box(-3.6, 3.6, 0, 6, -6, -5, c.hull, { open: ['-y', '+z'] }); 
+  steps(-3.6, 3.6, 0, 6, -5, 5, 20, c.hull); k.box(-3.6, 3.6, 0, 6, -6, -5, c.hull, { open: ['-y', '+z'] });
   k.both(() => {
     k.loft([[[3.6, 0, 5.6], [4.6, 0, 5.6], [4.6, 1, 5.6], [3.6, 1, 5.6]], [[3.6, 0, 5], [4.6, 0, 5], [4.6, 1, 5], [3.6, 1, 5]], [[3.6, 0, -5], [4.6, 0, -5], [4.6, 7, -5], [3.6, 7, -5]], [[3.6, 0, -6], [4.6, 0, -6], [4.6, 7, -6], [3.6, 7, -6]]].reverse(), c.hullB, { crease: 15 });
     k.box(3.5, 4.7, 6.95, 7.2, -6.02, -4.9, c.trim, { cut: .05 }); k.box(3.5, 4.7, .95, 1.2, 4.9, 5.65, c.trim, { cut: .05 });
@@ -142,7 +142,7 @@ function farSpire(k, c, t) {
     k.loft([rect(w, w, 0, x, z), rect(w * .96, w * .96, h * .6, x, z), rect(w * .7, w * .7, h * .62, x, z), rect(w * .66, w * .66, h * .88, x, z), rect(w * .3, w * .3, h * .9, x, z), rect(.1, .1, h, x, z)], r => r === 1 || r === 3 ? c.trim : r > 3 ? c.second : r === 2 ? c.hullB : c.hull, { flip: false, crease: 15, caps: [false, true] });
     for (let i = 0; i < 4; i++) k.within(k.at(x, 0, z, Math.PI / 2 * i), () => { for (let j = 0; j < n(3, 6, 9); j++) { const X = -w * .7 + w * 1.4 * (j + .25) / n(3, 6, 9), y0 = 3 + t.rnd() * 6; k.face(front(X, X + w * .7 / n(3, 6, 9), y0, h * (.3 + t.rnd() * .27), w + .02), t.rnd() > .4 ? t.shade(c.warm, .8) : c.glass, { m: t.rnd() > .4 ? GLOW : METAL }); } });
   }
-  k.loft([rect(14, 13, 0), rect(12.6, 11.6, 4)], c.hullB, { flip: false }); 
+  k.loft([rect(14, 13, 0), rect(12.6, 11.6, 4)], c.hullB, { flip: false });
 }
 
 export const stair = { title: 'Vertical capital', assets: {

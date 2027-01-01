@@ -131,7 +131,7 @@ export function buildDeck(S, dock, plan, P) {
   };
 
   const FURNISH = {
-    bridge({ half, a, b }) {
+    bridge({ half, h, a, b }) {
       // forward window on the end wall, helm and navigation either side of the command dais
       // The fit-out now supplies the low-sill live aperture and its complete
       // structural frame. Keep a dark glass fallback behind its stencil plane,
@@ -166,6 +166,32 @@ export function buildDeck(S, dock, plan, P) {
       skipLegacyBoxTint(a + 6.5, .9);
       skipLegacyBoxTint(a + 5.4, .3);
       S.tor(0, fy + 9, oz + a + 14, 5, .12, accent, { rx: Math.PI / 2, rs: 4, seg: 30, glow: 1.6 });
+      // Only the strategic carrier opts into the grand bridge. Existing
+      // fifteen ship plans retain their exact tint/geometry/service layout.
+      if (plan.grandBridge) {
+        // Monumental roof braces and a continuous upper cornice, clear of
+        // crew workstations, camera aperture and captain approach.
+        for (const q of [a + 10, a + 24, a + 40, b - 9]) {
+          vis(0, h - 1.05, q, half * 1.92, 1.2, 2.6, P.c);
+          vis(0, h - 1.74, q, half * 1.88, .22, 2.1, P.b);
+          for (const s of [-1, 1]) {
+            vis(s * half * .5, h - 1.91, q, half * .7, .12, 1.2, DARK);
+            glow(s * half * .5, h - 2.0, q, half * .63, .08, .26, accent, 1.05);
+          }
+        }
+        for (const s of [-1, 1]) {
+          vis(s * (half - .62), h - 3.1, (a + b) / 2, .6, 2.6, b - a - 4, P.c);
+          glow(s * (half - 1), h - 2.6, (a + b) / 2, .14, .22, b - a - 9, accent, 1.15);
+          for (const q of [a + 9, a + 28, a + 47, b - 8]) {
+            vis(s * (half - .45), 7.1, q, .56, 13.5, 1.6, P.b);
+            vis(s * (half - .79), 7.1, q, .12, 12.4, 1.1, P.t);
+          }
+          // Raised rank frieze flanks, rather than obscures, the live viewport.
+          vis(s * half * .39, 11.4, a + .42, half * .63, 2.7, .55, P.c);
+          for (let i=0;i<6;i++)glow(s * (half * .19 + i * 1.3), 11.4, a + .75, .42, .9, .12, accent, 1.35);
+        }
+        vis(0, 14, a + .45, half * 1.6, .64, .6, P.b);
+      }
       spot('briefCapitalNav', 10.2, a + 15, -Math.PI / 2);
       spot('briefCapitalHelm', 0, a + 11.26, Math.PI);
       spot('briefCapitalTransitFore', 6, b - 6, 0);
@@ -388,8 +414,14 @@ export function buildDeck(S, dock, plan, P) {
   area(-4, 4, -119, -114, 6);
   let z = CHAIN_START;
   plan.rooms.forEach((kind, i) => {
-    const size = ROOMS[kind];
-    if (!size) throw new Error('unknown capital room ' + kind);
+    const baseSize = ROOMS[kind];
+    if (!baseSize) throw new Error('unknown capital room ' + kind);
+    // Additive opt-in room dimensions: no changes for the established fleet.
+    const size = plan.roomSizes?.[kind] ?? baseSize;
+    if (size !== baseSize && (!Array.isArray(size) || size.length !== 3 ||
+        size.some((v,i)=>!Number.isInteger(v)||v<baseSize[i]||v>[48,100,20][i]))) {
+      throw new Error('invalid capital room override ' + kind);
+    }
     const [half, len, h] = size, gap = plan.gap ?? 24, last = i === plan.rooms.length - 1;
     // corridor
     const c0 = z - gap;

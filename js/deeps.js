@@ -162,7 +162,8 @@ export function updateDeeps(camPos, dt) {
   if (!place) return;
   place.group.visible = place.pos.distanceTo(camPos) < 420;
   // in the tunnels the districts above cannot be seen but would still be drawn: skip them (as the deep levels do), and bring them back on leaving
-  const walled = place.group.visible && camPos.y < -820;
+  // (the Silt lies 300 m off at the same depth, so being this low is not enough: the eye has to be between these walls)
+  const walled = place.group.visible && camPos.y < -820 && Math.abs(camPos.x - place.x) < 62 && Math.abs(camPos.z - place.z) < 62;
   for (const q of G.places) {
     if (walled && q.zone === 'city' && !q.under && q.group?.visible) { q.group.visible = false; away.add(q); }
     else if (!walled && away.delete(q)) q.group.visible = true;

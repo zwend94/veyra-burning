@@ -12,6 +12,7 @@ import { unlock } from './journal.js';
 import {attuneEquipped} from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
+import { urbanMaterial, SURF } from './urban.js';
 import * as P from './metro-plan.js';
 import { ASSET_QUALITY, qualityAssetId, compatibleQualityAsset } from './asset-quality.js';
 import { characterManifest } from './character-shard.js';
@@ -75,9 +76,13 @@ const domeIn = (() => { // the same shell seen from inside the chamber
   for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) [a[i + 3 + k], a[i + 6 + k]] = [a[i + 6 + k], a[i + 3 + k]];
   return g;
 })();
+// Dominion surfaces: cut paving, asphalt, panelled walls and dark metal, by what a part is for.
+const LOOK = { surface: { grime: .22, brick: [1.5, .7], paving: 2.4, puddles: .2, gloss: .12, panel: [3.2, 2.1, .42] } };
+const C = P.C, SURFACE = new Map([[C.pave, SURF.paving], [C.deck, SURF.paving], [C.street, SURF.asphalt], [C.stone, SURF.masonry], [C.pale, SURF.masonry], [C.brass, SURF.metal], [C.dark, SURF.metal]]);
+const surfaceOf = p => p.glow ? 0 : p.h < .6 && p.w > 3 && p.dz > 3 ? (p.c === C.street ? SURF.asphalt : p.c === C.water || p.c === C.green ? 0 : SURF.paving) : SURFACE.get(p.c) ?? 0;
 function draw(k, p) {
   if (p.draw === false || p.shape === 'anchor' || p.shape === 'sign') return;
-  const o = { flat: true, glow: p.glow, ry: p.ry };
+  const o = { flat: true, glow: p.glow, ry: p.ry, surf: surfaceOf(p) };
   if (p.shape === 'dome') { k.add(dome, p.c, p.x, p.y, p.z, p.r, p.h, p.r, o); k.add(domeIn, 0x1c1d26, p.x, p.y, p.z, p.r - .6, p.h - .6, p.r - .6, o); }
   else if (p.shape === 'cyl') k.cyl(p.x, p.y + p.h / 2, p.z, p.r, p.r, p.h, p.c, { ...o, seg: 10 });
   else if (p.shape === 'cone') k.cyl(p.x, p.y + p.h / 2, p.z, .2, p.r, p.h, p.c, { ...o, seg: 8 });
@@ -85,7 +90,7 @@ function draw(k, p) {
 }
 function build(list) {
   const k = new Kit(); for (const p of list) draw(k, p);
-  const g = k.build({ compact: true, cast: false }); root.add(g); return g;
+  const g = k.build({ compact: true, cast: false, mat: urbanMaterial(LOOK) }); root.add(g); return g;
 }
 const dispose = g => { if (!g) return; g.removeFromParent(); g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); };
 const slotIds = [...new Set(P.parts.filter(p => p.slot).map(p => p.slot))];
