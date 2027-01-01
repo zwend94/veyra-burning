@@ -2363,3 +2363,7 @@ Verification-only follow-up to merged #637 (`91d0f91`). Both desktop and Low 844
 ### Dormant package post-ready budget and cancellation (#642)
 
 Read-only fixture reproduced 10-byte base plus 20-byte detail exceeding a 10-byte owner limit, and ignored already-aborted caller signal. Corrected native tests refuse excess post-ready detail, account same-owner duplicate live IDs once, prevent concurrent unique overcommit/measurement mismatch, keep owners independent, forward already/late abort and release failed/retired scope to zero. Actual GLB base 18,804 bytes refuses 6,612-byte detail at base-only cap; combined cap admits both and releases to zero. Existing 50 synthetic isolated package mounts plus 200 visits/418 geometry disposal tests pass. No active worlds or live placements introduced; transient provider intake still uses global library cap, no physical GPU or hardware claim.
+
+## Advanced Wayfarer exercises — PR #631
+
+Actual staged browser tree 1d710378d23816dda31e443353dd248a20083741 (adb4bee): [desktop](docs/evidence/wayfarer-advanced/631-actual-desktop.log) and [genuine touch](docs/evidence/wayfarer-advanced/631-actual-phone.log) each 19 assertions PASS, exit 0, no page errors. Actual skill spending, coat upgrade, changed/restored loadout, azure hue purchase; same/no-op denied. Credits 9828 and scrap 5 unchanged on Continue; receipts reset. Desktop uses native save invocation and actual Continue; touch uses ordinary Pause/Quit to title/Continue. No physical device or full fresh prologue claim.
