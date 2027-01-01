@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Owner Policy — January 1, 2027
+
+All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
+
 Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, vendored dependencies, no runtime bundler. Read [HANDOFF.md](HANDOFF.md) first for exact current status; [documentation index](docs/DOCUMENTATION_INDEX.md) routes you to only relevant specifications. Source and verified Git/host evidence override stale status descriptions; canon/owner decisions and acceptance requirements remain binding.
 
 ## Working rules
