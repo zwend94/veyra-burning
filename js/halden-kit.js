@@ -17,7 +17,44 @@ const arch = new THREE.TorusGeometry(1, .06, 4, 16).toNonIndexed();
 // crown, not from their thin polygon faces. Preserve actual source colours
 // and normals in a single packed static batch. A normal-flattening Kit or
 // single tint would turn organic crowns back into hard geometric stand-ins.
-const NATURAL_TREES = [101,202,303].map(seed=>makeNatural('tree',HABITATS.veyra.tree.plane,seed,0,1));
+function haldenTreeGeometry(seed){
+  const recipe=HABITATS.veyra.tree.plane;
+  const source=makeNatural('tree',{...recipe,crown:{...recipe.crown,detail:2,leafy:84}},seed,0,1);
+  const {position:p,normal:n,color:c}=source.attributes, core=new Map(), isSpray=new Uint8Array(p.count/3);
+  const v=i=>[p.getX(i),p.getY(i),p.getZ(i)], key=i=>v(i).join(',');
+  // Identify actual crown-facing normals supplied by the native leaf-spray
+  // generator. Smooth only the mass's shared green vertices, not the trunk
+  // or the authored spray normals; smaller overlapping individual leaves
+  // break up the old large angular crowns at walking distance.
+  for(let i=0;i<p.count;i+=3){
+    const a=v(i),b=v(i+1),d=v(i+2),u=b.map((x,j)=>x-a[j]),w=d.map((x,j)=>x-a[j]);
+    const face=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],len=Math.hypot(...face)||1;
+    const dot=(face[0]*n.getX(i)+face[1]*n.getY(i)+face[2]*n.getZ(i))/len;
+    const green=c.getY(i)+c.getY(i+1)+c.getY(i+2)>c.getX(i)+c.getX(i+1)+c.getX(i+2);
+    if(!green)continue;
+    if(dot<.98){isSpray[i/3]=1;continue;}
+    for(let j=0;j<3;j++){
+      const k=key(i+j);if(!core.has(k))core.set(k,[0,0,0,[]]);
+      const q=core.get(k);q[0]+=face[0];q[1]+=face[1];q[2]+=face[2];q[3].push(i+j);
+    }
+  }
+  for(const [x,y,z,indices] of core.values()){
+    const len=Math.hypot(x,y,z)||1;for(const i of indices)n.setXYZ(i,x/len,y/len,z/len);
+  }
+  // Native sprays arrive as consecutive triangles with a common diagonal,
+  // normal and tint. Shrink each pair around the shared base to preserve its
+  // attachment and silhouette while denser native sprays provide leaf detail.
+  for(let i=0;i<p.count-5;i+=3){
+    if(!isSpray[i/3]&&!isSpray[i/3+1])continue;
+    if(key(i+1)!==key(i+3)||key(i+2)!==key(i+5))continue;
+    if(Math.abs(n.getX(i)-n.getX(i+3))>.0001||Math.abs(n.getY(i)-n.getY(i+3))>.0001||Math.abs(n.getZ(i)-n.getZ(i+3))>.0001)continue;
+    const base=v(i);
+    for(let j=1;j<6;j++){const q=v(i+j);p.setXYZ(i+j,base[0]+(q[0]-base[0])*.68,base[1]+(q[1]-base[1])*.68,base[2]+(q[2]-base[2])*.68);}
+    i+=3;
+  }
+  source.computeBoundingSphere();source.computeBoundingBox();return source;
+}
+const NATURAL_TREES=[101,202,303].map(haldenTreeGeometry);
 const TREE_MATERIAL = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,side:THREE.DoubleSide});
 export function buildHaldenTrees(places){
   if(!places.length)return null;
