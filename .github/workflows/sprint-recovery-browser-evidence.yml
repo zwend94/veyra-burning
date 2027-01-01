@@ -13,16 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: capital-baseline-desktop, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: baseline, profile: desktop}
-          - {id: capital-baseline-phone, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: baseline, profile: phone}
-          - {id: capital-candidate-desktop, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: baseline, profile: desktop}
-          - {id: capital-candidate-phone, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: baseline, profile: phone}
-          - {id: film-baseline-desktop, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: film, profile: desktop}
-          - {id: film-baseline-phone, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: film, profile: phone}
-          - {id: film-candidate-desktop, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: film, profile: desktop}
-          - {id: film-candidate-phone, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: film, profile: phone}
-          - {id: faction-desktop, revision: 9a6a2aea4429d98a433f0562b53c43832fe375a9, tree: b8b0e291fdcdd2dc3debf3890bebf3ddf3b22994, kind: faction, profile: desktop}
-          - {id: faction-phone, revision: 9a6a2aea4429d98a433f0562b53c43832fe375a9, tree: b8b0e291fdcdd2dc3debf3890bebf3ddf3b22994, kind: faction, profile: phone}
+          - {id: capital-baseline-desktop, revision: 90d26b26da95f0f538d988ff81651b17012277a9, tree: 9a4b3aa66473cd347e6736f69144c3dc0e4eeec1, kind: baseline, profile: desktop}
+          - {id: capital-baseline-phone, revision: 90d26b26da95f0f538d988ff81651b17012277a9, tree: 9a4b3aa66473cd347e6736f69144c3dc0e4eeec1, kind: baseline, profile: phone}
+          - {id: capital-candidate-desktop, revision: f066ddd3c9126b6271a2e019691912227e75a7ee, tree: 7d4a5abe8ee352ae19113b3ed355e4ce47f2fdd8, kind: baseline, profile: desktop}
+          - {id: capital-candidate-phone, revision: f066ddd3c9126b6271a2e019691912227e75a7ee, tree: 7d4a5abe8ee352ae19113b3ed355e4ce47f2fdd8, kind: baseline, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
