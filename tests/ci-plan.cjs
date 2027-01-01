@@ -236,7 +236,7 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   const {execFileSync}=require('node:child_process'),{tmpdir}=require('node:os'),{join}=require('node:path');
   const dir=fs.mkdtempSync(join(tmpdir(),'veyra-ci-cadence-')),cwd=process.cwd();
   const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-  const commit=()=>{git('add','.');git('-c','user.name=CI fixture','-c','user.email=ci@example.invalid','commit','-qm','fixture','-m','Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>');return git('rev-parse','HEAD');};
+  const commit=()=>{git('add','.');git('-c','user.name=CI fixture','-c','user.email=ci@example.invalid','commit','-qm','fixture');return git('rev-parse','HEAD');};
   try{
     git('init','-q');for(const d of ['js','tests','api','docs'])fs.mkdirSync(join(dir,d));
     fs.writeFileSync(join(dir,'js','game.js'),'one');const x=commit();

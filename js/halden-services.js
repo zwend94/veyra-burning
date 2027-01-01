@@ -193,8 +193,12 @@ export function openSteamWashService(keeper, name, available, choose, pointName 
     const now = serviceClock();
     writeServices(s => {
       const activeTier = s.washUntil > now && (s.washTier === 1 || s.washTier === 2) ? s.washTier : 0;
-      s.washTier = Math.max(activeTier, tier);
-      s.washUntil = Math.max(s.washUntil || 0, now + secs);
+      // A basic wash may still clean/heal an injured player with a live
+      // premium seal, but cannot extend the more expensive premium effect.
+      if (tier >= activeTier) {
+        s.washTier = tier;
+        s.washUntil = Math.max(s.washUntil || 0, now + secs);
+      }
       s.washesCount = (s.washesCount || 0) + 1;
     });
     applyStats();

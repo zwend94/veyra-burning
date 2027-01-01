@@ -43,8 +43,14 @@ globalThis.matchMedia=()=>({matches:false,addEventListener:noop});
 globalThis.document=doc;globalThis.window=globalThis;globalThis.addEventListener=noop;globalThis.removeEventListener=noop;globalThis.requestAnimationFrame=noop;globalThis.cancelAnimationFrame=noop;globalThis.localStorage={getItem:()=>null,setItem:noop};
 const {G,V3,THREE}=await import('../js/core.js'), W=await import('../js/world.js'), {DISTRICTS,buildDistrict}=await import('../js/districts.js');
 const R=await import('../js/rpg.js'), C=await import('../js/commerce.js'), M=await import('../js/merchants.js'), H=await import('../js/shop-accessibility.js');
+// Exercise the actual storefront module wiring before invoking any service
+// module directly; the lightweight callback bridge must initialize through
+// this production import path without depending on isolated test imports.
+await import('../js/storefronts.js');
+const {haldenServiceApi}=await import('../js/halden-service-api.js');
 for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
 let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
+check('production storefront import initializes all four service callbacks',['offerNightBunkRest','offerCourier','openKeysCutService','openSteamWashService'].every(key=>typeof haldenServiceApi[key]==='function'));
 G.places=[];G.handles=[];G.zone='city';G.mode='foot';G.player={pos:V3(),alive:true};G.credits=20000;G.flags={};G.cargo={};G.mods=[];G.story=0;G.ship='kestrel';G.fleet={};R.rpgLoad(undefined);
 for(const d of DISTRICTS.filter(d=>['halden','glass','canopy','sump','pier','anchorage','collegium','keelside'].includes(d.id))){
   const b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});

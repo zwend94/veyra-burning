@@ -170,3 +170,6 @@ Reconcile released living-galaxy #196 main `a65464bbeb25a008bc6d5bd327bcb08cf019
 ## QA-12 — landing flats proximity feedback
 
 Independent QA observed a pilot hovering at altitude 3 outside Ashwater's authored touchdown circle, with no Land prompt at 53 m. The normal landing objective now reports the actual horizontal marker distance and directs the pilot closer when low (within 30 m of terrain) outside the original 16 m circle. The high forward approach, exact radius, shared landing conditions and automatic touchdown remain unchanged; no claim that merely entering the circle grants a landing. Native objective regression checks 53 m, exactly 16 m, just inside at 15.9 m, and high approach, then the unchanged existing real flight/landing path. Ordinary desktop/mobile replay of this particular stuck position and physical-device acceptance remain outstanding.
+
+
+Historical Phase II flight practice (#672): optional actual hangar dispatch, native camera/chase, actual 4.395m roll, boost >200 speed and ~35m, original two rings and same raider/shuttle, actual lock plus secondary launch; unlocked cast cannot advance. Five exact hosted native and fresh optional/direct desktop/touch jobs passed. No historical capital helm, vector or full fleet control yet.

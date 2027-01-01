@@ -38,3 +38,7 @@ Take creative direction and gameplay development for Veyra Burning. Read AGENTS.
 Before changing shared modules coordinate ownership in PR and record bounded scopes; use [workflow](../AGENT_WORKFLOW.md), [QA](../QA_REPORT.md), [roadmap](../ROADMAP.md). Review-only #97/#112/#118/#119/#120/#121/#123 never merge directly. Preserve actual failed tests and fixed source evidence. Mandatory deterministic, crashes/errors, unchanged memory/resource budgets, game progression/input/navigation/save correctness. Absolute SwiftShader FPS/frame time is diagnostic; hardware-accelerated actual behavior separate. Software functional failure remains a blocker, owner manual smooth play is positive only for the played SHA. Exact branch/commit before attributing hosted tests; no quota bypass. Main is not deployment proof. Discuss newly discovered blockers in PR; Dot owns final integration even when creative work is ready.
 
 The six permanent release/QA/documentation monitors follow [shared automation coordination](AUTOMATION_COORDINATION.md).
+
+## Metropolitan inventory
+
+The read-only metropolitan environment register, with functional versus visible classification, opening-route priorities and unresolved coverage, is [METROPOLITAN_INVENTORY.md](METROPOLITAN_INVENTORY.md). It makes no runtime or architectural change.

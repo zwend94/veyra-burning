@@ -1,8 +1,21 @@
+# Market Rise Tariff Freight candidate (2027-01-01)
+
+Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The existing Tariff House forecourt gains one real, non-Halden courier-dispatch entrance. It uses the current transient dispatch room, `missions.offerCourier`, Format-2 job save and existing fade/return lifecycle. No new asset, permanent room, merchant, vehicle, save field, crowd, visual-overhaul file or active Halden PR file is touched.
+
+- Ordinary desktop and landscape-touch routes each enter from the authored Anchorage outer point, walk to Talin Rusk, accept the existing courier quote without advance pay/cargo, exit to the same forecourt, and Continue with the exact job seed/reward plus Anchorage recovery.
+- Native `tests/shop-portal.mjs` exercises all six dispatch offices, including the full Tariff courier pickup/delivery/payout path and stale-callback refusal.
+- Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
+- This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
+
+## Named Halden rig batching, 2027-01-01 (PR #667)
+
+Not merged or deployed. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. Hosted Integration/Acceptance and physical-device checks remain open. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
@@ -809,6 +822,8 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 **Historical #666:** actual original relay AI-fired bolts, held block and timed reflect; optional return to tally without receipt, no XP/mastery or permanent equipment. Exact native/desktop/touch pass; timed defense varies by player, optional, not novice ease evidence. Required release gates separate.
 
 Independent fresh whole canonical prologue on actual merged `9174b973` run53157879023 both desktop/touch PASS: ordinary Begin through deck, Finch flight/rings/dogfight, actual landing/aid/defense/Malek, Halden/Odessa objective, retry/Continue/Skip and isolated save state. Optional other branches only separately verified; historical Phase II/III breadth and the first hour beyond Halden remain.
+
+**#672 Phase II:** optional ordinary hangar dispatch retains original direct/Skip; actual same borrowed Finch cockpit/chase, roll 4.395m, boosted distance ~35m with >200 speed and charge consumption, original guide rings, target lock and native secondary. Unlocked shot no receipt; same original raider/shuttle, no permanent ownership/credits. Exact native, both fresh option and both original direct profiles pass. Lead final exact release remains separate.
 
 **#663 ordinary Wayfarer travel:** four real existing controller receipts for public orbital docking, surface touchdown, measured drive and safe exit; 27 session-local exercises total. Corrected prompt/activation shares original strict physical archive reach and current mount identity. Actual touch elevated refusal then ordinary grounded approach and Use, plus Cinder/Ashwater/Glassmere routes and native pass. No new ownership, reward, save format, historical progression or full fresh/hardware claim.
 

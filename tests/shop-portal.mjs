@@ -44,7 +44,7 @@ globalThis.innerWidth=1280;globalThis.innerHeight=720;globalThis.devicePixelRati
 Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[],userAgent:'node'},configurable:true});
 const RPGUI=await import('../js/rpgui.js');
 const {G,V3,THREE}=await import('../js/core.js'),W=await import('../js/world.js'),{DISTRICTS,buildDistrict}=await import('../js/districts.js');
-const I=await import('../js/interiors.js'),P=await import('../js/player.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js'),M=await import('../js/merchants.js'),S=await import('../js/saves.js'),U=await import('../js/universe.js'),{ui}=await import('../js/ui.js'),{initPortalPrototype,PORTAL_SHOP,portalShopId,SERVICE_SHUTTERS,NIGHT_BUNK_PRICE}=await import('../js/shop-portal.js');
+const I=await import('../js/interiors.js'),P=await import('../js/player.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js'),M=await import('../js/merchants.js'),S=await import('../js/saves.js'),U=await import('../js/universe.js'),{ui}=await import('../js/ui.js'),{initPortalPrototype,PORTAL_SHOP,portalShopId,SERVICE_SHUTTERS,NIGHT_BUNK_PRICE}=await import('../js/shop-portal.js'),{METROPOLITAN_PORTALS}=await import('../js/metropolitan-plan.js'),MF=await import('../js/metropolitan-fabric.js');
 const {serviceInteriorView}=await import('../js/halden-service-interiors.js');
 const {SPARE_KEY_PRICE,TUMBLER_KIT_PRICE,CHIT_NET_PAY,CHIT_BENCH_FEE,CHIT_GROSS_PAY,STEAM_WASH_PRICE,DEEP_DECON_PRICE,cleanHaldenServices,haldenServiceStatus}=await import('../js/halden-services.js');
 const {env}=await import('../js/city.js');
@@ -59,7 +59,7 @@ const sites=pl.nativePortals;check('48 existing decorated shutters inventoried w
 const site=sites.find(s=>s.lot===0&&s.face===0);check('the exact existing public Grease & Gasket sign is present',site?.label==='GREASE & GASKET');
 const asV=q=>V3(q.x,q.y,q.z),outside=asV(site.outer),front=asV(site.front);
 check('native exterior collision and floor from outer approach to shutter',W.lineClear(outside.clone().add(V3(0,1,0)),front.clone().add(V3(0,1,0)))&&[outside,front].every(q=>!W.solid(q.x,q.y+.9,q.z,.36,.85).length&&Math.abs(W.groundAt(q.x,q.y+.1,q.z)-q.y)<.55));
-let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);const entranceCount=G.handles.length;check('all 48 Halden shutters registered (33 retail, 7 lodging, 5 dispatch, 2 keys cut, 1 steam wash) and no permanent interior',h&&entranceCount===48&&!I.commerceInteriorView()&&!serviceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
+let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);const entranceCount=G.handles.length;check('all 48 Halden shutters registered (33 retail, 7 lodging, 5 dispatch, 2 keys cut, 1 steam wash) plus one metropolitan dispatch portal and no permanent interior',h&&entranceCount===49&&!I.commerceInteriorView()&&!serviceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
 const persistentRoots=W.roots.city.children.length, persistentRooms=I.roomList().length;
 function locate(p){P.placePlayer(p.x,p.y,p.z,0);cam.position.copy(P.P.pos);}
 function walk(to){
@@ -117,6 +117,7 @@ check('all 32 additional eligible retail shutters visited, all 48 placed shutter
 const ids=sites.filter(s=>!SERVICE_SHUTTERS.includes(s.label)&&s.label!=='NIGHT BUNKS'&&s.label!=='PELL FREIGHT'&&s.label!=='KEYS CUT'&&s.label!=='STEAM WASH').map(portalShopId);
 check('repeat storefront initialization creates no duplicate handles',initPortalPrototype(()=>{},()=>{})===h&&G.handles.length===entranceCount);
 check('every eligible outlet has its own stable unique merchant and keeper',new Set(ids).size===33&&new Set(ids.map(id=>M.merchant(id)?.keeper)).size===33);
+check('halden portal keepers do not collide with prologue Mara/Ivo names',ids.every(id=>!/^(Mara|Ivo) /.test(M.merchant(id)?.keeper||'')));
 const records=JSON.stringify(Object.fromEntries(ids.map(id=>[id,G.flags.merch?.[id]])));
 check('persisted merchant stock records for all visited outlets',ids.every(id=>G.flags.merch?.[id]));
 check('all actual transactions write to the ordinary format-2 save',disk.write(1,S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()})));
@@ -169,14 +170,20 @@ const centres=new Map(DISTRICTS.map(q=>[q.id,{...q,pos:V3((q.cx+.5)*320,q.y,(q.c
 G.api=new Proxy({playerPos:()=>P.P.pos.clone(),onFoot:()=>true,dockedAt:()=>arrived,place:id=>centres.get(id),capital:()=>null,radio:noop,save(){disk.write(1,{...saveSnapshot(),job:missions.jobState()});}},{get:(t,k)=>k in t?t[k]:()=>null});
 ui.choose=o=>{dialogue=o;};ui.isOpen=()=>false;
 missions.start(0);const idAt=marker=>[...centres].find(([id,q])=>q.pos.distanceTo(marker?.pos||V3())<.01)?.[0];
-for(const site of sites.filter(s=>s.label==='PELL FREIGHT')){
+{
+  const ad=DISTRICTS.find(d=>d.id==='anchorage'),ab=buildDistrict(ad,{surfaceRoads:true}),apl={...ad,...ab,zone:'city',x:(ad.cx+.5)*320,z:(ad.cz+.5)*320};
+  G.places.push(apl);W.roots.city.add(apl.group);W.addProvider('city',(_x,_z,_r,out)=>out.push(...apl.boxes));MF.ensureFabric();
+}
+for(const site of [...sites.filter(s=>s.label==='PELL FREIGHT'),...METROPOLITAN_PORTALS]){
   const id=portalShopId(site),front=asV(site.front),outer=asV(site.outer),entrance=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
+  G.last=site.place||'halden';G.lastZone='city';
   check('dispatcher native doorway, no false merchant '+id,!!entrance&&!M.merchant(id));
-  locate(outer);check('actual walk to dispatch shutter '+id,walk(front)&&P.interaction()?.t===entrance.label);
+  locate(outer);check('actual walk reaches dispatch shutter '+id,walk(front));
+  check('ordinary interaction selects dispatch shutter '+id,P.interaction()?.t===entrance.label);
   check('ordinary fade enters furnished dispatch office '+id,await P.interaction()?.f()===true);
   cam.position.copy(P.P.pos);I.updateInteriors(0);
   let rm=I.commerceInteriorView(),desk=rm.transientHandles.find(q=>q.label.startsWith('Talk to ')),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
-  check('exact one office, receptionist and two native handles '+id,rm.kind==='dispatch'&&rm.def.vendor===null&&rm.rigs.length===1&&G.handles.length===entranceCount+2&&G.last==='halden');
+  check('exact one office, receptionist and two native handles '+id,rm.kind==='dispatch'&&rm.def.vendor===null&&rm.rigs.length===1&&G.handles.length===entranceCount+2&&G.last===(site.place||'halden'));
   check('physical dispatch desk collider and four crate colliders '+id,[[0,-3.4],[-5,-3],[5,-3],[-5,1.4],[5,1.4]].every(([x,z])=>W.solid(rm.x+x,rm.y+.3,rm.z+z,.25,.25).length));
   check('ordinary walk to named dispatcher '+id,walk(desk.pos)&&P.interaction()?.t===desk.label);
   const before=G.credits,cargo0=JSON.stringify(G.cargo);P.interaction()?.f();
@@ -218,12 +225,16 @@ for(const site of sites.filter(s=>s.label==='PELL FREIGHT')){
   missions.update(.1);take();check('no duplicate reward or stale reacceptance after completion '+id,G.credits===paidBalance&&JSON.stringify(G.cargo)===paidCargo&&!missions.jobTitle()&&!disk.read(1).job);
   arrived=null;dispatches++;
 }
-check('all five authentic dispatch offices operate, no temporary room retained',dispatches===5&&G.handles.length===entranceCount&&!I.commerceInteriorView());
+check('all six authentic dispatch offices operate, no temporary room retained',dispatches===6&&G.handles.length===entranceCount&&!I.commerceInteriorView());
 
 // Genuine Keys Cut locksmith workshops (2 sites) and Steam Wash hall (1 site):
 // custom packed transient rooms, real state effects, Format-2 persistence and
 // complete disposal. Old saves without haldenServices gain no new fields.
 G.api={heal:n=>{P.P.hp=Math.min(P.P.maxHp,P.P.hp+n);},save(){disk.write(1,saveSnapshot());}};
+// The earlier metropolitan dispatch fixture mounted another authentic city parcel.
+// Use its now-stable scene baseline and restore ordinary Halden recovery.
+G.last='halden';G.lastZone='city';
+const serviceRoots=W.roots.city.children.length;
 R.takeItem('chit',R.itemCount('chit'));
 check('old save without haldenServices gains no spurious service fields',!G.flags.haldenServices&&cleanHaldenServices(undefined)===null);
 let keySitesVisited=0;const keyBenchX=[];
@@ -234,13 +245,18 @@ for(const site of sites.filter(s=>s.label==='KEYS CUT')){
   check('actual walk to keys cut shutter '+id,walk(front)&&P.interaction()?.t===entrance.label);
   if(!keySitesVisited){
     G.heat=1;check('keys cut refuses wanted player',await entrance.f()===false&&!serviceInteriorView());G.heat=0;
-    const cancelled=entrance.f();ui.fade(false,0);
-    check('cancelled keys cut fade retains no room or handles',await cancelled===false&&!serviceInteriorView()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots);
+    const cancelled=entrance.f();const waiting=I.commerceInteriorView();
+    I.updateInteriors(.016);
+    check('service entry remains pending through an ordinary frame and shares commerce authority',waiting?.pending===true&&waiting===serviceInteriorView()&&!waiting.disposed);
+    check('second entry cannot mount another commerce room',await entrance.f()===false&&I.commerceInteriorView()===waiting);
+    ui.fade(false,0);
+    check('cancelled keys cut fade retains no room or handles',await cancelled===false&&!serviceInteriorView()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===serviceRoots);
   }
   check('ordinary fade enters locksmith workshop '+id,await P.interaction()?.f()===true);
   cam.position.copy(P.P.pos);I.updateInteriors(0);
   const rm=serviceInteriorView(),counter=rm.transientHandles.find(q=>q.label.startsWith('Talk to ')),bench=rm.transientHandles.find(q=>q.label==='Use key-cutting lathe'),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
   keyBenchX.push(bench.pos.x-rm.x);
+  check('active service room equals the shared commerce room '+id,rm===I.commerceInteriorView()&&I.indoors()===rm);
   check('locksmith room has one clerk, three handles and collidable lathe '+id,rm.kind==='locksmith'&&rm.def.vendor===null&&rm.rigs.length===1&&G.handles.length===entranceCount+3&&I.roomList().length===persistentRooms+1&&G.last==='halden'&&!!W.solid(rm.x+(bench.pos.x>rm.x?5.3:-5.3),rm.y+.4,rm.z+.8,.25,.25).length);
   check('ordinary walk to locksmith lathe '+id,walk(bench.pos)&&P.interaction()?.t==='Use key-cutting lathe');
   P.interaction()?.f();check('lathe dialogue offers real locksmith services '+id,dialogue?.name==='Key-cutting lathe'&&dialogue?.opts?.length===4);
@@ -263,8 +279,13 @@ for(const site of sites.filter(s=>s.label==='KEYS CUT')){
   const geos=new Set();rm.group.traverse(m=>{if(m.isMesh&&!rm.rigs.some(r=>r.g===m||r.g.getObjectById(m.id)))geos.add(m.geometry);});let released=0;for(const g of geos)g.addEventListener('dispose',()=>released++);
   P.interaction()?.f();const stale=dialogue.opts[1].f;
   check('ordinary exit returns to exact keys cut shutter '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&Math.hypot(P.P.pos.x-front.x,P.P.pos.z-front.z)<.05);
-  check('keys cut departure disposes room, geometry and handles '+id,!serviceInteriorView()&&!I.indoors()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots&&released===geos.size);
+  check('keys cut departure disposes room, geometry and handles '+id,!serviceInteriorView()&&!I.commerceInteriorView()&&!I.indoors()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===serviceRoots&&released===geos.size);
   check('stale keys cut callback rejected after departure '+id,stale()===false);
+  if(!keySitesVisited){
+    check('reenter creates a new shared commerce room at the same shutter',await entrance.f()===true&&serviceInteriorView()!==rm&&serviceInteriorView()===I.commerceInteriorView());
+    const reentered=serviceInteriorView();
+    check('normal walk from new service room to shared exit',walk(reentered.spots.exit)&&await P.interaction()?.f()===true&&!I.commerceInteriorView()&&!I.indoors()&&W.roots.city.children.length===serviceRoots&&G.handles.length===entranceCount);
+  }
   keySitesVisited++;
 }
 check('both keys cut sites functional with varied lathe placement',keySitesVisited===2&&keyBenchX[0]*keyBenchX[1]<0);
@@ -287,12 +308,16 @@ for(const site of sites.filter(s=>s.label==='STEAM WASH')){
   P.interaction()?.f();
   check('deep decon tier 2 upgrades seal and stats '+id,await dialogue.opts[1].f()===true&&G.credits===cr0-STEAM_WASH_PRICE-DEEP_DECON_PRICE&&P.P.hp===P.P.maxHp&&Math.abs(R.stat('hpRegen',14)-(regen0+5))<1e-6&&R.stat('dmgTaken',1)<dmg0&&haldenServiceStatus().washTier===2);
   P.interaction()?.f();check('fresh tier 2 wash blocks redundant charge '+id,dialogue.opts[0].off===true&&dialogue.opts[1].off===true&&await dialogue.opts[1].f()===false);
+  const premiumUntil=G.flags.haldenServices.washUntil;
+  (G.flags.econ||={}).clock=premiumUntil-120;P.P.hp=40;P.P.energy=.3;
+  P.interaction()?.f();const crBeforeBasic=G.credits;
+  check('basic wash heals without extending a still-active premium seal '+id,await dialogue.opts[0].f()===true&&G.credits===crBeforeBasic-STEAM_WASH_PRICE&&P.P.hp===65&&G.flags.haldenServices.washTier===2&&G.flags.haldenServices.washUntil===premiumUntil);
   G.api.save();const saved=disk.read(1);
   check('format-2 save preserves steam wash state and recovery '+id,saved.last==='halden'&&saved.flags.haldenServices?.washTier===2&&saved.flags.haldenServices?.washUntil>0);
   const geos=new Set();rm.group.traverse(m=>{if(m.isMesh&&!rm.rigs.some(r=>r.g===m||r.g.getObjectById(m.id)))geos.add(m.geometry);});let released=0;for(const g of geos)g.addEventListener('dispose',()=>released++);
   P.interaction()?.f();const stale=dialogue.opts[0].f;
   check('ordinary exit returns to steam wash shutter '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&Math.hypot(P.P.pos.x-front.x,P.P.pos.z-front.z)<.05);
-  check('steam wash departure disposes room, geometry and handles '+id,!serviceInteriorView()&&!I.indoors()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots&&released===geos.size);
+  check('steam wash departure disposes room, geometry and handles '+id,!serviceInteriorView()&&!I.commerceInteriorView()&&!I.indoors()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===serviceRoots&&released===geos.size);
   check('stale steam wash callback rejected after departure '+id,await stale()===false);
   washSitesVisited++;
 }
@@ -309,7 +334,7 @@ check('each actual Concord row has two explicit native kiosk anchors',rows.lengt
 const staticLayout=I.layout(Object.fromEntries(DISTRICTS.map(d=>[d.id,[(d.cx+.5)*320,(d.cz+.5)*320]])));
 check('all ten native kiosks safely separated from all reserved city room slots',rows.every(p=>p.nativeKiosks.every(s=>staticLayout.every(r=>Math.abs(r.x-s.front.x)>40||Math.abs(r.z-s.front.z)>40))));
 initPortalPrototype(id=>opened=id,d=>dialogue=d);
-const kioskCount=G.handles.length;check('ten Concord entrances, existing 48 Halden portals preserved',kioskCount===entranceCount+10&&G.handles.filter(q=>q.label.startsWith('Enter Kettle Row')).length===2);
+const kioskCount=G.handles.length;check('ten Concord entrances, existing Halden and metropolitan portals preserved',kioskCount===entranceCount+10&&G.handles.filter(q=>q.label.startsWith('Enter Kettle Row')).length===2);
 const rootsBefore=W.roots.city.children.length,roomsBefore=I.roomList().length,idsByRow={
   'rows-tally':{west:'s_rows_tally_buns',east:'s_rows_tally_pantry'},
   'rows-kettle':{west:'s_rows_kettle_bakery',east:'s_rows_kettle_tea'},

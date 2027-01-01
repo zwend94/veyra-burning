@@ -1,53 +1,17 @@
 // Modular purpose-specific interior kits for Halden commercial service shutters.
-// Reuses interiors.js mountRoom/enter/updateInteriors and packed Kit geometry so
+// Reuses the interiors.js commerce room lifecycle and packed Kit geometry so
 // each service room has its own floor, wall finish, layout and colliders with
 // zero permanent hull geometry, zero extra draw calls and full exit disposal.
-import { G, V3 } from './core.js';
-import { mountRoom, releaseRoom, enter, indoors, updateInteriors, commerceInteriorView, roomList, rack, crate, front, mugs, legs } from './interiors.js';
-import { placePlayer } from './player.js';
-import { audio } from './audio.js';
-import { ui } from './ui.js';
-
-let serviceRoom = null;
-let exiting = false;
+import { G } from './core.js';
+import { openCommerceInterior, commerceInteriorView, indoors, rack, crate, front, mugs, legs } from './interiors.js';
 
 export const nearServicePoint = (pos, r) => G.zone === 'city' && G.mode === 'foot' && G.player?.alive !== false && !!G.player?.pos &&
   Math.hypot(G.player.pos.x - pos.x, G.player.pos.z - pos.z) <= r &&
   Math.abs((G.player.body?.p?.y ?? G.player.pos.y) - pos.y) <= 3.2;
 
 export function serviceInteriorView() {
-  return serviceRoom;
-}
-
-async function exitServiceRoom(rm) {
-  const q = rm.door;
-  if (!q || exiting || serviceRoom !== rm || indoors() !== rm || !nearServicePoint(rm.spots.exit, 2.2)) return false;
-  exiting = true;
-  try {
-    audio.sfx('dock', { vol: .5 });
-    const faded = await ui.fade(true, .35);
-    if (!faded) return false;
-    if (serviceRoom !== rm || indoors() !== rm || !nearServicePoint(rm.spots.exit, 2.2)) {
-      ui.fade(false, .5);
-      return false;
-    }
-    placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz));
-    updateInteriors(0);
-    ui.fade(false, .5);
-    return true;
-  } finally {
-    exiting = false;
-  }
-}
-
-function buildExitDoor(B, x, d, panel, glow) {
-  B.b(x, d - .04, 2, .08, 0, 2.8, 0x2a2622);
-  B.b(x, d - .1, 1.5, .06, 0, 2.6, panel);
-  B.b(x + .5, d - .16, .08, .3, 1.1, 1.4, 0xd9a441);
-  B.b(x, d - .12, 1.6, .08, 2.7, 2.8, glow, { glow: 1.8 });
-  B.spot('exit', x, d - 1.3);
-  B.spot('spawn', x, d - 2.4);
-  B.use(x, d - 1.3, () => `Out to ${G.places.find(p => p.id === B.def.town)?.name || 'the street'}`, rm => exitServiceRoom(rm), { r: 2.2, on: rm => indoors() === rm && serviceRoom === rm });
+  const room = commerceInteriorView();
+  return room && ['locksmith','wash'].includes(room.kind) ? room : null;
 }
 
 function buildLocksmithKit(B, d, onAction) {
@@ -94,10 +58,10 @@ function buildLocksmithKit(B, d, onAction) {
   B.b(-s * 5.1, .4, .08, .22, .52, .72, 0xd9a441);
 
   B.seat('clerk', d.look || 'cobb', 0, -3.5, 0, { sit: false });
-  B.use(0, -.75, 'Talk to ' + d.keeper, rm => onAction(rm, 'counter'), { r: 2.3, on: rm => indoors() === rm && serviceRoom === rm });
-  B.use(s * 3.4, .8, 'Use key-cutting lathe', rm => onAction(rm, 'bench'), { r: 2.2, on: rm => indoors() === rm && serviceRoom === rm });
+  B.use(0, -.75, 'Talk to ' + d.keeper, rm => onAction(rm, 'counter'), { r: 2.3, on: rm => indoors() === rm && serviceInteriorView() === rm });
+  B.use(s * 3.4, .8, 'Use key-cutting lathe', rm => onAction(rm, 'bench'), { r: 2.2, on: rm => indoors() === rm && serviceInteriorView() === rm });
   B.sign(d.name, 5.6, '#e8dcc0', 0, 3.35, -5.92);
-  buildExitDoor(B, 0, 6, 0x4a3829, 0xe8dcc0);
+  B.exit(0, 6, 0x4a3829, 0xe8dcc0);
   for (const [x, z] of [[0, -2.1], [-4.2, 1.2], [4.2, 1.2]]) B.lamp(x, z, 0xffdfa8);
 }
 
@@ -149,56 +113,31 @@ function buildSteamWashKit(B, d, onAction) {
   B.b(5.8, 1.9, .8, .9, .98, 1.22, 0xe8dcc0);
 
   B.seat('clerk', d.look || 'marsh', 0, -3.5, 0, { sit: false });
-  B.use(0, -.7, 'Talk to ' + d.keeper, rm => onAction(rm, 'counter'), { r: 2.3, on: rm => indoors() === rm && serviceRoom === rm });
-  B.use(3.8, .8, 'Use steam press', rm => onAction(rm, 'press'), { r: 2.2, on: rm => indoors() === rm && serviceRoom === rm });
+  B.use(0, -.7, 'Talk to ' + d.keeper, rm => onAction(rm, 'counter'), { r: 2.3, on: rm => indoors() === rm && serviceInteriorView() === rm });
+  B.use(3.8, .8, 'Use steam press', rm => onAction(rm, 'press'), { r: 2.2, on: rm => indoors() === rm && serviceInteriorView() === rm });
   B.sign(d.name, 5.6, '#8ff2ea', 0, 3.55, -6.42);
-  buildExitDoor(B, 0, 6.5, 0x2d4e54, 0x8ff2ea);
+  B.exit(0, 6.5, 0x2d4e54, 0x8ff2ea);
   for (const [x, z] of [[0, -2.0], [-4.5, 1.2], [4.5, 1.2]]) B.lamp(x, z, 0xdff7f4);
 }
 
 export async function openServiceInterior(d, door, onAction) {
-  if (serviceRoom || commerceInteriorView() || !nearServicePoint(door.front, 2.4) || G.crossing || G.prologueActive) return false;
-  if (G.heat >= 1) {
-    audio.sfx('deny');
-    ui.toast('The door stays shut while a patrol is looking for you. Lose them first.', 'bad');
-    return false;
-  }
-  const x = door.front.x, z = door.front.z;
-  if (roomList().some(r => Math.abs(r.x - x) < r.ext + 12 && Math.abs(r.z - z) < r.ext + 12)) return false;
-
   const isWash = d.serviceKind === 'wash';
   const def = {
     id: (isWash ? 'wash:' : 'locksmith:') + d.id,
-    name: d.name,
     blurb: isWash ? 'A working Halden steam-wash and coat-pressing hall.' : 'A working Halden dockside locksmith and key-cutting shop.',
     kind: isWash ? 'wash' : 'locksmith',
-    town: d.place || 'halden',
-    vendor: null,
-    x,
-    z,
     w: isWash ? 8 : 7.5,
     d: isWash ? 6.5 : 6,
     h: isWash ? 4.4 : 4.2,
     seed: isWash ? 9241 : 9227 + (d.variant || 0) * 19,
     amb: isWash ? [0xd8f4f0, .85] : [0xffe0c0, .8],
     clear: .75,
+  };
+  return openCommerceInterior(d, door, onAction, {
+    def,
     build(B) {
       if (isWash) buildSteamWashKit(B, d, onAction);
       else buildLocksmithKit(B, d, onAction);
     },
-  };
-
-  const rm = mountRoom(def, {
-    door,
-    guard: () => nearServicePoint(door.front, 2.4) && !G.crossing && !G.prologueActive && !(G.heat >= 1),
-    onRelease: r => { if (serviceRoom === r) serviceRoom = null; },
   });
-  serviceRoom = rm;
-  const entered = await enter(rm);
-  if (!entered) {
-    releaseRoom(rm);
-    if (serviceRoom === rm) serviceRoom = null;
-    return false;
-  }
-  return true;
 }

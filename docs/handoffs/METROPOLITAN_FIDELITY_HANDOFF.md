@@ -2,6 +2,12 @@
 
 For the next agent or person. Written 2026-12-30 02:52 UTC. You should be able to continue from this file, the branch and the working files in [`wip/metropolitan-fidelity-2026-12-30/`](../../wip/metropolitan-fidelity-2026-12-30/README.md) without any chat history. Statements are marked where they were not verified.
 
+## 2027-01-01 functional continuation
+
+Independent candidate `feat/market-rise-tariff-dispatch` implements the first item formerly listed under “Ideas not started”: one real service at Market Rise. The Tariff House forecourt now offers its own transient courier-dispatch office and the established mission/save lifecycle. It does not make the parked haulers drivable, touch Halden transport/crowd work, add a merchant, or add persistent geometry. The portal metadata is reusable by other settlements; the current slice activates only Tariff House.
+
+Native, ordinary desktop and landscape-touch routes passed, as did unchanged phone and desktop city budgets. Exact commands and limits are in [QA](../../QA_REPORT.md#market-rise-tariff-freight--focused-candidate-2027-01-01). Hardware and the full natural courier journey remain separate.
+
 ## 1. State at a glance
 
 | Item | Value |
@@ -97,4 +103,4 @@ Run one browser at a time and nothing heavy beside it. A page can pass 6 GB, and
 2. Let #471 or #452 carry the work, not both. Keep `js/metropolitan-*.js` whole when resolving conflicts.
 3. Play it on a real phone and desktop: land at the Anchorage, walk to the market, drive back, fly low along the street, go to orbit and return.
 4. Get the owner's word before any merge or deploy.
-5. Ideas not started: the Tether gap (PT010), the Glass Market's own street level, a hard crowd cap, making one arcade shop a real merchant.
+5. Remaining ideas: the Tether gap (PT010), the Glass Market's own street level, a hard crowd cap, and making an arcade shop a real merchant. Tariff House now has a real freight-dispatch service.
