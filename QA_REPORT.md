@@ -2565,3 +2565,15 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+# Halden infrastructure navigation — PR #697, 2027-01-01
+
+Draft exact candidate `7c01344` on main `4221716` fixes the supported Halden pad-to-Concord navigation gap and composes existing lower, upper and rooftop quarter routes with the existing lift authority. It does not add or replace shops, NPC behavior, assets, narrative or save fields.
+
+Matched software-Chromium captures preserve the same fixed Halden camera and player position `(284,0,160)`:
+
+- [Desktop baseline](docs/evidence/halden-infrastructure-navigation/before-desktop.png) and [desktop candidate](docs/evidence/halden-infrastructure-navigation/after-desktop.png)
+- [Coarse-touch baseline](docs/evidence/halden-infrastructure-navigation/before-touch.png) and [coarse-touch candidate](docs/evidence/halden-infrastructure-navigation/after-touch.png)
+
+Before the fix, `surfaceDirections` began the Halden leg at `(87,55)` even though the player remained at `(284,0,160)`; lower, upper and roof markers were direct or missing legs. The candidate begins at `(284,160)`, reaches `(87,55)`, and adds the existing Legation service, Boulevard and Ministry lift routes. Node `node tests/metro.mjs`, `node tests/surface-play.mjs` and `node tests/surface-network.mjs` pass on the candidate. `node tests/surface.cjs halden-collegium` passed ordinary desktop input with 6568 simulated steps and exact runabout return. The first exact touch attempt selected a nearby NPC prompt instead of the boarding prompt; the one permitted retry passed in 6644 steps, so the touch result is **FLAKY**, not a clean pass. Both browser profiles reported zero uncaught page errors.
+
+This is software-rendered evidence and emulated coarse touch only. It does not claim physical-device, save/Continue, flight, parking, all-qualities, hardware budget or independent visual acceptance.
