@@ -1,4 +1,4 @@
-module.exports=async(p,phone,site,{advancedOnly=false}={})=>{
+module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>{
   const dialog=p.getByRole('dialog',{name:"Wayfarer’s Codex",exact:true});
   const press=async q=>{if(phone)await q.tap();else await q.click();await p.waitForTimeout(240);};
   const use=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);};
@@ -40,9 +40,9 @@ module.exports=async(p,phone,site,{advancedOnly=false}={})=>{
     const R=await import('/js/rpg.js');VB.G.credits=10000;VB.G.cargo.scrap=8;
     const item=R.give('work_coat');return {uid:item.uid,credits:VB.G.credits,crafted:R.rpgState().stats.crafted||0};
   });
-  if(!advancedOnly){
+  if(!advancedOnly&&!inventoryOnly){
   await openPractice();
-  p.ok(await dialog.locator('[data-exercise]').count()===10,'all ten bounded interactive practice tasks visible');
+  p.ok(await dialog.locator('[data-exercise]').count()===15,'all fifteen bounded interactive practice tasks visible');
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-practice-'+(phone?'phone':'desktop'));
   await start('waypoint');
   await dialog.getByRole('searchbox').fill('flight');await p.waitForTimeout(200);
@@ -84,6 +84,12 @@ module.exports=async(p,phone,site,{advancedOnly=false}={})=>{
   p.ok(await lesson('buy').getAttribute('data-status')==='ready'&&await getMoney()===purse,'cancel leaves economy unchanged');
   await press(dialog.getByRole('button',{name:'Close',exact:true}));
   }
+  const openCharacter=async(tab='gear')=>{
+    if(phone){await p.tap('[data-act="menu"]');await p.sim(.2);await p.waitForTimeout(220);await press(p.getByRole('button',{name:'Character and pack'}));}
+    else{await p.keyboard.press('KeyI');await p.sim(.2);}
+    await p.waitForSelector('.char');await p.waitForTimeout(240);await gearKey('tab-'+tab);
+  };
+  if(!inventoryOnly){
   // Advanced fixture grants prerequisites only (earned-skill budget, owned
   // cosmetic and prior loadout when running this slice alone). The subsequent
   // four lesson completions still require actual ordinary UI actions.
@@ -93,11 +99,6 @@ module.exports=async(p,phone,site,{advancedOnly=false}={})=>{
     VB.G.flags.blade=1;R.grantBladeColor('azure');R.selectBladeColor('emerald');
     R.addXp(600,'fixture');return {points:R.rpgState().points,rank:R.rank('grip'),quality:R.itemQuality(R.rpgState().inventory.find(i=>i.uid===uid)),scrap:VB.G.cargo.scrap,credits:VB.G.credits};
   },{uid:initial.uid,advancedOnly});
-  const openCharacter=async(tab='gear')=>{
-    if(phone){await p.tap('[data-act="menu"]');await p.sim(.2);await p.waitForTimeout(220);await press(p.getByRole('button',{name:'Character and pack'}));}
-    else{await p.keyboard.press('KeyI');await p.sim(.2);}
-    await p.waitForSelector('.char');await p.waitForTimeout(240);await gearKey('tab-'+tab);
-  };
   await openPractice();await start('skill');await dialog.waitFor({state:'hidden'});
   await openCharacter('skills');await gearKey('learn-grip');
   p.ok(await p.evaluate(async b=>{const R=await import('/js/rpg.js');return R.rank('grip')===b.rank+1&&R.rpgState().points===b.points-1;},before),'actual skill learns exactly one rank at one earned point');
@@ -123,5 +124,54 @@ module.exports=async(p,phone,site,{advancedOnly=false}={})=>{
   await key('close');await finish('upgrade');
   for(const id of ['skill','apply-loadout','appearance','upgrade'])p.ok(await lesson(id).getAttribute('data-status')==='complete','advanced practice persisted in this session: '+id);
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-advanced-practice-'+(phone?'phone':'desktop'));
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  }
+  // Inventory-specific prerequisite fixture: consumables belong to the staged
+  // ordinary player, not to the tutorial. A full-health refusal and an
+  // explicit injury fixture distinguish actual use from reading instructions.
+  if(advancedOnly&&!inventoryOnly)return;
+  const inventory=await p.evaluate(async()=>{
+    const R=await import('/js/rpg.js');R.addItem('medkit',3);VB.P.hp=VB.P.maxHp;
+    if(R.rpgState().quick[1]==='medkit')R.rpgState().quick[1]='';
+    return {medkits:R.itemCount('medkit')};
+  });
+  await openPractice();await start('quick-slot');await dialog.waitFor({state:'hidden'});
+  await openCharacter('inventory');await gearKey('inv-f-use');await gearKey('inv-q-medkit-1');
+  p.ok(await p.evaluate(async()=>(await import('/js/rpg.js')).rpgState().quick[1]==='medkit'),'real pack control assigns the remedy to quick slot 2');
+  await gearKey('close');await finish('quick-slot');await start('quick-use');await dialog.waitFor({state:'hidden'});
+  const useQuick=async()=>{await p.sim(.2);if(phone)await press(p.locator('.qkb.q2'));else await p.keyboard.press('Digit5');await p.sim(.2);};
+  await useQuick();await openPractice();
+  p.ok(await lesson('quick-use').getAttribute('data-status')==='active'&&await p.evaluate(async n=>(await import('/js/rpg.js')).itemCount('medkit')===n,inventory.medkits),'full-health quick-use denial consumes nothing and leaves lesson active');
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  await p.evaluate(()=>{VB.P.hp=Math.max(1,VB.P.maxHp-55);VB.P.since=0;});
+  await useQuick();
+  p.ok(await p.evaluate(async n=>{const R=await import('/js/rpg.js');return R.itemCount('medkit')===n-1&&VB.P.hp>VB.P.maxHp-55;},inventory.medkits),'ordinary quick input consumes one real remedy and restores health');
+  await finish('quick-use');await start('consumable');await dialog.waitFor({state:'hidden'});
+  // Separate controlled injury prerequisite: passive recovery while returning
+  // to the terminal can legitimately top off the earlier partial wound.
+  // Prevent regeneration from erasing this fixture before actual pack Use;
+  // the ordinary remedy action still must consume precisely one item and heal.
+  await p.evaluate(()=>{VB.P.hp=Math.max(1,VB.P.maxHp-25);VB.P.since=0;});
+  await openCharacter('inventory');await gearKey('inv-f-use');await gearKey('inv-use-medkit');
+  p.ok(await p.evaluate(async n=>{const R=await import('/js/rpg.js');return R.itemCount('medkit')===n-2&&VB.P.hp===VB.P.maxHp;},inventory.medkits),'ordinary pack Use consumes one remaining remedy and restores health');
+  await gearKey('close');await finish('consumable');await start('stow');await dialog.waitFor({state:'hidden'});
+  const nearShip=async()=>{
+    await p.evaluate(async()=>{
+      const ship=VB.G.vehicles.find(q=>q.owned&&q.zone===VB.G.zone);if(!ship)throw Error('No owned local ship fixture');
+      const {placePlayer}=await import('/js/player.js');const {groundAt}=await import('/js/world.js');
+      const x=ship.pos.x+Math.max(5,(ship.D.r||2)+2),z=ship.pos.z;placePlayer(x,groundAt(x,ship.pos.y+3,z),z,0);
+    });await p.sim(.2);
+    p.ok(await p.evaluate(async()=>(await import('/js/invui.js')).atShip()),'physical owned-ship locker access reachable');
+  };
+  const lockerCount=()=>p.evaluate(async()=>{const C=await import('/js/commerce.js');return C.locker().bag.filter(e=>e.id==='medkit').reduce((n,e)=>n+e.n,0);});
+  await nearShip();const stored=await lockerCount();
+  await openCharacter('inventory');await gearKey('inv-f-locker');await gearKey('lk-stow-bmedkit');
+  p.ok(await lockerCount()===stored+1&&await p.evaluate(async n=>(await import('/js/rpg.js')).itemCount('medkit')===n-3,inventory.medkits),'native locker deposit preserves the exact item in persistent storage');
+  await gearKey('close');await finish('stow');await start('retrieve');await dialog.waitFor({state:'hidden'});
+  await nearShip();await openCharacter('inventory');await gearKey('inv-f-locker');await gearKey('lk-take-bmedkit');
+  p.ok(await lockerCount()===stored&&await p.evaluate(async n=>(await import('/js/rpg.js')).itemCount('medkit')===n-2,inventory.medkits),'native locker retrieval returns exactly one item to pack');
+  await gearKey('close');await finish('retrieve');
+  for(const id of ['quick-slot','quick-use','consumable','stow','retrieve'])p.ok(await lesson(id).getAttribute('data-status')==='complete','inventory practice witnessed: '+id);
+  if(!process.env.NO_SHOTS)await p.shot('wayfarer-inventory-practice-'+(phone?'phone':'desktop'));
   await press(dialog.getByRole('button',{name:'Close',exact:true}));
 };

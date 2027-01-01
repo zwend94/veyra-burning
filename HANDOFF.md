@@ -700,3 +700,7 @@ Universal captain's helm: all 15 owned capital hulls have a physical chair and t
 ## Advanced Wayfarer practice — #631
 
 Four optional lessons use the existing RPG/shop/loadout authorities and require real successful actions; no-op and same-hue selection do not count. Staged desktop and genuine touch actual route passed 19 assertions each; desktop native save invocation then ordinary Continue, touch ordinary Pause/Quit/Continue. Persistent skill rank, equipment, loadout, hue, credits and scrap verified. Exact tested tree 1d710378d23816dda31e443353dd248a20083741; reconciled lesson source unchanged. Full natural prologue, physical hardware and exact hosted combined gates remain separate.
+
+## Wayfarer inventory practice — #632
+
+Five optional inventory lessons require actual quickslot, remedy, supply pack and locker transactions. Both staged desktop and genuine touch actual routes passed 22 assertions; ordinary Quit/Continue restores medkits 3, quickslot 2 medkit, empty locker, credits 10000 and scrap 8; practice receipts reset. Initial desktop fixture failed because passive regeneration erased the injury prerequisite; preserved original log and corrected only fixture prerequisites, no weakened assertion. Exact tested tree f9bef5e5d750e9f17b5a84894c1dd1c8a24e4d19. Exact combined hosted acceptance pending; physical device and full natural prologue still open.
