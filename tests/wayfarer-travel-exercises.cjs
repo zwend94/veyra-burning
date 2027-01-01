@@ -1,6 +1,7 @@
 // Staged location/owned craft fixtures, actual physical terminal and gameplay
 // inputs. Neither native gameplay event nor lesson completion is injected.
 const assert=require('node:assert/strict');
+const path=require('node:path');
 const {open}=require('./lib.cjs');
 const phone=process.argv[2]==='phone';
 (async()=>{
@@ -13,19 +14,38 @@ const phone=process.argv[2]==='phone';
  const act=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.25);};
  const receipt=()=>p.evaluate(async()=>{const {tutorialExercises}=await import('/js/tutorial-exercises.js');return tutorialExercises.progress(VB.G.flags);});
  const dialog=p.getByRole('dialog',{name:'Wayfarer’s Codex',exact:true});
+ let refusals=0;
  const lesson=id=>dialog.locator('[data-exercise="wayfarer-'+id+'"]');
  const terminal=async(place,zone)=>{
    await p.evaluate(async([place,zone])=>await VB.spawnAt(place,zone),[place,zone]);await p.settleScene();
    await p.evaluate(async([place,zone])=>{const site=VB.wayfarerLocations().find(q=>q.id==='wayfarer:'+zone+':'+place);if(!site)throw Error('missing physical archive '+place);const {placePlayer}=await import('/js/player.js');placePlayer(site.p.x,site.p.y,site.p.z,site.yaw+Math.PI);},[place,zone]);
-   await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
+   await p.sim(.15);
+   const reach=await p.evaluate(async()=>{const {interaction}=await import('/js/player.js'),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone);return {prompt:interaction()?.kind??null,can:h?.canUse(),dist:VB.P.pos.distanceTo(h.pos),feet:VB.P.body.p.y,at:h.pos.y};});
+   if(!reach.can){
+     // At this exact approach the parked hire can lift the player onto its
+     // roof. The real prompt must now be absent (same strict reach as callback).
+     // Walk off to clear same-floor support using the original controller.
+     assert.ok(reach.dist>=3.1&&reach.prompt!=='wayfarer',JSON.stringify(reach));refusals++;console.log('INACCESSIBLE ARCHIVE REFUSED',JSON.stringify(reach));
+     const goal=await p.evaluate(async()=>{const {groundAt,solid,lineClear}=await import('/js/world.js'),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone),q=h.pos;
+       for(const [dx,dz] of [[1.4,0],[-1.4,0],[0,1.4],[0,-1.4],[2.1,0],[-2.1,0],[0,2.1],[0,-2.1],[1.5,1.5],[-1.5,1.5],[1.5,-1.5],[-1.5,-1.5],[2.5,0],[-2.5,0],[0,2.5],[0,-2.5]]){
+         const x=q.x+dx,z=q.z+dz,y=groundAt(x,q.y+1.2,z);
+         if(!Number.isFinite(y)||Math.abs(y-q.y)>.4||solid(x,y+.9,z,.32,.86).length)continue;
+         return [x,y,z];
+       }return null;
+     });assert.ok(goal,'nearby accessible floor rather than remote terminal activation');
+     if(!await p.evaluate(()=>!!window.B?.inp)){await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});}
+     const walked=await p.evaluate(async q=>{const {interaction}=await import('/js/player.js'),start=VB.P.pos.clone();let t=0;
+       for(;t<12;t+=.06){
+         if(interaction()?.kind==='wayfarer')break;
+         const err=B.face(q[0],q[1]+1.1,q[2],.8),d=Math.hypot(VB.P.pos.x-q[0],VB.P.pos.z-q[2]);B.key('KeyW',err<.25&&d>.3);B.sim(.06);
+         if(Math.round(t/.06)%5===0)await new Promise(r=>setTimeout(r,0));
+       }B.key('KeyW',false);B.sim(.12);return {ok:interaction()?.kind==='wayfarer',walked:start.distanceTo(VB.P.pos),used:B.used,blocked:B.blocked,feet:VB.P.body.p.y};
+     },goal);
+     assert.ok(walked.ok&&walked.walked>.5,'walked off obstruction to actual physical archive reach: '+JSON.stringify(walked));if(phone)assert.ok(walked.used?.stick,'actual touch thumb movement');console.log('ACCESSIBLE FLOOR ROUTE',JSON.stringify(walked));
+   }
+   assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
    let contact=null;
    if(phone){
-     await p.evaluate(()=>{
-       window.archiveTrace=[];
-       for(const h of VB.G.handles.filter(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone)){
-         const orig=h.f;h.f=function(...args){window.archiveTrace.push({called:true,player:VB.P.pos.toArray(),body:VB.P.body.p.toArray(),handle:h.pos.toArray(),dist:VB.P.pos.distanceTo(h.pos),count:VB.G.handles.filter(q=>q.kind==='wayfarer'&&q.zone===VB.G.zone).length,stillMounted:VB.G.handles.includes(h)});return orig.apply(this,args);};
-       }
-     });
      // Keep the real Use touch down across a stepped simulation frame. This
      // matches a normal player tap without a stopped-RAF browser coalescing
      // rapid adjacent pointer gestures after a driving-mode transition.
@@ -38,7 +58,7 @@ const phone=process.argv[2]==='phone';
      assert.ok(!contact.before&&contact.held&&!contact.after,'actual Use contact transition '+JSON.stringify(contact));
    }else await act();
    try{await dialog.waitFor({timeout:5000});}catch(error){
-     console.log('ARCHIVE CONTACT',JSON.stringify(contact));console.log('ARCHIVE HANDLE TRACE',JSON.stringify(await p.evaluate(()=>({trace:window.archiveTrace,player:VB.P.pos.toArray(),body:VB.P.body.p.toArray(),handles:VB.G.handles.filter(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone).map(h=>({pos:h.pos.toArray(),dist:VB.P.pos.distanceTo(h.pos)})),places:VB.G.places.filter(p=>p.id==='glassmere').length}))));console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
+     console.log('ARCHIVE CONTACT',JSON.stringify(contact));console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
    }await p.waitForTimeout(240);
    const tab=dialog.locator('header').getByRole('button',{name:/^Practice/});if(await tab.isVisible())await press(tab);
    await dialog.locator('.practice-list').waitFor({state:'visible'});
@@ -94,7 +114,7 @@ const phone=process.argv[2]==='phone';
    await act();assert.equal(await p.evaluate(()=>VB.G.mode),'foot');await confirm('ground-drive','glassmere','habes');
    await start('ground-exit','glassmere','habes');await hire();assert.equal((await receipt()).active,'wayfarer-ground-exit','entering not exiting');
    await act();assert.equal(await p.evaluate(()=>VB.G.mode),'foot');await confirm('ground-exit','glassmere','habes');
-   assert.equal((await receipt()).completed.length,4);assert.equal(p.errs.length,0);
+   assert.equal((await receipt()).completed.length,4);if(phone)assert.ok(refusals>0,'same phone fixture reproduces obstructed reach refusal');assert.equal(p.errs.length,0);
    console.log('PASS native orbit docking, surface landing, ground driving and safe dismount receipts',phone?'touch':'desktop');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

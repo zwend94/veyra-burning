@@ -12,11 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [phone]
+        profile: [desktop, phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ffcb5ec1e5a87f702fd374a91ad66aa6bf86ff8f
+          ref: 40c6032c4be505edd239ad16addc0d46a00ea2a3
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -40,6 +40,7 @@ jobs:
         run: |
           git log -1 --format='%H %T'
           node tests/wayfarer-travel-exercises.cjs ${{ matrix.profile }}
+          HELM_SITES=cinder,glassmere,ashwater node tests/wayfarer-terminal-browser.cjs ${{ matrix.profile }}
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -48,3 +49,27 @@ jobs:
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
+  native:
+    name: Focused native travel exercise contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 40c6032c4be505edd239ad16addc0d46a00ea2a3
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Native exact tests
+        run: |
+          git log -1 --format='%H %T'
+          node tests/tutorial-exercises.mjs
+          node tests/wayfarer-terminal.mjs
+          node tests/ci-plan.cjs
+          node tests/prologue-shipboard.mjs
+          node tests/rover.mjs
+          node tests/transport-lifecycle.mjs
+          node tests/prologue.mjs
+          git fetch --depth=1 origin 336a796b941fe7f89bc25680aa7a76a13d701049
+          node tools/check-doc-links.cjs 336a796b941fe7f89bc25680aa7a76a13d701049 HEAD
