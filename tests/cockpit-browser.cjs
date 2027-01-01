@@ -2,7 +2,11 @@
 // panels it replaces step aside and come back.    node tests/cockpit-browser.cjs [phone] [pictures]
 const { run } = require('./lib.cjs'); const phone = process.argv.includes('phone');
 run(async p => {
-  await p.evaluate(() => { const { G } = VB; G.story = 99; G.flags.orbit = 1; VB.spawnAt('zenith', 'space'); B.sim(.5); VB.enter(G.vehicles.find(v => v.owned && v.zone === 'space')); for (let i = 0; i < 80 && G.mode !== 'fly'; i++) B.sim(.25); const v = G.veh; v.pos.add({ x: 700, y: 120, z: 500 }); v.vel.set(0, 0, 0); B.sim(.5); });
+  await p.evaluate(async () => { const { G } = VB; G.story = 99; G.flags.orbit = 1; VB.spawnAt('zenith', 'space'); B.sim(.5); VB.enter(G.vehicles.find(v => v.owned && v.zone === 'space')); for (let i = 0; i < 80 && G.mode !== 'fly'; i++) B.sim(.25); const v = G.veh; v.pos.add({ x: 700, y: 120, z: 500 }); v.vel.set(0, 0, 0);
+    // Stage one real native contact through the ordinary ship factory. Random
+    // civilian traffic differs across profiles; never seed G.target or fake a lock.
+    const { spawnShips } = await import('/js/combat.js'); const at = v.pos.clone().addScaledVector(v.pos.clone().set(0,0,-1).applyQuaternion(v.q),1400);
+    spawnShips('stiletto','pirate',1,at,{spread:0,passive:true,name:'Cockpit acceptance contact'}); B.sim(.5); });
   const seen = () => p.evaluate(() => Object.fromEntries(['.bl', '.br', '.radar', '.ret', '#tl-thr', '.tl .obj'].map(q => { const e = document.querySelector(q), s = e && getComputedStyle(e); return [q, !!(e && e.getClientRects().length && s.visibility !== 'hidden')]; })));
   const glass = () => p.evaluate(() => { let m = null; VB.cam.traverse(o => { if (o.name === 'cockpit instruments') m = o; }); return { shown: !!(m && m.parent.visible), hull: !VB.G.veh.group.visible }; });
   const out = await seen(); p.ok(out['.bl'] && out['.radar'], `the chase view keeps its panels ${JSON.stringify(out)}`);
