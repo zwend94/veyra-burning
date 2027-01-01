@@ -21,6 +21,12 @@ export function work(k) {
   for (const key in base) if (plain(base[key]) ? !plain(w[key]) : !Number.isFinite(w[key])) w[key] = base[key];
   return w;
 }
+// Price reads must not create daily records merely because a public screen is visible.
+function peekWork(k) {
+  const base = FRESH[k](), saved = G.flags.work?.[k];
+  for (const key in base) if (plain(base[key]) ? plain(saved?.[key]) : Number.isFinite(saved?.[key])) base[key] = saved[key];
+  return base;
+}
 export const told = () => { work('round'); const w = G.flags.work; if (!plain(w.told)) w.told = {}; return w.told; };
 const clock = () => num(G.flags.econ?.clock);
 const no = why => ({ ok: false, why });
@@ -30,7 +36,7 @@ const know = (id, n, key) => Rel.nudge(id, n, key);
 export const STOPS = ['rows-tally', 'rows-kettle', 'rows-rivet', 'rows-lamp', 'rows-paper'];
 export const PAR = [['Gold', 80, 160], ['Silver', 150, 110], ['Bronze', 260, 70]]; // name, seconds, credits
 export const FULL_ROUNDS = 3, GOODWILL = 12;
-export const goodwill = id => clamp(num(work('round').will[id]), 0, GOODWILL);
+export const goodwill = (id, read = work) => clamp(num(read('round').will[id]), 0, GOODWILL);
 export function newRound(from = STOPS[0]) {
   const list = STOPS.indexOf(from) > 2 ? [...STOPS].reverse() : [...STOPS];
   return { left: list, t: 0, hits: 0, over: false };
@@ -54,8 +60,8 @@ export function drop(r, id, day = dayKey()) {
 // ---------------------------------------------------------------- Kharuun: the water round
 export const LOAD = 100, SEEP = 8, DRAIN = 75, START = 34;       // litres, seconds a litre on the road, seconds a litre in a tank
 export const TOWNS = { redscar: ['Redscar', ['redscar_supply'], 'redscar_witness'], irongrave: ['Irongrave', ['irongrave_supply'], 'glass_clerk'], glass: ['the Glass Flats', ['glass_supply'], 'glass_clerk'], reach: ['the Reach', ['reach_market'], 'redscar_witness'] };
-export function tank(id) {
-  const t = work('water').tanks[id], now = clock();
+export function tank(id, read = work) {
+  const t = read('water').tanks[id], now = clock();
   if (!plain(t) || !Number.isFinite(t.v) || !Number.isFinite(t.at)) return START;
   return clamp(t.v - Math.max(0, now - t.at) / DRAIN, 0, LOAD);
 }
@@ -83,7 +89,7 @@ export const SIGNS = [
 ];
 export const TREAT = { shade: 'Raise the shade cloth', rinse: 'Rinse it by hand', feed: 'Give it feed', pick: 'Pick it over', leave: 'Leave it alone' };
 export const BEDS = ['North bed', 'Middle bed', 'Harbor bed'], RIPE = 5;
-export const bed = i => { const b = work('reef').beds[i]; return { grow: clamp(Math.round(num(b?.grow, 1)), 0, RIPE), day: num(b?.day) }; };
+export const bed = (i, read = work) => { const b = read('reef').beds[i]; return { grow: clamp(Math.round(num(b?.grow, 1)), 0, RIPE), day: num(b?.day) }; };
 export const reading = (i, day = dayKey()) => SIGNS[Math.floor(rng(hash2(day, 401 + i * 17))() * SIGNS.length)];
 export function tend(i, act, day = dayKey()) {
   if (!BEDS[i] || !TREAT[act]) return no('No such bed'); const b = bed(i), [, right, why] = reading(i, day);
@@ -98,7 +104,7 @@ export function harvest(i) {
   work('reef').beds[i] = { grow: 2, day: b.day }; know('elyndra-tessa', 3, 'work:harvest'); know('elyndra-sere', 2, 'work:harvest');
   return { ok: true, items: r.items };
 }
-export const reefHealth = () => BEDS.reduce((a, _, i) => a + bed(i).grow, 0);
+export const reefHealth = (read = work) => BEDS.reduce((a, _, i) => a + bed(i, read).grow, 0);
 
 // ---------------------------------------------------------------- Chandra: the open petition
 // [title, question, [claim A, claim B], statements: [who, what they said, which claim it helps (0/1),
@@ -127,7 +133,7 @@ export function rule(side, day = dayKey()) {
   const paid = earn(good ? 130 : 45, 'work'); if (good) { know('chandra-mara', 2, 'work:right-' + Math.min(6, w.right)); if (w.trust >= 6) know('chandra-essa', 3, 'work:trusted'); }
   return { ok: true, good, paid, trust: w.trust, key: c.say.find(s => s[3] === 2) };
 }
-export const trust = () => clamp(num(work('petition').trust), -TRUST, TRUST);
+export const trust = (read = work) => clamp(num(read('petition').trust), -TRUST, TRUST);
 export const trustWord = n => (n >= 8 ? 'They wait for your day to come round' : n >= 3 ? 'Well thought of' : n > -3 ? 'New to the bench' : 'They would rather have somebody else');
 
 // ---------------------------------------------------------------- Habes: the court season
@@ -136,8 +142,8 @@ export const WANTS = [['food', 'something for the long table'], ['drink', 'somet
 export const wants = (day = dayKey()) => { const r = rng(hash2(day, 977)), a = Math.floor(r() * WANTS.length), b = (a + 1 + Math.floor(r() * (WANTS.length - 1))) % WANTS.length; return { aulren: WANTS[a], tessivar: WANTS[b] }; };
 export const fits = (id, want) => { const d = R.def(id); return !!d && !d.earned && !d.unique && [d.kind, d.sub, ...(d.tags || [])].includes(want); };
 export const suited = (house, day = dayKey()) => { const seen = new Set(); return R.rpgState().bag.filter(e => fits(e.id, wants(day)[house][0]) && !seen.has(e.id) && seen.add(e.id)).map(e => ({ id: e.id, name: R.def(e.id).name, value: R.def(e.id).value, have: R.itemCount(e.id) })).sort((a, b) => a.value - b.value); };
-export const favorOf = house => clamp(num(work('court')[house]), 0, FAVOR_CAP);
-export const balance = () => favorOf('aulren') - favorOf('tessivar');
+export const favorOf = (house, read = work) => clamp(num(read('court')[house]), 0, FAVOR_CAP);
+export const balance = (read = work) => favorOf('aulren', read) - favorOf('tessivar', read);
 export function present(house, id, day = dayKey()) {
   if (!HOUSES[house]) return no('No such house'); const w = work('court'); if (w.day > day) return no('The season has moved on');
   if (w.day !== day) { w.day = day; w.given = {}; }
@@ -155,12 +161,12 @@ export function present(house, id, day = dayKey()) {
 // ---------------------------------------------------------------- what it does to the shops
 priceHooks.push(m => {
   if (!m || !G.flags) return 1;
-  if (STOPS.includes(m.place)) return goodwill(m.place) >= 8 ? .95 : goodwill(m.place) >= 4 ? .98 : 1;
-  for (const k in TOWNS) if (TOWNS[k][1].includes(m.id)) { const v = tank(k); return v < 20 ? 1.08 : v < 45 ? 1 : v < 75 ? .97 : .94; }
-  if (m.id === 'shattered-coast-stores') { const h = reefHealth(); return h >= 11 ? .94 : h >= 7 ? .97 : h <= 1 ? 1.05 : 1; }
-  if (m.id === 'chandra-ceramics' || m.id === 'chandra-garden-store') { const t = trust(); return t >= 8 ? .94 : t >= 3 ? .97 : t <= -5 ? 1.05 : 1; }
-  if (m.id === 'habes-glassmere-stores') return favorOf('aulren') >= 6 && favorOf('tessivar') >= 6 && Math.abs(balance()) <= 2 ? .93 : 1;
-  for (const h in HOUSES) if (HOUSES[h][1] === m.id) { const n = favorOf(h), b = balance() * (h === 'aulren' ? 1 : -1); return n >= 6 ? .95 : n >= 3 ? .98 : b <= -6 ? 1.05 : 1; }
+  if (STOPS.includes(m.place)) { const v = goodwill(m.place, peekWork); return v >= 8 ? .95 : v >= 4 ? .98 : 1; }
+  for (const k in TOWNS) if (TOWNS[k][1].includes(m.id)) { const v = tank(k, peekWork); return v < 20 ? 1.08 : v < 45 ? 1 : v < 75 ? .97 : .94; }
+  if (m.id === 'shattered-coast-stores') { const h = reefHealth(peekWork); return h >= 11 ? .94 : h >= 7 ? .97 : h <= 1 ? 1.05 : 1; }
+  if (m.id === 'chandra-ceramics' || m.id === 'chandra-garden-store') { const t = trust(peekWork); return t >= 8 ? .94 : t >= 3 ? .97 : t <= -5 ? 1.05 : 1; }
+  if (m.id === 'habes-glassmere-stores') return favorOf('aulren', peekWork) >= 6 && favorOf('tessivar', peekWork) >= 6 && Math.abs(balance(peekWork)) <= 2 ? .93 : 1;
+  for (const h in HOUSES) if (HOUSES[h][1] === m.id) { const n = favorOf(h, peekWork), b = balance(peekWork) * (h === 'aulren' ? 1 : -1); return n >= 6 ? .95 : n >= 3 ? .98 : b <= -6 ? 1.05 : 1; }
   return 1;
 });
 

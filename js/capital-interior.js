@@ -214,6 +214,8 @@ export function dressCaptainHelm(K, h, S) {
   // Flush insignia floor plate leaves the walkway fully collision-free.
   box(0, .035, v + 1.45, w * .85, .045, 1.95, DARK);
   for (const sign of [-1, 1]) glow(sign * w * .40, .065, v + 1.43, .09, .03, 1.75);
+  // Two hooded screens stand on the desk's wings, turned to the seat; capital-displays.js lights their glass.
+  for (const sign of [-1, 1]) { const o = { ry: -sign * .34, flat: true }; box(sign * 1.136, 1.63, .17, .74, .44, .045, metal, o); box(sign * 1.136, 1.86, .19, .76, .025, .12, shell, o); box(sign * 1.136, 1.36, .15, .07, .3, .07, metal, o); }
 }
 
 function dressRoom(K, room, S, doors) {
