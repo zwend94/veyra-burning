@@ -1,0 +1,1713 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "up": "+Y",
+ "assets": [
+  {
+   "id": "refuge-row-house",
+   "path": "assets/refuge/refuge-row-house.glb",
+   "format": "glb",
+   "title": "Refuge cabin",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Numbered cabin; repeat in rows every 10 m. Door and steps face +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "4741d35c631a68120313ec59dbfee4f39fdad0233ff51458c7a69d12e9a0044e",
+   "bytes": 21108,
+   "triangles": 452,
+   "draws": 3,
+   "geometryBytes": 18372,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8,
+    4.15,
+    5.67
+   ],
+   "boundsM": [
+    [
+     -4,
+     0,
+     -2.47
+    ],
+    [
+     4,
+     4.15,
+     3.2
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4,
+     0,
+     -2.47
+    ],
+    "max": [
+     4,
+     4.15,
+     3.2
+    ],
+    "boxes": [
+     [
+      -4,
+      0,
+      -2.4,
+      4,
+      3.5,
+      2.3
+     ],
+     [
+      0.05,
+      0,
+      2.3,
+      1.15,
+      0.3,
+      3.2
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-kitchen",
+   "path": "assets/refuge/refuge-kitchen.glb",
+   "format": "glb",
+   "title": "Refuge kitchen",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Open canopy with a serving counter, trestle and benches.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "34375bf05e8bb5b797a2e9b22d58880fe0e9dcaf092bdea66181f10a9b02717c",
+   "bytes": 33620,
+   "triangles": 764,
+   "draws": 3,
+   "geometryBytes": 30864,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.025,
+    3.87,
+    6.025
+   ],
+   "boundsM": [
+    [
+     -4.013,
+     0,
+     -3.013
+    ],
+    [
+     4.013,
+     3.87,
+     3.013
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.013,
+     0,
+     -3.013
+    ],
+    "max": [
+     4.013,
+     3.87,
+     3.013
+    ],
+    "boxes": [
+     [
+      -3.5,
+      0,
+      -2.6,
+      3.5,
+      0.95,
+      -1.45
+     ],
+     [
+      -3,
+      0,
+      0.5,
+      3,
+      0.77,
+      1.3
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-water-stand",
+   "path": "assets/refuge/refuge-water-stand.glb",
+   "format": "glb",
+   "title": "Refuge water stand",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Raised tank with four taps toward +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "56caf79ad79ca585d6032f6c3cb5665f544dd64c866f6538a16d852cbc3b9fb4",
+   "bytes": 16404,
+   "triangles": 356,
+   "draws": 3,
+   "geometryBytes": 13676,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3,
+    4.02,
+    3
+   ],
+   "boundsM": [
+    [
+     -1.5,
+     0,
+     -1.5
+    ],
+    [
+     1.5,
+     4.02,
+     1.5
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "max": [
+     1.5,
+     4.02,
+     1.5
+    ],
+    "boxes": [
+     [
+      -1.25,
+      0,
+      -1.25,
+      1.25,
+      4,
+      1.15
+     ],
+     [
+      -1.1,
+      0,
+      1.08,
+      1.1,
+      0.42,
+      1.48
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-intake-arch",
+   "path": "assets/refuge/refuge-intake-arch.glb",
+   "format": "glb",
+   "title": "Refuge intake gate",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Two lanes, two desks and no guard. Walk through along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "392fcde4c9f76ac6ae95eac153f33f27e12f2ccc48839284d223d6ac499403cc",
+   "bytes": 27360,
+   "triangles": 648,
+   "draws": 3,
+   "geometryBytes": 24628,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.48,
+    5.05,
+    2
+   ],
+   "boundsM": [
+    [
+     -4.24,
+     0,
+     -1
+    ],
+    [
+     4.24,
+     5.05,
+     1
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.24,
+     0,
+     -1
+    ],
+    "max": [
+     4.24,
+     5.05,
+     1
+    ],
+    "boxes": [
+     [
+      -4.2,
+      0,
+      -0.34,
+      -3.6,
+      4.1,
+      0.34
+     ],
+     [
+      -0.34,
+      0,
+      -0.34,
+      0.34,
+      4.1,
+      0.34
+     ],
+     [
+      3.6,
+      0,
+      -0.34,
+      4.2,
+      4.1,
+      0.34
+     ],
+     [
+      -3.58,
+      0,
+      -1,
+      -2.62,
+      1.02,
+      1
+     ],
+     [
+      2.62,
+      0,
+      -1,
+      3.58,
+      1.02,
+      1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-luggage",
+   "path": "assets/refuge/refuge-luggage.glb",
+   "format": "glb",
+   "title": "Household luggage",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "One family’s cases, bedding and kettle. Scatter at gates and ramps.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "2063f6ae71d9e290c661eea961b11a2218ccc8331a8f5e1ecdec021d4cd7776b",
+   "bytes": 16544,
+   "triangles": 365,
+   "draws": 2,
+   "geometryBytes": 14570,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    2.886,
+    1.438,
+    1.4
+   ],
+   "boundsM": [
+    [
+     -1.4,
+     0,
+     -0.9
+    ],
+    [
+     1.486,
+     1.438,
+     0.5
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.4,
+     0,
+     -0.9
+    ],
+    "max": [
+     1.486,
+     1.438,
+     0.5
+    ],
+    "boxes": [
+     [
+      -1.45,
+      0,
+      -0.9,
+      1.45,
+      0.8,
+      0.45
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-cot-row",
+   "path": "assets/refuge/refuge-cot-row.glb",
+   "format": "glb",
+   "title": "Cot row",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Three cots, tagged; one already folded.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "b0b40f8388aea84e57440afb522395ddc076f0b8725f31f731fe080195387eb6",
+   "bytes": 20956,
+   "triangles": 438,
+   "draws": 3,
+   "geometryBytes": 18208,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.996,
+    0.86,
+    2.033
+   ],
+   "boundsM": [
+    [
+     -2.498,
+     0,
+     -1
+    ],
+    [
+     2.498,
+     0.86,
+     1.033
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.498,
+     0,
+     -1
+    ],
+    "max": [
+     2.498,
+     0.86,
+     1.033
+    ],
+    "boxes": [
+     [
+      -2.5,
+      0,
+      -1,
+      2.5,
+      0.6,
+      1.03
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-transport",
+   "path": "assets/refuge/refuge-transport.glb",
+   "format": "glb",
+   "title": "Evacuation transport",
+   "family": "expansion-refuge",
+   "facing": "-Z",
+   "use": "Passenger hull with its boarding ramp down on +X. Visual only, no flight data.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "5d4ab554c82c3bfa97c574e6a787f92c1b3022563e4751de28d78d4fcf54f621",
+   "bytes": 48060,
+   "triangles": 1140,
+   "draws": 3,
+   "geometryBytes": 45300,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13.38,
+    8.3,
+    27.6
+   ],
+   "boundsM": [
+    [
+     -6.18,
+     0,
+     -16
+    ],
+    [
+     7.2,
+     8.3,
+     11.6
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "spacecraft",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.18,
+     0,
+     -16
+    ],
+    "max": [
+     7.2,
+     8.3,
+     11.6
+    ],
+    "boxes": [
+     [
+      -3.75,
+      1.6,
+      -14,
+      3.75,
+      7.5,
+      11.5
+     ],
+     [
+      -6.2,
+      2,
+      3.4,
+      -3.2,
+      4,
+      11.6
+     ],
+     [
+      3.2,
+      2,
+      3.4,
+      6.2,
+      4,
+      11.6
+     ],
+     [
+      -3.6,
+      0,
+      -9.9,
+      3.6,
+      1.6,
+      -8.1
+     ],
+     [
+      -3.6,
+      0,
+      5.1,
+      3.6,
+      1.6,
+      6.9
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-row-house-medium",
+   "path": "assets/refuge/refuge-row-house-medium.glb",
+   "format": "glb",
+   "title": "Refuge cabin — medium detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Numbered cabin; repeat in rows every 10 m. Door and steps face +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "3185419ac0017071038d04fb9d874134520b8f797ff57b5ba21ecd2fdb147897",
+   "bytes": 28016,
+   "triangles": 622,
+   "draws": 3,
+   "geometryBytes": 25272,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8,
+    4.15,
+    5.67
+   ],
+   "boundsM": [
+    [
+     -4,
+     0,
+     -2.47
+    ],
+    [
+     4,
+     4.15,
+     3.2
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4,
+     0,
+     -2.47
+    ],
+    "max": [
+     4,
+     4.15,
+     3.2
+    ],
+    "boxes": [
+     [
+      -4,
+      0,
+      -2.4,
+      4,
+      3.5,
+      2.3
+     ],
+     [
+      0.05,
+      0,
+      2.3,
+      1.15,
+      0.3,
+      3.2
+     ]
+    ]
+   },
+   "variantOf": "refuge-row-house",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-row-house remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-kitchen-medium",
+   "path": "assets/refuge/refuge-kitchen-medium.glb",
+   "format": "glb",
+   "title": "Refuge kitchen — medium detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Open canopy with a serving counter, trestle and benches.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "ec0be08b4ad19d6e3fcfd017a0a4dc3c07e9efc3a0c0834b55efd987c16ba28d",
+   "bytes": 46156,
+   "triangles": 1232,
+   "draws": 3,
+   "geometryBytes": 43392,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.025,
+    3.87,
+    6.025
+   ],
+   "boundsM": [
+    [
+     -4.013,
+     0,
+     -3.013
+    ],
+    [
+     4.013,
+     3.87,
+     3.013
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.013,
+     0,
+     -3.013
+    ],
+    "max": [
+     4.013,
+     3.87,
+     3.013
+    ],
+    "boxes": [
+     [
+      -3.5,
+      0,
+      -2.6,
+      3.5,
+      0.95,
+      -1.45
+     ],
+     [
+      -3,
+      0,
+      0.5,
+      3,
+      0.77,
+      1.3
+     ]
+    ]
+   },
+   "variantOf": "refuge-kitchen",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-kitchen remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-water-stand-medium",
+   "path": "assets/refuge/refuge-water-stand-medium.glb",
+   "format": "glb",
+   "title": "Refuge water stand — medium detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Raised tank with four taps toward +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "6c105cb37f92d94cfe547af4615f786cddc9dbb08220e3a232983d3f36d27080",
+   "bytes": 25536,
+   "triangles": 650,
+   "draws": 3,
+   "geometryBytes": 22800,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3,
+    4.02,
+    3
+   ],
+   "boundsM": [
+    [
+     -1.5,
+     0,
+     -1.5
+    ],
+    [
+     1.5,
+     4.02,
+     1.5
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "max": [
+     1.5,
+     4.02,
+     1.5
+    ],
+    "boxes": [
+     [
+      -1.25,
+      0,
+      -1.25,
+      1.25,
+      4,
+      1.15
+     ],
+     [
+      -1.1,
+      0,
+      1.08,
+      1.1,
+      0.42,
+      1.48
+     ]
+    ]
+   },
+   "variantOf": "refuge-water-stand",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-water-stand remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-intake-arch-medium",
+   "path": "assets/refuge/refuge-intake-arch-medium.glb",
+   "format": "glb",
+   "title": "Refuge intake gate — medium detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Two lanes, two desks and no guard. Walk through along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "ce223d9340a5c7618111e0ed948d6426662a58e3f906d75b481667cf872fffb0",
+   "bytes": 48180,
+   "triangles": 1216,
+   "draws": 3,
+   "geometryBytes": 45436,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.48,
+    5.05,
+    2
+   ],
+   "boundsM": [
+    [
+     -4.24,
+     0,
+     -1
+    ],
+    [
+     4.24,
+     5.05,
+     1
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.24,
+     0,
+     -1
+    ],
+    "max": [
+     4.24,
+     5.05,
+     1
+    ],
+    "boxes": [
+     [
+      -4.2,
+      0,
+      -0.34,
+      -3.6,
+      4.1,
+      0.34
+     ],
+     [
+      -0.34,
+      0,
+      -0.34,
+      0.34,
+      4.1,
+      0.34
+     ],
+     [
+      3.6,
+      0,
+      -0.34,
+      4.2,
+      4.1,
+      0.34
+     ],
+     [
+      -3.58,
+      0,
+      -1,
+      -2.62,
+      1.02,
+      1
+     ],
+     [
+      2.62,
+      0,
+      -1,
+      3.58,
+      1.02,
+      1
+     ]
+    ]
+   },
+   "variantOf": "refuge-intake-arch",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-intake-arch remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-luggage-medium",
+   "path": "assets/refuge/refuge-luggage-medium.glb",
+   "format": "glb",
+   "title": "Household luggage — medium detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "One family’s cases, bedding and kettle. Scatter at gates and ramps.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "e42f837f63bdc0a158e9db5762510aab3c1947bd1a4174f9aadee6de36e27407",
+   "bytes": 34344,
+   "triangles": 906,
+   "draws": 2,
+   "geometryBytes": 32356,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    2.886,
+    1.438,
+    1.4
+   ],
+   "boundsM": [
+    [
+     -1.4,
+     0,
+     -0.9
+    ],
+    [
+     1.486,
+     1.438,
+     0.5
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.4,
+     0,
+     -0.9
+    ],
+    "max": [
+     1.486,
+     1.438,
+     0.5
+    ],
+    "boxes": [
+     [
+      -1.45,
+      0,
+      -0.9,
+      1.45,
+      0.8,
+      0.45
+     ]
+    ]
+   },
+   "variantOf": "refuge-luggage",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-luggage remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-cot-row-medium",
+   "path": "assets/refuge/refuge-cot-row-medium.glb",
+   "format": "glb",
+   "title": "Cot row — medium detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Three cots, tagged; one already folded.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "646c911abf47cfe217d407b5bf50d81a1f76e4a6e31399d7f9999c35e9fc6bfc",
+   "bytes": 40028,
+   "triangles": 988,
+   "draws": 3,
+   "geometryBytes": 37268,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.996,
+    0.86,
+    2.033
+   ],
+   "boundsM": [
+    [
+     -2.498,
+     0,
+     -1
+    ],
+    [
+     2.498,
+     0.86,
+     1.033
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.498,
+     0,
+     -1
+    ],
+    "max": [
+     2.498,
+     0.86,
+     1.033
+    ],
+    "boxes": [
+     [
+      -2.5,
+      0,
+      -1,
+      2.5,
+      0.6,
+      1.03
+     ]
+    ]
+   },
+   "variantOf": "refuge-cot-row",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-cot-row remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-transport-medium",
+   "path": "assets/refuge/refuge-transport-medium.glb",
+   "format": "glb",
+   "title": "Evacuation transport — medium detail",
+   "family": "expansion-refuge",
+   "facing": "-Z",
+   "use": "Passenger hull with its boarding ramp down on +X. Visual only, no flight data.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "76d6c03a219efb204a208cf1d63ae8980f9c3e1b54f1c475071a2f96b610b506",
+   "bytes": 99064,
+   "triangles": 2476,
+   "draws": 3,
+   "geometryBytes": 96296,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13.38,
+    8.3,
+    27.6
+   ],
+   "boundsM": [
+    [
+     -6.18,
+     0,
+     -16
+    ],
+    [
+     7.2,
+     8.3,
+     11.6
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "spacecraft",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.18,
+     0,
+     -16
+    ],
+    "max": [
+     7.2,
+     8.3,
+     11.6
+    ],
+    "boxes": [
+     [
+      -3.75,
+      1.6,
+      -14,
+      3.75,
+      7.5,
+      11.5
+     ],
+     [
+      -6.2,
+      2,
+      3.4,
+      -3.2,
+      4,
+      11.6
+     ],
+     [
+      3.2,
+      2,
+      3.4,
+      6.2,
+      4,
+      11.6
+     ],
+     [
+      -3.6,
+      0,
+      -9.9,
+      3.6,
+      1.6,
+      -8.1
+     ],
+     [
+      -3.6,
+      0,
+      5.1,
+      3.6,
+      1.6,
+      6.9
+     ]
+    ]
+   },
+   "variantOf": "refuge-transport",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; refuge-transport remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-row-house-high",
+   "path": "assets/refuge/refuge-row-house-high.glb",
+   "format": "glb",
+   "title": "Refuge cabin — high detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Numbered cabin; repeat in rows every 10 m. Door and steps face +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "00f80e314f968bd4984d3c82f6ce544ebad4f457131d2305b81962d7dd285016",
+   "bytes": 43580,
+   "triangles": 1066,
+   "draws": 3,
+   "geometryBytes": 40836,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8,
+    4.15,
+    5.67
+   ],
+   "boundsM": [
+    [
+     -4,
+     0,
+     -2.47
+    ],
+    [
+     4,
+     4.15,
+     3.2
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4,
+     0,
+     -2.47
+    ],
+    "max": [
+     4,
+     4.15,
+     3.2
+    ],
+    "boxes": [
+     [
+      -4,
+      0,
+      -2.4,
+      4,
+      3.5,
+      2.3
+     ],
+     [
+      0.05,
+      0,
+      2.3,
+      1.15,
+      0.3,
+      3.2
+     ]
+    ]
+   },
+   "variantOf": "refuge-row-house",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-row-house remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-kitchen-high",
+   "path": "assets/refuge/refuge-kitchen-high.glb",
+   "format": "glb",
+   "title": "Refuge kitchen — high detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Open canopy with a serving counter, trestle and benches.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "19f2d201e5038a47838e052216c4e6b17a2e2eee6337c97b9b9261457b4dddf9",
+   "bytes": 83976,
+   "triangles": 2618,
+   "draws": 3,
+   "geometryBytes": 81208,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.025,
+    3.87,
+    6.025
+   ],
+   "boundsM": [
+    [
+     -4.013,
+     0,
+     -3.013
+    ],
+    [
+     4.013,
+     3.87,
+     3.013
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.013,
+     0,
+     -3.013
+    ],
+    "max": [
+     4.013,
+     3.87,
+     3.013
+    ],
+    "boxes": [
+     [
+      -3.5,
+      0,
+      -2.6,
+      3.5,
+      0.95,
+      -1.45
+     ],
+     [
+      -3,
+      0,
+      0.5,
+      3,
+      0.77,
+      1.3
+     ]
+    ]
+   },
+   "variantOf": "refuge-kitchen",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-kitchen remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-water-stand-high",
+   "path": "assets/refuge/refuge-water-stand-high.glb",
+   "format": "glb",
+   "title": "Refuge water stand — high detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Raised tank with four taps toward +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "b369c274b5991dd87cf81c1f71f943fc49134a627be1f3220a1dd9deaa061602",
+   "bytes": 37344,
+   "triangles": 1074,
+   "draws": 3,
+   "geometryBytes": 34604,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3,
+    4.02,
+    3
+   ],
+   "boundsM": [
+    [
+     -1.5,
+     0,
+     -1.5
+    ],
+    [
+     1.5,
+     4.02,
+     1.5
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "max": [
+     1.5,
+     4.02,
+     1.5
+    ],
+    "boxes": [
+     [
+      -1.25,
+      0,
+      -1.25,
+      1.25,
+      4,
+      1.15
+     ],
+     [
+      -1.1,
+      0,
+      1.08,
+      1.1,
+      0.42,
+      1.48
+     ]
+    ]
+   },
+   "variantOf": "refuge-water-stand",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-water-stand remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-intake-arch-high",
+   "path": "assets/refuge/refuge-intake-arch-high.glb",
+   "format": "glb",
+   "title": "Refuge intake gate — high detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Two lanes, two desks and no guard. Walk through along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "02a67f40809a0dd329e5ffeeefab358100e50d5bf9251e11a13e65bd10ba4ceb",
+   "bytes": 59740,
+   "triangles": 1676,
+   "draws": 3,
+   "geometryBytes": 56996,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.48,
+    5.05,
+    2
+   ],
+   "boundsM": [
+    [
+     -4.24,
+     0,
+     -1
+    ],
+    [
+     4.24,
+     5.05,
+     1
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.24,
+     0,
+     -1
+    ],
+    "max": [
+     4.24,
+     5.05,
+     1
+    ],
+    "boxes": [
+     [
+      -4.2,
+      0,
+      -0.34,
+      -3.6,
+      4.1,
+      0.34
+     ],
+     [
+      -0.34,
+      0,
+      -0.34,
+      0.34,
+      4.1,
+      0.34
+     ],
+     [
+      3.6,
+      0,
+      -0.34,
+      4.2,
+      4.1,
+      0.34
+     ],
+     [
+      -3.58,
+      0,
+      -1,
+      -2.62,
+      1.02,
+      1
+     ],
+     [
+      2.62,
+      0,
+      -1,
+      3.58,
+      1.02,
+      1
+     ]
+    ]
+   },
+   "variantOf": "refuge-intake-arch",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-intake-arch remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-luggage-high",
+   "path": "assets/refuge/refuge-luggage-high.glb",
+   "format": "glb",
+   "title": "Household luggage — high detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "One family’s cases, bedding and kettle. Scatter at gates and ramps.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "3825cb8ac2c94f0d0621da41a33faf19062fb7d28a71ba71c3373544b1427318",
+   "bytes": 40180,
+   "triangles": 1112,
+   "draws": 2,
+   "geometryBytes": 38192,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    2.886,
+    1.438,
+    1.4
+   ],
+   "boundsM": [
+    [
+     -1.4,
+     0,
+     -0.9
+    ],
+    [
+     1.486,
+     1.438,
+     0.5
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.4,
+     0,
+     -0.9
+    ],
+    "max": [
+     1.486,
+     1.438,
+     0.5
+    ],
+    "boxes": [
+     [
+      -1.45,
+      0,
+      -0.9,
+      1.45,
+      0.8,
+      0.45
+     ]
+    ]
+   },
+   "variantOf": "refuge-luggage",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-luggage remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-cot-row-high",
+   "path": "assets/refuge/refuge-cot-row-high.glb",
+   "format": "glb",
+   "title": "Cot row — high detail",
+   "family": "expansion-refuge",
+   "facing": "+Z",
+   "use": "Three cots, tagged; one already folded.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "86eece6b6f6f12ede1650b5b34227c92ecd9f4827bcceb122062a3dfc6bfd3ca",
+   "bytes": 41072,
+   "triangles": 1132,
+   "draws": 3,
+   "geometryBytes": 38312,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.996,
+    0.86,
+    2.033
+   ],
+   "boundsM": [
+    [
+     -2.498,
+     0,
+     -1
+    ],
+    [
+     2.498,
+     0.86,
+     1.033
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.498,
+     0,
+     -1
+    ],
+    "max": [
+     2.498,
+     0.86,
+     1.033
+    ],
+    "boxes": [
+     [
+      -2.5,
+      0,
+      -1,
+      2.5,
+      0.6,
+      1.03
+     ]
+    ]
+   },
+   "variantOf": "refuge-cot-row",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-cot-row remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "refuge-transport-high",
+   "path": "assets/refuge/refuge-transport-high.glb",
+   "format": "glb",
+   "title": "Evacuation transport — high detail",
+   "family": "expansion-refuge",
+   "facing": "-Z",
+   "use": "Passenger hull with its boarding ramp down on +X. Visual only, no flight data.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/refuge.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/refuge.mjs",
+   "sha256": "adfff7814d83e3c011404d1d9f4eea9773c5948274c6c158f6860bc7e099b85a",
+   "bytes": 164076,
+   "triangles": 4340,
+   "draws": 3,
+   "geometryBytes": 161300,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13.38,
+    8.3,
+    27.6
+   ],
+   "boundsM": [
+    [
+     -6.18,
+     0,
+     -16
+    ],
+    [
+     7.2,
+     8.3,
+     11.6
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "spacecraft",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.18,
+     0,
+     -16
+    ],
+    "max": [
+     7.2,
+     8.3,
+     11.6
+    ],
+    "boxes": [
+     [
+      -3.75,
+      1.6,
+      -14,
+      3.75,
+      7.5,
+      11.5
+     ],
+     [
+      -6.2,
+      2,
+      3.4,
+      -3.2,
+      4,
+      11.6
+     ],
+     [
+      3.2,
+      2,
+      3.4,
+      6.2,
+      4,
+      11.6
+     ],
+     [
+      -3.6,
+      0,
+      -9.9,
+      3.6,
+      1.6,
+      -8.1
+     ],
+     [
+      -3.6,
+      0,
+      5.1,
+      3.6,
+      1.6,
+      6.9
+     ]
+    ]
+   },
+   "variantOf": "refuge-transport",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; refuge-transport remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  }
+ ]
+}
