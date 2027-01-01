@@ -447,6 +447,11 @@ for(const [id,step] of [['metro:tally',/Legation service lift/],['metro:walk',/B
   assert.ok(foot?.steps.some(t=>step.test(t)),id+' uses the existing vertical route');
   assert.ok(foot?.legs.some(l=>l.surface||l.place==='concord'),id+' has connected quarter legs');
 }
+const upper=P.MARKERS.find(m=>m.id==='metro:walk');
+G.mode='foot';
+const inQuarter=N.surfaceDirections({x:-1540,y:P.DECK,z:-1300,place:{id:'legation'}},{id:upper.id,x:upper.p[0],y:upper.p[1],z:upper.p[2]});
+assert.ok(inQuarter?.steps.some(t=>/Boulevard lift/.test(t)),'a quarter-origin upper destination uses the direct lift authority');
+assert.ok(inQuarter?.legs.some(l=>l.surface==='upper'),'a quarter-origin upper destination has a connected upper surface leg');
 report.road={metres:Math.round(length)};
 report.drive={streets:P.STREETS.length,roads:P.METRO_ROADS.length,frames:driven};
 const def=groundFor('city','apron-runabout');
