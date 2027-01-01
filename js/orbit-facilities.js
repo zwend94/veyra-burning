@@ -1,6 +1,6 @@
 // Orbital facilities share chart, dock placement and access rules. Orbit content
 // supplies the actual station/capital models and policies; no new geometry here.
-import { V3 } from './core.js';
+import { G, V3 } from './core.js';
 import { allOrbits, orbitFor } from './universe.js';
 import { facilityAccess } from './access.js';
 export { facilityAccess } from './access.js';
@@ -46,13 +46,22 @@ export function makeDockPlace(zone, id, c, def, options = {}) {
     ...(def?.shipyard ? { shipyard: def.shipyard } : {}),
   };
 }
+// Spatial culling must use the current orbital pose of a moving private
+// hull rather than its immutable deck/collision origin. While the player is
+// physically aboard (including tactical/chase view), never hide that single
+// mounted hull. Static traffic retains the original range exactly.
+export function orbitalCapitalVisible(cap,eye,range,state=G){
+  return !eye||(cap.ownedHull&&state.mode==='foot'&&state.api?.dockedAt?.()===cap.id)||eye.distanceToSquared(cap.at||cap.pos)<range**2;
+}
 export function chartFacility(id, c, def, options = {}) {
   if (!c?.alive) return null;
-  return { id, name: c.name, x: c.pos.x, y: c.pos.y, z: c.pos.z, p: c.pos, layer: 'orbit',
-    ship: true, blurb: def?.blurb || '', kind: options.kind || 'place', skipRadius: c.r || 1400,
-    arrival: c.dock && V3(c.pos.x + c.dock.mouth[0], c.pos.y + c.dock.mouth[1] + 40,
-      c.pos.z + c.dock.mouth[2] + (options.approachDistance ?? 950)),
-  };
+  // cap.pos is the immutable collision/deck origin of a moving owned hull.
+  // The orbital chart and approach must point at its current physical pose.
+  const p=c.at||c.pos, arrival=c.dock&&V3(c.dock.mouth[0],c.dock.mouth[1]+40,c.dock.mouth[2]+(options.approachDistance??950));
+  if(arrival){if(c.at&&c.group?.quaternion)arrival.applyQuaternion(c.group.quaternion);arrival.add(p);}
+  return { id, name:c.name, x:p.x,y:p.y,z:p.z,p,layer:'orbit',ship:true,
+    blurb:def?.blurb||'',kind:options.kind||'place',skipRadius:c.r||1400,arrival };
+
 }
 
 // A dock can be hundreds of metres below the previously saved recovery

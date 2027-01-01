@@ -6,7 +6,7 @@ import { zoneRoot, addProvider } from './world.js';
 import { createOrbitFacilities } from './orbit-stream.js';
 import { registerOrbit } from './universe.js';
 import { mountOrbitGlobe } from './celestial-view.js';
-import { chartFacility } from './orbit-facilities.js';
+import { chartFacility, orbitalCapitalVisible } from './orbit-facilities.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { createBoardingSite } from './orbital-boarding.js';
 import { KPOS, KR } from './khland.js';
@@ -238,7 +238,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
   }
   registerOrbit({ zone: KHARUUN_ORBIT, name: 'Kharuun orbit', updateGlobeQuality: globe.updateQuality, clearHeat: true, chartTitle: 'Space above Kharuun',
     init, load, unload, update(_dt, cam) {
-      if (cam) for (const c of Object.values(assets)) c.group.visible = cam.distanceToSquared(c.pos) < 4200 ** 2;
+      if (cam) for (const c of Object.values(assets)) c.group.visible = orbitalCapitalVisible(c,cam,4200);
       if(field && cam)field.group.visible=cam.distanceToSquared(V3(...at(-5500,800,5800)))<7800**2;
       waterline.update(_dt);
       ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam); waystationContact.update(); copperInterior.update(_dt, cam);

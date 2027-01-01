@@ -11,12 +11,12 @@ import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
 // All points are south of Ashwater’s radius-68 perimeter wall.
-const GROUND_START = [22, 112], RENDEZVOUS = [22, 96], SIGNAL = [22, 86], TALLY = [17, 98], MALEK = [31, 101];
+const GROUND_START = [22, 112], RENDEZVOUS = [22, 96], SIGNAL = [22, 86], TALLY = [17, 98], MALEK = [31, 101], AID = [9, 110], AID_RETURN = [25, 85];
 const ground = ([x, z]) => V3(x, height(x, z), z);
 const landingMark = () => ground(GROUND_START).add(V3(0, 20, 0));
 const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]) < 16;
@@ -32,6 +32,8 @@ const TEXT = {
   touchdown: ['Wait for touchdown on Ashwater’s flats.', 'The landing computer is bringing the ship down. You will disembark once safely on the sand.'],
   walk: ['Cross the sand to the relay.', 'Mara’s loaned stillblade is in your hand. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
   survey: ['Inspect the erased passenger tally.', 'The evacuation record has an erased arrival mark. Check the well keeper’s slate to see what is missing.', 'Use', 'E', 'X', 'act'],
+  reliefCollect: ['Recover the relief supplies.', 'Follow the marker back toward the landing flats. Use the sealed aid crate.', 'Use', 'E', 'X', 'act'],
+  reliefDeliver: ['Deliver the supplies to the relay.', 'Carry the sealed medical pack to the relay handover point. This is borrowed historical cargo, not campaign inventory.', 'Use', 'E', 'X', 'act'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
   duel: ['Hold out against Lord Malek.', 'Defend the civilian copy. Block and strike to buy Mara time, even against a superior opponent.', 'Swap, Aim, Fire', 'Q, keyboard aim / right mouse, Fire', 'LB, LT, RT', 'aim fire'],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire, Swap, Push, Pull', 'Q: swap, F/R: Push/Pull, Aim/Fire', 'LB: swap, Y / right stick click, LT / RT', 'aim fire down'],
@@ -65,7 +67,10 @@ export function createPrologue(engine) {
     K.box(tally.x, tally.y+.31, tally.z-.65, .92,.62,.62,0x64594b);
     K.box(tally.x,tally.y+.68,tally.z-.65,1.1,.12,.76,0xb5a088);
     for (let i=0;i<5;i++) K.box(tally.x-.38+i*.19,tally.y+.75,tally.z-.65,.08,.028,.36,i===3?0x5b423d:0x8de6ce,{glow:i===3?0:.65});
-    for(const x of [14.5,15.5]) K.box(x,height(x,97)+.24,97,.72,.48,.72,0x85715e);
+    // Reuse the authored relief crates, placed by the evacuation approach.
+    for(const x of [8.5,9.5]) K.box(x,height(x,109)+.24,109,.72,.48,.72,0x85715e);
+    const aidY=height(AID[0],109);
+    const aidBox={x0:8.14,x1:9.86,y0:aidY-.04,y1:aidY+.53,z0:108.64,z1:109.36};
     K.box(p.x, y + .48, p.z - .72, 1.55, .96, .8, 0x6b6c60);
     K.box(p.x, y + 1.03, p.z - .65, 1.22, .16, .48, 0xb5a088);
     K.box(p.x, y + 1.12, p.z - .58, .65, .026, .18, 0x273a38);
@@ -78,7 +83,7 @@ export function createPrologue(engine) {
     operator.rotation.y = -.32; roots.kharuun.add(operator);
     groundFilm = mountAshwaterPresentation(relay, operator, p, height, stage === 'chart' ? 'landing' : stage);
     removeCollision = addProvider('kharuun', (x, z, r, out) => {
-      for(const b of [box,tallyBox])if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) out.push(b);
+      for(const b of [box,tallyBox,aidBox])if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) out.push(b);
     });
   }
   const radio = (speaker, line) => G.api.radio(speaker, line);
@@ -115,6 +120,10 @@ export function createPrologue(engine) {
       radio(GUIDE, 'We’re down. That’s my loaned ribbon in your hand. Try Push or Pull if the quiet answers; neither belongs to you yet.');
     } else if (stage === 'survey') {
       radio(GUIDE, 'The receiving slate is still here, Ivo. Someone erased an arrival mark. Come and look.');
+    } else if (stage === 'reliefCollect') {
+      radio(GUIDE, 'The sealed medical pack is still by the landing flats. Bring it here before we clear the relay. The names are not proof of reception.');
+    } else if (stage === 'reliefDeliver') {
+      radio(GUIDE, 'You have the pack. Bring it to me at the relay; the receiving crew needs those supplies.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
@@ -201,6 +210,15 @@ export function createPrologue(engine) {
         const it = engine.landingInteraction();
         if (it?.t === 'Land') return it; // shared player-controlled physical landing path
       }
+      if (G.mode === 'foot' && RELIEF_STAGES.includes(stage)) {
+        const collecting = stage === 'reliefCollect', at = ground(collecting ? AID : AID_RETURN);
+        if (P.pos.distanceTo(at) > 3.2) return null;
+        return { t: collecting ? 'Recover medical supplies' : 'Deliver medical supplies', f() {
+          if (stage !== (collecting ? 'reliefCollect' : 'reliefDeliver') || P.pos.distanceTo(at) > 3.2) return;
+          if (!collecting) radio(GUIDE, 'Pack received. I can pass it to the first receiving crew. It is not a passenger receipt, Ivo; keep the tally open.');
+          check(collecting ? 'collectAid' : 'deliverAid');
+        } };
+      }
       if (G.mode === 'foot' && ['survey','confront'].includes(stage)) {
         const surveying = stage === 'survey', at = ground(surveying ? TALLY : MALEK);
         if (P.pos.distanceTo(at)>3.6) return null;
@@ -215,7 +233,10 @@ export function createPrologue(engine) {
             '“Once you stood beside me and called restraint a weakness. I remember your talent, Serrat. Why waste it on strangers running from the Dominion?”',
             '“Because I learned what happens when people disappear and the orders still look tidy. Their families deserve an answer.”',
             'Malek draws his stillblade. “Then let us see whether that conviction has survived the years.” Mara moves the manifest behind the relay.'
-          ],opts:[{t:surveying?'Keep the tally open':'Stand between Malek and the relay',f:()=>check(surveying?'readTally':'challenge')}],onClose:()=>{promptOpen=false;}});
+          ],opts: surveying ? [
+            {t:'Keep the tally open',f:()=>check('readTally')},
+            {t:'Recover the medical supplies first',f:()=>check('aid')},
+          ] : [{t:'Stand between Malek and the relay',f:()=>check('challenge')}],onClose:()=>{promptOpen=false;}});
           document.exitPointerLock?.();
         }};
       }
@@ -298,7 +319,7 @@ export function createPrologue(engine) {
       }
     },
     tip() {
-      if (!['walk','survey','defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
+      if (!['walk','survey',...RELIEF_STAGES,'defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
       return { id: 'memory-kit', keys: KIT_TIP[device()], lit: '' };
     },
     markers() {
@@ -306,6 +327,7 @@ export function createPrologue(engine) {
       if (stage === 'battle' || stage === 'defend' || stage === 'duel') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
       if (stage === 'landing') return [{ pos: landingMark(), label: 'Landing flats' }];
+      if (RELIEF_STAGES.includes(stage)) return [{pos:ground(stage==='reliefCollect'?AID:AID_RETURN),label:stage==='reliefCollect'?'Medical supplies':'Relief handover'}];
       if(stage==='survey'||stage==='confront')return [{pos:ground(stage==='survey'?TALLY:MALEK),label:stage==='survey'?'Unanswered tally':'Lord Malek'}];
       if (stage === 'walk' || stage === 'listen') return [{ pos: ground(stage === 'walk' ? RENDEZVOUS : SIGNAL), label: 'Ashwater relay' }];
       return [];
@@ -322,7 +344,7 @@ export function createPrologue(engine) {
         const p = landingCraft.pos, distance = Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]);
         if (!landingNear(p) && p.y - height(p.x, p.z) <= 30) guidance = `Move closer to the Landing flats marker (${Math.ceil(distance)} m away). Enter the 16 m landing circle; use Land when it appears.`;
       }
-      const chapter = STAGES.indexOf(stage);
+      const chapter = STAGES.indexOf(RELIEF_STAGES.includes(stage) ? 'survey' : stage);
       return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${guidance}`, hint: G.hints === false || !keys ? null : {
         keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], lesson === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };

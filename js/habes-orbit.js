@@ -5,7 +5,7 @@ import {G,THREE,V3,Kit,rng,mats} from './core.js';
 import {zoneRoot,addProvider} from './world.js';
 import {createOrbitFacilities} from './orbit-stream.js';
 import {HULL_PLANS} from './hull-plans.js';
-import {chartFacility} from './orbit-facilities.js';
+import {chartFacility,orbitalCapitalVisible} from './orbit-facilities.js';
 import {registerOrbit} from './universe.js';
 import {registerMerchant} from './merchants.js';
 import {advanceOperation,operationStage} from './orbital-ledger.js';
@@ -207,7 +207,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
   dressing.update(dt,cam);drift.update(dt);passage.update(traffic.find(e=>e.habesTransfer));
   if(!cam)return;
   if(fleet)fleet.group.visible=cam.distanceToSquared(FLEET)<9000**2;
-  for(const c of Object.values(assets))c.group.visible=cam.distanceToSquared(c.pos)<4600**2;
+  for(const c of Object.values(assets))c.group.visible=orbitalCapitalVisible(c,cam,4600);
  }
  function marker(){
   if(G.prologueActive)return null;
