@@ -181,4 +181,32 @@ for(const q of [0,1,2,3,0]){
 assert.deepEqual(remoteWidths,[192,256,512,640,192]);
 G.quality = 2;
 
-console.log('celestial: ok');
+// The walking view owns a separate bounded preview. Existing remote maps and
+// program materials must actually retire, not only become invisible. Shared
+// quad identity and live update rules stay intact through repeated suspension.
+const oldMounts=[...view.group.children],oldQuad=oldMounts[0].geometry;
+let retiredMaps=0,retiredMaterials=0,retiredQuad=0;
+oldQuad.addEventListener('dispose',()=>retiredQuad++);
+for(const m of oldMounts){m.material.addEventListener('dispose',()=>retiredMaterials++);m.material.uniforms.uMap.value.addEventListener('dispose',()=>retiredMaps++);}
+view.suspend();view.suspend();assert.equal(view.group.children.length,0);assert.deepEqual(view.materials(),[]);
+assert.equal(retiredMaps,oldMounts.length);assert.equal(retiredMaterials,oldMounts.length);assert.equal(retiredQuad,0);assert.equal(parent.children.length,1);
+view.update('city',null);assert.equal(view.group.children.length,0,'non-orbit live updates acquire no remote maps');
+const liveExpected=sightings(far).map(s=>'celestial:'+s.id).sort();
+for(let i=0;i<4;i++){
+ G.quality=i;view.update(far,null);assert.deepEqual(shown().sort(),liveExpected);
+ assert.equal(view.group.children.length,liveExpected.length,'only current live sightings reacquire');
+ const current=[...view.group.children];let maps=0,materials=0;for(const m of current){assert.equal(m.geometry,oldQuad);assert.equal(m.material.uniforms.uMap.value.image.width,[192,256,512,640][i]);m.material.addEventListener('dispose',()=>materials++);m.material.uniforms.uMap.value.addEventListener('dispose',()=>maps++);}
+ view.suspend();view.suspend();assert.equal(maps,liveExpected.length);assert.equal(materials,liveExpected.length);assert.equal(retiredQuad,0);assert.equal(view.group.children.length,0);
+}
+G.quality=2;
+// Presentation may be disabled *before* load. The zone still returns its
+// first-load receipt, so callers using that result initialize facilities once.
+const hiddenParent=new THREE.Group(),builtTiers=[];let releasedHidden=0;
+const hiddenMount=mountOrbitGlobe(hiddenParent,q=>{builtTiers.push(q);const m=createLocalGlobe(30,V3(),kharuun.celestial,q);m.material.uniforms.uMap.value.addEventListener('dispose',()=>releasedHidden++);return m;});
+assert.equal(hiddenMount.setPresentation(false),true);assert.equal(hiddenMount.setPresentation(false),false);assert.equal(hiddenMount.load(),true,'first zone load receipt with no live globe');assert.equal(hiddenMount.load(),false);assert.equal(hiddenParent.children.length,0);assert.deepEqual(builtTiers,[]);
+G.quality=1;hiddenMount.updateQuality();assert.deepEqual(builtTiers,[]);assert.equal(hiddenMount.setPresentation(true),true);assert.deepEqual(builtTiers,[1]);assert.equal(hiddenMount.setPresentation(true),false);assert.equal(hiddenParent.children.length,1);
+assert.equal(hiddenMount.setPresentation(false),true);assert.equal(releasedHidden,1);assert.equal(hiddenMount.setPresentation(false),false);G.quality=3;hiddenMount.updateQuality();assert.deepEqual(builtTiers,[1]);
+assert.equal(hiddenMount.setPresentation(true),true);assert.deepEqual(builtTiers,[1,3]);hiddenMount.setPresentation(false);assert.equal(releasedHidden,2);hiddenMount.unload();hiddenMount.unload();assert.equal(releasedHidden,2);assert.equal(hiddenParent.children.length,0);
+assert.equal(hiddenMount.load(),true,'fresh public orbit entry defaults to live presentation');assert.deepEqual(builtTiers,[1,3,3]);hiddenMount.unload();assert.equal(releasedHidden,3);
+G.quality=2;
+console.log('celestial: ok (walking suspension retires maps/materials; live sightings and shared quad return)');

@@ -147,4 +147,6 @@ Historical flagship optional training (#641): actual Inventory filter/search ove
 
 Fleet expansion #630: first two authored Veyran offensive corvettes operational, with distinct interception and armored assault roles. This advances the 50-vessel attack roster only 2 of 50 and preserves Tier VI strategic storage. Source and staged actual desktop/touch purchase, fit, dock, crew, helm, combat, save/Continue and departure verified; remaining 48 hulls not delivered.
 
+Owner P0 capital interior rendering separation: ordinary foot traversal uses a bounded registry-derived viewport while all helm/camera/targeting/combat modes retain live orbit. First candidate isolates submitted render groups only; live resource residency/deferred loading and paired performance acceptance remain mandatory outstanding requirements, not completed.
+
 Historical Ashwater optional defensive footwork: real dash displacement and sustained borrowed Stillblade guard teach control without premature Hush revelation, preserving mandatory defense, Retry/Continue/Skip and ordinary campaign isolation. Both staged actual desktop/touch hosted routes passed; guard stance is not hit-blocking and complete all-mechanic coverage remains open.

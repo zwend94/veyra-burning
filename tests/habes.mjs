@@ -188,7 +188,7 @@ assert.ok(roster.some(c=>c.world==='Veyra'&&c.name==='Tamsin'));
 const savedRoster=knownContacts(upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(G.flags)),owned:['kestrel']},VEH).flags);
 assert.deepEqual(savedRoster,roster);
 p.unload();assert.equal(handles.length,0);assert.equal(zoneRoot(HZONE).children.length,0);p.load();assert.equal(handles.length,count+1);p.unload();
-G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,3);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5+3+5+4);
+G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,3);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.setGlobePresentation(false);o.load();o.load();assert.equal(handles.length,5+3+5+4);assert.equal(zoneRoot(HORBIT).getObjectByName('local-planet-globe'),undefined,'private arrival has no local globe');o.setGlobePresentation(true);assert.ok(zoneRoot(HORBIT).getObjectByName('local-planet-globe'));assert.equal(handles.length,5+3+5+4);
 const stores=handles.find(h=>h.label==='Browse Marrowlight Passenger Stores');
 const driftStore=handles.find(h=>h.label==='Browse Threadneedle Stores');
 const dispatch=handles.find(h=>h.label==='Read Threadneedle Light dispatch');
@@ -267,10 +267,15 @@ G.docked=yacht.id;G.player.pos.copy(manifest.pos);manifest.f();assert.equal(G.fl
 G.docked=station.id;G.player.pos.copy(transfer.pos);transfer.f();transfer.f();assert.equal(G.credits,copyFunds+290);
 arrivalWalk(station,desk);
 G.player.pos.copy(transfer.pos);transfer.f();
-const fileAudit=opts.find(q=>q.t==='File the public passage audit').f;
+let fileAudit=opts.find(q=>q.t==='File the public passage audit').f;
 const auditSaves=saves;
 G.player.pos.x+=10;fileAudit();assert.equal(saves,auditSaves);
-G.player.pos.copy(transfer.pos);fileAudit();fileAudit();assert.equal(saves,auditSaves+1);
+G.player.pos.copy(transfer.pos);
+// Actual zone unload/load invalidates its callback even when flags and location
+// still match. A visual-only globe transition must *not* invalidate a fresh one.
+const staleAudit=fileAudit;o.unload();o.load();staleAudit();assert.equal(saves,auditSaves,'old mounted audit callback denied after full orbit reentry');
+const currentTransfer=handles.find(h=>h.label==='Marrowlight diplomatic register');assert.ok(currentTransfer);currentTransfer.f();fileAudit=opts.find(q=>q.t==='File the public passage audit').f;
+o.setGlobePresentation(false);assert.equal(zoneRoot(HORBIT).getObjectByName('local-planet-globe'),undefined);fileAudit();fileAudit();assert.equal(saves,auditSaves+1,'live receipt survives presentation-only suspension exactly once');o.setGlobePresentation(true);assert.equal(handles.length,5+3+5+4);
 assert.equal(G.credits,copyFunds+290,'archival audit cannot repay previous dispatches');
 const auditId='habes-public-passage-audit';
 const disk=new Map();
