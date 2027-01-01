@@ -981,6 +981,16 @@ body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); r
 .map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
 .map .mission-pins .btn { text-align: left; white-space: normal; }
+/* On compact charts a selected mission's real action must stay inside the
+   bounded stage, even when its list is long. Clear restores every list. */
+@media (max-width: 760px), (max-height: 560px) {
+  .map .panel-list[data-selected-mission="true"] > :not(.pick):not(.grip) { display: none; }
+  .map .panel-list[data-selected-mission="true"] .pick { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+  .map .panel-list[data-mission-list="true"] > :not(.grip):not([aria-label="Chart missions"]) { display: none; }
+  .map .panel-list[data-mission-list="true"] > [aria-label="Chart missions"] { flex: 1 1 auto; min-height: 0; max-height: none; align-content: flex-start; overflow-y: auto; }
+  .map .panel-list[data-mission-list="true"] > [aria-label="Chart missions"] .btn { flex: 0 0 100%; }
+
+}
 /* NPC search results are direct actions, not part of the draggable chart. */
 .map #map-npc-options .btn { touch-action: manipulation; }
 @media (pointer: coarse) { .map #map-npc-options .btn { min-height: 44px; } }

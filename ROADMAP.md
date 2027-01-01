@@ -173,3 +173,8 @@ Cockpit visual fidelity (#648) advances live instruments and compact mobile cont
 Four additional optional ordinary Wayfarer service/social lessons: merchant buyback, confirmed dismantle, paid actual craft repair and meaningful gift. Fix real mobile Contacts scrolling. Hosted desktop/touch actual transactions and ordinary Quit/Continue passed; no extra practice rewards.
 
 Combined wayfarer-services desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
+
+
+Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
+
+Combined faction-journal desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.

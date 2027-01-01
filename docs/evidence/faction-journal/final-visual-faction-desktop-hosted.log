@@ -1,0 +1,50 @@
+Exact review-only hosted job 164405505586; see recorded commit/tree and actual assertions.
+2027-01-01T05:03:53.1813412Z [36;1mnpm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1[0m
+2027-01-01T05:03:53.1813729Z [36;1m./node_modules/.bin/playwright install --with-deps chromium[0m
+2027-01-01T05:03:54.7004261Z Switching to root user to install dependencies...
+2027-01-01T05:04:02.0391284Z libatk-bridge2.0-0t64 set to manually installed.
+2027-01-01T05:04:02.0391811Z libatk1.0-0t64 set to manually installed.
+2027-01-01T05:04:02.0392350Z libatspi2.0-0t64 set to manually installed.
+2027-01-01T05:04:02.0393213Z libcairo2 set to manually installed.
+2027-01-01T05:04:02.0393876Z libdrm2 set to manually installed.
+2027-01-01T05:04:02.0395174Z libgbm1 set to manually installed.
+2027-01-01T05:04:02.0395715Z libglib2.0-0t64 set to manually installed.
+2027-01-01T05:04:02.0396240Z libnspr4 set to manually installed.
+2027-01-01T05:04:02.0396699Z libnss3 set to manually installed.
+2027-01-01T05:04:02.0397192Z libx11-6 set to manually installed.
+2027-01-01T05:04:02.0397662Z libxcb1 set to manually installed.
+2027-01-01T05:04:02.0398130Z libxcomposite1 set to manually installed.
+2027-01-01T05:04:02.0398719Z libxdamage1 set to manually installed.
+2027-01-01T05:04:02.0399170Z libxext6 set to manually installed.
+2027-01-01T05:04:02.0399637Z libxfixes3 set to manually installed.
+2027-01-01T05:04:02.0400120Z libxkbcommon0 set to manually installed.
+2027-01-01T05:04:02.0400582Z libxrandr2 set to manually installed.
+2027-01-01T05:04:02.0401889Z libfontconfig1 set to manually installed.
+2027-01-01T05:04:02.0402535Z libfreetype6 set to manually installed.
+2027-01-01T05:04:02.0403070Z fonts-liberation set to manually installed.
+2027-01-01T05:04:02.0403300Z The following additional packages will be installed:
+2027-01-01T05:04:02.0732163Z The following NEW packages will be installed:
+2027-01-01T05:04:02.1036392Z 13 upgraded, 9 newly installed, 0 to remove and 246 not upgraded.
+2027-01-01T05:04:04.1640990Z (Reading database ... 217194 files and directories currently installed.)
+2027-01-01T05:04:16.0454439Z commit abb854d64f65da77bd37563244828178e5864a7e, tree c98df8cebc940bc09fd527b05eb612aefdb617f1
+2027-01-01T05:04:29.6754879Z ok    a clear native approach to Ngozi at the real registered giver
+2027-01-01T05:04:29.8094994Z ok    only the two rank-eligible Trader contracts at the actual native giver are offered
+2027-01-01T05:04:30.7202793Z ok    ordinary Journal shows actual giver and repeatable status
+2027-01-01T05:04:31.0788463Z ok    Show on map selects this exact mission pin
+2027-01-01T05:04:31.3699449Z ok    the waypoint control is visible and physically hittable
+2027-01-01T05:04:31.4145050Z ok    ordinary map action tracks the native giver coordinate
+2027-01-01T05:04:31.4171272Z ok    journal and waypoint do not accept, reward or change membership
+2027-01-01T05:04:31.4194817Z ok    repeated journal reads change no saved flag
+2027-01-01T05:04:31.5478482Z ok    nearby ordinary waypoint clears on arrival after the next frame
+2027-01-01T05:04:31.5543960Z ok    resuming advances only the exact normal market clock, not faction/economic/progression rewards
+2027-01-01T05:04:32.4934570Z ok    ordinary walk reaches the real physical Talk prompt and activates the existing giver
+2027-01-01T05:04:33.1217149Z {"choosing":"Faction work","options":[{"text":"Browse wares","number":"1","disabled":false,"inner":"1\nBrowse wares\nBuy and sell"},{"text":"Ask about work off-world","number":"2","disabled":false,"inner":"2\nAsk about work off-world\nWater Under Seal"},{"text":"Report in","number":"3","disabled":false,"inner":"3\nReport in\nFactor"},{"text":"Faction work","number":"4","disabled":false,"inner":"4\nFaction work"},{"text":"Leave the Traders","number":"5","disabled":false,"inner":"5\nLeave the Traders"},{"text":"Why the long face?","number":"6","disabled":false,"inner":"6\nWhy the long face?\nA longer job"},{"text":"Heard anything?","number":"7","disabled":false,"inner":"7\nHeard anything?"},{"text":"Leave","number":"8","disabled":false,"inner":"8\nLeave"}]}
+2027-01-01T05:04:33.1330475Z ok    actual native dialogue offers enabled Faction work
+2027-01-01T05:04:34.0593776Z ok    actual native dialogue offers enabled The stall round
+2027-01-01T05:04:34.9752694Z ok    actual native dialogue offers enabled Take the job
+2027-01-01T05:04:35.2774980Z ok    real native acceptance removes the matching offer, marks other work busy
+2027-01-01T05:04:35.2776563Z ok    discovery and acceptance do not pay a contract prematurely
+2027-01-01T05:04:44.0913289Z ok    ordinary Continue restores membership, job, busy discovery, and unchanged credits
+2027-01-01T05:04:44.4458653Z ok    abandon restores repeatable offers without reward or duplicate completion
+2027-01-01T05:04:44.4490100Z ok    no page errors
+2027-01-01T05:04:45.4815726Z Artifact review-final-visual-faction-desktop-1.zip successfully finalized. Artifact ID 18382496903
