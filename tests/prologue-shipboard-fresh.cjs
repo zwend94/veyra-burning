@@ -11,7 +11,8 @@ const path=require('node:path');
  const click=e=>touch?e.tap():e.click(),btn=name=>p.getByRole('button',{name,exact:true});
  const save=(n=1)=>p.evaluate(i=>JSON.parse(localStorage.getItem('veyra-burning-2-slot'+i)),n);
  const stage=()=>p.evaluate(()=>VB.prologue.stage);
- const pending=async(n=1,id)=>{const s=await save(n);assert.equal(s.story,0);assert.equal(s.credits,0);assert.deepEqual(s.flags.startingCreditsGrant,{pending:true});assert.deepEqual(s.owned,['kestrel']);assert.equal(s.flags.capitalFleet,undefined);assert.equal(s.flags.hush,undefined);assert.equal(s.flags.blade,undefined);if(id)assert.equal(s.flags.prologue,id);return s;};
+ const baselines=new Map();
+ const pending=async(n=1,id)=>{const s=await save(n);if(id==='briefing')baselines.set(n,{rpg:s.rpgx?.rpg,cargo:s.cargo});const base=baselines.get(n);if(id&&base){assert.deepEqual(s.rpgx?.rpg,base.rpg,'historical checkpoint retains ordinary RPG pack and state');assert.deepEqual(s.cargo,base.cargo,'historical checkpoint retains ordinary cargo');}assert.equal(s.story,0);assert.equal(s.credits,0);assert.deepEqual(s.flags.startingCreditsGrant,{pending:true});assert.deepEqual(s.owned,['kestrel']);assert.equal(s.flags.capitalFleet,undefined);assert.equal(s.flags.hush,undefined);assert.equal(s.flags.blade,undefined);if(id)assert.equal(s.flags.prologue,id);return s;};
  const historicalPlaces=()=>p.evaluate(()=>VB.G.places.filter(pl=>pl.id==='memory-measured-horizon').length);
  const enterDeck=async(n=1)=>{await click(btn('Begin story'));if(n>1){await p.waitForTimeout(220);await click(p.locator('.slots .opt').filter({has:p.locator('kbd',{hasText:String(n)})}));}
   await pending(n,'briefing');
@@ -22,7 +23,7 @@ const path=require('node:path');
  try{
   await enterDeck();await p.shot('historical-deck-'+(touch?'phone':'desktop')+'-orders');
   await shipboard(p,touch,{practice,onReached:async(id,next)=>{
-    await pending(1,next);
+    await pending(1,next);console.log('actual historical checkpoint',id,'→',next,touch?'touch':'desktop');
     if(id==='bridgeOrders'){
       await pause();await click(btn('Restart prologue checkpoint'));await p.settleScene();assert.equal(await stage(),'bridgeManifest');assert.equal(await historicalPlaces(),1);await pending(1,'bridgeManifest');
     }

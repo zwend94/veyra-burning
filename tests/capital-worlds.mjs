@@ -21,8 +21,10 @@ assert.equal([...allOrbits()].length,5);
 buildSpace();
 for(const orbit of allOrbits())if(orbit.zone!=='space')orbit.init?.({});
 const facility=createCapitalFacility({caps,definitions:CAPS});
-assert.ok(facility.sync('space'),'existing Veyra infrastructure leaves reserved approach clear');
 const initialCount=G.places.filter(p=>p.id!==CAPITAL_BERTH).length;
+for (const hull of ['sentinel','sovereign-carrier']) {
+G.flags={capitalFleet:{owned:{[hull]:{owned:true}},active:hull}};G.zone='space';
+assert.ok(facility.sync('space'),'existing Veyra infrastructure leaves reserved approach clear for '+hull);
 for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   const from=G.zone;const target=chartedPlanetsFrom(from).find(p=>p.orbit===zone);
   assert.ok(orbitJump(from,target),'actual universe route '+from+' → '+zone);
@@ -31,10 +33,11 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   assert.equal(capitalLocation(G),zone);const {cap,pl}=facility.berth;
   assert.equal(cap.group.parent,zoneRoot(zone));assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);
   assert.equal(G.places.filter(p=>p.id===CAPITAL_BERTH).length,1);assert.equal(G.places.filter(p=>p.id!==CAPITAL_BERTH).length,initialCount);
-  assert.equal(G.handles.length,5);assert.ok(G.handles.some(h=>h.label==="Open the ship's office"));assert.equal(dockDecision(pl,G).ok,true);
+  assert.equal(G.handles.length,hull==='sentinel'?5:11);assert.ok(G.handles.some(h=>h.label==="Open the ship's office"));assert.equal(dockDecision(pl,G).ok,true);
   const p=pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
-  for(const planet of destinationsFrom(zone))assert.ok(cap.pos.distanceTo(planet.center)>planet.entryRadius+1800);
-  for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+1800);
+  const reserve=Math.max(1800,cap.r+300,hull==='sovereign-carrier'?3060:1800);
+  for(const planet of destinationsFrom(zone))assert.ok(cap.pos.distanceTo(planet.center)>planet.entryRadius+reserve,hull+' world approach '+zone);
+  for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+reserve,hull+' orbital reserve '+zone+' '+c.name);
   if(zone!=='space')assert.equal(facility.chart(zone).id,CAPITAL_BERTH);
   if(zone!=='space'){
     // Real private berth from the production orbit. Move its orbital group
@@ -63,4 +66,5 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
 }
 facility.clear();assert.equal(G.handles.length,0);assert.equal(G.places.length,initialCount);
 for(const orbit of allOrbits())assert.equal(orbit.capitals()?.[CAPITAL_BERTH],undefined);
-console.log('PASS actual five-world capital berth reserve clearance, production public docks, chart, collision, recovery location and one controlled mount.');
+}
+console.log('PASS actual five-world Sentinel and Sovereign berth reserve clearance, production public docks, chart, collision, recovery location and one controlled mount.');
