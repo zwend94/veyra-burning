@@ -1,5 +1,11 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Zenith five-level exterior — #643 candidate (2027-01-01)
+
+The authored five-band sphere, pilot-facing signs and original five interior decks are retained. The accepted source adds a horizontal stand-off before low/underside climbs, a vertical gate on the direct mouth approach and collision for the closed stepped keel without changing exterior art. Exact source `1d6ccf4e5e9c1fc317c6070f7b1b9c685bff9b48` passed native 104 additional near approaches, existing far/departure sweeps, five keel probes, existing Zenith interiors, fleet detail and CI routing. Hosted software desktop and genuine touch both passed actual side collision, rear and underside docking and departure with the same ship, unchanged hull and the same nine shell geometry identities. [Evidence and limitations](docs/asset-fidelity/zenith-exterior/hosted-qa.md).
+
+Reconciled against P0 candidate `ea79895c60b10078eaa698d66f6cf3c90b5bac3c` using the scoped hull residency, live globe factory, selected-detail and belt-update guards unchanged; Zenith shell visibility updates only already-owned geometry. Exact combined software desktop/touch acceptance passed on `27589f25c3dde1cba5109ab57f7100f037a79833` (hosted review-only run 53089084509); combined native/required CI and final sequenced main reconciliation remain pending. Not merged or deployed.
+
 ## Visual overhaul, part 1: planting and ground cover, 2026-12-31
 
 Branch `feature/visual-overhaul-1-vegetation`, draft PR, not merged or deployed. First of several parts of the owner's visual and interface overhaul (planting; Zenith's exterior; live displays; cockpits and mobile HUD; capital bridges; then the remaining worlds). Part 1 is independently scoped; the later world-finishing branch carries this vegetation dependency and must reconcile it before integration.

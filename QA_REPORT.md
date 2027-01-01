@@ -1,3 +1,13 @@
+## Zenith #643 exact belt presentation acceptance correction
+
+Required Integration run 53091273446 on `8e93e15c9b8d72b0e10b97c7f4e0ca6966ca8543` failed 226/227, solely `node-capital-worlds` on both attempts: **live presentation restores belt LOD selection**. That test expected the earlier single-pool geometry-reference swap. The authored Zenith belt now partitions exact instances between original fine and coarse sibling pools, so replacing the original geometry reference would be wrong. The corrected native witness checks no allocation or count/visibility/matrix changes while suspended, all 700 exact original instance matrices in the far coarse pools, exact authored fine threshold and coarse complement on live near restoration, original geometry identity, and no duplicate coarse siblings. All original fleet detail, globe lifecycle, collision, docking and five-world assertions remain. No runtime or resource ceiling changes. Focused native capital-worlds, Zenith exterior, orbit-visual-residency and fleet-detail passed on the corrected tree; required exact-head Integration/Acceptance pending.
+
+## Zenith five-level exterior — #643 candidate (2027-01-01)
+
+The authored five-band sphere, pilot-facing signs and original five interior decks are retained. The accepted source adds a horizontal stand-off before low/underside climbs, a vertical gate on the direct mouth approach and collision for the closed stepped keel without changing exterior art. Exact source `1d6ccf4e5e9c1fc317c6070f7b1b9c685bff9b48` passed native 104 additional near approaches, existing far/departure sweeps, five keel probes, existing Zenith interiors, fleet detail and CI routing. Hosted software desktop and genuine touch both passed actual side collision, rear and underside docking and departure with the same ship, unchanged hull and the same nine shell geometry identities. [Evidence and limitations](docs/asset-fidelity/zenith-exterior/hosted-qa.md).
+
+Reconciled against P0 candidate `ea79895c60b10078eaa698d66f6cf3c90b5bac3c` using the scoped hull residency, live globe factory, selected-detail and belt-update guards unchanged; Zenith shell visibility updates only already-owned geometry. Exact combined software desktop/touch acceptance passed on `27589f25c3dde1cba5109ab57f7100f037a79833` (hosted review-only run 53089084509); combined native/required CI and final sequenced main reconciliation remain pending. Not merged or deployed.
+
 ## Planting and ground cover, 2026-12-31
 
 Part 1 of the visual overhaul. Evidence is a headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU was used, and no frame rate is claimed.

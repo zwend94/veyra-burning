@@ -1,3 +1,7 @@
+## Unreleased: Zenith five-level exterior
+
+- Original authored sphere with five identifiable belts and pilot-facing signs; closed keel and protected low approach, unchanged interior decks and docking destinations. Corrected native and actual software desktop/touch evidence is linked in the [Zenith exterior QA](docs/asset-fidelity/zenith-exterior/hosted-qa.md); exact combined software desktop/touch passed; required CI and final release reconciliation pending.
+
 ## Unreleased: the Spires of Dominion
 - Two towers on Legation Terraces can be entered: ten floors with lifts, a skybridge, windows over the city and a roof you can land on.
 - Envoy Quellan offers a covert operation there: get in, get past the watch, cross to the intelligence tower, take the schedule and fly out. Guards can be avoided, put down quietly from behind, talked round or fought.
