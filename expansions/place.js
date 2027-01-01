@@ -4,7 +4,8 @@
 import * as THREE from '../js/vendor/three/build/three.module.min.js';
 import { CONTRACTS } from './contracts.js';
 
-const QUARTER = Math.PI / 2, EXIT = 1.18;
+const QUARTER = Math.PI / 2;
+export const EXIT = 1.18;  // detail stays up until this much past its range
 // Local boxes at a quarter turn about Y, as js/asset-places.js turns them.
 export function worldBoxes(boxes, [x, y, z], turn = 0) {
   const c = Math.round(Math.cos(turn * QUARTER)), s = Math.round(Math.sin(turn * QUARTER));

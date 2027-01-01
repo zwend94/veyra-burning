@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'night-watch-base', title: 'Night watch base', bounds: [-40, -40, 40, 40],
+  id: 'night-watch-base', title: 'Night watch base', bounds: [-40, -40, 40, 40], assetBytes: 1_100_000,
   rows: [
     // Hangar: briefing bay at the back, the tender under the hoist.
     ...[-12, -4, 4, 12].map(z => ['watch-hangar-bay', -20, z]),

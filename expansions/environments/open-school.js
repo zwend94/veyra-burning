@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'open-school', title: 'Open school', bounds: [-36, -46, 36, 40],
+  id: 'open-school', title: 'Open school', bounds: [-36, -46, 36, 40], assetBytes: 1_230_000,
   rows: [
     // Practice ring, left open to the south and the hall: two quarters face two.
     ['lesson-ring', 2, 1.5], ['lesson-ring', 2, -1.5, 1], ['lesson-ring', -2, -1.5, 2], ['lesson-ring', -2, 1.5, 3],

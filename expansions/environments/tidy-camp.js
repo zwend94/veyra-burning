@@ -4,7 +4,7 @@ import { environmentWorld } from '../place.js';
 
 const cabins = [-26, -16, -6, 4].flatMap(x => [-20, -8, 4].map(z => ['refuge-row-house', x, z]));
 export const environment = Object.freeze({
-  id: 'tidy-camp', title: 'Tidy camp', bounds: [-40, -36, 44, 40],
+  id: 'tidy-camp', title: 'Tidy camp', bounds: [-40, -36, 44, 40], assetBytes: 980_000,
   rows: [
     ...cabins, ['refuge-intake-arch', -4, 24], ['refuge-luggage', -9.5, 27.5], ['refuge-luggage', 2.5, 28.2, 1], ['refuge-luggage', 15, 14.5, 2],
     ['refuge-kitchen', 16, 2], ['refuge-kitchen', 16, -9], ['refuge-water-stand', 15, -20], ['refuge-water-stand', -33.5, -2, 1],

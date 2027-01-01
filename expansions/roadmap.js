@@ -2,7 +2,7 @@
 // has that fits. Planning data: nothing here activates a world or a campaign.
 // World and campaign ids are those of docs/data/galactic-campaign-catalogue.json.
 
-// Kit families. `built` ones have models here; the rest are next, in this order.
+// Kit families. Every one has models here.
 export const KITS = Object.freeze({
   watch: 'Pilot schools, bases and command posts', refuge: 'Emptied ports, camps and the ships that empty them',
   lesson: 'Old schools, archives and practice grounds', seat: 'Quarry tombs and the schools that fear them',
@@ -54,12 +54,21 @@ export const CAMPAIGNS = Object.freeze([
   { id: 'an-unlicensed-lesson', kits: ['lesson'], setting: 'open-school' }, { id: 'old-desks-new-users', kits: ['lesson', 'refuge'], setting: 'open-school' }, { id: 'the-terms-of-listening', kits: ['lesson'], setting: 'open-school' },
   { id: 'the-last-named-seat', kits: ['seat'], setting: 'last-seat' }, { id: 'what-help-costs', kits: ['refuge'], setting: 'tidy-camp' },
   { id: 'the-beneficiary-list', kits: ['refuge', 'loom'], setting: 'tidy-camp' }, { id: 'the-passengers-of-dovetail', kits: ['refuge', 'yard'], setting: 'tidy-camp' }, { id: 'one-signature-too-many', kits: ['refuge', 'loom'], setting: 'tidy-camp' },
-  { id: 'a-different-medium', kits: ['lull', 'refuge'], setting: null }, { id: 'houses-outside-the-clock', kits: ['gallery', 'stair'], setting: null }, { id: 'the-family-on-paper', kits: ['stair'], setting: 'vertical-capital' },
-  { id: 'a-guest-for-winter', kits: ['gallery'], setting: null }, { id: 'houses-of-the-high-loom', kits: ['loom'], setting: null }, { id: 'attention-to-the-ordinary', kits: ['loom', 'lagoon'], setting: null },
+  { id: 'a-different-medium', kits: ['lull', 'refuge'], setting: 'sorted-shore' }, { id: 'houses-outside-the-clock', kits: ['gallery', 'stair'], setting: 'great-house' }, { id: 'the-family-on-paper', kits: ['stair'], setting: 'vertical-capital' },
+  { id: 'a-guest-for-winter', kits: ['gallery'], setting: 'great-house' }, { id: 'houses-of-the-high-loom', kits: ['loom'], setting: 'loom-command' }, { id: 'attention-to-the-ordinary', kits: ['loom', 'lagoon'], setting: 'loom-command' },
   { id: 'the-salt-before-names', kits: ['lesson', 'drybed'], setting: 'salt-town' },
   // Planned campaigns set on worlds whose kit is ready.
   { id: 'route-below-the-number', kits: ['stair'], setting: 'vertical-capital' }, { id: 'no-quarter-on-paper', kits: ['stair'], setting: 'vertical-capital' }, { id: 'the-partition-of-commons', kits: ['stair', 'yard'], setting: 'vertical-capital' },
   { id: 'a-cargo-of-office-hours', kits: ['drybed'], setting: 'salt-town' }, { id: 'a-seal-on-forwarding', kits: ['drybed'], setting: 'salt-town' },
   { id: 'the-token-kept-safe', kits: ['lagoon'], setting: 'canal-court' }, { id: 'previous-occupants', kits: ['lagoon', 'refuge'], setting: 'canal-court' }, { id: 'the-public-rate', kits: ['lagoon', 'loom'], setting: 'canal-court' },
   { id: 'a-measure-of-return', kits: ['rootfold'], setting: 'longwick-hollow' }, { id: 'the-seats-we-make', kits: ['rootfold'], setting: 'longwick-hollow' }, { id: 'a-bridge-every-season', kits: ['rootfold'], setting: 'longwick-hollow' },
+  { id: 'the-anchorage-without-a-door', kits: ['gallery'], setting: 'great-house' }, { id: 'a-better-use-of-hours', kits: ['gallery'], setting: 'great-house' }, { id: 'the-first-houses-time', kits: ['gallery'], setting: 'great-house' }, { id: 'light-from-an-unsigned-room', kits: ['gallery'], setting: 'great-house' },
+  { id: 'a-hangar-without-credit', kits: ['yard'], setting: 'ship-yard' }, { id: 'three-ways-to-close-a-yard', kits: ['yard'], setting: 'ship-yard' }, { id: 'the-quiet-tow', kits: ['yard'], setting: 'ship-yard' }, { id: 'the-work-of-leaving', kits: ['yard'], setting: 'ship-yard' },
+  { id: 'the-fourth-route-hearing', kits: ['loom'], setting: 'loom-command' }, { id: 'an-authority-to-abstain', kits: ['loom'], setting: 'loom-command' }, { id: 'when-the-chair-is-empty', kits: ['loom'], setting: 'loom-command' }, { id: 'a-prediction-on-someones-shift', kits: ['loom'], setting: 'loom-command' },
+  { id: 'first-contact-at-sedge-current', kits: ['lull'], setting: 'sorted-shore' }, { id: 'touch-before-translation', kits: ['lull'], setting: 'sorted-shore' }, { id: 'where-a-yes-comes-from', kits: ['lull'], setting: 'sorted-shore' },
+  { id: 'terms-of-being-carried', kits: ['refuge'], setting: 'tidy-camp' }, { id: 'among-borrowed-voices', kits: ['refuge'], setting: 'tidy-camp' },
+  { id: 'the-council-of-empty-rooms', kits: ['lesson'], setting: 'open-school' }, { id: 'hearing-with-an-empty-chair', kits: ['lesson'], setting: 'open-school' },
+  { id: 'rates-after-the-tide', kits: ['lagoon'], setting: 'canal-court' },
+  { id: 'dues-before-dawn', kits: ['rootfold'], setting: 'longwick-hollow' },
+  { id: 'the-spare-flight', kits: ['watch'], setting: 'night-watch-base' }, { id: 'training-on-a-borrowed-wing', kits: ['watch'], setting: 'night-watch-base' },
 ]);

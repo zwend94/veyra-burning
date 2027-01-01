@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'canal-court', title: 'Canal court', bounds: [-34, -8, 34, 50],
+  id: 'canal-court', title: 'Canal court', bounds: [-34, -8, 34, 50], assetBytes: 1_030_000,
   rows: [
     // Far bank. The canal runs along X from z = -2.5 to 6.4; a world brings the water.
     ...[-25, -15, -5, 5, 15, 25].map(x => ['lagoon-palace-front', x, -13]), ...[-20, -12, 12, 20].map(x => ['lagoon-quay', x, -4.9]),
