@@ -144,3 +144,5 @@ P0 mobile helm layout candidate: verified existing Tier V and VI portrait panel 
 Dormant expansion readiness candidate #642: enforce owner-scoped measured resource ceiling on detail acquisitions after mount and pass cancellation to existing library. No expansion world is activated. Future actual world/device acceptance remains required.
 
 Historical flagship optional training (#641): actual Inventory filter/search over isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint; fresh staged desktop and touch routes include retry, Continue and skip. Not full interactive mechanic coverage.
+
+Fleet expansion #630: first two authored Veyran offensive corvettes operational, with distinct interception and armored assault roles. This advances the 50-vessel attack roster only 2 of 50 and preserves Tier VI strategic storage. Source and staged actual desktop/touch purchase, fit, dock, crew, helm, combat, save/Continue and departure verified; remaining 48 hulls not delivered.

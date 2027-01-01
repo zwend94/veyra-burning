@@ -708,3 +708,9 @@ Five optional inventory lessons require actual quickslot, remedy, supply pack an
 ## Uncounted Run historical practice — #641
 
 Fresh desktop exact 88313af7 and genuine landscape touch same runtime (supplemental fixture only) PASS, zero errors. Physical manifest alternative uses native Inventory filters/search/list on four original temporary issued stock definitions, journal Show on map and deck waypoint. Wrong waypoint and search/close alone rejected; same old ordinary RPG and cargo snapshots across checkpoints; Retry, Continue and direct deck Skip keep unpaid grant, zero credits and stock Kestrel. Ordinary #631/#632 practice hooks preserved. Fixtures and three PNGs committed; no physical-device or entire prologue completion claim. Exact combined hosted gates required.
+
+## Veyran attack corvette activation — #630
+
+Needlewatch and Wardstone are independently purchasable (225k/255k), fit out distinct offensive profiles, and extend existing authoritative helm, fleet and Format-2 state; 18 owned hulls, 81 lower-capital ledger assignments in TierVI native fixture. Actual staged desktop and genuine touch both hulls passed real purchase, fit, chart travel/dock, crew/service, occupied helm, primary/secondary, motion, Continue preserves both owned IDs/98 stores/fitted mod/locker, and departure; staged earned chapter/credits and target, touch walk uses existing keyboard route helper. Exact recovered runtime 87768b0c, evidence-only tree 6cf8ca5f for hosted runs. See QA evidence. No 50-vessel, natural fresh campaign or physical hardware claim.
+
+#630 release remediation: exact CI53082989806 two stale native expectations corrected without runtime change. All18 deployment/Format2 and role-specific max across original and new hulls pass focused native. Fresh exact CI follows; original failed logs retained.
