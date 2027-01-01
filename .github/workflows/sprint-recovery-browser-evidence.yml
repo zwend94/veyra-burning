@@ -13,8 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: services-desktop, revision: 4f1a9ce7309a2a5bc6f1c15df5ebe4806d0580c2, tree: 7ef14d46a891d4ec46872abea450b8eb6b5fb44e, kind: services, profile: desktop}
-          - {id: services-phone, revision: 4f1a9ce7309a2a5bc6f1c15df5ebe4806d0580c2, tree: 7ef14d46a891d4ec46872abea450b8eb6b5fb44e, kind: services, profile: phone}
+          - {id: gait-desktop, revision: 7b6eeaa0111131182fcc329d80c632ac68377525, tree: 89cc08be9f37b014ef82a30a3ad44b8cf913d8b2, kind: gait, profile: desktop}
+          - {id: faction-combined-desktop, revision: b01489043599d8e54ff6c99e5186b4ccdc58a5e9, tree: b75d13b6cc05b9bbebbb3e0670f0af3f995d2f3e, kind: faction, profile: desktop}
+          - {id: gait-phone, revision: 7b6eeaa0111131182fcc329d80c632ac68377525, tree: 89cc08be9f37b014ef82a30a3ad44b8cf913d8b2, kind: gait, profile: phone}
+          - {id: faction-combined-phone, revision: b01489043599d8e54ff6c99e5186b4ccdc58a5e9, tree: b75d13b6cc05b9bbebbb3e0670f0af3f995d2f3e, kind: faction, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,6 +49,7 @@ jobs:
             services) node tests/tutorial-exercises.mjs && NO_SHOTS=1 node tests/wayfarer-services-save.cjs "$PROFILE" ;;
             baseline) node tests/capital-interior-decoupling.cjs "$PROFILE" "ci-results/capital-interior-$PROFILE.json" ;;
             film) VB_OPENING_FRAMES=1 node tests/prologue-motion.cjs "$PROFILE" ;;
+            gait) node tests/animation.mjs && node tests/animation-player.cjs "$PROFILE" ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
