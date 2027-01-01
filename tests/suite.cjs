@@ -103,6 +103,7 @@ LIST.push(...['desktop','phone'].map(device=>['prologue-projectile-'+device,'pro
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);
+LIST.push(...['desktop','phone'].map(profile=>['render-lifecycle-static-city-'+profile,'render-lifecycle-static-city.cjs',profile,'360']));
 LIST.push(['node-gpu-sweep', 'gpu-sweep.mjs']);
 LIST.push(['node-surface-overlaps','surface-overlaps.mjs'],['node-pack-surface','pack-surface.mjs']);
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);

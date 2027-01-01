@@ -184,6 +184,8 @@ Historical Phase IV (#666) adds optional actual incoming-shot absorption and tim
 
 Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
 
+Offworld city resource dormancy (#664) advances P0/milestone 13: losslessly pack 279 explicitly authored immutable static attributes only while hidden, restore exact buffers before city render, native 27.09 MiB backing reduction and identical original geometry/collision/actor fingerprints. Actual paired desktop/touch and same-runner sequential desktop pass; normal unforced software heap still varies and exceeds 170 MiB on some routes. Device-specific physical performance remains open; no gameplay/fidelity degradation or ceiling relaxation.
+
 
 Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
 
