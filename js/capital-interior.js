@@ -6,6 +6,7 @@ import { THREE, Kit, mats, rng, scratchKits, textTexture } from './core.js';
 import { acquireAsset } from './asset-library.js';
 import { deckPlan } from './capital-minimap.js';
 import { captainHelmLayout } from './capital-viewport.js';
+import { ATTACK_CAPITAL_DEFS } from './attack-capital-definitions.js';
 
 const BAND = 5.2, MODULE = 4, DARK = 0x34312f, PALE = 0xb5ab97, STEEL = 0x8c949c, DECKPLATE = 0x57534e, SPACE = 0x0c1c30;
 const CRATES = [0x9a5438, 0x2f6b75, 0xc0a878, 0x6e4f66, 0x7a2f2f, 0x6f7784], LEAF = [0x4f7a4a, 0x6f8f45, 0x3f6b56, 0x8a9a52];
@@ -334,6 +335,38 @@ function dressRoom(K, room, S, doors) {
   }
 }
 
+// Manufacturer-specific structural portal profiles within the existing 8 m
+// clear corridor. All additions are above human height; preserve doors, spots,
+// routes, collision and the one batched Kit mesh per section.
+function regionalPortal(K,x,fy,z,S) {
+  const box=(u,y,w,h,c,o)=>K.box(x+u,fy+y,z,w,h,.44,c,o);
+  const lit=(u,y,w,h)=>box(u,y,w,h,S.accent,{glow:1.2});
+  const bar=(u,y,v,Y,w,c)=>K.box(x+(u+v)/2,fy+(y+Y)/2,z,Math.hypot(v-u,Y-y),w,.44,c,{rz:Math.atan2(Y-y,v-u)});
+  for(const sign of [-1,1]) {
+    const U=u=>sign*u;
+    switch(S.region) {
+      case 'stepped':
+        box(U(3.25),5.06,1.1,.68,S.rib);box(U(2.65),5.47,1.2,.48,S.trim);lit(U(2.48),5.73,.9,.09);
+        break;
+      case 'ribbed':
+        box(U(3.1),5.08,1.34,.42,S.shade,{rz:-sign*.6});box(U(2.75),5.46,.9,.56,S.rib);box(U(2.15),5.72,.8,.28,STEEL);
+        lit(U(2.22),5.5,.56,.09);break;
+      case 'arched':
+        bar(U(3.48),4.7,U(2.91),5.37,.34,S.rib);bar(U(2.91),5.37,U(1.93),5.72,.31,S.trim);lit(U(1.83),5.58,.66,.08);
+        break;
+      case 'lattice':
+        bar(U(3.48),4.72,U(1.95),5.78,.23,S.rib);bar(U(3.48),5.78,U(2.5),5.12,.18,S.trim);lit(U(2.36),5.67,.26,.14);
+        break;
+      case 'crescent':
+        bar(U(3.54),4.68,U(3.18),5.12,.4,S.trim);bar(U(3.18),5.12,U(2.57),5.5,.4,S.rib);bar(U(2.57),5.5,U(1.8),5.78,.34,S.trim);lit(U(2.23),5.41,.54,.09);
+        break;
+    }
+    if(S.quality>=1)box(U(3.58),4.6,.28,.48,S.trim);
+    if(S.quality>=2)lit(U(3.44),4.61,.09,.24);
+  }
+  box(0,5.78,3.6,.27,S.rib);
+}
+
 function dressPassage(K, room, S) {
   const x = (room.x0 + room.x1) / 2, fy = S.fy, z0 = room.z0 + 3.2, z1 = room.z1 - 3.2, len = z1 - z0;
   if (len < 3) return;
@@ -350,9 +383,9 @@ function dressPassage(K, room, S) {
     const z = Math.min(z1 - .25, Math.max(z0 + .25, z0 + step * i));
     for (const s of [-1, 1]) {
       K.box(x + s * 3.72, fy + 2.5, z, .56, 5, .44, S.rib); K.box(x + s * 3.42, fy + 2.5, z, .05, 3.6, .12, S.accent, { glow: 1.5 });
-      K.box(x + s * 3.25, fy + 5.2, z, 1.35, .42, .44, S.rib, { rz: -s * Math.PI / 4 }); K.box(x + s * 3.6, fy + .3, z, .8, .6, .6, S.shade);
+      if(!S.region) K.box(x + s * 3.25, fy + 5.2, z, 1.35, .42, .44, S.rib, { rz: -s * Math.PI / 4 }); K.box(x + s * 3.6, fy + .3, z, .8, .6, .6, S.shade);
     }
-    K.box(x, fy + 5.72, z, 5.4, .36, .44, S.rib);
+    if(S.region)regionalPortal(K,x,fy,z,S); else K.box(x, fy + 5.72, z, 5.4, .36, .44, S.rib);
     if (i < n) K.box(x, fy + 5.86, z + step / 2, 1.6, .08, step * .55, 0xfff0d8, { glow: 1.15 });
   }
   for (let z = z0; z < z1 - .2; z += 1.1) K.box(x, fy + .012, z + .45, 4.6, .024, .8, mix(S.runway, DARK, .25));
@@ -360,8 +393,25 @@ function dressPassage(K, room, S) {
   for (const z of [z0 + .5, z1 - .5]) for (let i = 0; i < 9; i++) K.box(x - 2.2 + i * .55, fy + .045, z, .28, .014, .7, i % 2 ? DARK : 0xd8a32f);
 }
 
+// Clear, metric directional directories from the actual native deck, not
+// hardcoded labels. Both faces use the same atlas entry and share one mesh.
+export function capitalHallDirectory(plan) {
+  const chain=[...plan.rooms].sort((a,b)=>b.z1-a.z1);
+  const bridge=chain.find(r=>r.kind==='bridge'),bay=chain.find(r=>r.kind==='bay');
+  if(!bridge||!bay)return [];
+  const center=r=>(r.z0+r.z1)/2;
+  return chain.flatMap((r,i)=>{
+    if(!r.corridor||r.z1-r.z0<7)return [];
+    const fore=chain.slice(i+1).find(q=>!q.corridor),aft=chain.slice(0,i).reverse().find(q=>!q.corridor);
+    if(!fore||!aft)return [];
+    const z=center(r),x=(r.x0+r.x1)/2;
+    const f=Math.round(Math.abs(z-center(bridge))),a=Math.round(Math.abs(z-center(bay)));
+    const text=[`FORE: ${fore.label} | BRIDGE ${f} m`,`AFT: ${aft.label} | HANGAR ${a} m`].join('\n');
+    return [-1,1].map(side=>({text,x:x+side*2.98,z,ry:-side*Math.PI/2,y:2.5,w:3.8,h:.95,passage:r.id,fore:fore.id,aft:aft.id,bridgeDistance:f,hangarDistance:a}));
+  });
+}
 // One atlas and one mesh carry every wayfinding sign aboard.
-function signBoards(plan, fy, color) {
+function signBoards(plan, fy, color, directories=[]) {
   if (typeof document === 'undefined') return null;
   const chain = [...plan.rooms].filter(r => !r.corridor).sort((a, b) => b.z1 - a.z1), boards = [];
   for (let i = 0; i + 1 < chain.length; i++) {
@@ -369,6 +419,7 @@ function signBoards(plan, fy, color) {
     boards.push({ text: chain[i + 1].label, x: (chain[i].x0 + chain[i].x1) / 2, z: (i === 0 ? chain[0].z0 : chain[i].z0) + .66, ry: 0 });
     boards.push({ text: chain[i].label, x: (chain[i + 1].x0 + chain[i + 1].x1) / 2, z: (chain[i + 1].kind === 'quarterdeck' ? chain[i + 1].z1 - 3 : chain[i + 1].z1) - .66, ry: Math.PI });
   }
+  boards.push(...directories);
   if (!boards.length) return null;
   const names = [...new Set(boards.map(b => b.text))], canvas = document.createElement('canvas');
   canvas.width = 512; canvas.height = 64 * names.length;
@@ -378,13 +429,14 @@ function signBoards(plan, fy, color) {
     ctx.fillStyle = '#10141d'; ctx.fillRect(0, i * 64, 512, 64);
     ctx.fillStyle = color; ctx.fillRect(0, i * 64 + 58, 512, 4);
     ctx.fillStyle = '#f2ede0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 40px "Saira Condensed","Arial Narrow",sans-serif';
-    ctx.fillText(name.toUpperCase(), 256, i * 64 + 31, 470);
+    if(name.includes('\n')) { ctx.font='800 23px "Saira Condensed","Arial Narrow",sans-serif'; name.toUpperCase().split('\n').forEach((line,n)=>ctx.fillText(line,256,i*64+17+n*26,470)); }
+    else ctx.fillText(name.toUpperCase(), 256, i * 64 + 31, 470);
   });
   const position = [], uv = [];
   for (const b of boards) {
-    const i = names.indexOf(b.text), top = 1 - i / names.length, bottom = 1 - (i + 1) / names.length, c = Math.cos(b.ry);
-    const q = [[-2.6, 0, 0, bottom], [2.6, 0, 1, bottom], [2.6, .65, 1, top], [-2.6, 0, 0, bottom], [2.6, .65, 1, top], [-2.6, .65, 0, top]];
-    for (const [u, v, s, t] of q) { position.push(b.x + u * c, fy + 6.55 + v, b.z); uv.push(s, t); }
+    const i = names.indexOf(b.text), top = 1 - i / names.length, bottom = 1 - (i + 1) / names.length, c = Math.cos(b.ry), sin=Math.sin(b.ry), w=(b.w??5.2)/2,h=b.h??.65;
+    const q = [[-w, 0, 0, bottom], [w, 0, 1, bottom], [w,h,1,top], [-w,0,0,bottom], [w,h,1,top], [-w,h,0,top]];
+    for (const [u, v, s, t] of q) { position.push(b.x + u * c, fy + (b.y??6.55) + v, b.z-u*sin); uv.push(s, t); }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -421,7 +473,8 @@ export function propRows(berth) {
 export function createCapitalInterior({ berth, quality = () => 1, acquire = acquireAsset }) {
   const { cap, pl, id } = berth, dock = cap.dock, fy = dock.floorY, plan = deckPlan(berth), palette = berth.palette;
   const group = new THREE.Group(); group.name = 'capital fit-out'; cap.group.add(group);
-  const accent = palette.g;
+  const accent = palette.g, region=ATTACK_CAPITAL_DEFS[id]?.style;
+  const directories=region?capitalHallDirectory(plan):[];
   const chain = [...plan.rooms].sort((a, b) => b.z1 - a.z1);
   const rooms = chain.filter(r => r.kind !== 'bay');
   const rows = propRows(berth), helm = captainHelmLayout(berth);
@@ -435,7 +488,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
   };
   function styleOf(room, index) {
     const r = rng(hash(id + ':' + index)), { theme } = themeOf(room), tint = theme.tint == null ? palette.a : mix(theme.tint, palette.a, .22);
-    return { fy, theme, last: null, used: new Set(), rand: r, pick: n => Math.floor(r() * n),
+    return { fy, theme, region, quality:quality(), last: null, used: new Set(), rand: r, pick: n => Math.floor(r() * n),
       accent, panel: tint, soft: mix(tint, 0xece7da, .2), wall: mix(palette.b, tint, .45), upper: mix(palette.c, tint, .55),
       shade: mix(palette.c, DARK, .35), rib: mix(mix(palette.b, PALE, .4), DARK, .22), trim: palette.t, runway: mix(tint, DECKPLATE, .55) };
   }
@@ -489,7 +542,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
     }
   });
 
-  const signs = signBoards(plan, fy, '#' + new THREE.Color(accent).getHexString());
+  const signs = signBoards(plan, fy, '#' + new THREE.Color(accent).getHexString(),directories);
   if (signs) group.add(signs.mesh);
 
   const local = new THREE.Vector3();
@@ -514,7 +567,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
     if (signs) signs.mesh.visible = any;
   }
   return {
-    group, sections, rows, plan, update,
+    group, sections, rows, plan, update, directories,
     get ready() { return Promise.all(loading); },
     dispose() {
       if (disposed) return;
