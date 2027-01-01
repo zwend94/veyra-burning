@@ -11,6 +11,14 @@ How authored animation is made, played and checked. The character models and the
 
 A prototype: nobody else is affected. In play Odessa stands, so her `walk` is checked by posing her rig. `sit` and `sitTalk` are checked in the game on a Slack Hawser patron who is given the set for the test only; no patron performs in play. Verification is software WebGL only; no phone or GPU has run it.
 
+## Player locomotion
+
+Player foot phase follows the distance actually moved after collision resolution. It uses forward, sideways and reverse displacement in the rig’s facing frame. At a steady pace the support ankle travels backward by the same distance as the root travels forward. The existing two-bone solver preserves the joint lengths, with extra stance width and lower foot pitch during a strafe. Airborne feet tuck on ascent and reach toward the ground on descent. The landing bend reads the existing impact speed. The dash interrupts the gait and eases into a balanced pose while the movement controller owns the dash itself.
+
+The change reuses the native character rig, gait poses and two-bone solver. The CC0 library supplies upper-body clips and its retarget drops foot and root channels, so it cannot drive these contact calculations. No new clip or asset is required.
+
+`node tests/animation.mjs` compares stance contact against the shared reference gait and checks teleport, jump and landing transitions. `node tests/animation-player.cjs desktop` and `phone` run the live controls on the Halden apron and report motion and renderer counters. Passing `record` captures the live rig on a simple grid for inspection.
+
 ## What a clip may move
 
 `js/anim-player.js` blends a clip over the procedural pose inside `animatePerson`, and after `posture()` for the crowd.
@@ -33,6 +41,12 @@ A change of clip starts from the pose on screen. Resting clips cross in 0.8 to 0
 | Ultra | 60 m | Same |
 
 Outside that range a person keeps the procedural pose. State is one small record per performer; there are no GPU resources, downloads or saved fields.
+
+## Wasp rider contact
+
+The rider uses both grips and footpeg tops defined by the Wasp hull builder. The existing two-bone solve holds wrists and ankles at those points through roll. The torso leans into the reach and banks against the turn. The last seated pose eases out on the ordinary dismount. No changes to boarding, flight, steering, landing or saving are needed.
+
+[Watch the live Wasp bank](evidence/wasp-rider/wasp-rider.mp4). The native rig check covers both bank limits with the real Wasp boarding offset (not the skycar offset) and verifies that the last seated contact pose clears on ordinary dismount. The desktop and touch Chromium checks boarded through the real prompt, banked through flight input and used Set down to return to normal foot control. Wrist and ankle target errors stayed below a millimetre in the sampled frames. The touch bank sampled 147 draw calls, 639,536 triangles, 152 geometries and 25 textures. The pose reuses the hull and rig buffers.
 
 ## Free sources first
 
@@ -107,3 +121,30 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 - **Not done:** other named people, interior patrons, other places' crowds, hands and wrists (the rig has none), props such as a slate in Odessa's hand (equipment geometry belongs to that work), a physical device.
 - **Ready to integrate:** the authoring scripts, the playback layer, and the Odessa and Halden prototypes, subject to the owner's approval.
 - **Still to do, none of it blocking the prototypes:** a look on a physical phone and GPU; interior patrons (the obvious use for `sit` and `sitTalk`); other named people; other places' crowds; more gestures.
+
+### Player locomotion evidence
+
+[Recorded forward movement, sprint, strafe, reverse, jump and dodge](evidence/player-locomotion/player-locomotion.mp4). The studio view shows the in-game rig driven by desktop controls, with its horizontal position held in the camera frame. The Halden runs used Chromium's software renderer. The phone viewport used the touch joystick and action controls. Both profiles covered all six input sequences without page errors. Paired runs on the parent reproduced the same movement distances and peak speeds.
+
+| Halden sample | Draw calls | Triangles | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop, parent | 196 | 1,093,337 | 180 | 38 |
+| Desktop, candidate | 169 | 1,129,337 | 154 | 55 |
+| Phone, parent | 153 | 848,380 | 154 | 43 |
+| Phone, candidate | 180 | 829,915 | 180 | 26 |
+
+These are final-frame scene counters from separate runs. They include streamed world and crowd resources and fluctuate across reloads. The gait adds one small CPU-side record to the player rig and allocates no geometry or texture. Native measurements covered steady contact on a level surface. Explicit same-zone placements reset continuity using the existing deck placement epoch; moved hull rendering cannot introduce fake gait, and ordinary grounded gravity contacts no longer overwrite landing compression before its natural decay. Physical devices, highly uneven terrain and turning at obstacles need additional visual review.
+
+
+### Player weapon and injury reactions
+
+The player pose reads actual shot heat together with the existing cooldown. This keeps aim, dry fire and weapon selection from producing false recoil. A short hand arc passes the holster during aim-in and aim-out. After overheating, the gun drops to a lower two-handed hold until normal cooling restores readiness. The game uses heat instead of a firearm magazine, so this is a cooling reaction. A timed health loss drives the existing stagger layer for the player, with a graded return to stance. Weapons, projectiles, Hush effects, controls, combat clocks and save records retain their normal authority.
+
+[Recorded aim, recoil, cooling, stagger and holster](evidence/player-combat/player-combat.mp4). The browser fixture witnessed an actual Sidearm projectile, the original 0.17 s fire cooldown, full cooling recovery and the existing damaging-hit path. It stages the heat bar near its limit and supplies a hit through the game's damage method.
+
+| Halden sample | Draw calls | Triangles | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop after weapon and injury sequence | 175 | 1,071,686 | 164 | 38 |
+| Touch viewport after weapon and injury sequence | 155 | 755,611 | 156 | 26 |
+
+`node tests/animation-player.cjs desktop combat` or `phone combat` reproduces the checks. These software Chromium measurements include ambient scene resources.
