@@ -39,6 +39,35 @@ export function compactWaterlineInfantry(group) {
   }
   return compactRigidParts(group,parts,'Waterline rigid-joint infantry',2.8);
 }
+
+// Central Halden's named actors use the same opaque thirteen-piece rigid-joint
+// hierarchy as the deep-city cast. Batch only the compatible body meshes,
+// retaining dialogue, gear, glow, shadows and the existing procedural animator.
+const namedCivilianBatches=new WeakMap();
+export function syncNamedCivilian(group) {
+  if(!group || namedCivilianBatches.has(group)) return namedCivilianBatches.get(group)||null;
+  const j=group?.userData?.j;
+  if(!j || group.userData.figure || group.userData.cloth || !group.children[0]?.visible) return null;
+  const parts=[];
+  for(const name of BODY_JOINTS){
+    const joint=j[name], meshes=joint?.children.filter(m=>m.isMesh && m.material===figureMat);
+    if(!joint?.visible||meshes?.length!==1)return null;
+    const m=meshes[0];
+    if(!m.visible || !m.castShadow || !m.receiveShadow || m.isSkinnedMesh || m.geometry.index ||
+      Object.keys(m.geometry.attributes).sort().join()!=='color,normal,position' ||
+      Object.values(m.geometry.attributes).some(a=>a.itemSize!==3||a.normalized||a.count!==m.geometry.attributes.position.count||!(a.array instanceof Float32Array)))return null;
+    parts.push(m);
+  }
+  let disposed=false;
+  const release=compactRigidParts(group,parts,'Halden named-rig batch',1.7);
+  const bounded=()=>{if(disposed)return;disposed=true;namedCivilianBatches.delete(group);release();};
+  namedCivilianBatches.set(group,bounded);
+  return bounded;
+}
+export function clearNamedCivilian(group) {
+  const release=namedCivilianBatches.get(group); if(release) release();
+}
+
 function compactRigidParts(group,parts,name,radius) {
   const count = parts.reduce((n,m) => n+m.geometry.attributes.position.count,0);
   const geometry = new THREE.BufferGeometry();

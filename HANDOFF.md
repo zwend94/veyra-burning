@@ -807,3 +807,11 @@ Visual-stack reconciliation: source/test blobs retained from exact previous reco
 ## Dormant galactic kit stack — #638/#639/#644
 
 Preserve author model bytes, 12 shards and 12 environments, 273 tier files (91 models, 12.5 MiB). Native root combined tree a9f832952d4b1ba8160b30c16ffad32faa01c8b8 tested on #642 budget enforcement: all 12 scoped Low/Medium/High/Low, rapid change cancellation, close during detail load, and Low-only refusal; measured largest 1330 of 1904 KiB, per-package candidate budgets only. No base catalogue IDs or world activation; Vercel excludes expansions and authoring tools. #638/#639 exact independent native passes 87/183 assets; preserve all earlier native/browser registrations. #636 free tooling independent synthetic 8 refused/no writes, 4 accepted, no downloads. Exact hosted candidate checks required per slice.
+# Current scoped checkpoint — 2027-01-01 named Halden rig batching
+
+Branch `fix/halden-rig-render-batch`, scoped to `js/crowd.js`, `js/kh-cast-render.js`, `tests/halden-rig-batch.mjs` and suite registration. Main is current at `5c748d5` after the Wayfarer travel checkpoint. This batch does not edit or replace the static-city dormancy work in PR #664 or Wayfarer/prologue/attack work in PRs #659–662.
+
+- Compatible nearby named Halden rigs now share one guarded opaque body batch while preserving their thirteen original rigid joints, procedural animation, dialogue, gear and shadow paths.
+- The batch activates only for compatible rigs near the player, releases at the existing 125 m hysteresis/visibility boundary, is repeat-safe and has no save or gameplay state.
+- Focused native, civilian, animation and Odessa phone evidence passes. A staged 844×390 Low Halden workshop sample changed from 293 renderer calls/216.6 MiB to 279 calls/206.0 MiB in the software Chromium fixture. The 293-call before and 279-call after values are not a fixed `budget.cjs` pass or physical-device frame-rate claim.
+- Next: run the exact CI-registered integration suite, obtain matched hosted desktop/touch evidence, and record the exact branch SHA and test verdict before requesting integration.
