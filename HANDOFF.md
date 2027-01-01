@@ -712,3 +712,7 @@ Fresh desktop exact 88313af7 and genuine landscape touch same runtime (supplemen
 ## Veyran attack corvette activation — #630
 
 Needlewatch and Wardstone are independently purchasable (225k/255k), fit out distinct offensive profiles, and extend existing authoritative helm, fleet and Format-2 state; 18 owned hulls, 81 lower-capital ledger assignments in TierVI native fixture. Actual staged desktop and genuine touch both hulls passed real purchase, fit, chart travel/dock, crew/service, occupied helm, primary/secondary, motion, Continue preserves both owned IDs/98 stores/fitted mod/locker, and departure; staged earned chapter/credits and target, touch walk uses existing keyboard route helper. Exact recovered runtime 87768b0c, evidence-only tree 6cf8ca5f for hosted runs. See QA evidence. No 50-vessel, natural fresh campaign or physical hardware claim.
+
+## Optional Ashwater defensive footwork
+
+Existing tally branch, no new enemies/rewards/assets. Native real dodge requires >=1 m dash displacement, guard sustained >=.3 s borrowed blade stance; walking, gun aim, brief guard and modal time do not count. Native prologue/starting credits/shipboard pass. Hosted exact runtime6f8730ed (bec44a42) desktop/touch ordinary input, Retry/Continue, mandatory original defense and Skip pass. No ordinary campaign equipment/credits change. Actual fixture staged Ashwater phase; not natural entire prologue or hardware.
