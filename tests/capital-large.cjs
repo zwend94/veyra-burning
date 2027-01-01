@@ -4,8 +4,8 @@
 const path=require('path');
 const touch=process.argv[2]==='phone';
 const hull=process.argv[3] || 'horizon';
-const fullRoute=hull==='horizon';
-const tag=['capital-large',touch?'phone':'desktop',...(fullRoute?[]:[hull])].join('-');
+const fullRoute=hull==='horizon'||process.argv.includes('full'), strategic=hull==='sovereign-carrier';
+const tag=['capital-large',touch?'phone':'desktop',...(hull==='horizon'?[]:[hull])].join('-');
 require('./lib.cjs').run(async p=>{
   const run=s=>p.sim(s,1/30),pause=ms=>p.waitForTimeout(ms);
   const click=async l=>{await(touch?l.tap():l.click());await pause(230);};
@@ -38,11 +38,12 @@ require('./lib.cjs').run(async p=>{
     const definition=capitalDefinition(id);
     if(!definition)throw new Error('Unknown capital hull '+id);
     const { name, price, tier }=definition;
-    const prerequisite={frigate:'pathfinder',cruiser:'horizon',carrier:'sanctuary'}[CAPITAL_REQUIRES[tier]];
+    const prerequisite={frigate:'pathfinder',cruiser:'horizon',carrier:'sanctuary',dreadnought:'colossus'}[CAPITAL_REQUIRES[tier]];
     window.R=await import('/js/rpg.js');
     const {G}=VB;
     G.story=99;G.flags.orbit=G.flags.flown=1;G.credits=price+50000;
     G.flags.capitalFleet={owned:prerequisite?{[prerequisite]:{owned:true}}:{}};
+    if(id==='sovereign-carrier')for(const ref of ['sentinel','resolute'])G.flags.capitalFleet.owned[ref]={owned:true};
     VB.missions.start();R.addItem('medkit',3);VB.spawnAt('cinder','space');
     return {name};
   },hull);
@@ -66,8 +67,57 @@ require('./lib.cjs').run(async p=>{
   await p.waitForSelector('.char');await pause(260);await key('tab-inventory');await key('inv-f-capital');await key('cl-stow-bmedkit');
   p.ok(await p.evaluate(id=>VB.G.flags.capitalLockers?.[id]?.bag?.[0]?.id==='medkit',hull),'medkit stored in the ship locker');
   await key('close');await run(.3);
-  let arrivalZone='space';
-  if(fullRoute){
+  let arrivalZone='space',strategicShuttle=null;
+  if(strategic){
+    const openSquadron=async()=>{
+      await to('briefCapitalHangar','Open your .* hangar');await act();await key('tab-squadron');
+    };
+    const board=async(id)=>{
+      await key('open-'+id);
+      await key('board-capital-'+id);
+      await p.waitForFunction(id=>VB.G.flags.capitalFleet.active===id&&VB.G.mode==='foot'&&!VB.G.crossing,id,{timeout:30000,polling:100});
+      await p.settleScene();
+      p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.vehicles.filter(v=>v.owned).length===1),'walkable target and one personal craft');
+      p.ok(await p.evaluate(()=>!document.querySelector('.screen.sheeted')&&!document.body.classList.contains('modal')&&!VB.G.frozen),'transferring closes the old Hangar surface and releases controls');
+    };
+    await openSquadron();
+    const commission=p.locator('.sheet [data-k="commission-fighter-sovereign-carrier"]');
+    await commission.locator('..').getByRole('combobox',{name:'Owned fighter'}).selectOption('kestrel');
+    await key('commission-fighter-sovereign-carrier');
+    strategicShuttle=await p.evaluate(()=>VB.G.flags.capitalCommand.hulls['sovereign-carrier'].wing.find(f=>f.craft==='kestrel').id);
+    await key('open-sentinel');
+    const assign=p.locator('.sheet [data-k="assign-sentinel"]');
+    await assign.locator('..').getByRole('combobox',{name:'Commanding ship'}).selectOption({label:fixture.name});
+    await key('assign-sentinel');
+    p.ok(await p.evaluate(()=>VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.commander==='sovereign-carrier'&&link.stowed)),'existing corvette commissioned into storage at no cost');
+    const prior=await p.evaluate(()=>{
+      const v=VB.G.vehicles.find(q=>q.owned);v.hull=v.hullMax*.73;v.missiles=Math.max(0,v.missiles-1);return {hp:v.hull/v.hullMax,missiles:v.missiles,credits:VB.G.credits,id:VB.G.flags.capitalCommand.hulls['sovereign-carrier'].wing.find(f=>f.craft==='kestrel').id};
+    });
+    // Sentinel is already selected after the real assignment; do not click Open twice.
+    await key('board-capital-sentinel');
+    await p.waitForFunction(()=>VB.G.flags.capitalFleet.active==='sentinel'&&!VB.G.crossing,null,{timeout:30000,polling:100});
+    await p.settleScene();
+    const sameCraft=()=>p.evaluate(prior=>{
+      const v=VB.G.vehicles.find(q=>q.owned);
+      const r=VB.G.flags.capitalCommand.hulls[VB.G.flags.capitalFleet.active].wing.find(f=>f.craft==='kestrel');
+      return VB.G.api.dockedAt()==='owned-capital-berth'&&Math.abs(v.hull/v.hullMax-prior.hp)<.001&&v.missiles===prior.missiles&&VB.G.credits===prior.credits&&r.id===prior.id&&r.hp===.73;
+    },prior);
+    p.ok(await sameCraft(),'boarding subordinate retains current craft damage, ordnance and credits');
+    p.ok(await p.evaluate(()=>!document.querySelector('.screen.sheeted')&&!document.body.classList.contains('modal')&&!VB.G.frozen),'boarding subordinate closes the originating Hangar surface and releases controls');
+    await p.shot(tag+'-subordinate');
+    await openSquadron();await board(hull);
+    p.ok(await sameCraft(),'return to Sovereign preserves craft and ownership');
+    p.ok(await p.evaluate(()=>VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.stowed)),'return keeps stored assignment');
+    await to('briefCapitalHelm','Take the helm');await act();await run(.5);
+    p.ok(await p.locator('.helm-panel').isVisible(),'actual grand physical captain helm occupied');
+    await p.shot(tag+'-helm');await measure('Sovereign helm');
+    if(touch)await click(p.getByRole('button',{name:'Leave the wheel'}));else await act();
+    await run(.5);await to('briefCapitalNav','Plot a capital passage');await act();await choice(/Jump to Kharuun/i);
+    await p.waitForFunction(()=>VB.G.zone==='kharuun-orbit'&&!VB.G.crossing,null,{polling:100,timeout:30000});
+    await p.settleScene();
+    p.ok(await p.evaluate(()=>VB.G.flags.capitalFleet.owned.sentinel.zone==='kharuun-orbit'&&VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.stowed)),'actual carrier passage transports the held corvette without deploying it');
+    await measure('Sovereign Kharuun bridge');await p.shot(tag+'-bridge');arrivalZone='kharuun-orbit';
+  }else if(fullRoute){
     await to('briefCapitalStores','stores');await act();await run(.3);await measure('stores');
     await key('close');await run(.3);
     await to('briefCapitalHelm','Take the helm');await act();await run(.3);
@@ -80,7 +130,7 @@ require('./lib.cjs').run(async p=>{
       await run(6);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
     }
     await run(4);await p.shot(tag+'-helm');await measure('helm');
-    if(touch)await click(p.getByRole('button',{name:'Hold position'}));else await act();
+    if(touch)await click(p.getByRole('button',{name:'Leave the wheel'}));else await act();
     await run(.5);
     const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
     p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
@@ -101,6 +151,10 @@ require('./lib.cjs').run(async p=>{
   await p.waitForFunction(zone=>VB.G.zone===zone&&VB.G.mode==='foot',arrivalZone,{polling:100,timeout:30000});
   await p.settleScene();await scripts();
   p.ok(await p.evaluate(({hull, arrivalZone})=>VB.G.zone===arrivalZone&&VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.active===hull&&VB.G.flags.capitalLockers[hull]?.bag[0]?.id==='medkit'&&VB.G.credits===50000,{hull,arrivalZone}),'Continue restores the capital ship, its berth and its locker');
+  if(strategic)p.ok(await p.evaluate(id=>{
+    const r=VB.G.flags.capitalCommand.hulls['sovereign-carrier'].wing.find(f=>f.craft==='kestrel'),v=VB.G.vehicles.find(q=>q.owned);
+    return r.id===id&&r.hp===.73&&Math.abs(v.hull/v.hullMax-.73)<.001;
+  },strategicShuttle),'Continue restores the same commissioned personal shuttle identity and hull damage');
   // Beside the berth spawn the parked craft blocks the route pilot's own sight line: walk straight to it.
   p.ok(await p.evaluate(g=>{for(let i=0;i<360&&!/Board/.test(B.prompt());i++){B.face(g[0],g[1]+.4,g[2],.5);B.key('KeyW',true);VB.step(1/30);}B.key('KeyW',false);return /Board/.test(B.prompt());},await pad()),'walked back to the small craft');
   await act();await run(4.3);

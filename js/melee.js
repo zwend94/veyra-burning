@@ -5,6 +5,7 @@ import { inp, down, hit } from './input.js';
 import { flash, sparks, shake } from './fx.js';
 import { COL, hostile, fling, breakGuard } from './combat.js';
 import { eachPerson } from './crowd.js';
+import { protectedCrew } from './capital-crew.js';
 import { addFocus } from './powers.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -88,7 +89,7 @@ function strike() {
     if (kind === 'heavy' && e.type !== 'wisp') fling(e, a.x * 6, 3, a.z * 6, .7, 6, 0);
   }
   let total = n; if (!G.prologueActive) eachPerson(q => {
-    if (total >= form.profile.cap) return;
+    if (protectedCrew(q) || total >= form.profile.cap) return;
     const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), dy = q.y + 1.1 - P.pos.y;
     if (d > S.reach || Math.abs(dy) > 1.8 || (d > .8 && !bladeArcContains((dx * fx + dz * fz) / d, S.arc, form)) || !lineClear(P.pos, b.set(q.x, q.y + 1.1, q.z))) return;
     q.hit(stat('bladeDmg', S.dmg), P); total++; G.hitT = .12; flash(b, .5, col, .1); audio.sfx('hit', { vol: .5 });

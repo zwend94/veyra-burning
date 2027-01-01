@@ -19,7 +19,7 @@ export function canonicalAssetId(id) {
 
 // Leases taken through one mount scope. A refused or failed request holds
 // nothing; a lease arriving after closure or abort is released at once.
-export function createScopedAcquire({ scope, acquire, permits, signal: outer, label = 'package' }) {
+export function createScopedAcquire({ scope, acquire, permits, signal: outer, label = 'package', reserveAsset }) {
   const live = new Map(), sizes = new Map();
   scope.own(() => { for (const lease of [...live.keys()]) lease.release(); });
   async function scoped(id, { signal: own, ...options } = {}) {
@@ -33,7 +33,12 @@ export function createScopedAcquire({ scope, acquire, permits, signal: outer, la
       lease.release();
       throw signal.aborted ? signal.reason : new Error(`Asset unavailable or unmeasured: ${id}`);
     }
-    const held = { ...lease, release() { if (live.delete(held)) lease.release(); } };
+    let releaseBytes;
+    try { releaseBytes = reserveAsset?.(id, lease.bytes); }
+    catch (error) { lease.release(); throw error; }
+    const held = { ...lease, release() {
+      if (live.delete(held)) { try { lease.release(); } finally { releaseBytes?.(); } }
+    } };
     live.set(held, id);
     sizes.set(id, lease.bytes);
     return held;

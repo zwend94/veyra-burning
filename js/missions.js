@@ -1,4 +1,5 @@
 import * as playtestFunding from './playtest-funding.js';
+import { awardStartingCredits } from './starting-credits.js';
 import { manifestOptions } from './first-watch.js';
 import { localCampaignFor } from './universe.js';
 import { missionCueOption } from './mission-cues.js';
@@ -508,9 +509,12 @@ function beginStory(at, announceStart = true) {
 function finishStory() {
   const q = story; story = null;
   G.api.metricMission?.('complete','veyra-main-'+(G.story+1));
-  pay(q.reward); G.rep += 3; if (++G.story === 1) cv.lead();
+  const previousStory = G.story; pay(q.reward); G.rep += 3;
+  let starting = null;
+  if (++G.story === 1) { starting = awardStartingCredits(G, previousStory, commerce.earn); cv.lead(); }
   ui.bundle(() => {
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
+    if (starting !== null) ui.toast(`Starting credits: ${starting.toLocaleString('en-US')} cr`, 'good');
     addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
   });
   q.done?.(); G.api.save(); beginStory();

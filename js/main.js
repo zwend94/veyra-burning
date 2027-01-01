@@ -19,7 +19,7 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
-import { commissionedFighter, keepPilotFighter, recoverPilotSortie, tierLabel } from './capital-command.js';
+import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveParkedShuttle, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
@@ -113,6 +113,7 @@ import { fountainSlip } from './first-watch.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExhibit } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
+import { startingCreditsPreference, prepareStartingCredits } from './starting-credits.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, ITEMS, TREES, DEFS, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
@@ -120,6 +121,7 @@ import { graphicsLevel } from './graphics-quality.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
 import { placeSunShadow } from './shadow-anchor.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
+import { mountHistoricalShipboard } from './prologue-shipboard.js';
 import { acquireAsset, setAssetRenderer } from './asset-library.js';
 import './character-models.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
@@ -151,6 +153,7 @@ const SET = 'veyra-burning-set', cv = document.getElementById('view');
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
 G.quality = graphicsLevel(G.quality); setMaterialTier(G.quality);
+G.startingCredits = startingCreditsPreference(G.startingCredits);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, registered:!!zoneFor(G.zone), quality:G.quality, mode:G.mode}));
@@ -237,9 +240,19 @@ const place = id => findPlace(G.places, id, G.zone);
 const padAt = pl => (pl.pads[0] ? pl : place(pl.home) || place('halden')).pads[0];
 const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < (pl.reach || 156) && Math.abs(p.z - pl.z) < (pl.reach || 156) && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
 const placeAt = p => G.places.find(k => inside(k, p));
+const orbitalPlaceAt = p => {
+  // The owned deck is authoritative when its local body is aboard. In a
+  // scoped world transform the player's P.pos is temporarily orbital.
+  const berth=deck.berth,owned=berth?.pl;
+  if(owned&&G.mode==='foot'&&owned.zone===G.zone){
+    const local=p===P.pos&&deck.aboard&&deck.depth?deck.toDeck(deckPos.copy(p)):p;
+    if(inside(owned,local))return owned;
+  }
+  return placeAt(p);
+};
 // Aboard a ship that has left her berth, the deck and the orbit are two frames (capital-frame.js): who stands
 // where on the deck is asked with the first of these, whichever frame is current.
-const deckPos = V3(), onDeck = () => deck.aboard && deck.depth ? deck.toDeck(deckPos.copy(P.pos)) : P.pos, placeHere = () => (deck.aboard ? deck.berth.pl : placeAt(P.pos));
+const deckPos = V3(), onDeck = () => deck.aboard && deck.depth ? deck.toDeck(deckPos.copy(P.pos)) : P.pos, placeHere = () => (deck.aboard ? deck.berth.pl : orbitalPlaceAt(P.pos));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
@@ -273,8 +286,17 @@ const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
   metricMission: gameplayMetrics.mission,
   buyCapital: (id, facility) => ownedCapital.purchase(id,facility),
-  deployCapital: (id,facility)=>ownedCapital.deploy(id,facility),
-  spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
+  deployCapital: (id,facility)=>{
+    if(fleet.hot||fleet.action)return false;
+    fleet.keep();
+    if(!ownedCapital.deploy(id,facility))return false;
+    // Rebind the one live fleet to the new physical berth before another UI
+    // action or autosave can observe the disposed previous flagship.
+    fleet.update(0,true);
+    return true;
+  },
+  boardStrategicCapital,
+  spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt:orbitalPlaceAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
   touch: () => inp.touch, padAt, contracts: openContracts, npcPos: id => G.npcs[id]?.pos || null, spot(name) { for (const id of ['halden', 'court', 'sump', 'meridian', 'patience', 'cinder', 'hollow', 'anchorage', 'foundry', 'pier', ...ALOFT.map(a => a.id), 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings']) { const s = place(id)?.spots?.[name]; if (s) return V3(s.x, s.y, s.z); } return null; },
@@ -294,7 +316,7 @@ G.api = {
   // can somebody stand within arm's reach of a point at chest height, level with it
   footing(q) { for (let i = 0; i < 9; i++) { const a = i * .785, d = i ? 1.6 : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = groundAt(x, q.y + .4, z); if (Math.abs(g - q.y + 1.1) < 2 && !solid(x, g + 1, z, .35, .8).length) return true; } return false; },
   placeAtPoint: (x, y, z) => placePlayer(x, y, z, P.yaw),
-  playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
+  playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? orbitalPlaceAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
   heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); if(!haldenSanctuary?.talk(id))missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); if(q.merchant)return G.api.shop(q.merchant); if(q.zenithHost&&zenithHostTalk(q))return; missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
   descend: planet => crossing(planetTransit(G.zone, planet, 'arrive')), arrive,
   skipped() { denT = 0; },
@@ -369,7 +391,7 @@ function openWayfarer(q) {
   ui.wayfarer({location:q.label,context:wayfarerContext,resolve:resolveWayfarer,setWaypoint:entry=>{const w=resolveWayfarer(entry);if(!w)return false;G.waypoint=w;ui.toast('Waypoint: '+w.label,'info');return true;},onClose:()=>{G.frozen=false;audio.pause(false);clearEdges();lock();}});
 }
 const showTitle = () => ui.title({ wayfarerTitle: WAYFARER_TITLE_ACCESS ? ()=>ui.wayfarer({context:()=>({touch:inp.touch})}) : null, canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true, startingCredits: startingCreditsPreference(G.startingCredits) }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
@@ -472,6 +494,16 @@ const prologue = createPrologue({
       audio.ambience((page.shot.startsWith('battle-') || ['reveal', 'launch', 'approach', 'arrival'].includes(page.shot)) ? 'space' : 'interior');
     } });
     return () => { cues.close();close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+  },
+  shipboard(config) {
+    resetPreludePilot(); zones.enter('space');
+    const mount=mountHistoricalShipboard({...config,state:G,acquire:acquireAsset,place:q=>{G.api.placeAtPoint(q.x,q.y,q.z);return true;}});
+    if(!mount)return null;
+    const at=mount.spawn(config.stage());
+    if(!at){mount.dispose();return null;}
+    placePlayer(at.x,at.y,at.z,0);audio.ambience('interior');lock();
+    ui.fade(true,0);ui.fade(false,.48);
+    return mount;
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
@@ -588,7 +620,7 @@ function currentCaptainPose() {
   }
   return captainPose;
 }
-const capitalReady=()=>P.alive&&!prologue.active&&!G.crossing&&G.mode==='foot'&&G.zone===capitalLocation(G)&&placeAt(P.pos)?.id===CAPITAL_BERTH;
+const capitalReady=()=>P.alive&&!prologue.active&&!G.crossing&&G.mode==='foot'&&G.zone===capitalLocation(G)&&orbitalPlaceAt(P.pos)?.id===CAPITAL_BERTH;
 function startCapitalHelm() {
   if(capitalHelm.active)return true;
   const why=!capitalReady()?'Board your own ship to take the helm.':missions.hot()?'Finish the urgent part of your assignment before moving the ship.':'';
@@ -602,9 +634,15 @@ function startCapitalHelm() {
 function endCapitalHelm(moved,lost) {
   releaseAll();prompted=null;ui.prompt(null);
   document.body.classList.remove('helming');helmPanel.hide();
-  const pose = !lost ? currentCaptainPose() : null;
+  const berth=ownedCapital.berth;
+  const pose = !lost&&berth===deck.berth&&berth?.pl.zone===G.zone ? currentCaptainPose() : null;
+  // An ordinary helm release is a handoff within the SAME live deck,
+  // not a world-space disembarkation. Restore deck ownership before foot
+  // collision or the first camera frame can see the old orbital anchorage.
+  if(pose){deck.aboard=true;deck.riding=false;deck.free=false;}
   releaseCapitalPlayer(pose);
   if(!pose)return;
+  camera(0);
   G.last=CAPITAL_BERTH;G.lastZone=G.zone;
   if(moved){save();ui.toast(fleet.hot?'The watch fights the ship.':capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
@@ -623,7 +661,7 @@ function towedHome(wasAboard) {
 function openCapitalNavigation() {
   const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
   const helming=capitalHelm.active;
-  if(!helming&&(G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH))return;
+  if(!helming&&(G.zone!==from||G.mode!=='foot'||orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH))return;
   const berth=ownedCapital.berth;if(!berth)return;
   const here=deck.at.clone(),tier=tierLabel(berth.cap.type).toLowerCase();
   releaseAll();document.exitPointerLock?.();
@@ -648,21 +686,21 @@ async function travelOwnedCapital(target) {
   const route=chartedPlanetsFrom(from).find(p=>p.orbit===target);
   if(!route||!CAPITAL_ZONES.includes(target)||target===from||!old||old.zone!==from||
     !P.alive||prologue.active||G.crossing||G.mode!=='foot'||missions.hot()||
-    placeAt(P.pos)?.id!==CAPITAL_BERTH||!v?.owned||!v.parked||v.zone!==from||
+    orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||!v?.owned||!v.parked||v.zone!==from||
     !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2))
     {ui.toast(missions.hot()?'Finish the urgent part of your assignment before a capital passage.':'Capital passage requires your parked spacecraft and a clear shipboard checkpoint.','info');return false;}
   // Every ship that makes the passage eats from the fleet's stores; a fight in progress cannot be left this way.
   const stores=passageSupply(G);
   if(fleet.hot||fleet.action){ui.toast('Not while the ship is in action.','bad');return false;}
   if(capitalSupply(G).now<stores){ui.toast(`The passage needs ${Math.ceil(stores)} stores. Buy more at a shipyard.`,'bad');return false;}
-  const origin={flags:G.flags,ledger:G.flags.capitalFleet,last:G.last,lastZone:G.lastZone,
+  const origin={flags:G.flags,ledger:G.flags.capitalFleet,command:G.flags.capitalCommand,last:G.last,lastZone:G.lastZone,
     craft:v.pos.clone(),rotation:v.q.clone(),velocity:v.vel.clone(),throttle:v.thr,
     feet:P.body.p.clone(),yaw:P.camYaw};
   G.crossing=true;const frozen=G.frozen,safe=G.safe;G.frozen=true;G.safe=true;releaseAll();
   let faded=false,relocated=false;
   try {
     faded=await ui.fade(true,.35);
-    if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||placeAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
+    if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
     if(!await zones.prepare(target)||G.flags!==origin.flags||G.zone!==from||!P.alive)return false;
     if(!ownedCapital.relocate(target)){ui.toast('Private berth unavailable.','info');return false;}
     relocated=true;zones.enter(target);
@@ -678,15 +716,76 @@ async function travelOwnedCapital(target) {
       // A destination lifecycle failure must not strand the player, ship or
       // ownership ledger half-way through a passage. Save only after success.
       G.flags.capitalFleet=origin.ledger;
+      if(origin.command===undefined)delete G.flags.capitalCommand;else G.flags.capitalCommand=origin.command;
       const unchanged=G.zone===from;zones.enter(from);
       if(unchanged)zoneFor(from)?.load?.();
       if(ownedCapital.berth?.pl.zone!==from)throw error;
       v.zone=from;v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
       zoneRoot(from).add(v.group);sync(v);setBox(v);
-      placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;
+      placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;deck.aboard=true;fleet.update(0,true);
     }
     window.VBTelemetry?.capture('capital-passage',error);
     ui.toast('Capital passage cancelled. The previous checkpoint remains available.','bad');return false;
+  }finally{G.crossing=false;G.frozen=frozen;G.safe=safe;releaseAll();if(faded)ui.fade(false,.45);}
+}
+// A local strategic shuttle transfer keeps the already parked personal craft and
+// its wear/equipment/ordnance. The selected capital changes through the facility,
+// never by forging a public yard or regranting ownership. Rollback restores the
+// exact mount, command assignment, craft and player if any lifecycle step fails.
+async function boardStrategicCapital(id,facility) {
+  if(G.crossing||!P.alive||prologue.active||G.mode!=='foot'||capitalHelm.active||fleet.hot||fleet.action||
+     ownedCapital.berth?.pl!==facility)return false;
+  if(fleet.wings.count){ui.toast('Recall the active wing before transferring command.','info');return false;}
+  const offer=strategicBoardingOffer(G,id),old=facility,v=myShip(),from=G.zone;
+  if(!offer.ok||!v?.owned||!v.parked||v.zone!==from||
+     !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2)){
+    ui.toast(offer.why||'Return your selected shuttle to the capital flight deck first.','info');return false;
+  }
+  const transferOffer=()=>{
+    const assignment=commissionedFighter(G,G.ship);
+    return assignment&&assignment.ref!==id ? {assignment,offer:fighterTransferOffer(G,assignment.ref,id,assignment.fighter.id)} : {assignment:null,offer:{ok:true}};
+  };
+  if(!transferOffer().offer.ok){ui.toast('The selected shuttle needs an available matching cradle on the destination hull.','info');return false;}
+  fleet.keep();
+  const origin={flags:G.flags,ledger:G.flags.capitalFleet,command:G.flags.capitalCommand,last:G.last,lastZone:G.lastZone,
+    craft:v.pos.clone(),rotation:v.q.clone(),velocity:v.vel.clone(),throttle:v.thr,
+    feet:P.body.p.clone(),yaw:P.yaw};
+  const frozen=G.frozen,safe=G.safe;
+  G.crossing=true;G.frozen=true;G.safe=true;ui.close();releaseAll();document.exitPointerLock?.();
+  let faded=false,changed=false;
+  const rollback=()=>{
+    if(G.flags!==origin.flags)return;
+    G.flags.capitalFleet=origin.ledger;
+    if(origin.command===undefined)delete G.flags.capitalCommand;else G.flags.capitalCommand=origin.command;
+    ownedCapital.sync(from);
+    v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
+    zoneRoot(from).add(v.group);sync(v);setBox(v);
+    placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;deck.aboard=true;fleet.update(0,true);
+  };
+  try{
+    faded=await ui.fade(true,.35);
+    if(!faded||G.flags!==origin.flags||!P.alive||G.zone!==from||G.mode!=='foot'||
+       orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v||ownedCapital.berth?.pl!==old)return false;
+    const transfer=transferOffer();
+    if(!transfer.offer.ok)return false;
+    // No await while temporarily clearing crossing: the physical offer uses
+    // capitalLockerAccess, and the control freeze remains active throughout.
+    G.crossing=false;
+    if(!strategicBoardingOffer(G,id).ok){G.crossing=true;return false;}
+    fleet.strike();
+    changed=true;
+    if(!moveParkedShuttle(G,id).ok)throw Error('Shuttle cradle unavailable.');
+    if(!ownedCapital.transfer(id,old))throw Error('Destination capital berth unavailable.');
+    G.crossing=true;
+    const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.spawn;
+    v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.q.setFromAxisAngle(V3(0,1,0),Math.PI);v.vel.set(0,0,0);v.thr=0;
+    zoneRoot(from).add(v.group);sync(v);setBox(v);
+    placePlayer(point.x,point.y,point.z,Math.atan2(pad.x-point.x,pad.z-point.z));
+    G.last=CAPITAL_BERTH;G.lastZone=from;deck.aboard=true;fleet.update(0,true);save();
+    ui.banner(pl.name,'Strategic shuttle transfer complete');return true;
+  }catch(error){
+    if(changed)rollback();
+    window.VBTelemetry?.capture('strategic-transfer',error);ui.toast('Transfer cancelled. Your previous berth remains available.','bad');return false;
   }finally{G.crossing=false;G.frozen=frozen;G.safe=safe;releaseAll();if(faded)ui.fade(false,.45);}
 }
 function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }
@@ -903,7 +1002,7 @@ function missionPinsFor(at) {
 function openMissions() { ui.missions({ model: missionModel(), here: G.zone, isCollapsed: id => ui.missionCollapsed(id), onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
 function openMap(viewId, focusPin) { // viewId: another registered planet to browse remotely; the player's own position is never changed
   const view = typeof viewId === 'string' ? remoteView(viewId) : null;
-  coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = placeAt(P.pos), h = heading();
+  coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = orbitalPlaceAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
   const destinations = sp ? chartedPlanetsFrom(G.zone) : [], chart = orbit?.chart?.(), op = !prologue.active && orbit?.operations?.marker();
   const ps = surfaceChart ? surfaceChart.places
@@ -967,7 +1066,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
     onTravel: async id => {
       const q = ps.find(k => k.id === id);
-      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet);
+      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet, q.liveArrival);
       if (G.heat >= 1) return ui.toast('No taxi will stop for a wanted pilot', 'bad');
       if (G.credits < 40) return ui.toast('Not enough credits', 'bad');
       const destination = place(id);
@@ -1109,7 +1208,8 @@ export function step(dt) {
     if (prologue.active && G.crossing) clearEdges();
     if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && aboard()) return openDeckPlan(); if (!prologue.active && !capitalHelm.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
-    deck.aboard = !!deck.berth && deck.berth.pl.zone === G.zone && (G.mode === 'foot' ? placeAt(P.pos) === deck.berth.pl : G.mode === 'auto' && deck.riding);
+    const localBerth=deck.berth?.pl;
+    deck.aboard = !!localBerth&&localBerth.zone===G.zone&&(G.mode==='foot'?(capitalHelm.active||inside(localBerth,P.body.p)||inside(localBerth,P.pos)):G.mode==='auto'&&deck.riding);
     if (G.mode === 'foot') deck.riding = false;
     if (!open || !capitalHelm.active) capitalHelm.step(dt);
     G.sheltered = deck.aboard;
@@ -1220,7 +1320,7 @@ function begin(fresh, n, withPrologue = false) {
   if (sceneCheckpoint === 'briefing') void zones.prepare('kharuun');
   const zone = sceneCheckpoint ? prologueRequiredZone(sceneCheckpoint) : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
   audio.init(); audio.setVolume(G.volume);
-  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue, testStart);
+  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue, testStart, fresh && !fleetTesting);
   if (!zone) return start();
   startingCampaign = true;
   // Once the save is unpacked, only a fresh page clears it from the game. It
@@ -1231,12 +1331,13 @@ function begin(fresh, n, withPrologue = false) {
   if (typeof started?.finally !== 'function') { startingCampaign = false; return started; }
   return started.finally(() => { startingCampaign = false; });
 }
-function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart) {
+function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart, freshOrdinary) {
   campaignFilm.cancel();wayfarer.clear();
   releaseApronTransit(); releaseCityTransport();
   slot = nextSlot;
   disk.setLast(slot); disk.keep(slot);
   if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19;
+  prepareStartingCredits(G.flags, freshOrdinary);
   rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; }
   playing = true;

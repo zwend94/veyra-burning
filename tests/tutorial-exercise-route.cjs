@@ -143,10 +143,15 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>
   await useQuick();await openPractice();
   p.ok(await lesson('quick-use').getAttribute('data-status')==='active'&&await p.evaluate(async n=>(await import('/js/rpg.js')).itemCount('medkit')===n,inventory.medkits),'full-health quick-use denial consumes nothing and leaves lesson active');
   await press(dialog.getByRole('button',{name:'Close',exact:true}));
-  await p.evaluate(()=>{VB.P.hp=Math.max(1,VB.P.maxHp-55);});
+  await p.evaluate(()=>{VB.P.hp=Math.max(1,VB.P.maxHp-55);VB.P.since=0;});
   await useQuick();
   p.ok(await p.evaluate(async n=>{const R=await import('/js/rpg.js');return R.itemCount('medkit')===n-1&&VB.P.hp>VB.P.maxHp-55;},inventory.medkits),'ordinary quick input consumes one real remedy and restores health');
   await finish('quick-use');await start('consumable');await dialog.waitFor({state:'hidden'});
+  // Separate controlled injury prerequisite: passive recovery while returning
+  // to the terminal can legitimately top off the earlier partial wound.
+  // Prevent regeneration from erasing this fixture before actual pack Use;
+  // the ordinary remedy action still must consume precisely one item and heal.
+  await p.evaluate(()=>{VB.P.hp=Math.max(1,VB.P.maxHp-25);VB.P.since=0;});
   await openCharacter('inventory');await gearKey('inv-f-use');await gearKey('inv-use-medkit');
   p.ok(await p.evaluate(async n=>{const R=await import('/js/rpg.js');return R.itemCount('medkit')===n-2&&VB.P.hp===VB.P.maxHp;},inventory.medkits),'ordinary pack Use consumes one remaining remedy and restores health');
   await gearKey('close');await finish('consumable');await start('stow');await dialog.waitFor({state:'hidden'});

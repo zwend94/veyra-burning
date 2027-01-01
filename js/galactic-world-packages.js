@@ -6,7 +6,7 @@ import { createMountScope } from './world-lifecycle.js';
 
 export function createExpansionWorldPackages(registry, importers, { acquireAsset, sharedAssets = [] }) {
   const shared = new Set(sharedAssets);
-  return createExpansionLeases(registry, async (world, { owner, signal }) => {
+  return createExpansionLeases(registry, async (world, { owner, signal, reserveAsset }) => {
     if (!Object.hasOwn(importers, world)) throw new Error(`Missing world package: ${world}`);
     const module = await importers[world]();
     signal.throwIfAborted();
@@ -14,11 +14,11 @@ export function createExpansionWorldPackages(registry, importers, { acquireAsset
     const permitted = new Set(registry.registered(owner).assets);
     const scope = createMountScope(world);
     const scoped = createScopedAcquire({
-      scope, signal, acquire: acquireAsset, label: 'world package',
+      scope, signal, acquire: acquireAsset, label: 'world package', reserveAsset,
       permits: id => permitted.has(id) || shared.has(id),
     });
     try {
-      const resource = await module.loadWorld({ world, signal, acquire: id => scoped.acquire(id) });
+      const resource = await module.loadWorld({ world, signal, acquire: scoped.acquire });
       if (typeof resource?.dispose !== 'function') throw new Error(`Missing world disposal: ${world}`);
       return {
         value: resource.value,
