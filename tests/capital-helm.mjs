@@ -7,6 +7,7 @@ const { G, V3, THREE } = await imp('core.js');
 const { buildSpace, caps, CAPS } = await imp('space.js');
 const { createCapitalFacility } = await imp('capital-facility.js'), { createCapitalHelm, capitalHandling } = await imp('capital-helm.js');
 const S = await imp('capital-state.js'), { CAPITAL_HULLS } = await imp('capital-catalog.js');
+const { ATTACK_CORVETTE_DEFS } = await imp('attack-corvette-definitions.js'), { capitalProfile } = await imp('capital-command.js');
 const { registerOrbit } = await imp('universe.js'), { upgrade, stow } = await imp('saves.js'), { VEH } = await imp('ships.js');
 const noop = () => {}, clone = v => JSON.parse(JSON.stringify(v));
 registerOrbit({ zone: 'space', name: 'Veyra orbit', capitals: () => caps, dockPolicy: pl => ({ ok: pl.cap.faction === 'civil' }) });
@@ -39,7 +40,12 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.ok(gone.length() <= S.CAPITAL_MOOR_RANGE + 1, id + ' stays in range');
   assert.ok(Math.abs(craft.group.position.z - (start.z + gone.z)) < .01, 'craft rides with the hull');
   assert.ok(nearby.group.position.equals(nearby.pos), 'off-deck craft does not move with the hull');
-  assert.ok(helm.speed <= capitalHandling(id, facility.berth.cap.length).max + 1e-6);
+  // The immutable authored role changes stock drive speed, not the global cap.
+  // Legacy hulls retain exactly their previous limit (multiplier 1).
+  const roleSpeed = ATTACK_CORVETTE_DEFS[id]?.combat.speed ?? 1;
+  const maxSpeed = capitalHandling(id, facility.berth.cap.length).max * roleSpeed;
+  assert.equal(capitalProfile(id, [], facility.berth.cap.length).speed, roleSpeed, id + ' stock handling follows its authored role');
+  assert.ok(helm.speed <= maxSpeed + 1e-6, id + ' stays within authored maximum ' + maxSpeed);
   const cam = new THREE.PerspectiveCamera(); assert.ok(helm.view(cam));
   facility.berth.cap.group.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(facility.berth.cap.group);

@@ -147,6 +147,16 @@ for(const [type,hull] of Object.entries(HULLS)){
   // A model that fails to load leaves the rest.
   const partial=createFleetDetail({acquire:id=>id==='fleet-radiator'?Promise.reject(new Error('offline')):acquire(id)});
   partial.update(caps,near);await partial.ready;assert.ok(partial.meshes(caps.vigil).length>=2);partial.clear();assert.equal(taken,returned);
+  // Private deck suspension retains the selected hull's fittings at the same
+  // camera position, retires only external detail and cancels late leases.
+  const owned={...cap('owned-capital-berth','corvette',0),ownedHull:'sentinel',length:210},full={...caps,owned};
+  detail.update(full,near);await detail.ready;
+  const ownerMeshes=detail.meshes(owned),external=detail.meshes(caps.vigil);assert.ok(ownerMeshes.length&&external.length);
+  let externalRetired=0,ownerRetired=0;for(const m of external)m.geometry.addEventListener('dispose',()=>externalRetired++);for(const m of ownerMeshes)m.geometry.addEventListener('dispose',()=>ownerRetired++);
+  const priorAcquired=taken;for(let i=0;i<20;i++)detail.update({owned},near);
+  assert.deepEqual(detail.meshes(owned),ownerMeshes);assert.equal(externalRetired,external.length);assert.equal(ownerRetired,0);assert.equal(detail.meshes(caps.vigil).length,0);assert.equal(taken,priorAcquired);
+  detail.update(full,near);const reenter=detail.ready;detail.update({owned},near);await reenter;assert.equal(detail.meshes(caps.vigil).length,0);assert.equal(taken,returned,'late outside acquisition released on return to deck');
+  detail.update(full,near);await detail.ready;assert.ok(detail.meshes(caps.vigil).length);assert.deepEqual(detail.meshes(owned),ownerMeshes);detail.clear();assert.equal(ownerRetired,ownerMeshes.length);assert.equal(taken,returned);
   console.log('ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease');
 }
 // Only Zenith's real civic crown switches authored quality. Same merged
