@@ -33,6 +33,12 @@
 - Ashvale House has real flower beds, Corrowmere has three vineyards in leaf and heather on its moors, and Elyndra's settlements stand among palms and reef plants.
 - Nothing you walk on, fly through, land on or bump into has moved.
 
+## Unreleased: cockpits that work
+- Every cockpit has live glass: speed, thrust, boost, heading, pitch, altitude or vacuum, hull, shield, guns, missiles, the hold on haulers and couriers, and a scope of who is near. One line above it says what matters most now: who is on you, the dock in reach, your target and lock, or where you are going.
+- Fighters, racers, haulers, couriers and light craft each arrange the glass their own way, and each shipyard letters it in its own colour.
+- On a phone, View under More sits you in the cockpit. The panels the dash repeats step aside there.
+- Phone screens show less: throttle is on the speed slider only, and full boost, cold guns, a full pack and the medkit count beside its own button are no longer shown twice.
+
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 
 - The eleven planned capital hulls (Pathfinder through Eternity) no longer read as bare boxes: every structural block now carries a framed cap and corner posts, and Imperium's four industrial blocks are bridged by catwalks and conduit runs instead of floating over open gaps ([before and after](docs/asset-fidelity/capital-hull-panels/before-after.jpg), software Chromium). Purely cosmetic and bounded: no new collision, room clearance and byte budget unchanged (`node tests/capital-hulls.mjs`).

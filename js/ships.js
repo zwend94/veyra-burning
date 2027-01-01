@@ -1,4 +1,5 @@
 // Vehicles: stats, procedural hulls, traffic instances and the cockpit. All face -Z.
+import { WASP_GRIP, WASP_PEG } from './vehicle-rig-points.js';
 import { THREE, G, Kit, C, mats, rng } from './core.js';
 import { PATTERNS } from './fleet.js';
 import { STARFIGHTERS } from './starfighter-catalog.js';
@@ -320,9 +321,9 @@ build.wasp = (k, [A, B, E, D], paint) => {
     k.box(s * 0.33, 0.02, -0.3, 0.08, 0.3, 0.55, K); k.box(s * 0.36, 0.02, -0.3, 0.05, 0.2, 0.2, Y);
     // bars, footpegs, fairing
     rod(k, s * 0.3, 0.82, -0.5, 0.03, 0.56, C.steel, { rx: 0, rz: H });
-    rod(k, s * 0.56, 0.82, -0.5, 0.048, 0.2, BK, { rx: 0, rz: H });
+    rod(k, s * WASP_GRIP[0], WASP_GRIP[1], WASP_GRIP[2], 0.048, 0.2, BK, { rx: 0, rz: H });
     k.box(s * 0.5, 0.93, -0.55, 0.03, 0.18, 0.03, C.steel, { rz: -s * 0.4 }); k.box(s * 0.54, 1.03, -0.55, 0.14, 0.09, 0.05, K);
-    k.box(s * 0.33, -0.36, 0.05, 0.3, 0.05, 0.2, C.steel); k.box(s * 0.22, -0.22, 0.05, 0.05, 0.32, 0.08, D);
+    k.box(s * WASP_PEG[0], WASP_PEG[1] - .025, WASP_PEG[2], 0.3, 0.05, 0.2, C.steel); k.box(s * 0.22, -0.22, 0.05, 0.05, 0.32, 0.08, D);
     k.plate([[s * 0.2, -1.05], [s * 0.6, -0.55], [s * 0.6, -0.3], [s * 0.22, -0.45]], 0.2, 0.05, Y);
     k.plate([[s * 0.2, 1.05], [s * 0.55, 1.55], [s * 0.55, 1.75], [s * 0.2, 1.55]], 0.12, 0.05, K);
     k.box(s * 0.34, -0.45, 0.75, 0.06, 0.56, 0.08, C.steel, { rz: s * 0.25 }); k.box(s * 0.41, -0.72, 0.75, 0.14, 0.06, 0.32, D);
