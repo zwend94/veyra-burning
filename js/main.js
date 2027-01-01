@@ -48,6 +48,7 @@ import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, rel
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
 import { initWorldScreens, updateWorldScreens, clearWorldScreens } from './world-screens.js';
+import { mountCapitalScreens, DECK } from './capital-displays.js';
 import { missions } from './missions.js';
 import { initFinds, updateFinds, reachable } from './finds.js';
 import { initLoose, updateLoose } from './loose.js';
@@ -256,7 +257,14 @@ const deckPos = V3(), onDeck = () => deck.aboard && deck.depth ? deck.toDeck(dec
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
-const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap),fitOut:createCapitalInterior});
+// Her consoles show the helm and the fight as they are; the screens are mounted and cleared with the rooms they stand in.
+function fitFlagship(o) {
+  const interior = createCapitalInterior(o), screens = mountCapitalScreens(o.berth, interior, { name: o.berth.def.name.replace(' • your ship', ''), readout: () => capitalHelm.readout(), report: () => fleet.report(), vessels: () => fleet.battle.vessels }), clear = interior.dispose;
+  return { ...interior, get ready() { return interior.ready; }, dispose() { screens.dispose(); clear(); } };
+}
+const deckEye = V3();
+function deckScreens() { const b = ownedCapital.berth; if (!deck.aboard || deck.free || !b) return null; if (capitalHelm.active) { const q = captainHelmPose(b); if (!q) return null; deckEye.copy(q.eye); } else deckEye.copy(P.pos).setY(P.pos.y + 1.5); return { zone: DECK, parent: b.cap.group, eye: deckEye.sub(b.cap.pos) }; }
+const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap),fitOut:fitFlagship});
 const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,held:down,boost:()=>down('boost'),power:()=>G.armada?.power()??1,pilot:()=>G.armada?.pilot(),calm:()=>!G.armada?.hot,onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
 const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onView:()=>capitalHelm.setView(),onAxes:()=>capitalHelm.setAxes(),onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
 // The fleet in this orbit: orders, fights and what they leave behind (docs/CAPITAL_SHIPS.md).
@@ -1181,7 +1189,7 @@ function surroundings(dt, title) {
   relight(title ? 0 : dt);
   for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, onDeck()); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title && !prologue.active) updateWork(dt, cam.position);
-  updateWorldScreens(dt, G.mode === 'foot' ? P.pos : cam.position, { onFoot: G.mode === 'foot' && P.alive, quiet: title || prologue.active });
+  updateWorldScreens(dt, G.mode === 'foot' ? P.pos : cam.position, { onFoot: G.mode === 'foot' && P.alive, quiet: title || prologue.active, aboard: deckScreens() });
   for (const v of G.vehicles) for (const f of v.flames) f.visible = f.scale.z > .01;   // an engine at rest costs no draw
   if (!title) { hud(dt); fleetPanel.paint(!prologue.active); if (playing && !prologue.active && G.time % 2 < dt) syncContracts(); }
 }

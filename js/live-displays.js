@@ -51,7 +51,8 @@ function place() {
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([s, u], k) => a.setXYZ(i * 4 + k, d.pos.x + _s.x * s + _u.x * u, d.pos.y + _s.y * s + _u.y * u, d.pos.z + _s.z * s + _u.z * u)); });
   a.needsUpdate = true; dirty = false;
 }
-export function updateLiveDisplays(dt, eye, { zone = G.zone, active = true } = {}) {
+// parent: the object the displays of this zone are measured from, when that is not the zone itself (a ship that moves).
+export function updateLiveDisplays(dt, eye, { zone = G.zone, active = true, parent = null } = {}) {
   clock += dt; if ((wait -= dt) > 0) return; wait = TICK;
   const here = active ? byZone.get(zone) : null; if (!here?.length) { if (mesh?.visible) { mesh.visible = false; holders.forEach((d, i) => { if (d) d.cell = -1; holders[i] = null; }); } return; }
   // The best-placed screens keep or take the cells; one that already has a cell is only pushed out by a clearly better one.
@@ -59,7 +60,7 @@ export function updateLiveDisplays(dt, eye, { zone = G.zone, active = true } = {
   holders.forEach((d, i) => { if (d && !keep.has(d)) { d.cell = -1; holders[i] = null; dirty = true; } });
   for (const d of keep) if (d.cell < 0) { const i = CELLS.findIndex((c, n) => !holders[n] && c.wide === !!d.wide); if (i < 0) continue; holders[i] = d; d.cell = i; shown[i] = null; dirty = true; }
   if (!keep.size) { if (mesh) mesh.visible = false; return; }
-  if (!mesh) make(); const at = zoneRoot(zone); if (root !== at) { root = at; at.add(mesh); } mesh.visible = true; if (dirty) place();
+  if (!mesh) make(); const at = parent || zoneRoot(zone); if (root !== at || mesh.parent !== at) { root = at; at.add(mesh); } mesh.visible = true; if (dirty) place();
   // One redraw a tick, new screens first, so a crowd of them never costs a frame.
   const order = holders.map((d, i) => i).filter(i => holders[i]); order.sort((a, b) => (shown[a] === null ? 0 : 1) - (shown[b] === null ? 0 : 1) || ((a - next + CELLS.length) % CELLS.length) - ((b - next + CELLS.length) % CELLS.length)); const i = order[0], d = holders[i]; next = (i + 1) % CELLS.length;
   let pages = []; try { pages = d.pages().filter(Boolean); } catch { pages = []; } const p = pages.length ? pages[Math.floor(clock / TURN + i * .37) % pages.length] : null, key = JSON.stringify(p) + '|' + d.id; if (shown[i] === key) return; shown[i] = key;

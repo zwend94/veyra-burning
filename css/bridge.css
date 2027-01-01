@@ -1,0 +1,4 @@
+/* At the wheel on the bridge the captain's desk carries the gauges, so the two panels keep only their controls, the target
+   and any warning. The outside and overhead views have no desk and keep everything. */
+body.bridge-glass :is(.helm-gauges, .helm-hint, .fleet-ship) { display: none; }
+body.bridge-glass .helm-panel .helm-course { font-size: 13px; }
