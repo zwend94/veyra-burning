@@ -115,6 +115,12 @@ Software Chromium and Node only. Browser playthroughs teleport between marks and
 
 **CI silent on a conflicting pull request.** Symptom: no check runs after `886c0011`. Cause: GitHub does not run pull request checks while the branch conflicts with main. Check `mergeable_state` when checks are missing, and merge main.
 
+## Anchorage Control Tower vertical district candidate
+
+Branch `feature/connected-worlds-anchorage-tower`; not integrated, deployed or browser-accepted. Exact native checks cover live compact-shell binding, terminal and roof coordinates, idempotent district builds, the existing compact route, city caches and all surface traversal. `tests/tower-navigation.mjs`, `tests/connected-worlds.mjs`, `tests/city-cache.mjs` and `tests/surface-play.mjs` passed without changing their assertions.
+
+The unregistered desktop diagnostic `tests/anchorage-tower.cjs` passed ordinary Anchorage street entry, single-floor streaming, Exchange lift travel, a real Berth Seven Chandlery purchase, save/reload to the original Anchorage deck and live chart/contract services. The lobby sample rendered 114 draws / 1,054,844 triangles and the Exchange 75 / 112,614. It stopped before the aviation lounge at the Flight Services-to-lift route. Per owner direction, retries stopped and the remaining desktop/touch route, collision completion, visual pairs, rooftop craft boarding and exact performance measurements are reserved for owner pretest. Do not register this fixture in CI or claim this candidate accepted until that evidence passes.
+
 ## The Spires of Dominion — PR #590, 2026-12-31
 
 Two walk-in towers and a side operation ([specification and status](docs/TOWERS.md)). Local headless Chromium with software rendering; main merged through #587. [Contact sheet of ten captures](docs/asset-fidelity/spires-floors.jpg).

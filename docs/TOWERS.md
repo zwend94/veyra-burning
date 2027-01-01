@@ -1,6 +1,8 @@
-# Accessible towers and The Spires of Dominion
+# Accessible towers, connected districts and The Spires of Dominion
 
-Two Legation Terraces towers can be walked into: the **Standing Spire** (Office of Civic Standing, street door west) and the **Vigil Spire** (Directorate of Vigil, street door east, roof landing). A skybridge floor joins them. Status, on branch `claude/kind-thompson-joqpzd` (PR #590): **implemented and locally verified on the quiet route; not merged, not deployed.**
+The merged Legation Spires are the **Standing Spire** (Office of Civic Standing, street door west) and the **Vigil Spire** (Directorate of Vigil, street door east, roof landing). A skybridge floor joins them. PR #590 remains the narrative operation owner; the shared tower runtime is reusable by ordinary district buildings.
+
+The draft `feature/connected-worlds-anchorage-tower` converts the existing Anchorage Control Tower shell into a four-floor public vertical district. It binds the tower to the existing compact district mass rather than creating a second shell. Its desktop/touch fixture is an owner-pretest item and is not registered in CI while the service-floor to lift route remains under review.
 
 ## Modules
 
@@ -8,8 +10,9 @@ Two Legation Terraces towers can be walked into: the **Standing Spire** (Office 
 | --- | --- |
 | `js/tower-plan.js` | Pure data: towers, doors, floor ids, sizes, heights, lift locks. A new tower or floor is a `defineTower` / `defineFloor` entry |
 | `js/tower-kit.js` | Shared architecture: shell, glass walls, city panorama, lift and street doors, desks, scanners, gates |
-| `js/tower-floors.js`, `js/tower-looks.js` | One builder per floor (ten), and their people's clothes |
+| `js/tower-floors.js`, `js/tower-looks.js` | One builder per floor (ten Spires floors and four Anchorage floors), and their people's clothes |
 | `js/towers.js` | Runtime: builds a floor on entry and disposes it on leaving, lifts, street doors, roof |
+| `js/anchorage-tower.js` | Permanent public dialogue for the Anchorage Control Tower floors |
 | `js/tower-scenes.js` | What jobs import: `addScene`, `floorRoom`, `goFloor`, `openGate`, `isOpen` |
 | `js/tower-watch.js` | Stealth: patrolling Dominion troops, sight cones, detection, takedown, alarm |
 | `js/tower-ops.js` | Mission steps: `at`, `infiltrate`, `investigate`, `parley`, `rescue`, `trade`, `eliminate`, `defend`, `board`, `clearAway` |
@@ -21,10 +24,23 @@ Two Legation Terraces towers can be walked into: the **Standing Spire** (Office 
 ### Adding to the towers
 
 - **A floor:** `defineFloor` in the plan, add its id to a tower's `floors`, add a builder under the same id. The builder gets `(B, T)`: call `T.lift(towerId, x, z, nx, nz)` once for each tower served and register spots with `B.spot`.
-- **A tower:** `defineTower`, plus the city shell in `js/metro-plan.js` (`building(..., { shell: true })`, `spireEntrance`).
+- **A new authored tower:** `defineTower`, plus the city shell in `js/metro-plan.js` (`building(..., { shell: true })`, `spireEntrance`).
+- **An existing procedural district tower:** add a `DISTRICT_TOWER_BINDINGS` record in `tower-plan.js`; `districts.js` binds its exact live mass, base elevation, entrance and roof when that district is built. Do not create replacement exterior geometry.
 - **A campaign on existing floors:** `addScene(floorId, { id, when, build, enter, tick, leave, talk })`. The building is untouched.
 
 Floors hang above the city at y 6000 and up, built one at a time. Their windows draw the surrounding city from the plan at the floor's real height.
+
+## Anchorage Control Tower vertical district
+
+The existing compact Anchorage terminal at `(-1120, 30, -1207.2)` and its 7×7×41.6 m shaft bind to one four-floor runtime registration. Its exterior, terminal collider, coordinates, pads and nearby spacecraft routes are unchanged.
+
+- **Arrival Hall:** street exit, arrivals desk and permanent lift.
+- **Exchange:** the existing Berth Seven Chandlery merchant and live contract board.
+- **Flight Services:** connected-world chart, freight contracts and control NPC.
+- **Aviation Lounge:** seating, existing table activity and lift to the observation terrace.
+- **Roof:** the registered terrace call hook can bring the captain's small spacecraft to the existing crown; its exact owner-input route remains the pretest gate.
+
+Only one floor mounts at a time. Saving upstairs records the stable `anchorage` district and reload resumes on the original deck, preserving Format-2 state and ordinary merchant transactions. No new save table, asset, economy identity, district coordinate or transport graph is introduced.
 
 ## The operation
 
@@ -55,6 +71,7 @@ The Dry Night, Ysolde Marr, Pell and Neris, Warden Ilex Drummond and the Directo
 
 Against the owner's brief, in the order I would take them.
 
+1. **Anchorage owner pretest:** run the unregistered `tests/anchorage-tower.cjs` in desktop and phone profiles from this PR. The draft software desktop run entered the tower, used commerce, saved/reloaded and opened map/contracts; it stopped at the service-to-lift route. That route and rooftop boarding must pass before CI registration or integration.
 1. **Length is unproven and probably short.** The brief asks for 30–45 minutes. No human has played it; the automated run takes about two. Floors are compact and most objectives are one or two interactions, so expect well under 30. Needs a timed human play, then more content per floor (patrol puzzles, side objectives, more conversation).
 2. **Phone:** independent landscape touch entry/lifts/contact/pass/exit passed on the pre-rewrite branch; full final narrative touch route and tablet/hardware remain open. The same `spires.cjs phone-smoke` fixture is registered for repeat verification.
 3. **Only the quiet route is tested.** Untested: a raised alarm and the fights after it, death and checkpoint rewind, dropping and retaking the job, Mind Sway and credit options, the panel splice, pass-drawer theft, seal theft, the service passage, the companion distraction, and the expose, rewrite and seize endings.

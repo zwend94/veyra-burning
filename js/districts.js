@@ -6,6 +6,7 @@ import { G, THREE, Kit, mats, sign, rng } from './core.js';
 
 import {compactDistrict,COMPACT_LAYOUT,ALL_COMPACT_PARCELS} from './connected-worlds-plan.js';
 import {buildCompactSignBatches} from './compact-signs.js';
+import {bindDistrictTowers} from './tower-plan.js';
 export const LEGACY_DISTRICTS = [
   { id: 'halden', name: 'Halden Terrace', cx: 0, cz: 0, y: 0, blurb: 'Home port. Warm brick, loud cantinas, honest grease.' },
   { id: 'glass', name: 'Glass Market', cx: 5, cz: -3, y: 60, blurb: 'Awnings in every colour. Everything has a price.' },
@@ -719,6 +720,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
+    const live = DISTRICTS.find(d => d.id === def.id);
+    if (live?.cx === def.cx && live.cz === def.cz && live.y === def.y) bindDistrictTowers(def, ox, oy, oz, masses);
     addHull();
     return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, screens, folk: S.folk };
   }

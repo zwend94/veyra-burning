@@ -64,6 +64,7 @@ import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost, indoors } from './interiors.js';
 import { initTowers, updateTowers } from './towers.js';
+import './anchorage-tower.js';
 import { updateJourney } from './journey.js';
 import { updateDeadWeight } from './deadweight.js';
 import { openCards } from './cards.js';

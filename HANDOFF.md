@@ -93,9 +93,15 @@ All thirteen modules merged at `517d7400`; Vercel READY at the same SHA and depl
 
 **To add a book:** write `js/saga-<id>.js`, pass `node tests/saga.mjs <id>` and `node tests/saga.cjs <id>`, then add its id to `WRITTEN` and to the list in `tests/suite.cjs`, and update the status table. Evidence: [QA](QA_REPORT.md#the-long-lane--pr-588-2026-12-31).
 
+## Anchorage Control Tower vertical district candidate
+
+Draft branch `feature/connected-worlds-anchorage-tower`: the existing compact Anchorage control-tower shell is bound to the shared streamed-floor registry. The candidate adds Arrival Hall, Exchange, Flight Services and Aviation Lounge floors, existing Chandlery commerce, live contracts/map services, public NPCs, a table activity and a reusable roof craft hook. No exterior relocation, mission coordinate, save record, merchant identity or transport graph is added.
+
+Native tower binding, existing Connected Worlds route/caches and surface traversal pass. The unregistered ordinary desktop diagnostic reached the Arrival Hall, completed an actual Chandlery purchase, saved/reloaded on the Anchorage deck and opened map/contracts. Per owner direction, repeated browser retries stop here: the service-floor to lift route and rooftop boarding are now an explicit owner-pretest; do not register the candidate browser fixture in CI until both profiles pass.
+
 ## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
 
-Branch `claude/kind-thompson-joqpzd`, PR #590, reconciled with #591 and #588. Owner transferred implementation and narrative to Dot; source fidelity anchored in Jedi Twilight. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
+PR #590 is merged. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan use the same runtime extended by the Anchorage candidate. Shared files include `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
 
 **Next:** exact combined CI, finish independent desktop after the successful mid-mission Continue, timed human play (30–45 minute target unproven), ordinary alarm/alternative routes and physical devices. Native all four endings, persistence and real repeatable tea trade/delivery verified; scoped prior phone route passed. Full list: [still to do](docs/TOWERS.md#still-to-do); [evidence](QA_REPORT.md#the-spires-of-dominion--pr-590-2026-12-31).
 

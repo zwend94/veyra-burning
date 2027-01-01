@@ -23,13 +23,41 @@ export function defineTower(t) {
   for (const id of t.floors) if (!FLOORS.has(id)) throw new Error(`tower ${t.id}: unknown floor ${id}`);
   if (!t.floors.includes(t.lobby)) throw new Error(`tower ${t.id}: lobby is not one of its floors`);
   const [ox, oz] = { w: [-1, 0], e: [1, 0], n: [0, -1], s: [0, 1] }[t.door.side];
-  const face = { x: t.x + ox * t.w / 2, y: DECK, z: t.z + oz * t.d / 2 };
-  const row = Object.freeze({ ...t, base: DECK, door: Object.freeze({ side: t.door.side, ox, oz, ...face, front: Object.freeze({ x: face.x + ox * 1.8, y: DECK, z: face.z + oz * 1.8 }) }) });
+  const base = t.base ?? DECK, cx = t.door.x ?? t.x, cz = t.door.z ?? t.z;
+  const w = t.door.w ?? t.w, d = t.door.d ?? t.d;
+  const face = { x: cx + ox * w / 2, y: base + (t.door.y ?? 0), z: cz + oz * d / 2 };
+  const row = Object.freeze({ ...t, base, door: Object.freeze({ side: t.door.side, ox, oz, ...face, front: Object.freeze({ x: face.x + ox * 1.8, y: face.y, z: face.z + oz * 1.8 }) }) });
   TOWERS.set(row.id, row); return row;
 }
 // the roof walking surface, above the cornice the city draws
-export const roofY = t => t.base + t.h + .35;
+export const roofY = t => t.base + (t.roof?.height ?? t.h) + .35;
 export const towersOf = floorId => [...TOWERS.values()].filter(t => t.floors.includes(floorId));
+
+// Bind a playable tower to an existing district shell. The district owns the
+// authored mass, collision and exterior; the registry owns only virtual floors.
+const DISTRICT_TOWER_BINDINGS = Object.freeze([
+  Object.freeze({
+    id: 'anchorage-control', district: 'anchorage', shell: 'control', entrance: 'terminal',
+    name: 'The Anchorage Control Tower', short: 'Anchorage Control', sign: 'CONTROL TOWER',
+    color: '#ffa53d', h: 41.6, lobby: 'anchorage-control-lobby',
+    floors: Object.freeze(['anchorage-control-lobby', 'anchorage-control-exchange', 'anchorage-control-operations', 'anchorage-control-lounge']),
+    door: Object.freeze({ side: 's' }),
+    roof: Object.freeze({ name: 'Aviation terrace', height: 41.6, entry: Object.freeze({ x: 3.5, z: 4 }), craft: Object.freeze({ x: 0, z: -1 }) }),
+  }),
+]);
+
+export function bindDistrictTowers(def, x, y, z, masses) {
+  for (const binding of DISTRICT_TOWER_BINDINGS) {
+    if (binding.district !== def.id || TOWERS.has(binding.id)) continue;
+    const shell = masses.find(m => m.kind === binding.shell), entrance = masses.find(m => m.kind === binding.entrance);
+    if (!shell || !entrance) throw new Error(`tower ${binding.id}: district shell missing`);
+    defineTower({
+      ...binding,
+      x: x + shell.x, z: z + shell.z, base: y, w: shell.w, d: shell.d,
+      door: { ...binding.door, x: x + entrance.x, z: z + entrance.z, w: entrance.w, d: entrance.d },
+    });
+  }
+}
 
 // ---------------------------------------------------------------- the two Spires of Legation Terraces
 // The Standing Spire keeps the Office of Civic Standing: who may live where, and whose water is metered at which rate.
@@ -45,6 +73,10 @@ defineFloor({ id: 'vigil-atrium', name: 'Vigil Spire: Night Desk', blurb: 'No si
 defineFloor({ id: 'vigil-listening', name: 'Vigil Spire: The Listening Floor', blurb: 'Rows of the quarter\u2019s conversations, spooling.', w: 12, d: 17, h: 5.4, up: 38, lock: { key: 'vigil', why: 'Vigil staff only' } });
 defineFloor({ id: 'vigil-cells', name: 'Vigil Spire: Holding Floor', blurb: 'Five quiet rooms, each with a chair.', w: 12, d: 17, h: 4.4, up: 42, lock: { key: 'vigil', why: 'Vigil staff only' } });
 defineFloor({ id: 'vigil-vault', name: 'Vigil Spire: The Warden\u2019s Vault', blurb: 'The schedules that are never posted.', w: 12, d: 17, h: 6.2, up: 46, lock: { key: 'vault', why: 'Warden\u2019s key required' } });
+defineFloor({ id: 'anchorage-control-lobby', name: 'Control Tower: Arrival Hall', blurb: 'A public lobby above the Anchorage concourse.', w: 13, d: 10, h: 5.8, up: 0 });
+defineFloor({ id: 'anchorage-control-exchange', name: 'Control Tower: Exchange', blurb: 'Airside counters, dispatch and the working route board.', w: 13, d: 11, h: 5.2, up: 12 });
+defineFloor({ id: 'anchorage-control-operations', name: 'Control Tower: Flight Services', blurb: 'Charts, contracts and the people who keep the berths moving.', w: 12, d: 11, h: 5.4, up: 23 });
+defineFloor({ id: 'anchorage-control-lounge', name: 'Control Tower: Aviation Lounge', blurb: 'A quiet terrace lounge with the roof lift.', w: 12, d: 12, h: 6.2, up: 34 });
 
 defineTower({ id: 'standing', name: 'The Standing Spire', short: 'Standing Spire', x: -1400, z: -1164, w: 34, d: 38, h: 44, district: 'legation', door: { side: 'w' }, lobby: 'standing-lobby', sign: 'OFFICE OF CIVIC STANDING', color: '#ffd79a',
   floors: ['standing-lobby', 'standing-concourse', 'standing-registry', 'standing-check', 'standing-command', 'span'] });
