@@ -1,14 +1,14 @@
-name: Review only - Combined Halden visuals and functional shops
+name: Review only - Refined Halden canopy
 on:
   push:
     branches: [dot/review-halden-visuals-7928799]
 permissions:
   contents: read
 jobs:
-  storefronts:
-    name: Actual Halden storefront visits and transactions (${{ matrix.profile }})
+  park:
+    name: Targeted matched Halden canopy (${{ matrix.profile }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5d9765198afba7f3761e248fb40773ba01bb345b
+          ref: 4d66a8bd19a502a32108483ebb5c388a9c5fd620
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -36,15 +36,18 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Actual shop portal and service route
+      - name: Exact targeted close and matched park views
         run: |
           git log -1 --format='%H %T'
-          node tests/shop-portal-browser.cjs ${{ matrix.profile }}
-          git diff --exit-code -- tests/baseline.json
+          cat > /tmp/halden-park-review.json <<'EOF'
+          [["organic-park","halden",0.12,[136,2.1,116],[114,4.5,112]],["organic-park-close","halden",0.12,[126,2.1,118],[114,4.5,112]]]
+          EOF
+          VB_VIEWS=/tmp/halden-park-review.json node tests/veyra-gfx.cjs halden-refined ${{ matrix.profile }}
+          git diff --exit-code -- tests/baseline.json tests/budget.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: halden-combined-services-${{ matrix.profile }}
+          name: halden-refined-park-${{ matrix.profile }}
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
