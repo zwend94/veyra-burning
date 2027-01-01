@@ -13,8 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: live-displays-desktop, revision: 964130958cb655e8e4d3a509eba63cde848304de, tree: 8f57408c739d26f269d0bbcd75647a78493b4b9a, kind: live-displays, profile: desktop}
-          - {id: live-displays-phone, revision: 964130958cb655e8e4d3a509eba63cde848304de, tree: 8f57408c739d26f269d0bbcd75647a78493b4b9a, kind: live-displays, profile: phone}
+          - {id: habes-before-desktop, revision: c6fc0d74274b720b4f38a0927e784e2e3bb99db4, tree: 7dd6675a71e7ef6de97e6ec9043a9d934a11a0c5, kind: natural-before, profile: desktop}
+          - {id: habes-before-phone, revision: c6fc0d74274b720b4f38a0927e784e2e3bb99db4, tree: 7dd6675a71e7ef6de97e6ec9043a9d934a11a0c5, kind: natural-before, profile: phone}
+          - {id: habes-after-desktop, revision: d4ea30be0fac481c0b14607851320cf586cc2adc, tree: 866aa7925ab9aff9ecefa2ade7dcc97362c8b516, kind: natural-after, profile: desktop}
+          - {id: habes-after-phone, revision: d4ea30be0fac481c0b14607851320cf586cc2adc, tree: 866aa7925ab9aff9ecefa2ade7dcc97362c8b516, kind: natural-after, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -55,8 +57,8 @@ jobs:
             ride) node tests/animation.mjs && node tests/animation-ride.cjs "$PROFILE" ;;
             zenith-exterior) node tests/zenith-exterior.mjs && if [ "$PROFILE" = phone ]; then node tests/zenith-exterior-browser.cjs phone; else node tests/zenith-exterior-browser.cjs; fi ;;
             live-displays) node tests/live-displays.mjs && if [ "$PROFILE" = phone ]; then node tests/live-displays-browser.cjs phone; else node tests/live-displays-browser.cjs; fi ;;
-            natural-before) if [ "$PROFILE" = phone ]; then node tools/natural-approach.cjs ci-results/natural before phone; else node tools/natural-approach.cjs ci-results/natural before; fi ;;
-            natural-after) if [ "$PROFILE" = phone ]; then node tools/natural-approach.cjs ci-results/natural after phone; else node tools/natural-approach.cjs ci-results/natural after; fi ;;
+            natural-before) if [ "$PROFILE" = phone ]; then HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural before phone; else HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural before; fi ;;
+            natural-after) if [ "$PROFILE" = phone ]; then HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural after phone; else HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural after; fi ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
