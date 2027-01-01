@@ -1,6 +1,6 @@
 // Veyra's connection between the city and orbit.
 import { G, V3 } from './core.js';
-import { TOP, streamCity, releaseCityChunks } from './city.js';
+import { TOP, streamCity, releaseCityChunks, restoreCityStatics } from './city.js';
 import { PC, PR } from './space.js';
 import { missions } from './missions.js';
 import { inp } from './input.js';
@@ -32,7 +32,7 @@ export function paintVeyra(x, y, z, color) {
 }
 
 registerPlanet({
-  unload: releaseCityChunks,
+  load: restoreCityStatics, unload: releaseCityChunks,
   id: 'veyra', name: 'Veyra', zone: 'city', orbit: 'space', top: TOP, launchClamp: TOP - 2,
   center: PC, entryRadius: PR + 500, point: V3(0, -2500, 0),
   skipRadius: 0, orbitArrival: V3(0, -2700, 0), heading: V3(0, -9000, 0),
