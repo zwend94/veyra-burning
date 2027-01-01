@@ -1,5 +1,14 @@
 # Asset placement and utilization ledger
 
+
+## Elyndra landing pads: diversity checkpoint
+
+Six `REGIONS` in `js/elyndra-data.js` shared one square platform and cross in `js/elyndra-scene.js`. The candidate `js/elyndra-pad-kit.js` selects three deck geometries by settlement role: circular civic (Crownwater, 1), paired-apron service (Shattered Coast and Drowned Archive, 2), and octagonal survey (Verdant Reach, Skyroot Highlands and Silent Basin, 3). This changes the visible footprint while retaining each original square below-ground support collider, pad position and flat landing height. Its original shared Kit geometry is batched with each settlement; no asset download or additional lease is used. The collider remains square even where the visible deck is rounded; confirm terrain alignment and ordinary landing and walking at those edges before acceptance.
+
+Matched staged Low views: [desktop](evidence/asset-variants/elyndra-pads/desktop.jpg) and [coarse-pointer viewport](evidence/asset-variants/elyndra-pads/phone.jpg). These use `spawnAt` and fixed cameras, not ordinary flight or physical devices. Desktop baseline → candidate draws for Crownwater / Shattered Coast / Skyroot: 132→129, 128→128, 98→98; triangles 155234→156623, 101134→101278, 88249→88361. Coarse-pointer views: 130→133, 128→128, 98→98 draws; 157453→160198, 101488→101632, 88435→88547 triangles. Async scene residency can vary; these views do not establish a whole-game budget or memory pass. `node tests/elyndra.mjs` passed after the exact region-triangle assertion was updated from 64942 to 65014 for the new service deck. Exact-head browser interaction, memory, physical-device and visual acceptance remain open.
+
+The source inventory (`node tools/asset-source-inventory.cjs`) reports 506 manifest rows, 76 material/geometry recipes, 78 declared procedural entries and 215 factory candidates; it explicitly does not prove runtime placement or visual uniqueness. Priority remains capital interiors (coordinate with [#662](https://github.com/zwend94/veyra-burning/pull/662)), other planetary pads and stations, buildings/interiors, vehicles/props, then clothing/equipment. Those families and all other accessible places have not yet been fully audited or accepted; material-only and quality-tier recipes do not establish distinct silhouettes.
+
 ## Regional variants and spacecraft fittings
 
 The [source inventory command](../tools/asset-source-inventory.cjs) combines manifest entries, placement ledger evidence and literal source references. It emits procedural factory candidates with review status. A source reference alone does not establish a native mount.

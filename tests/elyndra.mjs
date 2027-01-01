@@ -6,6 +6,14 @@ const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');const {REGIONS,CAMPAIGN,CHARTER_FIELD,CHARTER_START,CHARTER_RECOMMENDATIONS,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
 const {sidePoint,studyFor,charterAftermath}=await import('../js/elyndra-studies.js');
+const {buildElyndraPad,elyndraPadFamily}=await import('../js/elyndra-pad-kit.js');
+const padFamilies = REGIONS.map(r => elyndraPadFamily(r.kind));
+assert.deepEqual(padFamilies,['civic','survey','service','survey','survey','service']);
+const padShapes = {};
+for (const r of REGIONS) { const calls=[]; const kit=new Proxy({}, {get:(_,name)=>(...args)=>calls.push([name,...args])}); buildElyndraPad(kit,0,0,0,r.kind,{trim:1,stone:2,glow:3}); padShapes[elyndraPadFamily(r.kind)] = calls; }
+assert.deepEqual(Object.keys(padShapes).sort(),['civic','service','survey']);
+assert.equal(padShapes.civic[0][0],'cyl'); assert.equal(padShapes.civic[0].at(-1).seg,32);
+assert.equal(padShapes.service[0][0],'box'); assert.equal(padShapes.survey[0].at(-1).seg,8);
 const {buildElyndraScene}=await import('../js/elyndra-scene.js');const {surfaceFor,orbitFor,registerOrbit,orbitJump,planetTransit,findPlace,savedPlace,prepareZone}=await import('../js/universe.js');
 const {groundAt,solid,lineClear,addProvider,setFloor,moveBody}=await import('../js/world.js');const {merchant}=await import('../js/merchants.js');
 await import('../js/veyra.js');await import('../js/kharuun.js');await import('../js/elyndra.js');
@@ -175,7 +183,7 @@ assert.equal(G.handles.length,84);/* 60 plus Emberstrand: 18 places and 6 reside
  assert.equal(draws,6);assert.equal(tris,2008);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,40172+manifest.find(a=>a.id==='pump-skid').bytes);
  let staticDraws=0,staticTris=0;original.group.traverseVisible(o=>{if(o.isMesh){staticDraws++;staticTris+=drawn(o);}});
  let nearestDraws=0,nearestTris=0;nearestRoot.traverseVisible(o=>{if(o.isMesh){nearestDraws++;nearestTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
- assert.equal(staticDraws,24);assert.equal(staticTris,64942);/* includes the always-drawn Emberstrand terrain patch (1 draw, 1,456 triangles), the plants and the ground cover (1 draw each); the level sea floor is drawn as large quads */assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
+ assert.equal(staticDraws,24);assert.equal(staticTris,65014);/* includes the always-drawn Emberstrand terrain patch (1 draw, 1,456 triangles), the plants and the ground cover (1 draw each); the level sea floor is drawn as large quads */assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
  assert.ok(staticDraws+draws+nearestDraws<35&&staticTris+tris+nearestTris<145000,'complete local region and both existing lease streams within previous limits');
  assert.deepEqual(boxesAt(),beforeCollision);
  const walker={p:V3(676,6,615),v:V3(),w:.32,h:1.75,ground:true};
