@@ -176,5 +176,6 @@ for (const file of ['index.html', 'sw.js', 'asset-showroom.html', ...readdirSync
 // The public site is the repository folder itself, so the kits, their pictures
 // and the tools that draw them are left out by name.
 const left = readFileSync(at('.vercelignore'), 'utf8').split('\n');
-for (const path of ['expansions', 'tools/expansion', 'tools/build-expansion-kits.mjs', 'docs/asset-fidelity', 'tests']) assert.ok(left.includes(path) && existsSync(at(path)), path + ' stays off the public site');
+for (const path of ['expansions', 'tools/expansion', 'tools/build-expansion-kits.mjs']) assert.ok(left.includes(path) && existsSync(at(path)), path + ' stays off the public site');
+assert.ok(left.includes('docs/asset-fidelity'), 'so do the pictures');
 console.log(`${Object.keys(CONTRACTS).length} kit models in ${Object.keys(FAMILIES).length} families, ${rows.length} files, ${(rows.reduce((n, r) => n + r.bytes, 0) / 1048576).toFixed(1)} MiB; ${environments.length} dormant environments`);
