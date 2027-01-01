@@ -17,7 +17,7 @@ const init=()=>{if(!localStorage.getItem('veyra-burning-2-slot1')){
    await p.evaluate(async()=>{const q=VB.wayfarerLocations().find(q=>q.id==='wayfarer:city:odessa-workshop');assertTerminal(q);function assertTerminal(value){if(!value)throw Error('Missing physical workshop terminal');}const {placePlayer}=await import('/js/player.js');placePlayer(q.p.x,q.p.y,q.p.z,q.yaw+Math.PI);});
    await p.sim(.15);
    assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
-   if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await archive.waitFor();await search.waitFor();await p.waitForFunction(()=>!!document.querySelector('.wayfarer article'));
+   if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await archive.waitFor();await search.waitFor();await p.waitForFunction(()=>!!document.querySelector('.wayfarer article'),null,{polling:50,timeout:8000});
  };
  const snapshot=()=>p.evaluate(()=>({flags:JSON.stringify(VB.G.flags),owned:JSON.stringify(VB.G.owned),credits:VB.G.credits,story:VB.G.story,slots:Object.keys(localStorage).filter(k=>k.includes('veyra-burning-2-slot')).sort().map(k=>[k,localStorage.getItem(k)])}));
  const pref=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('vb.wayfarer-navigation.v1')));
@@ -35,6 +35,7 @@ const init=()=>{if(!localStorage.getItem('veyra-burning-2-slot1')){
    const initial=await snapshot();
    await press(nav.getByRole('button',{name:'Expand all',exact:true}));assert.equal(await nav.locator('.topic-chevron[aria-expanded=true]').count(),9);
    await press(nav.getByRole('button',{name:'Collapse all',exact:true}));assert.equal(await nav.locator('.topic-chevron[aria-expanded=true]').count(),0);
+   if(!phone){const arrow=nav.getByRole('button',{name:'Expand Getting Started',exact:true});await arrow.focus();await p.keyboard.press('Space');assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Collapse Getting Started','keyboard focus survives TOC redraw');await p.keyboard.press('Space');assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Expand Getting Started');}
    await press(nav.getByRole('button',{name:'Fleet Command',exact:true}));assert.equal(await nav.locator('.topic-root[data-topic="fleet-command"]').getAttribute('aria-current'),'true');
    await press(nav.getByRole('button',{name:'Capital ship operations',exact:true}));assert.equal(await nav.locator('[data-topic="fleet-command/capital-operations"]').getAttribute('aria-current'),'true');
    await preview('guide:capital-helm').waitFor();await read('guide:capital-helm');
@@ -62,7 +63,7 @@ const init=()=>{if(!localStorage.getItem('veyra-burning-2-slot1')){
    const savedPref=await pref();assert.deepEqual(savedPref,{expanded:['fleet-command'],scope:'fleet-command/capital-operations',contents:false});
    await press(archive.getByRole('button',{name:'Close',exact:true}));await archive.waitFor({state:'hidden'});
    // Reload the real title and Continue; navigation preferences persist outside Format-2.
-   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});
+   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
    await start();await visit();assert.deepEqual(await pref(),savedPref);assert.equal(await nav.isVisible(),false);
    await press(archive.getByRole('button',{name:'Contents',exact:true}));assert.equal(await nav.locator('[data-topic="fleet-command/capital-operations"]').getAttribute('aria-current'),'true');
    await size();await shot('restored');

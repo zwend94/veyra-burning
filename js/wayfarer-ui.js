@@ -121,20 +121,20 @@ export function wayfarerScreen(opts,{$,button,sub,remove}){
      persist(pref);paint();list.scrollTop=0;
    }
    function paintContents(){
-     const y=nav.scrollTop;nav.textContent='';$('h3','contents-title',nav,'Table of contents');
+     const y=nav.scrollTop,focused=nav.contains(document.activeElement)?document.activeElement.dataset.navKey:null;nav.textContent='';$('h3','contents-title',nav,'Table of contents');
      const tools=$('div','contents-tools',nav);
-     button(tools,'Expand all','btn small',()=>{pref.expanded=WAYFARER_TOPICS.map(t=>t.id);persist(pref);paintContents();});
-     button(tools,'Collapse all','btn small',()=>{pref.expanded=[];persist(pref);paintContents();});
-     const every=button(nav,'All entries','topic-all',()=>scope('all'));setCurrent(every,'all');
+     button(tools,'Expand all','btn small',()=>{pref.expanded=WAYFARER_TOPICS.map(t=>t.id);persist(pref);paintContents();}).dataset.navKey='expand-all';
+     button(tools,'Collapse all','btn small',()=>{pref.expanded=[];persist(pref);paintContents();}).dataset.navKey='collapse-all';
+     const every=button(nav,'All entries','topic-all',()=>scope('all'));every.dataset.navKey='all';setCurrent(every,'all');
      for(const t of WAYFARER_TOPICS){
        const expanded=pref.expanded.includes(t.id),r=$('div','topic-row',nav);
        const arrow=button(r,expanded?'▾':'▸','topic-chevron',()=>{pref.expanded=expanded?pref.expanded.filter(id=>id!==t.id):[...pref.expanded,t.id];persist(pref);paintContents();});
-       arrow.setAttribute('aria-label',(expanded?'Collapse ':'Expand ')+t.label);arrow.setAttribute('aria-expanded',String(expanded));arrow.setAttribute('aria-controls','wayfarer-topic-'+t.id);
-       const root=button(r,t.label,'topic-root',()=>{if(!pref.expanded.includes(t.id))pref.expanded.push(t.id);scope(t.id);});root.dataset.topic=t.id;setCurrent(root,t.id);
+       arrow.dataset.navKey='toggle-'+t.id;arrow.setAttribute('aria-label',(expanded?'Collapse ':'Expand ')+t.label);arrow.setAttribute('aria-expanded',String(expanded));arrow.setAttribute('aria-controls','wayfarer-topic-'+t.id);
+       const root=button(r,t.label,'topic-root',()=>{if(!pref.expanded.includes(t.id))pref.expanded.push(t.id);scope(t.id);});root.dataset.topic=t.id;root.dataset.navKey=t.id;setCurrent(root,t.id);
        const children=$('div','topic-children',nav);children.id='wayfarer-topic-'+t.id;children.hidden=!expanded;
-       for(const c of t.children){const id=t.id+'/'+c.id,b=button(children,c.label,'topic-sub',()=>scope(id));b.dataset.topic=id;setCurrent(b,id);}
+       for(const c of t.children){const id=t.id+'/'+c.id,b=button(children,c.label,'topic-sub',()=>scope(id));b.dataset.topic=id;b.dataset.navKey=id;setCurrent(b,id);}
      }
-     nav.scrollTop=y;
+     nav.scrollTop=y;if(focused)[...nav.querySelectorAll('[data-nav-key]')].find(b=>b.dataset.navKey===focused)?.focus({preventScroll:true});
    }
    const scopeLabel=id=>{if(id==='all')return 'All entries';const [root,child]=id.split('/'),t=WAYFARER_TOPICS.find(x=>x.id===root);return child?(t.children.find(x=>x.id===child)?.label||t.label):t?.label||'All entries';};
    function makeWaypoint(parent,q){
@@ -156,12 +156,12 @@ export function wayfarerScreen(opts,{$,button,sub,remove}){
    function openEntry(id){
      const q=wayfarerCodexEntry(id,opts.context());
      if(!q)return;
-     history.push({id:current,scroll:current?reader.scrollTop:list.scrollTop});
+     history.push({id:current,entry:id,scroll:current?reader.scrollTop:list.scrollTop});
      current=id;paintReader(q);reader.scrollTop=0;
      reader.querySelector('h3')?.focus({preventScroll:true});
    }
    function back(){
-     const prior=history.pop();if(!prior||!prior.id){current=null;paint();list.scrollTop=prior?.scroll||0;list.querySelector('.codex-title')?.focus({preventScroll:true});return;}
+     const prior=history.pop();if(!prior||!prior.id){current=null;paint();list.scrollTop=prior?.scroll||0;([...list.querySelectorAll('[data-entry]')].find(el=>el.dataset.entry===prior?.entry)?.querySelector('.codex-title')||list.querySelector('.codex-title'))?.focus({preventScroll:true});return;}
      const q=wayfarerCodexEntry(prior.id,opts.context());
      if(!q){current=null;history=[];paint();return;}
      current=prior.id;paintReader(q);reader.scrollTop=prior.scroll;
