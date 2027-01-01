@@ -33,7 +33,10 @@ a world: only the owner does that, and Dot integrates.
 | `drybed` | Walled towns on a dry sea floor | Built, 8 models |
 | `lagoon` | Canal palaces, gardens, an envoy's yacht | Built, 7 models |
 | `rootfold` | Forest ruins, stilt huts, fibre trees | Built, 7 models |
-| `gallery`, `yard`, `loom`, `lull` | Great houses; shipyards; woven cities and command; grown places | Next |
+| `gallery` | Great houses, a receiving dais, a house yacht | Built, 7 models |
+| `yard` | Slipways, foundries, worker rows, an orbital dock arm | Built, 8 models |
+| `loom` | Woven cities, border towers, a command ring | Built, 7 models |
+| `lull` | Grown places, and our things sorted by something else | Built, 8 models |
 
 Settings, with what they cost the renderer at each quality from their arrival
 point (software Chromium, shadows not counted):
@@ -48,6 +51,10 @@ point (software Chromium, shadows not counted):
 | `salt-town` | Ravenn Reach; The Salt Before Names | 17 / 5,222 | 20 / 7,140 | 116 KiB |
 | `canal-court` | Ilmere, Farren Sound, Pale Orchard | 20 / 12,102 | 22 / 18,461 | 185 KiB |
 | `longwick-hollow` | Longwick, Briarhame | 15 / 11,863 | 18 / 27,939 | 169 KiB |
+| `great-house` | Lack's Table; A Guest for Winter | 22 / 9,749 | 29 / 18,398 | 234 KiB |
+| `ship-yard` | Tamsel Yards, Anvil Deep | 20 / 6,934 | 25 / 14,569 | 158 KiB |
+| `loom-command` | High Loom, Fourth Gate; Houses of the High Loom | 20 / 8,430 | 28 / 11,318 | 155 KiB |
+| `sorted-shore` | Sedge Current, The Tidied Place; A Different Medium | 16 / 14,504 | 21 / 27,228 | 163 KiB |
 
 Pictures, Low beside High for each model, then two views of each setting:
 [watch](asset-fidelity/expansion/watch-kit.jpg), [base](asset-fidelity/expansion/night-watch-base.jpg),
@@ -57,7 +64,11 @@ Pictures, Low beside High for each model, then two views of each setting:
 [stair](asset-fidelity/expansion/stair-kit.jpg), [capital](asset-fidelity/expansion/vertical-capital.jpg),
 [drybed](asset-fidelity/expansion/drybed-kit.jpg), [salt town](asset-fidelity/expansion/salt-town.jpg),
 [lagoon](asset-fidelity/expansion/lagoon-kit.jpg), [canal court](asset-fidelity/expansion/canal-court.jpg),
-[rootfold](asset-fidelity/expansion/rootfold-kit.jpg), [hollow](asset-fidelity/expansion/longwick-hollow.jpg).
+[rootfold](asset-fidelity/expansion/rootfold-kit.jpg), [hollow](asset-fidelity/expansion/longwick-hollow.jpg),
+[gallery](asset-fidelity/expansion/gallery-kit.jpg), [house](asset-fidelity/expansion/great-house.jpg),
+[yard](asset-fidelity/expansion/yard-kit.jpg), [ship yard](asset-fidelity/expansion/ship-yard.jpg),
+[loom](asset-fidelity/expansion/loom-kit.jpg), [command hall](asset-fidelity/expansion/loom-command.jpg),
+[lull](asset-fidelity/expansion/lull-kit.jpg), [sorted shore](asset-fidelity/expansion/sorted-shore.jpg).
 
 ## Use one
 
@@ -92,6 +103,14 @@ bakes occlusion, fits every level to one envelope and refuses one over the
 game's loader, keeps collision inside the model and openings clear, walks each
 setting from its arrival point, refuses a model that shows its wrong side, and
 checks that closing a setting leaves nothing behind.
+
+Each setting declares `assetBytes`, the most it can hold with full detail: every
+Low model plus both detail levels of whatever can be near at once, 0.71 to
+1.95 MB. `node tools/expansion/budget.mjs` works it out; the test refuses a
+declared number that is too small or padded, then switches detail up and down
+through the package's own scope at every spot and meters it. A pack that uses a
+setting copies the number into `budgets.assetBytes`. It is a measurement, not an
+approval to activate anything.
 
 ## Rules
 

@@ -5258,5 +5258,2289 @@ export const CONTRACTS = Object.freeze({
    "rootfold-fibre-bridge-medium",
    "rootfold-fibre-bridge-high"
   ]
+ },
+ "gallery-long-room": {
+  "family": "gallery",
+  "category": "building",
+  "title": "Long Gallery bay",
+  "use": "Interior bay, portrait one side and window the other; chain along Z every 6 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -5.6,
+    0,
+    -3
+   ],
+   [
+    5.6,
+    7.05,
+    3
+   ]
+  ],
+  "boxes": [
+   [
+    -5.4,
+    0,
+    -3,
+    5.4,
+    0.2,
+    3
+   ],
+   [
+    -5.6,
+    0.2,
+    -3,
+    -4.85,
+    7,
+    3
+   ],
+   [
+    4.85,
+    0.2,
+    -3,
+    5.6,
+    7,
+    3
+   ],
+   [
+    -5.08,
+    0.2,
+    -2.95,
+    -4.359999999999999,
+    5.9,
+    -2.2
+   ],
+   [
+    4.359999999999999,
+    0.2,
+    -2.95,
+    5.08,
+    5.9,
+    -2.2
+   ]
+  ],
+  "range": 30,
+  "tile": {
+   "z": 6
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -4.3,
+     4.3
+    ],
+    "height": 4.8
+   }
+  ],
+  "sockets": {
+   "portrait": [
+    -3.4,
+    0.2,
+    0
+   ],
+   "window": [
+    3.6,
+    0.2,
+    0
+   ]
+  },
+  "tiers": [
+   "gallery-long-room",
+   "gallery-long-room-medium",
+   "gallery-long-room-high"
+  ]
+ },
+ "gallery-house-front": {
+  "family": "gallery",
+  "category": "building",
+  "title": "House front",
+  "use": "Twelve metres of the house, garden on +Z; chain along X.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6.05,
+    0,
+    -4.4
+   ],
+   [
+    6.05,
+    17.4,
+    3.9
+   ]
+  ],
+  "boxes": [
+   [
+    -6,
+    0,
+    -4.2,
+    6,
+    12.7,
+    3.55
+   ],
+   [
+    -6,
+    12.5,
+    -4.2,
+    6,
+    16,
+    3.7
+   ]
+  ],
+  "range": 55,
+  "tile": {
+   "x": 12
+  },
+  "tiers": [
+   "gallery-house-front",
+   "gallery-house-front-medium",
+   "gallery-house-front-high"
+  ]
+ },
+ "gallery-portico": {
+  "family": "gallery",
+  "category": "building",
+  "title": "Front door",
+  "use": "Entrance with steps down to +Z; stands between two house fronts.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -7.014,
+    0,
+    -3.2
+   ],
+   [
+    7.011,
+    12.4,
+    6.6
+   ]
+  ],
+  "boxes": [
+   [
+    -6,
+    0,
+    3,
+    6,
+    0.2,
+    6.5
+   ],
+   [
+    -6,
+    0,
+    3,
+    6,
+    0.4,
+    6
+   ],
+   [
+    -6,
+    0,
+    3,
+    6,
+    0.6,
+    5.5
+   ],
+   [
+    -6,
+    0,
+    3,
+    6,
+    0.8,
+    5
+   ],
+   [
+    -6,
+    0,
+    3,
+    6,
+    1,
+    4.5
+   ],
+   [
+    -6,
+    0,
+    3,
+    6,
+    1.2,
+    4
+   ],
+   [
+    -6,
+    0,
+    3,
+    6,
+    1.4,
+    3.5
+   ],
+   [
+    -6,
+    0,
+    -3,
+    6,
+    1.4,
+    3
+   ],
+   [
+    -5.9,
+    1.4,
+    -3.2,
+    5.9,
+    8.4,
+    -2.4
+   ],
+   [
+    -5.57,
+    1.4,
+    1.6300000000000003,
+    -4.43,
+    8.4,
+    2.77
+   ],
+   [
+    -3.57,
+    1.4,
+    1.6300000000000003,
+    -2.43,
+    8.4,
+    2.77
+   ],
+   [
+    2.43,
+    1.4,
+    1.6300000000000003,
+    3.57,
+    8.4,
+    2.77
+   ],
+   [
+    4.43,
+    1.4,
+    1.6300000000000003,
+    5.57,
+    8.4,
+    2.77
+   ],
+   [
+    -5.57,
+    1.4,
+    -2.17,
+    -4.43,
+    8.4,
+    -1.0300000000000002
+   ],
+   [
+    4.43,
+    1.4,
+    -2.17,
+    5.57,
+    8.4,
+    -1.0300000000000002
+   ],
+   [
+    -7,
+    0,
+    3,
+    -6,
+    1.9,
+    6.6
+   ],
+   [
+    6,
+    0,
+    3,
+    7,
+    1.9,
+    6.6
+   ],
+   [
+    -6.1,
+    8.4,
+    -3,
+    6.1,
+    12.4,
+    3.2
+   ]
+  ],
+  "range": 50,
+  "tile": {
+   "x": 14
+  },
+  "sockets": {
+   "door": [
+    0,
+    1.4,
+    -1.6
+   ],
+   "carriage": [
+    0,
+    0,
+    8
+   ]
+  },
+  "tiers": [
+   "gallery-portico",
+   "gallery-portico-medium",
+   "gallery-portico-high"
+  ]
+ },
+ "gallery-table": {
+  "family": "gallery",
+  "category": "interior",
+  "title": "The laid table",
+  "use": "Banquet table, fourteen chairs, one place for nobody.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -4.6,
+    0,
+    -1.775
+   ],
+   [
+    4.6,
+    1.64,
+    1.775
+   ]
+  ],
+  "boxes": [
+   [
+    -4.6,
+    0,
+    -1.78,
+    4.6,
+    1.14,
+    1.78
+   ]
+  ],
+  "range": 18,
+  "sockets": {
+   "absent": [
+    2.6,
+    0,
+    2.3
+   ]
+  },
+  "tiers": [
+   "gallery-table",
+   "gallery-table-medium",
+   "gallery-table-high"
+  ]
+ },
+ "gallery-dais": {
+  "family": "gallery",
+  "category": "interior",
+  "title": "Receiving dais",
+  "use": "Three low steps, a shell-backed chair and a lesser stool; faces +Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -3.981,
+    0,
+    -3.981
+   ],
+   [
+    3.981,
+    5.417,
+    3.981
+   ]
+  ],
+  "boxes": [
+   [
+    -4,
+    0,
+    -1.6,
+    4,
+    0.2,
+    1.6
+   ],
+   [
+    -2.9,
+    0,
+    -2.9,
+    2.9,
+    0.2,
+    2.9
+   ],
+   [
+    -1.6,
+    0,
+    -4,
+    1.6,
+    0.2,
+    4
+   ],
+   [
+    -3.3,
+    0.2,
+    -1.3,
+    3.3,
+    0.4,
+    1.3
+   ],
+   [
+    -2.4,
+    0.2,
+    -2.4,
+    2.4,
+    0.4,
+    2.4
+   ],
+   [
+    -2.2,
+    0.4,
+    -1.9,
+    2.2,
+    0.6,
+    1.9
+   ],
+   [
+    -0.72,
+    0.6,
+    -1.95,
+    0.72,
+    3.1,
+    -0.5
+   ],
+   [
+    1.42,
+    0.6,
+    -0.08,
+    1.98,
+    1.2,
+    0.48
+   ]
+  ],
+  "range": 24,
+  "sockets": {
+   "host": [
+    0,
+    1.2,
+    -1
+   ],
+   "guest": [
+    1.7,
+    1.2,
+    0.2
+   ],
+   "audience": [
+    0,
+    0,
+    4.8
+   ]
+  },
+  "tiers": [
+   "gallery-dais",
+   "gallery-dais-medium",
+   "gallery-dais-high"
+  ]
+ },
+ "gallery-standard": {
+  "family": "gallery",
+  "category": "interior",
+  "title": "House standard",
+  "use": "Banner with the house device; faces +Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -1.05,
+    0,
+    -0.588
+   ],
+   [
+    1.05,
+    7.3,
+    0.588
+   ]
+  ],
+  "boxes": [
+   [
+    -0.6,
+    0,
+    -0.6,
+    0.6,
+    0.45,
+    0.6
+   ],
+   [
+    -0.1,
+    0.45,
+    -0.1,
+    0.1,
+    6.6,
+    0.1
+   ]
+  ],
+  "range": 28,
+  "tiers": [
+   "gallery-standard",
+   "gallery-standard-medium",
+   "gallery-standard-high"
+  ]
+ },
+ "gallery-court-cutter": {
+  "family": "gallery",
+  "category": "spacecraft",
+  "title": "Court cutter",
+  "use": "House yacht with an open gilt fan. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -6.601,
+    0,
+    -14
+   ],
+   [
+    6.601,
+    9.841,
+    10.9
+   ]
+  ],
+  "boxes": [
+   [
+    -1.6,
+    0,
+    -6,
+    1.6,
+    4.9,
+    10.9
+   ],
+   [
+    -0.8,
+    2.3,
+    -14,
+    0.8,
+    3.7,
+    -6
+   ],
+   [
+    -6.5,
+    1,
+    4.5,
+    6.5,
+    9.7,
+    9.1
+   ]
+  ],
+  "range": 65,
+  "sockets": {
+   "hatch": [
+    2.4,
+    0,
+    0
+   ]
+  },
+  "tiers": [
+   "gallery-court-cutter",
+   "gallery-court-cutter-medium",
+   "gallery-court-cutter-high"
+  ]
+ },
+ "yard-gantry": {
+  "family": "yard",
+  "category": "building",
+  "title": "Slipway gantry",
+  "use": "Straddles a slip 20 m wide; travels along Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -13,
+    0,
+    -4.9
+   ],
+   [
+    13,
+    17.2,
+    4.9
+   ]
+  ],
+  "boxes": [
+   [
+    -12.25,
+    0,
+    -4.9,
+    -9.9,
+    6,
+    -3.1000000000000005
+   ],
+   [
+    -12.25,
+    0,
+    3.1,
+    -9.9,
+    6,
+    4.9
+   ],
+   [
+    9.9,
+    0,
+    -4.9,
+    12.25,
+    6,
+    -3.1000000000000005
+   ],
+   [
+    9.9,
+    0,
+    3.1,
+    12.25,
+    6,
+    4.9
+   ],
+   [
+    -13,
+    13.4,
+    -2.4,
+    13,
+    17.2,
+    2.4
+   ]
+  ],
+  "range": 60,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -9.7,
+     9.7
+    ],
+    "height": 6
+   }
+  ],
+  "sockets": {
+   "hook": [
+    -3.4,
+    6,
+    0
+   ]
+  },
+  "tiers": [
+   "yard-gantry",
+   "yard-gantry-medium",
+   "yard-gantry-high"
+  ]
+ },
+ "yard-hull-section": {
+  "family": "yard",
+  "category": "building",
+  "title": "Hull section",
+  "use": "Ribs and half-sold plating; walk the keel along Z, chain every 12 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6.371,
+    0,
+    -6
+   ],
+   [
+    6.371,
+    9.858,
+    6
+   ]
+  ],
+  "boxes": [
+   [
+    -2.6,
+    0,
+    -6,
+    2.6,
+    0.2,
+    6
+   ],
+   [
+    -6.3,
+    0,
+    -6,
+    -3,
+    2.4,
+    6
+   ],
+   [
+    3,
+    0,
+    -6,
+    6.3,
+    2.4,
+    6
+   ],
+   [
+    -6.37,
+    2.4,
+    -6,
+    -5.5,
+    7,
+    6
+   ],
+   [
+    5.5,
+    2.4,
+    -6,
+    6.37,
+    7,
+    6
+   ]
+  ],
+  "range": 55,
+  "tile": {
+   "z": 12
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -2.5,
+     2.5
+    ],
+    "height": 4.9
+   }
+  ],
+  "sockets": {
+   "bench": [
+    -1.8,
+    0.2,
+    -2
+   ],
+   "sleep": [
+    1.8,
+    0.2,
+    3
+   ]
+  },
+  "tiers": [
+   "yard-hull-section",
+   "yard-hull-section-medium",
+   "yard-hull-section-high"
+  ]
+ },
+ "yard-foundry": {
+  "family": "yard",
+  "category": "building",
+  "title": "Foundry hall",
+  "use": "Furnace bay open on +Z, sawtooth roof.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -9.2,
+    0,
+    -6
+   ],
+   [
+    9.2,
+    19,
+    6.42
+   ]
+  ],
+  "boxes": [
+   [
+    -8,
+    0,
+    -6,
+    -3,
+    10.6,
+    6.4
+   ],
+   [
+    3,
+    0,
+    -6,
+    8,
+    10.6,
+    6.4
+   ],
+   [
+    -3,
+    0,
+    -6,
+    3,
+    10.6,
+    1.1
+   ],
+   [
+    -3,
+    5.6,
+    1,
+    3,
+    10.6,
+    6.4
+   ],
+   [
+    -1.3,
+    0,
+    1,
+    1.3,
+    0.56,
+    3
+   ],
+   [
+    -9.2,
+    0,
+    0.6,
+    -7.999999999999999,
+    2.2,
+    3.6
+   ],
+   [
+    8,
+    0,
+    0.6,
+    9.2,
+    2.2,
+    3.6
+   ]
+  ],
+  "range": 60,
+  "sockets": {
+   "furnace": [
+    0,
+    0,
+    3.8
+   ],
+   "mouth": [
+    0,
+    0,
+    7
+   ]
+  },
+  "tiers": [
+   "yard-foundry",
+   "yard-foundry-medium",
+   "yard-foundry-high"
+  ]
+ },
+ "yard-crane": {
+  "family": "yard",
+  "category": "building",
+  "title": "Tower crane",
+  "use": "Jib reaches 18 m toward +Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -2.2,
+    0,
+    -8.2
+   ],
+   [
+    2.956,
+    27.3,
+    18.05
+   ]
+  ],
+  "boxes": [
+   [
+    -2.2,
+    0,
+    -2.2,
+    2.2,
+    0.8,
+    2.2
+   ],
+   [
+    -1.2,
+    0.8,
+    -1.2,
+    1.2,
+    20,
+    1.2
+   ]
+  ],
+  "range": 65,
+  "sockets": {
+   "load": [
+    0,
+    8.9,
+    12
+   ]
+  },
+  "tiers": [
+   "yard-crane",
+   "yard-crane-medium",
+   "yard-crane-high"
+  ]
+ },
+ "yard-row": {
+  "family": "yard",
+  "category": "building",
+  "title": "Worker row",
+  "use": "House cut from a cargo hull, door on +Z; chain along X.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -3.06,
+    0,
+    -4.1
+   ],
+   [
+    3.06,
+    7.5,
+    5.5
+   ]
+  ],
+  "boxes": [
+   [
+    -3,
+    0,
+    -4.15,
+    3,
+    5.9,
+    4.15
+   ],
+   [
+    -2.05,
+    0,
+    4,
+    -0.35,
+    0.15,
+    5
+   ]
+  ],
+  "range": 50,
+  "tile": {
+   "x": 6
+  },
+  "sockets": {
+   "door": [
+    -1.2,
+    0.15,
+    4.8
+   ]
+  },
+  "tiers": [
+   "yard-row",
+   "yard-row-medium",
+   "yard-row-high"
+  ]
+ },
+ "yard-dock-arm": {
+  "family": "yard",
+  "category": "building",
+  "title": "Dock arm",
+  "use": "Orbital berths either side of a truss; chain along Z. Has no ground.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6,
+    0,
+    -6
+   ],
+   [
+    6,
+    6.55,
+    6
+   ]
+  ],
+  "boxes": [
+   [
+    -1.5,
+    0.1,
+    -6,
+    1.5,
+    3.55,
+    6
+   ],
+   [
+    -6,
+    0.95,
+    -2.5,
+    -1.5,
+    3.55,
+    2.5
+   ],
+   [
+    1.5,
+    0.95,
+    -2.5,
+    6,
+    3.55,
+    2.5
+   ]
+  ],
+  "range": 75,
+  "tile": {
+   "z": 12
+  },
+  "sockets": {
+   "berthA": [
+    6,
+    2.25,
+    0
+   ],
+   "berthB": [
+    -6,
+    2.25,
+    0
+   ]
+  },
+  "tiers": [
+   "yard-dock-arm",
+   "yard-dock-arm-medium",
+   "yard-dock-arm-high"
+  ]
+ },
+ "yard-heap": {
+  "family": "yard",
+  "category": "building",
+  "title": "The good pile",
+  "use": "Salvage heap, flagged as claimed.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -3.709,
+    0,
+    -3.663
+   ],
+   [
+    4.278,
+    4.995,
+    3.562
+   ]
+  ],
+  "boxes": [
+   [
+    -3.4,
+    0,
+    -2.8,
+    3.4,
+    1.6,
+    2.8
+   ],
+   [
+    -2,
+    1.6,
+    -1.6,
+    2,
+    2.8,
+    1.6
+   ]
+  ],
+  "range": 40,
+  "sockets": {
+   "pick": [
+    0,
+    0,
+    4.4
+   ]
+  },
+  "tiers": [
+   "yard-heap",
+   "yard-heap-medium",
+   "yard-heap-high"
+  ]
+ },
+ "yard-tug": {
+  "family": "yard",
+  "category": "spacecraft",
+  "title": "Yard tug",
+  "use": "Clamp-armed tug on its legs. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -4.088,
+    0,
+    -7.9
+   ],
+   [
+    4.088,
+    6.6,
+    5.2
+   ]
+  ],
+  "boxes": [
+   [
+    -2.6,
+    0,
+    -4.6,
+    2.6,
+    5.5,
+    4.6
+   ],
+   [
+    -4.1,
+    1.4,
+    -1,
+    -2.0999999999999996,
+    3.4,
+    5.2
+   ],
+   [
+    2.1,
+    1.4,
+    -1,
+    4.1,
+    3.4,
+    5.2
+   ],
+   [
+    -2.4,
+    1.4,
+    -7.9,
+    -0.5499999999999998,
+    2.8,
+    -4
+   ],
+   [
+    0.55,
+    1.4,
+    -7.9,
+    2.4000000000000004,
+    2.8,
+    -4
+   ]
+  ],
+  "range": 60,
+  "sockets": {
+   "hatch": [
+    3.4,
+    0,
+    -2
+   ]
+  },
+  "tiers": [
+   "yard-tug",
+   "yard-tug-medium",
+   "yard-tug-high"
+  ]
+ },
+ "loom-hall": {
+  "family": "loom",
+  "category": "building",
+  "title": "Mending hall bay",
+  "use": "Cloth-roofed hall, benches both sides; chain along Z every 6 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6,
+    0,
+    -3
+   ],
+   [
+    6,
+    7.6,
+    3
+   ]
+  ],
+  "boxes": [
+   [
+    -4.9,
+    0,
+    -3,
+    4.9,
+    0.12,
+    3
+   ],
+   [
+    -6,
+    0,
+    -3,
+    -5.3,
+    3.4,
+    3
+   ],
+   [
+    5.3,
+    0,
+    -3,
+    6,
+    3.4,
+    3
+   ],
+   [
+    -4.55,
+    0.12,
+    -2.3,
+    -3.25,
+    1.03,
+    2.3
+   ],
+   [
+    3.25,
+    0.12,
+    -2.3,
+    4.55,
+    1.03,
+    2.3
+   ]
+  ],
+  "range": 45,
+  "tile": {
+   "z": 6
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -3.1,
+     3.1
+    ],
+    "height": 4.3
+   }
+  ],
+  "sockets": {
+   "bench": [
+    2.7,
+    0.12,
+    0
+   ],
+   "aisle": [
+    0,
+    0.12,
+    0
+   ]
+  },
+  "tiers": [
+   "loom-hall",
+   "loom-hall-medium",
+   "loom-hall-high"
+  ]
+ },
+ "loom-signal-tower": {
+  "family": "loom",
+  "category": "building",
+  "title": "Signal tower",
+  "use": "Border watch tower with a lamp and pennants; door on +Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -3.277,
+    0,
+    -3.381
+   ],
+   [
+    2.864,
+    21.6,
+    2.96
+   ]
+  ],
+  "boxes": [
+   [
+    -2.6,
+    0,
+    -2.6,
+    2.6,
+    15,
+    2.6
+   ],
+   [
+    -0.95,
+    0,
+    2.4,
+    0.95,
+    2.7,
+    2.95
+   ],
+   [
+    -2.9,
+    15,
+    -2.9,
+    2.9,
+    18.4,
+    2.9
+   ]
+  ],
+  "range": 65,
+  "sockets": {
+   "door": [
+    0,
+    0,
+    3.8
+   ],
+   "gallery": [
+    0,
+    15.75,
+    2
+   ]
+  },
+  "tiers": [
+   "loom-signal-tower",
+   "loom-signal-tower-medium",
+   "loom-signal-tower-high"
+  ]
+ },
+ "loom-cloth-bridge": {
+  "family": "loom",
+  "category": "building",
+  "title": "Cloth bridge",
+  "use": "Hung walkway 4 m wide; chain along Z every 10 m. Place it at height.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -2.6,
+    0,
+    -5.011
+   ],
+   [
+    2.6,
+    5.6,
+    5.011
+   ]
+  ],
+  "boxes": [
+   [
+    -2,
+    0,
+    -5,
+    2,
+    0.3,
+    5
+   ],
+   [
+    -2.4,
+    0.3,
+    -5,
+    -1.95,
+    1.6,
+    5
+   ],
+   [
+    1.95,
+    0.3,
+    -5,
+    2.4,
+    1.6,
+    5
+   ]
+  ],
+  "range": 45,
+  "tile": {
+   "z": 10
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.9,
+     1.9
+    ],
+    "height": 3.9
+   }
+  ],
+  "sockets": {
+   "middle": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  "tiers": [
+   "loom-cloth-bridge",
+   "loom-cloth-bridge-medium",
+   "loom-cloth-bridge-high"
+  ]
+ },
+ "loom-mending-wall": {
+  "family": "loom",
+  "category": "building",
+  "title": "Mending wall",
+  "use": "Harbour wall of repairs; chain along X every 4 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -2,
+    0,
+    -0.48
+   ],
+   [
+    2,
+    2.94,
+    0.628
+   ]
+  ],
+  "boxes": [
+   [
+    -2,
+    0,
+    -0.48,
+    2,
+    2.9,
+    0.48
+   ]
+  ],
+  "range": 35,
+  "tile": {
+   "x": 4
+  },
+  "tiers": [
+   "loom-mending-wall",
+   "loom-mending-wall-medium",
+   "loom-mending-wall-high"
+  ]
+ },
+ "loom-command": {
+  "family": "loom",
+  "category": "interior",
+  "title": "Command ring",
+  "use": "Threaded border map, three watch desks; open on +Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6.181,
+    0,
+    -6.181
+   ],
+   [
+    6.181,
+    4.6,
+    6.181
+   ]
+  ],
+  "boxes": [
+   [
+    -6.2,
+    0,
+    -2.5,
+    6.2,
+    0.15,
+    2.5
+   ],
+   [
+    -4.4,
+    0,
+    -4.4,
+    4.4,
+    0.15,
+    4.4
+   ],
+   [
+    -2.5,
+    0,
+    -6.2,
+    2.5,
+    0.15,
+    6.2
+   ],
+   [
+    -1.5,
+    0.15,
+    -1.5,
+    1.5,
+    1.15,
+    1.5
+   ],
+   [
+    3.35,
+    0.15,
+    -1.35,
+    4.9,
+    1.2,
+    1.35
+   ],
+   [
+    -4.9,
+    0.15,
+    -1.35,
+    -3.35,
+    1.2,
+    1.35
+   ],
+   [
+    -1.35,
+    0.15,
+    -4.9,
+    1.35,
+    1.2,
+    -3.35
+   ],
+   [
+    -4.05,
+    0.15,
+    -4.05,
+    -3.35,
+    4.5,
+    -3.35
+   ],
+   [
+    -4.05,
+    0.15,
+    3.35,
+    -3.35,
+    4.5,
+    4.05
+   ],
+   [
+    3.35,
+    0.15,
+    -4.05,
+    4.05,
+    4.5,
+    -3.35
+   ],
+   [
+    3.35,
+    0.15,
+    3.35,
+    4.05,
+    4.5,
+    4.05
+   ]
+  ],
+  "range": 26,
+  "sockets": {
+   "admiral": [
+    0,
+    0.15,
+    2.6
+   ],
+   "east": [
+    2.4,
+    0.15,
+    0
+   ],
+   "west": [
+    -2.4,
+    0.15,
+    0
+   ]
+  },
+  "tiers": [
+   "loom-command",
+   "loom-command-medium",
+   "loom-command-high"
+  ]
+ },
+ "loom-row-house": {
+  "family": "loom",
+  "category": "building",
+  "title": "Row house",
+  "use": "Slate, timber and a patched awning on +Z; chain along X.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -3,
+    0,
+    -4.3
+   ],
+   [
+    3,
+    8.9,
+    4.96
+   ]
+  ],
+  "boxes": [
+   [
+    -3,
+    0,
+    -4.1,
+    3,
+    8.2,
+    3.2
+   ],
+   [
+    -3,
+    3.2,
+    3.2,
+    3,
+    6.5,
+    4
+   ],
+   [
+    -2.8,
+    0,
+    4.87,
+    -2.6999999999999997,
+    2.42,
+    4.97
+   ],
+   [
+    2.7,
+    0,
+    4.87,
+    2.8000000000000003,
+    2.42,
+    4.97
+   ]
+  ],
+  "range": 50,
+  "tile": {
+   "x": 6
+  },
+  "sockets": {
+   "door": [
+    -1.55,
+    0,
+    4.2
+   ]
+  },
+  "tiers": [
+   "loom-row-house",
+   "loom-row-house-medium",
+   "loom-row-house-high"
+  ]
+ },
+ "loom-border-cutter": {
+  "family": "loom",
+  "category": "spacecraft",
+  "title": "Border cutter",
+  "use": "Shuttle-shaped patrol craft. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -3.081,
+    0,
+    -12
+   ],
+   [
+    3.081,
+    4.59,
+    12
+   ]
+  ],
+  "boxes": [
+   [
+    -3.1,
+    0,
+    -7,
+    -1.2000000000000002,
+    4,
+    7
+   ],
+   [
+    1.2,
+    0,
+    -7,
+    3.0999999999999996,
+    4,
+    7
+   ],
+   [
+    -1.8,
+    2,
+    -12,
+    1.8,
+    4.6,
+    -6
+   ],
+   [
+    -1.8,
+    2,
+    6,
+    1.8,
+    4,
+    12
+   ],
+   [
+    -0.9,
+    2.1,
+    -6.9,
+    0.9,
+    3.9,
+    6.9
+   ]
+  ],
+  "range": 65,
+  "sockets": {
+   "hatch": [
+    4,
+    0,
+    -5
+   ]
+  },
+  "tiers": [
+   "loom-border-cutter",
+   "loom-border-cutter-medium",
+   "loom-border-cutter-high"
+  ]
+ },
+ "lull-reed-tower": {
+  "family": "lull",
+  "category": "building",
+  "title": "Reed tower",
+  "use": "Landmark, 32 m; also hangs in open space.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -4.897,
+    0,
+    -4.123
+   ],
+   [
+    3.662,
+    32.005,
+    4.706
+   ]
+  ],
+  "boxes": [
+   [
+    -2.4,
+    0,
+    -2.4,
+    2.4,
+    9,
+    2.4
+   ]
+  ],
+  "range": 75,
+  "tiers": [
+   "lull-reed-tower",
+   "lull-reed-tower-medium",
+   "lull-reed-tower-high"
+  ]
+ },
+ "lull-sorting-hall": {
+  "family": "lull",
+  "category": "building",
+  "title": "Sorting hall bay",
+  "use": "Ribbed vault to walk through; chain along Z every 8 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -5.524,
+    0,
+    -4.12
+   ],
+   [
+    5.524,
+    8,
+    4.096
+   ]
+  ],
+  "boxes": [
+   [
+    -5.52,
+    0,
+    -4,
+    -4.3,
+    3.4,
+    4
+   ],
+   [
+    4.3,
+    0,
+    -4,
+    5.52,
+    3.4,
+    4
+   ]
+  ],
+  "range": 50,
+  "tile": {
+   "z": 8
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -4.2,
+     4.2
+    ],
+    "height": 4
+   }
+  ],
+  "sockets": {
+   "middle": [
+    0,
+    0,
+    0
+   ]
+  },
+  "tiers": [
+   "lull-sorting-hall",
+   "lull-sorting-hall-medium",
+   "lull-sorting-hall-high"
+  ]
+ },
+ "lull-iris": {
+  "family": "lull",
+  "category": "building",
+  "title": "Iris",
+  "use": "Grown doorway held open; passes along Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -4.109,
+    0,
+    -0.62
+   ],
+   [
+    4.109,
+    5.755,
+    0.62
+   ]
+  ],
+  "boxes": [
+   [
+    -3.7,
+    0.06,
+    -0.46,
+    -1.9000000000000001,
+    4.9,
+    0.46
+   ],
+   [
+    1.9,
+    0.06,
+    -0.46,
+    3.7,
+    4.9,
+    0.46
+   ],
+   [
+    -1.9,
+    0,
+    -0.62,
+    1.9,
+    0.06,
+    0.62
+   ],
+   [
+    -2,
+    4.1,
+    -0.46,
+    2,
+    5.45,
+    0.46
+   ]
+  ],
+  "range": 38,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.1,
+     1.1
+    ],
+    "height": 3.4
+   }
+  ],
+  "sockets": {
+   "stand": [
+    0,
+    0,
+    2.5
+   ]
+  },
+  "tiers": [
+   "lull-iris",
+   "lull-iris-medium",
+   "lull-iris-high"
+  ]
+ },
+ "lull-sorted-doors": {
+  "family": "lull",
+  "category": "building",
+  "title": "Sorted doors",
+  "use": "Six doors by height; repeat in rows.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -4.45,
+    0,
+    -0.13
+   ],
+   [
+    4.65,
+    3.17,
+    0.13
+   ]
+  ],
+  "boxes": [
+   [
+    -4.5,
+    0,
+    -0.15,
+    4.65,
+    2.6,
+    0.15
+   ]
+  ],
+  "range": 34,
+  "tiers": [
+   "lull-sorted-doors",
+   "lull-sorted-doors-medium",
+   "lull-sorted-doors-high"
+  ]
+ },
+ "lull-sorted-lamps": {
+  "family": "lull",
+  "category": "building",
+  "title": "Sorted lamps",
+  "use": "Twenty lamps on a grid; repeat to fill a field.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -3.428,
+    0,
+    -2.64
+   ],
+   [
+    3.428,
+    1.61,
+    2.64
+   ]
+  ],
+  "boxes": [
+   [
+    -3.4,
+    0,
+    -2.6,
+    -3,
+    1.3,
+    -2.2
+   ],
+   [
+    -1.7999999999999998,
+    0,
+    -2.6,
+    -1.4,
+    1.3,
+    -2.2
+   ],
+   [
+    -0.19999999999999973,
+    0,
+    -2.6,
+    0.20000000000000018,
+    1.3,
+    -2.2
+   ],
+   [
+    1.4000000000000008,
+    0,
+    -2.6,
+    1.8000000000000007,
+    1.3,
+    -2.2
+   ],
+   [
+    3.0000000000000004,
+    0,
+    -2.6,
+    3.4000000000000004,
+    1.3,
+    -2.2
+   ],
+   [
+    -3.4,
+    0,
+    -1,
+    -3,
+    1.3,
+    -0.6000000000000001
+   ],
+   [
+    -1.7999999999999998,
+    0,
+    -1,
+    -1.4,
+    1.3,
+    -0.6000000000000001
+   ],
+   [
+    -0.19999999999999973,
+    0,
+    -1,
+    0.20000000000000018,
+    1.3,
+    -0.6000000000000001
+   ],
+   [
+    1.4000000000000008,
+    0,
+    -1,
+    1.8000000000000007,
+    1.3,
+    -0.6000000000000001
+   ],
+   [
+    3.0000000000000004,
+    0,
+    -1,
+    3.4000000000000004,
+    1.3,
+    -0.6000000000000001
+   ],
+   [
+    -3.4,
+    0,
+    0.6000000000000001,
+    -3,
+    1.3,
+    1
+   ],
+   [
+    -1.7999999999999998,
+    0,
+    0.6000000000000001,
+    -1.4,
+    1.3,
+    1
+   ],
+   [
+    -0.19999999999999973,
+    0,
+    0.6000000000000001,
+    0.20000000000000018,
+    1.3,
+    1
+   ],
+   [
+    1.4000000000000008,
+    0,
+    0.6000000000000001,
+    1.8000000000000007,
+    1.3,
+    1
+   ],
+   [
+    3.0000000000000004,
+    0,
+    0.6000000000000001,
+    3.4000000000000004,
+    1.3,
+    1
+   ],
+   [
+    -3.4,
+    0,
+    2.2000000000000006,
+    -3,
+    1.3,
+    2.6000000000000005
+   ],
+   [
+    -1.7999999999999998,
+    0,
+    2.2000000000000006,
+    -1.4,
+    1.3,
+    2.6000000000000005
+   ],
+   [
+    -0.19999999999999973,
+    0,
+    2.2000000000000006,
+    0.20000000000000018,
+    1.3,
+    2.6000000000000005
+   ],
+   [
+    1.4000000000000008,
+    0,
+    2.2000000000000006,
+    1.8000000000000007,
+    1.3,
+    2.6000000000000005
+   ],
+   [
+    3.0000000000000004,
+    0,
+    2.2000000000000006,
+    3.4000000000000004,
+    1.3,
+    2.6000000000000005
+   ]
+  ],
+  "range": 26,
+  "tiers": [
+   "lull-sorted-lamps",
+   "lull-sorted-lamps-medium",
+   "lull-sorted-lamps-high"
+  ]
+ },
+ "lull-vessel": {
+  "family": "lull",
+  "category": "spacecraft",
+  "title": "Grown vessel",
+  "use": "Seed-shaped, trailing. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -7.854,
+    0,
+    -10
+   ],
+   [
+    7.854,
+    6.44,
+    15.012
+   ]
+  ],
+  "boxes": [
+   [
+    -3.5,
+    2.5,
+    -9,
+    3.5,
+    6,
+    6
+   ],
+   [
+    -2.8,
+    0,
+    -4.9,
+    -1.9,
+    2.5,
+    -3.9000000000000004
+   ],
+   [
+    -2.8,
+    0,
+    2.7,
+    -1.9,
+    2.5,
+    3.7
+   ],
+   [
+    1.9,
+    0,
+    -4.9,
+    2.8,
+    2.5,
+    -3.9000000000000004
+   ],
+   [
+    1.9,
+    0,
+    2.7,
+    2.8,
+    2.5,
+    3.7
+   ]
+  ],
+  "range": 70,
+  "tiers": [
+   "lull-vessel",
+   "lull-vessel-medium",
+   "lull-vessel-high"
+  ]
+ },
+ "lull-pool": {
+  "family": "lull",
+  "category": "building",
+  "title": "Settling pool",
+  "use": "Lit basin with two seats, one each.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -4.569,
+    0,
+    -4.488
+   ],
+   [
+    4.362,
+    3.318,
+    4.306
+   ]
+  ],
+  "boxes": [
+   [
+    -3.4,
+    0,
+    -1.5,
+    3.4,
+    0.55,
+    1.5
+   ],
+   [
+    -2.6,
+    0,
+    -2.6,
+    2.6,
+    0.55,
+    2.6
+   ],
+   [
+    -1.5,
+    0,
+    -3.4,
+    1.5,
+    0.55,
+    3.4
+   ],
+   [
+    3.2,
+    0,
+    1.5,
+    4.35,
+    0.6,
+    2.65
+   ],
+   [
+    -4.6,
+    0,
+    -1.55,
+    -3.7,
+    0.45,
+    -0.65
+   ]
+  ],
+  "range": 34,
+  "sockets": {
+   "ours": [
+    3.77,
+    0.6,
+    2.06
+   ],
+   "theirs": [
+    -4.16,
+    0.45,
+    -1.1
+   ]
+  },
+  "tiers": [
+   "lull-pool",
+   "lull-pool-medium",
+   "lull-pool-high"
+  ]
+ },
+ "lull-tether-bridge": {
+  "family": "lull",
+  "category": "building",
+  "title": "Tether bridge",
+  "use": "Three metres wide; chain along Z every 8 m. Place it at height.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -2.002,
+    0,
+    -4.009
+   ],
+   [
+    2.002,
+    1.75,
+    4.009
+   ]
+  ],
+  "boxes": [
+   [
+    -1.6,
+    0,
+    -4,
+    1.6,
+    0.3,
+    4
+   ],
+   [
+    -2,
+    0.3,
+    -4,
+    -1.6,
+    1.5,
+    4
+   ],
+   [
+    1.6,
+    0.3,
+    -4,
+    2,
+    1.5,
+    4
+   ]
+  ],
+  "range": 42,
+  "tile": {
+   "z": 8
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.45,
+     1.45
+    ],
+    "height": 3
+   }
+  ],
+  "tiers": [
+   "lull-tether-bridge",
+   "lull-tether-bridge-medium",
+   "lull-tether-bridge-high"
+  ]
  }
 });
