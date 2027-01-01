@@ -13,10 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: final-figure-desktop, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: figure, profile: desktop}
-          - {id: final-figure-baseline-desktop, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: figure-baseline, profile: desktop}
-          - {id: final-world-after-desktop, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: world-after, profile: desktop}
-          - {id: final-world-after-phone, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: world-after, profile: phone}
+          - {id: final-visual-services-desktop, revision: f6a96e3d60e28773d874c16a7eac40659c9527c2, tree: db061239f4553fe5d112d51f962ba0dc19f045d2, kind: services, profile: desktop}
+          - {id: final-visual-services-phone, revision: f6a96e3d60e28773d874c16a7eac40659c9527c2, tree: db061239f4553fe5d112d51f962ba0dc19f045d2, kind: services, profile: phone}
+          - {id: final-visual-faction-desktop, revision: abb854d64f65da77bd37563244828178e5864a7e, tree: c98df8cebc940bc09fd527b05eb612aefdb617f1, kind: faction, profile: desktop}
+          - {id: final-visual-faction-phone, revision: abb854d64f65da77bd37563244828178e5864a7e, tree: c98df8cebc940bc09fd527b05eb612aefdb617f1, kind: faction, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
