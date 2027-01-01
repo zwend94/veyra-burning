@@ -75,7 +75,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Collision.** Everything solid is an axis-aligned box returned by a per-zone provider registered with `addProvider`; `solid`, `raycast`, `groundAt`, `moveBody` and `pushOut` all query those. `solid()` returns one of six pooled arrays that later calls reuse: read it at once, never keep it. A mesh without a box is walk-through. Traffic is instanced and is not in the providers: ships test it through `carAt` in `city.js`.
 
-**Ambient motion.** `ambient-motion.js` draws the rows in `ambient-sites.js`, one mesh per site, animated in the vertex shader and dropped beyond the site's range. Mount with `mountAmbient(site, {parent})`; the caller owns disposal and registers any returned `boxes` with its collision provider.
+**Ambient motion.** `ambient-motion.js` draws the rows in `ambient-sites.js`, one mesh per site, animated in the vertex shader and dropped beyond the site's range. Mount with `mountAmbient(site, {parent})`; the caller owns disposal and registers any returned `boxes` with its collision provider. A `lazy` site (no collision) builds its geometry only when a camera first comes within range.
 
 **Dock interiors.** `orbit-interiors.js` furnishes the shared hull room per station ([fleet and orbit](FLEET_ORBIT.md#station-interiors)). Three things to know before adding to any dock: there are only three live point lights, so an extra lamp can take one from somewhere the player already is; a solid box 0.55 m high or less is stepped over, so test solidity against something taller; and the tender hull has a bench between the centre lane and its left side bay.
 

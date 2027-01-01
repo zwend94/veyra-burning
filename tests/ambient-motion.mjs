@@ -95,7 +95,21 @@ for (const [x, seen] of [[1000, false], [10, true]]) {
 assert.throws(() => mountAmbient({ id: 'x', at: [0, 0, 0], range: 1, pieces: [{ type: 'nope', at: [0, 0, 0] }] }, { parent }), /Unknown ambient piece/);
 assert.equal(Object.keys(AMBIENT_PIECES).length, 6);
 
+// A lazy site holds no geometry until a camera comes within range, then behaves like any other.
+{
+  const m = mountAmbient(HALDEN_AMBIENT, { parent, lazy: true }), [x, y, z] = HALDEN_AMBIENT.at;
+  for (const [away, built] of [[1000, false], [10, true], [1000, true]]) {
+    camera.position.set(x + away, y, z); camera.updateMatrixWorld(); parent.updateMatrixWorld(true);
+    m.group.update(camera); assert.equal(!!m.mesh, built, `lazy site at ${away} m`);
+    if (built) assert.equal(m.mesh.visible, away < HALDEN_AMBIENT.range);
+  }
+  let freed = 0; m.mesh.geometry.addEventListener('dispose', () => freed++);
+  m.dispose(); assert.deepEqual([freed, parent.children.length], [1, 0]);
+  const unseen = mountAmbient(HALDEN_AMBIENT, { parent, lazy: true }); unseen.dispose(); assert.equal(unseen.mesh, null);
+  assert.throws(() => mountAmbient(ASHWATER_AMBIENT[0], { parent, lazy: true }), /cannot have collision/);
+}
+
 // Wired into the Halden gate, and into Kharuun, which releases it with the surface.
-assert.match(await source('districts.js'), /mountAmbient\(HALDEN_AMBIENT, \{ parent: group \}\)/);
+assert.match(await source('districts.js'), /mountAmbient\(HALDEN_AMBIENT, \{ parent: group, lazy: true \}\)/);
 assert.match(await source('kharuun-runtime.js'), /scope\.own\(mountAmbient\(site, \{ parent: root \}\)\)/);
 console.log(`ok    ambient motion: ${mounted.length} sites, ${triangles} triangles, one draw each`);

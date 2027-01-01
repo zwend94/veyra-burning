@@ -192,27 +192,44 @@ export const AMBIENT_PIECES = {
 
 // Mounts one site. `site`: { id, at, range, pieces: [{ type, at, yaw?, solid?, ... }] }; piece positions are relative to
 // site.at. Returned boxes are in the parent's coordinates; the caller decides whether to register them.
-export function mountAmbient(site, { parent }) {
-  const B = builder(), [sx, sy, sz] = site.at;
+// `lazy` builds nothing until a camera first comes within range, so it is only for sites without collision.
+export function mountAmbient(site, { parent, lazy = false }) {
+  const [sx, sy, sz] = site.at;
   for (const p of site.pieces) {
-    const make = AMBIENT_PIECES[p.type];
-    if (!make) throw new Error(`Unknown ambient piece: ${p.type}`);
-    make(B.frame(p.at, p.yaw || 0), p);
-    if (p.solid) B.solid([sx + p.at[0], sy + p.at[1], sz + p.at[2]], p.solid);
+    if (!AMBIENT_PIECES[p.type]) throw new Error(`Unknown ambient piece: ${p.type}`);
+    if (lazy && p.solid) throw new Error(`Lazy ambient site ${site.id} cannot have collision`);
   }
-  material ||= ambientMaterial(); users++;
-  const mesh = new THREE.Mesh(B.geometry(), material);
-  mesh.name = 'ambient ' + site.id; mesh.castShadow = false; mesh.receiveShadow = true; mesh.userData.noShadow = true;
-  mesh.onBeforeRender = () => { time.value = calm?.matches ? 0 : (G.time || 0) % 3600; };
-  const group = new THREE.LOD(); group.name = mesh.name; group.position.set(sx, sy, sz);
-  group.addLevel(mesh, 0); group.addLevel(new THREE.Object3D(), site.range);
+  const group = new THREE.LOD(); group.name = 'ambient ' + site.id; group.position.set(sx, sy, sz);
+  group.addLevel(new THREE.Object3D(), site.range);
+  let mesh = null, boxes = [], open = true;
+  function build() {
+    const B = builder();
+    for (const p of site.pieces) {
+      AMBIENT_PIECES[p.type](B.frame(p.at, p.yaw || 0), p);
+      if (p.solid) B.solid([sx + p.at[0], sy + p.at[1], sz + p.at[2]], p.solid);
+    }
+    material ||= ambientMaterial(); users++;
+    mesh = new THREE.Mesh(B.geometry(), material);
+    mesh.name = group.name; mesh.castShadow = false; mesh.receiveShadow = true; mesh.userData.noShadow = true;
+    mesh.onBeforeRender = () => { time.value = calm?.matches ? 0 : (G.time || 0) % 3600; };
+    group.addLevel(mesh, 0);
+    boxes = B.boxes;
+  }
+  if (lazy) {
+    const here = new THREE.Vector3(), eye = new THREE.Vector3();
+    group.update = camera => {
+      if (!mesh && open && eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(group.matrixWorld)) / camera.zoom < site.range) build();
+      THREE.LOD.prototype.update.call(group, camera);
+    };
+  } else build();
   parent.add(group);
-  let open = true;
   return {
-    group, mesh, boxes: B.boxes,
+    group, get mesh() { return mesh; }, get boxes() { return boxes; },
     dispose() {
       if (!open) return;
-      open = false; group.removeFromParent(); mesh.geometry.dispose();
+      open = false; group.removeFromParent();
+      if (!mesh) return;
+      mesh.geometry.dispose();
       if (!--users) { material.dispose(); material = null; }
     },
   };
