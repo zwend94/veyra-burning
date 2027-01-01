@@ -11,7 +11,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript' };
   const base = listed.find(a => a.id === id), entries = arg('tiers', 'base,medium,high').split(',').map(t => t === 'base' ? base : listed.find(a => a.id === id + '-' + t));
   const views = arg('views', '-.8,.42,-1,1;.95,.5,.9,1').split(';').map(v => v.split(',').map(Number));
   const srv = await new Promise(done => { const s = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(e ? '' : d); })).listen(0, '127.0.0.1', () => done(s)); });
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+  const b = await chromium.launch({ executablePath: process.env.VB_CHROMIUM_EXECUTABLE || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
   const p = await b.newPage({ viewport: { width: W, height: H } });
   p.on('pageerror', e => { console.error('PAGEERR', e.message); process.exitCode = 1; });
   p.on('console', m => { if (m.type() === 'error') { console.error(m.text()); process.exitCode = 1; } });
