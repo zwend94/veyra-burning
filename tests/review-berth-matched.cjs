@@ -43,7 +43,7 @@ const mib=n=>Number.isFinite(n)?+(n/1048576).toFixed(2):null;
   const posed=await sample('yard ordinary approach');await p.shot('berth-yard-'+(phone?'phone':'desktop'));
   if(candidate){
    const prices=await p.evaluate(async()=>{const {YARD}=await import('/js/vehicle-berth-plan.js'),{garage,carBuyPrice}=await import('/js/garage.js');return {price:carBuyPrice(YARD[0].model),cars:garage().cars.length,credits:VB.G.credits};});
-   await use();const dialog=p.getByRole('dialog',{name:'Halden speeder yard',exact:true});await dialog.waitFor({timeout:10000});const button=dialog.locator('button.opt').filter({hasText:/Buy Sedan/}).first();await press(button);
+   await use();const dialog=p.getByRole('dialog',{name:'Halden speeder yard',exact:true});await dialog.waitFor({timeout:10000});const next=dialog.locator('button.next');if(await next.isVisible())await press(next);const button=dialog.locator('button.opt').filter({hasText:/Buy Sedan/}).first();await button.waitFor({timeout:5000});await press(button);
    const bought=await p.evaluate(async()=>{const {garage}=await import('/js/garage.js');return{credits:VB.G.credits,cars:garage().cars};});
    assert.equal(bought.credits,prices.credits-prices.price);assert.equal(bought.cars.length,prices.cars+1);assert.equal(bought.cars.at(-1).m,0);console.log('BERTH_PURCHASE '+JSON.stringify({prices,bought}));
    const visits=await timetable();console.log('BERTH_ACTUAL_VISITS '+JSON.stringify(visits));assert(visits.some(x=>x.visits.some(v=>v.scale>0))&&visits.some(x=>x.visits.some(v=>v.scale===0)),'actual instance matrices include visible and away states');
