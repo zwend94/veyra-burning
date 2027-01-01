@@ -1,3 +1,12 @@
+## Capital bridge screens, 2026-12-31
+
+Part 5 of the visual overhaul, built on part 3. Headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU, and no frame rate is claimed.
+
+- [The captain's desk](docs/asset-fidelity/bridge-screens/bridge.jpg) on Sentinel, Horizon and Ark, and Sentinel on a phone.
+- `tests/capital-helm-seat-visual.cjs` passes on five hulls on desktop (Sentinel, Resolute, Horizon, Ark, Eternity) and on Sentinel by touch. On an 844x390 phone the two control panels are two rows deep and leave the desk's screens in sight; buttons are still 40 px or more.
+- `node-capital-displays`: pages are read from the helm and fleet readouts and follow them; every hull hangs its screens on console glass or the captain's desk. Helm, helm seat, combat views, interior, lifecycle, services and fleet command pass unchanged.
+- Consoles that are not among the seven nearest screens in view keep their painted graphs until you walk closer.
+
 ## Live displays, 2026-12-31
 
 Part 3 of the visual overhaul. Headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU, and no frame rate is claimed.

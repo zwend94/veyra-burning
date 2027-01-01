@@ -1,4 +1,18 @@
-/* At the wheel on the bridge the captain's desk carries the gauges, so the two panels keep only their controls, the target
-   and any warning. The outside and overhead views have no desk and keep everything. */
-body.bridge-glass :is(.helm-gauges, .helm-hint, .fleet-ship) { display: none; }
-body.bridge-glass .helm-panel .helm-course { font-size: 13px; }
+/* At the wheel on the bridge the captain's desk carries the gauges, so the two panels there keep only their controls, the
+   target and any warning. The outside and overhead views, and a phone held upright, where the desk does not fit the view,
+   keep every gauge on the panels. */
+@media (min-aspect-ratio: 6/5) {
+  body.bridge-glass :is(.helm-gauges, .helm-hint, .fleet-ship) { display: none; }
+  body.bridge-glass .helm-panel .helm-course { font-size: 13px; }
+}
+/* On a phone the same controls sit in two short rows above the desk, so its screens stay readable. Buttons keep their size. */
+@media (orientation: landscape) and (max-height: 440px) {
+  body.touch.bridge-glass .helm-panel { width: min(330px, 41vw); padding: 5px 8px 6px; }
+  body.touch.bridge-glass .helm-panel h2 { display: inline; margin-right: 10px; }
+  body.touch.bridge-glass .helm-panel .helm-course { display: inline; }
+  body.touch.bridge-glass .helm-panel .helm-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 5px; }
+  body.touch.bridge-glass .helm-panel .helm-keys .btn { justify-content: center; padding: 4px 6px; font-size: 14px; white-space: normal; line-height: 1.1; }
+  body.touch.bridge-glass .fleet-panel { width: min(330px, 41vw); }
+  body.touch.bridge-glass .fleet-panel .helm-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.touch.bridge-glass .fleet-panel .helm-keys .btn { font-size: 13px; line-height: 1.1; }
+}
