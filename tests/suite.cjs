@@ -31,6 +31,8 @@ LIST.push(['node-fleet-packing','fleet-packing.mjs']);
 LIST.push(['node-capital-battle', 'capital-battle.mjs'], ['node-fleet-command', 'fleet-command.mjs'], ['node-fleet-war', 'fleet-war.mjs'], ['node-fleet-loss', 'fleet-loss.mjs'], ['node-fleet-actions', 'fleet-actions.mjs'], ['fleet-death', 'fleet-death.cjs'], ...['desktop', 'phone'].flatMap(d => [['capital-underway-' + d, 'capital-underway.cjs', d], ['fleet-yard-' + d, 'fleet-yard.cjs', d], ['fleet-load-' + d, 'fleet-load.cjs', d], ['fleet-battle-veyra-' + d, 'fleet-battle.cjs', d, 'veyra-cordon'], ['fleet-battle-habes-' + d, 'fleet-battle.cjs', d, 'habes-lanterns']]));
 LIST.push(...['desktop','phone'].map(profile => ['flagship-ordnance-' + profile, 'flagship-ordnance.cjs', profile, '240']));
 LIST.push(['kharuun-wheel-instancing-phone','kharuun-wheel-instancing.cjs','phone','240']);
+LIST.push(['node-capital-walking-view','capital-walking-view.mjs']);
+LIST.push(['node-orbit-visual-residency','orbit-visual-residency.mjs']);
 LIST.push(['node-capital-helm-seat','capital-helm-seat.mjs'],['node-capital-combat-views','capital-combat-views.mjs'],
  ['capital-helm-occupancy-desktop','capital-helm-occupancy.cjs','desktop','sentinel','240'],
  ['capital-helm-occupancy-phone','capital-helm-occupancy.cjs','phone','eternity','240'],
@@ -91,7 +93,7 @@ LIST.push(['node-hull-boxes','hull-boxes.mjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-presentation','immersion-presentation.mjs']);
-for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }
+for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-footwork-'+device,'prologue-footwork.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);

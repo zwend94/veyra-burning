@@ -87,6 +87,8 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 
 **Milestone 6/6B P0 recovery checkpoint — 2026-12-31:** #633 activation, moving-helm release and offworld live culling merged at `6ec74cd2`. #635 independently addresses moving owned-berth Skip return exposed during the uninterrupted Grand Battle QA route. Existing Hadda enrollment, actual mounted-primary blockade victory, fighter/air objectives, ordinary landing and ground Titan capture were witnessed; final capital receipt/Continue and the independent full route remain acceptance work. Preserve the 1,000 m docking rule, save identity and physical-device checks.
 
+Vegetation candidate #640: actual regional plants and dynamic ground cover across Kharuun, Chandra, Habes/Corrowmere and Elyndra; native cross-cell clearance and batch overlap, staged matched desktop/touch walks and resource evidence verified (Veyra unchanged control). Current combined P0 exact hosted validation pending. Physical-device and complete natural journey remain open.
+
 ## Parallel support tracks
 
 - **Accessible buildings (2026-12-31):** two Legation towers and The Spires of Dominion implemented on `claude/kind-thompson-joqpzd` (PR #590), not integrated; original Jedi Twilight-inspired narrative and native four-ending/save verification; length target, full touch and alternative browser routes remain open ([status](docs/TOWERS.md#still-to-do)).
@@ -146,3 +148,9 @@ Dormant expansion readiness candidate #642: enforce owner-scoped measured resour
 Historical flagship optional training (#641): actual Inventory filter/search over isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint; fresh staged desktop and touch routes include retry, Continue and skip. Not full interactive mechanic coverage.
 
 Fleet expansion #630: first two authored Veyran offensive corvettes operational, with distinct interception and armored assault roles. This advances the 50-vessel attack roster only 2 of 50 and preserves Tier VI strategic storage. Source and staged actual desktop/touch purchase, fit, dock, crew, helm, combat, save/Continue and departure verified; remaining 48 hulls not delivered.
+
+Owner P0 capital interior rendering separation (#655): source/native/actual desktop/touch verified for reusable registry-derived lightweight viewport and scoped static exterior presentation/remote detail/local globe resource lifetime; all helm/camera/targeting/combat modes keep live orbit. Actual full moving exit/Skip/Dock and exact saved-slot Continue on both current profiles passed. Matched enclosed and moving-exit draw reductions persist; latest desktop heap 202.18 MiB (245 gate, Low 200 optimization target slightly exceeded) and phone 168.8 MiB (260 gate). Physical hardware and remaining CPU simulation residency are not resolved by this slice. Final explicit release gates and production verification pending.
+
+Historical Ashwater optional defensive footwork: real dash displacement and sustained borrowed Stillblade guard teach control without premature Hush revelation, preserving mandatory defense, Retry/Continue/Skip and ordinary campaign isolation. Both staged actual desktop/touch hosted routes passed; guard stance is not hit-blocking and complete all-mechanic coverage remains open.
+
+Combined prologue-footwork desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
