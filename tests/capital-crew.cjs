@@ -51,14 +51,22 @@ const phone=process.argv.includes('phone'), hull=phone?'eternity':'sentinel';
     await p.sim(.35);assert.equal(await p.evaluate(()=>VB.P.weapon),0);
     const before=await snapshot();
     const gun=await action('ControlLeft','fire',1.1);assert.ok(gun.shot&&gun.peak>before.energy,'ordinary firearm emits real projectile and heat '+JSON.stringify(gun));await p.sim(.3);
-    if(!phone){await action('KeyG','charge',.15);await p.sim(2);const charge=await snapshot();assert.ok(charge.charges<before.charges,'ordinary grenade consumes charge');}
-    else {assert.equal(await p.locator('[data-act=charge]').count(),0,'current stock touch layout has no Pulse Charge control');console.log('NOTE pre-existing touch Pulse Charge control unavailable; native shared explosion and ordinary desktop cover splash protection');}
-    const charge=await snapshot();
+    await action('KeyG','charge',.15);await p.sim(2);
+    const charge=await snapshot();assert.ok(charge.charges<before.charges,'ordinary desktop or touch grenade consumes charge');
     await action('KeyF','push',.12);await p.sim(.2);
     const hush=await snapshot();assert.ok(hush.focus<charge.focus,'ordinary Hush consumes focus '+JSON.stringify({before:charge.focus,after:hush.focus}));
     if(phone){for(let i=0;i<4&&await p.evaluate(()=>VB.P.weapon!==3);i++)await action('KeyQ','missile');}else await action('Digit4','missile');
     assert.equal(await p.evaluate(()=>VB.P.weapon),3,'blade equipped');await p.sim(.3);await action('ControlLeft','fire',.1);await p.sim(.4);
-    const patrol=await p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js'),{scare}=await import('/js/crowd.js');const q=deck.berth.pl.people.find(p=>p.capitalDuty.route);const before=[q.x,q.z];scare(VB.P.pos);for(let i=0;i<180;i++)VB.step(1/60);return {moved:Math.hypot(q.x-before[0],q.z-before[1]),scare:q.scare,hp:q.hp,hurt:q.hurt};});assert.ok(patrol.moved>.05&&patrol.scare===0&&patrol.hp===30&&patrol.hurt===0,'patrol continues during ambient gunfire scare '+JSON.stringify(patrol));
+    const patrol=await p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js'),crowd=await import('/js/crowd.js');
+      // Select a real active duty route clear of the player: a crew member is
+      // supposed to yield to the player's body, not force through it to pass a test.
+      const pl=deck.berth.pl,clear=q=>q.capitalDuty.route?.every(point=>Math.hypot(point[0]-VB.P.pos.x,point[2]-VB.P.pos.z)>7);
+      const q=pl.people.find(p=>clear(p)&&!p.in&&!(p.talk>0));if(!q)return {noClearRoute:true,active:crowd.active?.id,mode:VB.G.mode};
+      const before={x:q.x,z:q.z,wait:q.capitalDuty.wait,next:q.capitalDuty.next,active:crowd.active?.id,time:VB.G.time};let moved=0,maxScare=0,maxHurt=0;
+      // Cumulative actual movement cannot cancel out if the patrol reverses.
+      crowd.scare(VB.P.pos);for(let i=0;i<180;i++){const x=q.x,z=q.z;VB.step(1/60);moved+=Math.hypot(q.x-x,q.z-z);maxScare=Math.max(maxScare,q.scare);maxHurt=Math.max(maxHurt,q.hurt);}
+      return {moved,scare:maxScare,hp:q.hp,hurt:maxHurt,before,after:{x:q.x,z:q.z,wait:q.capitalDuty.wait,next:q.capitalDuty.next,active:crowd.active?.id,time:VB.G.time},mode:VB.G.mode,dist:Math.hypot(q.x-VB.P.pos.x,q.z-VB.P.pos.z)};
+    });assert.ok(patrol.before?.active==='owned-capital-berth'&&patrol.after?.active==='owned-capital-berth'&&patrol.mode==='foot'&&patrol.dist>3&&patrol.moved>.05&&patrol.scare===0&&patrol.hp===30&&patrol.hurt===0,'clear active patrol continues during ambient gunfire scare '+JSON.stringify(patrol));
     const after=await snapshot();assert.deepEqual(after.person,before.person,'crew health, station and state unchanged through firearm, explosive, Hush and blade');assert.equal(after.heat,before.heat);assert.equal(after.credits,before.credits);
     await measure('crew bridge after combat');await p.shot('capital-crew-'+hull+'-'+(phone?'phone':'desktop'));
     // Negative control: the existing native hostile troop receives damage;

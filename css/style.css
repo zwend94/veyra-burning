@@ -548,6 +548,8 @@ body.touch .tb[data-act="push"] { right: 68px; bottom:calc(137px + var(--safe-b)
 body.touch .tb[data-act="pull"] { right: 124px; bottom:calc(137px + var(--safe-b)); }
 body.touch .tb[data-act="cast"] { right: 180px; bottom:calc(137px + var(--safe-b)); }
 body.touch .tb[data-act="power"] { right: 68px; bottom:calc(193px + var(--safe-b)); }
+body.touch .tb[data-act="charge"] { right: 124px; bottom:calc(193px + var(--safe-b)); border-color: var(--noir-navigation); }
+body:not([data-mode="foot"]) .tb[data-act="charge"] { display: none; }
 body.touch .tb[data-act="char"] { right: 12px; top:auto; bottom:calc(193px + var(--safe-b)); border-radius: 8px; }
 body.touch[data-secondary="closed"] .tb[data-secondary] { display: none; }
 body.touch[data-mode="foot"][data-tip~="call"] .tb[data-act="call"],

@@ -3,7 +3,7 @@
 // `node tools/build-expansion-kits.mjs --check` compares every byte with the recipes.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { Box3, Vector3 } from '../js/vendor/three/build/three.module.min.js';
 import { createExpansionRegistry } from '../js/galactic-expansions.js';
@@ -173,5 +173,8 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
 // Dormant: the running game, its offline cache and its deployment know nothing of it.
 for (const file of ['index.html', 'sw.js', 'asset-showroom.html', ...readdirSync(at('js/')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)])
   assert.ok(!/expansions\/|expansion-kits/.test(readFileSync(at(file), 'utf8')), file + ' does not load the kits');
-assert.match(readFileSync(at('.vercelignore'), 'utf8'), /^expansions$/m, 'unreleased payloads stay out of the public build');
+// The public site is the repository folder itself, so the kits, their pictures
+// and the tools that draw them are left out by name.
+const left = readFileSync(at('.vercelignore'), 'utf8').split('\n');
+for (const path of ['expansions', 'tools/expansion', 'tools/build-expansion-kits.mjs', 'docs/asset-fidelity', 'tests']) assert.ok(left.includes(path) && existsSync(at(path)), path + ' stays off the public site');
 console.log(`${Object.keys(CONTRACTS).length} kit models in ${Object.keys(FAMILIES).length} families, ${rows.length} files, ${(rows.reduce((n, r) => n + r.bytes, 0) / 1048576).toFixed(1)} MiB; ${environments.length} dormant environments`);
