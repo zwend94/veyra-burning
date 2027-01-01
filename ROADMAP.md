@@ -133,7 +133,7 @@ At this historical checkpoint, independently verified slices included three play
 
 Wayfarer’s Codex advances first-time player experience and commercial polish: one read-only searchable galactic manual and physical public terminals with local waypoint support. See HANDOFF and QA for coverage and exact evidence; new campaigns are not activated by guide entries.
 
-The Uncounted Run now has an optional actual Ashwater medical supply collection and return exercise, with save-isolated historical checkpoints. The canonical 54 authored-guide coverage matrix separates partial and uncovered mechanics; a complete fresh historical route and walkable flagship phase remain open.
+The Uncounted Run now has an optional actual Ashwater medical supply collection and return exercise, with save-isolated historical checkpoints. The canonical 54 authored-guide coverage matrix separates partial and uncovered mechanics; the historical flagship phase now has a bounded playable orders, manifest, lift and hangar route, with scoped desktop/touch Retry/Continue/Skip and a fresh desktop opening to ordinary tutorial payout. All-mechanic coverage and a full fresh touch route remain open.
 
 Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage.
 
