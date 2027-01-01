@@ -145,4 +145,13 @@ Dormant expansion readiness candidate #642: enforce owner-scoped measured resour
 
 Historical flagship optional training (#641): actual Inventory filter/search over isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint; fresh staged desktop and touch routes include retry, Continue and skip. Not full interactive mechanic coverage.
 
-Dormant expansion readiness: three authored kit packs (#638/#639/#644) contain 91 model families / 273 tier files and twelve independently scoped demonstration environments, excluded from production. Exact native lifecycle including Low/Medium/High/Low, rapid changes and closing during loading passed; proposed measured per-package bytes are not approved activation budgets. No new world unlocked or active base assets changed.
+Fleet expansion #630: first two authored Veyran offensive corvettes operational, with distinct interception and armored assault roles. This advances the 50-vessel attack roster only 2 of 50 and preserves Tier VI strategic storage. Source and staged actual desktop/touch purchase, fit, dock, crew, helm, combat, save/Continue and departure verified; remaining 48 hulls not delivered.
+
+Owner P0 capital interior rendering separation: ordinary foot traversal uses a bounded registry-derived viewport while all helm/camera/targeting/combat modes retain live orbit. First candidate isolates submitted render groups only; live resource residency/deferred loading and paired performance acceptance remain mandatory outstanding requirements, not completed.
+
+Historical Ashwater optional defensive footwork: real dash displacement and sustained borrowed Stillblade guard teach control without premature Hush revelation, preserving mandatory defense, Retry/Continue/Skip and ordinary campaign isolation. Both staged actual desktop/touch hosted routes passed; guard stance is not hit-blocking and complete all-mechanic coverage remains open.
+
+Four additional optional ordinary Wayfarer service/social lessons: merchant buyback, confirmed dismantle, paid actual craft repair and meaningful gift. Fix real mobile Contacts scrolling. Hosted desktop/touch actual transactions and ordinary Quit/Continue passed; no extra practice rewards.
+
+
+Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined exact release verification pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).

@@ -18,14 +18,15 @@ export const isShipboardStage = stage => SHIPBOARD_STAGES.includes(stage) || isS
 export const nextShipboardStage = stage => isShipboardPractice(stage) ? PRACTICE_NEXT[stage] : SHIPBOARD_STAGES.includes(stage) ? SHIPBOARD_STAGES[SHIPBOARD_STAGES.indexOf(stage)+1] || 'flight' : null;
 export const validShipboardReceipt = (stage,receipt) => isShipboardPractice(stage) && PRACTICE_RECEIPT[stage] === receipt;
 export const RELIEF_STAGES = Object.freeze(['reliefCollect', 'reliefDeliver']);
-export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || isShipboardStage(value);
+export const FOOTWORK_STAGES = Object.freeze(['reliefDodge','reliefGuard']);
+export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || FOOTWORK_STAGES.includes(value) || isShipboardStage(value);
 // Scene code is required only when the saved stage places the player on Kharuun.
 // The orbital chart and both films do not build its surface.
-export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
 
 // This is borrowed, checkpoint-derived memory equipment, never an inventory
 // grant or a permanent Hush/blade flag. Real touchdown owns the walk stage.
-export const memoryGroundStage = stage => ['walk','survey',...RELIEF_STAGES,'defend','confront','duel'].includes(stage);
+export const memoryGroundStage = stage => ['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,'defend','confront','duel'].includes(stage);
 export const memoryKit = g => g.prologueActive === true && g.zone === 'kharuun' &&
   g.mode === 'foot' && memoryGroundStage(g.flags?.prologue);
 export const hushAvailable = g => g.prologueActive ? memoryKit(g) : !!g.flags?.hush;
@@ -44,6 +45,9 @@ export function advancePrologue(stage, event) {
   if (isShipboardStage(stage) && !isShipboardPractice(stage) && event === 'shipboardComplete') return nextShipboardStage(stage);
   if (validShipboardReceipt(stage,event)) return nextShipboardStage(stage);
   if (stage === 'survey' && event === 'aid') return 'reliefCollect';
+  if (stage === 'survey' && event === 'practiceFootwork') return FOOTWORK_STAGES[0];
+  if (stage === 'reliefDodge' && event === 'movedDuringDodge') return 'reliefGuard';
+  if (stage === 'reliefGuard' && event === 'heldBladeGuard') return 'defend';
   if (stage === 'reliefCollect' && event === 'collectAid') return 'reliefDeliver';
   if (stage === 'reliefDeliver' && event === 'deliverAid') return 'defend';
   return Object.hasOwn(NEXT, stage) && NEXT[stage][0] === event ? NEXT[stage][1] : stage;

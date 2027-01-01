@@ -34,9 +34,9 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
-const { caps } = await import('../js/space.js');
+const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
 const { VEH } = await import('../js/ships.js');
 const { audio } = await import('../js/audio.js');
@@ -77,11 +77,13 @@ for(const [id,receipt,next] of [['bridgeInventory','inventory-filter','bridgeJou
   assert.equal(advancePrologue(id,receipt),next);assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
 }
 assert.equal(advancePrologue('bridgeJournal','inventory-filter'),'bridgeJournal','stale receipt does not advance a later review');
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
-  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+assert.equal(advancePrologue('survey','practiceFootwork'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','heldBladeGuard'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','heldBladeGuard'),'defend');
+for(const id of FOOTWORK_STAGES)assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
+  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey',...RELIEF_STAGES,'defend','confront','duel'].includes(stage);
+  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,'defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -161,8 +163,27 @@ const until = (predicate, input, max) => {
   assert.ok(predicate(), JSON.stringify({ stage: prelude.stage, pos: P.pos, alive: P.alive, targets: prelude.markers().map(x => x.label) }));
 };
 // Geometry and animation are real; the modal and WebGL draw are acceptance boundaries.
+const liveVeyra=()=>roots.space.children.filter(o=>o.geometry?.type==='SphereGeometry'&&[PR,PR*1.028].includes(o.geometry.parameters.radius));
+assert.equal(liveVeyra().length,0,'historical film can start before any runtime Veyra presentation');
 const render = makeBridgeFilm();
 const bridge = bridgeScript('briefing'), stinger = bridgeScript('debrief');
+render.cue(bridge[0]);const outsideVeyra=render.scene.getObjectByName('exterior-veyra').children;
+render.cue(bridge.find(p=>p.shot==='wide'));const windowVeyra=render.scene.getObjectByName('bridge-veyra').children;
+assert.equal(liveVeyra().length,0,'historical film does not mount the live globe');
+const ownedFilmGeos=outsideVeyra.map(m=>m.geometry),ownedFilmMats=[...outsideVeyra,...windowVeyra].map(m=>m.material);
+assert.equal(new Set(ownedFilmGeos).size,2);assert.equal(new Set(ownedFilmMats).size,4);
+for(const [i,m] of windowVeyra.entries())assert.equal(m.geometry,ownedFilmGeos[i],'full film views share one film-owned pair');
+const filmDisposals=new Map([...ownedFilmGeos,...ownedFilmMats].map(r=>[r,0]));for(const r of filmDisposals.keys())r.addEventListener('dispose',()=>filmDisposals.set(r,filmDisposals.get(r)+1));
+assert.equal(setVeyraGlobePresentation(true),true);const livePair=liveVeyra();assert.equal(livePair.length,2);
+for(const [i,m] of livePair.entries()){
+  assert.notEqual(m.geometry,ownedFilmGeos[i]);assert.notEqual(m.material,outsideVeyra[i].material);assert.deepEqual(m.geometry.parameters,ownedFilmGeos[i].parameters);
+  assert.equal(m.material.vertexShader,outsideVeyra[i].material.vertexShader);
+  assert.equal(m.material.uniforms.uSun.value.equals(outsideVeyra[i].material.uniforms.uSun.value),true,'same sun snapshot; native runtime clone independent');
+  assert.notEqual(m.material.uniforms.uSun.value,outsideVeyra[i].material.uniforms.uSun.value);
+}
+assert.equal(setVeyraGlobePresentation(false),true);assert.equal(liveVeyra().length,0);assert.ok([...filmDisposals.values()].every(n=>n===0),'runtime retirement never disposes film resources');
+assert.equal(setVeyraGlobePresentation(true),true);const resumedPair=liveVeyra(),runtimeDisposals=new Map(resumedPair.flatMap(m=>[m.geometry,m.material]).map(r=>[r,0]));
+for(const r of runtimeDisposals.keys())r.addEventListener('dispose',()=>runtimeDisposals.set(r,runtimeDisposals.get(r)+1));
 assert.equal(Object.keys(BRIDGE_ASSETS).length, 6);
 assert.ok(bridge.every(p => p.line && p.action));
 assert.equal(bridge.at(-1).action, 'Launch the cutter');
@@ -237,6 +258,9 @@ const endStart = render.camera.position.clone(); render.update(4, 1.6);
 assert.ok(render.camera.position.distanceTo(endStart) > 20, 'the finale tracks the arriving relief flagship');
 console.log(JSON.stringify({cinematicMaxDraws:maxDraws, cinematicMaxTriangles:maxTriangles}));
 render.dispose(); render.dispose();
+assert.ok([...filmDisposals.values()].every(n=>n===1),'each exclusive film geometry and material disposed exactly once');
+assert.ok([...runtimeDisposals.values()].every(n=>n===0),'film teardown preserves independently mounted live Veyra pair');
+assert.equal(setVeyraGlobePresentation(false),true);assert.ok([...runtimeDisposals.values()].every(n=>n===1));assert.equal(liveVeyra().length,0);
 assert.ok([...scenes].every(s => s.children.length === 0), 'film disposal releases scene ownership');
 assert.equal(render.update(.1, 1), false);
 // Exercise the merged loader's real exterior, and the late-load disposal path.
@@ -405,7 +429,7 @@ for(const [w,h] of lens)for(const page of [...bridge,...stinger]){
   heroDraws=Math.max(heroDraws,draws);heroTriangles=Math.max(heroTriangles,tris);
   assert.ok(draws<49&&tris<58000,JSON.stringify({shot:page.shot,aspect:w/h,draws,tris}));
 }
-heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);assert.equal(windowGeometryDisposals,2);assert.equal(exteriorGeometryDisposals,0);
+heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);assert.equal(windowGeometryDisposals,2);assert.equal(exteriorGeometryDisposals,2,'full globe is now film-owned; both unique geometries retire once, not world-borrowed');
 const heroOffline=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>{throw Error('offline hero');}});
 assert.equal(await heroOffline.captainReady,false);assert.equal(await heroOffline.interiorReady,true);
 heroOffline.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroOffline.captainMounted,false);
@@ -683,6 +707,35 @@ assert.equal(prelude.interaction().t,'Deliver medical supplies');
 prelude.interaction().f(); assert.equal(prelude.stage,'defend');
 assert.equal(disk.read(1).credits,250,'historical aid grants no campaign credits');
 assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
+// Optional defensive rehearsal is an actual native controller witness, not
+// an input hint, synthetic checkpoint receipt, or hit-blocking claim.
+prelude.start('survey');walkToLesson();prelude.interaction().f();
+const footworkChoice=dialog.opts.find(o=>o.t==='Practise defensive footwork first');assert.ok(footworkChoice);
+footworkChoice.f();dialog.onClose();assert.equal(prelude.stage,'reliefDodge');assert.equal(prologueCheckpoint(disk.read(1)),'reliefDodge');
+assert.match(prelude.objective().text,/defensive dash/);assert.match(prelude.objective().sub,/Scene 7 of 12/);assert.equal(memoryKit(G),true);
+assert.equal(liveTutorial().length,0,'practice does not add targets');
+const clearSand=V3(22,height(22,110)+1.1,110);const walkBefore=P.pos.clone();set('KeyW',true);
+for(let i=0;i<24;i++){lookAt(clearSand);frame();}set('KeyW',false);frame();
+assert.ok(P.pos.distanceTo(walkBefore)>.5,'actual ordinary walking on sand');assert.equal(prelude.stage,'reliefDodge','walking alone cannot complete a dodge drill');
+// A legitimate Retry/Continue checkpoint resets transient observation; the
+// resumed drill must see actual fresh dash and displacement on the sand.
+prelude.retry();assert.equal(prelude.stage,'reliefDodge');
+for(let i=0;i<75;i++)frame();assert.equal(prelude.stage,'reliefDodge','idle not a receipt');
+const dashBefore=P.pos.clone();lookAt(clearSand);frame();set('KeyW',true);set('KeyC',true);frame();set('KeyC',false);
+assert.ok(P.dodge>0,'ordinary C actually starts dash controller');until(()=>prelude.stage==='reliefGuard',()=>lookAt(clearSand),2);set('KeyW',false);frame();
+assert.ok(Math.hypot(P.pos.x-dashBefore.x,P.pos.z-dashBefore.z)>=1,'native dash crossed at least a metre');
+assert.equal(prologueCheckpoint(disk.read(1)),'reliefGuard');assert.match(prelude.objective().text,/guard/);
+const aim=G.aimKey||'KeyU';tap('KeyQ');assert.equal(P.weapon,0,'ordinary weapon swap to gun');
+set(aim,true);for(let i=0;i<45;i++)frame();assert.ok(P.aim>.8,'real gun aim active');assert.equal(prelude.stage,'reliefGuard','gun aim does not complete blade guard');set(aim,false);frame();
+tap('KeyQ');assert.equal(P.weapon,3,'actual swap back to borrowed ribbon');
+set(aim,true);for(let i=0;i<4;i++)frame();assert.equal(P.blocking,true,'actual guard controller entered');set(aim,false);frame();
+assert.equal(prelude.stage,'reliefGuard','brief tap does not meet sustained guard');
+set(aim,true);for(let i=0;i<10;i++)frame();G.safe=true;for(let i=0;i<40;i++)frame();G.safe=false;set(aim,false);frame();assert.equal(prelude.stage,'reliefGuard','open menu cannot complete or accumulate guard rehearsal');
+prelude.start(prologueCheckpoint(disk.read(1)));assert.equal(prelude.stage,'reliefGuard','Continue restores exact guard checkpoint');frame();
+set(aim,true);until(()=>prelude.stage==='defend',noop,2);set(aim,false);frame();assert.equal(prelude.stage,'defend');
+assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.deepEqual(liveTutorial().map(e=>e.type).sort(),['thug','wisp'],'mandatory original defense still activates');
+assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
+console.log('ok    actual optional historical dash displacement and sustained borrowed guard, gun aim and idle rejected, Retry/Continue restores, defense unchanged');
 // The direct option still preserves the original route for a player who
 // chooses to leave the sealed supplies behind.
 prelude.start('survey'); walkToLesson();

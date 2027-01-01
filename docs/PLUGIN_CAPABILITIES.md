@@ -95,17 +95,6 @@ No generator plugin was called: Meshy, fal and Magnific need paid spend that is 
 
 No generator plugin was called: Meshy, fal and Magnific need paid spend that is not approved, and Blender is not installed in this cloud container. Escort shells are cut from hulls already in the game, so no new asset was needed. Superpowers brainstorming set the approach; browser checks used the preinstalled Chromium with software rendering. One Sonnet `code-reviewer` read the finished branch; its three main findings were real, are fixed and have tests.
 
-## Free asset tools run — 2026-12-31
-
-Installed on a cloud computer with [tools/setup](../tools/setup/README.md); cost $0, all four are free software. `download.blender.org` was blocked there, so Blender came from the Blender Foundation's own PyPI package.
-
-| Tool | Actual result |
-|---|---|
-| Blender 4.2.23 LTS (`bpy`) | `build-craft-assets.mjs --check` rebuilt every registered craft to the same bytes. |
-| meshoptimizer 0.23.0 | `build-forge-assets.mjs --check` rebuilt every Forge model to the same bytes. |
-| glTF Validator 2.0.0-dev.3.10 | Ran on 87 expansion-kit files still on their own branch: no errors or warnings. |
-| `@sparticuz/chromium` 158.0.1 with Playwright | `tools/forge/capture.cjs cargo-tug` drew three levels; software rendering only. |
-
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.
