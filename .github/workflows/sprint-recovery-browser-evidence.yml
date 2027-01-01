@@ -49,7 +49,8 @@ jobs:
             footwork) node tests/prologue-footwork.cjs "$PROFILE" ;;
             faction) node tests/faction-work-journal.mjs && node tests/mapdata.mjs && node tests/faction-work-journal.cjs "$PROFILE" ;;
             services) node tests/tutorial-exercises.mjs && NO_SHOTS=1 node tests/wayfarer-services-save.cjs "$PROFILE" ;;
-            baseline) node tests/capital-interior-decoupling.cjs "$PROFILE" "ci-results/capital-interior-$PROFILE.json" ;;\n            *) exit 2 ;;
+            baseline) node tests/capital-interior-decoupling.cjs "$PROFILE" "ci-results/capital-interior-$PROFILE.json" ;;
+            *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
