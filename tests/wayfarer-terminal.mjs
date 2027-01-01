@@ -26,12 +26,16 @@ assert.deepEqual(row.p.toArray(),q.approach.toArray());assert.equal(row.id,'wayf
 let disposals=0;zoneRoot(G.zone).children[0].traverse(o=>o.geometry?.addEventListener('dispose',()=>disposals++));
 assert.ok(solid(q.at.x,q.at.y+.7,q.at.z,.3).length,'pedestal has a physical collider');
 G.handles[0].f();assert.equal(opens,0,'cannot open remotely');
-G.player.pos.copy(q.approach);G.player.pos.y+=1.1;G.handles[0].f();assert.equal(opens,1);
+assert.equal(G.handles[0].canUse(),false,'remote player cannot be offered archive prompt');
+G.player.pos.copy(q.approach);G.player.pos.y+=3.75;assert.equal(G.handles[0].canUse(),false,'player elevated by a parked craft remains out of physical reach');G.handles[0].f();assert.equal(opens,0,'elevated refusal unchanged');
+G.player.pos.copy(q.approach);G.player.pos.y+=1.1;assert.equal(G.handles[0].canUse(),true,'same physical guard permits prompt on clear floor');G.handles[0].f();assert.equal(opens,1);
+const stale=G.handles[0];
 G.mode='fly';G.handles[0].f();assert.equal(opens,1);
 terminal.update(G.player.pos);assert.equal(G.handles.length,0);assert.equal(zoneRoot(G.zone).children.length,0);
 assert.equal(solid(q.at.x,q.at.y+.7,q.at.z,.3).length,0);assert.equal(disposals,2,'both mounted geometry batches disposed');
 G.mode='foot';terminal.update(G.player.pos);assert.equal(G.handles.length,1);
 G.quality=2;terminal.update(G.player.pos);assert.equal(G.handles.length,1);
+assert.equal(stale.canUse(),false,'old lease cannot expose a prompt after reconstruction');stale.f();assert.equal(opens,1,'old callback cannot reopen the reconstructed archive');assert.equal(G.handles[0].canUse(),true);
 terminal.clear();assert.equal(G.handles.length,0);assert.equal(zoneRoot(G.zone).children.length,0);
 for(const quality of [0,1,2,3]){
  const g=makeWayfarerTerminal(quality,'habes');

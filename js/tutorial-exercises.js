@@ -25,6 +25,14 @@ export const TUTORIAL_EXERCISES = Object.freeze([
   { id:'wayfarer-capital-helm', action:'capital-helm', title:'Take command from the captain’s chair', guide:'capital-helm', instruction:'Board your deployed owned capital ship and find its captain’s chair on the bridge. Approach the Take the helm prompt and use it to occupy the working helm. Merely opening the navigation menu or reading the guide does not count. Return to a terminal.' },
   { id:'wayfarer-capital-release', action:'capital-release', title:'Relinquish command safely on the deck', guide:'capital-helm', instruction:'Take the helm aboard your own capital ship. Use Leave the wheel, the ordinary helm exit control, or the normal pre-passage handoff. Your ship remains under its existing orders; you must return safely to the walkable bridge beside the chair. Return to a terminal.' },
   { id:'wayfarer-capital-passage', action:'capital-passage', title:'Complete an interplanetary capital passage', guide:'capital-helm', instruction:'Park your selected owned shuttle aboard your flagship, ensure you have enough fleet stores and no urgent combat, then use the actual bridge navigation to jump to another planet’s orbit. A successful arrival aboard the same ship with your shuttle carried along completes the lesson. The passage spends the normal stores. Return to a terminal.' },
+  { id:'wayfarer-orbital-docking', action:'orbital-dock', title:'Dock at an inhabited orbital station', guide:'orbit-docking', instruction:'Fly your craft to an eligible public orbital station, such as Cinder Dock. Approach until the ordinary Dock prompt appears, use it, and wait for the docking computer to park your craft and return you to the station deck. Opening the chart, a refused approach or beginning the docking animation alone does not count.' },
+  { id:'wayfarer-surface-landing', action:'surface-land', title:'Make a real surface landing', guide:'flight', instruction:'Fly a spacecraft over solid land on one of the planets, slow near safe level ground and use Land when the prompt appears. Wait for the precise touchdown and disembarkation. A refused landing or opening the map does not count.' },
+  { id:'wayfarer-ground-drive', action:'ground-drive', distance:8, title:'Drive on the surface', guide:'surface-vehicles', instruction:'Board an eligible existing surface vehicle through its normal approach or hire service. Drive across at least eight metres of clear ground using real movement controls. Idling, opening a garage or merely boarding does not count.' },
+  { id:'wayfarer-ground-exit', action:'ground-exit', title:'Park and dismount a surface vehicle', guide:'surface-vehicles', instruction:'Use a ground vehicle and bring it to a clear stop. Choose Get out through the ordinary interaction. A blocked exit does not count: your vehicle must be parked, and you must stand on nearby walkable ground.' },
+  { id:'wayfarer-fleet-formation', action:'fleet-formation', title:'Change an escort formation', guide:'capital-escorts', instruction:'With a deployed owned flagship and at least one sailing escort, open Fleet command and Formation. Choose a formation different from the current one, such as Forward screen. The existing fleet configuration must actually change.' },
+  { id:'wayfarer-escort-order', action:'escort-order', title:'Give an escort a protective order', guide:'capital-escorts', instruction:'With an escort assigned to a deployed owned flagship, open Fleet command, Escort orders, and select the vessel or All escorts. Choose a different protective order, such as Defend the flagship. Repeating the unchanged order does not count.' },
+  { id:'wayfarer-fighter-launch', action:'fighter-launch', title:'Launch one commissioned craft', guide:'capital-wings', instruction:'With an eligible berthed fighter on your deployed flagship, open Fleet command, Fighter orders and the correct flight deck. Choose the individual craft and Launch. The craft must actually leave its berth within normal capacity.' },
+  { id:'wayfarer-fighter-recall', action:'fighter-recall', title:'Order one flying craft to return', guide:'capital-wings', instruction:'Open the same Fighter orders flight deck while a commissioned craft is actually flying. Select that craft and choose Recall. The existing flight controller must accept a new return order; a repeated recall already in progress does not count. Keep the area clear until recovery.' },
 ].map(Object.freeze));
 const definitions = new Map(TUTORIAL_EXERCISES.map(q => [q.id,q]));
 export function createTutorialExercises() {
@@ -36,20 +44,27 @@ export function createTutorialExercises() {
   function state(key, create = false) {
     if (!valid(key)) return null;
     let s=sessions.get(key);
-    if (!s && create) { s={ active:null, completed:new Set() }; sessions.set(key,s); }
+    if (!s && create) { s={ active:null, completed:new Set(), travelled:0 }; sessions.set(key,s); }
     return s;
   }
   return Object.freeze({
     begin(key,id) {
       if (!valid(key) || !definitions.has(id)) return false;
       const s=state(key,true);
-      s.completed.delete(id); s.active=id; return true;
+      s.completed.delete(id); s.active=id; s.travelled=0; return true;
     },
-    cancel(key) { const s=state(key); if (s) s.active=null; },
+    cancel(key) { const s=state(key); if (s) {s.active=null;s.travelled=0;} },
     observe(key,action,receipt) {
       const s=state(key), lesson=definitions.get(s?.active);
-      if (!lesson || receipt?.ok !== true || lesson.action !== action) return false;
+      if (!lesson || lesson.distance || receipt?.ok !== true || lesson.action !== action) return false;
       s.completed.add(lesson.id); s.active=null; return true;
+    },
+    observeDistance(key,action,metres) {
+      const s=state(key), lesson=definitions.get(s?.active);
+      if (!lesson?.distance || lesson.action!==action || !Number.isFinite(metres) || metres<=0) return false;
+      s.travelled=Math.min(lesson.distance,s.travelled+metres);
+      if(s.travelled<lesson.distance)return false;
+      s.completed.add(lesson.id);s.active=null;s.travelled=0;return true;
     },
     progress(key) {
       const s=state(key);
@@ -64,4 +79,12 @@ export const tutorialExercises = createTutorialExercises();
 export function observeCapitalPractice(state,action,ok) {
   return state?.prologueActive!==true && ok===true &&
     tutorialExercises.observe(state?.flags,action,{ok:true});
+}
+
+// Travel exercises are ordinary native control results, never prologue-stage
+// completions. A driving witness measures horizontal displacement inside
+// the actual controller update, not elapsed time, keys, or teleportation.
+export function observeTravelPractice(state,action,ok,metres=0) {
+  if(state?.prologueActive===true||ok!==true)return false;
+  return action==='ground-drive'?tutorialExercises.observeDistance(state?.flags,action,metres):tutorialExercises.observe(state?.flags,action,{ok:true});
 }
