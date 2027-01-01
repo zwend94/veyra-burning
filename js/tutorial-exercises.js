@@ -20,7 +20,7 @@ export const TUTORIAL_EXERCISES = Object.freeze([
   { id:'wayfarer-buyback', action:'buyback', title:'Buy back a sold item', guide:'trade', instruction:'At a real merchant, first sell an unwanted eligible item if their Buy back tab is empty. Open Buy back, inspect the listed item and its price, then reclaim the one you sold. The genuine transaction spends your credits and returns the item to your possession. Return to a terminal.' },
   { id:'wayfarer-dismantle', action:'dismantle', title:'Recover scrap from spare equipment', guide:'gear', instruction:'Visit a merchant offering Equipment workshop, such as Odessa. Select a non-unique, eligible unequipped spare piece that you do not need. Review its dismantle quote, then confirm Dismantle. This permanently consumes the piece and yields the actual listed scrap. Return to a terminal.' },
   { id:'wayfarer-repair', action:'repair', title:'Repair or rearm your own craft', guide:'repair', instruction:'When your owned small spacecraft is damaged or needs ammunition, visit a mechanic offering a paid repair service. Open Services, inspect the quoted price and choose Repair and rearm. Your credits pay for the actual hull or ammunition improvement; a sound craft does not complete this lesson. Return to a terminal.' },
-  { id:'wayfarer-gift', action:'gift', title:'Strengthen a contact relationship', guide:'standing', instruction:'Meet an eligible contact through normal play, then open Character, Hero and Gifts and favors. Select the person and choose an owned item they would like and have not received before. Giving consumes the actual item (and any listed courier fee); only a genuine relationship improvement counts. Return to a terminal.' },
+  { id:'wayfarer-gift', action:'gift', title:'Strengthen a contact relationship', guide:'standing', instruction:'Meet an eligible contact through normal play, then open Character, Factions and Gifts and favors. Select the person and choose an owned item they would like and have not received before. Giving consumes the actual item (and any listed courier fee); only a genuine relationship improvement counts. Return to a terminal.' },
 ].map(Object.freeze));
 const definitions = new Map(TUTORIAL_EXERCISES.map(q => [q.id,q]));
 export function createTutorialExercises() {
@@ -54,3 +54,4 @@ export function createTutorialExercises() {
   });
 }
 export const tutorialExercises = createTutorialExercises();
+

@@ -233,7 +233,7 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false,servic
   p.ok(await p.evaluate(async({b,quote})=>{const {myShip}=await import('/js/player.js');const v=myShip();return VB.G.credits===b.credits-quote&&v.hull===v.hullMax&&v.missiles===v.fit.rack&&(v.hull>b.hull||v.missiles>b.missiles);},{b:damaged,quote}),'paid real repair spends exact quote and restores actual ship health/ammunition');
   await key('close');await finish('repair');await start('gift');await dialog.waitFor({state:'hidden'});
   const contact=async()=>{
-    await openCharacter('hero');await gearKey('contacts');
+    await openCharacter('factions');await gearKey('contacts');
     await p.waitForSelector('.sheeted');await p.waitForTimeout(240);
     await key('who-tamsin');
   };
@@ -251,3 +251,4 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false,servic
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-services-practice-'+(phone?'phone':'desktop'));
   await press(dialog.getByRole('button',{name:'Close',exact:true}));
 };
+
