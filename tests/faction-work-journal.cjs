@@ -85,9 +85,34 @@ run(async p => {
   // The compact selection gives the card priority, and Clear restores the
   // ordinary mission list. Reselect the exact offer through the actual chart.
   if (phone) {
-    await press(button('Clear', card));
-    insist(await p.locator('.map .panel-list [role="group"][aria-label="Chart missions"]').isVisible(), 'Clear restores the actual mission list');
-    await press(p.locator('.map .panel-list [role="group"][aria-label="Chart missions"]').getByRole('button', { name: 'Mission available: The stall round · Ngozi', exact: true }));
+    const missionList = p.locator('.map .panel-list [role="group"][aria-label="Chart missions"]');
+    const clear = button('Clear', card);
+    await clear.scrollIntoViewIfNeeded();
+    insist(await clear.evaluate(b => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'compact Clear control is physically hittable');
+    await press(clear);
+    // Native touch can deliver its compatibility click after the tap result.
+    // Wait for the actual card state and list layout, not a forced click.
+    const compactState = () => p.evaluate(() => {
+      const panel = document.querySelector('.map .panel-list'), card = panel?.querySelector('.pick'),
+        list = panel?.querySelector('[aria-label="Chart missions"]'), stage = panel?.closest('.stage');
+      const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, display: c.display, visibility: c.visibility, hidden: e.hidden }; };
+      return { selected: panel?.dataset.selectedMission, panel: rect(panel), card: rect(card),
+        missionList: rect(list), stage: rect(stage), children: panel ? [...panel.children].map(e => ({ name: e.className, ...rect(e) })) : [] };
+    });
+    try {
+      await p.waitForFunction(() => {
+        const panel = document.querySelector('.map .panel-list');
+        return panel?.dataset.selectedMission === 'false' && panel.querySelector('.pick')?.hidden;
+      }, null, { polling: 50, timeout: 4000 });
+      await missionList.waitFor({ state: 'visible', timeout: 4000 });
+    } catch (e) { console.log(JSON.stringify({ compactClearFailure: await compactState() })); throw e; }
+    console.log(JSON.stringify({ compactClear: await compactState() }));
+    insist(await missionList.isVisible(), 'Clear restores the actual mission list');
+    const offer = missionList.getByRole('button', { name: 'Mission available: The stall round · Ngozi', exact: true });
+    await offer.scrollIntoViewIfNeeded();
+    insist(await offer.evaluate(b => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'restored mission list control is physically hittable');
+    await press(offer);
+    await card.waitFor({ state: 'visible', timeout: 4000 });
     insist(/The stall round/.test(await card.innerText()), 'the restored list can select the same mission again');
   }
   // The ordinary marker is automatically cleared by the HUD when we are
@@ -130,21 +155,22 @@ run(async p => {
   const resumedDiff = stateDiff(predicted, JSON.parse(afterRead.flags));
   if (resumedDiff.length) console.log(JSON.stringify({ resumedDiff }));
   insist(!resumedDiff.length && sameContract(afterRead), 'resuming advances only the exact normal market clock, not faction/economic/progression rewards');
-  // The existing giver retains authority to accept the actual faction contract.
-  await ordinaryStep(.15);
-  // Real movement from the swept approach. Touch uses the existing virtual
-  // joystick input path; desktop uses held W. No synthetic quest callbacks.
-  if (phone) await p.evaluate(() => B.key('KeyW', true)); else await p.keyboard.down('KeyW');
-  for (let i = 0; i < 36; i++) {
-    if (await p.evaluate(() => document.querySelector('.prompt')?.innerText.includes('Talk to Ngozi'))) break;
-    await ordinaryStep(.1);
-  }
-  if (phone) await p.evaluate(() => B.key('KeyW', false)); else await p.keyboard.up('KeyW');
-  await ordinaryStep(.12);
-  const walked = await p.evaluate(({ start }) => ({ distance: Math.hypot(VB.P.pos.x - start[0], VB.P.pos.z - start[2]), touchStick: !!B.used?.stick,
-    prompt: document.querySelector('.prompt')?.innerText || '' }), approach);
-  insist(walked.distance > 1 && (!phone || walked.touchStick) && /Talk to Ngozi/.test(walked.prompt), 'ordinary walk reaches the real physical Talk prompt');
-  if (phone) await press('.tb[data-act="act"]'); else { await p.keyboard.press('KeyE'); await ordinaryStep(.18); }
+  // The existing giver retains authority. Use the exact ordinary local-counter
+  // walk/interaction helper, with live steering corrections and native touch
+  // hit-testing. No position reset after the initial swept approach.
+  await p.addScriptTag({ path: require('node:path').join(__dirname, 'pilot.js') });
+  await p.addScriptTag({ path: require('node:path').join(__dirname, 'talkkit.js') });
+  await p.waitForFunction(() => !!window.H, null, { polling: 50 });
+  const walked = await p.evaluate(async ({ start }) => {
+    const { G, P } = VB, n = G.npcs.ngozi;
+    const found = await H.use({ x: n.pos.x, y: n.pos.y, z: n.pos.z }, /Talk to Ngozi/i, 20);
+    return { found, distance: Math.hypot(P.pos.x - start[0], P.pos.z - start[2]),
+      from: start, pos: P.pos.toArray(), target: n.pos.toArray(), touchStick: !!B.used?.stick, touchAct: !!B.used?.act,
+      blocked: B.blocked || {}, prompt: B.prompt(), dialog: !!document.querySelector('.talk'),
+      frozen: G.frozen, mode: G.mode, facing: P.camYaw };
+  }, approach);
+  console.log(JSON.stringify({ walked }));
+  insist(walked.found && walked.distance > 1 && walked.dialog && (!phone || walked.touchStick && walked.touchAct), 'ordinary walk reaches the real physical Talk prompt and activates the existing giver');
   const talk = p.locator('.talk');
   const choose = async (name) => {
     const pick = talk.getByRole('button', { name, exact: true });
