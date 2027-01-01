@@ -28,7 +28,7 @@ const profiles={
 // remain explicitly unactivated, rather than giving them unrelated fake wares.
 export const SERVICE_SHUTTERS=['KEYS CUT','STEAM WASH','PAWN & LOAN'];
 export const NIGHT_BUNK_PRICE=45;
-const first=['Lio','Mara','Tess','Pax','Ivo','Neri','Edda','Rin','Veni','Taro','Lena','Ila'];
+const first=['Lio','Kora','Tess','Pax','Tavin','Neri','Edda','Rin','Veni','Taro','Lena','Ila'];
 const last=['Arven','Fen','Linn','Rook','Vell','Sorn','Vale','Renn','Oss'];
 export const portalShopId=site=>site.id||(site.lot===0&&site.face===0?PORTAL_SHOP:'s_halden_shutter_'+site.lot+'_'+site.face);
 const near=(pos,r)=>G.zone==='city'&&G.mode==='foot'&&G.player?.alive!==false&&G.player?.pos&&Math.hypot(G.player.pos.x-pos.x,G.player.pos.z-pos.z)<=r&&Math.abs((G.player.body?.p?.y??G.player.pos.y)-pos.y)<=3.2;

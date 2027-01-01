@@ -79,6 +79,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [Mission conversion and reusable-content ledger](MISSION_CONVERSION_LEDGER.md)
 - [Galactic external resources, licensing and build-versus-reuse decisions](GALACTIC_EXTERNAL_RESOURCES.md)
 - [docs/CONVERGENCE.md](CONVERGENCE.md): the first campaign, its contract, routing and evidence
+- [Halden Terrace: The Count at the Door](HALDEN_TERRACE_COUNT.md): proposed post-Act I district narrative package; not implemented, waits on interfaces
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
 - [docs/TRANSPORT.md](TRANSPORT.md) — universal transport contract, catalog, promotion lifecycle, status and research items
