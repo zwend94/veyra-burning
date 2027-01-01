@@ -13,14 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: capital-baseline-desktop, revision: 5d8e31e4ce54d568ec4fa2e6cef04655f6cb83b3, tree: 975c1e86e634b83376a61ea8de9a9b5986adb754, kind: baseline, profile: desktop}
-          - {id: capital-baseline-phone, revision: 5d8e31e4ce54d568ec4fa2e6cef04655f6cb83b3, tree: 975c1e86e634b83376a61ea8de9a9b5986adb754, kind: baseline, profile: phone}
-          - {id: capital-candidate-desktop, revision: 8a8b1bfddd79766895e8e5de1c186a39a6dade1e, tree: 2af8671fcadd372ad1fdc05ee70d081fa996ca3f, kind: baseline, profile: desktop}
-          - {id: capital-candidate-phone, revision: 8a8b1bfddd79766895e8e5de1c186a39a6dade1e, tree: 2af8671fcadd372ad1fdc05ee70d081fa996ca3f, kind: baseline, profile: phone}
-          - {id: faction-desktop, revision: af7ef2ab8512bd00c0306857f86fb34bdb9cf0a4, tree: 4a92a71b56d655fd5a180ca2aeac968818868122, kind: faction, profile: desktop}
-          - {id: faction-phone, revision: af7ef2ab8512bd00c0306857f86fb34bdb9cf0a4, tree: 4a92a71b56d655fd5a180ca2aeac968818868122, kind: faction, profile: phone}
-          - {id: footwork-desktop, revision: 6d6baa1731f046f9436765502da2d05cc946c788, tree: f250fd515989a3aee38cb742b8d887f4f793b356, kind: footwork, profile: desktop}
-          - {id: footwork-phone, revision: 6d6baa1731f046f9436765502da2d05cc946c788, tree: f250fd515989a3aee38cb742b8d887f4f793b356, kind: footwork, profile: phone}
+          - {id: services-desktop, revision: 4f1a9ce7309a2a5bc6f1c15df5ebe4806d0580c2, tree: 7ef14d46a891d4ec46872abea450b8eb6b5fb44e, kind: services, profile: desktop}
+          - {id: services-phone, revision: 4f1a9ce7309a2a5bc6f1c15df5ebe4806d0580c2, tree: 7ef14d46a891d4ec46872abea450b8eb6b5fb44e, kind: services, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
