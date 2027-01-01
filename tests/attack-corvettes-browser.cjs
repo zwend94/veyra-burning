@@ -6,8 +6,12 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const touch=process.argv[2]==='phone', suffix=process.argv[3]||'a';
 assert.ok(['a','b'].includes(suffix),'choose a (Needlewatch) or b (Wardstone)');
-const planet=process.argv[4]||'veyra';assert.ok(['veyra','kharuun','elyndra','chandra','habes'].includes(planet));
+// suite.cjs preserves its legacy numeric budget argument; direct CLI may
+// place the planet immediately after the variant.
+const planet=(/^\d+$/.test(process.argv[4]||'')?process.argv[5]:process.argv[4])||'veyra';assert.ok(['veyra','kharuun','elyndra','chandra','habes'].includes(planet));
 const hull=planet+'-attack-corvette-'+suffix,other=planet+'-attack-corvette-'+(suffix==='a'?'b':'a');
+// Published fixture prices are independent of the runtime definitions.
+const prices={veyra:[225000,255000],kharuun:[228000,257000],elyndra:[233000,264000],chandra:[238000,269000],habes:[242000,279000]}[planet];
 const mod=suffix==='a'?'engines':'armour',tag=`${planet}-attack-corvette-${suffix}-${touch?'phone':'desktop'}`;
 require('./lib.cjs').run(async p=>{
   const run=s=>p.sim(s,1/30),pause=ms=>p.waitForTimeout(ms);
@@ -26,9 +30,11 @@ require('./lib.cjs').run(async p=>{
   await scripts();
   const def=await p.evaluate(async id=>{const {ATTACK_CORVETTE_DEFS}=await import('/js/attack-corvette-definitions.js'),{G}=VB;G.story=99;G.flags.orbit=G.flags.flown=1;G.credits=600000;VB.missions.start();(await import('/js/rpg.js')).addItem('medkit',3);VB.spawnAt('cinder','space');return ATTACK_CORVETTE_DEFS[id];},hull);
   await run(.5);assert.ok(await walk(await p.evaluate(()=>VB.G.api.terminalAt('cinder').toArray()),'Open the hangar'));
-  await act();await key('tab-yard');await key('buy-capital-'+planet+'-attack-corvette-a');await key('buy-capital-'+planet+'-attack-corvette-b');
-  const otherPrice=await p.evaluate(async id=>(await import('/js/attack-corvette-definitions.js')).ATTACK_CORVETTE_DEFS[id].price,other);
-  const cash=await p.evaluate(()=>VB.G.credits);assert.equal(cash,600000-def.price-otherPrice,'both authored corvettes bought once at actual prices');
+  await act();await key('tab-yard');await key('buy-capital-'+planet+'-attack-corvette-a');
+  assert.equal(await p.evaluate(()=>VB.G.credits),600000-prices[0],'original published first-hull price');
+  await key('buy-capital-'+planet+'-attack-corvette-b');
+  const cash=await p.evaluate(()=>VB.G.credits);assert.equal(cash,600000-prices[0]-prices[1],'both authored corvettes bought once at published prices');
+  if(planet==='veyra')assert.equal(cash,120000,'preserved original Veyran purchase witness');
   await key('deploy-capital-'+planet+'-attack-corvette-a');if(suffix==='b')await key('deploy-capital-'+planet+'-attack-corvette-b');
   assert.deepEqual(await p.evaluate(()=>({active:VB.G.flags.capitalFleet.active,credits:VB.G.credits,owned:Object.keys(VB.G.flags.capitalFleet.owned).sort()})),{active:hull,credits:cash,owned:[hull,other].sort()});
   await key('tab-squadron');if(await p.locator(`.sheet [data-k="open-${hull}"]`).count())await key('open-'+hull);

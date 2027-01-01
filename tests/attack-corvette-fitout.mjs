@@ -25,6 +25,24 @@ for(let i=0;i<defs.length;i+=2){
  assert.ok(a.combat.toughness<b.combat.toughness&&a.combat.shield<b.combat.shield);
  assert.notEqual(a.station,b.station);
 }
+// Native offer, purchase and ordinary Format-2 ownership persistence for
+// each authored ID. Independent exact public prices and duplicate refusal.
+const {capitalOffer,buyCapital,capitalFleet}=await imp('capital-state.js');
+const {upgrade,stow}=await imp('saves.js');
+const {VEH}=await imp('ships.js');
+const expectedPrices=[225000,255000,228000,257000,233000,264000,238000,269000,242000,279000];
+const yard={id:'cinder',zone:'space'}, market={story:99,v:2,credits:3_000_000,owned:['kestrel'],ship:'kestrel',flags:{}};
+for(let i=0;i<defs.length;i++){
+ const d=defs[i], before=market.credits;
+ assert.equal(d.price,expectedPrices[i],d.id+' published price independent of source');
+ assert.ok(capitalOffer(market,d.id,yard).ok);
+ assert.ok(buyCapital(market,d.id,yard).ok);
+ assert.equal(market.credits,before-expectedPrices[i]);
+ assert.ok(!buyCapital(market,d.id,yard).ok);assert.equal(market.credits,before-expectedPrices[i]);
+}
+const persisted=upgrade(JSON.parse(JSON.stringify(stow({...market,last:'cinder',lastZone:'space'}))),VEH);
+assert.deepEqual(Object.keys(capitalFleet(persisted).owned),defs.map(d=>d.id));
+assert.equal(persisted.credits,market.credits);
 const baseProfile=capitalProfile('sentinel');
 assert.strictEqual(applyAttackCorvetteRole('sentinel',baseProfile),baseProfile);
 assert.equal(baseProfile.speed,1);

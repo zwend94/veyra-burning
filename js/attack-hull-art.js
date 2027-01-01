@@ -25,7 +25,7 @@ export function attackHullPalette(id,operational=false){
 }
 export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
  const d=ATTACK_HULL_ART[id]; if(!d)throw new RangeError('Unknown attack hull art: '+id);
- if(d.palette)return authorRegionalCorvette(kit,d,quality);
+ if(d.palette)return authorRegionalCorvette(kit,id,d,quality);
  const q=graphicsLevel(quality),p=attackHullPalette(id,operational),f={flat:true};
  const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
  const mass=(x,y,z,w,h,depth,c)=>{box(x,y,z,w,h,depth,c);kit.col?.(x,y,z,w,h,depth);};
@@ -160,8 +160,8 @@ export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
 // Regional styling uses the exact existing dock and bridge void. Every
 // solid piece below the ceiling is either outboard of x=48, under the floor,
 // or ahead of the forward bridge. Fore/aft bays and leases remain native.
-function authorRegionalCorvette(kit,d,quality){
- const p=attackHullPalette(Object.keys(ATTACK_HULL_ART).find(id=>ATTACK_HULL_ART[id]===d)),
+function authorRegionalCorvette(kit,id,d,quality){
+ const p=attackHullPalette(id),
    q=graphicsLevel(quality),f={flat:true},half=d.beam/2,nose=65-d.length;
  const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
  const light=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,{glow:1.5});
@@ -254,7 +254,11 @@ function authorRegionalCorvette(kit,d,quality){
   }
  }
  for(const [x,y,z] of d.mountPads){
-  box(x,(36+y-5)/2,z,9,y-5-36,10,p.hull);
+  // The visible station plinth is tied to the solid side cheek; the
+  // shared deck stays physically clear and no fitting floats above it.
+  mass(x,(8+y-5)/2,z,9,y-5-8,10,p.hull);
+  const inner=Math.sign(x)*53;
+  mass((inner+x)/2,17,z,Math.abs(x-inner)+3,5,8,p.inset);
   kit.cyl(x,y-3.8,z,4.4,5.2,2,p.inset,{seg:12,flat:true});
   kit.cyl(x,y-1.8,z,3.4,4.1,1.6,p.armor,{seg:12,flat:true});
   light(x,y-.75,z,2,.2,2,p.window);
