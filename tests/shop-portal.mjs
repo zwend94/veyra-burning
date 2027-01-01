@@ -115,6 +115,7 @@ check('all 32 additional eligible retail shutters visited, 3 remaining specialty
 const ids=sites.filter(s=>!SERVICE_SHUTTERS.includes(s.label)&&s.label!=='NIGHT BUNKS'&&s.label!=='PELL FREIGHT').map(portalShopId);
 check('repeat storefront initialization creates no duplicate handles',initPortalPrototype(()=>{},()=>{})===h&&G.handles.length===entranceCount);
 check('every eligible outlet has its own stable unique merchant and keeper',new Set(ids).size===33&&new Set(ids.map(id=>M.merchant(id)?.keeper)).size===33);
+check('halden portal keepers do not collide with prologue Mara/Ivo names',ids.every(id=>!/^(Mara|Ivo) /.test(M.merchant(id)?.keeper||'')));
 const records=JSON.stringify(Object.fromEntries(ids.map(id=>[id,G.flags.merch?.[id]])));
 check('persisted merchant stock records for all visited outlets',ids.every(id=>G.flags.merch?.[id]));
 check('all actual transactions write to the ordinary format-2 save',disk.write(1,S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()})));
