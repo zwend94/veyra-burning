@@ -73,6 +73,15 @@ const touch = process.argv.includes('phone'), portrait = touch && process.argv.i
     for (const [i,mode,secondary,cost] of [[0,'bridge','missile',2],[1,'outside','ion',3],[2,'overhead','torpedo',5]]) {
       if (i) await switchTo(mode);
       if (i === 2) { await beside(920,-860); await p.sim(1.2,1/30); }
+      // Physical console pages complement the authoritative HUD in every view.
+      assert.ok(await helm.locator('.helm-gauges').isVisible(),mode+' speed, throttle, heading gauges');
+      assert.ok(await panel.locator('.fleet-ship').isVisible(),mode+' hull and shield gauges');
+      if(!touch)assert.ok(await helm.locator('.helm-hint').isVisible(),mode+' desktop control instructions');
+      await p.sim(.3,1/30);
+      const screens=await p.evaluate(async()=>{const L=await import('/js/live-displays.js'),pl=VB.G.places.find(q=>q.id==='owned-capital-berth'),s=L.liveDisplayStats();return {atlas:s.atlas,deck:s.showing.filter(id=>id.startsWith('deck:')),pages:s.pages.filter(Boolean).map(q=>q.kind),onShip:!!pl?.cap?.group.children.find(q=>q.name==='live displays')};});
+      console.log(JSON.stringify({mode,screens}));
+      if(mode==='bridge')assert.ok(screens.deck.length>0&&screens.onShip&&screens.atlas===1&&screens.pages.length>0,'actual bridge display follows the owned hull and one atlas');
+      else assert.ok(!screens.deck.length&&!screens.onShip,mode+' releases private bridge atlas');
       assert.ok(await p.locator('.helm-reticle').isVisible(),mode+' bore');
       assert.ok(await p.locator('.helm-target').isVisible(),mode+' selected target ring/arrow');
       assert.ok(await p.locator('.helm-target.locked').isVisible(),mode+' locked target');
@@ -132,7 +141,8 @@ const touch = process.argv.includes('phone'), portrait = touch && process.argv.i
         await p.sim(1,1/30);
       }
     }
-    await switchTo('bridge');
+    await switchTo('bridge');await p.sim(.5,1/30);
+    assert.ok(await p.evaluate(async()=>{const {liveDisplayStats}=await import('/js/live-displays.js');return liveDisplayStats().showing.some(id=>id.startsWith('deck:'));}),'ordinary return to bridge reacquires current deck displays');
     assert.ok(await p.locator('.helm-reticle').isVisible());
     assert.ok(await p.locator('.helm-target.locked').isVisible());
     assert.equal(p.errs.length,0);

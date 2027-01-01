@@ -1,0 +1,6202 @@
+{
+  "commit": "5d8e31e4ce54d568ec4fa2e6cef04655f6cb83b3",
+  "tree": "975c1e86e634b83376a61ea8de9a9b5986adb754",
+  "profile": "desktop",
+  "quality": 0,
+  "limits": {
+    "draws": 225,
+    "triangles": 1460000,
+    "geometries": 540,
+    "textures": 100,
+    "heapMiB": 245
+  },
+  "rows": [
+    {
+      "label": "arrival",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          12.08674976857219,
+          1.9154696201126171,
+          50.074800095464525
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16400,
+          3600,
+          500
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16400,
+          3600,
+          500
+        ],
+        "heading": 0,
+        "speed": 0,
+        "pos": [
+          16409,
+          3600,
+          548
+        ],
+        "camera": [
+          16412.086749768572,
+          3601.9154696201126,
+          550.0748000954645
+        ],
+        "floor": 3600,
+        "exit": 831.7886916759569,
+        "prompt": "",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          12.088751340656017,
+          1.9156843193959503,
+          50.076579270650086
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16400,
+          3600,
+          500
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16400,
+          3600,
+          500
+        ],
+        "heading": 0,
+        "speed": 0,
+        "pos": [
+          16409,
+          3600,
+          548
+        ],
+        "camera": [
+          16412.088751340656,
+          3601.915684319396,
+          550.0765792706501
+        ],
+        "floor": 3600,
+        "exit": 831.7886916759569,
+        "prompt": "",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 50,
+        "triangles": 170358,
+        "geometries": 30,
+        "textures": 10,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 50,
+        "triangles": 170307,
+        "geometries": 30,
+        "textures": 10
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.9,
+          "p95": 2.4,
+          "p99": 3.4
+        },
+        "submit": {
+          "median": 1.4,
+          "p95": 1.9,
+          "p99": 2.5
+        },
+        "total": {
+          "median": 2.3,
+          "p95": 4.4,
+          "p99": 5.1
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 8.27,
+        "texture": 0.41,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 5,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 25,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 63.36835861206055,
+        "backingStorage": 101.3900785446167
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "enclosed-stores",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          7.224417134992109,
+          2.651047118942188,
+          -475.3013698060014
+        ],
+        "nearSections": [
+          "passage4",
+          "market4",
+          "passage5"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16400,
+          3600,
+          500
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16400,
+          3600,
+          500
+        ],
+        "heading": 0,
+        "speed": 0,
+        "pos": [
+          16410.811859738962,
+          3600,
+          24.78346769610421
+        ],
+        "camera": [
+          16407.224417134992,
+          3602.651047118942,
+          24.69863019399861
+        ],
+        "floor": 3600,
+        "exit": 308.712854332702,
+        "prompt": "EBrowse the ship's stores",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          7.23763082028745,
+          2.651047118942188,
+          -475.29936507342086
+        ],
+        "nearSections": [
+          "passage4",
+          "market4",
+          "passage5"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": true
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": true
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": true
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16400,
+          3600,
+          500
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16400,
+          3600,
+          500
+        ],
+        "heading": 0,
+        "speed": 0,
+        "pos": [
+          16410.825073424257,
+          3600,
+          24.785472428684713
+        ],
+        "camera": [
+          16407.237630820287,
+          3602.651047118942,
+          24.700634926579113
+        ],
+        "floor": 3600,
+        "exit": 308.71532088962437,
+        "prompt": "EBrowse the ship's stores",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 66,
+        "triangles": 185844,
+        "geometries": 54,
+        "textures": 17,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 66,
+        "triangles": 185844,
+        "geometries": 54,
+        "textures": 17
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.6,
+          "p95": 1.2,
+          "p99": 2.9
+        },
+        "submit": {
+          "median": 1.9,
+          "p95": 2.6,
+          "p99": 5.6
+        },
+        "total": {
+          "median": 2.6,
+          "p95": 3.9,
+          "p99": 6.3
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 10.13,
+        "texture": 2.27,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 8,
+        "interior": 2,
+        "pane": 2,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 40,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 53.73936462402344,
+        "backingStorage": 99.58081912994385
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "walked-bridge",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          4.227400503463286,
+          2.867845101558487,
+          -787.8323528579117
+        ],
+        "nearSections": [
+          "bridge8"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": true
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": true
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": true
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16400,
+          3600,
+          500
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16400,
+          3600,
+          500
+        ],
+        "heading": 0,
+        "speed": 0,
+        "pos": [
+          16401.209414877634,
+          3600,
+          -286.02275473545444
+        ],
+        "camera": [
+          16404.227400503463,
+          3602.8678451015585,
+          -287.83235285791164
+        ],
+        "floor": 3600,
+        "exit": 2.5833415431339817,
+        "prompt": "ETake the helm",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          4.214893413249229,
+          2.867845101558487,
+          -787.8282559747913
+        ],
+        "nearSections": [
+          "bridge8"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": true
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16400,
+          3600,
+          500
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16400,
+          3600,
+          500
+        ],
+        "heading": 0,
+        "speed": 0,
+        "pos": [
+          16401.19690778742,
+          3600,
+          -286.01865785233406
+        ],
+        "camera": [
+          16404.21489341325,
+          3602.8678451015585,
+          -287.82825597479126
+        ],
+        "floor": 3600,
+        "exit": 2.5738822544145035,
+        "prompt": "ETake the helm",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 58,
+        "triangles": 187775,
+        "geometries": 52,
+        "textures": 17,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 58,
+        "triangles": 187775,
+        "geometries": 50,
+        "textures": 17
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.6,
+          "p95": 1.5,
+          "p99": 1.6
+        },
+        "submit": {
+          "median": 2,
+          "p95": 2.3,
+          "p99": 2.4
+        },
+        "total": {
+          "median": 2.7,
+          "p95": 3,
+          "p99": 3.8
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 10.03,
+        "texture": 2.27,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 23,
+        "interior": 2,
+        "pane": 2,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 20,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 51.73674011230469,
+        "backingStorage": 102.05061149597168
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "helm-bridge",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          1.8189894035458565e-12,
+          1.6300000000001091,
+          -786.2400000000007
+        ],
+        "nearSections": [
+          "bridge8"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": true
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16008.181704342951,
+          3600,
+          374.5503436224254
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16406.30731732918,
+          3600,
+          483.16410886984335
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 8.507526527571024,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          16400,
+          3601.63,
+          -286.2400000000001
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "",
+        "helm": true,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          1.8189894035458565e-12,
+          1.6300000000001091,
+          -786.2400000000016
+        ],
+        "nearSections": [
+          "bridge8"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": true
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16013.613069034163,
+          3600,
+          364.01777064347283
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16411.738682020394,
+          3600,
+          472.6315358908908
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 11.202869760147424,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          16400,
+          3601.63,
+          -286.2400000000001
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "",
+        "helm": true,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 64,
+        "triangles": 121879,
+        "geometries": 61,
+        "textures": 17,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 64,
+        "triangles": 121879,
+        "geometries": 61,
+        "textures": 17
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.6,
+          "p95": 3.7,
+          "p99": 3.7
+        },
+        "submit": {
+          "median": 2.1,
+          "p95": 5.2,
+          "p99": 5.3
+        },
+        "total": {
+          "median": 4,
+          "p95": 6.6,
+          "p99": 8.7
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 9.99,
+        "texture": 2.27,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 17,
+        "interior": 2,
+        "pane": 2,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 31,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 52.82689666748047,
+        "backingStorage": 104.18229293823242
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "helm-outside",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": true,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          689.8964869948613,
+          93.11369203879212,
+          814.3062751750476
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": true
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16014.512204413797,
+          3600,
+          362.33911281885537
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16412.637817400027,
+          3600,
+          470.95287806627334
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 11.57414797195919,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          16195.300060545656,
+          3693.113692038792,
+          1414.179225969401
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "",
+        "helm": true,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": true,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          1592.838491933262,
+          93.11369203879212,
+          -81.60348857606914
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16021.96343931695,
+          3600,
+          348.7634939820207
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16420.08905230318,
+          3600,
+          457.37725922943866
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 14.179090438143932,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          17435.566947075346,
+          3693.113692038792,
+          1087.3558806102446
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "",
+        "helm": true,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 46,
+        "triangles": 108421,
+        "geometries": 61,
+        "textures": 17,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 36,
+        "triangles": 99597,
+        "geometries": 27,
+        "textures": 16
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.7,
+          "p95": 1.7,
+          "p99": 5.3
+        },
+        "submit": {
+          "median": 2.7,
+          "p95": 5.4,
+          "p99": 6.9
+        },
+        "total": {
+          "median": 3.7,
+          "p95": 7,
+          "p99": 10.1
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 7.59,
+        "texture": 0.44,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 5,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 18,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 51.631752014160156,
+        "backingStorage": 103.60303115844727
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "helm-overhead",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": true,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          2613.3610922205207,
+          6582,
+          109.63894571555193
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16023.133469685199,
+          3600,
+          346.66988831716554
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16421.25908267143,
+          3600,
+          455.2836535645835
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 14.53051805408014,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          18218.755399698744,
+          10182,
+          1768.2609818434491
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "",
+        "helm": true,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": true,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          2607.455331592364,
+          6582,
+          -1694.677357699492
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16032.455727499539,
+          3600,
+          330.1923020898276
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16430.58134048577,
+          3600,
+          438.80606733724557
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 16.95927352733006,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          19139.275094203153,
+          10182,
+          194.44225375047182
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "",
+        "helm": true,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {}
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 43,
+        "triangles": 113393,
+        "geometries": 31,
+        "textures": 16,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 43,
+        "triangles": 113393,
+        "geometries": 30,
+        "textures": 16
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.5,
+          "p95": 1.2,
+          "p99": 1.6
+        },
+        "submit": {
+          "median": 1.6,
+          "p95": 2,
+          "p99": 4.6
+        },
+        "total": {
+          "median": 2.1,
+          "p95": 3.2,
+          "p99": 5.1
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 7.55,
+        "texture": 0.44,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 5,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 24,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 51.70864486694336,
+        "backingStorage": 105.31140899658203
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "moving-helm-exit",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          -0.8102419784881931,
+          1.9156843676860262,
+          -780.1073592675575
+        ],
+        "nearSections": [
+          "bridge8"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16038.29298472812,
+          3600,
+          319.9995133562564
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16436.41859771435,
+          3600,
+          428.61327860367436
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 18.2282353761257,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          16399.18975802151,
+          3601.915684367686,
+          -280.1073592675576
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "ETake the helm",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          -0.8102419784881931,
+          1.9156843676860262,
+          -780.1073592675575
+        ],
+        "nearSections": [
+          "bridge8"
+        ],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": true
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          16049.886524394602,
+          3600,
+          299.91752942326497
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          16448.012137380832,
+          3600,
+          408.53129467068294
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 20.35548147952362,
+        "pos": [
+          16400,
+          3600,
+          -283.7400000000001
+        ],
+        "camera": [
+          16399.18975802151,
+          3601.915684367686,
+          -280.1073592675576
+        ],
+        "floor": 3600,
+        "exit": 0,
+        "prompt": "ETake the helm",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9,
+            540
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 74,
+        "triangles": 128293,
+        "geometries": 66,
+        "textures": 16,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 74,
+        "triangles": 128293,
+        "geometries": 66,
+        "textures": 16
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.9,
+          "p95": 4.1,
+          "p99": 4.9
+        },
+        "submit": {
+          "median": 2.1,
+          "p95": 5.2,
+          "p99": 7.2
+        },
+        "total": {
+          "median": 4.9,
+          "p95": 8.3,
+          "p99": 10.1
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 10.03,
+        "texture": 2.27,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 20,
+        "interior": 2,
+        "pane": 2,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 38,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          false,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 52.711570739746094,
+        "backingStorage": 106.85555267333984
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "launched",
+      "before": {
+        "mode": "fly",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": false,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          127.76509077968694,
+          240.4684954280151,
+          688.2793836398359
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": true
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": null,
+        "at": [
+          18128.430717764655,
+          3600,
+          -3227.2029593140737
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          18526.556330750886,
+          3600,
+          -3118.5891940666556
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 35.99999300052642,
+        "pos": [
+          16397.749,
+          3600,
+          542.793751831235
+        ],
+        "camera": [
+          17888.966371057646,
+          3840.468495428015,
+          -2569.3965630075636
+        ],
+        "floor": null,
+        "exit": 826.5368170367354,
+        "prompt": "EDock at Eternity • your ship",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            17906.198498942216,
+            3851.9317952138385,
+            -2578.573465623294
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": false
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "fly",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": false,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          152.52035636371147,
+          283.1195960074092,
+          635.5904179076879
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": null,
+        "at": [
+          18150.368947082767,
+          3600,
+          -3264.417921646302
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          18548.494560068997,
+          3600,
+          -3155.804156398884
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 35.99999397912202,
+        "pos": [
+          16397.749,
+          3600,
+          542.793751831235
+        ],
+        "camera": [
+          17958.98722221674,
+          3883.119596007409,
+          -2639.429382688437
+        ],
+        "floor": null,
+        "exit": 826.5368170367354,
+        "prompt": "EDock at Eternity • your ship",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            17972.39994424735,
+            3881.6631458758125,
+            -2657.610540713005
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": false
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 46,
+        "triangles": 115835,
+        "geometries": 59,
+        "textures": 12,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 42,
+        "triangles": 114931,
+        "geometries": 37,
+        "textures": 12
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.9,
+          "p95": 1.9,
+          "p99": 6.7
+        },
+        "submit": {
+          "median": 1.5,
+          "p95": 1.8,
+          "p99": 8.3
+        },
+        "total": {
+          "median": 2.4,
+          "p95": 4.1,
+          "p99": 9.9
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 9.88,
+        "texture": 0.41,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 5,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 9,
+        "entity": 0,
+        "otherScene": 22,
+        "facilities": {
+          "copper-ledger": 9
+        }
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 52.99187088012695,
+        "backingStorage": 102.6577262878418
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "return-approach",
+      "before": {
+        "mode": "fly",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": false,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          15.920659724604775,
+          56.786059989951355,
+          927.5267702542787
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": null,
+        "at": [
+          18265.953326621915,
+          3600,
+          -4530.309962292585
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          18664.078939608145,
+          3600,
+          -4421.696197045167
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 27.53431873497121,
+        "pos": [
+          16397.749,
+          3600,
+          542.793751831235
+        ],
+        "camera": [
+          17808.64286841113,
+          3656.7860599899514,
+          -3723.199981090863
+        ],
+        "floor": null,
+        "exit": 826.5368170367354,
+        "prompt": "EDock at Eternity • your ship",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            17820.4470854319,
+            3648.29381808926,
+            -3740.4224215963354
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": false
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "fly",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": false,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          73.81864559319729,
+          9.486792170707758,
+          862.0367900313231
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": null,
+        "at": [
+          18261.701801326166,
+          3600,
+          -4563.601881907651
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          18659.827414312396,
+          3600,
+          -4454.988116660233
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 27.534318735993555,
+        "pos": [
+          16397.749,
+          3600,
+          542.793751831235
+        ],
+        "camera": [
+          17887.525746239025,
+          3609.4867921707078,
+          -3783.5064392827458
+        ],
+        "floor": null,
+        "exit": 826.5368170367354,
+        "prompt": "EDock at Eternity • your ship",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            17878.758471103123,
+            3602.1360280601793,
+            -3764.2405180322485
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": false
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 52,
+        "triangles": 119495,
+        "geometries": 51,
+        "textures": 12,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 18,
+        "triangles": 11715,
+        "geometries": 21,
+        "textures": 12
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.8,
+          "p95": 2.8,
+          "p99": 3.9
+        },
+        "submit": {
+          "median": 1.3,
+          "p95": 4.1,
+          "p99": 4.2
+        },
+        "total": {
+          "median": 2.2,
+          "p95": 5.1,
+          "p99": 6
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 8.72,
+        "texture": 0.41,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 0,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 15,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 53.16796875,
+        "backingStorage": 101.47618770599365
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "returned",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          -4.400000000001455,
+          1.9893836415931219,
+          43.68151541152838
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          18247.43208480444,
+          3600,
+          -4768.757007357301
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          18645.55769779067,
+          3600,
+          -4660.1432421098825
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 33.81741765938948,
+        "pos": [
+          16395.1,
+          3600,
+          539.9999999999999
+        ],
+        "camera": [
+          16395.6,
+          3601.989383641593,
+          543.6815154115286
+        ],
+        "floor": 3600,
+        "exit": 823.7545736443592,
+        "prompt": "EBoard the Kestrel",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9000000000005,
+            539.9999999999999
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          -4.400000000001455,
+          1.9893836415931219,
+          43.68151541152838
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": true,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": true,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          18247.114502860404,
+          3600,
+          -4804.287461842362
+        ],
+        "base": [
+          16400,
+          3600,
+          500
+        ],
+        "mooringPoint": [
+          18645.240115846635,
+          3600,
+          -4695.673696594944
+        ],
+        "heading": -0.5326633165829148,
+        "speed": 33.8174176598386,
+        "pos": [
+          16395.1,
+          3600,
+          539.9999999999999
+        ],
+        "camera": [
+          16395.6,
+          3601.989383641593,
+          543.6815154115286
+        ],
+        "floor": 3600,
+        "exit": 823.7545736443592,
+        "prompt": "EBoard the Kestrel",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            16400,
+            3601.9000000000005,
+            539.9999999999999
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 45,
+        "triangles": 173278,
+        "geometries": 31,
+        "textures": 16,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 45,
+        "triangles": 173278,
+        "geometries": 31,
+        "textures": 16
+      },
+      "timingsMs": {
+        "step": {
+          "median": 0.9,
+          "p95": 1.8,
+          "p99": 2
+        },
+        "submit": {
+          "median": 1.7,
+          "p95": 2.5,
+          "p99": 4.6
+        },
+        "total": {
+          "median": 2.6,
+          "p95": 3.7,
+          "p99": 5.4
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 9.01,
+        "texture": 0.44,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 5,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 25,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 54.166778564453125,
+        "backingStorage": 102.7908935546875
+      },
+      "capture": "canvas-vb.draw"
+    },
+    {
+      "label": "continue",
+      "before": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          12.086749768574009,
+          1.9154696201126171,
+          50.074800095462706
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          18246.66131620309,
+          3600,
+          -4804.772067277352
+        ],
+        "base": [
+          18645,
+          3600,
+          -4696
+        ],
+        "mooringPoint": [
+          18645.014289549174,
+          3600,
+          -4696.024221462627
+        ],
+        "heading": -0.533,
+        "speed": 0.1480183477668113,
+        "pos": [
+          18654,
+          3600,
+          -4648
+        ],
+        "camera": [
+          18657.086749768572,
+          3601.9154696201126,
+          -4645.9251999045355
+        ],
+        "floor": 3600,
+        "exit": 831.7886916759566,
+        "prompt": "",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            18645,
+            3601.9,
+            -4656
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "after": {
+        "mode": "foot",
+        "zone": "kharuun-orbit",
+        "alive": true,
+        "quality": 0,
+        "aboard": true,
+        "free": false,
+        "hull": "eternity",
+        "mounted": true,
+        "hullVisible": true,
+        "eyeLocal": [
+          12.088751340656017,
+          1.9156843193959503,
+          50.076579270651564
+        ],
+        "nearSections": [],
+        "sections": [
+          {
+            "id": "passage",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarterdeck",
+            "kind": "quarterdeck",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage0",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "lounge0",
+            "kind": "lounge",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage1",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "garden1",
+            "kind": "garden",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage2",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "observatory2",
+            "kind": "observatory",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage3",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "shuttlebay3",
+            "kind": "shuttlebay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage4",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "market4",
+            "kind": "market",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage5",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "galley5",
+            "kind": "galley",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage6",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "medbay6",
+            "kind": "medbay",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage7",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "quarters7",
+            "kind": "quarters",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "passage8",
+            "kind": "corridor",
+            "built": false,
+            "visible": false
+          },
+          {
+            "id": "bridge8",
+            "kind": "bridge",
+            "built": false,
+            "visible": false
+          }
+        ],
+        "boxes": 353,
+        "placeCount": 1,
+        "docked": "owned-capital-berth",
+        "at": [
+          18246.886871957962,
+          3600,
+          -4805.46012383288
+        ],
+        "base": [
+          18645,
+          3600,
+          -4696
+        ],
+        "mooringPoint": [
+          18645.239845304044,
+          3600,
+          -4696.712278018154
+        ],
+        "heading": -0.533,
+        "speed": 1.045991291606919,
+        "pos": [
+          18654,
+          3600,
+          -4648
+        ],
+        "camera": [
+          18657.088751340656,
+          3601.915684319396,
+          -4645.923420729349
+        ],
+        "floor": 3600,
+        "exit": 831.7886916759566,
+        "prompt": "",
+        "helm": false,
+        "reticle": false,
+        "craft": {
+          "pos": [
+            18645,
+            3601.9,
+            -4656
+          ],
+          "wear": 1,
+          "missiles": 8,
+          "parked": true
+        },
+        "owned": 1,
+        "credits": 50000,
+        "locker": {
+          "gear": [],
+          "bag": [
+            {
+              "id": "medkit",
+              "n": 2
+            }
+          ]
+        },
+        "ownership": {
+          "eternity": {
+            "owned": true,
+            "zone": "kharuun-orbit"
+          }
+        },
+        "command": {
+          "links": [],
+          "hulls": {},
+          "helm": {
+            "hull": "eternity",
+            "zone": "kharuun-orbit",
+            "h": -0.533,
+            "t": 1
+          }
+        },
+        "combat": {
+          "id": "flagship",
+          "mark": null,
+          "order": "hold",
+          "form": "line",
+          "ordnance": "Missiles"
+        }
+      },
+      "peak": {
+        "draws": 51,
+        "triangles": 171931,
+        "geometries": 31,
+        "textures": 10,
+        "heapMiB": 168.8
+      },
+      "final": {
+        "draws": 51,
+        "triangles": 171931,
+        "geometries": 31,
+        "textures": 10
+      },
+      "timingsMs": {
+        "step": {
+          "median": 1.1,
+          "p95": 4.2,
+          "p99": 5.3
+        },
+        "submit": {
+          "median": 1.6,
+          "p95": 4.6,
+          "p99": 5.5
+        },
+        "total": {
+          "median": 5.4,
+          "p95": 6.5,
+          "p99": 8.8
+        }
+      },
+      "retainedHeapMiB": 168.80035400390625,
+      "estimatedMiB": {
+        "geometry": 10.02,
+        "texture": 0.41,
+        "shadow": 8,
+        "post": 58.59
+      },
+      "unknownTextures": 0,
+      "submitted": {
+        "owned": 5,
+        "interior": 0,
+        "pane": 0,
+        "otherFacility": 0,
+        "entity": 0,
+        "otherScene": 26,
+        "facilities": {}
+      },
+      "visibleBefore": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "visibleAfter": [
+        [
+          "dry-measure",
+          false,
+          true
+        ],
+        [
+          "red-lintel",
+          false,
+          true
+        ],
+        [
+          "copper-ledger",
+          true,
+          true
+        ],
+        [
+          "sundial-works",
+          false,
+          true
+        ],
+        [
+          "saltwright-mooring",
+          false,
+          true
+        ],
+        [
+          "owned-capital-berth",
+          true,
+          true
+        ]
+      ],
+      "cdpMiB": {
+        "used": 62.71870040893555,
+        "backingStorage": 99.00870895385742
+      },
+      "capture": "canvas-vb.draw"
+    }
+  ],
+  "scope": "Seeded ordinary owned-berth Continue; actual input thereafter; manual deterministic 60-frame CPU submit + simulation samples; unforced JS heap; GPU descriptor estimates are not residency. Software Chromium is not hardware FPS.",
+  "browser": "140.0.7339.186",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": {
+    "w": 1280,
+    "h": 800,
+    "dpr": 1
+  },
+  "chartBefore": {
+    "mode": "fly",
+    "zone": "kharuun-orbit",
+    "range": 4681.216697254845,
+    "required": 3168.0017985601817,
+    "live": true,
+    "mouthRange": 4746.980102633668,
+    "dock": {
+      "ok": true,
+      "why": ""
+    },
+    "skip": null,
+    "prompt": "",
+    "toast": []
+  },
+  "chartSelection": {
+    "mode": "fly",
+    "zone": "kharuun-orbit",
+    "range": 4700.456332386545,
+    "required": 3168.0017985601817,
+    "live": true,
+    "mouthRange": 4766.217822295122,
+    "dock": {
+      "ok": true,
+      "why": ""
+    },
+    "skip": null,
+    "prompt": "",
+    "toast": []
+  },
+  "chartAfter": {
+    "mode": "fly",
+    "zone": "kharuun-orbit",
+    "range": 4700.456332386545,
+    "required": 3168.0017985601817,
+    "live": true,
+    "mouthRange": 4766.217822295122,
+    "dock": {
+      "ok": true,
+      "why": ""
+    },
+    "skip": {
+      "t": 0
+    },
+    "prompt": "",
+    "toast": []
+  },
+  "chartArrival": {
+    "mode": "fly",
+    "zone": "kharuun-orbit",
+    "range": 908.1467011183065,
+    "required": 3168.0017985601817,
+    "live": true,
+    "mouthRange": 842.6564662590552,
+    "dock": {
+      "ok": true,
+      "why": ""
+    },
+    "skip": null,
+    "prompt": "E Dock at Eternity • your ship",
+    "toast": []
+  },
+  "savePose": {
+    "birth": [
+      16400,
+      3600,
+      500
+    ],
+    "persistedAt": [
+      18645,
+      -4696
+    ],
+    "renderOrigin": [
+      18247.114502860404,
+      3600,
+      -4804.287461842362
+    ],
+    "mooringPoint": [
+      18645.240115846635,
+      3600,
+      -4695.673696594944
+    ]
+  },
+  "save": {
+    "sha256": "4a38d968fa4a11d813ceaa65169e1d89eb1902cea729998ce50e041377c827bc",
+    "bytes": 2112,
+    "v": 2,
+    "last": "owned-capital-berth",
+    "lastZone": "kharuun-orbit",
+    "credits": 50000,
+    "active": "eternity",
+    "moor": [
+      2245,
+      -5196
+    ],
+    "helm": {
+      "hull": "eternity",
+      "zone": "kharuun-orbit",
+      "h": -0.533,
+      "t": 1
+    },
+    "ownership": {
+      "eternity": {
+        "owned": true,
+        "zone": "kharuun-orbit"
+      }
+    },
+    "locker": {
+      "gear": [],
+      "bag": [
+        {
+          "id": "medkit",
+          "n": 2
+        }
+      ]
+    },
+    "links": []
+  },
+  "quit": {
+    "actualClick": true,
+    "domcontentloadedWithin2s": false
+  },
+  "passed": true,
+  "pageErrors": []
+}

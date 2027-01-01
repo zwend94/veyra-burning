@@ -79,7 +79,9 @@ for(const [x,z,vx,vz] of [[-500,800,4,0],[-540,806,0,0],[-502,779,0,-4],[-502,83
 assert.ok(surfaceFor('elyndra').landable(D.HARBOUR.x,D.HARBOUR.z,4));
 
 // ---- static budget, with the same ceilings as the rest of Elyndra
-const count=()=>{let draws=0,tris=0;const see=o=>{if(!o.visible)return;if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}o.children.forEach(see);};see(scene.group);return{draws,tris};};
+// Triangles a mesh draws. A batch is counted by the shapes its visible instances use, not by its stored pool.
+const drawn=m=>{if(m.isBatchedMesh){let t=0;for(let i=0;i<m.instanceCount;i++)if(m.getVisibleAt(i))t+=m.getGeometryRangeAt(m.getGeometryIdAt(i)).count/3;return t;}return(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);};
+const count=()=>{let draws=0,tris=0;const see=o=>{if(!o.visible)return;if(o.isMesh){draws++;tris+=drawn(o);}o.children.forEach(see);};see(scene.group);return{draws,tris};};
 for(const [name,at] of [['harbour',V3(-532,6,808)],['gate',V3(-590,8,795)],['cinder steps',V3(-700,20,700)],['silent basin',V3(-730,20,570)],['crownwater',V3(0,9,0)],...REGIONS.map(r=>[r.id,V3(r.x,r.y,r.z)])]){
  scene.update(at,0);const n=count();assert.ok(n.draws<35&&n.tris<145000,name+' '+JSON.stringify(n));if(['harbour','gate','cinder steps','silent basin','crownwater'].includes(name))console.log('Static budget',name,n.draws,n.tris);
 }

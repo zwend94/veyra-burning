@@ -11,11 +11,13 @@ const UP = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4(), _q = new THREE.
 const QD = [.7, .85, 1, 1.2], VARIANTS = [1, 2, 2, 3];
 const h2 = (x, z) => { let h = (Math.imul(Math.round(x * 8), 374761393) + Math.imul(Math.round(z * 8), 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = false } = {}) {
+export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = false, far = 0 } = {}) {
   const hab = HABITATS[habitatId]; if (!hab) throw new Error('habitat ' + habitatId);
   let q = Math.max(0, Math.min(3, quality | 0)), reach = QD[q], nv = VARIANTS[q];
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, side: THREE.DoubleSide });
   const group = new THREE.Group(); group.name = 'natural-' + habitatId;
+  // `far` keeps trees standing out to that many metres at their coarsest, for woods that are part of a skyline.
+  const limit = (family, l) => family === 'tree' && far && l === LODS - 1 ? far : hab.lod[family][l] * reach;
   const items = [];                 // { family, name, x, y, z, s, yaw, tone }
   let batch = null, ids = null, lod = null, tris = null, pick = null, last = null, dirty = false, disposed = false;
 
@@ -55,8 +57,8 @@ export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = fa
     if (!force && last && Math.abs(cam.x - last.x) + Math.abs(cam.z - last.z) < 5) return;
     last = { x: cam.x, z: cam.z };
     for (let i = 0; i < items.length; i++) {
-      const it = items[i], lim = hab.lod[it.family], dx = it.x - cam.x, dz = it.z - cam.z, dd = dx * dx + dz * dz;
-      let l = 0; while (l < LODS && dd > (lim[l] * reach) ** 2) l++; if (l >= LODS) l = -1;
+      const it = items[i], dx = it.x - cam.x, dz = it.z - cam.z, dd = dx * dx + dz * dz;
+      let l = 0; while (l < LODS && dd > (limit(it.family, l) * (it.s > 1 ? Math.min(3, it.s) : 1)) ** 2) l++; if (l >= LODS) l = -1;
       if (l === lod[i]) continue; lod[i] = l;
       if (l < 0) batch.setVisibleAt(ids[i], false); else { batch.setGeometryIdAt(ids[i], pick[i].gid[l]); batch.setVisibleAt(ids[i], true); }
     }
