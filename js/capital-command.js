@@ -6,6 +6,7 @@ import { ownedShips, ownsShip } from './vehicle-state.js';
 import { hangarRole } from './vehicle-tiers.js';
 import { fitOf } from './fleet.js';
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
+import { applyAttackCapitalRole } from './attack-capital-definitions.js';
 import { applyAttackCorvetteRole } from './attack-corvette-definitions.js';
 import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, capitalLockerAccess, CAPITAL_AVAILABLE, CAPITAL_ZONES, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
@@ -224,13 +225,13 @@ export const capitalSupply = state => { const c = capitalCommand(state), room = 
 // Everything a fight needs to know about one vessel, with its modules applied.
 export function capitalProfile(hull, mods = [], length = CAPITAL_HULLS[hull]?.length || 200) {
   const rank = rankOf(hull), has = id => mods.includes(id);
-  return applyAttackCorvetteRole(hull,{
+  return applyAttackCapitalRole(hull,applyAttackCorvetteRole(hull,{
     hull, rank, length, mods: [...mods], fighters: fighterCap(hull, mods),
     toughness: (has('armour') ? 1.33 : 1), shield: (has('shields') ? 1.35 : 1), recharge: has('reactor') ? 1.25 : 1,
     reach: has('sensors') ? 1.25 : 1, heavy: has('batteries') ? 1.4 : 1, flak: has('flak') ? 2 : 1,
     speed: (has('engines') ? 1.2 : 1) * (has('armour') ? .9 : 1), turn: has('engines') ? 1.25 : 1,
     aim: has('command') ? .7 : 1, jam: has('jamming') ? 1.8 : 1, mends: has('repair'), boarders: 2 + rank + (has('boarding') ? 4 : 0),
-  });
+  }));
 }
 
 const wreckOf = kit => kit?.dmg?.core === 0;

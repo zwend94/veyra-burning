@@ -1,4 +1,4 @@
-import { freeBuffer, freeReplaced, indexStaticBatch } from './static-buffers.js';
+import { freeBuffer, freeReplaced, indexStaticBatch, markStaticGeometry } from './static-buffers.js';
 // Shared kernel: global state, maths, procedural mesh kit, materials.
 import * as THREE from 'three';
 export { THREE, freeBuffer };
@@ -173,7 +173,7 @@ export class Kit {
       for (const q of this.l) (small(q.p) ? dL : L).push(q);
       for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
     }
-    const finish = geo => freeReplaced(geo, () => { if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color'); });
+    const finish = geo => { freeReplaced(geo, () => { if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color'); }); return o.staticBuffers || o.pack ? markStaticGeometry(geo) : geo; };
     const fill = (g, lit, glow) => {
       if (lit.length) { const geo = finish(Kit.merge(lit, o.compact)); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
       if (glow.length) {

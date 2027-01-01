@@ -34,10 +34,11 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
-const { bolt } = await import('../js/fx.js');
+const { bolt, bolts } = await import('../js/fx.js');
+const { on: onCombatEvent } = await import('../js/combat-events.js');
 const { VEH } = await import('../js/ships.js');
 const { audio } = await import('../js/audio.js');
 for (const k of ['sfx', 'engine']) audio[k] = noop;
@@ -80,12 +81,13 @@ assert.equal(advancePrologue('bridgeJournal','inventory-filter'),'bridgeJournal'
 assert.equal(advancePrologue('survey','practiceFootwork'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','heldBladeGuard'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','heldBladeGuard'),'defend');
 assert.equal(advancePrologue('survey','practiceHush'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPushed'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPushed'),'defend');
 assert.equal(advancePrologue('survey','practiceRover'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'enemyPulled'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'roverDelivered'),'defend');
-for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
-  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+assert.equal(advancePrologue('survey','practiceProjectileGuard'),'reliefBlockShot');assert.equal(advancePrologue('reliefBlockShot','shotDeflected'),'reliefBlockShot');assert.equal(advancePrologue('reliefBlockShot','shotBlocked'),'reliefDeflectShot');assert.equal(advancePrologue('reliefDeflectShot','shotBlocked'),'reliefDeflectShot');assert.equal(advancePrologue('reliefDeflectShot','shotDeflected'),'defend');
+for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,...PROJECTILE_GUARD_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
+  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,'defend','confront','duel'].includes(stage);
+  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,...PROJECTILE_GUARD_STAGES,'defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -786,6 +788,32 @@ assert.equal(prelude.interaction().t,'Get out');prelude.interaction().f();assert
 assert.equal(disk.read(1).credits,250);assert.equal(G.flags.kharuun?.ground,undefined);assert.equal(disk.read(1).flags.kharuun?.ground,undefined);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
 assert.deepEqual(liveTutorial().map(e=>e.type).sort(),['thug','wisp']);
 console.log('ok    borrowed native historical Dustrunner actual board/drive/stop/exit, immediate dismount rejected, Retry/Continue releases rover, original defense and ordinary state retained');
+}
+// Genuine guard controller and incoming hostile AI bolts, no synthetic
+// projectile or pressed-key receipt.
+{
+prelude.start('survey');walkToLesson();prelude.interaction().f();
+const option=dialog.opts.find(o=>o.t==='Practise stopping incoming fire');assert.ok(option);option.f();dialog.onClose();
+assert.equal(prelude.stage,'reliefBlockShot');assert.equal(prologueCheckpoint(disk.read(1)),'reliefBlockShot');assert.equal(memoryKit(G),true);
+const witnesses=[];const stop=onCombatEvent('memory-projectile-guard',({id,owner,bolt})=>witnesses.push({id,owner,on:bolt.on,reflected:bolt.own===P&&bolt.fac==='player'}));
+const aim=G.aimKey||'KeyU',nearest=()=>liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
+const follow=()=>{const e=nearest();if(e){lookAt(e.pos);set('KeyW',e.pos.distanceTo(P.pos)>5.5);}};
+set(aim,true);for(let i=0;i<30;i++){follow();frame();}assert.ok(P.blocking);assert.equal(prelude.stage,'reliefBlockShot','stance before incoming fire is not a block receipt');
+until(()=>prelude.stage==='reliefDeflectShot',follow,60);set(aim,false);set('KeyW',false);frame();
+assert.equal(witnesses[0].id,'block');assert.equal(witnesses[0].on,false);assert.ok(liveTutorial().includes(witnesses[0].owner),'real original attacker fired the stopped projectile');
+assert.equal(prologueCheckpoint(disk.read(1)),'reliefDeflectShot');
+prelude.start(prologueCheckpoint(disk.read(1)));assert.equal(prelude.stage,'reliefDeflectShot');
+const original=liveTutorial();let heldAt=-100,releasedAt=seconds;
+const steerAndTime=()=>{const e=nearest();if(!e)return;lookAt(e.pos);set('KeyW',e.pos.distanceTo(P.pos)>5.5);
+ if(seconds-heldAt>.22&&heldAt>releasedAt){set(aim,false);releasedAt=seconds;}
+ if(seconds-releasedAt<.3||heldAt>releasedAt)return;
+ const shot=bolts.find(b=>{if(!b.on||!original.includes(b.own))return false;const d=b.v.clone().normalize(),delta=P.pos.clone().sub(b.p),along=delta.dot(d);return along>0&&along/b.v.length()<.23&&delta.addScaledVector(d,-along).length()<1.1;});
+ if(shot){lookAt(shot.own.pos);set(aim,true);heldAt=seconds;}
+};
+until(()=>prelude.stage==='defend',steerAndTime,90);set(aim,false);set('KeyW',false);frame();
+assert.ok(witnesses.some(w=>w.id==='deflect'&&w.on&&w.reflected&&original.includes(w.owner)),'a genuine incoming AI projectile reflected by native stillblade');
+assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);stop();
+console.log('ok    actual historical projectile block and timed reflection, stance alone rejected, original hostile fire and campaign isolation preserved');
 }
 // The direct option still preserves the original route for a player who
 // chooses to leave the sealed supplies behind.
