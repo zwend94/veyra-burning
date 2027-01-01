@@ -27,21 +27,34 @@ run(async p => {
     // A staged member near the ordinary native giver, not a completed contract.
     G.flags.fac = { in: { traders: 2 }, service: { traders: 2 }, out: {} };
     G.rpg.standing.traders = 35; G.credits = 10000; G.quality = 0;
-    await VB.spawnAt('canopy');
+    // Ngozi's live registered shop is Glass Market, not the older static Canopy label.
+    if (G.npcs.ngozi?.place !== 'glass') throw Error('Ngozi is not mounted at the canonical Glass Market counter');
+    await VB.spawnAt(G.npcs.ngozi.place, 'city');
   });
   await p.settleScene();
+  if (phone) {
+    await p.addScriptTag({ path: require('node:path').join(__dirname, 'touchbot.js') });
+  }
   const approach = await p.evaluate(async () => {
-    const { G } = VB, { placePlayer, interaction } = await import('/js/player.js');
-    const { groundAt, lineClear } = await import('/js/world.js'), { V3 } = await import('/js/core.js');
+    const { G } = VB, { placePlayer } = await import('/js/player.js');
+    const { groundAt, lineClear, solid } = await import('/js/world.js'), { V3 } = await import('/js/core.js');
     const n = G.npcs.ngozi;
-    if (!n) return null;
-    for (const distance of [2.5, 2, 3]) for (let i = 0; i < 16; i++) {
-      const angle = i * Math.PI / 8, x = n.pos.x + distance * Math.sin(angle), z = n.pos.z + distance * Math.cos(angle);
-      const y = groundAt(x, n.pos.y + 2, z);
-      if (Math.abs(y - n.pos.y) > .7 || !lineClear(V3(x, y + 1.3, z), n.pos.clone().add(V3(0, 1.3, 0)))) continue;
-      // Facing the actual named giver; the subsequent Use is real.
-      placePlayer(x, y, z, angle - Math.PI);
-      if (interaction()?.t === 'Talk to Ngozi') return [x, y, z];
+    if (!n || n.place !== 'glass' || n.zone !== G.zone) return null;
+    // Same full-body sweep as the native local-counter fixture, from a short
+    // recovery approach outside interaction range to a real 2.3 m endpoint.
+    for (const d of [7, 5]) for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8, dx = Math.cos(a), dz = Math.sin(a);
+      const x = n.pos.x + dx * d, z = n.pos.z + dz * d, y = groundAt(x, n.pos.y + 1, z);
+      if (!Number.isFinite(y) || Math.abs(y - n.pos.y) > 1.6) continue;
+      let clear = true;
+      for (let r = d; r >= 2.3 && clear; r -= .24) {
+        const xx = n.pos.x + dx * r, zz = n.pos.z + dz * r, yy = groundAt(xx, n.pos.y + 1, zz);
+        if (!Number.isFinite(yy) || Math.abs(yy - y) > .4 || solid(xx, yy + .92, zz, .44, .82).length) clear = false;
+      }
+      if (!clear || !lineClear(V3(x, y + .7, z), n.pos.clone().add(V3(0, .7, 0)))) continue;
+      // placePlayer's camera faces yaw + PI. Face the actual native counter.
+      placePlayer(x, y, z, Math.atan2(dx, dz) - Math.PI);
+      return { start: [x, y, z], target: n.pos.toArray(), distance: d, place: n.place };
     }
     return null;
   });
@@ -62,10 +75,27 @@ run(async p => {
   const waypoint = await p.evaluate(() => VB.G.waypoint && { zone: VB.G.waypoint.zone, label: VB.G.waypoint.label, pos: VB.G.waypoint.pos.toArray() });
   insist(waypoint?.zone === 'city' && /stall round/i.test(waypoint.label) && waypoint.pos.every((v, i) => Math.abs(v - before.slate[0].pos[i]) < .01), 'ordinary map action tracks the native giver coordinate');
   const afterRead = await read();
-  insist(afterRead.flags === before.flags && afterRead.credits === before.credits && !afterRead.job, 'journal and waypoint do not accept, reward or change membership');
+  // Opening the actual map can mark its separate onboarding tip done. No
+  // other flag is allowed to change, and pure journal reads change no flag.
+  const priorFlags = JSON.parse(before.flags), afterFlags = JSON.parse(afterRead.flags);
+  // Normalize only the existing map-coach acknowledgement, not other state.
+  for (const f of [priorFlags, afterFlags]) if (f.tips) { delete f.tips.map; if (!Object.keys(f.tips).length) delete f.tips; }
+  insist(JSON.stringify(priorFlags) === JSON.stringify(afterFlags) && afterRead.credits === before.credits && !afterRead.job, 'journal and waypoint do not accept, reward or change membership');
+  insist(await p.evaluate(() => { const before = JSON.stringify(VB.G.flags); for (let i = 0; i < 5; i++) VB.missions.journal(); return before === JSON.stringify(VB.G.flags); }), 'repeated journal reads change no saved flag');
   // The existing giver retains authority to accept the actual faction contract.
   await p.sim(.15);
-  insist(await p.evaluate(() => document.querySelector('.prompt')?.innerText.includes('Talk to Ngozi')), 'physical Talk prompt still available');
+  // Real movement from the swept approach. Touch uses the existing virtual
+  // joystick input path; desktop uses held W. No synthetic quest callbacks.
+  if (phone) await p.evaluate(() => B.key('KeyW', true)); else await p.keyboard.down('KeyW');
+  for (let i = 0; i < 36; i++) {
+    if (await p.evaluate(() => document.querySelector('.prompt')?.innerText.includes('Talk to Ngozi'))) break;
+    await p.sim(.1);
+  }
+  if (phone) await p.evaluate(() => B.key('KeyW', false)); else await p.keyboard.up('KeyW');
+  await p.sim(.12);
+  const walked = await p.evaluate(({ start }) => ({ distance: Math.hypot(VB.P.pos.x - start[0], VB.P.pos.z - start[2]), touchStick: !!B.used?.stick,
+    prompt: document.querySelector('.prompt')?.innerText || '' }), approach);
+  insist(walked.distance > 1 && (!phone || walked.touchStick) && /Talk to Ngozi/.test(walked.prompt), 'ordinary walk reaches the real physical Talk prompt');
   if (phone) await press('.tb[data-act="act"]'); else { await p.keyboard.press('KeyE'); await p.sim(.18); }
   const talk = p.locator('.talk');
   const choose = async (name) => {
