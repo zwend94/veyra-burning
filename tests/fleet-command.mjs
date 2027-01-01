@@ -163,3 +163,28 @@ console.log('PASS fleet command: escort places, six formations, orders, named fi
   done(q);
   console.log('PASS carrier loss diverts a surviving fighter to the remaining working berth across the fleet');
 }
+
+{
+  // Actual resident fleet projection follows the persisted reserve tree, not the storage count.
+  const q=rig('ark',{quality:0}), g=q.fleet;
+  for(const ref of ['horizon','resolute','sentinel']) G.flags.capitalFleet.owned[ref]={owned:true};
+  assert.ok(C.assignEscort(G,'horizon','ark').ok);
+  assert.ok(C.assignEscort(G,'resolute','horizon').ok);
+  assert.ok(C.assignEscort(G,'sentinel','resolute').ok);
+  g.refit(); q.sim(3);
+  const list=()=>g.own.map(v=>v.ref);
+  assert.deepEqual(list(),['ark','horizon','resolute','sentinel']);
+  const before=JSON.stringify(C.capitalCommand(G).links);
+  assert.ok(C.setEscortStowed(G,'horizon',true).ok);
+  g.refit(); q.sim(3);
+  assert.deepEqual(list(),['ark']);
+  assert.equal(g.report().queue,0);
+  assert.ok(C.setEscortStowed(G,'horizon',false).ok);
+  g.refit(); q.sim(3);
+  assert.deepEqual(list(),['ark','horizon','resolute','sentinel']);
+  assert.equal(JSON.stringify(C.capitalCommand(G).links),before);
+  assert.ok(g.battle.vessels.length<=7);
+  done(q);
+  assert.equal(models.fleetModelsHeld(),0);
+}
+console.log('PASS stored fleet branch releases and redeploys actual native hulls within unchanged Low residency ceiling');

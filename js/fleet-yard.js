@@ -9,6 +9,7 @@ import * as C from './capital-command.js';
 import { ownedShips } from './vehicle-state.js';
 import { VEH } from './ships.js';
 
+const amount = n => Number.isFinite(n) ? String(n) : 'unlimited';
 const cr = n => n.toLocaleString() + ' cr', short = s => s.replace(/ (fighter|craft)$/, '');
 export function squadronPage(body, view, pl, done, pilotHere) {
   const flag = activeCapital(G); $('h3', '', body, 'Squadron');
@@ -20,19 +21,24 @@ export function squadronPage(body, view, pl, done, pilotHere) {
     return b;
   };
   const flightDeck = (parent, text, key, f, off) => act(parent, text, key, f, off, 'wings');
-  $('p', 'note', body, `${fighting ? 'Your ships are fighting. Assignments and fittings are locked. ' : ''}Flagship in ${capitalOrbitName(capitalLocation(G))}. ${room.length ? 'Escort places: ' + room.map(r => `${r.label.toLowerCase()} ${r.used} of ${r.cap}`).join(', ') + '.' : `A ${C.tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} commands no escorts.`}`);
+  $('p', 'note', body, `${fighting ? 'Your ships are fighting. Assignments and fittings are locked. ' : ''}Flagship in ${capitalOrbitName(capitalLocation(G))}. ${room.length ? 'Escort places: ' + room.map(r => `${r.label.toLowerCase()} ${r.used} of ${amount(r.cap)}`).join(', ') + '.' : `A ${C.tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} commands no escorts.`}`);
   const s = $('div', 'card', body), sb = $('b', '', s); $('span', '', sb, 'Fleet stores'); $('span', '', sb, `${Math.round(store.now)} of ${store.room}`);
   $('small', '', s, `A capital passage uses ${C.passageSupply(G)}. Battles use them too.`);
   const full = Math.ceil((store.room - store.now) * C.SUPPLY_PRICE * Math.max(1, C.rankOf(flag)));
   act(s, store.now >= store.room ? 'Full' : `Fill stores (${cr(full)})`, 'stores', () => C.resupplyFleet(G, yard), store.now >= store.room || G.credits < full);
   const refs = [flag, ...C.vesselRefs(G, c).filter(ref => ref !== flag)]; if (!refs.includes(view.ship)) view.ship = flag;
+  if (c.links?.some(link => link.commander === flag)) {
+    const commands = $('div', 'sw', body);
+    act(commands, 'Hold assigned squadron', 'stow-squadron', () => C.setSquadronStowed(G, flag, true));
+    act(commands, 'Deploy assigned squadron', 'deploy-squadron', () => C.setSquadronStowed(G, flag, false));
+  }
   for (const ref of refs) {
     const hull = C.vesselHull(G, ref), kit = C.vesselKit(c, ref), on = view.ship === ref, card = $('div', 'card' + (on ? ' on' : ''), body), b = $('b', '', card), core = kit.dmg?.core ?? 1, cap = C.fighterCap(hull, kit.mods), aux = C.auxiliaryCap(hull, kit.mods), wing = kit.wing || [];
     const commander = C.escortCommander(c, ref);
-    $('span', '', b, C.vesselName(G, ref)); $('span', '', b, ref === flag ? 'Flagship' : core === 0 ? 'Wreck' : sailing.has(ref) ? 'Sailing' : 'At moorings');
+    $('span', '', b, C.vesselName(G, ref)); $('span', '', b, ref === flag ? 'Flagship' : core === 0 ? 'Wreck' : sailing.has(ref) ? 'Sailing' : C.escortStowed(c, ref) ? 'Held in reserve' : 'At moorings');
     if (commander !== null) $('small', '', card, 'Assigned to ' + C.vesselName(G, commander));
     const broken = Object.entries(kit.dmg || {}).filter(([id, v]) => id !== 'core' && v <= 0).length;
-    $('small', '', card, `${C.tierLabel(CAPITAL_HULLS[hull].tier)} · hull ${Math.round(core * 100)}%${broken ? ` · ${broken} system${broken > 1 ? 's' : ''} out` : ''} · modules ${kit.mods?.length || 0} of ${C.moduleRoom(hull)} · combat ${C.wingCount(wing, 'superiority')} of ${cap} · auxiliary ${C.wingCount(wing, 'recon')} of ${aux}`);
+    $('small', '', card, `${C.tierLabel(CAPITAL_HULLS[hull].tier)} · hull ${Math.round(core * 100)}%${broken ? ` · ${broken} system${broken > 1 ? 's' : ''} out` : ''} · modules ${kit.mods?.length || 0} of ${C.moduleRoom(hull)} · combat ${C.wingCount(wing, 'superiority')} of ${amount(cap)} · auxiliary ${C.wingCount(wing, 'recon')} of ${amount(aux)}`);
     const row = $('div', 'sw', card), fix = C.repairPrice(G, ref);
     if (!on) button(row, 'Open', 'btn small', 'open-' + ref, () => { view.ship = ref; done(null); });
     if (fix) act(row, `Repair (${cr(fix)})`, 'fix-' + ref, () => C.repairVessel(G, ref, yard), G.credits < fix);
@@ -44,7 +50,11 @@ export function squadronPage(body, view, pl, done, pilotHere) {
       if (on) act(row, view.sell === ref ? 'Confirm sale' : `Sell (${cr(Math.round(C.escortPrice(hull) * (core === 0 ? .15 : .45)))})`, 'sell-' + ref, () => { if (view.sell !== ref) { view.sell = ref; return null; } view.sell = null; return C.sellEscort(G, ref, yard); });
     }
     if (!on) continue;
-    if (commander !== null && ref !== flag) act(row, 'Decommission escort', 'unassign-' + ref, () => C.assignEscort(G, ref, null));
+    if (commander !== null && ref !== flag) {
+      const held = C.escortStowed(c, ref);
+      act(row, held ? 'Deploy escort' : 'Hold escort', 'stow-' + ref, () => C.setEscortStowed(G, ref, !held), core === 0 && held);
+      act(row, 'Decommission escort', 'unassign-' + ref, () => C.assignEscort(G, ref, null));
+    }
     if (ref !== flag && core > 0) {
       const available = refs.filter(other => C.escortAssignmentOffer(G, ref, other).ok);
       if (available.length) {

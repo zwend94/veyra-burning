@@ -71,8 +71,9 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     }
   }
   function join() {
-    const e = queue.shift(); if (!e || !flag) return;
-    if (battle.vessels.length >= hullLimit() || (action && battle.vessels.length + action.line.length + action.late.length >= hullLimit() + 4)) { queue.push(e); return; }   // she waits beyond the orbit for a place
+    if (!queue.length || !flag) return;
+    if (battle.vessels.length >= hullLimit() || (action && battle.vessels.length + action.line.length + action.late.length >= hullLimit() + 4)) return;
+    const e = queue.shift();   // she waits beyond the orbit for a place
     settle(e.id); const i = own.length - 1, v = battle.add({ model: e.hull, paint: e.prize ? 'civil' : 'own', name: C.vesselName(state, e.id), faction: 'player', ref: e.id, kit: e, id: 'escort-' + e.id, pos: V3(0, 0, 0), heading: flag.heading, order: e.order || 'escort' });
     v.commander = e.commander; v.index = i; v.wing = recs(e); v.wingOrder = 'defend'; v.goal = V3();
     own.push(v); steerBy(v, 'escort', context(v)); v.at.copy(v.goal); v.heading = flag.heading;

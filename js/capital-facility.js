@@ -13,7 +13,7 @@ import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes } from './crowd.js';
 import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
-import { sailingEscorts, tierLabel } from './capital-command.js';
+import { transportedEscortRefs, relocateEscortMoorings, tierLabel } from './capital-command.js';
 import { deck } from './capital-frame.js';
 import { capitalDefinition } from './capital-catalog.js';
 import { builderName } from './capital-hulls.js';
@@ -152,11 +152,15 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     clear();state.flags.capitalFleet=before;try{sync(state.zone);}catch{}return false;
   }
   function relocate(zone) {
-    const from=capitalLocation(state),before=state.flags.capitalFleet;
+    const from=capitalLocation(state),before=state.flags.capitalFleet,beforeCommand=state.flags.capitalCommand;
     if(state.mode!=='foot'||state.zone!==from||state.api?.dockedAt?.()!==CAPITAL_BERTH||
-       !current||current.pl.zone!==from||!orbitFor(zone)||!relocateCapital(state,zone,sailingEscorts(state).map(escort=>escort.id)))return false;
-    try {if(sync(zone))return true;}catch{}
-    clear();state.flags.capitalFleet=before;sync(from);return false;
+       !current||current.pl.zone!==from||!orbitFor(zone))return false;
+    const carried=transportedEscortRefs(state);
+    if(!relocateCapital(state,zone,carried))return false;
+    try {relocateEscortMoorings(state,from,zone,carried);if(sync(zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;
+    if(beforeCommand===undefined)delete state.flags.capitalCommand;else state.flags.capitalCommand=beforeCommand;
+    sync(from);return false;
   }
   // What keeps the ship from standing at this offset from its anchor: the range of the orbit's
   // beacons, another hull or a world's approach. Null when the place is clear.
