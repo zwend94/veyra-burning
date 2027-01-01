@@ -18,7 +18,10 @@ sh tools/setup/install.sh /path/outside/the/repo
 . /path/outside/the/repo/env.sh
 ```
 
-It needs Node 22 and Python 3.11, and took 12 seconds with Blender already
+It needs Linux on x64 with Node 22 and Python 3.11: the packaged Chromium is a
+Linux build and does not run on macOS or Windows. Use an installed Chrome there
+and set `VB_CHROMIUM_EXECUTABLE` to it. The folder must be outside the repository,
+also when reached through a link. Installing took 12 seconds with Blender already
 downloaded (about 400 MB the first time). Installing is a step of its own: follow
 your session's rules on asking first. Run the second line again in each new shell.
 It sets `BLENDER`, `VEYRA_ASSET_TOOLS` and `VB_CHROMIUM_EXECUTABLE`, which the
@@ -47,7 +50,11 @@ copy, set `NODE_PATH` to its `node_modules` folder.
   command line; open one inside the script.
 - Chromium here draws in software. Use it to look at things and count draws and
   triangles, never to judge frame rate or to stand in for a phone.
-- Chromium unpacks to `/tmp/chromium`. If `/tmp` is cleared, load `env.sh` again.
+- Chromium unpacks once into the system's temporary folder (`$TMPDIR`, normally
+  `/tmp`): `chromium`, `fonts/` and four SwiftShader files, about 230 MB in all.
+  That folder must be writable and allow programs to run. Later runs reuse
+  whatever file is at `/tmp/chromium`, so on a machine that other people share,
+  set `TMPDIR` to a folder of your own first. If it is cleared, load `env.sh` again.
 - `capture.cjs` shows all three detail levels unless told otherwise. For a model
   with one level add `--tiers=base`.
 - The validator cannot look inside meshopt-compressed files. It reports that as a
