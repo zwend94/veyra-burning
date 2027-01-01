@@ -13,18 +13,19 @@ const UP = V3(0, 1, 0), NONE = Object.freeze([]), p1 = V3();
 export const deck = {
   berth: null, still: true, aboard: false, riding: false, free: false,
   base: V3(), at: V3(), heading: 0, vel: V3(), swing: 0, tiltRate: V3(), q: new THREE.Quaternion(), qi: new THREE.Quaternion(),
-  roots: new Set(), depth: 0, probe: 0,
+  roots: new Set(), depth: 0, probe: 0, placement: 0,
+  notePlacement() { this.placement++; },
   get open() { return this.still || this.probe > 0 || (this.aboard && !this.depth); },
 
   // The berth's boxes, hidden from the open orbit once the ship has left them behind.
   attach(berth) {
     const { cap } = berth, boxes = cap.boxes;
     this.berth = berth; this.base.copy(cap.pos); this.at.copy(cap.pos); this.vel.set(0, 0, 0);
-    this.heading = this.swing = 0; this.tiltRate.set(0, 0, 0); this.q.identity(); this.qi.identity(); this.still = true;
+    this.heading = this.swing = 0; this.tiltRate.set(0, 0, 0); this.q.identity(); this.qi.identity(); this.still = true; this.free = false; this.notePlacement();
     Object.defineProperty(cap, 'boxes', { configurable: true, enumerable: true, get: () => (deck.berth !== berth || deck.open ? boxes : NONE) });
     cap.at = this.at;
   },
-  detach(berth) { if (this.berth === berth) { this.berth = null; this.still = true; this.aboard = this.riding = false; } },
+  detach(berth) { if (this.berth === berth) { this.berth = null; this.still = true; this.aboard = this.riding = this.free = false; this.notePlacement(); } },
   pose(x, y, z, heading, attitude = null) {
     this.at.set(x, y, z); this.heading = heading;
     if (attitude) this.q.copy(attitude); else this.q.setFromAxisAngle(UP, heading);
@@ -76,14 +77,14 @@ export const deck = {
   },
   world(f) {
     if (this.still || !this.aboard || this.depth) { this.depth++; try { return f(); } finally { this.depth--; } }
-    const P = G.player, cam = G.cam, kept = [], hold = (o, eye) => {
-      kept.push([o, o.position.clone(), o.quaternion.clone()]);
-      this.toWorld(o.position); this.turnToWorld(o.quaternion); if (!eye) o.updateMatrixWorld(true);
+    const P = G.player, cam = G.cam, berth=this.berth, placement=this.placement, transformedCamera=!this.free, kept = [], hold = (o, kind) => {
+      kept.push([o, o.position.clone(), o.quaternion.clone(),kind]);
+      this.toWorld(o.position); this.turnToWorld(o.quaternion); if (kind!=='camera') o.updateMatrixWorld(true);
     };
     const pos = P.pos.clone(), vel = P.vel?.clone();
     this.toWorld(P.pos); this.velocityAt(P.pos, p1); P.vel?.applyQuaternion(this.q).add(p1);
-    if (!this.free) { hold(cam, true); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); }
-    if (P.rig && P.rig.parent === G.sceneRoot) hold(P.rig);
+    if (transformedCamera) { hold(cam, 'camera'); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); }
+    if (P.rig && P.rig.parent === G.sceneRoot) hold(P.rig,'rig');
     for (const root of this.roots) {
       // These roots hold world coordinates of their own, so the whole transform goes on the root.
       kept.push([root, root.position.clone(), root.quaternion.clone()]);
@@ -92,9 +93,13 @@ export const deck = {
     this.depth++;
     try { return f(); } finally {
       this.depth--;
-      for (const [o, p, q] of kept) { o.position.copy(p); o.quaternion.copy(q); if (o !== cam) o.updateMatrixWorld(true); }
-      if (!this.free) { cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); }
-      P.pos.copy(pos); if (vel) P.vel.copy(vel);
+      // A callback can tow/remount or explicitly place the player while an
+      // orbital transform is applied. Never undo that new local placement
+      // with the obsolete source berth coordinates in this finally block.
+      const placed=G.player!==P||berth!==this.berth||placement!==this.placement;
+      for (const [o, p, q, kind] of kept) { if(placed&&kind==='rig')continue; o.position.copy(p); o.quaternion.copy(q); if (o !== cam) o.updateMatrixWorld(true); }
+      if (transformedCamera) { cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); }
+      if (!placed) { P.pos.copy(pos); if (vel) P.vel.copy(vel); }
     }
   },
 };

@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, SHIPBOARD_STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -68,11 +68,13 @@ assert.deepEqual(combined.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest
 
 disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
-for (const stage of STAGES) {
-  const expectedZone = ['landing', 'walk', 'survey', 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+assert.equal(advancePrologue('briefing','shipboard'),'bridgeOrders');
+assert.equal(advancePrologue('bridgeDispatch','shipboardComplete'),'flight');
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...SHIPBOARD_STAGES]) {
+  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey','defend','confront','duel'].includes(stage);
+  const expected=['walk','survey',...RELIEF_STAGES,'defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -652,7 +654,31 @@ const lookAt = p => {
   const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
   send('mousemove', {clientX:480,clientY:270,movementX:-Math.atan2(Math.sin(Math.atan2(-dx,-dz)-P.camYaw),Math.cos(Math.atan2(-dx,-dz)-P.camYaw))/.0022,movementY:0});
 };
-set('KeyW',true); until(()=>!!prelude.interaction(),()=>lookAt(prelude.markers()[0].pos),10); set('KeyW',false);
+// Exercise the optional historical aid branch using normal movement and
+// the same proximity-gated interaction calls as the original tally route.
+const walkToLesson = () => { set('KeyW',true); until(()=>!!prelude.interaction(),()=>lookAt(prelude.markers()[0].pos),20); set('KeyW',false); };
+walkToLesson(); prelude.interaction().f();
+assert.match(dialog.opts[1].t,/Recover the medical supplies/);
+dialog.opts[1].f(); dialog.onClose();
+assert.equal(prelude.stage,'reliefCollect');
+assert.equal(prelude.interaction(),null,'aid must be collected at the crate');
+assert.equal(prologueCheckpoint(disk.read(1)),'reliefCollect');
+prelude.retry(); walkToLesson();
+assert.equal(prelude.interaction().t,'Recover medical supplies');
+const staleAid=prelude.interaction(); staleAid.f();
+assert.equal(prelude.stage,'reliefDeliver');
+assert.equal(prologueCheckpoint(disk.read(1)),'reliefDeliver');
+staleAid.f(); assert.equal(prelude.stage,'reliefDeliver','stale action cannot duplicate collection');
+assert.equal(prelude.interaction(),null,'handover requires another physical approach');
+prelude.start(prologueCheckpoint(disk.read(1)));
+assert.equal(memoryKit(G),true); walkToLesson();
+assert.equal(prelude.interaction().t,'Deliver medical supplies');
+prelude.interaction().f(); assert.equal(prelude.stage,'defend');
+assert.equal(disk.read(1).credits,250,'historical aid grants no campaign credits');
+assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
+// The direct option still preserves the original route for a player who
+// chooses to leave the sealed supplies behind.
+prelude.start('survey'); walkToLesson();
 prelude.interaction().f(); assert.match(dialog.text.join(' '),/slate.*families reached safety/); assert.match(dialog.text.join(' '),/won’t pretend a family is safe/); dialog.opts[0].f(); dialog.onClose();
 assert.equal(prelude.stage,'defend');
 assert.equal(prelude.interaction(), null, 'relay cannot be used during combat');

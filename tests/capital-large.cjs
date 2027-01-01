@@ -4,8 +4,8 @@
 const path=require('path');
 const touch=process.argv[2]==='phone';
 const hull=process.argv[3] || 'horizon';
-const fullRoute=hull==='horizon';
-const tag=['capital-large',touch?'phone':'desktop',...(fullRoute?[]:[hull])].join('-');
+const fullRoute=hull==='horizon'||process.argv.includes('full');
+const tag=['capital-large',touch?'phone':'desktop',...(hull==='horizon'?[]:[hull])].join('-');
 require('./lib.cjs').run(async p=>{
   const run=s=>p.sim(s,1/30),pause=ms=>p.waitForTimeout(ms);
   const click=async l=>{await(touch?l.tap():l.click());await pause(230);};
@@ -80,7 +80,7 @@ require('./lib.cjs').run(async p=>{
       await run(6);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
     }
     await run(4);await p.shot(tag+'-helm');await measure('helm');
-    if(touch)await click(p.getByRole('button',{name:'Hold position'}));else await act();
+    if(touch)await click(p.getByRole('button',{name:'Leave the wheel'}));else await act();
     await run(.5);
     const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
     p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
