@@ -72,6 +72,21 @@ In use: `sit` and `explain`. Compared as still poses on Odessa's rig, 2026-12-30
 
 The converted `sit` puts the hands on the thighs, where the authored one left them above the lap, but it is a 1.7 s breathing loop with no looking about.
 
+### Cast and crew evidence
+
+The Sentinel desktop and Eternity touch fixtures opened the navigator's real dialogue and observed the talk clip. The crew completed patrol and friendly-fire regression checks and rebuilt on Continue. Both profiles met the existing resource ceilings.
+
+| Sample | Draw calls | Triangles | Geometries | Textures | Heap MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sentinel desktop, after combat | 61 | 105k | 45 | 15 | 173.2 |
+| Sentinel desktop, after Continue | 55 | 96k | 104 | 29 | 195.1 |
+| Eternity touch, after combat | 68 | 138k | 52 | 16 | 165.2 |
+| Eternity touch, after Continue | 51 | 172k | 101 | 29 | 180.3 |
+
+The native reader checks work-to-talk transitions, planted feet, the head turn and distance cut-off. The motion uses registered Blender clips, including the retargeted CC0 dialogue variant. No new mesh, clip or save record is needed.
+
+[Watch Alis Denn’s live Zenith dialogue](evidence/cast-performance/zenith-dialogue.mp4). The Low Chromium fixture exercised the actual interaction. Alis used dialogue gestures while Lio kept the distant procedural pose.
+
 ## Authoring
 
 Needs Python 3.13 with `bpy==5.3.1` in a folder outside the repository. The game never loads Blender output other than `js/anim-data.js` (86 KB).
@@ -110,16 +125,3 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 - **Open:** seated patrons, regional ambient casts, finger or facial rigs, contact IK for console controls, and physical devices.
 - **Ready to integrate:** the authoring scripts, the playback layer, and the Odessa and Halden prototypes, subject to the owner's approval.
 - **Still to do, none of it blocking the prototypes:** a look on a physical phone and GPU; interior patrons (the obvious use for `sit` and `sitTalk`); other named people; other places' crowds; more gestures.
-
-### Cast and crew evidence
-
-The Sentinel desktop and Eternity touch fixtures opened the navigator's real dialogue and observed the talk clip. The crew completed patrol and friendly-fire regression checks and rebuilt on Continue. Both profiles met the existing resource ceilings.
-
-| Sample | Draw calls | Triangles | Geometries | Textures | Heap MiB |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Sentinel desktop, after combat | 61 | 105k | 45 | 15 | 173.2 |
-| Sentinel desktop, after Continue | 55 | 96k | 104 | 29 | 195.1 |
-| Eternity touch, after combat | 68 | 138k | 52 | 16 | 165.2 |
-| Eternity touch, after Continue | 51 | 172k | 101 | 29 | 180.3 |
-
-The native reader checks work-to-talk transitions, planted feet, the head turn and distance cut-off. The motion uses registered Blender clips, including the retargeted CC0 dialogue variant. No new mesh, clip or save record is needed.
