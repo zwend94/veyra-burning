@@ -34,10 +34,14 @@ const mib=n=>Number.isFinite(n)?+(n/1048576).toFixed(2):null;
    const a=x.name==='index'?x.g.index:x.g.attributes[x.name];return x.o.geometry===x.g&&a===x.a&&a.array.constructor===x.type&&a.count===x.count&&a.array.byteLength===x.bytes&&(!full||hash(a)===x.hash);
   }));
  });
- const settle=async secs=>p.evaluate(async secs=>{
-  const wait=ms=>new Promise(r=>setTimeout(r,ms)),start=performance.now();
-  while(performance.now()-start<secs*1000){for(let i=0;i<6;i++)VB.step(1/60);if(!visibleWitness())throw Error('visible geometry backing missing');await wait(40);}
- },secs);
+ const settle=async secs=>{const timings=await p.evaluate(async secs=>{
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),start=performance.now(),steps=[],gaps=[];let last=start;
+  const q=(x,p)=>{x.sort((a,b)=>a-b);return +(x[Math.max(0,Math.ceil(p*x.length)-1)]??0).toFixed(2);};
+  while(performance.now()-start<secs*1000){const at=performance.now();gaps.push(at-last);last=at;
+   for(let i=0;i<6;i++){const t=performance.now();VB.step(1/60);steps.push(performance.now()-t);}
+   if(!visibleWitness())throw Error('visible geometry backing missing');await wait(40);}
+  return {count:steps.length,stepP50:q(steps,.5),stepP95:q(steps,.95),stepP99:q(steps,.99),stepMax:q(steps,1),gapP50:q(gaps,.5),gapP95:q(gaps,.95),gapP99:q(gaps,.99),gapMax:q(gaps,1)};
+ },secs);console.log('DETAIL_TIMING '+JSON.stringify({seconds:secs,...timings}));return timings;};
  await settle(10);
  const resting=await sample('settled Halden');
  if(!control)assert(resting.detail.originalBytes-resting.detail.archiveBytes>=5*1048576,'actual hidden detail backing saving');
@@ -55,6 +59,10 @@ const mib=n=>Number.isFinite(n)?+(n/1048576).toFixed(2):null;
  // staged safe-altitude approach, then use real boost and throttle input.
  await p.evaluate(()=>VB.enter(VB.G.vehicles.find(v=>v.owned)));
  await p.evaluate(async()=>{for(let i=0;i<500&&VB.G.mode==='auto';i++){VB.step(1/30);if(i%12===0)await new Promise(r=>setTimeout(r,10));}if(VB.G.mode!=='fly')throw Error('ordinary launch did not finish');});
+ // Free-pointer desktop steering follows absolute cursor position; the
+ // menu click is not a neutral flight input. Center the real cursor before
+ // setting the same staged forward direction as the touch profile.
+ if(!phone){const vp=p.viewportSize();await p.mouse.move(vp.width/2,vp.height/2);}
  await p.evaluate(()=>{
   const v=VB.G.veh,h=VB.G.places.find(p=>p.id==='halden'),c=VB.G.places.find(p=>p.id==='canopy'),V=v.pos.constructor;
   v.pos.set(h.x,c.y+360,h.z);v.vel.set(0,0,0);const toward=new V(c.x-h.x,0,c.z-h.z).normalize();
@@ -73,12 +81,14 @@ const mib=n=>Number.isFinite(n)?+(n/1048576).toFixed(2):null;
  }else{await p.keyboard.down('KeyW');await p.keyboard.down('ShiftLeft');}
  const flight=await p.evaluate(async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),v=VB.G.veh,c=VB.G.places.find(p=>p.id==='canopy'),first=v.pos.clone(),d=()=>Math.hypot(v.pos.x-c.x,v.pos.y-c.y,v.pos.z-c.z);
+  const stepTimes=[],gaps=[],drawTimes=[],q=(x,p)=>{x.sort((a,b)=>a-b);return +(x[Math.max(0,Math.ceil(p*x.length)-1)]??0).toFixed(2);};let last=performance.now();
   let min=d(),maxSpeed=0,steps=0,frames=0;while(steps<1000&&d()>650&&VB.G.veh===v&&VB.G.mode==='fly'){
-   for(let i=0;i<3;i++){VB.step(1/60);steps++;min=Math.min(d(),min);maxSpeed=Math.max(maxSpeed,v.vel.length());}
+   const at=performance.now();gaps.push(at-last);last=at;
+   for(let i=0;i<3;i++){const t=performance.now();VB.step(1/60);stepTimes.push(performance.now()-t);steps++;min=Math.min(d(),min);maxSpeed=Math.max(maxSpeed,v.vel.length());}
    if(!visibleWitness())throw Error('visible geometry backing absent during boosted approach');
-   if(steps%90===0){VB.draw();frames++;if(!visibleWitness())throw Error('visible geometry backing absent after draw');}
+   if(steps%90===0){const t=performance.now();VB.draw();drawTimes.push(performance.now()-t);frames++;if(!visibleWitness())throw Error('visible geometry backing absent after draw');}
    await wait(15);
-  }VB.draw();return {distance:v.pos.distanceTo(first),min,maxSpeed,steps,frames,alive:VB.P.alive,zone:VB.G.zone,mode:VB.G.mode};
+  }VB.draw();return {distance:v.pos.distanceTo(first),min,maxSpeed,steps,frames,alive:VB.P.alive,zone:VB.G.zone,mode:VB.G.mode,stepP50:q(stepTimes,.5),stepP95:q(stepTimes,.95),stepP99:q(stepTimes,.99),stepMax:q(stepTimes,1),gapP95:q(gaps,.95),gapP99:q(gaps,.99),drawP95:q(drawTimes,.95),drawP99:q(drawTimes,.99)};
  });
  if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  else{await p.keyboard.up('ShiftLeft');await p.keyboard.up('KeyW');}
