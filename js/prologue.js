@@ -11,7 +11,7 @@ import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, isShipboardStage, nextShipboardStage } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -179,7 +179,7 @@ export function createPrologue(engine) {
     const film = bridgeScript(next);
     if (film) { checkpoint(); showFilm(film); return true; }
     if(isShipboardStage(stage)) {
-      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>next===nextShipboardStage(stage)&&check('shipboardComplete'),
+      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>stage==='bridgeManifest'&&next==='bridgeInventory'?check('shipboardPractice'):next===nextShipboardStage(stage)&&check('shipboardComplete'),
         choose:config=>{ui.choose(config);document.exitPointerLock?.();}});
       if(!shipboard){ui.toast('The historical deck is unavailable. Restart or skip the briefing.','bad');return start('briefing');}
       origin=shipboard.spawn(stage); checkpoint(); return true;
@@ -201,6 +201,9 @@ export function createPrologue(engine) {
   }
   return {
     get active() { return !!stage; }, get stage() { return stage; },
+    get historicalDeck() { return shipboard; },
+    get practiceStage() { return shipboard&&isShipboardPractice(stage)?stage:null; },
+    practiceReceipt(receipt) { return !!shipboard&&validShipboardReceipt(stage,receipt)&&check(receipt); },
     start, finish, retry() { if (stage) start(stage); },
     permits(from, to) { return !stage || (stage === 'chart' && from === engine.destinationOrbit() && to === 'kharuun'); },
     // Called only after the registered Kharuun arrival succeeded. Fade is owned by crossing().
