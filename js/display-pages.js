@@ -29,7 +29,7 @@ export function marketPage(place, flags = G.flags) {
     .sort((a, b) => Math.abs(b.lean - 1) - Math.abs(a.lean - 1)).slice(0, 5)
     .map(g => [g.name, `${g.buy == null ? 'none to sell' : 'buy ' + g.buy}  /  sell ${g.sell}`, g.lean > 1.08 ? 'good' : g.lean < .8 ? 'bad' : '']);
   const talk = E.news(flags, k.place, place.zone);
-  return page('market', { title: k.name, sub: 'Prices at the counter now, credits', rows, foot: talk || (k.place === place.id ? 'Trade at the counter here' : `Trade at ${G.places.find(p => p.id === k.place)?.name || k.name}`) });
+  return page('market', { title: k.name, sub: 'Prices now, in credits', rows, foot: talk || (k.place === place.id ? 'Trade at the counter here' : `Trade at ${G.places.find(p => p.id === k.place)?.name || k.name}`) });
 }
 export function shopPage(id) {
   const m = merchant(id); if (!m) return null; const no = merchantRefusal(id), list = no ? [] : listing(id).filter(e => e.left !== 0).slice(0, 5);
@@ -56,7 +56,7 @@ export function noticesPage(place, flags = G.flags) {
   for (const e of E.active(flags).slice(0, 2)) rows.push([e.radio?.[1] || 'Market disturbance', `${Math.max(1, Math.ceil(e.left / 60))} min left`, 'accent']);
   // Reading a board must not start the day's count, so contracts nobody has opened yet show what they ask and no progress.
   const day = dayKey(), open = flags.contracts?.d?.k === day ? contracts(Date.now(), flags) : [...contractsFor('day', day), ...contractsFor('week', weekKey(day))];
-  for (const c of open) rows.push([c.title, c.claimed ? 'paid' : c.done ? 'claim it' : c.have === undefined ? cr(c.credits) : `${c.have} of ${c.need}`, c.claimed ? 'dim' : c.done ? 'good' : '', c.have === undefined ? undefined : c.have / c.need]);
+  for (const c of open) rows.push([c.title, c.claimed ? 'paid' : c.done ? 'claim it' : c.have === undefined ? cr(c.credits) : c.need >= 1000 ? pct(c.have / c.need) : `${c.have} of ${c.need}`, c.claimed ? 'dim' : c.done ? 'good' : '', c.have === undefined ? undefined : c.have / c.need]);
   return page('notices', { title: 'Public notices', sub: place.name, rows: rows.slice(0, 5) });
 }
 // A dock's own wall board: who is open to call at, how far, and what the nearest market pays.
