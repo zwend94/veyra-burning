@@ -161,6 +161,56 @@ for(const row of chosen){
   G.zone='space';H.updateHallShops(P.P.pos,.016);check(row.id+' planetary departure unloads both native keepers and leaves original scene intact',!H.hallShopCoverage().some(q=>q.zone==='chandra'&&q.loaded)&&rootCh.children.length===rootBefore);
 }
 check('exact prior central merchant and market registration intact; both separate new receipts',JSON.stringify(M.merchant('chandra-ceramics'))===central&&!G.flags.merch['chandra-ceramics']&&chosen.every(q=>G.flags.merch[q.id]));
+
+// Audit and exercise all nine service-labelled Halden market counters:
+// existing Browse wares + real advertised service inside the same handle.
+const {missions}=await import('../js/missions.js'),{env}=await import('../js/city.js'),{haldenServiceStatus}=await import('../js/halden-services.js');
+const serviceCounters=[
+  ['s_market_halden_2_1','dispatch','Courier dispatch'],
+  ['s_market_halden_2_2','dispatch','Courier dispatch'],
+  ['s_market_halden_2_4','lodging','Book Night Bunks rest (45 cr)'],
+  ['s_market_halden_10_4','lodging','Book Night Bunks rest (45 cr)'],
+  ['s_market_halden_9_2','wash','Steam-wash service'],
+  ['s_market_halden_23_0','wash','Steam-wash service'],
+  ['s_market_halden_10_3','keys','Key-cutting service'],
+  ['s_market_halden_16_1','keys','Key-cutting service'],
+  ['s_market_halden_23_4','keys','Key-cutting service'],
+];
+check('both Steam Wash market counters use medical/care stock rather than food',['s_market_halden_9_2','s_market_halden_23_0'].every(id=>M.merchant(id)?.spec==='medical'));
+let savesCount=0;const haldenCentre=G.places.find(p=>p.id==='halden');
+G.api={playerPos:()=>P.P.pos.clone(),onFoot:()=>true,dockedAt:()=>null,place:id=>id==='halden'?haldenCentre:G.places.find(p=>p.id===id)||haldenCentre,capital:()=>null,radio:noop,heal:n=>{P.P.hp=Math.min(P.P.maxHp,P.P.hp+n);},save(){savesCount++;}};
+G.story=99;G.zone='city';G.mode='foot';G.last='halden';G.lastZone='city';G.heat=0;G.credits=5000;G.flags={};
+const {ui}=await import('../js/ui.js');ui.choose=o=>{dialogue=o;};ui.isOpen=()=>false;missions.start(0);
+for(const [id,kind,optLabel] of serviceCounters){
+  const row=shops.find(q=>q.id===id);
+  check(id+' service counter registered in Halden',!!row&&row.zone==='city');
+  P.P.body.p.set(row.front.x,row.front.y,row.front.z);P.P.pos.copy(row.front);
+  dialogue=null;row.handle.f();
+  const svcOpt=dialogue?.opts?.find(o=>o.t===optLabel);
+  check(id+' exposes Browse wares and advertised service '+optLabel,dialogue?.opts?.[0]?.t==='Browse wares'&&!!svcOpt);
+  if(kind==='dispatch'){
+    svcOpt.f();check(id+' opens courier dispatch quote',!!dialogue?.opts?.some(o=>o.t==='Take the job'));
+    const quote=+dialogue.text.match(/It pays (\d+)\./)?.[1];
+    dialogue.opts.find(o=>o.t==='Take the job').f();
+    check(id+' courier quote accepted without duplicate job',missions.jobState()?.kind==='courier'&&missions.jobState()?.reward===quote);
+    missions.abandonJob();
+  }else if(kind==='lodging'){
+    P.P.hp=20;P.P.focus=5;P.P.charges=0;env.t=.4;const cr0=G.credits;
+    svcOpt.f();check(id+' opens Night Bunks rest confirmation',dialogue?.opts?.[0]?.t?.startsWith('Rest until morning'));
+    check(id+' paid rest debits 45 cr and restores resources',await dialogue.opts[0].f()===true&&G.credits===cr0-45&&P.P.hp===P.P.maxHp&&P.P.focus===P.P.focusMax&&env.t===.8);
+  }else if(kind==='wash'){
+    P.P.hp=60;P.P.energy=.5;P.P.hot=true;G.flags.haldenServices=undefined;const cr0=G.credits;
+    svcOpt.f();check(id+' opens Steam Wash service options',dialogue?.opts?.length===3&&dialogue.opts[0].t.startsWith('Steam wash & press'));
+    check(id+' steam wash heals, clears fouling and sets timed tier',await dialogue.opts[0].f()===true&&G.credits===cr0-30&&P.P.hp===85&&P.P.energy===0&&haldenServiceStatus().washTier===1);
+  }else if(kind==='keys'){
+    G.flags.haldenServices=undefined;const cr0=G.credits,loot0=R.stat('lootMul',1);
+    svcOpt.f();check(id+' opens Keys Cut service options',dialogue?.opts?.length===4&&dialogue.opts[0].t.startsWith('Cut spare Halden passkey'));
+    check(id+' keys cut passkey debits and boosts salvage yield',dialogue.opts[0].f()===true&&G.credits===cr0-65&&Math.abs(R.stat('lootMul',1)-(loot0+.1))<1e-6&&haldenServiceStatus().spareKey);
+  }
+  G.heat=1;dialogue=null;svcOpt.f();check(id+' wanted player refused service',!dialogue);G.heat=0;
+}
+check('all nine service-labelled Halden market counters tested without adding duplicate handles',G.handles.length===103&&savesCount>=7);
+
 chBoxes();chFloor();chScene.dispose();
 removeBoxes();removeFloor();scene.dispose();
 const counts={};for(const m of M.merchants())counts[m.world]=(counts[m.world]||0)+1;console.log('REGISTERED MERCHANTS BY WORLD '+JSON.stringify(counts));console.log('Note: definition counts do not prove accessible physical storefronts.');

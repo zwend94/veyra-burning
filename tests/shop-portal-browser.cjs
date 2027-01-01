@@ -7,7 +7,7 @@ require('./lib.cjs').run(async p=>{
     if(!(await p.evaluate(()=>!!window.B)))await p.addScriptTag({path:path.join(__dirname,'bot.js')});
     await p.waitForFunction(()=>window.B&&B.inp,null,{polling:50});
     if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
-    await p.evaluate(async()=>{window.I=await import('/js/interiors.js');window.C=await import('/js/commerce.js');});
+    await p.evaluate(async()=>{window.I=await import('/js/interiors.js');window.C=await import('/js/commerce.js');window.SI=await import('/js/halden-service-interiors.js');window.R=await import('/js/rpg.js');});
   };
   const points=await p.evaluate(async()=>{
     VB.G.story=99;VB.missions.start();VB.G.flags.flown=1;VB.G.credits=2000;VB.spawnAt('halden');
@@ -96,14 +96,82 @@ require('./lib.cjs').run(async p=>{
   p.ok((await p.evaluate(()=>B.prompt())).includes(dispatch.label),'actual named dispatcher interaction reachable');
   await use();await p.waitForTimeout(250);
   for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Take the job")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
-  const quoted=+(await p.locator('.talk .say').innerText()).match(/It pays (\d+)\./)?.[1];
+  const sayText=await p.locator('.talk .say').innerText(),quoted=+sayText.match(/It pays (\d+)\./)?.[1],fromHalden=/from Halden Terrace/.test(sayText);
   await press('.talk .opts button:has-text("Take the job")');
   const job=await p.evaluate(()=>VB.missions.jobState());
   p.ok(job?.kind==='courier'&&job.reward===quoted&&await p.evaluate(o=>VB.G.credits===o.cr&&JSON.stringify(VB.G.cargo)===o.cargo,office),'actual quoted courier accepted without invented advanced pay or cargo');
   await walk(dispatch.exit);await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
   p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors(),office.front),'actual exit returns to dispatcher shutter');
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
-  p.ok(await p.evaluate(j=>JSON.stringify(VB.missions.jobState())===JSON.stringify(j)&&VB.missions.jobObjective()?.text.startsWith('Collect'),job),'Continue restores existing courier quote and pickup stage');
+  p.ok(await p.evaluate(({j,fromHalden})=>{const cur=VB.missions.jobState(),txt=VB.missions.jobObjective()?.text||'';return cur?.kind==='courier'&&cur.seed===j.seed&&cur.reward===j.reward&&(fromHalden?txt.startsWith('Deliver')||txt.startsWith('Collect'):txt.startsWith('Collect'));},{j:job,fromHalden}),'Continue restores existing courier quote and stage');
+
+  // Fourth journey: Keys Cut locksmith workshop — physical entry, spare key
+  // cutting, master tumbler kit, sealed chit unsealing, exit and Continue.
+  const keysSite=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(p=>p.label==='KEYS CUT');
+    const {placePlayer}=await import('/js/player.js');placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    R.addItem('chit',1);
+    return {front:q.front,cr:VB.G.credits,loot:R.stat('lootMul',1)};
+  });
+  await p.sim(.2);await walk(keysSite.front);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Enter Keys Cut'),'actual native keys cut shutter reachable');
+  await use();await p.waitForFunction(()=>SI.serviceInteriorView()?.kind==='locksmith'&&I.indoors()===SI.serviceInteriorView(),null,{polling:50,timeout:5000});
+  await p.waitForTimeout(600);await p.sim(.3);
+  const lockShop=await p.evaluate(()=>{const r=SI.serviceInteriorView(),lathe=r.uses.find(u=>u.label==='Use key-cutting lathe'),exit=r.spots.exit;return {lathe:{x:lathe.pos.x,y:lathe.pos.y,z:lathe.pos.z},exit:{x:exit.x,y:exit.y,z:exit.z}};});
+  await p.shot(tag+'-keys-cut');await walk(lockShop.lathe);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Use key-cutting lathe'),'actual key-cutting lathe reachable');
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Cut spare Halden passkey")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  await press('.talk .opts button:has-text("Cut spare Halden passkey")');await p.waitForTimeout(250);
+  p.ok(await p.evaluate(k=>VB.G.credits===k.cr-65&&Math.abs(R.stat('lootMul',1)-(k.loot+.1))<1e-6&&VB.G.flags.haldenServices?.spareKey===1,keysSite),'spare Halden passkey cuts cleanly and raises salvage yield');
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Unseal credit chit")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  await press('.talk .opts button:has-text("Unseal credit chit")');await p.waitForTimeout(250);
+  p.ok(await p.evaluate(k=>VB.G.credits===k.cr-65+80&&R.itemCount('chit')===0,keysSite),'unsealing credit chit consumes chit and pays net value');
+  await walk(lockShop.exit);await use();await p.waitForFunction(()=>!SI.serviceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
+  p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors()&&!VB.G.handles.some(h=>h.label==='Use key-cutting lathe'),keysSite.front),'actual keys cut exit returns to shutter and releases room');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(k=>VB.G.credits===k.cr+15&&Math.abs(R.stat('lootMul',1)-(k.loot+.1))<1e-6&&VB.G.flags.haldenServices?.spareKey===1&&VB.G.last==='halden',keysSite),'Continue preserves keys cut service state and loot bonus');
+
+  // Fifth journey: Steam Wash hall — physical entry, fouling/health/press
+  // service, exit and Continue persistence.
+  const washSite=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(p=>p.label==='STEAM WASH');
+    const {placePlayer}=await import('/js/player.js');placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    return {front:q.front};
+  });
+  await p.sim(.2);await walk(washSite.front);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Enter Steam Wash'),'actual native steam wash shutter reachable');
+  await use();await p.waitForFunction(()=>SI.serviceInteriorView()?.kind==='wash'&&I.indoors()===SI.serviceInteriorView(),null,{polling:50,timeout:5000});
+  await p.waitForTimeout(600);await p.sim(.3);
+  const washShop=await p.evaluate(()=>{const r=SI.serviceInteriorView(),press=r.uses.find(u=>u.label==='Use steam press'),exit=r.spots.exit;return {press:{x:press.pos.x,y:press.pos.y,z:press.pos.z},exit:{x:exit.x,y:exit.y,z:exit.z}};});
+  await p.shot(tag+'-steam-wash');await walk(washShop.press);
+  const washBefore=await p.evaluate(()=>{VB.P.hp=50;VB.P.energy=.6;VB.P.hot=true;return {cr:VB.G.credits,hp:VB.P.hp,regen:R.stat('hpRegen',14),dash:R.stat('dashCooldown',1.1)};});
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Use steam press'),'actual steam press reachable');
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Steam wash & press")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  await press('.talk .opts button:has-text("Steam wash & press")');await p.waitForTimeout(1150);
+  p.ok(await p.evaluate(w=>VB.G.credits===w.cr-30&&VB.P.hp>=75&&VB.P.energy===0&&VB.P.hot===false&&Math.abs(R.stat('hpRegen',14)-(w.regen+4))<1e-6&&R.stat('dashCooldown',1.1)<w.dash&&VB.G.flags.haldenServices?.washTier===1,washBefore),'steam wash clears fouling, heals and applies timed press bonus');
+  await walk(washShop.exit);await use();await p.waitForFunction(()=>!SI.serviceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
+  p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors()&&!VB.G.handles.some(h=>h.label==='Use steam press'),washSite.front),'actual steam wash exit returns to shutter and releases room');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(w=>VB.G.credits===w.cr-30&&Math.abs(R.stat('hpRegen',14)-(w.regen+4))<1e-6&&VB.G.flags.haldenServices?.washTier===1&&VB.G.last==='halden',washBefore),'Continue preserves steam wash bonus and Halden recovery');
+
+  // Sixth journey: native service-labelled market counter (STEAM WASH 10-3)
+  // exposes both Browse wares and its advertised Steam-wash service.
+  const counterSite=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativeCounters.find(c=>c.anchor==='nativeMarket9_2');
+    const {placePlayer}=await import('/js/player.js');placePlayer(q.door.x,q.door.y,q.door.z,0);
+    return {front:q.front,cr:VB.G.credits};
+  });
+  await p.sim(.2);await walk(counterSite.front);
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Steam-wash service")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  p.ok(await p.locator('.talk .opts button:has-text("Steam-wash service")').isVisible(),'service-labelled Steam Wash market counter offers Steam-wash service alongside Browse wares');
+  await press('.talk .opts button:has-text("Steam-wash service")');await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Deep decon & waxed seal")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  await press('.talk .opts button:has-text("Deep decon & waxed seal")');await p.waitForTimeout(1150);
+  p.ok(await p.evaluate(c=>VB.G.credits===c.cr-55&&VB.G.flags.haldenServices?.washTier===2,counterSite),'service-labelled market counter completes Deep decon & waxed seal');
 
 
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

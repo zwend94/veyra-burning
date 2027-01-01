@@ -7,6 +7,8 @@ import {LOOKS, makePerson, animatePerson} from './people.js';
 import {merchant, merchants, registerMerchant} from './merchants.js';
 import {ui} from './ui.js';
 import {syncRigShadow, clearRigShadow} from './rig-shadow.js';
+import {missions} from './missions.js';
+import {NIGHT_BUNK_PRICE,offerNightBunkRest,openKeysCutService,openSteamWashService} from './halden-services.js';
 
 export const HALL_SHOPS = [
   {id:'s_silk_spice', anchor:'shopSilkSpice', place:'glass', name:'Silk and Spice', keeper:'Sela Renn', look:'pim', spec:'boutique', mul:1.15, purse:900, buys:['apparel','trinket','food'], stock:[['look_orchid',1],['weave_fibre',8],['duster',1],['sunfruit',6]], greeting:'The fabric comes by cargo lift and the spices by hand. Take a look; everything on this counter is for sale.'},
@@ -34,12 +36,18 @@ const MARKET_POOLS={
 const FIRST=['Anni','Eli','Tavi','Rin','Daro','Iria','Sela','Neri','Pax','Jori','Nell','Joss','Meri','Edda','Oren','Ivo','Lena','Hale','Tess','Venn'];
 const LAST=['Voss','Renn','Vell','Sorn','Hale','Linn','Rook','Marrow','Tann','Vale','Oss','Croy'];
 function marketTheme(sign,slot){
-  if(/BROTH|KETTLE|SALTROOT|ROSEWATER|SPICE|TEA|EEL|BOILED/.test(sign))return 'food';
+  if(/BROTH|KETTLE|SALTROOT|ROSEWATER|SPICE|\bTEA\b|EEL|BOILED/.test(sign))return 'food';
   if(/GREASE|GASKET|RIVET|CELLS|KEYS|SEALANT|FREIGHT|PARTS|FILTERS|SCRAP|REPAIR|LENSES/.test(sign))return 'salvage';
   if(/HELM|STITCH|BOOTS|SILKS|PEARLS|GLASS/.test(sign))return 'textile';
   if(/WASH|MED|CLINIC/.test(sign))return 'medical';
   return ['food','salvage','textile','general','medical'][slot%5];
 }
+const COUNTER_SERVICE={
+  'PELL FREIGHT':['dispatch','Pell Freight courier dispatch and field maintenance supplies.'],
+  'NIGHT BUNKS':['lodging','Night Bunks booking desk and overnight travel supplies.'],
+  'KEYS CUT':['keys','Dockside key-cutting service and hardware spares.'],
+  'STEAM WASH':['wash','Steam-wash drop-off and travel care supplies right at this counter.'],
+};
 export function marketShopDefinitions(places){
   const list=[], assortment=new Set([...merchants().filter(m=>m.world==='veyra'&&!m.id.startsWith('s_market_')),...HALL_SHOPS,...PIER_SHOPS].map(m=>m.stock.map(e=>e[0]).sort().join('|')));
   const keepers=new Set([...HALL_SHOPS,...PIER_SHOPS].map(m=>m.keeper));
@@ -70,7 +78,8 @@ export function marketShopDefinitions(places){
     for(let i=1;keepers.has(keeper);i++)keeper=FIRST[k%FIRST.length]+' '+LAST[(Math.floor(k/FIRST.length)+i)%LAST.length];
     keepers.add(keeper);
     const title=String(point.label||({food:'Provisions',salvage:'Parts',textile:'Workwear',medical:'Clinic',general:'General goods'}[theme])).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-    list.push({id:'s_market_'+(world==='veyra'?'':world+'_')+pl.id+'_'+point.lot+'_'+point.slot,anchor:point.anchor,place:pl.id,world,name:world==='veyra'?title+' · '+(point.lot+1)+'-'+(point.slot+1):title,keeper,look:world==='elyndra'?'elyndra-clerk':['pim','cobb','marsh','brisk'][k%4],spec:pool.spec,mul:[.95,1,1.05,1.1][k%4],purse:theme==='textile'?750:400,buys:pool.buys,stock,services:pool.services||[],greeting:pool.line});
+    const svc=world==='veyra'&&pl.id==='halden'?COUNTER_SERVICE[point.label]:null;
+    list.push({id:'s_market_'+(world==='veyra'?'':world+'_')+pl.id+'_'+point.lot+'_'+point.slot,anchor:point.anchor,place:pl.id,world,name:world==='veyra'?title+' · '+(point.lot+1)+'-'+(point.slot+1):title,keeper,look:world==='elyndra'?'elyndra-clerk':['pim','cobb','marsh','brisk'][k%4],spec:pool.spec,mul:[.95,1,1.05,1.1][k%4],purse:theme==='textile'?750:400,buys:pool.buys,stock,services:pool.services||[],greeting:svc?svc[1]:pool.line,...(svc&&{serviceKind:svc[0]})});
   }
   return list;
 }
@@ -107,11 +116,22 @@ export function initHallShops(open, choose=opts=>ui.choose(opts)) {
     const front=native?.front||pl?.spots?.[def.anchor], keeper=native?.keeper||pl?.spots?.[def.anchor+'Keeper'], door=native?.door||pl?.spots?.[def.anchor+'Door'];
     if(!front||!keeper||!door) continue; // never register a shop with no actual hall
     const row={id:def.id, def, zone:pl.zone, front:vector(front), keeper:vector(keeper), door:vector(door), rig:null};
-    const {anchor,look,greeting,...data}=def;
+    const {anchor,look,greeting,serviceKind,...data}=def;
     if(!merchant(def.id)) registerMerchant({...data, who:def.id, faction:'traders', world, zone:pl.zone, stall:true, spot:[front.x,front.y,front.z]});
+    const serviceAvailable=()=>inReach(row)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1);
+    const serviceOpt=serviceKind==='dispatch'
+      ?{t:'Courier dispatch',f:()=>{if(serviceAvailable())missions.offerCourier(def.keeper,def.name,serviceAvailable);}}
+      :serviceKind==='lodging'
+      ?{t:`Book Night Bunks rest (${NIGHT_BUNK_PRICE} cr)`,f:()=>{offerNightBunkRest(def.keeper,def.name,serviceAvailable,choose);}}
+      :serviceKind==='keys'
+      ?{t:'Key-cutting service',f:()=>{openKeysCutService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
+      :serviceKind==='wash'
+      ?{t:'Steam-wash service',f:()=>{openSteamWashService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
+      :null;
     const handle={get zone(){return G.mode==='foot'?row.zone:'';}, pos:row.front,r:3,footOnly:true,label:'Talk to '+def.keeper,
       f(){if(!inReach(row))return;choose({name:def.keeper,sub:def.name,text:def.greeting,opts:[
         {t:'Browse wares',f:()=>{if(inReach(row))open(def.id);}},
+        ...(serviceOpt?[serviceOpt]:[]),
         {t:'Goodbye'}
       ]});}, remove(){release(row);const i=G.handles.indexOf(handle);if(i>=0)G.handles.splice(i,1);}};
     row.handle=handle; G.handles.push(handle); halls.push(row);
