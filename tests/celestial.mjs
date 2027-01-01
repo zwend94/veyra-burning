@@ -181,4 +181,22 @@ for(const q of [0,1,2,3,0]){
 assert.deepEqual(remoteWidths,[192,256,512,640,192]);
 G.quality = 2;
 
-console.log('celestial: ok');
+// The walking view owns a separate bounded preview. Existing remote maps and
+// program materials must actually retire, not only become invisible. Shared
+// quad identity and live update rules stay intact through repeated suspension.
+const oldMounts=[...view.group.children],oldQuad=oldMounts[0].geometry;
+let retiredMaps=0,retiredMaterials=0,retiredQuad=0;
+oldQuad.addEventListener('dispose',()=>retiredQuad++);
+for(const m of oldMounts){m.material.addEventListener('dispose',()=>retiredMaterials++);m.material.uniforms.uMap.value.addEventListener('dispose',()=>retiredMaps++);}
+view.suspend();view.suspend();assert.equal(view.group.children.length,0);assert.deepEqual(view.materials(),[]);
+assert.equal(retiredMaps,oldMounts.length);assert.equal(retiredMaterials,oldMounts.length);assert.equal(retiredQuad,0);assert.equal(parent.children.length,1);
+view.update('city',null);assert.equal(view.group.children.length,0,'non-orbit live updates acquire no remote maps');
+const liveExpected=sightings(far).map(s=>'celestial:'+s.id).sort();
+for(let i=0;i<4;i++){
+ G.quality=i;view.update(far,null);assert.deepEqual(shown().sort(),liveExpected);
+ assert.equal(view.group.children.length,liveExpected.length,'only current live sightings reacquire');
+ const current=[...view.group.children];let maps=0,materials=0;for(const m of current){assert.equal(m.geometry,oldQuad);assert.equal(m.material.uniforms.uMap.value.image.width,[192,256,512,640][i]);m.material.addEventListener('dispose',()=>materials++);m.material.uniforms.uMap.value.addEventListener('dispose',()=>maps++);}
+ view.suspend();view.suspend();assert.equal(maps,liveExpected.length);assert.equal(materials,liveExpected.length);assert.equal(retiredQuad,0);assert.equal(view.group.children.length,0);
+}
+G.quality=2;
+console.log('celestial: ok (walking suspension retires maps/materials; live sightings and shared quad return)');

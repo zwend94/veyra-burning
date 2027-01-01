@@ -6,7 +6,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerHeight:540,addEventListener:()=>{},matchMedia:()=>({matches:false,addEventListener:()=>{}})});
 const {G,V3}=await import('../js/core.js');
-const {buildSpace,caps,CAPS}=await import('../js/space.js');
+const {buildSpace,updateSpace,caps,CAPS,BELT,fleetDetail}=await import('../js/space.js');
 const {registerOrbit,orbitFor,allOrbits,destinationsFrom,chartedPlanetsFrom,orbitJump}=await import('../js/universe.js');
 const {groundAt,zoneRoot,solid}=await import('../js/world.js');
 const {createCapitalFacility}=await import('../js/capital-facility.js');
@@ -19,6 +19,19 @@ registerOrbit({zone:'space',name:'Veyra orbit',capitals:()=>caps});
 for(const name of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+name+'.js');
 assert.equal([...allOrbits()].length,5);
 buildSpace();
+// The live orbit still ticks while the deck restricts visual acquisition.
+// Collision rocks and their authored placement are independent of swapped LOD.
+{
+ const root=zoneRoot('space'),belt=root.children.filter(o=>o.isInstancedMesh&&o.geometry?.userData?.axes),before=belt.map(o=>o.geometry),planet=root.children.find(o=>o.material?.uniforms?.uT);
+ assert.ok(belt.length&&planet);const eye=V3(BELT.p.x+BELT.r+5000,BELT.p.y,BELT.p.z),near=BELT.p.clone(),time=planet.material.uniforms.uT.value;
+ const original=fleetDetail.update,calls=[],ownedOnly={};fleetDetail.update=(set,at)=>calls.push([set,at]);
+ try{
+  updateSpace(.1,eye,{capitals:ownedOnly,belt:false});assert.equal(calls.at(-1)[0],ownedOnly);assert.equal(calls.at(-1)[1],eye);assert.equal(planet.material.uniforms.uT.value,time+.1);belt.forEach((o,i)=>assert.equal(o.geometry,before[i]));
+  updateSpace(0,eye);assert.equal(calls.at(-1)[0],caps);assert.ok(belt.every((o,i)=>o.geometry!==before[i]),'live presentation restores belt LOD selection');const far=belt.map(o=>o.geometry);
+  updateSpace(0,near,{capitals:ownedOnly,belt:false});belt.forEach((o,i)=>assert.equal(o.geometry,far[i]));
+  updateSpace(0,near);assert.equal(calls.at(-1)[0],caps);belt.forEach((o,i)=>assert.equal(o.geometry,before[i]));
+ }finally{fleetDetail.update=original;}
+}
 for(const orbit of allOrbits())if(orbit.zone!=='space')orbit.init?.({});
 const facility=createCapitalFacility({caps,definitions:CAPS});
 const initialCount=G.places.filter(p=>p.id!==CAPITAL_BERTH).length;

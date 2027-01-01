@@ -19,7 +19,7 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
-import { createCapitalWalkingView } from './capital-walking-view.js';
+import { createCapitalWalkingView, walkingViewEligible } from './capital-walking-view.js';
 import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveParkedShuttle, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
@@ -144,7 +144,7 @@ registerOrbit({
     armCaps();
     veyraOperations.refresh();
   },
-  update(dt, cam) { updateSpace(dt, cam); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
+  update(dt, cam, presentation) { updateSpace(dt, cam, presentation); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
   chart: orbitChart, chartTitle: 'Space above Veyra', ambient: veyraOrbitAmbient,
 });
 
@@ -272,6 +272,20 @@ deck.roots.add(crowdRoot);
 const bridgeView = createBridgeView({renderer,crowd:crowdRoot,backdrop:()=>[sky.material,...celestialView.materials()]});
 const walkingView=createCapitalWalkingView({scene});
 const walkingViewContext=()=>({state:G,deck,berth:ownedCapital.berth,orbitRoot:roots[G.zone],camera:cam,liveCelestial:celestialView.group,helmActive:capitalHelm.active,historical:prologue.active||!!preludeFilm||campaignFilm.active});
+// Separate purely visual leases from orbital simulation. Entering a walking
+// deck suspends distant planet textures and exterior detail requests; the
+// first live helm/fly/cinematic render restores the normal presentation path.
+let walkingPresentation=false;
+function syncWalkingPresentation(context=walkingViewContext()) {
+  const active=walkingViewEligible(context);
+  if(active!==walkingPresentation){
+    walkingPresentation=active;
+    if(active)celestialView.suspend();else celestialView.update(G.zone,G.skip);
+    if(G.zone==='space')fleetDetail.update(active?{[CAPITAL_BERTH]:context.berth.cap}:caps,cam.position);
+  }
+  return active;
+}
+
 const deckMap = createDeckMap({berth:()=>ownedCapital.berth,craft:()=>myShip()});
 const aboard = () => G.mode==='foot'&&!prologue.active&&!!ownedCapital.berth&&placeHere()?.id===CAPITAL_BERTH;
 function openDeckPlan() {
@@ -1243,7 +1257,7 @@ function battleTick(dt, real = dt) { if (!prologue.active) fleet.update(dt, G.cr
 // Everything outside the deck: the world round the camera, its light and the readouts drawn over it.
 function surroundings(dt, title) {
   cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateOdessaWorkshop(cam.position, dt, title || reduceSceneMotion.matches); updateTrials(); } else {orbitFor(G.zone)?.update?.(dt, cam.position);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
+  if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateOdessaWorkshop(cam.position, dt, title || reduceSceneMotion.matches); updateTrials(); } else {const walking=syncWalkingPresentation();orbitFor(G.zone)?.update?.(dt, cam.position,walking?{capitals:{[CAPITAL_BERTH]:ownedCapital.berth.cap},belt:false}:undefined);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
   wayfarer.update(P.pos,!title&&!prologue.active);
   if(!title&&!prologue.active)haldenSanctuary?.routeUpdate();
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
@@ -1258,7 +1272,7 @@ function surroundings(dt, title) {
 }
 // Sky, fog, exposure and the sun for the camera and the hour as they are now; photo mode calls it while the world is frozen
 function relight(dt = 0) {
-  celestialView.update(G.zone, G.skip);   // distant planets: only an orbit has any to show
+  if(!syncWalkingPresentation())celestialView.update(G.zone, G.skip); // only live orbital presentation needs remote discs
   fxRoot.userData.h.value = renderer.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); lampTick();
   let ex;
   env.plain = !view.cine; // no finishing pass: worlds add the light it would have lifted
@@ -1272,6 +1286,7 @@ function relight(dt = 0) {
 const sunC = new THREE.Color();
 const draw = () => deck.world(drawScene);
 function drawScene() {
+  syncWalkingPresentation(); // restore live presentation even during a modal/cinematic draw transition
   // Compact city LOD is tied to the actual render camera, including aerial
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});

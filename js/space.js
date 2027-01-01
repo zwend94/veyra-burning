@@ -125,8 +125,15 @@ addProvider('space', (x, z, r, out) => {
 const _v = V3();
 export const clearMark = p => clearOfRocks(p, rocks);
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
-export function updateSpace(dt, eye) {
-  if (eye) { fleetDetail.update(caps, eye); beltLod.update(eye); }
+// Optionally restrict presentation-only detail acquisition while walking a
+// private capital deck. Full live caps and belt LOD are the default. The belt's
+// collision boxes are independent of its near/far visual meshes; no geometry
+// is retired here, and its visual LOD resumes on the next live update.
+export function updateSpace(dt, eye, presentation) {
+  if (eye) {
+    fleetDetail.update(presentation?.capitals ?? caps, eye);
+    if (presentation?.belt !== false) beltLod.update(eye);
+  }
   planet.material.uniforms.uT.value += dt; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;

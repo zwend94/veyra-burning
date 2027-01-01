@@ -132,7 +132,19 @@ export function createCelestialView(parent) {
     }
   }
 
-  return { group, update, materials: () => Array.from(made.values(), mesh => mesh.material) };
+  // Private deck walking has its own bounded sky preview. The remote maps
+  // and their materials are presentation-only: retire them while that view is
+  // active, not just hide them. The shared quad survives so the next live
+  // update recreates only the current orbit's actual sightings and quality.
+  function suspend() {
+    for (const mesh of made.values()) {
+      mesh.removeFromParent();
+      mesh.material.uniforms.uMap.value.dispose();
+      mesh.material.dispose();
+    }
+    made.clear();
+  }
+  return { group, update, suspend, materials: () => Array.from(made.values(), mesh => mesh.material) };
 }
 
 // A local globe belongs to the loaded orbit. Facility registration and saved
