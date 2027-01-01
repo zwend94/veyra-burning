@@ -123,6 +123,7 @@ import { graphicsLevel } from './graphics-quality.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
 import { placeSunShadow } from './shadow-anchor.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
+import { mountHistoricalShipboard } from './prologue-shipboard.js';
 import { acquireAsset, setAssetRenderer } from './asset-library.js';
 import './character-models.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
@@ -501,6 +502,16 @@ const prologue = createPrologue({
       audio.ambience((page.shot.startsWith('battle-') || ['reveal', 'launch', 'approach', 'arrival'].includes(page.shot)) ? 'space' : 'interior');
     } });
     return () => { cues.close();close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+  },
+  shipboard(config) {
+    resetPreludePilot(); zones.enter('space');
+    const mount=mountHistoricalShipboard({...config,state:G,acquire:acquireAsset,place:q=>{G.api.placeAtPoint(q.x,q.y,q.z);return true;}});
+    if(!mount)return null;
+    const at=mount.spawn(config.stage());
+    if(!at){mount.dispose();return null;}
+    placePlayer(at.x,at.y,at.z,0);audio.ambience('interior');lock();
+    ui.fade(true,0);ui.fade(false,.48);
+    return mount;
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
@@ -1005,7 +1016,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
     onTravel: async id => {
       const q = ps.find(k => k.id === id);
-      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet);
+      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet, q.liveArrival);
       if (G.heat >= 1) return ui.toast('No taxi will stop for a wanted pilot', 'bad');
       if (G.credits < 40) return ui.toast('Not enough credits', 'bad');
       const destination = place(id);
