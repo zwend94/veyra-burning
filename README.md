@@ -40,7 +40,7 @@ Progress is saved in browser-local Format-2 slots. The live, private development
 | Right mouse / U (remappable in Settings) | Aim |
 | C | Dash; shots miss you while it lasts |
 | 1 / 2 / 3, or Q | Sidearm, scattergun (close range), longbolt (slow, heavy, breaks shields) |
-| G | Pulse charge |
+| G (More → Pulse on touch) | Pulse charge; the touch button shows remaining charges |
 | E | Interact; browse a stall |
 | B, 5, 6 (gamepad D-pad left for the first; numbered buttons on touch) | Use what is on quick slots 1 to 3 (first holds medkits unless you change it) |
 | H | Call your ship |

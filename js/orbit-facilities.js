@@ -53,15 +53,37 @@ export function makeDockPlace(zone, id, c, def, options = {}) {
 export function orbitalCapitalVisible(cap,eye,range,state=G){
   return !eye||(cap.ownedHull&&state.mode==='foot'&&state.api?.dockedAt?.()===cap.id)||eye.distanceToSquared(cap.at||cap.pos)<range**2;
 }
+// The signed chart point and collision/deck origin may differ on a moving
+// hull. Keep approach geometry in that hull's own forward frame.
+function facilityArrival(c, distance) {
+  const p = c.at || c.pos;
+  const arrival = c.dock && V3(c.dock.mouth[0], c.dock.mouth[1] + 40, c.dock.mouth[2] + distance);
+  if (arrival) { if (c.at && c.group?.quaternion) arrival.applyQuaternion(c.group.quaternion); arrival.add(p); }
+  return arrival;
+}
 export function chartFacility(id, c, def, options = {}) {
   if (!c?.alive) return null;
-  // cap.pos is the immutable collision/deck origin of a moving owned hull.
-  // The orbital chart and approach must point at its current physical pose.
-  const p=c.at||c.pos, arrival=c.dock&&V3(c.dock.mouth[0],c.dock.mouth[1]+40,c.dock.mouth[2]+(options.approachDistance??950));
-  if(arrival){if(c.at&&c.group?.quaternion)arrival.applyQuaternion(c.group.quaternion);arrival.add(p);}
+  const p = c.at || c.pos, distance = options.approachDistance ?? 950;
+  const arrival = facilityArrival(c, distance), state = options.state || G;
+  // Only an owned, physically mounted hull can move between opening a map
+  // and emerging from Skip. Bind the exact live berth, not another ship
+  // later assigned the same public ID or a berth from a different zone.
+  const mounted = c.ownedHull && state.places?.find(pl => pl.id === id && pl.cap === c);
+  const liveArrival = c.ownedHull && arrival ? () => {
+    if (!mounted || state.zone !== mounted.zone || !state.places.includes(mounted) ||
+        mounted.cap !== c || !c.alive || c.dying || !c.at) return null;
+    const flag = state.armada?.flag;
+    const speed = flag?.ref === c.ownedHull ? flag.vel?.length() || 0 : 0;
+    // Reserve space inside the normal 1000m docking envelope for the
+    // last fraction of a Skip exit. A stationary berth keeps its standard
+    // approach; normal flying/docking rules remain unchanged after exit.
+    const reserve = Math.min(220, speed * 1.75);
+    return { p: c.at, arrival: facilityArrival(c, distance - reserve) };
+  } : null;
   return { id, name:c.name, x:p.x,y:p.y,z:p.z,p,layer:'orbit',ship:true,
-    blurb:def?.blurb||'',kind:options.kind||'place',skipRadius:c.r||1400,arrival };
-
+    blurb:def?.blurb||'',kind:options.kind||'place',skipRadius:c.r||1400,arrival,
+    ...(liveArrival ? { liveArrival } : {}),
+  };
 }
 
 // A dock can be hundreds of metres below the previously saved recovery
