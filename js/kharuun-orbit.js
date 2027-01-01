@@ -236,7 +236,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     const src=nearby.clone().add(V3(dir*1600,550+i*105,850)), dst=nearby.clone().add(V3(-dir*2300,550+i*105,850));
     for (const e of G.api.spawnShips(types[i], 'civil', 1, src, {spread:0,dest:dst,passive:true,name:names[i],face:dst})) {e.mission=false;traffic.push(e);}
   }
-  registerOrbit({ zone: KHARUUN_ORBIT, name: 'Kharuun orbit', updateGlobeQuality: globe.updateQuality, clearHeat: true, chartTitle: 'Space above Kharuun',
+  registerOrbit({ zone: KHARUUN_ORBIT, name: 'Kharuun orbit', updateGlobeQuality: globe.updateQuality, setGlobePresentation:globe.setPresentation, clearHeat: true, chartTitle: 'Space above Kharuun',
     init, load, unload, update(_dt, cam) {
       if (cam) for (const c of Object.values(assets)) c.group.visible = orbitalCapitalVisible(c,cam,4200);
       if(field && cam)field.group.visible=cam.distanceToSquared(V3(...at(-5500,800,5800)))<7800**2;

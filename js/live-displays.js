@@ -36,7 +36,7 @@ export function addDisplay(d) {
 export const displays = zone => (zone ? byZone.get(zone) || [] : list);
 
 const holders = CELLS.map(() => null), shown = CELLS.map(() => null);
-let mesh = null, texture = null, ctx = null, clock = 0, wait = 0, dirty = true, next = 0, root = null, drawn = 0, currentZone = null, idle = 0;
+let mesh = null, texture = null, ctx = null, clock = 0, wait = 0, dirty = true, next = 0, root = null, drawn = 0, currentZone = null, currentParent = null, idle = 0;
 function releaseAtlas() {
   holders.forEach((d, i) => { if (d) d.cell = -1; holders[i] = null; shown[i] = null; });
   if (mesh) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); texture.dispose(); }
@@ -56,22 +56,23 @@ function place() {
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([s, u], k) => a.setXYZ(i * 4 + k, d.pos.x + _s.x * s + _u.x * u, d.pos.y + _s.y * s + _u.y * u, d.pos.z + _s.z * s + _u.z * u)); });
   a.needsUpdate = true; dirty = false;
 }
-export function updateLiveDisplays(dt, eye, { zone = G.zone, active = true } = {}) {
+export function updateLiveDisplays(dt, eye, { zone = G.zone, active = true, parent = null } = {}) {
   clock += dt;
-  if (!active || zone !== currentZone) { releaseAtlas(); currentZone = zone; wait = 0; }
+  if (!active || zone !== currentZone || parent !== currentParent) { releaseAtlas(); currentZone = zone; currentParent = parent; wait = 0; }
   if (!active || (wait -= dt) > 0) return; wait = TICK;
   const here = byZone.get(zone); if (!here?.length) { releaseAtlas(); return; }
   // The best-placed screens keep or take the cells; one that already has a cell is only pushed out by a clearly better one.
-  const want = here.map(d => [d, score(d, eye) * (d.cell >= 0 ? 1.25 : 1)]).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]), keep = new Set([...want.filter(q => q[0].wide).slice(0, 1), ...want.filter(q => !q[0].wide).slice(0, CELLS.length - 1)].map(q => q[0]));
+  const want = here.filter(d => (d.parent || null) === parent).map(d => [d, score(d, eye) * (d.cell >= 0 ? 1.25 : 1)]).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]), keep = new Set([...want.filter(q => q[0].wide).slice(0, 1), ...want.filter(q => !q[0].wide).slice(0, CELLS.length - 1)].map(q => q[0]));
   holders.forEach((d, i) => { if (d && !keep.has(d)) { d.cell = -1; holders[i] = null; shown[i] = null; dirty = true; } });
   for (const d of keep) if (d.cell < 0) { const i = CELLS.findIndex((c, n) => !holders[n] && c.wide === !!d.wide); if (i < 0) continue; holders[i] = d; d.cell = i; shown[i] = null; dirty = true; }
   if (!keep.size) { if (mesh) { mesh.visible = false; idle += TICK; if (idle >= 2) releaseAtlas(); } return; }
   idle = 0;
-  if (!mesh) make(); const at = zoneRoot(zone); if (root !== at) { root = at; at.add(mesh); } mesh.visible = true; if (dirty) place();
+  if (!mesh) make(); const at = parent || zoneRoot(zone); if (root !== at || mesh.parent !== at) { root = at; at.add(mesh); } mesh.visible = true; if (dirty) place();
   // One redraw a tick, new screens first, so a crowd of them never costs a frame.
   const order = holders.map((d, i) => i).filter(i => holders[i]); order.sort((a, b) => (shown[a] === null ? 0 : 1) - (shown[b] === null ? 0 : 1) || ((a - next + CELLS.length) % CELLS.length) - ((b - next + CELLS.length) % CELLS.length)); const i = order[0], d = holders[i]; next = (i + 1) % CELLS.length;
   let pages = []; try { pages = d.pages().filter(Boolean); } catch { pages = []; } const p = pages.length ? pages[Math.floor(clock / TURN + i * .37) % pages.length] : null, key = JSON.stringify(p); if (shown[i]?.key === key) return; const first = !shown[i]; shown[i] = { key, page: p };
   drawPage(ctx, p, CELLS[i].at, CELLS[i].wide); texture.needsUpdate = true; drawn++; if (first) place();
 }
 export const liveDisplayStats = () => ({ registered: list.length, showing: holders.filter(Boolean).map(d => d.id), pages: shown.map(s => s?.page ?? null), draws: mesh?.visible ? 1 : 0, redraws: drawn, atlas: mesh ? 1 : 0 });
-export function clearLiveDisplays() { releaseAtlas(); wait = 0; currentZone = null; }
+export function clearLiveDisplays() { releaseAtlas(); wait = 0; currentZone = null; currentParent = null; }
+export function clearDisplayParent(parent) { if (parent && currentParent === parent) clearLiveDisplays(); }

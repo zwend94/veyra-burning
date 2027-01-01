@@ -8,14 +8,8 @@ const styles={
  exchange:{limestone:0xeed5a1,shade:0xb8a077,travertine:0xd7bd8b,patina:0x658f72,roof:0x426e62,ochre:0xbd8b45,glass:0x3e7269,wood:0x86603e,leafA:0x4f8546,leafB:0x8fa65d,water:0x539b9a,light:0xffdda0},
  civic:{limestone:0xe9e4d8,shade:0x9ca4a3,travertine:0xb7c3b7,patina:0x779998,roof:0x5b8590,ochre:0x857a61,glass:0x42697c,wood:0x6e695e,leafA:0x48734f,leafB:0x6e9869,water:0x60a9b0,light:0xd7ead0}
 };
-function canopyGeo(){
- const verts=[],N=7,ring=(l,i)=>{const a=i*Math.PI*2/N+l*.23,r=[.54,1.0,.73][l]*(i%2?.89:1.11),y=[0,.42,.73][l]+Math.sin(a*3)*.07;return [Math.cos(a)*r,y,Math.sin(a)*r];};
- for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i+1),d=ring(j+1,i);verts.push(...a,...c,...b,...a,...d,...c);}
- for(let i=0;i<N;i++)verts.push(...ring(2,i),0,1,0,...ring(2,i+1));
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();return g;
-}
 export function buildGreen(){
- const groups=[],boxes=[],leaf=canopyGeo(),road=new Kit(),roadMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78}),owned=[roadMat];
+ const groups=[],boxes=[],greens=[],road=new Kit(),roadMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78}),owned=[roadMat];
  // Real draped lanes with pale stone paving and longitudinal inlays.
  const ribbon=(points,w,offset,color)=>{
   const data=[];
@@ -60,13 +54,9 @@ export function buildGreen(){
    }
   };
   const tree=(x,z,h)=>{
-   const y=height(r.x+x,r.z+z)-Y,rad=h*.27,phase=R()*Math.PI*2;
-   K.cyl(x,y+h*.40,z,.15,.36,h*.79,c.wood,{seg:6,...flat});
-   for(let i=0;i<3;i++){
-    const a=phase+i*2.39996,dx=Math.cos(a)*rad*.45,dz=Math.sin(a)*rad*.45;
-    K.cyl(x+dx*.65,y+h*.64,z+dz*.65,.08,.19,h*.34,c.wood,{seg:5,rx:Math.sin(a)*.42,rz:Math.cos(a)*-.42,flat:true});
-    K.add(leaf,i%2?c.leafB:c.leafA,x+dx,y+h*(.60+i*.04),z+dz,rad*(.91+i*.08),h*.43,rad*(.90+i*.08),{ry:a,flat:true});
-   }
+   const y=height(r.x+x,r.z+z)-Y,phase=R()*Math.PI*2;
+   // Grown by the scene's natural set (natural-habitats.js 'kharuun'); only its collision is recorded here.
+   greens.push(['tree','courtolive',r.x+x,Y+y-.05,r.z+z,h/6.4,phase,(h*3)%1]);
    boxes.push({x0:r.x+x-.36,x1:r.x+x+.36,y0:Y+y,y1:Y+y+h,z0:r.z+z-.36,z1:r.z+z+.36});
   };
   const lamp=(x,z)=>{column(x,z,3.1,.18);L.sph(x,3.26,z,.52,.6,.52,c.light,em);K.cyl(x,3.58,z,.31,.38,.13,c.ochre,{seg:7,...flat});};
@@ -221,6 +211,5 @@ export function buildGreen(){
   for(const [x,z] of [[-35,-22],[38,8]])F.cyl(x,.6,z,5,5,1.2,c.patina,{seg:12,...flat});
   const silhouette=new THREE.Mesh(indexStaticBatch(Kit.merge(F.l,true)),mats.lit);g.add(fixed,glow,water,label,marketLabel,silhouette);fixed.visible=glow.visible=water.visible=label.visible=marketLabel.visible=false;for(const v of variants)v.visible=false;groups.push({r,g,fixed,glow,water,label,marketLabel,silhouette,variants});
  }
- leaf.dispose();
- return {groups,boxes,roadMesh,owned,update(cam){roadMesh.visible=Math.hypot(cam.x-1670,cam.z-490)<1300;for(const {r,fixed,glow,water,label,marketLabel,silhouette,variants} of groups){const near=Math.hypot(cam.x-r.x,cam.z-r.z)<205;fixed.visible=glow.visible=water.visible=label.visible=marketLabel.visible=near;silhouette.visible=!near;const f=G.flags.kharuun?.green,work=r.kind==='exchange'?f?.alcove==='supplies':f?.court==='study';variants[0].visible=near&&!work;variants[1].visible=near&&work;}}};
+ return {groups,greens,boxes,roadMesh,owned,update(cam){roadMesh.visible=Math.hypot(cam.x-1670,cam.z-490)<1300;for(const {r,fixed,glow,water,label,marketLabel,silhouette,variants} of groups){const near=Math.hypot(cam.x-r.x,cam.z-r.z)<205;fixed.visible=glow.visible=water.visible=label.visible=marketLabel.visible=near;silhouette.visible=!near;const f=G.flags.kharuun?.green,work=r.kind==='exchange'?f?.alcove==='supplies':f?.court==='study';variants[0].visible=near&&!work;variants[1].visible=near&&work;}}};
 }

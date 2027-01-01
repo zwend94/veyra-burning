@@ -27,29 +27,18 @@ function trailGeometry(renderedHeight){
  }
  g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
 }
-function leaf(){
- const p=[],N=11,ring=(j,i)=>{const a=i*Math.PI*2/N+j*.23,r=[.58,1,.68][j]*(.91+.12*Math.sin(i*2.4+j)),y=[0,.42,.76][j]+Math.sin(a*3)*.08;return[Math.cos(a)*r,y,Math.sin(a)*r];};
- for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i),d=ring(j+1,i+1);p.push(...a,...c,...b,...b,...c,...d);}
- for(let i=0;i<N;i++)p.push(...ring(2,i),0,1,0,...ring(2,i+1));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return g;
-}
-function forestGroup(boxes,matsOwned,far=false){
- const rr=rng(777),tree=[];
+// Verdant Reach's upper woods. The scene's one natural set grows them (near trees leafed, distant ones a few faces).
+function woodland(boxes,woods){
+ const rr=rng(777);
  for(const [cx,cz,n] of [[-935,-539,44],[-1005,-655,42],[-1100,-696,44],[-1130,-520,35],[-980,-455,35],[-1160,-730,22]]){
   for(let i=0;i<n;i++){const a=i*2.39996,d=12+rr()*64,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,y=groundHeight(x,z);
-   if(far&&i%3!==0||y<15||geographicTrail(x,z).distance<13||GEOGRAPHIC_SITES.some(q=>Math.hypot(q.x-x,q.z-z)<19)||Math.abs(groundHeight(x+3,z)-y)>3.2||Math.abs(groundHeight(x,z+3)-y)>3.2)continue;
-   tree.push({x,z,y,h:5.5+rr()*9,r:2.2+rr()*3.1,a,co:[0x3f7852,0x4e8a60,0x2b624a,0x69936a][i%4]});
+   if(y<15||geographicTrail(x,z).distance<13||GEOGRAPHIC_SITES.some(q=>Math.hypot(q.x-x,q.z-z)<19)||Math.abs(groundHeight(x+3,z)-y)>3.2||Math.abs(groundHeight(x,z+3)-y)>3.2)continue;
+   const h=5.5+rr()*9;rr();woods.add('tree',i%5?'tidecrown':'saltpalm',x,y-.15,z,h/(i%5?7.6:7),a,(i%4)/3);
+   boxes.push({x0:x-.43,x1:x+.43,y0:y,y1:y+h*.9,z0:z-.43,z1:z+.43});
   }
  }
- const group=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x65513f,roughness:.95}),green=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88});
- matsOwned.push(wood,green);
- const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.43,1,5),wood,tree.length),crowns=new THREE.InstancedMesh(leaf(),green,tree.length*(far?1:2)),o=new THREE.Object3D(),co=new THREE.Color();let j=0;
- for(const t of tree){o.position.set(t.x,t.y+t.h*.45,t.z);o.scale.set(1,t.h*.9,1);o.rotation.set(0,t.a,0);o.updateMatrix();trunks.setMatrixAt(j,o.matrix);
-  for(let k=0;k<(far?1:2);k++){const a=t.a+k*2.2,d=k*t.r*.46;o.position.set(t.x+Math.cos(a)*d,t.y+t.h*(.49+k*.09),t.z+Math.sin(a)*d);o.scale.set(t.r*(1-k*.16),t.h*.68,t.r*(1-k*.12));o.rotation.set(0,a,0);o.updateMatrix();crowns.setMatrixAt(j*(far?1:2)+k,o.matrix);co.set(t.co);crowns.setColorAt(j*(far?1:2)+k,co);}
-  if(!far)boxes.push({x0:t.x-.43,x1:t.x+.43,y0:t.y,y1:t.y+t.h*.9,z0:t.z-.43,z1:t.z+.43});j++;
- }
- group.add(trunks,crowns);return group;
 }
-export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundHeight){
+export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight,woods){
  const group=new THREE.Group(),siteMeshes=[],matsOwned=[];const village=buildReefVillage(mineral,boxes);group.add(village.group);
  const trailMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});matsOwned.push(trailMat);
  trailMat.onBeforeCompile=shader=>{
@@ -115,7 +104,7 @@ export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundH
  for(const s of [-1,1]){box(wk,p.x-2,p.y+.36,p.z+s*3.8,4,.72,.9,C.stone);wk.box(p.x-2,p.y+.76,p.z+s*3.8,3.8,.12,.85,C.ivory,flat);}
  wk.cyl(p.x-2,p.y+1.65,p.z,.18,.26,3.3,C.seaglass,{seg:8,flat:true});wk.tor(p.x-2,p.y+3.37,p.z,3.5,.13,C.teal,{rx:Math.PI/2,seg:24,rs:5,glow:.8});
  const deck=wk.build({cast:true,receive:true,mat:mineral,staticBuffers:true,pack:true});deck.name='Pelagic physical floating lagoon platform';group.add(deck);
- const nearForest=forestGroup(boxes,matsOwned),farForest=forestGroup([],matsOwned,true);nearForest.name='Verdant layered native woodland';farForest.name='Verdant distant woodland LOD';group.add(nearForest,farForest);
+ woodland(boxes,woods);
  const {x:fx,z:fz}=ARCH_CALDERA;
  // Lava is evaluated on the actual terrain material (elyndra-look.js);
  // no separate floating ribbons or intersecting overlay triangles.
@@ -141,6 +130,6 @@ export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundH
  const cloudMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;uniform float clock;void main(){vec2 a=abs(q-.5)*2.;float w=1.-smoothstep(.45,1.,max(a.x,a.y));float n=.46+.28*sin(q.x*16.+q.y*9.+clock*.018)+.16*sin(q.x*35.-q.y*28.);gl_FragColor=vec4(.87,.91,.9,.22*w*smoothstep(.12,.65,n));\n#include <colorspace_fragment>\n}'});
  const cloud=new THREE.Mesh(cloudGeo,cloudMat);cloud.name='Elyndra high ocean cloud bands';cloud.renderOrder=2;group.add(cloud);matsOwned.push(cloudMat);
  for(const m of matsOwned)owned.add(m);
- function update(cam,time=0){village.update(cam);const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;const d=at(-1010,-602);nearForest.visible=d<470;farForest.visible=d>=470&&d<1000;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
- return {group,update,siteMeshes,deck,nearForest,farForest,village};
+ function update(cam,time=0){village.update(cam);const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
+ return {group,update,siteMeshes,deck,village};
 }

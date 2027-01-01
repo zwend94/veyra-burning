@@ -51,8 +51,10 @@ function raise(pl, at) {
   const handle = G.api.interact({ zone: pl.zone, pos: V3(at.x, at.y + 1, at.z), r: 2.9, footOnly: true, kind: 'board', label: 'Read the public board', f: () => open?.() });
   up = { pl, group, glass, clear, handle };
 }
-export function updateWorldScreens(dt, eye, { onFoot, quiet }) {
-  const active = !quiet; updateLiveDisplays(dt, eye, { active }); if ((probe -= dt) > 0) return; probe = .6;
+export function updateWorldScreens(dt, eye, { onFoot, quiet, aboard = null }) {
+  const active = !quiet; updateLiveDisplays(dt, aboard ? aboard.eye : eye, aboard ? {active, zone:aboard.zone, parent:aboard.parent} : {active});
+  if (aboard) { drop(); return; }
+  if ((probe -= dt) > 0) return; probe = .6;
   if (!onFoot || !active) { if (up && (!active || up.pl.zone !== G.zone)) drop(); return; }
   const near = G.places.filter(p => p.zone === G.zone && p.pads?.length && p.spots?.spawn && p.id !== 'zenith' && !p.cap?.ownedHull).map(p => [p, Math.hypot(p.spots.spawn.x - eye.x, p.spots.spawn.z - eye.z) + Math.abs(p.spots.spawn.y - eye.y)]).sort((a, b) => a[1] - b[1])[0];
   if (!near || near[1] > NEAR * (up?.pl === near[0] ? 1.2 : 1)) return drop(); if (up?.pl === near[0]) return;

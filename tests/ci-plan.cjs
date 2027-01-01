@@ -29,6 +29,7 @@ for (const path of ['js/cinder-crew.js','tests/cinder-crew.mjs','tests/cinder-cr
 assert.ok(plan(['js/main.js']).browser.includes('cinder-crew-'),'shared broad smoke includes native Cinder');
 assert.ok(!plan(['css/style.css']).browser.includes('cinder-crew-'),'unrelated UI preserves targeted scope');
 
+for(const path of ['js/saga.js','tests/saga.mjs','tests/saga-dialogue-browser.cjs']) { const p=plan([path]); assert.ok(p.browser.includes('saga-')&&p.deterministic.includes('node-saga'),path+' routes saga-dialogue desktop/phone and native regression'); }
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
 for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
