@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0f18859551afaff2667dfd6909ba5d90e66ce93f
+          ref: 38284abe31ba06ec3fb821b99a8cdc3a75c6304a
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -62,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0f18859551afaff2667dfd6909ba5d90e66ce93f
+          ref: 38284abe31ba06ec3fb821b99a8cdc3a75c6304a
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -76,5 +76,6 @@ jobs:
           node --check js/prologue-shipboard.js
           node --check js/prologue.js
           node --check tests/prologue-shipboard-fresh.cjs
-          git fetch --depth=1 origin cf310f708a2e57df4ec27f354be489723f3e0574
-          node tools/check-doc-links.cjs cf310f708a2e57df4ec27f354be489723f3e0574 HEAD
+          node --check tests/suite.cjs
+          git fetch --depth=1 origin 73641755a4193b15348509b51bcc65a607a1221d
+          node tools/check-doc-links.cjs 73641755a4193b15348509b51bcc65a607a1221d HEAD
