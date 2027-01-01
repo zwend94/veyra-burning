@@ -1,6 +1,7 @@
 // Halden Terrace visual gold-standard verification: 3-variant furniture/stalls, 3 tessellated pad decks,
 // natural foliage, Orrery-Beacon, near-only facades + CC0 fittings, and valid registered GLB placements.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { imp } from './node-dom.mjs';
 
@@ -15,11 +16,58 @@ const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('assets/manifest.json', root), 'utf8'));
 const manifestIds = new Set(manifest.assets.map(a => a.id));
 
+// Native real asset acquisition with the project's vault loader. The browser
+// delivers the same content; tests use the actual registered local GLBs.
+const { updateHaldenVisuals, releaseHaldenVisuals } = await imp('halden-visuals.js');
+const { assetResources } = await imp('asset-library.js');
+const { V3, THREE } = await imp('core.js');
+globalThis.location={href:'file:///veyra-test'};
+const pl={x:0,y:0,z:0,group:new THREE.Group()};
+const children=pl.group.children.length, before=assetResources();
+for(const quality of [0,1,2])await updateHaldenVisuals(pl,0,quality,420,V3(114,1,20));
+assert.equal(pl.group.children.length,children,'no GLB dressing below Ultra');
+assert.equal(assetResources().leases,before.leases);
+await updateHaldenVisuals(pl,0,3,420,V3(114,1,20));
+const propGroup=pl.group.getObjectByName('Halden registered props');
+assert.ok(propGroup?.children.length>0&&propGroup.children.length<=3,'real camera-near registered assets mount in bounded batches');
+assert.ok(assetResources().leases>before.leases,'the mounted material owner leases remain active');
+let disposed=0;propGroup.children.forEach(o=>o.geometry.addEventListener('dispose',()=>disposed++));
+await updateHaldenVisuals(pl,50,3,420,V3(165,1,20));
+assert.equal(pl.group.getObjectByName('Halden registered props'),propGroup,'51m retains existing group, within exit hysteresis');
+await updateHaldenVisuals(pl,60,3,420,V3(176,1,20));
+assert.equal(pl.group.getObjectByName('Halden registered props'),undefined,'past 56m unmounts the local props');
+assert.equal(disposed,propGroup.children.length);
+assert.equal(assetResources().leases,before.leases);
+const pending=updateHaldenVisuals(pl,0,3,420,V3(20,1,114));
+releaseHaldenVisuals();await pending;
+assert.equal(pl.group.children.length,children,'cancelled late acquisition cannot resurrect stale props');
+assert.equal(assetResources().leases,before.leases);
+delete globalThis.location;
+console.log('ok    Ultra camera-near registered GLBs, hysteresis, and resource cleanup');
+
 const def = DISTRICTS.find(d => d.id === 'halden');
 assert.ok(def, 'halden district exists');
 const built = buildDistrict(def, { surfaceRoads: true });
 
 // 1. Preserved pads, spots, NPCs, counters, portals, and colliders
+const layout = {
+  pads: built.pads,
+  nodes: built.nodes,
+  npcs: built.npcs,
+  spots: built.spots,
+  lamps: built.lamps,
+  parked: built.parked,
+  nativeCounters: built.nativeCounters,
+  nativePortals: built.nativePortals,
+  boxes: built.boxes,
+  masses: built.masses,
+  screens: built.screens,
+};
+assert.equal(
+  createHash('sha256').update(JSON.stringify(layout)).digest('hex'),
+  '9e97171d6e7ba98539afe755410f8508ce996ce44331771ec3465ef2bd196e81',
+  'Halden colliders, routes, portals and First Watch anchors match main',
+);
 assert.equal(built.pads.length, 4, 'all 4 arrival pads preserved');
 for (const key of ['watchSlip', 'cantinaOut', 'garage']) assert.ok(built.spots[key], `spot ${key} preserved`);
 for (const npc of ['brannik', 'tamsin', 'fennimore', 'ressa-race', 'quill', 'sable', 'ledger', 'odessa']) {
@@ -63,8 +111,50 @@ for (const p of HALDEN_GLB_PLACEMENTS) {
 
 console.log('ok    halden visuals');
 
-const { PAD_FAMILY } = await imp('halden-kit.js');
-assert.equal(PAD_FAMILY.length, 4, 'every arrival pad has a deck family');
-for (const kind of PAD_FAMILY) assert.ok(['civic', 'service', 'transit'].includes(kind), `known deck family: ${kind}`);
-assert.ok(new Set(PAD_FAMILY).size >= 2, 'arrival pads are not one repeated construction');
-console.log('ok    halden pad families');
+const { PAD_FAMILY, buildDeckGeometry } = await imp('halden-kit.js');
+assert.equal(PAD_FAMILY.length,4);
+assert.deepEqual(PAD_FAMILY,['civic','service','transit','service']);
+for(const kind of new Set(PAD_FAMILY)){
+  const buckets=buildDeckGeometry(kind), triangles=[];
+  assert.ok(buckets.length>=5,kind+' has meaningful deck tint partitions');
+  let area=0;
+  for(const {tone,geo} of buckets){
+    assert.ok(Number.isInteger(tone)); const {position}=geo.attributes;
+    for(let i=0;i<position.count;i+=3){
+      const tri=Array.from({length:3},(_,j)=>[position.getX(i+j),position.getZ(i+j)]);
+      const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+      area+=Math.abs(cross(...tri))/2; triangles.push({tri,minX:Math.min(...tri.map(v=>v[0])),maxX:Math.max(...tri.map(v=>v[0])),minZ:Math.min(...tri.map(v=>v[1])),maxZ:Math.max(...tri.map(v=>v[1]))});
+    }
+  }
+  assert.ok(Math.abs(area-1024)<.004,kind+' projects exactly 32x32 m without overlays');
+  // Interior points at an offset that avoids tessellation boundaries must
+  // have one and only one covering triangle, including across painted marks.
+  for(let x=-15.937;x<16;x+=.319)for(let z=-15.973;z<16;z+=.293){
+    let hits=0;
+    for(const {tri:t,minX,maxX,minZ,maxZ} of triangles){
+      if(x<minX||x>maxX||z<minZ||z>maxZ)continue;
+      const sides=t.map((a,i)=>{const b=t[(i+1)%3];return(b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]);});
+      if(sides.every(v=>v>1e-8)||sides.every(v=>v < -1e-8))hits++;
+    }
+    assert.equal(hits,1,kind+' single projected surface at '+x+','+z);
+  }
+}
+console.log('ok    halden distinct, nonoverlapping deck families');
+
+const tree = built.group.getObjectByName('Halden organic tree batch');
+assert.ok(tree?.isMesh,'all Halden street trees share one static mesh');
+const {position:tp,normal:tn,color:tc}=tree.geometry.attributes, ix=tree.geometry.index;
+assert.ok(tp.count>1000 && tn.count===tp.count && tc.count===tp.count);
+const colors=new Set(), soft=[];
+for(let i=0;i<tp.count;i++)colors.add([tc.getX(i),tc.getY(i),tc.getZ(i)].map(v=>v.toFixed(2)).join(','));
+assert.ok(colors.size>=30,'authored bark/leaf colors preserved across the shared mesh');
+const at=i=>ix?ix.getX(i):i;
+for(let i=0;i<(ix?.count??tp.count);i+=3){
+  const ids=[at(i),at(i+1),at(i+2)];const a=ids.map(j=>[tp.getX(j),tp.getY(j),tp.getZ(j)]);
+  const u=a[1].map((v,k)=>v-a[0][k]),v=a[2].map((q,k)=>q-a[0][k]);
+  const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);
+  if(len<1e-8)continue;
+  if(Math.abs((n[0]*tn.getX(ids[0])+n[1]*tn.getY(ids[0])+n[2]*tn.getZ(ids[0]))/len)<.94)soft.push(i);
+}
+assert.ok(soft.length>100,'source crown-facing leaf normals survive, not flattened polygon normals');
+console.log('ok    packed organic tree colours and canopy normals');

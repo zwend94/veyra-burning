@@ -1,8 +1,11 @@
 // Visual kit for Halden Terrace (Veyra's representative district): three-variant street furniture,
 // multi-variant market stalls, tessellated landing decks, natural botanical planters, overhead
 // utility spans, and the central Orrery-Beacon. Preserves all colliders, spots, screens, and RNG streams.
-import { THREE } from './core.js';
+import { THREE, packSurface } from './core.js';
+import { freeReplaced, indexStaticBatch, markStaticGeometry } from './static-buffers.js';
 import { SURF, LEAVES } from './urban.js';
+import { makeNatural } from './natural-kit.js';
+import { HABITATS } from './natural-habitats.js';
 
 const PI = Math.PI, H = PI / 2;
 const M = { surf: SURF.metal }, P = { surf: SURF.paint }, C = { surf: SURF.cloth }, W = { surf: SURF.wood }, S_MA = { surf: SURF.masonry }, FO = { surf: SURF.foliage };
@@ -10,6 +13,31 @@ const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
 const oct = new THREE.CylinderGeometry(.5, .5, 1, 8).toNonIndexed();
 const diamond = new THREE.OctahedronGeometry(.5, 0).toNonIndexed();
 const arch = new THREE.TorusGeometry(1, .06, 4, 16).toNonIndexed();
+// Native Veyra species; the normal field of the leafy sprays comes from the
+// crown, not from their thin polygon faces. Preserve actual source colours
+// and normals in a single packed static batch. A normal-flattening Kit or
+// single tint would turn organic crowns back into hard geometric stand-ins.
+const NATURAL_TREES = [101,202,303].map(seed=>makeNatural('tree',HABITATS.veyra.tree.plane,seed,0,1));
+const TREE_MATERIAL = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,side:THREE.DoubleSide});
+export function buildHaldenTrees(places){
+  if(!places.length)return null;
+  let n=0;for(const p of places)n+=NATURAL_TREES[p.variant].attributes.position.count;
+  const position=new Float32Array(n*3),normal=new Float32Array(n*3),color=new Float32Array(n*3);
+  let k=0;
+  for(const {variant,x,y,z,s} of places){
+    const a=NATURAL_TREES[variant].attributes;
+    for(let i=0;i<a.position.count;i++,k+=3){
+      position[k]=x+a.position.getX(i)*s;position[k+1]=y+a.position.getY(i)*s;position[k+2]=z+a.position.getZ(i)*s;
+      normal[k]=a.normal.getX(i);normal[k+1]=a.normal.getY(i);normal[k+2]=a.normal.getZ(i);
+      color[k]=a.color.getX(i);color[k+1]=a.color.getY(i);color[k+2]=a.color.getZ(i);
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  for(const [name,v] of Object.entries({position,normal,color}))geo.setAttribute(name,new THREE.BufferAttribute(v,3));
+  freeReplaced(geo,()=>{indexStaticBatch(geo);packSurface(geo);});markStaticGeometry(geo);
+  geo.computeBoundingSphere();
+  const mesh=new THREE.Mesh(geo,TREE_MATERIAL);mesh.name='Halden organic tree batch';mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+}
 
 // ------------------------------------------------------------ 1. Tessellated landing decks (3 families)
 // Single tessellated surface with recessed joints (no stacked flat quads, no z-fighting) filling the 32x32 m pad at (0, 136).
@@ -22,94 +50,93 @@ export const PAD_FAMILY = ['civic', 'service', 'transit', 'service']; // S (arri
 const hash2 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const pickH = (list, a, b) => list[Math.floor(hash2(a, b) * list.length)];
 
-function buildDeckGeometry(kind) {
+// Partition every plate into disjoint polygons before coloring. Joints are
+// recessed strips of the same mesh, never overlapping marking overlays.
+// Return color buckets because Kit.add intentionally ignores per-vertex colors.
+export function buildDeckGeometry(kind) {
   const T = PAD_TONES[kind], TOP = .01, JOINT = -.025, GAP = .038;
-  const pos = [], col = [], c3 = new THREE.Color();
-  const quad = (hex, a, b, c, d, glow = false) => {
-    void glow; c3.set(hex);
-    for (const [p, q, r] of [[a, b, c], [a, c, d]]) {
-      const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]);
-      if (Math.abs(up) < 1e-7) continue;
-      for (const v of [p, up > 0 ? q : r, up > 0 ? r : q]) { pos.push(v[0], v[1], v[2]); col.push(c3.r, c3.g, c3.b); }
+  const buckets = new Map();
+  const quad = (hex, a, b, c, d) => {
+    if (!buckets.has(hex)) buckets.set(hex, []);
+    const pos = buckets.get(hex);
+    for (const [p,q,r] of [[a,b,c],[a,c,d]]) {
+      const up = (q[2]-p[2])*(r[0]-p[0])-(q[0]-p[0])*(r[2]-p[2]);
+      if (Math.abs(up)<1e-8) continue;
+      for (const v of [p,up>0?q:r,up>0?r:q]) pos.push(...v);
     }
   };
-  const rect = (hex, x0, x1, z0, z1) => {
-    const ix0 = x0 + GAP, ix1 = x1 - GAP, iz0 = z0 + GAP, iz1 = z1 - GAP;
-    if (ix1 <= ix0 || iz1 <= iz0) return;
-    const hi = (x, z) => [x, TOP, z], lo = (x, z) => [x, JOINT, z];
-    quad(hex, hi(ix0, iz0), hi(ix1, iz0), hi(ix1, iz1), hi(ix0, iz1));
-    quad(T.joint, lo(x0, iz0), lo(x1, z0), hi(ix1, iz0), hi(ix0, iz0));
-    quad(T.joint, lo(x1, iz1), lo(x0, z1), hi(ix0, iz1), hi(ix1, iz1));
-    quad(T.joint, lo(x0, z1), lo(x0, z0), hi(ix0, iz0), hi(ix0, iz1));
-    quad(T.joint, lo(x1, z0), lo(x1, z1), hi(ix1, iz1), hi(ix1, iz0));
-  };
-  const ringPanel = (hex, r0, r1, a0, a1, segs = 3) => {
-    const da = (a1 - a0) / segs, g = GAP / Math.max(2, (r0 + r1) * .5);
-    for (let i = 0; i < segs; i++) {
-      const b0 = a0 + i * da + g, b1 = a0 + (i + 1) * da - g, ir0 = r0 + GAP, ir1 = r1 - GAP;
-      const pt = (r, a, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
-      quad(hex, pt(ir0, b0, TOP), pt(ir1, b0, TOP), pt(ir1, b1, TOP), pt(ir0, b1, TOP));
-      quad(T.joint, pt(r0, a0 + i * da, JOINT), pt(r0, a0 + (i + 1) * da, JOINT), pt(ir0, b1, TOP), pt(ir0, b0, TOP));
-      quad(T.joint, pt(r1, a0 + (i + 1) * da, JOINT), pt(r1, a0 + i * da, JOINT), pt(ir1, b0, TOP), pt(ir1, b1, TOP));
+  const face = (hex, x0,x1,z0,z1,y=TOP) => quad(hex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]);
+  const marks = [];
+  const mark = (hex,x0,x1,z0,z1) => marks.push({hex,x0,x1,z0,z1});
+  const rect = (hex, x0,x1,z0,z1) => {
+    const ax=x0+GAP,bx=x1-GAP,az=z0+GAP,bz=z1-GAP;
+    if (ax>=bx || az>=bz) return;
+    // Four disjoint beveled seams meet the inset top at their shared edges.
+    const hi=(x,z)=>[x,TOP,z], lo=(x,z)=>[x,JOINT,z];
+    quad(T.joint,lo(x0,z0),lo(x1,z0),hi(bx,az),hi(ax,az));
+    quad(T.joint,lo(x1,z1),lo(x0,z1),hi(ax,bz),hi(bx,bz));
+    quad(T.joint,lo(x0,z1),lo(x0,z0),hi(ax,az),hi(ax,bz));
+    quad(T.joint,lo(x1,z0),lo(x1,z1),hi(bx,bz),hi(bx,az));
+    const overlap=marks.filter(m=>m.x1>ax && m.x0<bx && m.z1>az && m.z0<bz);
+    const cuts=(lo,hi,edges)=>[...new Set([lo,...edges.filter(v=>v>lo&&v<hi),hi])].sort((a,b)=>a-b);
+    const xs=cuts(ax,bx,overlap.flatMap(m=>[m.x0,m.x1])), zs=cuts(az,bz,overlap.flatMap(m=>[m.z0,m.z1]));
+    for(let i=0;i<xs.length-1;i++) for(let j=0;j<zs.length-1;j++){
+      const x=(xs[i]+xs[i+1])*.5,z=(zs[j]+zs[j+1])*.5;
+      const m=overlap.findLast(m=>x>m.x0&&x<m.x1&&z>m.z0&&z<m.z1);
+      face(m?.hex??hex,xs[i],xs[i+1],zs[j],zs[j+1]);
     }
   };
-  if (kind === 'civic') {
-    // Concentric brick-and-stone rings around an octagonal touchdown plate
-    for (let x = -16; x < 16; x += 4) for (let z = -16; z < 16; z += 4) {
-      if (Math.hypot(x + 2, z + 2) < 12.5) continue;
-      rect(pickH(T.outer, x, z), x, x + 4, z, z + 4);
-    }
-    for (let i = 0; i < 16; i++) {
-      const a0 = i * PI / 8, a1 = (i + 1) * PI / 8;
-      ringPanel(i % 2 ? T.band[0] : T.band[1], 10.6, 13.4, a0, a1, 2);
-      ringPanel(pickH(T.field, i, 3), 5.6, 10.6, a0, a1, 2);
-      ringPanel(i % 4 === 0 ? T.mark : T.field[0], 2.2, 5.6, a0, a1, 1);
-    }
-    rect(T.band[0], -2.2, 2.2, -2.2, 2.2);
-  } else if (kind === 'service') {
-    // Bolted steel deck plates with grated drain strips and amber corner brackets
-    for (let x = -16; x < 16; x += 4) for (let z = -16; z < 16; z += 4) {
-      const edge = Math.abs(x + 2) > 11 || Math.abs(z + 2) > 11;
-      const drain = x === -12 || x === 8;
-      const c = drain ? T.joint : edge ? pickH(T.outer, x, z) : pickH(T.field, x, z);
-      rect(c, x, x + 4, z, z + 4);
-    }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      rect(T.mark, sx * 9 - 1.5, sx * 9 + 1.5, sz * 9 - .5, sz * 9 + .5);
-      rect(T.mark, sx * 9 - .5, sx * 9 + .5, sz * 9 - 1.5, sz * 9 + 1.5);
-    }
-    rect(T.band[0], -4, 4, -4, 4);
-    rect(T.mark, -1.6, 1.6, -1.6, 1.6);
-  } else {
-    // Pinwheel timber planking around a slate touchdown plate with teal guide strips
-    for (let x = -16; x < 16; x += 4) for (let z = -16; z < 16; z += 4) {
-      if (Math.abs(x + 2) < 5 && Math.abs(z + 2) < 5) {
-        rect(T.band[0], x, x + 4, z, z + 4);
-        continue;
-      }
-      const alongX = ((x + z) / 4) & 1;
-      for (let k = 0; k < 2; k++) {
-        if (alongX) rect(pickH(T.field, x + k, z), x, x + 4, z + k * 2, z + (k + 1) * 2);
-        else rect(pickH(T.field, x, z + k), x + k * 2, x + (k + 1) * 2, z, z + 4);
+  if(kind==='civic'){
+    // Forty radial sectors (including the four square corners). Each strip
+    // extends from a ring to the next; the outermost meets the square rim.
+    const N=40, rings=[0,2.2,5.6,10.6,13.4];
+    for(let i=0;i<N;i++){
+      const a=i*2*PI/N,b=(i+1)*2*PI/N;
+      const pt=(r,t,y=TOP)=>[Math.cos(t)*r,y,Math.sin(t)*r];
+      const edge=t=>16/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t)));
+      for(let n=0;n<rings.length;n++){
+        const r=rings[n], next=rings[n+1], A=next??edge(a), B=next??edge(b);
+        const hex=n===0?T.band[0]:n===1?(i%5===0?T.mark:T.field[0]):n===2?pickH(T.field,i,3):n===3?T.band[i%2]:pickH(T.outer,i,4);
+        const endA=next?A-GAP:A,endB=next?B-GAP:B;
+        quad(hex,pt(r,a),pt(endA,a),pt(endB,b),pt(r,b));
+        if(next)quad(T.joint,pt(endA,a),pt(A,a),pt(B,b),pt(endB,b));
       }
     }
-    for (const s of [-1, 1]) rect(T.mark, s * 10 - .4, s * 10 + .4, -8, 8);
-    rect(T.mark, -2, 2, -.5, .5);
+  }else if(kind==='service'){
+    mark(T.band[0],-4,4,-4,4);mark(T.mark,-1.6,1.6,-1.6,1.6);
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      mark(T.mark,sx*9-1.5,sx*9+1.5,sz*9-.5,sz*9+.5);
+      mark(T.mark,sx*9-.5,sx*9+.5,sz*9-1.5,sz*9+1.5);
+    }
+    for(let x=-16;x<16;x+=4)for(let z=-16;z<16;z+=4){
+      const edge=Math.abs(x+2)>11||Math.abs(z+2)>11,drain=x===-12||x===8;
+      rect(drain?T.joint:edge?pickH(T.outer,x,z):pickH(T.field,x,z),x,x+4,z,z+4);
+    }
+  }else{
+    for(const s of [-1,1])mark(T.mark,s*10-.4,s*10+.4,-8,8);
+    mark(T.mark,-2,2,-.5,.5);
+    for(let x=-16;x<16;x+=4)for(let z=-16;z<16;z+=4){
+      if(Math.abs(x+2)<5&&Math.abs(z+2)<5){rect(T.band[0],x,x+4,z,z+4);continue;}
+      const alongX=((x+z)/4)&1;
+      for(let k=0;k<2;k++)if(alongX)rect(pickH(T.field,x+k,z),x,x+4,z+k*2,z+(k+1)*2);
+      else rect(pickH(T.field,x,z+k),x+k*2,x+(k+1)*2,z,z+4);
+    }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  return g;
+  return [...buckets].map(([tone,positions])=>{
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    return {tone,geo};
+  });
 }
 const PAD_GEOS = {};
 
 export function haldenPad(P_frame, padRing, faceIndex, S) {
   const kind = PAD_FAMILY[faceIndex % PAD_FAMILY.length];
-  const geo = PAD_GEOS[kind] || (PAD_GEOS[kind] = buildDeckGeometry(kind));
-  P_frame.add(geo, 0xffffff, 0, .02, 136, 1, 1, 1, { surf: kind === 'service' ? SURF.metal : kind === 'transit' ? SURF.wood : SURF.paving });
-  P_frame.add(padRing, S.glow, 0, .055, 136, 1, 1, 1, { rx: H, glow: 1.15 });
-  P_frame.add(padRing, 0xe8dcc0, 0, .04, 136, .55, .55, .3, { rx: H });
+  const plates = PAD_GEOS[kind] || (PAD_GEOS[kind] = buildDeckGeometry(kind));
+  for (const {tone,geo} of plates) P_frame.add(geo,tone,0,.02,136,1,1,1,{flat:true,surf:kind==='service'?SURF.metal:kind==='transit'?SURF.wood:SURF.paving});
+  // The existing raised torus is a physical perimeter light, not the painted deck top.
+  P_frame.add(padRing,S.glow,0,.055,136,1,1,.16,{rx:H,glow:1.15});
+  P_frame.add(padRing,0xe8dcc0,0,.04,136,.55,.55,.10,{rx:H});
   // Purposeful edge props on outer corners (clear of the 14 m landing circle and pad entry)
   for (const e of [-1, 1]) {
     P_frame.b(e * 13.8, 136 - 13.8, 1.1, .6, 0, .85, 0x3a3e44, M);
@@ -166,19 +193,26 @@ export function haldenBench(F, x, z, alongX, variant) {
     put(0, 0, 2.48, .62, .4, .52, 0x9c724c, W);
     put(0, 0, 2.54, .68, .38, .42, 0xb0863f, M);
   } else {
-    // Dockside steel-frame bench with backrest & side lantern rest
-    put(-.2, 0, 2.1, .64, .4, .52, 0x5c4a3e, W);
-    put(-.2, -.26, 2.1, .08, .54, .9, 0x464a50, M);
-    for (const e of [-1.1, .7]) put(e, 0, .18, .64, 0, .4, 0x32363c, M);
-    put(1.02, 0, .48, .56, 0, .66, 0x464a50, M);
-    put(1.02, 0, .24, .24, .66, .88, 0xffb45e, { glow: 1.1 });
+    // Low dockside bench: clear timber seat, open arms and a narrow brass end light
+    put(0, 0, 2.4, .64, .4, .52, 0x735844, W);
+    for (const e of [-1.08, 1.08]) {
+      put(e, 0, .16, .64, 0, .4, 0x32363c, M);
+      put(e, 0, .1, .58, .5, .72, 0x32363c, M);
+    }
+    put(1.25, 0, .2, .42, .42, .78, 0x7d6a4a, M);
+    put(1.25, 0, .18, .18, .78, .96, 0xffb45e, { glow: 1.1 });
   }
   F.col(x, z, w, d, 0, .6);
 }
 
+export function haldenTree(F,x,z,scale,y,variant,solid,places){
+  const [ax,az]=F.at(x,z);
+  places.push({x:ax,y,z:az,s:scale*1.08,variant:variant%NATURAL_TREES.length});
+  if(solid)F.col(x,z,.5,.5,y,y+2.6*scale);
+}
+
 export function haldenVending(F, x, z, ry, variant, frame0, S) {
   const v = variant % 3, dir = frame0(F, x, z, ry);
-  dir.col(0, 0, 1.4, .9, 0, 2.3);
   if (v === 0) {
     // Drinks/noodle dispenser with corrugated awning hood & lit bottle rack
     dir.b(0, 0, 1.4, .9, 0, 2.3, 0xc4562a, P);
@@ -188,23 +222,23 @@ export function haldenVending(F, x, z, ry, variant, frame0, S) {
     dir.b(0, .47, .9, .04, .35, .6, 0x15161c, M);
   } else if (v === 1) {
     // Cell-charger & comms cabinet with twin glowing status bars & conduit
-    dir.b(0, 0, 1.35, .85, 0, 2.25, 0x2b6e73, M);
+    dir.b(0, 0, 1.4, .9, 0, 2.3, 0x2b6e73, M);
     dir.b(0, 0, 1.42, .92, 0, .22, 0x2c2e34, M);
     dir.win(0, 1.48, .44, .92, .72, 0x59d8ff, 0, { glow: 1.2 });
     dir.b(-.48, .44, .12, .04, .6, 1.9, 0xffb45e, { glow: 1.1 });
     dir.b(0, .52, 1.0, .22, .85, .94, 0x3a3e44, M);
   } else {
     // Transit ticket & route terminal with cantilevered visor & backlit map
-    dir.b(0, 0, 1.4, .9, 0, 2.35, 0x3a4a6a, P);
+    dir.b(0, 0, 1.4, .9, 0, 2.3, 0x3a4a6a, P);
     dir.b(0, .52, 1.48, .42, 2.28, 2.42, 0xd9a441, M);
     dir.win(0, 1.5, .46, 1.05, .96, S.win[0], 0, { glow: 1.1 });
     dir.b(0, .48, 1.05, .14, .82, .94, 0x20242a, M);
   }
+  dir.col(0, 0, 1.4, .9, 0, 2.3);
 }
 
 export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
   const v = variant % 3, k = frame0(F, x, z, ry);
-  k.col(0, 0, 2.2, 2.2, 0, 2.6);
   if (v === 0) {
     // Pitched-awning news & transit booth
     k.b(0, 0, 2.2, 2.2, 0, 2.6, 0xa4573a, P);
@@ -213,7 +247,7 @@ export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
     k.b(0, 1.35, 2.35, .65, 2.35, 2.55, 0xc4562a, C);
   } else if (v === 1) {
     // Stepped-metal cargo dispatch booth with amber beacon
-    k.b(0, 0, 2.2, 2.2, 0, 2.55, 0x4a5458, M);
+    k.b(0, 0, 2.2, 2.2, 0, 2.6, 0x4a5458, M);
     k.b(0, 0, 2.5, 2.5, 2.55, 2.8, 0x2c2e34, M);
     k.b(0, 0, 1.2, 1.2, 2.8, 3.15, 0xd9a441, M);
     k.b(0, 0, .36, .36, 3.15, 3.45, 0xffb45e, { glow: 1.6 });
@@ -224,7 +258,10 @@ export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
     k.b(0, 0, 1.5, 1.5, 2.82, 3.2, 0x8a4a32, W);
     k.b(0, -1.12, 1.8, .08, .8, 2.1, 0x3a322c, W);
   }
+  k.col(0, 0, 2.2, 2.2, 0, 2.6);
   k.win(0, 1.6, 1.12, 1.7, 1, S.win[0], 0, { glow: 1 });
+  k.win(0, 1.6, -1.12, 1.7, 1, 0x3b777a, PI, { glow: .9 });
+  k.sign(['PUBLIC NOTICES','CARGO DISPATCH','TRANSIT INFORMATION'][v],1.6,'#ffd79a',0,1.6,-1.16,PI);
   screen(k, 0, 1.6, 1.14, 1.62, .92);
   k.b(0, 1.2, 1.9, .3, .95, 1.05, 0x2c2c32, M);
 }
@@ -232,12 +269,11 @@ export function haldenKiosk(F, x, z, ry, variant, frame0, S, screen) {
 // ------------------------------------------------------------ 3. Multi-variant market stalls (3 variants)
 export function haldenStall(F, x, z, ry, col, variant, frame0, S, U, look, between, pk) {
   const v = variant % 3, k = frame0(F, x, z, ry), wood = 0x6a4a34, iron = 0x363a40;
-  // Sample the seeded stock before the wall and windows for every canopy variant.
-  const stock = Array.from({ length: 4 }, () => ({
-    height: between(.15, .45),
-    color: pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a, 0x58d8d0]),
+  const goods = Array.from({ length: 4 }, () => ({
+    h: between(.15, .45),
+    col: pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a, 0x58d8d0]),
   }));
-  const wall = pk(S.walls);
+  const wall = pk(S.walls), windows = Array.from({ length: 3 }, () => pk(S.win));
   // Shared counter colliders & base footprint preserved across all 3 variants
   for (const e of [-1, 1]) {
     k.b(e * 2, 1.3, 1.7, .9, 0, 1, v === 1 ? iron : wood, v === 1 ? M : W);
@@ -248,13 +284,12 @@ export function haldenStall(F, x, z, ry, col, variant, frame0, S, U, look, betwe
 
   if (v === 0) {
     // Variant 0: Produce & Spice — double-pitched striped canvas canopy + angled display bins
-    let item = 0;
     for (const e of [-1, 1]) {
       k.b(e * 3, -1.8, .22, .22, 0, 3.2, wood, W);
       k.b(e * 3, 1.4, .22, .22, 0, 3.2, wood, W);
       for (const i of [-1, 1]) {
-        const { height, color } = stock[item++];
-        k.b(e * 2 + i * .4, 1.3, .42, .52, 1.08, 1.08 + height, color, P);
+        const g = goods[(e < 0 ? 0 : 2) + (i > 0 ? 1 : 0)];
+        k.b(e * 2 + i * .4, 1.3, .42, .52, 1.08, 1.08 + g.h, g.col, P);
       }
     }
     for (let i = 0; i < 5; i++) {
@@ -287,13 +322,13 @@ export function haldenStall(F, x, z, ry, col, variant, frame0, S, U, look, betwe
       k.b(e, 2.0, .34, .34, 2.42, 2.75, 0xffb45e, { glow: 1.5 });
     }
   }
-  for (let i = -1; i <= 1; i++) k.win(i * 1.6, 1.9, -1.73, .8, .6, pk(S.win), 0, { glow: 1 });
+  for (let i = -1; i <= 1; i++) k.win(i * 1.6, 1.9, -1.73, .8, .6, windows[i + 1], 0, { glow: 1 });
   k.b(0, 1.9, 5, .08, 3.05, 3.12, 0xffd9a0, { glow: 1.6 });
   if (U) { U.pool(k, 0, 2.4, 4.4, 3, look.pool.shop); U.sign(k, 0, 3.75, 2.25, 3.4); }
 }
 
 // ------------------------------------------------------------ 4. Natural vegetation (no primitive gem/blob)
-export function haldenPlanter(F, x, z, w, d, green, R3, look) {
+export function haldenPlanter(F, x, z, w, d, green, R3, look, layout) {
   const v = Math.floor(R3() * 3);
   const rimCol = v === 1 ? 0x7a5240 : v === 2 ? 0x5c5854 : 0x6a625c;
   F.solid(x, z, w, d, 0, .7, rimCol, S_MA);
@@ -302,38 +337,42 @@ export function haldenPlanter(F, x, z, w, d, green, R3, look) {
   if (!green) return;
   const leaves = look?.leaf || [0x5a8440, 0x74943e, 0x4a7240];
   const pk3 = a => a[Math.floor(R3() * a.length)];
+  const turns = layout?.turns || [R3() * 3, R3() * 3, R3() * 3];
+  const baseLeaf = layout?.leaf || pk3(leaves);
   if (v === 0) {
     // Clipped boxwood cushions + marigold blooms
     for (let i = -1; i <= 1; i++) {
       const px = x + i * w * .24, pz = z + (i & 1 ? .12 : -.12) * d;
-      F.add(LEAVES, pk3(leaves), px, 1.05, pz, 1.15, .85, 1.15, { ry: R3() * 3, ...FO });
-      F.add(LEAVES, pk3([0xe2a63c, 0xd9573f, 0xf2d060]), px + .15, 1.38, pz - .1, .42, .32, .42, { ry: R3() * 3, ...FO });
+      F.add(LEAVES, baseLeaf, px, 1.05, pz, 1.15, .85, 1.15, { ry: turns[i + 1], ...FO });
+      F.add(LEAVES, layout?.bloom || pk3([0xe2a63c, 0xd9573f, 0xf2d060]), px + .15, 1.38, pz - .1, .42, .32, .42, { ry: R3() * 3, ...FO });
     }
   } else if (v === 1) {
     // Flowering thorn sapling in deep planter
     F.cyl(x, 1.25, z, .06, .1, 1.1, 0x4a3628, { seg: 5, ...W });
-    F.add(LEAVES, pk3(leaves), x, 1.95, z, 1.4, 1.05, 1.4, { ry: R3() * 3, ...FO });
-    F.add(LEAVES, pk3([0xe3b3ae, 0xa8657a, 0x74943e]), x + .22, 2.25, z - .15, .95, .7, .95, { ry: R3() * 3, ...FO });
+    F.add(LEAVES, baseLeaf, x, 1.95, z, 1.4, 1.05, 1.4, { ry: turns[0], ...FO });
+    F.add(LEAVES, layout?.bloom || pk3([0xe3b3ae, 0xa8657a, 0x74943e]), x + .22, 2.25, z - .15, .95, .7, .95, { ry: R3() * 3, ...FO });
   } else {
     // Tiered herb & fern trough
     for (let i = 0; i < 4; i++) {
       const px = x + (R3() - .5) * w * .48, pz = z + (R3() - .5) * d * .48;
-      F.add(LEAVES, pk3(leaves), px, .98 + (i % 2) * .16, pz, .95, .72, .95, { ry: R3() * 3, ...FO });
+      F.add(LEAVES, i < 3 ? baseLeaf : pk3(leaves), px, .98 + (i % 2) * .16, pz, .95, .72, .95, { ry: turns[i % 3], ...FO });
     }
   }
 }
 
-export function haldenParkBush(F, x, z, c, R3, look) {
+export function haldenParkBush(F, x, z, R3, look, layoutLeaf) {
   const leaves = look?.leaf || [0x5a8440, 0x74943e, 0x4a7240];
+  const c = layoutLeaf || leaves[Math.floor(R3() * leaves.length)];
   F.add(LEAVES, c, x, .82, z, 1.35, .95, 1.35, { ry: R3() * 3, ...FO });
   F.add(LEAVES, leaves[Math.floor(R3() * leaves.length)], x + .25, 1.08, z - .2, .9, .68, .9, { ry: R3() * 3, ...FO });
 }
 
-export function haldenDoorPots(F, leaves) {
-  for (const e of [-1, 1]) {
+export function haldenDoorPots(F, look, layoutLeaves = []) {
+  const fallback = look?.leaf?.[0] || 0x5a8440;
+  for (const [i, e] of [-1, 1].entries()) {
     F.b(e * 5, 15, 1.2, 1.2, 0, .52, 0x7a5240, S_MA);
     F.b(e * 5, 15, 1.3, 1.3, .46, .56, 0x8a7a6a, S_MA);
-    F.add(LEAVES, leaves[e > 0 ? 1 : 0], e * 5, .92, 15, 1.15, .85, 1.15, { ry: e > 0 ? .8 : 2.1, ...FO });
+    F.add(LEAVES, layoutLeaves[i] || fallback, e * 5, .92, 15, 1.15, .85, 1.15, { ry: e > 0 ? .8 : 2.1, ...FO });
   }
 }
 

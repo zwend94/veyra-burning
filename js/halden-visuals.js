@@ -1,5 +1,5 @@
-// Near-only streamed registered GLB dressing for Halden Terrace on Medium+ (quality > 0).
-// Merged by material name into <= 3 draw calls, released on leaving range, zone, or switching to Low.
+// Camera-near streamed registered GLB dressing for Halden Terrace on Ultra (quality 3).
+// Merged by material name into <= 3 draw calls, released on leaving range, zone, or switching below Ultra.
 // Preserves all authoritative roads, landing pads, collision, and RNG streams.
 import { THREE, V3 } from './core.js';
 import { acquireAsset } from './asset-library.js';
@@ -20,7 +20,6 @@ export const HALDEN_GLB_PLACEMENTS = Object.freeze([
   { id: 'table-set', at: [-15.5, 0, -15.5], ry: 3 * Math.PI / 4 },
 ]);
 
-const MODELS = [...new Set(HALDEN_GLB_PLACEMENTS.map(p => p.id))].map(id => [id, HALDEN_GLB_PLACEMENTS.filter(p => p.id === id)]);
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), nm = new THREE.Matrix3(), ONE = V3(1, 1, 1), UP = V3(0, 1, 0);
 
 function mergeParts(parts) {
@@ -54,6 +53,7 @@ let state = null, epoch = 0;
 export function releaseHaldenVisuals() {
   epoch++;
   if (!state) return;
+  state.controller.abort();
   if (state.group) {
     state.group.removeFromParent();
     state.group.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
@@ -62,22 +62,27 @@ export function releaseHaldenVisuals() {
   state = null;
 }
 
-export async function updateHaldenVisuals(pl, dist, quality, reach) {
-  if (quality <= 0 || dist > reach + 50 || !pl?.group) {
+export async function updateHaldenVisuals(pl, dist, quality, reach, eye) {
+  const x = eye && pl ? eye.x - pl.x : 0, z = eye && pl ? eye.z - pl.z : 0;
+  const nearby = quality > 2 && eye ? HALDEN_GLB_PLACEMENTS.filter(p => Math.hypot(p.at[0] - x, p.at[2] - z) <= (state?.places?.includes(p) ? 56 : 48)) : [];
+  const key = nearby.map((p) => `${p.id}:${p.at[0]}:${p.at[2]}`).sort().join('|');
+  if (quality < 3 || dist > reach + 50 || !pl?.group || !key) {
     if (state) releaseHaldenVisuals();
     return;
   }
-  if (state && state.quality !== quality) releaseHaldenVisuals();
+  if (state && (state.quality !== quality || state.key !== key || state.parent !== pl.group)) releaseHaldenVisuals();
   if (state || dist >= reach || typeof location === 'undefined') return;
 
   const at = ++epoch;
-  state = { quality, group: null, leases: [] };
-  const got = await Promise.all(MODELS.map(async ([id, places]) => {
+  const controller = new AbortController();
+  state = { quality, key, places: nearby, parent: pl.group, controller, group: null, leases: [] };
+  const models = [...new Set(nearby.map(p => p.id))].map(id => [id, nearby.filter(p => p.id === id)]);
+  const got = await Promise.all(models.map(async ([id, places]) => {
     const want = quality > 1 && ASSET_QUALITY[id]?.medium || id;
     try {
-      const lease = await acquireAsset(want).catch(e => {
+      const lease = await acquireAsset(want,{signal:controller.signal}).catch(e => {
         if (want === id || epoch !== at) throw e;
-        return acquireAsset(id);
+        return acquireAsset(id,{signal:controller.signal});
       });
       return { id, places, lease };
     } catch { return null; }
@@ -87,7 +92,7 @@ export async function updateHaldenVisuals(pl, dist, quality, reach) {
     for (const { lease } of ready) lease.release();
     return;
   }
-  const sets = new Map(), held = new Set();
+  const sets = new Map(), held = new Set(), group = new THREE.Group();
   try {
     for (const { places, lease } of ready) {
       lease.scene.updateMatrixWorld(true);
@@ -103,7 +108,6 @@ export async function updateHaldenVisuals(pl, dist, quality, reach) {
         }
       });
     }
-    const group = new THREE.Group();
     group.name = 'Halden registered props';
     for (const { material, parts } of sets.values()) {
       const m = new THREE.Mesh(mergeParts(parts), material);
@@ -114,6 +118,7 @@ export async function updateHaldenVisuals(pl, dist, quality, reach) {
     state.group = group;
     state.leases = [...held];
   } catch {
+    group.removeFromParent();group.traverse(o=>{if(o.isMesh)o.geometry.dispose();});
     held.clear();
   } finally {
     for (const { lease } of ready) if (!state?.leases.includes(lease)) lease.release();

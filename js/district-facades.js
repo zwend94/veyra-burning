@@ -45,13 +45,13 @@ const STYLES = {
     const warm = shade(m.wall, 1.15), dark = shade(m.wall, .65), iron = 0x363a40, brass = 0xd9a441, rust = 0x8a4a28;
     for (const g of F) {
       if (!g.upper) plinth(g, dark, 1.0);
-      grid(g, warm, { depth: .26, width: .46, sill: .18, sillCol: brass, surf: MA });
+      grid(g, warm, { depth: .26, width: .46, sill: .18, sillCol: brass, each: 2, surf: MA });
       for (const e of [-1, 1]) g.box(e * (g.w / 2 - .35), .65, 0, .28, 0, g.top - .4, iron, ME, 'fs');
       if (fine > 0) for (const y of g.rows) for (let i = 0; i < g.bays; i++) g.run(g.x(i), g.pitch * .64, [[0, y + 2.05], [.32, y + 2.18], [.32, y + 2.3], [0, y + 2.38]], dark, MA);
       // Some bays are lit from inside and some are dark: a varied street, not a repeated grid
       for (const y of g.rows) for (let i = 0; i < g.bays; i++) {
         const r = R();
-        if (r < .55) g.pane(g.x(i), g.pitch * .56, .04, y + .45, y + 1.75, r < .3 ? 0xffd79a : r < .45 ? 0x9fe6ff : 0xffb45e, .9);
+        if (i % 2 === 0 && r < .55) g.pane(g.x(i), g.pitch * .56, .075, y + .45, y + 1.75, r < .3 ? 0xffd79a : r < .45 ? 0x9fe6ff : 0xffb45e, .9);
       }
       // Exposed utility riser with collars on one side
       const side = R() < .5 ? -1 : 1, pu = side * (g.w / 2 - 2.6);
@@ -233,7 +233,7 @@ function hall(id, m, lit, glow, look, R, fine) {
 // ------------------------------------------------------------ one district's worth, a wall at a time
 export const hasFacades = id => !!(STYLES[id] || WORKS[id]);
 export function* buildFacades(id, masses, quality, note) {
-  const look = LOOKS[id], lit = pile(), glow = pile(), limit = CAP[quality], fine = quality > 0 ? 1 : 0, dressed = []; let left = 0, parts = 0, over = 0;
+  const look = LOOKS[id], lit = pile(), glow = pile(), limit = CAP[quality], fine = quality > 0 && id !== 'halden' ? 1 : 0, dressed = []; let left = 0, parts = 0, over = 0;
   for (const [i, m] of masses.entries()) {
     // a building that would pass the limit is left plain, so the total can be trusted
     const L = batch(), E = batch(), R = rng(look.seed * 31 + i * 977), ctx = { fine };
@@ -266,7 +266,7 @@ export function updateFacades(eye, now = false) {
   for (const pl of G.places) {
     if (pl.zone !== 'city' || !pl.masses?.length || !hasFacades(pl.id)) continue;
     const d = Math.hypot(pl.x - eye.x, (pl.y - eye.y) * 1.4, pl.z - eye.z), e = live.get(pl.id);
-    if (pl.id === 'halden') updateHaldenVisuals(pl, d, q, reach);
+    if (pl.id === 'halden') updateHaldenVisuals(pl, d, q, reach, eye);
     if (e && (d > reach + 50 || e.quality !== q)) { drop(pl.id); continue; }
     if (!e && d < reach) { if (hasFittings(pl.id)) loadFittings(); live.set(pl.id, { quality: q, job: buildFacades(pl.id, pl.masses, q), pl }); }
     // finished before the free parts had loaded: build it again with them, and keep the plain one up until then
