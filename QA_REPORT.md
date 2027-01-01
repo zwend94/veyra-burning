@@ -2480,6 +2480,8 @@ Owner takeover preserves cockpit authored image, one shared atlas/mesh/draw. Nat
 
 ## Wayfarer service/social exercises and Contacts usability
 
+**Additional #659 capital practice:** exact runtime/test source `cd19ff7689e98a903b79ed1c31f9870b48307a00`, [hosted run 53150127384](https://github.com/zwend94/veyra-burning/actions/runs/53150127384) desktop 164587206791, genuine touch 164587206520, native 164587206732 PASS. Actual physical terminal selection, same-target toggle and explicit clear, cancelled navigation refusal, seated helm, safe release, real interplanetary passage, original shuttle and normal stores/Format-2 verified; no JS errors. Twenty-three native receipt checks and existing historical prologue/deck/helm/minimap and doc links passed. Staged fleet/terminal prerequisites, no natural full campaign or hardware claim. Exact required gate remains separate.
+
 Hosted exact runtime878296d4301cf10d0aec36f2b4a92487fe7efac9 tree55549fe11b276eb2e68e6ba80a18b4958f943894 run53082183015, [desktop](docs/evidence/wayfarer-services/desktop-hosted.log) job164374293516 and [genuine touch](docs/evidence/wayfarer-services/phone-hosted.log) job164374293564 PASS all native+actual assertions, viewport-bounded Contacts scroll, purchased/reversed items, scrap, real repair payment, disliked/liked gift outcomes and history, ordinary Quit/Continue exact save, no page errors. Initial contact tab incorrect and premature Pause click/real mobile clipped Give were diagnosed in failed prior runs53081087292/53081552212; source fixes instruction and scroll, fixture waits guarded Pause. No assertions removed or physical hardware/fresh campaign claim.
 
 ### Combined regression evidence (wayfarer-services)
