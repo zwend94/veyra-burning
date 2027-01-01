@@ -1,0 +1,83 @@
+name: Independent matched Halden arrival yard
+on:
+  push:
+    branches: [qa/review-berths-8c681934]
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop,phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a20fa2cf7b39572895aa6b71929f1aa2a87d8d65
+          path: review
+          sparse-checkout: tests/review-berth-matched.cjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2ebce0a22ee1946aa987128d37b54fbf60601de0
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8c68193499565c54f00b15378d0e031d2432231e
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned Playwright
+        env:
+          CACHE_HIT: ${{steps.pw.outputs.cache-hit}}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts --prefix "$RUNNER_TEMP/berth-pw" playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then "$RUNNER_TEMP/berth-pw/node_modules/.bin/playwright" install-deps chromium; else "$RUNNER_TEMP/berth-pw/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - name: Matched exact runtime
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -eu
+          export NODE_PATH="$RUNNER_TEMP/berth-pw/node_modules"
+          mkdir -p qa-results
+          rc=0
+          for side in control candidate; do
+            cp review/tests/review-berth-matched.cjs "$side/tests/"
+            (cd "$side"; git log -1 --format='commit %H tree %T'; if [ "$side" = candidate ]; then test "$(git rev-parse HEAD)" = '8c68193499565c54f00b15378d0e031d2432231e'; export VB_BERTH_CANDIDATE=1; else test "$(git rev-parse HEAD)" = '2ebce0a22ee1946aa987128d37b54fbf60601de0'; export VB_BERTH_CANDIDATE=0; fi; node tests/review-berth-matched.cjs "$PROFILE") > "qa-results/$side.log" 2>&1 || rc=1
+            cat "qa-results/$side.log"
+          done
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: berth-matched-${{ matrix.profile }}
+          path: |
+            qa-results/
+            control/tests/shots/
+            candidate/tests/shots/
+          if-no-files-found: ignore
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8c68193499565c54f00b15378d0e031d2432231e
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          node tests/vehicle-berths.mjs
