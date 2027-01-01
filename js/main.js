@@ -74,6 +74,7 @@ import { initStorefronts, updateStorefronts, merchantSpot } from './storefronts.
 import { initOrbitMarket, updateOrbitMarket, openBoard, layout as spindleMarketLayout } from './orbitmarket.js';
 import { merchants } from './merchants.js';
 import { createWayfarerTerminals, WAYFARER_TITLE_ACCESS } from './wayfarer-terminals.js';
+import { observeCapitalPractice } from './tutorial-exercises.js';
 import { codexMapRows } from './codex-map.js';
 import { currentNpcLocations, localNpcRadar } from './npc-map-runtime.js';
 import { npcChartRows } from './npc-map.js';
@@ -323,7 +324,8 @@ function openDeckPlan() {
   if(prologue.historicalDeck)return openHistoricalDeckPlan();
   if(!aboard()||ui.isOpen()||capitalHelm.active)return;
   releaseAll();document.exitPointerLock?.();
-  ui.deck({name:deckMap.plan().name,frame:()=>deckMap.frame(onDeck(),heading()-(deck.depth?deck.heading:0)),destinations:deckMap.destinations,target:()=>deckMap.target,setTarget:deckMap.setTarget});
+  const current=ownedCapital.berth,flags=G.flags;
+  ui.deck({name:deckMap.plan().name,frame:()=>deckMap.frame(onDeck(),heading()-(deck.depth?deck.heading:0)),destinations:deckMap.destinations,target:()=>deckMap.target,setTarget:key=>{if(G.flags!==flags||ownedCapital.berth!==current||!aboard()||capitalHelm.active)return false;const before=deckMap.target,marked=deckMap.setTarget(key);observeCapitalPractice(G,'deck-marker',marked&&before!==key);return marked;}});
 }
 addEventListener('click',e=>{if(e.target.classList?.contains('radar'))openDeckPlan();});
 configureWritRuntime({C:{buildCapital},S:{caps,CAPS,fleetDetail},O:{makeDockPlace},K:{linkNodes,populate},W:{zoneRoot}});
@@ -696,6 +698,7 @@ function startCapitalHelm() {
   releaseAll();P.body.v.set(0,0,0);
   seatCapitalPlayer(currentCaptainPose(), .1);prompted=null;ui.prompt(null);
   document.body.classList.add('helming');helmPanel.show(ownedCapital.berth.def.name.replace(' • your ship',''));helmPanel.paint(capitalHelm.readout());
+  observeCapitalPractice(G,'capital-helm',capitalHelm.active);
   return true;
 }
 function endCapitalHelm(moved,lost) {
@@ -710,6 +713,7 @@ function endCapitalHelm(moved,lost) {
   releaseCapitalPlayer(pose);
   if(!pose)return;
   camera(0);
+  observeCapitalPractice(G,'capital-release',G.mode==='foot'&&deck.aboard&&!deck.free&&P.body.p.distanceTo(pose.approach)<.25);
   G.last=CAPITAL_BERTH;G.lastZone=G.zone;
   if(moved){save();ui.toast(fleet.hot?'The watch fights the ship.':capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
@@ -777,7 +781,8 @@ async function travelOwnedCapital(target) {
     placePlayer(point.x,point.y,point.z,0);deck.aboard=true;G.last=CAPITAL_BERTH;G.lastZone=target;
     // Stores are spent on arrival, and the squadrons left behind have had time to replace a ship.
     spendSupply(G,stores);for(const z of CAPITAL_ZONES)if(z!==target)tollOrbit(G,z,-1);renewFleetWars(G,target);save();
-    ui.banner(orbitFor(target).name,`Private ${tierLabel(old.cap.type).toLowerCase()} passage complete`);return true;
+    ui.banner(orbitFor(target).name,`Private ${tierLabel(old.cap.type).toLowerCase()} passage complete`);
+    observeCapitalPractice(G,'capital-passage',G.zone===target&&deck.aboard&&myShip()===v&&v.parked&&v.zone===target);return true;
   }catch(error){
     if(relocated&&G.flags===origin.flags){
       // A destination lifecycle failure must not strand the player, ship or
