@@ -32,6 +32,10 @@ export function instrumentModel(s, ship, x = {}) {
     target: t ? { name: t.name || 'Contact', dist: t.dist, hull: unit(t.hull, 1), shield: unit(t.shield, 1), lock: unit(t.lock, 1), hostile: !!t.hostile, on: !!t.on } : null, line,
   };
 }
+// The glass scope shows moving contacts, not collision footprints. Keep the existing
+// full radar for atmospheric approach and whenever the frame contains obstacles.
+// Empty-space cockpits can hide the redundant HUD radar without losing information.
+export function cockpitRadarNeeded(s) { return s.alt != null || (s.radar?.rects?.length || 0) > 0; }
 // One line, whichever matters most now: incoming fire, the dock in reach, the locked target, then where you are going.
 export function guidance(s, x) {
   const d = x.dock, t = s.target;

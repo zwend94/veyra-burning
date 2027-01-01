@@ -16,6 +16,13 @@ const craft = (type, o = {}) => ({ type, D: { reload: 8, ...VEH[type] }, heat: .
   assert.equal(C.instrumentModel(state({ alt: null }), craft('kestrel'), extra).medium, 'Vacuum'); assert.equal(C.instrumentModel(state(), craft('kestrel', { over: true }), extra).gun, 'Overheated');
   for (const [h, w] of [[0, 'N'], [Math.PI, 'S'], [Math.PI / 2, 'W']]) assert.equal(C.instrumentModel(state(), craft('kestrel'), { ...extra, heading: h }).wind, w);
 }
+// The native HUD radar remains available anywhere its collision footprints or
+// atmospheric approach are not replicated by the cockpit contact-only scope.
+assert.equal(C.cockpitRadarNeeded(state()), true);
+assert.equal(C.cockpitRadarNeeded(state({alt:0,radar:{rects:[]}})),true);
+assert.equal(C.cockpitRadarNeeded(state({alt:null,radar:{rects:[],blips:[{kind:'enemy',x:0,y:0}]}})),false);
+assert.equal(C.cockpitRadarNeeded(state({alt:null,radar:{rects:[[-.2,.1,.3,.4,2]]}})),true);
+assert.equal(C.cockpitRadarNeeded({alt:null}),false);
 // --- the one line: danger, then the dock in reach, then the target, then the course
 {
   const say = (s, x = {}) => C.guidance(state(s), { ...extra, ...x }), target = { name: 'Vigil', dist: 640, hull: .5, shield: 0, lock: .5, hostile: true, on: true }, dock = { name: 'Cinder Dock', dist: 420, rise: -60, ok: true, verb: 'Dock' };

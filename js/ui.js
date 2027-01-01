@@ -1,4 +1,5 @@
 import { GRAPHICS_LABELS } from './graphics-quality.js';
+import { cockpitRadarNeeded } from './cockpit-instruments.js';
 // DOM interface: HUD, panels, menus and map. Conventions the engine relies on:
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
@@ -415,6 +416,7 @@ function hud(s) {
   immersion(G, s, { modal: stack.length > 0, busyLane: !radioEl.hidden || !bannerEl.hidden });
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight, touch = s.touch || coarse.matches;
   cls(document.body, 'cockpit-glass', !!s.glass); // the instruments are on the dash (cockpit-instruments.js), so the panels that repeat them go
+  cls(document.body, 'cockpit-radar-needed', !!s.glass && cockpitRadarNeeded(s));
 
   const ob = s.objective, jb = s.job;
   o.trackObjective(ob, mode === 'fly' && (s.touch || coarse.matches) && G.hints !== false); o.mt.sync({ obj: ob ? s.objectiveCls || 'main' : null, job: jb ? s.jobCls || 'side' : null }); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }

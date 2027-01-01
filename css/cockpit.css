@@ -1,6 +1,9 @@
 /* In the cockpit the dash shows speed, hull, weapons and the scope, so the panels that repeat them step aside. Warnings,
    the objective, prompts, markers and every control stay. A screen too narrow for the dash keeps its panels. */
-body.cockpit-glass #hud :is(.bl, .br, .radar) { visibility: hidden; }
+body.cockpit-glass #hud :is(.bl, .br) { visibility: hidden; }
+/* The glass scope has contacts, not structure footprints. Keep the original
+   collision radar in atmosphere or whenever the authoritative frame has obstacles. */
+body.cockpit-glass:not(.cockpit-radar-needed) #hud .radar { visibility: hidden; }
 body.cockpit-glass .prompt { bottom: 33vh; }
 body.cockpit-glass :is(.radio.subtitle, .banner.subtitle) { bottom: calc(33vh + 52px); }
 body.touch.cockpit-glass[data-mode="fly"] .prompt { bottom: 31vh; }
