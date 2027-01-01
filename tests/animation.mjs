@@ -16,6 +16,30 @@ const step = (rigs, s) => { G.time += DT; for (const g of rigs) animatePerson(g,
 const at = (g, name, y = 0) => { g.updateMatrixWorld(true); return new THREE.Vector3(0, y, 0).applyMatrix4(g.userData.j[name].matrixWorld); };
 const gap = (a, b, names = JOINTS) => Math.max(...names.map(n => Math.max(a.userData.j[n].quaternion.angleTo(b.userData.j[n].quaternion), a.userData.j[n].position.distanceTo(b.userData.j[n].position))));
 
+// Duty clips use the same instanced channels as the civic crowd. A real
+// workstation selects work, conversation takes priority and walking returns
+// to locomotion, with no state retained beyond the distance budget.
+{
+  const crew = { capitalDuty: { protected: true, workstation: 'command-console' }, ph: .7, talk: 0 };
+  const pose = new Float32Array(11);
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, 4);
+  assert.equal(crew.perf.track.clip, 'civicWork');
+  crew.talk = 4;
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, 4);
+  assert.notEqual(crew.perf.track.clip, 'civicWork');
+  crew.talk = 0;
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, RANGE.at(-1) * 2);
+  assert.equal(crew.perf.weight, 0);
+  const [listener, reference] = [makePerson(LOOKS.odessa), makePerson(LOOKS.odessa)];
+  for (const g of [listener, reference]) { g.userData.perform = createPerformer('watch', 1); g.userData.a.t = 0; }
+  for (let i = 0; i < 60; i++) {
+    animatePerson(listener, { talk: true, lookYaw: .6 }, DT);
+    animatePerson(reference, { talk: true, lookYaw: 0 }, DT);
+  }
+  assert(listener.userData.j.head.rotation.y - reference.userData.j.head.rotation.y > .22);
+  assert(gap(listener, reference, ['hips', 'legL', 'legR', 'footL', 'footR']) < .006);
+}
+
 // The rig the clips were authored on is the rig the game builds.
 const [rig] = pair(), j = rig.userData.j, close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 close(j.foreL.position.y, -RIG.upper); close(j.shinL.position.y, -RIG.thigh); close(j.footL.position.y, -RIG.shin); close(j.head.position.y, RIG.headY); close(j.armL.position.x, RIG.shoulder * (rig.userData.look.build ?? 1));  // a look widens or narrows the shoulders only close(j.armL.position.y, RIG.shoulderY);

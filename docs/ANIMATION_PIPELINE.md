@@ -7,9 +7,12 @@ How authored animation is made, played and checked. The character models and the
 | Who | Set | Clips |
 | --- | --- | --- |
 | Odessa (`PERFORMERS`) | named | `idle`, `shift`, `work`, `greet`, `talk`, `explain`, `sit`, `sitTalk`, `walk` |
+| Brannik, Tamsin, Deke, Ilse, Oriel, Quellan, Wenna | host or watch | `idle`, `shift`, `greet`, `talk`, `explain`, `walk` |
+| Companions and named Long Lane actors | watch | bounded gaze and the watch set |
+| Capital ship crew | crew | `civicWork` at a registered station, `civicIdle`, `civicTalk`, `civicWalk` |
 | Halden crowd (`CROWD_PLACES`) | civic | `civicIdle`, `civicWork`, `civicWave`, `civicTalk`, `civicWalk` |
 
-A prototype: nobody else is affected. In play Odessa stands, so her `walk` is checked by posing her rig. `sit` and `sitTalk` are checked in the game on a Slack Hawser patron who is given the set for the test only; no patron performs in play. Verification is software WebGL only; no phone or GPU has run it.
+Odessa normally stands in play. Her `walk`, `sit` and `sitTalk` have isolated pose checks. Crew gestures use the existing instanced figures. A nearby crew member uses the work clip only at a registered station and switches to dialogue gestures when addressed. Mission actors ease through turns and gesture when their authored line is open. Rig playback remains bounded by the existing distance and quality limits.
 
 ## What a clip may move
 
@@ -69,6 +72,23 @@ In use: `sit` and `explain`. Compared as still poses on Odessa's rig, 2026-12-30
 
 The converted `sit` puts the hands on the thighs, where the authored one left them above the lap, but it is a 1.7 s breathing loop with no looking about.
 
+### Cast and crew evidence
+
+The Sentinel desktop and Eternity touch fixtures opened the navigator's real dialogue and observed the talk clip. The crew completed patrol and friendly-fire regression checks and rebuilt on Continue. Both profiles met the existing resource ceilings.
+
+| Sample | Draw calls | Triangles | Geometries | Textures | Heap MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sentinel desktop, after combat | 61 | 105k | 45 | 15 | 173.2 |
+| Sentinel desktop, after Continue | 55 | 96k | 104 | 29 | 195.1 |
+| Eternity touch, after combat | 68 | 138k | 52 | 16 | 165.2 |
+| Eternity touch, after Continue | 51 | 172k | 101 | 29 | 180.3 |
+
+The native reader checks work-to-talk transitions, planted feet, the head turn and distance cut-off. The motion uses registered Blender clips, including the retargeted CC0 dialogue variant. No new mesh, clip or save record is needed.
+
+[Watch Alis Denn’s live Zenith dialogue](evidence/cast-performance/zenith-dialogue.mp4). The Low Chromium fixture exercised the actual interaction. Alis used dialogue gestures while Lio kept the distant procedural pose.
+
+Independent hosted software-WebGL verification: [named cast desktop/touch](https://github.com/zwend94/veyra-burning/actions/runs/53088067148) at `7c1c62ab` used ordinary KeyE/touch interaction with Alis Denn, observed `explain`, and kept Lio Fenn at the Low procedural fallback (29.09 m desktop and 29.09 m touch), with no page errors. [Crew desktop/touch rerun](https://github.com/zwend94/veyra-burning/actions/runs/53088440736) at `d771d498` passed all existing console, firearm, charge, Hush, blade, patrol, hostile-control and saved Continue assertions. The fixture now waits 250 real ms for the existing 180 ms modal guard and requires Leave to close the actual dialogue before firing; no gameplay assertion or resource ceiling changed. Sentinel desktop: 61 draws/105k triangles/179.3 MiB after combat and 55/96k/159.3 MiB after Continue. Eternity touch: 68/138k/168.8 MiB and 51/172k/149.7 MiB respectively. These are software-browser results, not physical-device measurements.
+
 ## Authoring
 
 Needs Python 3.13 with `bpy==5.3.1` in a folder outside the repository. The game never loads Blender output other than `js/anim-data.js` (86 KB).
@@ -104,6 +124,6 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 ## Coverage and limits
 
 - **Zenith coverage:** exception. This is presentation on people already in the world, with no state to isolate.
-- **Not done:** other named people, interior patrons, other places' crowds, hands and wrists (the rig has none), props such as a slate in Odessa's hand (equipment geometry belongs to that work), a physical device.
+- **Open:** seated patrons, regional ambient casts, finger or facial rigs, contact IK for console controls, and physical devices.
 - **Ready to integrate:** the authoring scripts, the playback layer, and the Odessa and Halden prototypes, subject to the owner's approval.
 - **Still to do, none of it blocking the prototypes:** a look on a physical phone and GPU; interior patrons (the obvious use for `sit` and `sitTalk`); other named people; other places' crowds; more gestures.

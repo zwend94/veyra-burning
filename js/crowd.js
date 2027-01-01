@@ -72,7 +72,7 @@ export function addStation(pl, { name, job, x, y, z, yaw = 0, seed = 1, coat }) 
   arm(a); (pl.people ||= []).push(a); return a;
 }
 export function addNamed(pl) {
-  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id]); }
+  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id], (Math.abs(n.x) + Math.abs(n.z)) % 29); }
 }
 let scareT = 0; const sp = V3();
 export function scare(p) { sp.copy(p); scareT = 7; }
@@ -213,7 +213,7 @@ export function updateCrowd(p, dt) {
     figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, far);
   }
   if (pl) figures.end(); else figures?.rest();
-  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
+  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, lookYaw: near ? angDelta(q.group.rotation.y, ty) : 0, stagger: q.hurt > 0 }, dt);
     // Deep named actors are frequently close together in the sun's shadow map;
     // batch their exact posed shadow triangles without changing color geometry.
     // Central Halden has the same articulated rigid rigs as the deep city;

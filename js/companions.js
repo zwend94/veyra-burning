@@ -4,6 +4,7 @@ import { THREE, G, V3, clamp, damp, angDelta } from './core.js';
 import { groundAt, lineClear, moveBody, solid } from './world.js';
 import { hostile, route, walkable } from './combat.js';
 import { audio } from './audio.js';
+import { createPerformer } from './anim-player.js';
 import { animatePerson } from './people.js';
 import { bolt, sparks, flash } from './fx.js';
 import { on, addDamageMod } from './combat-events.js';
@@ -129,6 +130,7 @@ export function createCompanions(H) {
   function spawn(id, at) {
     const [e] = G.api.spawnTroops(id, 'kindling', [at], { escort: true, alert: false }) || []; if (!e) return null;
     const s = STATS[id];
+    e.group.userData.perform = createPerformer('watch', id.charCodeAt(0));
     Object.assign(e, { name: CREW[id].name, hull: s.hp, hullMax: s.hp, escort: false, cd: 1, angry: false, alert: false });
     e.crew = { id, hold: true, down: 0, hp: s.hp, max: s.hp, take: s.take, since: 9, draw: id === 'deke' ? (friend(id) ? .4 : .55) : 1, talk: 0, tick: walk };
     e.hit = (dmg, own) => {
@@ -242,7 +244,7 @@ export function createCompanions(H) {
     if (b.wall && b.ground && want) b.v.y = 5;
     b.v.y -= 22 * dt; moveBody(b, dt);
     e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); pos.copy(e.pos); e.group.position.copy(b.p); e.group.rotation.y = e.yaw;
-    animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, talk: m.talk > 0, dead: m.down > 0 ? .36 : 0 }, dt);
+    animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, talk: m.talk > 0, lookYaw: m.talk > 0 ? angDelta(e.yaw, Math.atan2(P.pos.x - e.pos.x, P.pos.z - e.pos.z)) : 0, dead: m.down > 0 ? .36 : 0 }, dt);
   }
   function rise() { const m = ent.crew; recover(m); ent.hull = m.hp; answer('up'); }
 
