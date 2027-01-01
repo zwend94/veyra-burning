@@ -267,7 +267,7 @@ export function openHangar(tab = 'fleet') {
         $('p','',card,d.role);$('small','',card,d.deck+' • private orbital berth');
         $('small','',card,'Flown from her own bridge. Modules, fighters, escorts and repairs are on the Squadron page.');
         if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
-        if(offer.owned){const status=capitalDeploymentOffer(G,id,pl);$('small','',card,id===activeCapital(G)?'Deployed':('Stored in '+capitalOrbitName(capitalStoredLocation(G,id))));if(status.ok)button(card,'Deploy stored hull','btn small','deploy-capital-'+id,()=>{if(G.api.deployCapital?.(id,pl)){audio.sfx('dock');G.api.save();ui.toast(d.name+' is deployed.','good');}else audio.sfx('deny');draw();});}
+        if(offer.owned){const status=capitalDeploymentOffer(G,id,pl);$('small','',card,id===activeCapital(G)?'Deployed':('Stored in '+capitalOrbitName(capitalStoredLocation(G,id))));if(status.ok)button(card,'Deploy stored hull','btn small','deploy-capital-'+id,()=>{if(G.api.deployCapital?.(id,pl)){audio.sfx('dock');G.api.save();ui.toast(d.name+' is deployed.','good');}else{audio.sfx('deny');ui.toast('The private orbital berth is not available.','info');}draw();});else if(id!==activeCapital(G))$('small','note',card,status.why);}
         const b=button(card,offer.owned?'Owned':`Purchase ${tierLabel(d.tier).toLowerCase()}`,'btn small','buy-capital-'+id,()=>{
           if(b.disabled)return;
           const result=G.api.buyCapital?.(id,pl);
@@ -286,7 +286,7 @@ export function openHangar(tab = 'fleet') {
         audio.sfx(r.ok ? 'buy' : 'deny');
         if (r.ok) {
           if (refresh === 'wings') G.armada?.syncWings();
-          else G.armada?.reread();
+          else if (refresh !== 'flagship') G.armada?.reread();
           G.api.save();
         } else if (r.why) ui.toast(r.why, 'info');
       }

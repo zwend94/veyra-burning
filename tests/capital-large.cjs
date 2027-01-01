@@ -4,8 +4,8 @@
 const path=require('path');
 const touch=process.argv[2]==='phone';
 const hull=process.argv[3] || 'horizon';
-const fullRoute=hull==='horizon', strategic=hull==='sovereign-carrier';
-const tag=['capital-large',touch?'phone':'desktop',...(fullRoute?[]:[hull])].join('-');
+const fullRoute=hull==='horizon'||process.argv.includes('full'), strategic=hull==='sovereign-carrier';
+const tag=['capital-large',touch?'phone':'desktop',...(hull==='horizon'?[]:[hull])].join('-');
 require('./lib.cjs').run(async p=>{
   const run=s=>p.sim(s,1/30),pause=ms=>p.waitForTimeout(ms);
   const click=async l=>{await(touch?l.tap():l.click());await pause(230);};

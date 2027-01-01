@@ -4,7 +4,7 @@
 import { G } from './core.js';
 import { $, button } from './sheet.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
-import { CAPITAL_AVAILABLE, activeCapital, capitalLocation, capitalOrbitName } from './capital-state.js';
+import { CAPITAL_AVAILABLE, activeCapital, capitalLocation, capitalOrbitName, capitalStoredLocation, capitalDeploymentOffer } from './capital-state.js';
 import * as C from './capital-command.js';
 import { ownedShips } from './vehicle-state.js';
 import { VEH } from './ships.js';
@@ -53,6 +53,15 @@ export function squadronPage(body, view, pl, done, pilotHere) {
     const row = $('div', 'sw', card), fix = C.repairPrice(G, ref);
     if (!on) button(row, 'Open', 'btn small', 'open-' + ref, () => { view.ship = ref; view.craftPage=0; done(null); });
     if (fix) act(row, `Repair (${cr(fix)})`, 'fix-' + ref, () => C.repairVessel(G, ref, yard), G.credits < fix);
+    if (typeof ref === 'string' && ref !== flag) {
+      const offer=capitalDeploymentOffer(G,ref,yard);
+      $('small','',card,'Stored in '+capitalOrbitName(capitalStoredLocation(G,ref)));
+      if(!offer.ok)$('small','note',card,offer.why);
+      act(row,'Make flagship','flagship-'+ref,()=>{
+        if(!G.api.deployCapital?.(ref,pl))return {ok:false,why:'The private orbital berth is not available.'};
+        view.ship=ref;return {ok:true};
+      },!offer.ok,'flagship');
+    }
     if (typeof ref === 'number') {
       if (commander === null) {
         const idle = !sailing.has(ref);

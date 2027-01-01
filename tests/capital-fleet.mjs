@@ -194,6 +194,11 @@ console.log('PASS: 16 design profiles; 3 distinct corvettes, one purchased/deplo
   const held=JSON.stringify(C.capitalCommand(state).links),credits=state.credits,first=facility.berth;
   assert.ok(C.strategicBoardingOffer(state,'sentinel').ok);
   assert.equal(facility.transfer('sentinel',{...first.pl}),false,'stale fabricated berth cannot initiate transfer');
+  const priorFlags=JSON.stringify(state.flags);
+  caps['strategic-blocked-transfer']={pos:first.cap.pos.clone(),r:10,alive:true};
+  assert.equal(facility.transfer('sentinel',first.pl),false,'unavailable strategic berth must deny before retiring live hull');
+  assert.equal(facility.berth,first);assert.equal(caps[CAPITAL_BERTH],first.cap);assert.equal(JSON.stringify(state.flags),priorFlags);assert.equal(state.places.length,1);
+  delete caps['strategic-blocked-transfer'];
   assert.ok(facility.transfer('sentinel',first.pl));
   assert.equal(activeCapital(state),'sentinel');assert.equal(first.cap.group.parent,null);
   const second=facility.berth;assert.equal(state.places.length,1);assert.ok(C.strategicBoardingOffer(state,carrier).ok);

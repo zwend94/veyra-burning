@@ -231,7 +231,16 @@ function selectOwnedCapital(state,id){
   f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
 }
 export function deployCapital(state,id,facility){
-  const offer=capitalDeploymentOffer(state,id,facility);return offer.ok&&selectOwnedCapital(state,id);
+  const offer=capitalDeploymentOffer(state,id,facility);if(!offer.ok||!selectOwnedCapital(state,id))return false;
+  // Public flagship selection releases only the incoming command assignment.
+  // Direct strategic boarding below deliberately retains the link for return.
+  const command=state.flags.capitalCommand;
+  if(plain(command)&&Array.isArray(command.links)&&command.links.some(link=>link?.ship===id)){
+    const links=command.links.filter(link=>link?.ship!==id),next={...command};
+    if(links.length)next.links=links;else delete next.links;
+    state.flags.capitalCommand=next;
+  }
+  return true;
 }
 // Strategic boarding uses the same ownership mutation as the public yard, but its
 // independent physical/command-graph offer must be supplied by the facility caller.
