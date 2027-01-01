@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { mkdirSync } = require('node:fs');
 const { open } = require('./lib.cjs');
+const {shipboard}=require('./prologue-shipboard-browser.cjs');
 const mobile = process.argv[2] === 'phone';
 const [w, h] = mobile ? [390, 844] : [960, 640];
 
@@ -77,9 +78,11 @@ const [w, h] = mobile ? [390, 844] : [960, 640];
     assert.equal(before.flags.prologue, 'briefing');
     assert.match(await readCaption(), /If a name is missing, tell me it’s missing/);
     await capture(6.5, frames ? 27 : 2);
-    assert.equal(await page.getByRole('button', { name: 'Launch the cutter', exact: true }).count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'Proceed to the flight deck', exact: true }).count(), 1);
     assert.deepEqual(await save(), before, 'film motion alone cannot advance the story or save');
-    await advance('Launch the cutter');
+    await advance('Proceed to the flight deck');
+    assert.equal(await page.evaluate(()=>VB.prologue.stage),'bridgeOrders');
+    await shipboard(page,mobile);
     assert.deepEqual(await page.evaluate(() => [VB.prologue.stage, VB.G.mode, VB.G.veh.D.name, VB.ui.isOpen(), VB.preludeVisual]),
       ['flight', 'fly', 'Finch', false, null], 'normal launch restores gameplay to the live Finch');
     assert.equal((await save()).flags.prologue, 'flight');

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
+const {shipboard}=require('./prologue-shipboard-browser.cjs');
 const device = process.argv[2] || 'desktop', touch = device !== 'desktop';
 const sizes = { desktop: [1280, 800], phone: [390, 844], 'phone-wide': [844, 390], tablet: [820, 1180] };
 if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: ${device}`);
@@ -90,8 +91,8 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
           const forward = new V(0, 0, -1).applyQuaternion(v.q);
           B.mouse(0, forward.dot(at.clone().sub(v.pos).normalize()) > .986);
         }
-      } else if (['walk','relay','survey','confront'].includes(which)) {
-        if (['relay','survey','confront'].includes(which) && /Send the manifest|Inspect the tally|Speak to Lord Malek/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
+      } else if (['walk','relay','survey','confront','reliefCollect','reliefDeliver'].includes(which)) {
+        if (['relay','survey','confront','reliefCollect','reliefDeliver'].includes(which) && /Send the manifest|Inspect the tally|Speak to Lord Malek|Recover medical supplies|Deliver medical supplies/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
         if (q) { const err = B.face(q.pos.x, q.pos.y + 1.2, q.pos.z, .7); B.key('KeyW', err < .24); }
       } else if(which==='duel') {
         if(VB.P.weapon!==3 && Math.round(t/.06)%6===0)B.tap('KeyQ');
@@ -109,7 +110,27 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
   try {
     await click(btn('Begin story'));
     assert.equal(await stage(), 'briefing');
-    assert.equal((await local()).flags.prologue, 'briefing');
+    const freshHistorical=await local();
+    assert.equal(freshHistorical.flags.prologue,'briefing');
+    // Fresh ordinary campaigns now start unfunded; the tutorial completion is
+    // the separate payout boundary. Snapshot actual persistent inventory, ship
+    // and fleet fields so no historical branch can mint any of them.
+    assert.equal(freshHistorical.credits,0,'fresh campaign is unfunded during the historical prologue');
+    assert.deepEqual(freshHistorical.flags.startingCreditsGrant,{pending:true},'ordinary tutorial grant is eligible but not yet paid');
+    // Continue uses Format-2 upgrade() to materialize stock fittings for
+    // existing owned ships (the brand-new raw snapshot has no fleet field yet).
+    // Derive the canonical expected baseline only: compare actual later saves
+    // verbatim, so any extra hull, fitting or item still fails the assertion.
+    const expectedHistorical=await p.evaluate(async raw=>{const {upgrade}=await import('/js/saves.js');const {VEH}=await import('/js/ships.js');return upgrade(raw,VEH);},freshHistorical);
+    assert.deepEqual(expectedHistorical.owned,['kestrel']);
+    assert.deepEqual(Object.keys(expectedHistorical.fleet),['kestrel']);
+    const noMemoryGrants = save => {
+      assert.equal(save.credits,freshHistorical.credits,'historical play leaves ordinary credits unchanged');
+      for(const key of ['owned','fleet','ship','cargo','upgrades','mods'])assert.deepEqual(save[key],expectedHistorical[key],`historical play leaves ${key} unchanged`);
+      assert.deepEqual(save.rpgx?.inventory,expectedHistorical.rpgx?.inventory,'historical play leaves inventory unchanged');
+      assert.deepEqual(save.flags.capitalFleet,expectedHistorical.flags.capitalFleet,'historical play leaves capital ownership unchanged');
+      assert.deepEqual(save.flags.startingCreditsGrant,{pending:true},'historical checkpoint, Continue and Halden retain unpaid tutorial eligibility');
+    };
     assert.equal(await p.evaluate(() => VB.G.mode), 'cine');
     await filmReady();
     assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'new briefing keeps the pointer free');
@@ -131,8 +152,18 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await click(btn('Unseal the civilian manifest'));
     await click(btn('Take the dispatch'));
     await shot('flagship-exterior');
-    await click(btn('Launch the cutter'));
-    await bot();
+    await click(btn('Proceed to the flight deck'));
+    assert.equal(await stage(),'bridgeOrders');
+    assert.equal((await local()).flags.prologue,'bridgeOrders');
+    await bot();await p.settleScene();await shot('shipboard-orders');
+    await shipboard(p,touch,{onReached:async(id,next)=>{
+      assert.equal((await local()).flags.prologue,next);noMemoryGrants(await local());
+      if(id==='bridgeManifest'){
+        await reload();await click(btn('Continue'));await bot();await p.sim(.2);
+        assert.equal(await stage(),'bridgeLift');
+      }
+      if(next==='bridgeDispatch')await shot('shipboard-dispatch');
+    }});
     await p.sim(.1);
     assert.equal(await stage(), 'flight');
     assert.equal(await p.evaluate(() => VB.G.zone), 'space');
@@ -148,7 +179,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(()=>VB.P.alive),true,'actual retry revives the pilot');
     assert.equal(await stage(), 'battle');
     assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 1);
-    assert.equal((await local()).credits, 250);
+    noMemoryGrants(await local());
     const lostEscortId=await p.evaluate(() => {
       const shuttle = VB.G.ents.find(e => e.alive && e.name === 'Ashwater relay shuttle');
       if(!shuttle)throw Error('missing living escort before the loss fixture');
@@ -237,7 +268,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await shot('memory-stillblade');
     const borrowedSave=await local();
     assert.equal(borrowedSave.flags.hush,undefined);assert.equal(borrowedSave.flags.blade,undefined);
-    assert.equal(borrowedSave.credits,250,'memory grants no campaign reward');
+    noMemoryGrants(borrowedSave);
     await shot('kharuun-relay');
 
     await reload(); await click(btn('Continue'));
@@ -252,7 +283,20 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       for(let i=0;i<7&&await p.locator('.talk button.next:visible').count();i++){await p.waitForTimeout(220);await click(p.locator('.talk button.next:visible'));}
       await click(p.locator('.talk button.opt').filter({hasText:option}));assert.equal(await stage(),expected);
     };
-    await chooseMemory('survey','defend',/Keep the tally open/);
+    await chooseMemory('survey','reliefCollect',/Recover the medical supplies first/);
+    assert.equal((await local()).flags.prologue, 'reliefCollect');
+    await shot('relief-collect');
+    const collected=await runUntil('reliefCollect',['reliefCollect'],25);
+    assert.equal(collected.stage,'reliefDeliver',JSON.stringify(collected));
+    assert.equal((await local()).flags.prologue,'reliefDeliver');
+    await reload(); await click(btn('Continue')); await bot(); await onKharuun();
+    assert.equal(await stage(),'reliefDeliver','Continue retains the historical aid handover checkpoint');
+    await shot('relief-deliver');
+    const delivered=await runUntil('reliefDeliver',['reliefDeliver'],25);
+    assert.equal(delivered.stage,'defend',JSON.stringify(delivered));
+    const reliefSave=await local();
+    noMemoryGrants(reliefSave);
+    assert.equal(reliefSave.flags.hush,undefined); assert.equal(reliefSave.flags.blade,undefined);
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     // Real alert makes generic enemy markers eligible in addition to mission
     // objectives. Inspect the DOM actually drawn, including after each kill.
@@ -341,7 +385,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(() => VB.G.zone), 'city');
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
     const save = await local();
-    assert.equal(save.v, 2); assert.equal(save.story, 0); assert.equal(save.credits, 250);
+    assert.equal(save.v, 2); assert.equal(save.story, 0); noMemoryGrants(save);
     assert.equal(save.flags.prologue, undefined); assert.equal(save.flags.hush, undefined); assert.equal(save.flags.blade,undefined);
     assert.equal(await p.evaluate(async()=>{const {memoryKit,hushAvailable,bladeAvailable}=await import('/js/prologue-state.js');return !memoryKit(VB.G)&&!hushAvailable(VB.G)&&!bladeAvailable(VB.G)&&VB.P.weapon===0&&VB.P.focus===0&&VB.P.pushCd===0&&VB.P.pullCd===0;}),true,'borrowed kit fully revoked on campaign handoff');
     assert.equal(save.flags.kharuun, undefined, 'the historical visit does not advance Kharuun’s campaign');

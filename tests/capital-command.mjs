@@ -7,7 +7,7 @@ const clone = v => JSON.parse(JSON.stringify(v)), yard = { id: 'cinder', zone: '
 const state = (hull, credits = 1e8) => ({ flags: { capitalFleet: { owned: { [hull]: { owned: true } }, active: hull } }, credits, zone: 'space', cargo: {} });
 
 // The table as directed: base fighters, fighters with the hangar extension, escorts by tier.
-const TABLE = { corvette: [1, 1, 1, [0, 0, 0, 0]], frigate: [2, 2, 3, [1, 0, 0, 0]], cruiser: [3, 3, 5, [3, 3, 0, 0]], carrier: [4, 6, 9, [4, 4, 2, 0]], dreadnought: [5, 12, 18, [6, 6, 4, 2]] };
+const TABLE = { corvette: [1, 1, 1, [0, 0, 0, 0]], frigate: [2, 2, 3, [1, 0, 0, 0]], cruiser: [3, 3, 5, [3, 3, 0, 0]], carrier: [4, 6, 9, [4, 4, 2, 0]], dreadnought: [5, 12, 18, [6, 6, 4, 2]], supercarrier: [6, Infinity, Infinity, Array(5).fill(Infinity)] };
 const seen = new Set();
 for (const [hull, d] of Object.entries(CAPITAL_HULLS)) {
   const [rank, base, most, escorts] = TABLE[d.tier]; seen.add(d.tier);
@@ -15,7 +15,7 @@ for (const [hull, d] of Object.entries(CAPITAL_HULLS)) {
   assert.deepEqual([...C.escortCaps(hull)], escorts);
   assert.equal(C.auxiliaryCap(hull), base); assert.equal(C.auxiliaryCap(hull, ['hangar']), most);
 }
-assert.equal(seen.size, 5); assert.equal(C.tierLabel('carrier'), 'Battlecruiser');
+assert.equal(seen.size, 6); assert.equal(C.tierLabel('carrier'), 'Battlecruiser');
 
 // Combat and auxiliary allocations fill independently; the extension raises each.
 for (const [tier, hull] of [['corvette', 'sentinel'], ['frigate', 'resolute'], ['cruiser', 'horizon'], ['carrier', 'ark'], ['dreadnought', 'colossus']]) {
@@ -213,7 +213,7 @@ assert.equal(C.STRATEGIC_SUPERCARRIER_TIER.rank, 6);
 assert.equal(C.STRATEGIC_SUPERCARRIER_TIER.fighters, Infinity);
 assert.equal(C.STRATEGIC_SUPERCARRIER_TIER.auxiliary, Infinity);
 assert.deepEqual([...C.STRATEGIC_SUPERCARRIER_TIER.escorts], Array(5).fill(Infinity));
-assert.equal(S.CAPITAL_AVAILABLE.some(hull => C.rankOf(hull) === 6), false);
+assert.equal(S.CAPITAL_AVAILABLE.filter(hull => C.rankOf(hull) === 6).length, 1);
 // A maximally filled old mixed carrier loadout retains all stable IDs.
 {
   const s = state('ark');
@@ -224,4 +224,136 @@ assert.equal(S.CAPITAL_AVAILABLE.some(hull => C.rankOf(hull) === 6), false);
   assert.equal(C.wingCount(clean.hulls.ark.wing, 'interceptor'), 6);
   assert.equal(C.wingCount(clean.hulls.ark.wing, 'recon'), 6);
 }
-console.log('PASS separate allocations, legacy auxiliary wing ID preservation, dormant strategic supercarrier policy');
+console.log('PASS separate allocations, legacy auxiliary wing ID preservation, strategic supercarrier policy');
+
+{
+  const s = state('ark');
+  for (const ref of ['horizon','resolute','sentinel','bastion']) s.flags.capitalFleet.owned[ref] = { owned: true };
+  const funds = s.credits;
+  assert.ok(C.assignEscort(s,'horizon','ark').ok);
+  assert.ok(C.assignEscort(s,'resolute','horizon').ok);
+  assert.ok(C.assignEscort(s,'sentinel','resolute').ok);
+  assert.ok(C.assignEscort(s,'bastion','ark').ok);
+  assert.ok(C.commissionFighter({ ...s, owned: ['atlas'] }, 'horizon', 'atlas').ok);
+  s.owned = ['atlas'];
+  C.keepDamage(s,'horizon',{core:.7});
+  const before = clone(C.capitalCommand(s).hulls.horizon);
+  assert.ok(C.setEscortStowed(s,'horizon',true).ok);
+  assert.deepEqual(C.sailingEscorts(s).map(e=>e.id), ['bastion']);
+  assert.deepEqual(C.transportedEscortRefs(s), ['bastion'], 'ordinary carrier cannot transport stowed hulls');
+  assert.deepEqual(C.collectStoredCommandRefs(C.capitalCommand(s),'ark'), ['horizon','resolute','sentinel','bastion']);
+  assert.deepEqual(C.capitalCommand(s).hulls.horizon,before);
+  assert.equal(C.escortCommander(C.capitalCommand(s),'sentinel'),'resolute');
+  assert.equal(C.escortRoom(s).find(x=>x.rank===3).used,1,'held assignment still occupies its class slot');
+  assert.equal(C.setEscortStowed(s,'ark',true).ok,false,'not an assignment');
+  assert.equal(C.setEscortStowed({...s,armada:{hot:true}},'horizon',false).ok,false);
+  const saved = upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,owned:s.owned,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'space'})),VEH);
+  assert.ok(C.escortStowed(C.capitalCommand(saved),'horizon'));
+  assert.deepEqual(C.sailingEscorts(saved).map(e=>e.id),['bastion']);
+  assert.ok(C.setSquadronStowed(saved,'ark',true).ok);
+  assert.deepEqual(C.sailingEscorts(saved),[]);
+  assert.ok(C.setSquadronStowed(saved,'ark',false).ok);
+  assert.deepEqual(C.sailingEscorts(saved).map(e=>e.id),['horizon','resolute','sentinel','bastion']);
+  assert.deepEqual(C.capitalCommand(saved).hulls.horizon,before);
+  assert.equal(saved.credits,funds);
+}
+{
+  // The future carrier storage traversal is metadata-only and excludes a remote subtree.
+  const links = Array.from({ length: 2048 },(_,i)=>({ ship:i+1,commander:'carrier',stowed:true }));
+  links.push({ship:'remote',commander:'carrier',stowed:true},{ship:4000,commander:'remote'});
+  assert.equal(C.collectStoredCommandRefs({links},'carrier',ref=>ref!=='remote').length,2048);
+  assert.equal(C.collectStoredCommandRefs({links},'carrier').length,2050);
+}
+console.log('PASS persistent stowed command branches, unchanged allocations, same-orbit transport and 2,048 stored reference traversal');
+
+{
+  // Pure boarding-route contract is independent of the unavailable future native berth.
+  const carrier='sovereign-carrier', fleet={owned:{[carrier]:{owned:true},horizon:{owned:true},sentinel:{owned:true},wayfarer:{owned:true}}};
+  const rank=id=>({[carrier]:6,horizon:3,sentinel:1,wayfarer:1})[id]||0;
+  const command={links:[{ship:'horizon',commander:carrier,stowed:true},{ship:'sentinel',commander:'horizon'}]};
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'sentinel',rank),true);
+  assert.equal(C.strategicBoardingRoute(fleet,command,'sentinel',carrier,rank),true);
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'wayfarer',rank),false);
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,42,rank),false);
+  assert.equal(C.strategicBoardingRoute(fleet,command,'sentinel','horizon',rank),false);
+  fleet.owned.horizon.zone='habes-orbit';
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'sentinel',rank),false,'remote intermediate parent breaks docking route');
+  delete fleet.owned.horizon.zone;
+  fleet.owned.sentinel.zone='habes-orbit';
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'sentinel',rank),false);
+  assert.equal(C.strategicBoardingOffer(state('sentinel'),carrier).ok,false,'no dormant boarding activation');
+}
+console.log('PASS dormant strategic boarding route, ownership, locality and nested return policy');
+{
+  const s=state('ark');
+  s.flags.capitalFleet.owned.sentinel={owned:true};
+  const escort=C.buyEscort(s,'horizon',yard).id;
+  assert.ok(C.assignEscort(s,escort,'ark').ok);
+  assert.ok(C.assignEscort(s,'sentinel',escort).ok);
+  assert.ok(C.setEscortStowed(s,escort,true).ok);
+  assert.equal(C.vesselKit(C.capitalCommand(s),escort).zone,'space');
+  const refs=C.transportedEscortRefs(s);
+  assert.deepEqual(refs,[]);
+  assert.ok(S.relocateCapital(s,'habes-orbit',refs));
+  C.relocateEscortMoorings(s,'space','habes-orbit',refs);
+  assert.equal(C.vesselKit(C.capitalCommand(s),escort).zone,'space');
+  assert.equal(S.capitalStoredLocation(s,'sentinel'),'space');
+  assert.equal(C.setEscortStowed(s,escort,false).ok,false,'held numeric parent is not teleported by ordinary passage');
+  assert.deepEqual(C.sailingEscorts(s),[]);
+  s.zone='habes-orbit';
+  const save=upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'habes-orbit'})),VEH);
+  assert.equal(C.setEscortStowed(save,escort,false).ok,false,'physical hold survives reload');
+  assert.ok(S.relocateCapital(save,'space',[]));
+  assert.ok(C.setEscortStowed(save,escort,false).ok);
+  assert.deepEqual(C.sailingEscorts(save).map(e=>e.id),[escort,'sentinel']);
+}
+console.log('PASS held numeric escort and nested canonical child remain at their physical orbit through ordinary passage and reload');
+
+{
+  const carrier='sovereign-carrier',s=state('colossus',1e9);
+  for(const id of Object.keys(CAPITAL_HULLS))if(id!==carrier)s.flags.capitalFleet.owned[id]={owned:true};
+  assert.ok(S.buyCapital(s,carrier,yard).ok);
+  assert.equal(C.rankOf(S.activeCapital(s)),6);
+  const lower=Object.keys(CAPITAL_HULLS).filter(id=>id!==carrier);
+  for(const id of lower)assert.ok(C.assignEscort(s,id,carrier).ok);
+  // Newly purchased numeric escorts retain their own identities and are initially stored.
+  for(let i=0;i<64;i++)assert.ok(C.buyEscort(s,['sentinel','resolute','horizon','ark','colossus'][i%5],yard).ok);
+  assert.equal(C.capitalCommand(s).escorts.length,64);
+  for(let i=0;i<64;i++){assert.ok(C.buyFighter(s,carrier,'interceptor',yard).ok);assert.ok(C.buyFighter(s,carrier,'freighter',yard).ok);}
+  assert.equal(C.capitalCommand(s).hulls[carrier].wing.length,128);
+  assert.deepEqual(C.sailingEscorts(s),[]);
+  assert.ok(C.assignEscort(s,'sentinel','resolute').ok);
+  C.keepDamage(s,'sentinel',{core:.7});const before=C.capitalCommand(s).hulls.sentinel;
+  const refs=C.transportedEscortRefs(s);
+  assert.equal(refs.length,79);
+  assert.ok(S.relocateCapital(s,'habes-orbit',refs));
+  assert.ok(C.relocateEscortMoorings(s,'space','habes-orbit',refs));
+  assert.ok(lower.every(id=>S.capitalStoredLocation(s,id)==='habes-orbit'));
+  assert.ok(C.capitalCommand(s).escorts.every(row=>row.zone==='habes-orbit'));
+  assert.equal(C.escortCommander(C.capitalCommand(s),'sentinel'),'resolute');
+  const saved=upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'habes-orbit'})),VEH);
+  assert.equal(C.capitalCommand(saved).escorts.length,64);
+  assert.equal(C.capitalCommand(saved).hulls[carrier].wing.length,128);
+  assert.deepEqual(C.capitalCommand(saved).hulls.sentinel,before);
+  assert.equal(saved.credits,s.credits);
+  assert.ok(C.setSquadronStowed(saved,carrier,false).ok);
+  assert.equal(C.sailingEscorts(saved).length,78,'child retains its individual stored status');
+  assert.ok(C.setSquadronStowed(saved,'resolute',false).ok);
+  assert.equal(C.sailingEscorts(saved).length,79);
+  assert.ok(C.setSquadronStowed(saved,carrier,true).ok);
+  assert.deepEqual(C.sailingEscorts(saved),[]);
+}
+console.log('PASS Tier VI purchase, unlimited ledger with 79 lower-capital assignments and 128 craft, transport, nested hold/deploy and Format-2 persistence');
+
+{
+  const s=state('ark');s.flags.capitalFleet.owned.sentinel={owned:true};s.owned=['kestrel'];s.ship='kestrel';s.mode='foot';
+  assert.ok(C.commissionFighter(s,'ark','kestrel').ok);
+  const id=C.commissionedFighter(s,'kestrel').fighter.id;
+  s.vehicles=[{owned:true,parked:true,zone:'space',type:'kestrel',hull:73,hullMax:100}];
+  assert.ok(C.moveParkedShuttle(s,'sentinel').ok);
+  assert.deepEqual(C.commissionedFighter(s,'kestrel'),{ref:'sentinel',fighter:{id,k:'superiority',craft:'kestrel',hp:.73}});
+  assert.ok(C.moveParkedShuttle(s,'ark').ok);
+  const save=upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,owned:s.owned,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'space'})),VEH);
+  assert.deepEqual(C.commissionedFighter(save,'kestrel'),{ref:'ark',fighter:{id,k:'superiority',craft:'kestrel',hp:.73}});
+}
+console.log('PASS same personally parked commissioned shuttle transfers with updated hull damage and stable ID through Continue');
