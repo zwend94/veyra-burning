@@ -121,6 +121,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/handoffs/ASSET_BATCHES_HANDOFF.md](handoffs/ASSET_BATCHES_HANDOFF.md) — asset batches of 2026-12-30: what is ready, how to integrate and how to make the next one.
 - [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
+- [docs/METROPOLITAN_INVENTORY.md](METROPOLITAN_INVENTORY.md) — read-only register of metropolitan districts, storefronts, interiors, merchants, transit stops and placeholders, classified by functionality and priority, with the opening route first.
 - [docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md](handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) — handoff for Market Rise, the Arrivals Walk and the city beneath the districts (#452): state, code map, decisions, evidence and next steps.
 - [docs/archive/MEMORY_RETENTION_RELEASE.md](archive/MEMORY_RETENTION_RELEASE.md) — verified retention release subset (archived evidence).
 - [docs/archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md](archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md) — mobile notification lane correction (archived evidence).
