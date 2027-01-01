@@ -2567,7 +2567,7 @@ Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
 # Halden infrastructure navigation — PR #697, 2027-01-01
 
-Draft exact candidate `4611779` on main `4221716` fixes the supported Halden pad-to-Concord navigation gap and composes existing lower, upper and rooftop quarter routes with the existing lift authority. It does not add or replace shops, NPC behavior, assets, narrative or save fields.
+Draft exact runtime candidate `4611779` on main `4221716` fixes the supported Halden pad-to-Concord navigation gap and composes existing lower, upper and rooftop quarter routes with the existing lift authority. It does not add or replace shops, NPC behavior, assets, narrative or save fields.
 
 Matched software-Chromium captures preserve the same fixed Halden camera and player position `(284,0,160)`:
 
