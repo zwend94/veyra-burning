@@ -9,6 +9,13 @@
 
 # Changelog
 
+## Unreleased: finished ground, walls and market goods
+- The five Concord Road neighbourhoods, the Dominion Quarter, the Footings, the drains and the sealed halls have real paving, brick, stone and damp in place of flat colour. Concord Road's shops have their names over the door and its trees have leaves.
+- The Silt's dredging works can be seen again by anyone standing in it: the wheel, the sorting belts, the vats, the lift and the walks. They were hidden whenever you were at ground level there.
+- Kharuun's outer towns and the Forgotten Reach have block walls with footings, copings and buttresses, and ribbed sheet roofs.
+- Market stalls on the Driftmarket carry trays of produce, jars and bolts of cloth, Sevenbridge's kiosks are open for trade, and packing cases everywhere have boards, bands and labels.
+- The paper screens at Seven Kettles and the hull plates at Cobb's Spares are no longer blank panels.
+
 ## Unreleased: living ground on every world
 - Trees, palms, bushes, flowers and ground plants on Kharuun, Chandra, Habes, Corrowmere and Elyndra are grown from the shared plant kit, with leaves and petals, in each world's own kinds. The balls, cones and blades that stood in for them are gone ([before and after](docs/asset-fidelity/planting/habes-corrowmere.jpg)).
 - Grass, moss and low flowers now cover open ground round you and keep off roads, floors and buildings. They are never in the way.

@@ -1,3 +1,17 @@
+## Finished ground, walls and goods, 2026-12-31
+
+Part 6 of the visual overhaul, built on part 1. Headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU, and no frame rate is claimed.
+
+- Same four cameras at each arrival point, main on the left: [the city and below](docs/asset-fidelity/worlds/city.jpg) (Kettle Row, Lampwright Row, the Tacet Ministry, the Footings, the Silt, Culvert Cross) and [beyond it](docs/asset-fidelity/worlds/beyond.jpg) (Redscar, the Reach, Irongrave, the Driftmarket, Sevenbridge, Seven Kettles).
+- `tests/silt.cjs` plays its three jobs to the end by input, and now checks that the works are in sight from the ground.
+
+Audited and left, with the reason:
+
+- Chandra's watershed hamlet keeps its plain dark houses: the owner has since chosen a new look for all of Chandra, which belongs to the next task.
+- Elyndra's court columns repeat by design and already come from its stone set.
+- Two plain gold cases by the Glassmere pad, the dim Zenith arrival hall and the glowing port box in the Spindle hub are still to do.
+- The Driftmarket's and Earshot's glowing gold boxes are salvage and smuggled goods: the glow marks them as things to find.
+
 ## Planting and ground cover, 2026-12-31
 
 Part 1 of the visual overhaul. Evidence is a headless Chromium with software rendering plus Node tests: no phone, tablet or hardware GPU was used, and no frame rate is claimed.

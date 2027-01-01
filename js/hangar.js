@@ -112,6 +112,8 @@ function terminals() {
       k.box(x + Math.sin(yaw) * .1, y + 1.3, z + Math.cos(yaw) * .1, .92, .56, .1, 0x24262e, o);
       k.box(x + Math.sin(yaw) * .16, y + 1.3, z + Math.cos(yaw) * .16, .78, .42, .02, 0xffa53d, { ry: yaw, glow: 2 });
       k.box(x, y + 1.7, z, .5, .06, .06, 0x2f8f8a, { ry: yaw, glow: 3 });
+      // the back people walk up behind: a riveted plate, four cooling slats and the conduit to the pad
+      { const sn = Math.sin(yaw), cs = Math.cos(yaw), at = (u, h, q, w, hh, d, c, e = {}) => k.box(x + sn * q + cs * u, y + h, z + cs * q - sn * u, w, hh, d, c, { ...o, ...e }); at(0, 1.3, .04, .84, .48, .03, 0x59636e); for (let i = 0; i < 4; i++) at(-.16, 1.16 + i * .09, .02, .42, .035, .03, 0x15171c); at(.26, 1.3, .02, .18, .3, .03, 0xc9973f); at(.26, 1.3, 0, .1, .04, .03, 0x15171c); at(0, .62, -.19, .09, 1, .07, 0x3a4450); }
       if (!boxes.has(zn)) boxes.set(zn, []);
       boxes.get(zn).push({ x0: x - .5, x1: x + .5, y0: y, y1: y + 1.6, z0: z - .5, z1: z + .5 });
       const lit = new THREE.Mesh(k.litGeo(), mats.lit), glow = new THREE.Mesh(k.glowGeo(), mats.glow); lit.receiveShadow = true; pl.group?.userData.far?.push(lit, glow);

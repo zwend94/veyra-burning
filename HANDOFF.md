@@ -1,5 +1,15 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Visual overhaul, part 6: every other world, 2026-12-31
+
+Branch `feature/visual-overhaul-6-worlds`, draft PR, built on part 1 (`feature/visual-overhaul-1-vegetation`); merge that first.
+
+- Surfaces come from the city's own material (`urban.js`), one look each in `js/metro.js`, `js/silt.js`, `js/footings.js`, `js/deeplevels.js`, `js/interiors.js` and per neighbourhood in `js/concord-rows.js`. `js/silt.js` `builder(def, look, surfaces)` maps a colour to a surface family.
+- `js/kh-baked-walls.js` draws a plain solid box as a desert building. `js/cargo-dress.js` draws packing cases and stall goods with a place's own builder. Neither collides, takes a random number or costs a draw.
+- `js/deeps.js`: the Undercroft skipped every other place whenever the camera was low and within 420 m, which hid the Silt next door from anyone in it. It now skips them only from between its own walls.
+- New `veyra` habitat in `js/natural-habitats.js` for city trees and planters.
+- Left as they are, with the reason, in [QA](QA_REPORT.md#finished-ground-walls-and-goods-2026-12-31).
+
 ## Visual overhaul, part 1: planting and ground cover, 2026-12-31
 
 Branch `feature/visual-overhaul-1-vegetation`, draft PR, not merged or deployed. First of several parts of the owner's visual and interface overhaul (planting; Zenith's exterior; live displays; cockpits and mobile HUD; capital bridges; then the remaining worlds). Each part is its own branch from main and can merge in any order.
