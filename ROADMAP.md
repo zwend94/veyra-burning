@@ -138,3 +138,5 @@ The Uncounted Run now has an optional actual Ashwater medical supply collection 
 Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage.
 
 Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.
+
+P0 mobile helm layout candidate: verified existing Tier V and VI portrait panel overlap in all three piloting views, independent of Sovereign assets. Preserve 40 px hit areas, complete combat controls, clear center and safe-area bounds; actual corrected portrait/landscape software-profile acceptance passed, final required gate and physical-device evidence remain.

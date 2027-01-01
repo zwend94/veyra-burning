@@ -35,6 +35,7 @@ LIST.push(['node-capital-helm-seat','capital-helm-seat.mjs'],['node-capital-comb
  ['capital-helm-occupancy-desktop','capital-helm-occupancy.cjs','desktop','sentinel','240'],
  ['capital-helm-occupancy-phone','capital-helm-occupancy.cjs','phone','eternity','240'],
  ...['desktop','phone'].map(profile=>['capital-combat-views-'+profile,'capital-combat-views.cjs',profile,'240']));
+LIST.push(['capital-combat-views-portrait-phone','capital-combat-views.cjs','phone','portrait','240']);
 LIST.push(...['desktop','phone'].flatMap(profile => [
   ['capital-spatial-helm-' + profile, 'capital-spatial-helm.cjs', profile, '240'],
   ['flight-vector-' + profile, 'flight-vector.cjs', profile, '240'],
