@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: a71c5f1ec795d8617fa53af60c4dac7afe62a092
+          ref: a4eed155a8f67f346f6d0c5212a4ffb3f7fc655f
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -42,8 +42,8 @@ jobs:
         run: |
           set -o pipefail
           git log -1 --format='%H %T'
-          test "$(git rev-parse HEAD)" = "a71c5f1ec795d8617fa53af60c4dac7afe62a092"
-          test "$(git rev-parse HEAD^{tree})" = "3d9b0afd00441dc12a5d806ad1fa667590e0c638"
+          test "$(git rev-parse HEAD)" = "a4eed155a8f67f346f6d0c5212a4ffb3f7fc655f"
+          test "$(git rev-parse HEAD^{tree})" = "8bb1e7d7007ed9c36a200c26283fd0aebb0d1223"
           case '${{ matrix.route }}' in
             portal) node tests/shop-portal-browser.cjs ${{ matrix.profile }} 2>&1 | tee halden-688.log ;;
             counters) node tests/shop-accessibility-browser.cjs ${{ matrix.profile }} 2>&1 | tee halden-688.log ;;
