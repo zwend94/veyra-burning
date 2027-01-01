@@ -1,0 +1,57 @@
+name: Review-only performance 170 baseline
+on:
+  push:
+    branches: [dot/review-performance-170-baseline]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [phone, desktop]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e050ade2eee19c57e40d76f1e3860d2e0c2609fd
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "${{ steps.pw.outputs.cache-hit }}" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact baseline unforced memory and staged transitions
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          git log -1 --format='commit %H tree %T'
+          node - <<'NODE'
+          const {open,rendererName}=require('./tests/lib.cjs');
+          const assert=require('node:assert/strict');
+          (async()=>{const phone=process.env.PROFILE==='phone';
+           const [b,p]=await open(phone?{w:844,h:390,touch:true,tap:true,freePointer:true}:{w:960,h:540,freePointer:true});
+           try{
+           const cdp=await p.context().newCDPSession(p),mib=x=>Number.isFinite(x)?+(x/1048576).toFixed(2):null,rows=[];
+           const sample=async name=>{await p.waitForTimeout(450);await p.sim(.2,1/30);await p.evaluate(()=>VB.draw());const h=await cdp.send('Runtime.getHeapUsage');
+           const metrics=await p.evaluate(()=>{let all=new Set(),regions=[];for(const n of VB.scene.children){let bytes=0,geos=0;let seen=new Set();n.traverse(o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);geos++;for(const a of [...Object.values(o.geometry.attributes),o.geometry.index,o.instanceMatrix,o.instanceColor]){const buf=(a?.array??a?.data?.array)?.buffer;if(buf&&!all.has(buf)){all.add(buf);bytes+=buf.byteLength;}}}});if(bytes)regions.push([n.name||n.type,n.visible,Math.round(bytes/10485.76)/100,geos]);}
+           const r=VB.renderer.info,resource=VB.graphicsResources(),m=performance.memory, pos=VB.P.pos.toArray();return {quality:VB.G.quality,zone:VB.G.zone,place:VB.G.last,mode:VB.G.mode,pos,draws:r.render.calls,triangles:r.render.triangles,geometries:r.memory.geometries,textures:r.memory.textures,programs:r.programs.length,heapMiB:m?Math.round(m.usedJSHeapSize/10485.76)/100:null,sceneRoots:regions.sort((a,b)=>b[2]-a[2]).slice(0,12),gpuEstimateMiB:Object.fromEntries(Object.entries(resource.estimatedBytes).map(([k,v])=>[k,Math.round(v/10485.76)/100]))};}); rows.push({name,...metrics,cdpUsedMiB:mib(h.usedSize),cdpBackingMiB:mib(h.backingStorageSize),cdpEmbedderMiB:mib(h.embedderHeapUsedSize)});console.log('UNFORCED '+JSON.stringify(rows.at(-1)));assert.equal(metrics.quality,0);assert(metrics.draws>0);assert(metrics.heapMiB===null||metrics.heapMiB<=(phone?260:245),'existing JS heap cap');return metrics};
+           await p.startHalden();await p.evaluate(()=>{VB.G.quality=0;VB.remake();});await sample('Halden entry');
+           const before=await p.evaluate(()=>VB.P.pos.toArray());if(phone){const r=await p.locator('#tl-stick').boundingBox();const x=r.x+r.width/2,y=r.y+r.height*.55;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await p.sim(.8,1/30);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{await p.keyboard.down('KeyW');await p.sim(.8,1/30);await p.keyboard.up('KeyW');}
+           const walk=await sample('Halden ordinary walk');console.log('ORDINARY_WALK '+Math.hypot(walk.pos[0]-before[0],walk.pos[2]-before[2]));assert(Math.hypot(walk.pos[0]-before[0],walk.pos[2]-before[2])>.2);
+           for(const [id,zone] of [['ashwater','kharuun'],[null,'elyndra'],['chandra-sevenbridge','chandra'],['glassmere','habes'],['cinder','space'],['halden','city']]){await p.evaluate(async ([id,zone])=>{const pl=VB.G.places.find(q=>id?q.id===id:q.zone===zone);if(!pl)throw Error('missing place '+id);await VB.spawnAt(pl.id,pl.zone);},[id,zone]);await p.settleScene();const r=await sample('staged '+zone);assert.equal(r.zone,zone);}
+           assert.equal(p.errs.length,0);console.log('RENDERER '+await rendererName(p));await cdp.send('HeapProfiler.collectGarbage');const h=await cdp.send('Runtime.getHeapUsage');console.log('FORCED_GC_SECONDARY '+JSON.stringify({used:mib(h.usedSize),backing:mib(h.backingStorageSize),embedder:mib(h.embedderHeapUsedSize)}));
+           }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exit(1);});
+          NODE
