@@ -35,6 +35,7 @@ LIST.push(['node-capital-helm-seat','capital-helm-seat.mjs'],['node-capital-comb
  ['capital-helm-occupancy-desktop','capital-helm-occupancy.cjs','desktop','sentinel','240'],
  ['capital-helm-occupancy-phone','capital-helm-occupancy.cjs','phone','eternity','240'],
  ...['desktop','phone'].map(profile=>['capital-combat-views-'+profile,'capital-combat-views.cjs',profile,'240']));
+LIST.push(['capital-combat-views-portrait-phone','capital-combat-views.cjs','phone','portrait','240']);
 LIST.push(...['desktop','phone'].flatMap(profile => [
   ['capital-spatial-helm-' + profile, 'capital-spatial-helm.cjs', profile, '240'],
   ['flight-vector-' + profile, 'flight-vector.cjs', profile, '240'],
@@ -49,7 +50,7 @@ LIST.push(...['desktop','phone'].map(profile => ['fleet-commissioning-' + profil
 LIST.push(...['desktop','phone'].map(profile => ['fleet-hangar-' + profile, 'fleet-hangar.cjs', profile, '240']));
 LIST.push(['node-capital-battle-stations', 'capital-battle-stations.mjs']);
 LIST.push(['node-military-operations', 'military-operations.mjs'], ['node-kharuun-operation', 'kharuun-operation.mjs'], ['node-kharuun-waterline-render', 'kharuun-waterline-render.mjs'], ['kharuun-waterline-render-visual-phone', 'kharuun-waterline-render-visual.cjs', 'phone', '240'], ['kharuun-waterline-departure', 'kharuun-operation.cjs', '', '240'], ['kharuun-waterline-armor', 'kharuun-operation-armor.cjs', '', '240']);
-LIST.push(['kharuun-waterline-departure-phone', 'kharuun-operation.cjs', 'phone', '240'], ['kharuun-waterline-armor-phone', 'kharuun-operation-armor.cjs', 'phone', '240'], ...['desktop','phone'].flatMap(profile => [['kharuun-waterline-air-' + profile,'kharuun-operation-air-navigation.cjs',profile,'240'],['kharuun-waterline-return-' + profile,'kharuun-operation-return.cjs',profile,'240'],['kharuun-waterline-orbit-play-' + profile,'kharuun-operation-orbit-play.cjs',profile,'300'],['kharuun-waterline-full-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full'],['kharuun-waterline-grand-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full','grand']]));
+LIST.push(['kharuun-waterline-departure-phone', 'kharuun-operation.cjs', 'phone', '240'], ['kharuun-waterline-armor-phone', 'kharuun-operation-armor.cjs', 'phone', '240'], ...['desktop','phone'].flatMap(profile => [['kharuun-waterline-air-' + profile,'kharuun-operation-air-navigation.cjs',profile,'240'],['kharuun-waterline-return-' + profile,'kharuun-operation-return.cjs',profile,'240'],['kharuun-waterline-orbit-play-' + profile,'kharuun-operation-orbit-play.cjs',profile,'300'],['kharuun-waterline-full-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full'],['kharuun-waterline-grand-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full','grand'],['kharuun-waterline-independent-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full','independent']]));
 LIST.push(['node-kharuun-operation-frigate', 'kharuun-operation-frigate.mjs'],
   ...['desktop', 'phone'].map(profile => ['kharuun-waterline-capital-' + profile, 'kharuun-operation-capital.cjs', profile, '240']));
 LIST.push(['node-playtest-funding', 'playtest-funding.mjs'], ['node-starting-credits','starting-credits.mjs'], ['starting-credits-default-desktop','starting-credits-browser.cjs'], ['starting-credits-custom-phone','starting-credits-browser.cjs','phone','custom'], ['starting-credits-zero-desktop','starting-credits-browser.cjs','zero'], ['node-playtest-ordinary-funding', 'playtest-ordinary-funding.mjs'], ['fleet-playtest', 'fleet-playtest.cjs', '', '300'], ['fleet-playtest-ordinary-desktop', 'fleet-playtest-ordinary.cjs', '', '300'], ['fleet-playtest-ordinary-phone', 'fleet-playtest-ordinary.cjs', 'phone', '300']);
@@ -123,11 +124,12 @@ LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehi
 // Each fixture owns the required preceding class, then buys and boards the named hull.
 const capitalBoardingHulls = [
   'pathfinder', 'aegis', 'ascendant', 'imperium', 'sanctuary', 'ark',
-  'citadel', 'colossus', 'dominion', 'eternity',
+  'citadel', 'colossus', 'dominion', 'eternity', 'sovereign-carrier',
 ];
 LIST.push(...capitalBoardingHulls.map(hull => [
-  'capital-board-' + hull, 'capital-large.cjs', 'desktop', hull,
+  'capital-board-' + hull, 'capital-large.cjs', 'desktop', hull, ...(hull==='sovereign-carrier'?['360']:[]),
 ]));
+LIST.push(['capital-board-sovereign-carrier-phone','capital-large.cjs','phone','sovereign-carrier','360']);
 LIST.push(['node-vehicle-capital-fidelity','vehicle-capital-fidelity.mjs']);
 LIST.push(['node-transport','transport.mjs'],['node-transport-lifecycle','transport-lifecycle.mjs'],['transport','transport.cjs'],['transport-city','transport-city.cjs'],['transport-fly','transport-fly.cjs'],['transport-touch','transport-touch.cjs','', '300']);
 LIST.push(['vehicle-visual-fidelity-desktop','vehicle-visual-fidelity.cjs','desktop','300'],['vehicle-visual-fidelity-phone','vehicle-visual-fidelity.cjs','phone','300']);
