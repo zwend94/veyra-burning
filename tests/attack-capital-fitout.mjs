@@ -8,6 +8,9 @@ const {THREE,G,V3,scratchKits}=await imp('core.js');
 const {buildCapital}=await imp('capitals.js');
 const {hullProbe,builderName}=await imp('capital-hulls.js');
 const {CAPITAL_HULLS}=await imp('capital-catalog.js');
+const state=await imp('capital-state.js');
+const {capitalProfile,rankOf}=await imp('capital-command.js');
+const {capitalSkipHulls}=await imp('capital-roadmap.js');
 const {ATTACK_CAPITAL_DEFS,applyAttackCapitalRole,applyAttackCapitalMounts,buildAttackCapitalFitout}=await imp('attack-capital-fitout.js');
 const {addProvider,groundAt,solid,moveBody}=await imp('world.js');
 const {captainHelmLayout,captainHelmPose}=await imp('capital-viewport.js');
@@ -28,9 +31,29 @@ for(const pair of groups.values()){
 const p={rank:2,speed:1,turn:1,toughness:1,shield:1,aim:1,reach:1,heavy:1,flak:1};
 assert.strictEqual(applyAttackCapitalRole('sentinel',p),p);
 for(const d of defs){
+ assert.ok(d.plan.rooms.includes('quarters')&&d.plan.rooms.at(-1)==='bridge',d.id+' crew rest and forward bridge');
+ if(d.rank>=4)assert.ok(d.plan.rooms.includes('shuttlebay')&&d.plan.rooms.includes('operations'),d.id+' hangar and operations');
  const modified=applyAttackCapitalRole(d.id,p);
  for(const [k,v] of Object.entries(d.combat))assert.equal(modified[k],p[k]*v);
  assert.equal(p.speed,1);assert.equal(modified.rank,p.rank);
+}
+if(registeredOnly){
+ const campaign={flags:{},credits:1_000_000_000},yard={id:'zenith',zone:'space'};
+ const skip=new Map(capitalSkipHulls().map(row=>[row.id,row]));
+ for(const d of defs){
+  assert.equal(rankOf(d.id),d.rank);assert.equal(state.capitalLockerCapacity(d.id),d.lockerSlots);
+  assert.equal(state.capitalWarehouseRoom(campaign,d.id),d.warehouseSlots);
+  assert.deepEqual(skip.get(d.id),{id:d.id,class:d.tier,range:d.skip[0],energyPerUnit:d.skip[1],unitsPerMinute:d.skip[2]});
+  const role=capitalProfile(d.id);
+  for(const [k,v] of Object.entries(d.combat))assert.equal(role[k],v,d.id+' authoritative profile '+k);
+  const price=campaign.credits,offer=state.buyCapital(campaign,d.id,yard);
+  assert.ok(offer.ok,d.id+' purchase '+offer.why);assert.equal(campaign.credits,price-d.price);
+  assert.equal(state.activeCapital(campaign),d.id);
+  assert.ok(!state.buyCapital(campaign,d.id,yard).ok,d.id+' duplicate purchase');
+ }
+ for(const d of defs){assert.ok(state.deployCapital(campaign,d.id,yard),d.id+' independently deployable');assert.equal(state.activeCapital(campaign),d.id);}
+ const restored=state.cleanCapitalFleet(JSON.parse(JSON.stringify(campaign.flags.capitalFleet)));
+ assert.equal(Object.keys(restored.owned).length,40);assert.equal(restored.active,defs.at(-1).id);
 }
 const stations=[{id:'native-station'}];assert.strictEqual(applyAttackCapitalMounts(defs[0].id,stations),stations);
 let Ship;
@@ -60,7 +83,7 @@ for(const d of defs){
  const registered=Object.hasOwn(CAPITAL_HULLS,d.id);
  if(registeredOnly)assert.ok(registered,d.id+' not registered');
  counts[registered?'registered':'injected']++;
- const allQuality=d.planet==='veyra'||d.planet==='habes';
+ const allQuality=registeredOnly||d.planet==='veyra'||d.planet==='habes';
  let prior=0,env;
  for(const q of allQuality?[0,1,2,3]:[0]){
   let seen=0;

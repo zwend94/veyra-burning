@@ -9,8 +9,8 @@ const worlds=F([
  F({planet:'habes',maker:'Habesian private yards',style:'crescent',regions:'mid-rim ascendancy',color:[0x4e8176,0xf0dec1,0x2c3c37,0xd9b85f,0xffd894,0xfff3d3],names:[['Jade Courier','Gilt Sentinel'],['Amber Laurel','Ivory Bastion'],['Pearl Sceptre','Crown Vigil'],['Consortium Dawn','Emerald Citadel']]})
 ]);
 const tiers=F([
- F({tier:'frigate',rank:2,length:430,beam:174,price:475000,berths:3,upkeep:1250,locker:72,range:24,energy:3,speed:6,rooms:[['quarters','operations','bridge'],['workshop','medbay','bridge']]}),
- F({tier:'cruiser',rank:3,length:660,beam:238,price:975000,berths:5,upkeep:2200,locker:100,range:34,energy:5,speed:5,rooms:[['observatory','operations','quarters','workshop','bridge'],['cargo','reactor','medbay','quarters','bridge']]}),
+ F({tier:'frigate',rank:2,length:430,beam:174,price:475000,berths:3,upkeep:1250,locker:72,range:24,energy:3,speed:6,rooms:[['quarters','operations','bridge'],['workshop','medbay','quarters','bridge']]}),
+ F({tier:'cruiser',rank:3,length:660,beam:238,price:975000,berths:5,upkeep:2200,locker:100,range:34,energy:5,speed:5,rooms:[['observatory','operations','quarters','workshop','bridge'],['cargo','reactor','workshop','medbay','quarters','bridge']]}),
  F({tier:'carrier',rank:4,length:980,beam:336,price:2050000,berths:9,upkeep:4700,locker:156,range:42,energy:6,speed:4,rooms:[['shuttlebay','operations','workshop','medbay','quarters','bridge'],['shuttlebay','cargo','reactor','medbay','quarters','operations','bridge']]}),
  F({tier:'dreadnought',rank:5,length:1530,beam:486,price:4150000,berths:15,upkeep:8250,locker:212,range:54,energy:8,speed:3,rooms:[['shuttlebay','operations','observatory','reactor','medbay','quarters','workshop','bridge'],['shuttlebay','cargo','reactor','medbay','quarters','galley','operations','bridge']]})
 ]);
@@ -34,6 +34,7 @@ export const ATTACK_CAPITAL_DEFS=F(Object.fromEntries(worlds.flatMap((world,w)=>
   profile:world.style+'-'+role.type+'-'+tier.tier,style:world.style,variant:role.type,
   length,beam,price:tier.price+20000*w+(r?Math.round(tier.price*.09):0),berths:tier.berths+r,
   upkeep:tier.upkeep+30*w+(r?Math.round(tier.upkeep*.14):0),lockerSlots:tier.locker+8*r,
+  warehouseSlots:rooms.includes('cargo')?tier.rank*40:0,
   maker:world.maker,role:role.role,handling:role.handling,deck:rooms.map(k=>({shuttlebay:'shuttle bay',medbay:'medical bay',operations:'operations centre',reactor:'engineering',bridge:'command bridge'}[k]||k)).join(', '),
   seed:plan.seed,plan,palette,station,combat:role.combat,skip:F([tier.range+r*2,tier.energy+r,tier.speed,world.regions])})];
 })))));

@@ -10,15 +10,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: f1bf8f212a1bad112e76aa858eff4aeb70de9f93
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Exact draft tree and native fitout witness
+      - name: Exact review tree and all 40 actual registry native fitouts
         run: |
           git rev-parse HEAD
-          node --check js/attack-capital-definitions.js
-          node --check js/attack-capital-art.js
-          node --check js/attack-capital-fitout.js
-          node tests/attack-capital-fitout.mjs
+          for file in js/attack-capital-{definitions,art,fitout}.js js/capital-{catalog,state,command,roadmap}.js js/capitals.js; do node --check "$file"; done
+          node tests/attack-capital-fitout.mjs --registered
