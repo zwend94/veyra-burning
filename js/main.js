@@ -15,7 +15,7 @@ import {applyCompactCityLOD} from './compact-city-lod.js';
 import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
-import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
+import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk, prepareCityStatics, archiveCityStatics, tickCityDetailMemory, ensureCityDetailVisible, ensureCityDetailsDrawn } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, setVeyraGlobePresentation, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
@@ -620,11 +620,13 @@ function resetPreludePilot() {
 }
 function respawn() { if (prologue.active) { prologue.retry(); lock(); return; } P.alive = true; P.hp = P.maxHp; P.since = 9; fleet.sweep(); clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { if (prologue.active) return prologue.retry(); const pl = recoveryPlace() || savedPlace(G.places, 'halden', 'city'); if (pl.zone !== G.zone) return spawnAt(pl.id, pl.zone); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
+// Rendering may rest only during the fully opaque part of a city archive restore.
+let cityRestoreCover = null;
 async function crossing(route) {
-  const v = G.veh, from = G.zone;
+  const v = G.veh, from = G.zone, session = G.flags;
   if (!route || zones.blocked(route.zone) || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
   G.crossing = true;
-  let faded = false;
+  let faded = false, restoringCity = false;
   try {
     // Wait for the world's code in flight, never behind a black screen.
     const ready = zones.prepare(route.zone);
@@ -633,6 +635,17 @@ async function crossing(route) {
     faded = await ui.fade(true, .35);
     // A respawn, landing or a different craft during the fade invalidates it.
     if (!faded || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
+    // Keep the existing fade boundary and yield between immutable city
+    // archive blocks. No city mesh is exposed until all bytes are restored.
+    if (route.zone === 'city') {
+      restoringCity = true;
+      const cover = {};
+      cityRestoreCover = cover;
+      try {
+        const restored = prepareCityStatics();
+        if (restored !== true && (!await restored || G.flags !== session || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
+      } finally { if (cityRestoreCover === cover) cityRestoreCover = null; }
+    }
     if (route.launchClamp != null) v.pos.y = route.launchClamp;
     const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
     e.z = 0;
@@ -660,6 +673,7 @@ async function crossing(route) {
     return true;
   } finally {
     G.crossing = false;
+    if (restoringCity && G.zone !== 'city') archiveCityStatics();
     if (faded) ui.fade(false, .7);
   }
 }
@@ -1288,7 +1302,26 @@ function lampTick() { const pl = active || placeHere(), at = onDeck(); let L = [
 // city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
 // Detail is hidden a little farther out than it is shown, so standing on the line cannot make it blink.
 const within = (o, d, reach) => d < (o.visible ? reach * 1.06 : reach);
-function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = within(m, d, m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = within(v.group, v.pos.distanceTo(c), 900); }
+function farTick() {
+  if (G.zone !== 'city') return; const c = cam.position;
+  for (const pl of G.places) {
+    if (pl.zone !== 'city' || !pl.group?.userData.far) continue;
+    const d = pl.pos.distanceTo(c), det = pl.group.userData.detail;
+    for (const m of pl.group.userData.far) {
+      const show=within(m,d,m===det?700:1100);
+      if(show&&m===det)ensureCityDetailVisible(m);
+      m.visible=show;
+    }
+  }
+  for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = within(v.group, v.pos.distanceTo(c), 900);
+  const airborne=G.mode==='auto'||G.mode==='fly',v=G.veh;
+  tickCityDetailMemory(c,{
+    ground:G.mode==='foot'||G.mode==='drive',
+    speed:(v?.vel??P.vel).length(),
+    flightBoost:airborne?v?.D.boost??0:0,
+    thermal:G.quality===0&&playing&&!prologue.active&&!campaignFilm.active&&!G.frozen,
+  });
+}
 let wasOpen = false;
 export function step(dt) {
   if (campaignFilm.active) { campaignFilm.update(dt,cam.aspect,reduceSceneMotion.matches); return; }
@@ -1361,12 +1394,23 @@ function relight(dt = 0) {
   footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors() || (G.mode === 'foot' && orbitFor(G.zone))) studioLight(); // a hangar bay is a lit room, not open sky
 }
 const sunC = new THREE.Color();
-const draw = () => deck.world(drawScene);
+const draw = () => {
+  // The original transition is already black. Avoid submitting invisible
+  // orbital geometry while the archive yields; gameplay step/timers continue.
+  // A cancelled or partially transparent fade always draws as before.
+  if (cityRestoreCover && G.crossing) {
+    const cover = document.querySelector('.fade');
+    if (cover?.classList.contains('on') && Number(getComputedStyle(cover).opacity) >= .999) return;
+  }
+  return deck.world(drawScene);
+};
 function drawScene() {
   syncWalkingPresentation(); // restore live presentation even during a modal/cinematic draw transition
   // Compact city LOD is tied to the actual render camera, including aerial
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
+  // Direct camera/Continue recovery must never submit a dormant attribute.
+  if(G.zone==='city'&&!preludeFilm)ensureCityDetailsDrawn();
   ownedCapital.updateDetail(cam.position, G.quality);
   orbitInteriors.update(G.places, G.zone, cam.position);
   renderer.info.reset();
