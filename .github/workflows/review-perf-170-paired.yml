@@ -1,22 +1,23 @@
-name: Review-only paired static city memory and lifecycle
+name: Review-only sequential same-runner city return
 on:
   push:
     branches: [dot/review-performance-170-paired]
 permissions:
   contents: read
 jobs:
-  paired:
+  sequential:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [desktop, phone]
-        revision: [control, candidate]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.revision == 'control' && 'e050ade2eee19c57e40d76f1e3860d2e0c2609fd' || '66d7cf2c350b77faf01e663e47966b71175bbbce' }}
+          ref: ${{ github.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'e050ade2eee19c57e40d76f1e3860d2e0c2609fd'
+          path: game
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -26,21 +27,30 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - run: |
+      - name: Prepare identical runner and browser once
+        working-directory: game
+        run: |
+          lscpu | grep -E '^CPU\(s\):|^Model name:' || true
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           if [ "${{ steps.pw.outputs.cache-hit }}" = true ]; then
             ./node_modules/.bin/playwright install-deps chromium
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Matched Low sample, exact render backing and ordinary recovery
-        env:
-          PROFILE: ${{ matrix.profile }}
-          VB_CITY_CONTROL: ${{ matrix.revision == 'control' && '1' || '0' }}
+          git fetch --depth=1 origin '66d7cf2c350b77faf01e663e47966b71175bbbce'
+          cp ../review/tests/review-static-city-sequential.cjs tests/render-lifecycle-static-city.cjs
+          test "$(git hash-object tests/render-lifecycle-static-city.cjs)" = 'ba110db165bb10fc485828e0277460fce86830d6'
+      - name: Sequential desktop control on same runner
+        working-directory: game
         run: |
           git log -1 --format='commit %H tree %T'
-          if [ "$VB_CITY_CONTROL" = 1 ]; then
-            curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/66d7cf2c350b77faf01e663e47966b71175bbbce/tests/render-lifecycle-static-city.cjs -o tests/render-lifecycle-static-city.cjs
-          fi
-          test "$(git hash-object tests/render-lifecycle-static-city.cjs)" = '4ed043c9fc044aa2edfe0369d8c236f5766cf17f'
-          node tests/render-lifecycle-static-city.cjs "$PROFILE"
+          VB_CITY_CONTROL=1 node tests/render-lifecycle-static-city.cjs desktop
+      - name: Sequential desktop candidate on same runner
+        working-directory: game
+        run: |
+          rm tests/render-lifecycle-static-city.cjs
+          git checkout --detach '66d7cf2c350b77faf01e663e47966b71175bbbce'
+          git log -1 --format='commit %H tree %T'
+          cp ../review/tests/review-static-city-sequential.cjs tests/render-lifecycle-static-city.cjs
+          test "$(git hash-object tests/render-lifecycle-static-city.cjs)" = 'ba110db165bb10fc485828e0277460fce86830d6'
+          VB_CITY_CONTROL=0 node tests/render-lifecycle-static-city.cjs desktop
