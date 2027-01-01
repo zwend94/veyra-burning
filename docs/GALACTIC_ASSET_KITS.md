@@ -33,7 +33,10 @@ a world: only the owner does that, and Dot integrates.
 | `drybed` | Walled towns on a dry sea floor | Built, 8 models |
 | `lagoon` | Canal palaces, gardens, an envoy's yacht | Built, 7 models |
 | `rootfold` | Forest ruins, stilt huts, fibre trees | Built, 7 models |
-| `gallery`, `yard`, `loom`, `lull` | Great houses; shipyards; woven cities and command; grown places | Next |
+| `gallery` | Great houses, a receiving dais, a house yacht | Built, 7 models |
+| `yard` | Slipways, foundries, worker rows, an orbital dock arm | Built, 8 models |
+| `loom` | Woven cities, border towers, a command ring | Built, 7 models |
+| `lull` | Grown places, and our things sorted by something else | Built, 8 models |
 
 Settings, with what they cost the renderer at each quality from their arrival
 point (software Chromium, shadows not counted):
@@ -48,6 +51,10 @@ point (software Chromium, shadows not counted):
 | `salt-town` | Ravenn Reach; The Salt Before Names | 17 / 5,222 | 20 / 7,140 | 116 KiB |
 | `canal-court` | Ilmere, Farren Sound, Pale Orchard | 20 / 12,102 | 22 / 18,461 | 185 KiB |
 | `longwick-hollow` | Longwick, Briarhame | 15 / 11,863 | 18 / 27,939 | 169 KiB |
+| `great-house` | Lack's Table; A Guest for Winter | 22 / 9,749 | 29 / 18,398 | 234 KiB |
+| `ship-yard` | Tamsel Yards, Anvil Deep | 20 / 6,934 | 25 / 14,569 | 158 KiB |
+| `loom-command` | High Loom, Fourth Gate; Houses of the High Loom | 20 / 8,302 | 28 / 11,318 | 153 KiB |
+| `sorted-shore` | Sedge Current, The Tidied Place; A Different Medium | 16 / 14,504 | 21 / 27,228 | 163 KiB |
 
 Pictures, Low beside High for each model, then two views of each setting:
 [watch](asset-fidelity/expansion/watch-kit.jpg), [base](asset-fidelity/expansion/night-watch-base.jpg),
@@ -57,7 +64,11 @@ Pictures, Low beside High for each model, then two views of each setting:
 [stair](asset-fidelity/expansion/stair-kit.jpg), [capital](asset-fidelity/expansion/vertical-capital.jpg),
 [drybed](asset-fidelity/expansion/drybed-kit.jpg), [salt town](asset-fidelity/expansion/salt-town.jpg),
 [lagoon](asset-fidelity/expansion/lagoon-kit.jpg), [canal court](asset-fidelity/expansion/canal-court.jpg),
-[rootfold](asset-fidelity/expansion/rootfold-kit.jpg), [hollow](asset-fidelity/expansion/longwick-hollow.jpg).
+[rootfold](asset-fidelity/expansion/rootfold-kit.jpg), [hollow](asset-fidelity/expansion/longwick-hollow.jpg),
+[gallery](asset-fidelity/expansion/gallery-kit.jpg), [house](asset-fidelity/expansion/great-house.jpg),
+[yard](asset-fidelity/expansion/yard-kit.jpg), [ship yard](asset-fidelity/expansion/ship-yard.jpg),
+[loom](asset-fidelity/expansion/loom-kit.jpg), [command hall](asset-fidelity/expansion/loom-command.jpg),
+[lull](asset-fidelity/expansion/lull-kit.jpg), [sorted shore](asset-fidelity/expansion/sorted-shore.jpg).
 
 ## Use one
 

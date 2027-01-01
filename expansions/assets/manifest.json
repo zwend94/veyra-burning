@@ -42,12 +42,32 @@
    "file": "manifest-rootfold.json",
    "bytes": 53006,
    "sha256": "4c621e38ad324d7180720c65b4cb3416eab4bfcd6d7e90ac83c28d23d150af83"
+  },
+  {
+   "file": "manifest-gallery.json",
+   "bytes": 41850,
+   "sha256": "b4216e103a82882ca22da3ced7937168f48961c14dbcd468f9d2e21cf74f45d8"
+  },
+  {
+   "file": "manifest-yard.json",
+   "bytes": 43255,
+   "sha256": "2bf6c664e7bf8805bedfbdf60cf7f9354c983056f0530d9680b0d72eedbb8be7"
+  },
+  {
+   "file": "manifest-loom.json",
+   "bytes": 39608,
+   "sha256": "cfb793e61681e0fddcc654fc09b0b066e6d23811efe235cf5ebda225c7bcd81f"
+  },
+  {
+   "file": "manifest-lull.json",
+   "bytes": 48306,
+   "sha256": "e6d705d7247f45f7a3ddc07de91458f95d77069cf77e6d739bed941d0ddb5db7"
   }
  ],
  "index": {
   "file": "catalogue-index.json",
-  "bytes": 4301,
-  "sha256": "5bcc7c393c8ee39bda6dbc9a51d0301aa7ec0d1a74aedb23ae0c1626b90f1497"
+  "bytes": 6277,
+  "sha256": "3722f666ea4ad0ca385d2f5e11b6162a87317d4180ab891ac9ea3e88f745fb7c"
  },
  "assets": []
 }

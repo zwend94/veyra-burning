@@ -6,6 +6,8 @@ export const LOOKS = {
   lesson: { ground: 0x77805a, sky: 0xb9cfc6 },
   seat: { ground: 0x6a5f57, sky: 0xb3a596, sun: 0xffdcae },
   stair: { ground: 0x9a907c, sky: 0xbccbd2 }, drybed: { ground: 0xc2a67c, sky: 0xd6c9ab, sun: 0xfff0d2 },
+  gallery: { ground: 0x7e8c66, sky: 0xbccbd6 }, yard: { ground: 0x8a6a55, sky: 0xbfa890, sun: 0xffe2b8 },
+  loom: { ground: 0x7a7d78, sky: 0xaab6c2 }, lull: { ground: 0x8c9490, sky: 0xb7c4c6, fog: 300 },
   lagoon: { ground: 0x7f9a90, sky: 0xbfd6da }, rootfold: { ground: 0x6c6c4e, sky: 0xa9b6a6, fog: 220 },
 };
 // Eye x, y, z then target x, y, z.
@@ -18,4 +20,8 @@ export const VIEWS = {
   'salt-town': [[26, 15, 46, -2, 2, -4], [3, 2, 23, -3, 3, -10]],
   'canal-court': [[30, 15, 44, -4, 3, -6], [9, 2, 16, -4, 4.5, -12]],
   'longwick-hollow': [[24, 13, 42, -2, 4, -6], [1, 2, 20, -4, 5, -12]],
+  'great-house': [[-20, 12, 42, 5, 4, -4], [0, 2, -10, 0, 2.6, -34]],
+  'ship-yard': [[6, 14, 46, 2, 4, -10], [0, 2.2, 14, 0, 3.6, -14]],
+  'loom-command': [[10, 13, 44, -2, 4, -10], [0, 2, -12, 0, 2, -26]],
+  'sorted-shore': [[22, 13, 44, -1, 3, -4], [-9, 2, 27, -14, 1.2, 8]],
 };

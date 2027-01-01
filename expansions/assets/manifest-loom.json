@@ -1,0 +1,2049 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "up": "+Y",
+ "assets": [
+  {
+   "id": "loom-hall",
+   "path": "assets/loom/loom-hall.glb",
+   "format": "glb",
+   "title": "Mending hall bay",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Cloth-roofed hall, benches both sides; chain along Z every 6 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "8f6c15326827010495cbabd945b78bf176473c5d9cb3044f15718f688e9ac87d",
+   "bytes": 23660,
+   "triangles": 516,
+   "draws": 3,
+   "geometryBytes": 20936,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    7.6,
+    6
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -3
+    ],
+    [
+     6,
+     7.6,
+     3
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -3
+    ],
+    "max": [
+     6,
+     7.6,
+     3
+    ],
+    "boxes": [
+     [
+      -4.9,
+      0,
+      -3,
+      4.9,
+      0.12,
+      3
+     ],
+     [
+      -6,
+      0,
+      -3,
+      -5.3,
+      3.4,
+      3
+     ],
+     [
+      5.3,
+      0,
+      -3,
+      6,
+      3.4,
+      3
+     ],
+     [
+      -4.55,
+      0.12,
+      -2.3,
+      -3.25,
+      1.03,
+      2.3
+     ],
+     [
+      3.25,
+      0.12,
+      -2.3,
+      4.55,
+      1.03,
+      2.3
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-signal-tower",
+   "path": "assets/loom/loom-signal-tower.glb",
+   "format": "glb",
+   "title": "Signal tower",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Border watch tower with a lamp and pennants; door on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "d1686f1d714cfa33f294b9a20a683f9a9124e62ee69fc910a93715331d82065b",
+   "bytes": 23648,
+   "triangles": 498,
+   "draws": 3,
+   "geometryBytes": 20888,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6.142,
+    21.6,
+    6.341
+   ],
+   "boundsM": [
+    [
+     -3.277,
+     0,
+     -3.381
+    ],
+    [
+     2.864,
+     21.6,
+     2.96
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3.277,
+     0,
+     -3.381
+    ],
+    "max": [
+     2.864,
+     21.6,
+     2.96
+    ],
+    "boxes": [
+     [
+      -2.6,
+      0,
+      -2.6,
+      2.6,
+      15,
+      2.6
+     ],
+     [
+      -0.95,
+      0,
+      2.4,
+      0.95,
+      2.7,
+      2.95
+     ],
+     [
+      -2.9,
+      15,
+      -2.9,
+      2.9,
+      18.4,
+      2.9
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-cloth-bridge",
+   "path": "assets/loom/loom-cloth-bridge.glb",
+   "format": "glb",
+   "title": "Cloth bridge",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Hung walkway 4 m wide; chain along Z every 10 m. Place it at height.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "2cc6a74223850d942f1b768fe68c1236f6a8b0a283fabf3c6b89e02f9e3b4acf",
+   "bytes": 12216,
+   "triangles": 246,
+   "draws": 3,
+   "geometryBytes": 9496,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    5.2,
+    5.6,
+    10.022
+   ],
+   "boundsM": [
+    [
+     -2.6,
+     0,
+     -5.011
+    ],
+    [
+     2.6,
+     5.6,
+     5.011
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.6,
+     0,
+     -5.011
+    ],
+    "max": [
+     2.6,
+     5.6,
+     5.011
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -5,
+      2,
+      0.3,
+      5
+     ],
+     [
+      -2.4,
+      0.3,
+      -5,
+      -1.95,
+      1.6,
+      5
+     ],
+     [
+      1.95,
+      0.3,
+      -5,
+      2.4,
+      1.6,
+      5
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-mending-wall",
+   "path": "assets/loom/loom-mending-wall.glb",
+   "format": "glb",
+   "title": "Mending wall",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Harbour wall of repairs; chain along X every 4 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "2374fa90cc9935b00b334074e78d1b3006922bc7401117ec8610298c5ace4fb9",
+   "bytes": 14620,
+   "triangles": 332,
+   "draws": 2,
+   "geometryBytes": 12652,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4,
+    2.94,
+    1.108
+   ],
+   "boundsM": [
+    [
+     -2,
+     0,
+     -0.48
+    ],
+    [
+     2,
+     2.94,
+     0.628
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2,
+     0,
+     -0.48
+    ],
+    "max": [
+     2,
+     2.94,
+     0.628
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -0.48,
+      2,
+      2.9,
+      0.48
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-command",
+   "path": "assets/loom/loom-command.glb",
+   "format": "glb",
+   "title": "Command ring",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Threaded border map, three watch desks; open on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "0d570b48c532afe50dc6255f9b1e4227acaebe260ffa86021cdb30f65cbd80bd",
+   "bytes": 35320,
+   "triangles": 826,
+   "draws": 3,
+   "geometryBytes": 32596,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12.362,
+    4.6,
+    12.362
+   ],
+   "boundsM": [
+    [
+     -6.181,
+     0,
+     -6.181
+    ],
+    [
+     6.181,
+     4.6,
+     6.181
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.181,
+     0,
+     -6.181
+    ],
+    "max": [
+     6.181,
+     4.6,
+     6.181
+    ],
+    "boxes": [
+     [
+      -6.2,
+      0,
+      -2.5,
+      6.2,
+      0.15,
+      2.5
+     ],
+     [
+      -4.4,
+      0,
+      -4.4,
+      4.4,
+      0.15,
+      4.4
+     ],
+     [
+      -2.5,
+      0,
+      -6.2,
+      2.5,
+      0.15,
+      6.2
+     ],
+     [
+      -1.5,
+      0.15,
+      -1.5,
+      1.5,
+      1.15,
+      1.5
+     ],
+     [
+      3.35,
+      0.15,
+      -1.35,
+      4.9,
+      1.2,
+      1.35
+     ],
+     [
+      -4.9,
+      0.15,
+      -1.35,
+      -3.35,
+      1.2,
+      1.35
+     ],
+     [
+      -1.35,
+      0.15,
+      -4.9,
+      1.35,
+      1.2,
+      -3.35
+     ],
+     [
+      -4.05,
+      0.15,
+      -4.05,
+      -3.35,
+      4.5,
+      -3.35
+     ],
+     [
+      -4.05,
+      0.15,
+      3.35,
+      -3.35,
+      4.5,
+      4.05
+     ],
+     [
+      3.35,
+      0.15,
+      -4.05,
+      4.05,
+      4.5,
+      -3.35
+     ],
+     [
+      3.35,
+      0.15,
+      3.35,
+      4.05,
+      4.5,
+      4.05
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-row-house",
+   "path": "assets/loom/loom-row-house.glb",
+   "format": "glb",
+   "title": "Row house",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Slate, timber and a patched awning on +Z; chain along X.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "137cb0ae3974bdf24dd6972fc049c5de14f8bcb84c170a9fcc2abfe3074e20b4",
+   "bytes": 18084,
+   "triangles": 364,
+   "draws": 3,
+   "geometryBytes": 15344,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6,
+    8.9,
+    9.26
+   ],
+   "boundsM": [
+    [
+     -3,
+     0,
+     -4.3
+    ],
+    [
+     3,
+     8.9,
+     4.96
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3,
+     0,
+     -4.3
+    ],
+    "max": [
+     3,
+     8.9,
+     4.96
+    ],
+    "boxes": [
+     [
+      -3,
+      0,
+      -4.1,
+      3,
+      8.2,
+      3.2
+     ],
+     [
+      -3,
+      3.2,
+      3.2,
+      3,
+      6.5,
+      4
+     ],
+     [
+      -2.8,
+      0,
+      4.87,
+      -2.6999999999999997,
+      2.42,
+      4.97
+     ],
+     [
+      2.7,
+      0,
+      4.87,
+      2.8000000000000003,
+      2.42,
+      4.97
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-border-cutter",
+   "path": "assets/loom/loom-border-cutter.glb",
+   "format": "glb",
+   "title": "Border cutter",
+   "family": "expansion-loom",
+   "facing": "-Z",
+   "use": "Shuttle-shaped patrol craft. Scenery, no flight data.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "191151abc2fe40fbf3ffd82d84a2c73a6d3c6e1dbd4389bb3a02fbea39eaeb88",
+   "bytes": 29568,
+   "triangles": 768,
+   "draws": 3,
+   "geometryBytes": 26828,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6.162,
+    4.59,
+    24
+   ],
+   "boundsM": [
+    [
+     -3.081,
+     0,
+     -12
+    ],
+    [
+     3.081,
+     4.59,
+     12
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "spacecraft",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3.081,
+     0,
+     -12
+    ],
+    "max": [
+     3.081,
+     4.59,
+     12
+    ],
+    "boxes": [
+     [
+      -3.1,
+      0,
+      -7,
+      -1.2000000000000002,
+      4,
+      7
+     ],
+     [
+      1.2,
+      0,
+      -7,
+      3.0999999999999996,
+      4,
+      7
+     ],
+     [
+      -1.8,
+      2,
+      -12,
+      1.8,
+      4.6,
+      -6
+     ],
+     [
+      -1.8,
+      2,
+      6,
+      1.8,
+      4,
+      12
+     ],
+     [
+      -0.9,
+      2.1,
+      -6.9,
+      0.9,
+      3.9,
+      6.9
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-hall-medium",
+   "path": "assets/loom/loom-hall-medium.glb",
+   "format": "glb",
+   "title": "Mending hall bay — medium detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Cloth-roofed hall, benches both sides; chain along Z every 6 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "0f9e803a736a33facec0185cdbe1c906e145a8ac46d02f061612d841d98836c2",
+   "bytes": 31976,
+   "triangles": 764,
+   "draws": 3,
+   "geometryBytes": 29244,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    7.6,
+    6
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -3
+    ],
+    [
+     6,
+     7.6,
+     3
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -3
+    ],
+    "max": [
+     6,
+     7.6,
+     3
+    ],
+    "boxes": [
+     [
+      -4.9,
+      0,
+      -3,
+      4.9,
+      0.12,
+      3
+     ],
+     [
+      -6,
+      0,
+      -3,
+      -5.3,
+      3.4,
+      3
+     ],
+     [
+      5.3,
+      0,
+      -3,
+      6,
+      3.4,
+      3
+     ],
+     [
+      -4.55,
+      0.12,
+      -2.3,
+      -3.25,
+      1.03,
+      2.3
+     ],
+     [
+      3.25,
+      0.12,
+      -2.3,
+      4.55,
+      1.03,
+      2.3
+     ]
+    ]
+   },
+   "variantOf": "loom-hall",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-hall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-signal-tower-medium",
+   "path": "assets/loom/loom-signal-tower-medium.glb",
+   "format": "glb",
+   "title": "Signal tower — medium detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Border watch tower with a lamp and pennants; door on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "d9db53578ac9ad01e9f1e1736e53bc6cc54a416a51e16bbe44de3d3c721f1f5f",
+   "bytes": 31268,
+   "triangles": 730,
+   "draws": 3,
+   "geometryBytes": 28500,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6.142,
+    21.6,
+    6.341
+   ],
+   "boundsM": [
+    [
+     -3.277,
+     0,
+     -3.381
+    ],
+    [
+     2.864,
+     21.6,
+     2.96
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3.277,
+     0,
+     -3.381
+    ],
+    "max": [
+     2.864,
+     21.6,
+     2.96
+    ],
+    "boxes": [
+     [
+      -2.6,
+      0,
+      -2.6,
+      2.6,
+      15,
+      2.6
+     ],
+     [
+      -0.95,
+      0,
+      2.4,
+      0.95,
+      2.7,
+      2.95
+     ],
+     [
+      -2.9,
+      15,
+      -2.9,
+      2.9,
+      18.4,
+      2.9
+     ]
+    ]
+   },
+   "variantOf": "loom-signal-tower",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-signal-tower remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-cloth-bridge-medium",
+   "path": "assets/loom/loom-cloth-bridge-medium.glb",
+   "format": "glb",
+   "title": "Cloth bridge — medium detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Hung walkway 4 m wide; chain along Z every 10 m. Place it at height.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "3e8074dc0987a87d5b34d381c0cbb9fc781ed64f99565bdb81e109323eff082b",
+   "bytes": 17672,
+   "triangles": 410,
+   "draws": 3,
+   "geometryBytes": 14940,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    5.2,
+    5.6,
+    10.022
+   ],
+   "boundsM": [
+    [
+     -2.6,
+     0,
+     -5.011
+    ],
+    [
+     2.6,
+     5.6,
+     5.011
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.6,
+     0,
+     -5.011
+    ],
+    "max": [
+     2.6,
+     5.6,
+     5.011
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -5,
+      2,
+      0.3,
+      5
+     ],
+     [
+      -2.4,
+      0.3,
+      -5,
+      -1.95,
+      1.6,
+      5
+     ],
+     [
+      1.95,
+      0.3,
+      -5,
+      2.4,
+      1.6,
+      5
+     ]
+    ]
+   },
+   "variantOf": "loom-cloth-bridge",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-cloth-bridge remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-mending-wall-medium",
+   "path": "assets/loom/loom-mending-wall-medium.glb",
+   "format": "glb",
+   "title": "Mending wall — medium detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Harbour wall of repairs; chain along X every 4 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "096635883f0d638923aea081aaf5faafff798c87f42ef88d4a30b7fcff7dd65f",
+   "bytes": 22192,
+   "triangles": 516,
+   "draws": 2,
+   "geometryBytes": 20216,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4,
+    2.94,
+    1.108
+   ],
+   "boundsM": [
+    [
+     -2,
+     0,
+     -0.48
+    ],
+    [
+     2,
+     2.94,
+     0.628
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2,
+     0,
+     -0.48
+    ],
+    "max": [
+     2,
+     2.94,
+     0.628
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -0.48,
+      2,
+      2.9,
+      0.48
+     ]
+    ]
+   },
+   "variantOf": "loom-mending-wall",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-mending-wall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-command-medium",
+   "path": "assets/loom/loom-command-medium.glb",
+   "format": "glb",
+   "title": "Command ring — medium detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Threaded border map, three watch desks; open on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "6b7b0efa9898667c988a81205dee4022f1ef8aecaf863fac1d0d9cdee5b06038",
+   "bytes": 63528,
+   "triangles": 1658,
+   "draws": 3,
+   "geometryBytes": 60788,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12.362,
+    4.6,
+    12.362
+   ],
+   "boundsM": [
+    [
+     -6.181,
+     0,
+     -6.181
+    ],
+    [
+     6.181,
+     4.6,
+     6.181
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.181,
+     0,
+     -6.181
+    ],
+    "max": [
+     6.181,
+     4.6,
+     6.181
+    ],
+    "boxes": [
+     [
+      -6.2,
+      0,
+      -2.5,
+      6.2,
+      0.15,
+      2.5
+     ],
+     [
+      -4.4,
+      0,
+      -4.4,
+      4.4,
+      0.15,
+      4.4
+     ],
+     [
+      -2.5,
+      0,
+      -6.2,
+      2.5,
+      0.15,
+      6.2
+     ],
+     [
+      -1.5,
+      0.15,
+      -1.5,
+      1.5,
+      1.15,
+      1.5
+     ],
+     [
+      3.35,
+      0.15,
+      -1.35,
+      4.9,
+      1.2,
+      1.35
+     ],
+     [
+      -4.9,
+      0.15,
+      -1.35,
+      -3.35,
+      1.2,
+      1.35
+     ],
+     [
+      -1.35,
+      0.15,
+      -4.9,
+      1.35,
+      1.2,
+      -3.35
+     ],
+     [
+      -4.05,
+      0.15,
+      -4.05,
+      -3.35,
+      4.5,
+      -3.35
+     ],
+     [
+      -4.05,
+      0.15,
+      3.35,
+      -3.35,
+      4.5,
+      4.05
+     ],
+     [
+      3.35,
+      0.15,
+      -4.05,
+      4.05,
+      4.5,
+      -3.35
+     ],
+     [
+      3.35,
+      0.15,
+      3.35,
+      4.05,
+      4.5,
+      4.05
+     ]
+    ]
+   },
+   "variantOf": "loom-command",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-command remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-row-house-medium",
+   "path": "assets/loom/loom-row-house-medium.glb",
+   "format": "glb",
+   "title": "Row house — medium detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Slate, timber and a patched awning on +Z; chain along X.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "cfa26aabfabee4afa71989579fa03cd2412958540ebed2d956e16a64154b78fa",
+   "bytes": 21556,
+   "triangles": 448,
+   "draws": 3,
+   "geometryBytes": 18808,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6,
+    8.9,
+    9.26
+   ],
+   "boundsM": [
+    [
+     -3,
+     0,
+     -4.3
+    ],
+    [
+     3,
+     8.9,
+     4.96
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3,
+     0,
+     -4.3
+    ],
+    "max": [
+     3,
+     8.9,
+     4.96
+    ],
+    "boxes": [
+     [
+      -3,
+      0,
+      -4.1,
+      3,
+      8.2,
+      3.2
+     ],
+     [
+      -3,
+      3.2,
+      3.2,
+      3,
+      6.5,
+      4
+     ],
+     [
+      -2.8,
+      0,
+      4.87,
+      -2.6999999999999997,
+      2.42,
+      4.97
+     ],
+     [
+      2.7,
+      0,
+      4.87,
+      2.8000000000000003,
+      2.42,
+      4.97
+     ]
+    ]
+   },
+   "variantOf": "loom-row-house",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-row-house remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-border-cutter-medium",
+   "path": "assets/loom/loom-border-cutter-medium.glb",
+   "format": "glb",
+   "title": "Border cutter — medium detail",
+   "family": "expansion-loom",
+   "facing": "-Z",
+   "use": "Shuttle-shaped patrol craft. Scenery, no flight data.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "6cb83347595f1415a84bfce6e199dda834415d7249024c719f24df0b46f04b14",
+   "bytes": 50280,
+   "triangles": 1628,
+   "draws": 3,
+   "geometryBytes": 47528,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6.162,
+    4.59,
+    24
+   ],
+   "boundsM": [
+    [
+     -3.081,
+     0,
+     -12
+    ],
+    [
+     3.081,
+     4.59,
+     12
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "spacecraft",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3.081,
+     0,
+     -12
+    ],
+    "max": [
+     3.081,
+     4.59,
+     12
+    ],
+    "boxes": [
+     [
+      -3.1,
+      0,
+      -7,
+      -1.2000000000000002,
+      4,
+      7
+     ],
+     [
+      1.2,
+      0,
+      -7,
+      3.0999999999999996,
+      4,
+      7
+     ],
+     [
+      -1.8,
+      2,
+      -12,
+      1.8,
+      4.6,
+      -6
+     ],
+     [
+      -1.8,
+      2,
+      6,
+      1.8,
+      4,
+      12
+     ],
+     [
+      -0.9,
+      2.1,
+      -6.9,
+      0.9,
+      3.9,
+      6.9
+     ]
+    ]
+   },
+   "variantOf": "loom-border-cutter",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; loom-border-cutter remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-hall-high",
+   "path": "assets/loom/loom-hall-high.glb",
+   "format": "glb",
+   "title": "Mending hall bay — high detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Cloth-roofed hall, benches both sides; chain along Z every 6 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "6f81050471aa1936276969f756345de597ff44841c5dbc404be43ed1fb08574c",
+   "bytes": 45608,
+   "triangles": 1192,
+   "draws": 3,
+   "geometryBytes": 42872,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    7.6,
+    6
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -3
+    ],
+    [
+     6,
+     7.6,
+     3
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -3
+    ],
+    "max": [
+     6,
+     7.6,
+     3
+    ],
+    "boxes": [
+     [
+      -4.9,
+      0,
+      -3,
+      4.9,
+      0.12,
+      3
+     ],
+     [
+      -6,
+      0,
+      -3,
+      -5.3,
+      3.4,
+      3
+     ],
+     [
+      5.3,
+      0,
+      -3,
+      6,
+      3.4,
+      3
+     ],
+     [
+      -4.55,
+      0.12,
+      -2.3,
+      -3.25,
+      1.03,
+      2.3
+     ],
+     [
+      3.25,
+      0.12,
+      -2.3,
+      4.55,
+      1.03,
+      2.3
+     ]
+    ]
+   },
+   "variantOf": "loom-hall",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-hall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-signal-tower-high",
+   "path": "assets/loom/loom-signal-tower-high.glb",
+   "format": "glb",
+   "title": "Signal tower — high detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Border watch tower with a lamp and pennants; door on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "1d02761f6c372c50c6ce03cd442bfe2ecf421abea3bd797dd6937347ed8b0f1c",
+   "bytes": 42348,
+   "triangles": 1210,
+   "draws": 3,
+   "geometryBytes": 39580,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6.142,
+    21.6,
+    6.341
+   ],
+   "boundsM": [
+    [
+     -3.277,
+     0,
+     -3.381
+    ],
+    [
+     2.864,
+     21.6,
+     2.96
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3.277,
+     0,
+     -3.381
+    ],
+    "max": [
+     2.864,
+     21.6,
+     2.96
+    ],
+    "boxes": [
+     [
+      -2.6,
+      0,
+      -2.6,
+      2.6,
+      15,
+      2.6
+     ],
+     [
+      -0.95,
+      0,
+      2.4,
+      0.95,
+      2.7,
+      2.95
+     ],
+     [
+      -2.9,
+      15,
+      -2.9,
+      2.9,
+      18.4,
+      2.9
+     ]
+    ]
+   },
+   "variantOf": "loom-signal-tower",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-signal-tower remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-cloth-bridge-high",
+   "path": "assets/loom/loom-cloth-bridge-high.glb",
+   "format": "glb",
+   "title": "Cloth bridge — high detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Hung walkway 4 m wide; chain along Z every 10 m. Place it at height.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "6fa995f652f2a6649b5be07fd1dc91bc117a627bfcd4391ffcab236625c8f220",
+   "bytes": 29632,
+   "triangles": 982,
+   "draws": 3,
+   "geometryBytes": 26892,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    5.2,
+    5.6,
+    10.022
+   ],
+   "boundsM": [
+    [
+     -2.6,
+     0,
+     -5.011
+    ],
+    [
+     2.6,
+     5.6,
+     5.011
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.6,
+     0,
+     -5.011
+    ],
+    "max": [
+     2.6,
+     5.6,
+     5.011
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -5,
+      2,
+      0.3,
+      5
+     ],
+     [
+      -2.4,
+      0.3,
+      -5,
+      -1.95,
+      1.6,
+      5
+     ],
+     [
+      1.95,
+      0.3,
+      -5,
+      2.4,
+      1.6,
+      5
+     ]
+    ]
+   },
+   "variantOf": "loom-cloth-bridge",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-cloth-bridge remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-mending-wall-high",
+   "path": "assets/loom/loom-mending-wall-high.glb",
+   "format": "glb",
+   "title": "Mending wall — high detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Harbour wall of repairs; chain along X every 4 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "f6978614f1a51881cd737ade9f8d105f7224f0df79ba7c2991fd16f6691b4cce",
+   "bytes": 63932,
+   "triangles": 1512,
+   "draws": 2,
+   "geometryBytes": 61952,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4,
+    2.94,
+    1.108
+   ],
+   "boundsM": [
+    [
+     -2,
+     0,
+     -0.48
+    ],
+    [
+     2,
+     2.94,
+     0.628
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2,
+     0,
+     -0.48
+    ],
+    "max": [
+     2,
+     2.94,
+     0.628
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -0.48,
+      2,
+      2.9,
+      0.48
+     ]
+    ]
+   },
+   "variantOf": "loom-mending-wall",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-mending-wall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-command-high",
+   "path": "assets/loom/loom-command-high.glb",
+   "format": "glb",
+   "title": "Command ring — high detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Threaded border map, three watch desks; open on +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "9542fa46367094e8a1c8b36cc9cd0fdda697aa5cbee07e8a79e17c26a8ff5645",
+   "bytes": 89760,
+   "triangles": 2770,
+   "draws": 3,
+   "geometryBytes": 87020,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12.362,
+    4.6,
+    12.362
+   ],
+   "boundsM": [
+    [
+     -6.181,
+     0,
+     -6.181
+    ],
+    [
+     6.181,
+     4.6,
+     6.181
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.181,
+     0,
+     -6.181
+    ],
+    "max": [
+     6.181,
+     4.6,
+     6.181
+    ],
+    "boxes": [
+     [
+      -6.2,
+      0,
+      -2.5,
+      6.2,
+      0.15,
+      2.5
+     ],
+     [
+      -4.4,
+      0,
+      -4.4,
+      4.4,
+      0.15,
+      4.4
+     ],
+     [
+      -2.5,
+      0,
+      -6.2,
+      2.5,
+      0.15,
+      6.2
+     ],
+     [
+      -1.5,
+      0.15,
+      -1.5,
+      1.5,
+      1.15,
+      1.5
+     ],
+     [
+      3.35,
+      0.15,
+      -1.35,
+      4.9,
+      1.2,
+      1.35
+     ],
+     [
+      -4.9,
+      0.15,
+      -1.35,
+      -3.35,
+      1.2,
+      1.35
+     ],
+     [
+      -1.35,
+      0.15,
+      -4.9,
+      1.35,
+      1.2,
+      -3.35
+     ],
+     [
+      -4.05,
+      0.15,
+      -4.05,
+      -3.35,
+      4.5,
+      -3.35
+     ],
+     [
+      -4.05,
+      0.15,
+      3.35,
+      -3.35,
+      4.5,
+      4.05
+     ],
+     [
+      3.35,
+      0.15,
+      -4.05,
+      4.05,
+      4.5,
+      -3.35
+     ],
+     [
+      3.35,
+      0.15,
+      3.35,
+      4.05,
+      4.5,
+      4.05
+     ]
+    ]
+   },
+   "variantOf": "loom-command",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-command remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-row-house-high",
+   "path": "assets/loom/loom-row-house-high.glb",
+   "format": "glb",
+   "title": "Row house — high detail",
+   "family": "expansion-loom",
+   "facing": "+Z",
+   "use": "Slate, timber and a patched awning on +Z; chain along X.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "26173f8134a1f433d61025037c744e42d0eaecb08cf813254843830071d5f6dd",
+   "bytes": 42724,
+   "triangles": 926,
+   "draws": 3,
+   "geometryBytes": 39976,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6,
+    8.9,
+    9.26
+   ],
+   "boundsM": [
+    [
+     -3,
+     0,
+     -4.3
+    ],
+    [
+     3,
+     8.9,
+     4.96
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3,
+     0,
+     -4.3
+    ],
+    "max": [
+     3,
+     8.9,
+     4.96
+    ],
+    "boxes": [
+     [
+      -3,
+      0,
+      -4.1,
+      3,
+      8.2,
+      3.2
+     ],
+     [
+      -3,
+      3.2,
+      3.2,
+      3,
+      6.5,
+      4
+     ],
+     [
+      -2.8,
+      0,
+      4.87,
+      -2.6999999999999997,
+      2.42,
+      4.97
+     ],
+     [
+      2.7,
+      0,
+      4.87,
+      2.8000000000000003,
+      2.42,
+      4.97
+     ]
+    ]
+   },
+   "variantOf": "loom-row-house",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-row-house remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "loom-border-cutter-high",
+   "path": "assets/loom/loom-border-cutter-high.glb",
+   "format": "glb",
+   "title": "Border cutter — high detail",
+   "family": "expansion-loom",
+   "facing": "-Z",
+   "use": "Shuttle-shaped patrol craft. Scenery, no flight data.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/loom.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/loom.mjs",
+   "sha256": "f129fe8f3789741f985aaf92b98414d80aee8bbd9a19cedfb483809126ed1e32",
+   "bytes": 116516,
+   "triangles": 4320,
+   "draws": 3,
+   "geometryBytes": 113760,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6.162,
+    4.59,
+    24
+   ],
+   "boundsM": [
+    [
+     -3.081,
+     0,
+     -12
+    ],
+    [
+     3.081,
+     4.59,
+     12
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "spacecraft",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3.081,
+     0,
+     -12
+    ],
+    "max": [
+     3.081,
+     4.59,
+     12
+    ],
+    "boxes": [
+     [
+      -3.1,
+      0,
+      -7,
+      -1.2000000000000002,
+      4,
+      7
+     ],
+     [
+      1.2,
+      0,
+      -7,
+      3.0999999999999996,
+      4,
+      7
+     ],
+     [
+      -1.8,
+      2,
+      -12,
+      1.8,
+      4.6,
+      -6
+     ],
+     [
+      -1.8,
+      2,
+      6,
+      1.8,
+      4,
+      12
+     ],
+     [
+      -0.9,
+      2.1,
+      -6.9,
+      0.9,
+      3.9,
+      6.9
+     ]
+    ]
+   },
+   "variantOf": "loom-border-cutter",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; loom-border-cutter remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  }
+ ]
+}
