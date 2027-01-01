@@ -1,0 +1,36 @@
+name: Combined 66 capital fleet native review (review only)
+on:
+  push:
+    branches: [dot/review-combined-attack-66-native]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {test: capital-fleet}
+          - {test: capital-hulls}
+          - {test: capital-helm}
+          - {test: capital-helm-seat}
+          - {test: capital-lifecycle}
+          - {test: capital-combat-views}
+          - {test: capital-command}
+          - {test: capital-roadmap}
+          - {test: attack-capital-fitout, args: '--registered'}
+          - {test: attack-corvette-fitout}
+          - {test: prologue}
+          - {test: prologue-shipboard}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pinned union native acceptance
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code 6b831a1a25245ca082527cc864a401f0474ad8b9 -- . ':!.github/workflows/combined-attack-66-native-review.yml'
+          node tests/${{ matrix.test }}.mjs ${{ matrix.args }}
