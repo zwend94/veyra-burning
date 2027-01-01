@@ -1,0 +1,65 @@
+{
+  "v": 2,
+  "at": 1798769482540,
+  "last": "ashwater",
+  "lastZone": "kharuun",
+  "credits": 1130,
+  "flags": {
+    "militaryOperations": {
+      "kharuun:waterline": {
+        "casualties": {
+          "picket": [
+            "picket-leader",
+            "picket-one",
+            "picket-two",
+            "escort-two"
+          ],
+          "air-lane": [
+            "interceptor"
+          ],
+          "mast": [
+            "trooper",
+            "officer",
+            "marksman",
+            "baton",
+            "relief-infantry"
+          ]
+        },
+        "pathway": "pilot",
+        "turn": 20,
+        "ended": true,
+        "winner": "kindling",
+        "strength": {
+          "kindling": {
+            "capital": 23,
+            "escort": 34,
+            "fighter": 262,
+            "infantry": 803,
+            "armor": 74
+          },
+          "dominion": {
+            "capital": 22,
+            "escort": 35,
+            "fighter": 225,
+            "infantry": 697,
+            "armor": 71
+          }
+        },
+        "morale": {
+          "kindling": 72,
+          "dominion": 26
+        },
+        "objectives": {
+          "tender": "kindling",
+          "blockade-carrier": "dominion",
+          "blockade-line": null,
+          "picket": "kindling",
+          "air-lane": "kindling",
+          "mast": "kindling",
+          "approach": "kindling"
+        },
+        "settlement": "witnesses"
+      }
+    }
+  }
+}

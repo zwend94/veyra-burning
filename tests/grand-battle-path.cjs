@@ -16,9 +16,22 @@ const pick=async(p,use,name,speaker)=>{
 const chart=async(p,{phone,use},name)=>{
   if(phone)await p.locator('.tb[data-act=map]').tap();else await p.keyboard.press('KeyM');
   await p.sim(.25);await p.waitForTimeout(240);
-  const row=p.locator('.places li').filter({hasText:name});
-  await row.first().waitFor({state:'visible',timeout:15000});
-  await use(row.first().getByRole('button',{name:/skip drive/i}));
+  const row=p.locator('.places li').filter({has:p.getByText(name,{exact:true})});
+  await row.waitFor({state:'visible',timeout:15000});
+  const jump=row.getByRole('button',{name:/skip drive/i});
+  if(name==='Dry Measure'&&!(await jump.count())){
+    // Kharuun arrival is near Dry Measure: the ordinary map intentionally
+    // offers local Skip only beyond 2600 m. Fly the real nearby approach.
+    const range=await p.evaluate(()=>{const pl=VB.G.api.place('dry-measure');return VB.P.pos.distanceTo(pl.pos);});
+    assert.ok(range<=2600,'nearby chart destination only: '+range);
+    await use(p.getByRole('button',{name:'Close',exact:true}));await p.sim(.25);
+    const approach=await p.evaluate(async()=>{const {G,P}=VB,pl=G.api.place('dry-measure'),v=G.veh;let t=0;
+      while(t<45&&G.mode==='fly'&&P.alive&&!/Dock at Dry Measure/.test(B.prompt())){B.flyTo(pl.mouth,.2);B.sim(.08);t+=.08;if(Math.round(t/.08)%10===0)await new Promise(r=>setTimeout(r,0));}
+      B.key('KeyW',false);B.key('KeyS',false);return {range:v.pos.distanceTo(pl.mouth),prompt:B.prompt(),alive:P.alive};});
+    assert.ok(approach.alive&&/Dock at Dry Measure/.test(approach.prompt),JSON.stringify(approach));
+    console.log('PASS nearby Dry Measure ordinary flight approach',JSON.stringify({chartRange:range,...approach}));return;
+  }
+  await use(jump);
   await p.waitForTimeout(400);
   await p.evaluate(async()=>{for(let i=0;i<900&&(VB.G.skip||i<30);i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});
   await p.sim(.25);
@@ -135,9 +148,20 @@ exports.reportAtHadda=async(p,{phone,use,act,walk,measure,getState})=>{
   assert.equal(done.dispatch.ended,true);assert.equal(done.credits,before.credits+720);
   await act();await pick(p,use,/Discuss Hold the Waterline/,/Warden Hadda Roun/);
   assert.equal((await getState()).credits,done.credits,'repeat report cannot pay twice');
+  if(phone) assert.ok(await p.evaluate(()=>B.used.stick>0),'actual touch walking before reload');
+  const stored=await p.evaluate(()=>{const n=JSON.parse(localStorage.getItem('veyra-burning-2-last'));const slots=[1,2,3].map(i=>JSON.parse(localStorage.getItem('veyra-burning-2-slot'+i)||'null'));return {active:n,slot:slots[n-1],other:slots.map((s,i)=>({slot:i+1,at:s?.at,used:!!s}))};});
+  assert.equal(stored.active,1,JSON.stringify(stored.other));assert.equal(stored.slot.v,2);assert.equal(stored.slot.lastZone,'kharuun');
+  assert.equal(stored.slot.flags.militaryOperations['kharuun:waterline'].pathway,'pilot');
+  assert.equal(stored.slot.flags.militaryOperations['kharuun:waterline'].settlement,'witnesses');
+  assert.equal(stored.slot.flags.militaryOperations['kharuun:waterline'].ended,true);assert.equal(stored.slot.credits,done.credits);
+  const fs=require('node:fs'),path=require('node:path');fs.writeFileSync(path.join(__dirname,'shots','waterline-independent-receipt-'+(phone?'phone':'desktop')+'.json'),JSON.stringify(stored.slot,null,2));
+  console.log('PASS independent pre-reload real persisted slot',JSON.stringify({active:stored.active,last:stored.slot.last,lastZone:stored.slot.lastZone,credits:stored.slot.credits,settlement:stored.slot.flags.militaryOperations['kharuun:waterline'].settlement,other:stored.other}));
   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
-  await use(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();
-  const restored=await getState();assert.equal(restored.dispatch.pathway,'pilot');assert.equal(restored.dispatch.settlement,'witnesses');
+  await use(p.getByRole('button',{name:'Continue',exact:true}));
+  // Surface packages load asynchronously before beginPrepared restores the
+  // save. Read only after actual foot entry, like the original Hadda test.
+  await p.waitForFunction(()=>VB.G.zone==='kharuun'&&VB.G.mode==='foot',null,{polling:150,timeout:30000});await p.settleScene();
+  const restored=await getState();assert.ok(restored.dispatch,JSON.stringify({restored,flags:await p.evaluate(()=>Object.keys(VB.G.flags))}));assert.equal(restored.dispatch.pathway,'pilot');assert.equal(restored.dispatch.settlement,'witnesses');
   assert.equal(restored.dispatch.ended,true);assert.equal(restored.credits,done.credits);
   console.log('PASS full independent Hadda→Dry Measure→orbital/atmosphere/ground→Hadda receipt/Continue');
 };
