@@ -39,6 +39,7 @@ During active development, check main for a new consolidated regression every 30
 ## 1. Setup
 
 - Node 22. Install Playwright into the repository without adding a package file: `npm i --no-save playwright` at the repository root (`node_modules/` is ignored; `tests/suite.cjs` puts `node_modules` on `NODE_PATH`), then `npx playwright install chromium`. `tests/lib.cjs` defaults to SwiftShader and falls back to an installed Chrome. A hardware-backed check needs a launch configuration that uses the GPU, with the same gameplay assertions.
+- Where Playwright's own browser download is blocked, [tools/setup](../tools/setup/README.md) installs a packaged Chromium 158 and sets `VB_CHROMIUM_EXECUTABLE`.
 - If browser setup is new or uncertain, use a short smoke job such as `node tests/cantina.cjs`.
 - Rules while testing: at most three browsers at once (four ran out of memory); a test run on its own serves the working tree, so **do not edit `js/` while any browser test is running**; never weaken a check, never `--accept` a baseline from a run that was not clean.
 
