@@ -1,3 +1,5 @@
+**Wayfarer encyclopedia (#673; owner approved merge after final checks, not yet deployed):** Nine collapsible categories and 38 nested topics, registry-backed search, articles, related navigation and public waypoints. Required CI and focused native plus actual desktop/landscape-touch/portrait-touch checks passed on `80db2703`; final current-base verification remains required. Original terminal sites, marker, feature flag and Format-2 saves are preserved.
+
 **2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](docs/CONVERGENCE.md).
 
 **Zenith exterior (#643):** five-deck exterior and safe low approach source verified (native and software desktop/touch); exact combined P0 software desktop/touch passed; required CI and final release reconciliation pending. See [QA evidence](docs/asset-fidelity/zenith-exterior/hosted-qa.md). Existing interior, commerce, story and ship access goals remain unchanged.
