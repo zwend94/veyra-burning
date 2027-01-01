@@ -2,10 +2,11 @@
 // A factory returns one ordinary mission step (missions.js), so checkpoints, death, saving and the HUD need nothing new here.
 // The owner supplies `fits` (does a line belong in this playthrough), `settle` (record an answer) and `chosen` (read one back).
 import * as THREE from 'three';
-import { G, V3 } from './core.js';
+import { G, V3, angDelta } from './core.js';
 import { audio } from './audio.js';
 import { groundAt, solid, zoneRoot } from './world.js';
 import { surfaceFor, orbitFor, destinationsFrom } from './universe.js';
+import { createPerformer } from './anim-player.js';
 import { makePerson, animatePerson, disposeHeroBlade, LOOKS } from './people.js';
 import { stand as standing, sky as openSky } from './saga-places.js';
 
@@ -33,10 +34,12 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
   const flying = () => G.mode === 'fly' && !G.skip && !!G.veh;
   const free = () => document.exitPointerLock?.();
   const say = l => { if (l) G.api.radio(...l); };
+  let speaker = '';
   // Pages of [speaker, line, reply, when]. A reply is one button, or several [words, their answer, what closes it], each answered in its own way
   function speak(pages, done, i = 0, list = pages.filter(p => fits(p[3]))) {
     if (i >= list.length) return done?.();
     const [who, line, reply] = list[i], on = () => speak(pages, done, i + 1, list);
+    speaker = who;
     if (!Array.isArray(reply)) return converse([[who, line, reply]], on);
     choose(who, '', line, reply.map(([t, answer, close]) => ({ t, f: later(() => (answer ? converse([[who, answer, close || 'Go on.']], on) : on())) })), document.body.classList.contains('touch')); // on a phone, side by side
   }
@@ -76,12 +79,23 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
   };
 
   // ---------------------------------------------------------------- people and papers, there only while the player is in their zone
-  function actor(b, zone, pos, look, coat) {
+  function actor(b, zone, pos, look, coat, name) {
     const g = makePerson({ ...LOOKS[look], coat }); g.position.copy(pos); zoneRoot(zone).add(g);
+    if (name) {
+      g.userData.sceneSpeaker = name;
+      g.userData.perform = createPerformer('watch', (Math.abs(pos.x) + Math.abs(pos.z)) % 29);
+    }
     b.mount({ remove() { releaseCampaignActor(g); } });
     return g;
   }
-  const faceHero = (g, dt) => { const p = G.player.pos; if (p.distanceTo(g.position) > 60) return; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); animatePerson(g, {}, dt); };
+  const faceHero = (g, dt, talking) => {
+    const p = G.player.pos;
+    if (p.distanceTo(g.position) > 60) return;
+    const to = Math.atan2(p.x - g.position.x, p.z - g.position.z);
+    const turn = angDelta(g.rotation.y, to);
+    g.rotation.y += turn * Math.min(1, dt * 5);
+    animatePerson(g, { talk: talking && speaker === g.userData.sceneSpeaker, lookYaw: turn }, dt);
+  };
   const paperAt = (b, zone, pos, face = 0) => { const m = stand(); m.position.copy(pos); m.rotation.y = face; zoneRoot(zone).add(m); b.mount({ remove() { m.removeFromParent(); } }); };
   // One or more things to use in one zone, in any order. use(i, next) calls next once it has been dealt with.
   // `extra` people only stand there. Leaving the zone puts everything away; coming back sets it out again
@@ -90,7 +104,7 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
     return step(text, {
       cp: true, marker: s => { const i = Math.max(0, left(s)); return way(zone, items[i].at(), items[i].label); },
       sub: s => route(zone) || (items.length > 1 ? `${Object.keys(s.d?.got || {}).length} of ${items.length}` : ''),
-      start: s => { s.d.got = {}; say(o.radio); },
+      start: s => { s.d.got = {}; speaker = ''; say(o.radio); },
       tick: (s, b, dt) => {
         const d = s.d;
         if (G.zone !== zone) { if (d.on) { b.clear(); d.on = null; } return false; }
@@ -98,7 +112,7 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
           d.on = [];
           items.forEach((it, i) => {
             const pos = it.at();
-            if (it.look) d.on.push(actor(b, zone, pos, it.look, it.coat)); else if (it.paper) paperAt(b, zone, pos, it.face);
+            if (it.look) d.on.push(actor(b, zone, pos, it.look, it.coat, it.name)); else if (it.paper) paperAt(b, zone, pos, it.face);
             if (d.got[i]) return;
             const h = b.interact({ zone, pos, r: 3.6, first: true, label: it.use, footOnly: true, f: () => {
               if (uiOpen() || G.mode !== 'foot') return;
@@ -108,12 +122,14 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
           });
           o.set?.(b);
           for (const e of o.extra || []) {
-            const at = e.at(); d.on.push(actor(b, zone, at, e.look, e.coat));
+            const at = e.at(); d.on.push(actor(b, zone, at, e.look, e.coat, e.name));
             // somebody with something to say, whom nobody has to talk to
             if (e.pages) b.interact({ zone, pos: at, r: 3.2, label: `Talk to ${e.name}`, footOnly: true, f: () => { if (uiOpen() || G.mode !== 'foot') return; free(); speak(e.pages); } });
           }
         }
-        for (const g of d.on) faceHero(g, dt);
+        const talking = uiOpen();
+        if (!talking) speaker = '';
+        for (const g of d.on) faceHero(g, dt, talking);
         return false;
       }, ...o.step,
     });
@@ -135,6 +151,7 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
     } : next);
     const prior = recorded();
     if (prior) return after(prior[3]);
+    speaker = who;
     return choose(who, 'Your answer stays with this campaign', text, [
       ...list.filter(o => fits(o[4])).map(([value, t, n, pages]) => ({ t, note: n, f: later(() => {
         if (fixed && (flags !== G.flags || recorded())) return;
