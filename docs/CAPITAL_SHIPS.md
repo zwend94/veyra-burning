@@ -50,19 +50,23 @@ The flight level is measured from the orbit's anchorage. A saved helm carries it
 ## Fleet command
 Rules and prices are in [capital-command.js](../js/capital-command.js); they are the only copy.
 
-| Tier | Class | Fighters (with hangar extension) | Module places | Escorts of tier I / II / III / IV |
+| Tier | Class | Combat / auxiliary allocation (each, with hangar extension) | Module places | Escorts of tier I / II / III / IV |
 | --- | --- | --- | --- | --- |
-| I | Corvette | 0 (0) | 2 | 0 / 0 / 0 / 0 |
-| II | Frigate | 1 (2) | 3 | 1 / 0 / 0 / 0 |
+| I | Corvette | 1 (1) | 2 | 0 / 0 / 0 / 0 |
+| II | Frigate | 2 (3) | 3 | 1 / 0 / 0 / 0 |
 | III | Cruiser | 3 (5) | 4 | 3 / 3 / 0 / 0 |
 | IV | Battlecruiser (saved as `carrier`) | 6 (9) | 6 | 4 / 4 / 2 / 0 |
 | V | Dreadnought | 12 (18) | 8 | 6 / 6 / 4 / 2 |
 
+Each combat and auxiliary allocation is independent. Interceptor, superiority, bomber and escort fighters occupy combat places; reconnaissance and eligible freighters occupy auxiliary places. A purchased extension raises both allocations by the existing extension amount. Existing Format-2 wing references, ownership, fittings and damage remain unchanged.
+
+The dormant Tier VI Sovereign policy defines unlimited combat/auxiliary allocations and Tier I–V commission places; a registered strategic carrier would acquire new escorts into stored assignments, retain unlimited ownership and transport its local stored descendants. The existing per-quality resident hull/wing limits still apply; held branches never enter the resident queue. Sovereign is not purchasable or registered until its native hull, walkable interior, docking/boarding, actual transport and device acceptance pass.
+
 Each commander has its own tier limits. The flagship does not consume an escort place. An eligible frigate can lead its own corvette while it escorts a cruiser.
 
-The Squadron page lists deployed, berthed and assigned capital ships. Open an owned ship and select a higher-tier commander in the same orbit to assign it without a purchase. Transfers and decommissioning leave the ship, modules and fighter wing in the roster. When the player deploys a different flagship, that ship brings its own formation. Escorts purchased before assigning a permanent commander retain their existing shared squadron behavior. The Format-2 command record keeps the assignments by each ship's existing identity.
+The Squadron page lists deployed, berthed and assigned capital ships. Open an owned ship and select a higher-tier commander in the same orbit to assign it without a purchase. Transfers and decommissioning leave the ship, modules and fighter wing in the roster. When the player deploys a different flagship, that ship brings its own formation. Escorts purchased before assigning a permanent commander retain their existing shared squadron behavior. The Format-2 command record keeps the assignments by each ship's existing identity. Hold/Deploy escort preserves that assignment and every subordinate; Hold/Deploy assigned squadron changes local direct assignments together. Held subordinate branches retain their own damage, fittings and wing but do not stream into the active orbit. On Tiers I–V, held ships (including numeric purchased escorts) stay at their explicitly persisted old orbit when the flagship leaves, and must be in the same orbit to re-deploy. These are quiet-orbit Squadron actions, not combat-time recall.
 
-- **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, five fighter roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails.
+- **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, six craft roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails.
 - **Battle.** [capital-battle.js](../js/capital-battle.js) flies every hull, yours, an escort or an enemy, by one set of rules on the native battle stations: four shield faces, broadside batteries with arcs, ranges and reload, turrets, point defence, and engines, sensors, shield emitters and hangar that can be shot off and matter when they are.
 - **Fighters.** [capital-wings.js](../js/capital-wings.js) launches, fights, damages, recovers and loses each named craft; enemy carriers use the same module.
 - **Orders.** Six formations, ten fleet orders, eight fighter orders and six aim points ([fleet-tactics.js](../js/fleet-tactics.js), [fleet-orders.js](../js/fleet-orders.js)). A menu open at the helm holds the battle: that is the tactical pause. Enemy commanders scout, concentrate fire, flank, commit reserves late and withdraw.

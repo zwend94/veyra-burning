@@ -8,6 +8,11 @@ const { startMilitaryOperation } = await imp('military-operations.js');
 const { WATERLINE_LINE, WATERLINE_FLEET_ACTION, WATERLINE_FLEET } = await imp('waterline-fleet.js');
 const { keepLinkedFleet } = await imp('fleet-war.js');
 const { upgrade } = await imp('saves.js');
+// Use the repository's existing fleet-fixture seed, not random combat retries.
+// The actual projectile-hit, once-only outcomes and time bounds are unchanged;
+// ordinary desktop/touch battles continue exercising the live random spread.
+let testSeed = 0x56455952;
+Math.random = () => { testSeed = (Math.imul(testSeed, 1664525) + 1013904223) >>> 0; return testSeed / 4294967296; };
 registerPlanet({ zone: 'kharuun', orbit: 'kharuun-orbit', center: V3(9e5, 0, 9e5), entryRadius: 1 });
 registerWaterlineOperation();
 
