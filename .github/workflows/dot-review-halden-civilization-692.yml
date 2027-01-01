@@ -1,23 +1,26 @@
-name: Review only - Halden civilian lifecycle #692
+name: Review only - Halden draw-owner attribution #692
 on:
   push:
     branches: [dot/review-halden-civilization-692]
 permissions:
   contents: read
 jobs:
-  routes:
-    name: Actual Halden ${{ matrix.route }} (${{ matrix.profile }})
+  profile:
+    name: Matched Halden street (${{ matrix.revision.name }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
-        route: [civilization, activity, budget]
+        revision:
+          - name: actual-main
+            sha: 73641755a4193b15348509b51bcc65a607a1221d
+          - name: candidate
+            sha: 836e50f65931f21c3b9fa963aa55356737d619d3
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 836e50f65931f21c3b9fa963aa55356737d619d3
+          ref: ${{ matrix.revision.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -37,20 +40,14 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Exact candidate route
+      - name: Unmodified budget route with draw-owner trace
         run: |
           git log -1 --format='%H %T'
-          test "$(git rev-parse HEAD^{tree})" = 7dc072ebd7eda904b93963a5e8f81d0d61ab2372
-          case '${{ matrix.route }}' in
-            civilization) node tests/halden-civilization.cjs ${{ matrix.profile }} ;;
-            activity) node tests/halden-activity.cjs ${{ matrix.profile }} ;;
-            budget) node tests/budget.cjs ${{ matrix.profile }} ;;
-          esac
-          git diff --exit-code -- tests/baseline.json
+          VB_BUDGET_PROFILE=halden node tests/budget.cjs phone
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: halden-${{ matrix.route }}-${{ matrix.profile }}
+          name: halden-profile-${{ matrix.revision.name }}
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
