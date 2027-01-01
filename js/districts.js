@@ -222,11 +222,11 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   function kiosk(F, x, z, ry) {
     const k = frame0(F, x, z, ry), col = pk(S.walls);
     k.solid(0, 0, 2.2, 2.2, 0, 2.6, col, sf('paint')); k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim); k.b(0, 0, 1.6, 1.6, 2.85, 3.2, col, sf('paint'));
-    k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: .5 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
+    k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
   }
   function console_(F, x, z, col = S.glow) {
     F.solid(x, z, 1.6, 0.7, 0, 1, 0x2c2c34); F.b(x, z - 0.15, 1.5, 0.12, 1, 1.9, 0x1a1b22);
-    F.win(x, 1.45, z - 0.08, 1.3, 0.7, col, 0, { glow: .5 }); screen(F, x, 1.45, z - 0.06, 1.24, 0.66); F.b(x, z + 0.2, 1.2, 0.25, 1, 1.05, col, { glow: 1.2 });
+    F.win(x, 1.45, z - 0.08, 1.3, 0.7, col, 0, { glow: 1.4 }); screen(F, x, 1.45, z - 0.06, 1.24, 0.66); F.b(x, z + 0.2, 1.2, 0.25, 1, 1.05, col, { glow: 1.2 });
   }
   function table(F, x, z, r = 0.9) {
     F.cyl(x, 0.45, z, 0.1, 0.2, 0.9, 0x2c2c32, { seg: 6 }); F.cyl(x, 0.93, z, r, r, 0.1, 0x8a6a48, { seg: 10 }); F.col(x, z, r * 1.6, r * 1.6, 0, 0.98);

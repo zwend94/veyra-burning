@@ -2,7 +2,8 @@
 // node tests/capital-displays.mjs   (no browser)
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
-const { V3, G } = await imp('core.js');
+const { THREE, V3, G } = await imp('core.js');
+const L=await imp('live-displays.js'), { CAPITAL_HULLS }=await imp('capital-catalog.js');
 const C = await imp('capital-displays.js'), { createCapitalBerth } = await imp('capital-facility.js').then(m => m.createCapitalBerth ? m : imp('capital-state.js')), { propRows } = await imp('capital-interior.js'), { deckPlan } = await imp('capital-minimap.js'), { captainHelmPose } = await imp('capital-viewport.js');
 const row = (p, n) => p.rows.find(r => r[0] === n);
 
@@ -24,7 +25,7 @@ const row = (p, n) => p.rows.find(r => r[0] === n);
   const c = C.contactsPage(flag, [flag, foe, pal, sunk], foe); assert.deepEqual(c.rows.map(x => x[0]), ['Lark', 'Censure']); assert.equal(c.sub, '2 ships, 1 hostile'); assert.equal(C.shieldPage(null), null); assert.equal(C.gunneryPage({ flag: null }), null);
 }
 // --- every hull you can own has screens in every manned room, and the captain sees all three desk screens
-for (const id of ['sentinel', 'resolute', 'horizon', 'ark', 'eternity']) {
+for (const id of Object.keys(CAPITAL_HULLS)) {
   const berth = createCapitalBerth(id, 'space', [0, 0]); if (!berth) { assert.fail('no berth for ' + id); } const rows = propRows(berth), rooms = deckPlan(berth).rooms, all = C.capitalScreens(berth, rows, rooms), desk = all.filter(d => d.captain || d.wide), eye = captainHelmPose(berth).eye.sub(berth.cap.pos);
   assert.ok(all.length >= 6, `${id}: ${all.length} screens`); assert.equal(desk.length, 3, id);
   for (const d of desk) { const to = eye.clone().sub(d.pos); assert.ok(to.length() < 2.6, `${id} desk screen ${to.length()}`); assert.ok(to.x * Math.sin(d.yaw) + to.z * Math.cos(d.yaw) > .9 * Math.hypot(to.x, to.z), id + ' faces the seat'); }
@@ -32,3 +33,18 @@ for (const id of ['sentinel', 'resolute', 'horizon', 'ark', 'eternity']) {
   berth.dispose();
 }
 console.log('capital displays: helm, shields, systems, guns, squadron and contacts are live on every hull');
+
+// Repeated parent switches on actual translated/rotated berth groups, including overlapping descriptor lifetimes.
+{
+  const a=createCapitalBerth('sentinel','space',[0,0]), b=createCapitalBerth('resolute','space',[500,800]), camera=new THREE.PerspectiveCamera(), root=new THREE.Group();
+  root.add(a.cap.group,b.cap.group,camera);root.position.set(72,39,-111);root.rotation.y=.55;
+  let previous=null; for(const [berth,angle] of [[a,.8],[b,-1.15]]){const parent=berth.cap.group;parent.rotation.set(.25,angle,-.16);parent.updateWorldMatrix(true,false);const local=V3(8,berth.cap.dock.floorY+1.6,-140), world=parent.localToWorld(local.clone());camera.position.copy(root.worldToLocal(world));root.updateMatrixWorld(true);
+    const f=C.capitalDisplayFrame(berth,camera,{aboard:true,helming:true,view:'bridge'});assert.ok(f.eye.distanceTo(local)<1e-5);assert.equal(f.parent,parent);
+    assert.equal(C.capitalDisplayFrame(berth,camera,{aboard:true,helming:true,view:'chase'}),null);assert.equal(C.capitalDisplayFrame(berth,camera,{aboard:true,helming:true,view:'tactical'}),null);assert.equal(C.capitalDisplayFrame(berth,camera,{aboard:false}),null);
+    let d=L.addDisplay({id:berth.id,zone:C.DECK,parent,pos:local.clone().add(V3(0,0,-2)),yaw:0,w:.7,h:.4,pages:()=>[{title:berth.id,rows:[]}]});L.updateLiveDisplays(.3,f.eye,{zone:C.DECK,parent});
+    assert.equal(L.liveDisplayStats().atlas,1);assert.equal(L.liveDisplayStats().draws,1);assert.ok(parent.children.some(o=>o.name==='live displays'));assert.equal(L.liveDisplayStats().pages.filter(Boolean)[0].title,berth.id);
+    if(previous){assert.ok(!previous.parent.children.some(o=>o.name==='live displays'),'previous parent released before current draw');previous.d.remove();L.clearDisplayParent(previous.parent);assert.equal(L.liveDisplayStats().atlas,1,'disposing stale parent cannot release current atlas');}previous={d,parent};
+  }
+  previous.d.remove();L.clearDisplayParent(previous.parent);assert.equal(L.liveDisplayStats().atlas,0);assert.ok(!previous.parent.children.some(o=>o.name==='live displays'));a.dispose();b.dispose();
+}
+console.log('actual hull local display frame, alternate view rejection and parent isolation verified');

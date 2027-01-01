@@ -1,25 +1,10 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
-## Visual overhaul, part 5: capital bridge screens, 2026-12-31
+## Visual overhaul: live public displays (PR #645, 2027-01-01)
 
-Branch `feature/visual-overhaul-5-capital-bridge`, built on part 3 (`feature/visual-overhaul-3-live-displays`); merge that first.
+The existing pad, kiosk, district console and Cinder gallery geometry/collision are retained; readable live pages use the original journal, merchant transaction quote, contract, ship and destination authorities. The public board opens the existing mission journal and returns ordinary movement. One shared 1024 atlas, at most seven nearby screen cells and one redraw per tick; release on zone/quiet/idle transition. Zenith's existing native boards remain unchanged. Earlier author image retained as [historical reference](docs/asset-fidelity/live-displays/screens.jpg), not matched final geometry evidence.
 
-- `js/capital-displays.js`: pages from `capital-helm.js` `readout()` and `fleet-command.js` `report()`, and where they hang: the dark glass already in the console models, and two hooded screens on the captain's desk. Each room's crew shows what it would watch.
-- The screens live in the hull's own frame (`updateLiveDisplays(..., { parent })`), so they sail and roll with her.
-- `css/bridge.css` hides the gauges that the desk repeats, in the bridge view only.
-- Zenith coverage: none needed, this is the player's own ship.
-- Evidence: [QA](QA_REPORT.md#capital-bridge-screens-2026-12-31).
-
-## Visual overhaul, part 3: live displays, 2026-12-31
-
-Branch `feature/visual-overhaul-3-live-displays`, draft PR, not merged or deployed. Independent of parts 1, 2 and 4; part 5 (capital bridges) is built on it.
-
-- `js/display-pages.js` makes the pages as plain data from the systems that own them (`economy.js`, `commerce.js`, `contracts.js`, the journal's read model, the parked ship, `dockDecision`). Nothing is stored and nothing is invented.
-- `js/live-displays.js` draws them: one 1024 atlas, one mesh, one draw for every screen in sight. The best placed seven hold a cell, one cell is redrawn a tick at most, and only when its words change.
-- `js/world-screens.js` says where they hang, and raises one public board by the landing place you are at, on clear ground away from pads, people and doors. Interacting opens the existing missions list; closing it goes on from there.
-- To add a screen: `addDisplay({ id, zone, pos, yaw, w, h, pages })`.
-- Zenith coverage: its own market boards already read live prices, so its halls keep them.
-- Evidence: [QA](QA_REPORT.md#live-displays-2026-12-31).
+Isolated corrected head `964130958cb655e8e4d3a509eba63cde848304de` tree `8f57408c739d26f269d0bbcd75647a78493b4b9a`: exact [hosted desktop/touch](https://github.com/zwend94/veyra-burning/actions/runs/53088533289) passed both (desktop 164394464507, touch 164394464254). First attempt's two original native failures corrected without modifying their tests: Cassius route exact old/new desktop/touch, packed city hash c85fe16 and actor hash 679c8817, original bytes/tris unchanged. Expanded native displays, contracts, commerce and local-work passed in isolated local tree. Real approach moved 9.033m desktop and 7.700m touch; actual activation exactly one ordinary frame with no unexpected changed fields, paused journal state unchanged, return movement 4.805/4.453m; Cinder one atlas/one draw, old Halden display released, zero errors. See [evidence](docs/evidence/live-displays/README.md). Combined current-main exact acceptance pending; no hardware/FPS claim or production deployment. #649 private bridge displays remain separate dependent work.
 
 
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
@@ -49,6 +34,10 @@ Capital hull exterior lighting: added running lights to all eleven planned hulls
 ## Halden freight lift relocation, PR #592
 
 Workshop-side endpoint and boarding guard; actual touch path out and back passes, native lifts/maps/saves pass. Owner explicitly authorized Dot to complete integration. Fresh exact CI and production smoke required. See QA_REPORT.md for evidence.
+
+## Long Lane offer lifecycle — #634 candidate, 2026-12-31
+
+Saga-only guard rejects spent chapters, wrong save or superseded deferred choices, and suppresses stale cold-load UI and errors while retaining synchronous cached dialogue handoff. Native all thirteen books plus existing conditional encounter tests passed. The combined current-main witness (`2abe6c35` + exact #634 source tree `c994637a`) passed staged Halden dialogue on desktop and actual landscape touch: first Lantern job → real save/Continue → explicitly completed chapter fixture → second job, no extra credits. This is not a natural full campaign or physical-device pass. Commands: `node tests/saga-dialogue-browser.cjs` and `node tests/saga-dialogue-browser.cjs --phone`.
 
 ## The Long Lane: merged PR #588, 2026-12-31
 
@@ -712,3 +701,36 @@ Universal captain's helm: all 15 owned capital hulls have a physical chair and t
 **Portrait mobile helm HUD (candidate):** existing Tier V and VI actual 390×844 portrait both panels overlap 65×202.28 px in bridge/chase/tactical; control centers still hit, but combat/status display is obscured. Actual 844×390 landscape has zero overlap. Main HUD code byte parity, #629 changes ground Pulse only; no Tier VI/visual-author regression. Narrow portrait-only CSS correction and actual all-view combat/DOM tests registered; compact portrait layout and menu reachability passed actual all-view combat and Sovereign six-view/profile witness. Existing anti-click guard needs real-time 250 ms before Resume; no gameplay change. Final exact gate pending.
 
 **Tier VI Sovereign operational candidate (#628):** independent combat/auxiliary storage, lower capital canonical boarding and local strategic transport, same personal commissioned shuttle persists, bounded active resident deployment and 24 damage records. Full actual desktop and software touch purchase, native docking, both strategic transfers, helm release, Kharuun held-child passage, exact locker/commissioned craft .73 damage restore and departure passed on source with same lifecycle code. Portrait layout issue addressed separately by #646; actual full corrected control routes and six TierVI view/profile witnesses pass. Numeric hired commission copies remain fleet-only, not individually boardable; further operational hulls, balance and hardware verification open.
+
+**Dormant package resource isolation (#642 candidate):** post-ready detail lease reserves measured bytes atomically per owner/unique asset across concurrent world mounts, forwards caller AbortSignal and releases reservations/leases on refusal, failure, cancellation and final disposal. Existing conservative mount preflight and 50-pack isolation retained. No new active world/asset; actual future accelerated hardware verification remains open.
+
+## Advanced Wayfarer practice — #631
+
+Four optional lessons use the existing RPG/shop/loadout authorities and require real successful actions; no-op and same-hue selection do not count. Staged desktop and genuine touch actual route passed 19 assertions each; desktop native save invocation then ordinary Continue, touch ordinary Pause/Quit/Continue. Persistent skill rank, equipment, loadout, hue, credits and scrap verified. Exact tested tree 1d710378d23816dda31e443353dd248a20083741; reconciled lesson source unchanged. Full natural prologue, physical hardware and exact hosted combined gates remain separate.
+
+## Wayfarer inventory practice — #632
+
+Five optional inventory lessons require actual quickslot, remedy, supply pack and locker transactions. Both staged desktop and genuine touch actual routes passed 22 assertions; ordinary Quit/Continue restores medkits 3, quickslot 2 medkit, empty locker, credits 10000 and scrap 8; practice receipts reset. Initial desktop fixture failed because passive regeneration erased the injury prerequisite; preserved original log and corrected only fixture prerequisites, no weakened assertion. Exact tested tree f9bef5e5d750e9f17b5a84894c1dd1c8a24e4d19. Exact combined hosted acceptance pending; physical device and full natural prologue still open.
+
+## Uncounted Run historical practice — #641
+
+Fresh desktop exact 88313af7 and genuine landscape touch same runtime (supplemental fixture only) PASS, zero errors. Physical manifest alternative uses native Inventory filters/search/list on four original temporary issued stock definitions, journal Show on map and deck waypoint. Wrong waypoint and search/close alone rejected; same old ordinary RPG and cargo snapshots across checkpoints; Retry, Continue and direct deck Skip keep unpaid grant, zero credits and stock Kestrel. Ordinary #631/#632 practice hooks preserved. Fixtures and three PNGs committed; no physical-device or entire prologue completion claim. Exact combined hosted gates required.
+
+## Veyran attack corvette activation — #630
+
+Needlewatch and Wardstone are independently purchasable (225k/255k), fit out distinct offensive profiles, and extend existing authoritative helm, fleet and Format-2 state; 18 owned hulls, 81 lower-capital ledger assignments in TierVI native fixture. Actual staged desktop and genuine touch both hulls passed real purchase, fit, chart travel/dock, crew/service, occupied helm, primary/secondary, motion, Continue preserves both owned IDs/98 stores/fitted mod/locker, and departure; staged earned chapter/credits and target, touch walk uses existing keyboard route helper. Exact recovered runtime 87768b0c, evidence-only tree 6cf8ca5f for hosted runs. See QA evidence. No 50-vessel, natural fresh campaign or physical hardware claim.
+
+#630 release remediation: exact CI53082989806 two stale native expectations corrected without runtime change. All18 deployment/Format2 and role-specific max across original and new hulls pass focused native. Fresh exact CI follows; original failed logs retained.
+
+## P0 capital interior render decoupling (draft)
+
+New js/capital-walking-view.js wraps the existing bridge stencil render only on ordinary owned-deck foot movement. Registry-derived 192×96 preview (73,728 bytes, 960 triangles) plus shared sky; local berth, actual carried craft, ground actors and FX kept. Helm, fly, auto, crossing, historic/cinematic paths bypass; visibility restored in finally, no change to simulation or saved state. Native lifecycle and route guard passed; actual desktop/touch and before/after results pending. Second candidate retires presentation-only remote celestial maps/materials and external fleet detail leases while walking; owned detail retained. Live orbit and quality restore before helm/fly. Base orbit/globe resources still retained; generic local globe and selective base hull lifecycles remain open. Duet retains bridge/cockpit visual scope; shared main hook is additive.
+
+Third P0 candidate uses one generic local globe presentation callback all five worlds and permanent external hull descriptors with scoped visual residency; all ordinary authoritative state retained. Veyra film owns an exact independent pair, actual orbit globe lazy mount, dispose after suspension; four other existing globe factories preserve source hashes and Habes stable mount token. Renderer GPU visibility sweep runs within the same scoped walking mask (CPU data retained for dynamic simulation). Existing authored Zenith, decorative belts/mists and dynamic combat/traffic CPU models remain resident; report separately. Paired actual acceptance and before/after figures still pending.
+
+Release candidate after #630 main 635a3d48: exact runtime e637a10/tree2b0909b7 required run53085583885 all green. All four current paired actual desktop/touch runs 53086196168 pass eleven stages including walking, three live helm views, moving exit, actual launch/Skip/Dock and ordinary Continue using exact persisted Format-2 bytes in a fresh browser (same-page Quit DOM navigation did not settle within two seconds). Real stored center/heading/throttle and grounded collision, owned craft, credits/locker/links survive. Matched earlier run and cinema: [paired evidence](docs/evidence/capital-interior-paired/README.md), [final corrected evidence](docs/evidence/capital-interior-paired/corrected/README.md) and [film manifest](docs/evidence/capital-interior-film/manifest.json). Latest paired desktop enclosed draws66→39, moving exit74→49, Continue51→47; phone enclosed67→40, moving63→47. Latest peak heap desktop168.8→202.18 MiB (under245 gate, slightly above Low200 target), phone168.8→168.8 (under260); prior separately matched heap179.29→149.73 desktop,168.8→141.14 phone. No physical FPS or universal heap reduction claim. Standalone reproducible exact-checkout fixture tests/capital-interior-decoupling.cjs requires Git HEAD/tree; earlier same Quit timeout and incorrect rotated hull-origin comparison are retained in evidence. Final gate after evidence-only commit and production still required. Duet visual ownership transferred by owner at22:16, maintain distinct scoped branch assignments.
+
+
+## Private flagship bridge information displays (PR #649)
+
+The captain’s two physical hooded console pages and native desk/room screens complement rather than replace the original helm gauges, hull/shields, target reticle and controls in every view. Aboard-only display selection transforms the actual camera through the ship's full world matrix; chase/tactical views release the private atlas and replacement berths cannot share cells or retain another hull's pages. Uses the same bounded public display atlas from #645, no combat authority or save schema change. Earlier [authored visual reference](docs/asset-fidelity/bridge-screens/bridge.jpg) retained as historical, not current verified screenshot. Local pre-parent-isolation increment on exact P0/645 workspace passed all 18 registered hull display definitions and captain seats, original interior 111 lease returns, exact translated/rotated local camera check, alternate-view rejection and CI plan. Cloud restarted before final parent-scoped extension was rerun; final combined native and real desktop/touch/portrait combat-with-display acceptance are required. No hardware, deployment or full feature completion claim.

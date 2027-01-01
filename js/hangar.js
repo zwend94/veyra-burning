@@ -110,13 +110,13 @@ function terminals() {
     if (spot) {
       const { x, z } = spot, y = p.y, o = { ry: yaw, flat: true };
       k.box(x, y + .09, z, 1.0, .18, .7, 0x2e303a, o); k.box(x, y + .7, z, .32, 1.1, .3, 0x7d8590, o);
-      // The reader leans on its post; its glass is a live screen (world-screens.js), with an amber rim that reads from afar.
-      const at = d => [x + Math.sin(yaw) * d, z + Math.cos(yaw) * d], [hx, hz] = at(.1), [rx, rz] = at(.155), [gx, gz] = at(.185);
-      k.box(hx, y + 1.42, hz, 1.32, .78, .1, 0x24262e, o); k.box(rx, y + 1.42, rz, 1.24, .7, .02, 0xffa53d, { ry: yaw, glow: 1.3 }); k.box(rx + Math.sin(yaw) * .012, y + 1.42, rz + Math.cos(yaw) * .012, 1.18, .64, .02, 0x0d151b, o);
-      k.box(x, y + 1.88, z, .7, .06, .06, 0x2f8f8a, { ry: yaw, glow: 3 });
-      padScreen(pl, V3(gx, y + 1.42, gz), yaw);
+      // Retain the original terminal, collision and packed surface; its front glass gets an informational overlay only.
+      k.box(x + Math.sin(yaw) * .1, y + 1.3, z + Math.cos(yaw) * .1, .92, .56, .1, 0x24262e, o);
+      k.box(x + Math.sin(yaw) * .16, y + 1.3, z + Math.cos(yaw) * .16, .78, .42, .02, 0xffa53d, { ry: yaw, glow: 2 });
+      k.box(x, y + 1.7, z, .5, .06, .06, 0x2f8f8a, { ry: yaw, glow: 3 });
+      padScreen(pl, V3(x + Math.sin(yaw) * .18, y + 1.3, z + Math.cos(yaw) * .18), yaw);
       if (!boxes.has(zn)) boxes.set(zn, []);
-      boxes.get(zn).push({ x0: x - .5, x1: x + .5, y0: y, y1: y + 1.8, z0: z - .5, z1: z + .5 });
+      boxes.get(zn).push({ x0: x - .5, x1: x + .5, y0: y, y1: y + 1.6, z0: z - .5, z1: z + .5 });
       const lit = new THREE.Mesh(k.litGeo(), mats.lit), glow = new THREE.Mesh(k.glowGeo(), mats.glow); lit.receiveShadow = true; pl.group?.userData.far?.push(lit, glow);
       if (pl.cap?.fore) for (const m of [lit, glow]) { m.position.copy(pl.cap.pos).negate(); pl.cap.fore.add(m); } else zoneRoot(zn).add(lit, glow);   // a station's kiosk goes where its hull goes
     }

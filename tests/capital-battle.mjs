@@ -78,7 +78,7 @@ a = add('eternity', 'dominion', at(0, 0)); battle.setHot(true); battle.update(.0
 assert.ok(c.hits(V3(2000, 1800, 0), V3(-1, 0, 0), 2100, 1) > 1700 && c.hits(V3(2000, 2600, 0), V3(-1, 0, 0), 2100, 1) < 0);
 const p = a.at.clone().add(V3(0, a.shape.half.y - 1, 0)); assert.ok(battle.pushOut(p, 6)); assert.ok(p.y >= a.at.y + a.shape.half.y); wipe();
 assert.equal(models.fleetModelsHeld(), 0, 'every shell is handed back');
-console.log('PASS capital battle: sixteen hulls, sided shields, systems with consequences, arcs and ranges, broadsides on command, disabling, sinking and saved damage');
+console.log('PASS capital battle: eighteen hulls, sided shields, systems with consequences, arcs and ranges, broadsides on command, disabling, sinking and saved damage');
 
 {
   const { bolts, clearBolts } = await imp('fx.js');

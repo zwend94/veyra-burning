@@ -12,7 +12,7 @@ const jobs = pl => jobsPage(model?.(), pl), shops = pl => merchants().filter(m =
 const publicPages = pl => [jobs(pl), marketPage(pl), noticesPage(pl), waysPage(pl), ...shops(pl)];
 
 // The pad terminal's own glass: hangar.js builds the stand and says where the glass is.
-export const padScreen = (pl, pos, yaw) => addDisplay({ id: 'pad:' + pl.zone + ':' + pl.id, zone: pl.zone, pos, yaw, w: 1.16, h: .62, pages: () => [hangarPage(ship())] });
+export const padScreen = (pl, pos, yaw) => addDisplay({ id: 'pad:' + pl.zone + ':' + pl.id, zone: pl.zone, pos, yaw, w: .76, h: .40, pages: () => { const v = ship(); return [hangarPage(v?.zone === pl.zone && v.pos && pl.pads?.some(p => Math.hypot(p.x - v.pos.x, p.y - v.pos.y, p.z - v.pos.z) < 20) ? v : null)]; } });
 
 // ---------------------------------------------------------------- fixed boards
 // Hull types whose dock is the common one (capitals.js hangar): its control gallery is a 31 by 5 m pane over the inner door.
@@ -52,8 +52,9 @@ function raise(pl, at) {
   up = { pl, group, glass, clear, handle };
 }
 export function updateWorldScreens(dt, eye, { onFoot, quiet, aboard = null }) {
-  // Aboard your own ship the screens are hers, measured from her hull (capital-displays.js).
-  const active = !quiet; updateLiveDisplays(dt, aboard ? aboard.eye : eye, aboard ? { active, zone: aboard.zone, parent: aboard.parent } : { active }); if ((probe -= dt) > 0) return; probe = .6;
+  const active = !quiet; updateLiveDisplays(dt, aboard ? aboard.eye : eye, aboard ? {active, zone:aboard.zone, parent:aboard.parent} : {active});
+  if (aboard) { drop(); return; }
+  if ((probe -= dt) > 0) return; probe = .6;
   if (!onFoot || !active) { if (up && (!active || up.pl.zone !== G.zone)) drop(); return; }
   const near = G.places.filter(p => p.zone === G.zone && p.pads?.length && p.spots?.spawn && p.id !== 'zenith' && !p.cap?.ownedHull).map(p => [p, Math.hypot(p.spots.spawn.x - eye.x, p.spots.spawn.z - eye.z) + Math.abs(p.spots.spawn.y - eye.y)]).sort((a, b) => a[1] - b[1])[0];
   if (!near || near[1] > NEAR * (up?.pl === near[0] ? 1.2 : 1)) return drop(); if (up?.pl === near[0]) return;

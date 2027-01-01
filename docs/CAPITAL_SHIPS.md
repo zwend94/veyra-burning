@@ -213,3 +213,8 @@ At the helm, left click or **1** fires emerald primary bolts. **R** or **Tab** c
 ### Universal captain's station
 
 Every owned capital bridge has a forward-facing captain's chair and command console. Use the chair's **Take the helm** prompt. **V** or the View button cycles bridge, external and overhead views; the same live target lock, installed-weapon controls, fighter orders and fleet menu stay active. **E** or Leave the wheel returns the actual captain to the approach behind the chair without teleporting the ship or resetting fleet orders. The physical console shares the bridge palette and class scale. The cyan boresight and amber selected-target indicator describe the ship's actual firing basis, not a new camera-owned weapon. Fittings and tier limits still apply.
+
+
+## Private live bridge displays
+
+The captain's physical command desk and crew stations mirror live helm, shield, system, gunnery, fighter and contact readouts through the shared one-atlas display system. They are informational only, and never hide or replace existing combat controls, target indicators or essential HUD. The active berth's full world transform resolves the camera; walking and bridge perspectives alone qualify for private deck pages. Chase or tactical exterior view releases the atlas. The earlier native complete catalog and local camera checks are preliminary; exact current-tree native and actual desktop/touch including portrait all-view combat remain pending before release.

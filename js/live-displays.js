@@ -31,12 +31,17 @@ export function drawPage(x, p, [X, Y, W, H], wide = false) {
 const list = [], byZone = new Map();
 export function addDisplay(d) {
   const q = { reach: d.wide ? 130 : 42, tilt: 0, ...d, n: new THREE.Vector3(Math.sin(d.yaw), 0, Math.cos(d.yaw)), cell: -1, turn: 0 }; list.push(q); (byZone.get(q.zone) || byZone.set(q.zone, []).get(q.zone)).push(q);
-  return { ...q, remove() { const a = byZone.get(q.zone), i = a.indexOf(q); if (i >= 0) a.splice(i, 1); const j = list.indexOf(q); if (j >= 0) list.splice(j, 1); if (q.cell >= 0) { holders[q.cell] = null; q.cell = -1; dirty = true; } } };
+  return { ...q, remove() { const a = byZone.get(q.zone); if (!a) return; const i = a.indexOf(q); if (i >= 0) a.splice(i, 1); if (!a.length) byZone.delete(q.zone); const j = list.indexOf(q); if (j >= 0) list.splice(j, 1); if (q.cell >= 0) { holders[q.cell] = null; shown[q.cell] = null; q.cell = -1; dirty = true; } } };
 }
 export const displays = zone => (zone ? byZone.get(zone) || [] : list);
 
 const holders = CELLS.map(() => null), shown = CELLS.map(() => null);
-let mesh = null, texture = null, ctx = null, clock = 0, wait = 0, dirty = true, next = 0, root = null, drawn = 0;
+let mesh = null, texture = null, ctx = null, clock = 0, wait = 0, dirty = true, next = 0, root = null, drawn = 0, currentZone = null, currentParent = null, idle = 0;
+function releaseAtlas() {
+  holders.forEach((d, i) => { if (d) d.cell = -1; holders[i] = null; shown[i] = null; });
+  if (mesh) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); texture.dispose(); }
+  mesh = texture = ctx = root = null; dirty = true; idle = 0;
+}
 function make() {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = SIZE; ctx = canvas.getContext('2d');
   texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.anisotropy = 4;
@@ -47,24 +52,27 @@ function make() {
 const _u = V3(), _s = V3(), _p = V3(), score = (d, eye) => { _p.subVectors(eye, d.pos); const far = _p.length(); return far > d.reach || _p.dot(d.n) < .05 ? -1 : d.w * (.35 + Math.max(0, _p.dot(d.n) / far)) / Math.max(1, far); };
 function place() {
   const a = mesh.geometry.attributes.position; a.array.fill(0);
-  holders.forEach((d, i) => { if (!d) return; _s.set(Math.cos(d.yaw), 0, -Math.sin(d.yaw)).multiplyScalar(d.w / 2); _u.set(-Math.sin(d.tilt) * d.n.x, Math.cos(d.tilt), -Math.sin(d.tilt) * d.n.z).multiplyScalar(d.h / 2);
+  holders.forEach((d, i) => { if (!d || shown[i] === null) return; _s.set(Math.cos(d.yaw), 0, -Math.sin(d.yaw)).multiplyScalar(d.w / 2); _u.set(-Math.sin(d.tilt) * d.n.x, Math.cos(d.tilt), -Math.sin(d.tilt) * d.n.z).multiplyScalar(d.h / 2);
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([s, u], k) => a.setXYZ(i * 4 + k, d.pos.x + _s.x * s + _u.x * u, d.pos.y + _s.y * s + _u.y * u, d.pos.z + _s.z * s + _u.z * u)); });
   a.needsUpdate = true; dirty = false;
 }
-// parent: the object the displays of this zone are measured from, when that is not the zone itself (a ship that moves).
 export function updateLiveDisplays(dt, eye, { zone = G.zone, active = true, parent = null } = {}) {
-  clock += dt; if ((wait -= dt) > 0) return; wait = TICK;
-  const here = active ? byZone.get(zone) : null; if (!here?.length) { if (mesh?.visible) { mesh.visible = false; holders.forEach((d, i) => { if (d) d.cell = -1; holders[i] = null; }); } return; }
+  clock += dt;
+  if (!active || zone !== currentZone || parent !== currentParent) { releaseAtlas(); currentZone = zone; currentParent = parent; wait = 0; }
+  if (!active || (wait -= dt) > 0) return; wait = TICK;
+  const here = byZone.get(zone); if (!here?.length) { releaseAtlas(); return; }
   // The best-placed screens keep or take the cells; one that already has a cell is only pushed out by a clearly better one.
-  const want = here.map(d => [d, score(d, eye) * (d.cell >= 0 ? 1.25 : 1)]).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]), keep = new Set([...want.filter(q => q[0].wide).slice(0, 1), ...want.filter(q => !q[0].wide).slice(0, CELLS.length - 1)].map(q => q[0]));
-  holders.forEach((d, i) => { if (d && !keep.has(d)) { d.cell = -1; holders[i] = null; dirty = true; } });
+  const want = here.filter(d => (d.parent || null) === parent).map(d => [d, score(d, eye) * (d.cell >= 0 ? 1.25 : 1)]).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]), keep = new Set([...want.filter(q => q[0].wide).slice(0, 1), ...want.filter(q => !q[0].wide).slice(0, CELLS.length - 1)].map(q => q[0]));
+  holders.forEach((d, i) => { if (d && !keep.has(d)) { d.cell = -1; holders[i] = null; shown[i] = null; dirty = true; } });
   for (const d of keep) if (d.cell < 0) { const i = CELLS.findIndex((c, n) => !holders[n] && c.wide === !!d.wide); if (i < 0) continue; holders[i] = d; d.cell = i; shown[i] = null; dirty = true; }
-  if (!keep.size) { if (mesh) mesh.visible = false; return; }
+  if (!keep.size) { if (mesh) { mesh.visible = false; idle += TICK; if (idle >= 2) releaseAtlas(); } return; }
+  idle = 0;
   if (!mesh) make(); const at = parent || zoneRoot(zone); if (root !== at || mesh.parent !== at) { root = at; at.add(mesh); } mesh.visible = true; if (dirty) place();
   // One redraw a tick, new screens first, so a crowd of them never costs a frame.
   const order = holders.map((d, i) => i).filter(i => holders[i]); order.sort((a, b) => (shown[a] === null ? 0 : 1) - (shown[b] === null ? 0 : 1) || ((a - next + CELLS.length) % CELLS.length) - ((b - next + CELLS.length) % CELLS.length)); const i = order[0], d = holders[i]; next = (i + 1) % CELLS.length;
-  let pages = []; try { pages = d.pages().filter(Boolean); } catch { pages = []; } const p = pages.length ? pages[Math.floor(clock / TURN + i * .37) % pages.length] : null, key = JSON.stringify(p) + '|' + d.id; if (shown[i] === key) return; shown[i] = key;
-  drawPage(ctx, p, CELLS[i].at, CELLS[i].wide); texture.needsUpdate = true; drawn++;
+  let pages = []; try { pages = d.pages().filter(Boolean); } catch { pages = []; } const p = pages.length ? pages[Math.floor(clock / TURN + i * .37) % pages.length] : null, key = JSON.stringify(p); if (shown[i]?.key === key) return; const first = !shown[i]; shown[i] = { key, page: p };
+  drawPage(ctx, p, CELLS[i].at, CELLS[i].wide); texture.needsUpdate = true; drawn++; if (first) place();
 }
-export const liveDisplayStats = () => ({ registered: list.length, showing: holders.filter(Boolean).map(d => d.id), pages: shown.map(s => s && s.split('|')[0]).map(s => s ? JSON.parse(s) : null), draws: mesh?.visible ? 1 : 0, redraws: drawn });
-export function clearLiveDisplays() { holders.forEach((d, i) => { if (d) d.cell = -1; holders[i] = null; shown[i] = null; }); if (mesh) mesh.visible = false; dirty = true; }
+export const liveDisplayStats = () => ({ registered: list.length, showing: holders.filter(Boolean).map(d => d.id), pages: shown.map(s => s?.page ?? null), draws: mesh?.visible ? 1 : 0, redraws: drawn, atlas: mesh ? 1 : 0 });
+export function clearLiveDisplays() { releaseAtlas(); wait = 0; currentZone = null; currentParent = null; }
+export function clearDisplayParent(parent) { if (parent && currentParent === parent) clearLiveDisplays(); }

@@ -2,7 +2,7 @@
 // wings: this hangs live pages on that glass, from the same helm readout and fleet report the captain's panels use. The pages
 // are plain data (display-pages.js format); live-displays.js draws them, in the ship's own frame so they sail with her.
 import { G, V3 } from './core.js';
-import { addDisplay } from './live-displays.js';
+import { addDisplay, clearDisplayParent } from './live-displays.js';
 import { captainHelmLayout } from './capital-viewport.js';
 import { capitalSupply, tierLabel, COMMAND_TIERS, FLEET_ORDERS, FLEET_FORMATIONS } from './capital-command.js';
 import { hostile } from './combat.js';
@@ -46,20 +46,29 @@ export function contactsPage(flag, vessels, mark) {
 // The glass in the three console models, measured from the files: middle, size and lean, in the model's own metres.
 const LEAN = .185, GLASS = { 'station-twin': [[-.33, .62, .33], [.33, .62, .33]], 'command-console': [[0, .6, .33]], 'station-helm': [[0, 1.47, .31, true]] };
 // What each room's crew would have up, first choice first.
-const WATCH = { bridge: ['contacts', 'guns', 'shields', 'helm', 'systems', 'wings'], quarterdeck: ['contacts', 'guns', 'shields', 'helm', 'systems', 'wings'], operations: ['contacts', 'wings', 'guns', 'helm'], engineering: ['systems', 'shields', 'helm'], armory: ['guns', 'wings', 'shields'], hangar: ['wings', 'systems', 'contacts'] }, ANY = ['helm', 'systems', 'wings', 'shields'];
+const WATCH = { bridge: ['contacts', 'guns', 'shields', 'helm', 'systems', 'wings'], quarterdeck: ['contacts', 'guns', 'shields', 'helm', 'systems', 'wings'], operations: ['contacts', 'wings', 'guns', 'helm'], engineering: ['systems', 'shields', 'helm'], reactor: ['systems', 'shields', 'helm'], workshop: ['systems', 'shields', 'helm'], armory: ['guns', 'wings', 'shields'], hangar: ['wings', 'systems', 'contacts'], shuttlebay: ['wings', 'systems', 'contacts'] }, ANY = ['helm', 'systems', 'wings', 'shields'];
 export const DECK = 'own deck';
+// Resolve the actual camera through the mounted hull matrix, not a position-only offset or alternate camera pose.
+const deckEye=V3();
+export function capitalDisplayFrame(berth, camera, { aboard = false, free = false, helming = false, view = null } = {}) {
+  if (!berth?.cap?.group || !camera || !aboard || free || (helming && view !== 'bridge')) return null;
+  const parent=berth.cap.group;
+  parent.updateWorldMatrix(true,false);
+  camera.getWorldPosition(deckEye);
+  return {zone:DECK,parent,eye:parent.worldToLocal(deckEye)};
+}
 const turned = (row, u, y, v) => { const c = Math.cos(row.yaw), s = Math.sin(row.yaw); return V3(row.x + u * c + v * s, row.y + y, row.z - u * s + v * c); };
 export function capitalScreens(berth, rows, rooms) {
   const out = [], at = z => rooms.find(r => z >= r.z0 && z < r.z1)?.kind || 'quarterdeck'; let n = 0;
   for (const row of rows) for (const [u, w, h, wide] of GLASS[row.id] || []) { const watch = WATCH[at(row.z)] || ANY, i = n++ % watch.length; out.push({ pos: turned(row, u, 1.192, -.132), yaw: row.yaw, tilt: LEAN, w, h, wide: !!wide, reach: wide ? 14 : 11, show: wide ? ['helm'] : [...watch.slice(i), ...watch.slice(0, i)] }); }
   const helm = captainHelmLayout(berth);
   // Either side of the captain: the ship herself to port, the fight and the squadron to starboard, clear of the view ahead.
-if (helm) for (const s of [-1, 1]) out.push({ captain: true, pos: V3(helm.x + s * 1.13, helm.floor + 1.63, helm.consoleZ + .2), yaw: -s * .34, tilt: .06, w: .68, h: .38, wide: false, reach: 16, show: s < 0 ? ['shields', 'systems'] : ['guns', 'wings', 'contacts'] });
+  if (helm) for (const s of [-1, 1]) out.push({ captain: true, pos: V3(helm.x + s * 1.13, helm.floor + 1.63, helm.consoleZ + .2), yaw: -s * .34, tilt: .06, w: .68, h: .38, wide: false, reach: 16, show: s < 0 ? ['shields', 'systems'] : ['guns', 'wings', 'contacts'] });
   return out;
 }
 // o: { readout(), report(), vessels(), name }
 export function mountCapitalScreens(berth, interior, o) {
-  const make = { helm: () => helmPage(o.readout(), o.name), shields: () => shieldPage(o.report().flag), systems: () => systemsPage(o.report().flag, capitalSupply(G)), guns: () => gunneryPage(o.report()), wings: () => squadronPage(o.report()), contacts: () => { const r = o.report(); return contactsPage(r.flag, o.vessels(), r.mark); } };
-  const made = capitalScreens(berth, interior.rows, interior.plan.rooms).map((d, i) => addDisplay({ ...d, id: `deck:${berth.id}:${i}`, zone: DECK, pages: () => d.show.map(k => make[k]()) }));
-  return { count: made.length, dispose() { for (const d of made) d.remove(); made.length = 0; } };
+  const make = { helm: () => helmPage(o.readout(), o.name), shields: () => shieldPage(o.report()?.flag), systems: () => systemsPage(o.report()?.flag, capitalSupply(G)), guns: () => gunneryPage(o.report()), wings: () => squadronPage(o.report()), contacts: () => { const r = o.report(); return contactsPage(r?.flag, o.vessels(), r?.mark); } };
+  const made = capitalScreens(berth, interior.rows, interior.plan.rooms).map((d, i) => addDisplay({ ...d, id: `deck:${berth.id}:${i}`, zone: DECK, parent: berth.cap.group, pages: () => d.show.map(k => make[k]()) }));
+  return { count: made.length, dispose() { for (const d of made) d.remove(); made.length = 0; clearDisplayParent(berth.cap.group); } };
 }

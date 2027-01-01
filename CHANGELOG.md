@@ -9,13 +9,12 @@
 
 # Changelog
 
-## Unreleased: a bridge that reports
-- Aboard your own capital ship every console shows the ship as she is: helm and course, hull and the four shield faces, drives, guns, sensors, emitters and hangar, weapon readiness and target lock, fighters, escorts, formation and orders, and the ships around you.
-- At the wheel the captain's desk shows helm, shields and gunnery live, so the two panels there keep only their controls. The outside and overhead views keep the full panels.
+## Unreleased: private capital bridge information screens (#649)
+- Captain consoles mirror actual helm, ship systems, shield, gunnery, fighter and contact state. Original HUD remains authoritative and visible; private atlas follows the current physically mounted deck and releases on exterior views.
 
-## Unreleased: screens that tell you something
-- Landing pad terminals, street kiosks, district consoles and dock walls now show the running game: your parked ship, the counter's prices, what a shop has on its shelf, work on offer nearest first, public notices, ports within reach and landing places with the way to them.
-- A public board stands by each landing place. Read it to open the full list of missions.
+## Unreleased: live public information screens (#645)
+- Existing landing-pad terminals, kiosks, consoles and dock walls provide real ship, market, stock, mission, notice and route information through bounded on-demand display leases.
+- A public board near landing places opens the existing missions list; ordinary desktop and touch interaction verified in the isolated candidate.
 
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 

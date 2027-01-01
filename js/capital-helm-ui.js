@@ -37,11 +37,9 @@ export function createHelmPanel({ onStop, onNav, onView, onHold, onAxes, touch =
   }
   return {
     show(name) { if (!root) build(); set(parts.title, 'Helm · ' + name); root.hidden = false; },
-    hide() { if (root) root.hidden = true; document.body.classList.remove('bridge-glass'); },
+    hide() { if (root) root.hidden = true; },
     paint(r) {
       if (!r || !parts) return;
-      // On the bridge the desk shows speed, course, shields and systems (capital-displays.js): the panels keep the controls and warnings.
-      document.body.classList.toggle('bridge-glass', r.view === 'bridge');
       set(parts.speed, (r.astern ? '−' : '') + Math.round(r.speed) + ' m/s');
       set(parts.view, 'View: ' + (VIEW[r.view] || 'bridge'));
       set(parts.throttle, Math.round(r.throttle * 100) + '%');
