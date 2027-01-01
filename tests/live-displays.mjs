@@ -11,24 +11,43 @@ const P = await import('../js/display-pages.js');
 const L = await import('../js/live-displays.js');
 const E = await import('../js/economy.js');
 const { merchants } = await import('../js/merchants.js');
-const { buy } = await import('../js/commerce.js');
+await import('../js/local-work.js'); await import('../js/bonds.js');
+const { buy, marketQuotes, listing } = await import('../js/commerce.js');
 const R = await import('../js/rpg.js');
 const { VEH } = await import('../js/ships.js');
-const { dayKey } = await import('../js/contracts.js');
+const { dayKey, weekKey, previewContracts, contracts } = await import('../js/contracts.js');
 
 const k = E.MARKETS.find(m => !m.world || m.world === 'veyra'), zone = merchants().find(m => m.id === k.who)?.zone ?? 'city';
 const port = { id: k.place, zone, name: 'Test port', x: 0, y: 0, z: 0, pads: [{}] }, far = { id: 'far-field', zone, name: 'Far Field', x: 300, y: 0, z: -300, pads: [{}] };
-G.places.length = 0; G.places.push(port, far); G.zone = zone; G.flags = {}; G.story = 99; G.credits = 9e5; G.ship = 'starter' in VEH ? 'starter' : Object.keys(VEH)[0];
+G.places.length = 0; G.places.push(port, far); G.zone = zone; G.flags = {}; G.story = 99; G.credits = 9e5; G.ship = 'starter' in VEH ? 'starter' : Object.keys(VEH)[0]; R.rpgState();
 
 // --- market: the two prices are the counter's own, and a price that moves moves the board
 {
   const p = P.marketPage(port); assert.equal(p.title, k.name); assert.ok(p.rows.length > 0 && p.rows.length <= 5);
   const good = Object.keys(k.mul).find(id => E.GOODS[id].name === p.rows[0][0]); assert.ok(good, 'rows name goods this market deals in');
-  const m = merchants().find(q => q.id === k.who), f = m ? R.priceMul(m.faction) : 1, sell = E.sellPrice(G.flags, k.who, good, f);
+  const m = merchants().find(q => q.goods && q.who === k.who); const sell = marketQuotes(m.id).find(q=>q.id===good).sell;
   assert.ok(p.rows[0][1].endsWith('sell ' + sell), `${p.rows[0][1]} against ${sell}`);
   const before = JSON.stringify(p.rows); for (let i = 0; i < 12; i++) E.sold(G.flags, k.who, good, 5); const after = P.marketPage(port);
   assert.notEqual(JSON.stringify(after.rows), before, 'selling a load of it moves the board');
   assert.equal(P.marketFor(far), k, 'a place with no market of its own shows the nearest one'); assert.match(P.marketPage(far).foot, /Test port|[A-Za-z]/);
+}
+// Public prices equal actual transaction terms, even for members and local relationships, never create a work ledger.
+{
+  const original=structuredClone(G.flags);
+  G.flags={...G.flags,fac:{in:{traders:3}},arc:{kin:{end:'accord'}},posts:{[port.id]:7}};
+  R.rpgState().standing.traders=40;
+  const saved=JSON.stringify({flags:G.flags,rpg:G.rpg,journal:G.journal,fleet:G.fleet,mods:G.mods,credits:G.credits});
+  for (const m of merchants()) if (!m.hidden) P.shopPage(m.id);
+  const p=P.marketPage(port), m=merchants().find(q=>q.goods&&q.who===k.who);
+  const q=marketQuotes(m.id), listed=listing(m.id);
+  for(const r of p.rows) { const id=Object.keys(k.mul).find(id=>E.GOODS[id].name===r[0]); const price=q.find(x=>x.id===id); assert.ok(r[1].endsWith('sell '+price.sell)); if(price.buy!==null) assert.equal(listed.find(e=>e.key===id).price,price.buy); }
+  P.hangarPage(null); P.noticesPage(port);
+  assert.equal(JSON.stringify({flags:G.flags,rpg:G.rpg,journal:G.journal,fleet:G.fleet,mods:G.mods,credits:G.credits}),saved,'ambient screens do not mutate saved state or initialize work/ship records');
+  G.flags=original; R.rpgState().standing.traders=0;
+  const now=Date.now(), future=dayKey(now)+1, flags={contracts:{d:{k:future,base:{},got:[0]},w:{k:weekKey(future),base:{},got:[0]}}};
+  const snap=JSON.stringify(flags), projected=previewContracts(now,flags);
+  assert.equal(JSON.stringify(flags),snap,'preview does not sync or reset existing contract period');
+  assert.deepEqual(projected,contracts(now,structuredClone(flags)),'preview matches authoritative rollback-safe contract rows');
 }
 // --- hangar: hull, shield, missiles and hold follow the ship that is parked
 {
@@ -45,11 +64,12 @@ G.places.length = 0; G.places.push(port, far); G.zone = zone; G.flags = {}; G.st
 }
 // --- shelf: what the merchant would sell, until it is sold
 {
-  const m = merchants().find(q => P.shopPage(q.id)?.rows.some(r => /cr$/.test(r[1]))); assert.ok(m); const p = P.shopPage(m.id); assert.equal(p.title, m.name); assert.ok(p.rows.every(r => r.length >= 2)); assert.equal(P.shopPage('no such merchant'), null);
+  const m = merchants().find(q => P.shopPage(q.id)?.rows.some(r => /cr$/.test(r[1]))); assert.ok(m); const p = P.shopPage(m.id); assert.equal(p.title, m.name); assert.ok(p.rows.every(r => r.length >= 2)); assert.equal(P.shopPage('no such merchant'), null); const expected=listing(m.id); for(const [name,price] of p.rows) assert.ok(expected.some(e=>e.name===name&&Math.round(e.price).toLocaleString('en-US')+' cr'===price));
 }
 // --- notices: alert level, and reading a board starts no day's count
 {
   G.heat = 0; let p = P.noticesPage(port); assert.ok(!p.rows.some(r => r[0] === 'Dominion alert')); assert.equal(G.flags.contracts, undefined, 'reading a board writes nothing'); assert.ok(p.rows.length > 0);
+  const before = JSON.stringify(G.flags); P.noticesPage(port); assert.equal(JSON.stringify(G.flags),before);
   G.heat = 2.4; p = P.noticesPage(port); assert.deepEqual(p.rows[0], ['Dominion alert', 'level 2', 'bad']); G.heat = 0; assert.ok(dayKey());
 }
 // --- ways and traffic: real places, real distances
@@ -65,6 +85,6 @@ G.places.length = 0; G.places.push(port, far); G.zone = zone; G.flags = {}; G.st
   const eye = V3(0, 1.6, 4), run = n => { for (let i = 0; i < n; i++) L.updateLiveDisplays(.26, eye, { zone }); }; run(12);
   let s = L.liveDisplayStats(); assert.equal(s.draws, 1); assert.equal(s.showing.length, 6); assert.ok(s.showing.includes('d0') && !s.showing.includes('back') && !s.showing.includes('d19')); const drawn = s.redraws; assert.equal(drawn, 6);
   run(30); assert.equal(L.liveDisplayStats().redraws, drawn, 'the same words are never drawn twice'); words = 'two'; run(8); assert.equal(L.liveDisplayStats().redraws, drawn + 6); assert.ok(L.liveDisplayStats().pages.filter(Boolean).every(p => p.title === 'two'));
-  L.updateLiveDisplays(.26, eye, { zone, active: false }); assert.equal(L.liveDisplayStats().draws, 0); run(2); for (const d of made) d.remove(); back.remove(); run(1); assert.equal(L.liveDisplayStats().draws, 0); assert.equal(L.liveDisplayStats().registered, 0);
+  L.updateLiveDisplays(.26, eye, { zone, active: false }); assert.equal(L.liveDisplayStats().draws, 0); assert.equal(L.liveDisplayStats().atlas,0); run(2); for (const d of made) d.remove(); back.remove(); run(1); assert.equal(L.liveDisplayStats().draws, 0); assert.equal(L.liveDisplayStats().registered, 0); assert.equal(L.liveDisplayStats().atlas,0);
 }
 console.log('live displays: pages follow the game, glass keeps to one draw');

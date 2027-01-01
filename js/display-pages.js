@@ -5,11 +5,11 @@
 import { G } from './core.js';
 import * as E from './economy.js';
 import { merchant, merchants } from './merchants.js';
-import { listing, freed, merchantRefusal } from './commerce.js';
+import { listing, freed, merchantRefusal, marketQuotes } from './commerce.js';
 import * as R from './rpg.js';
-import { contracts, contractsFor, dayKey, weekKey } from './contracts.js';
+import { previewContracts } from './contracts.js';
 import { VEH } from './ships.js';
-import { MODS, STOCK, fitOf } from './fleet.js';
+import { MODS, STOCK } from './fleet.js';
 import { dockDecision } from './orbit-facilities.js';
 
 const cr = n => Math.round(n).toLocaleString('en-US') + ' cr', pct = v => Math.round(v * 100) + '%', km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 9950 ? 1 : 0) + ' km';
@@ -24,24 +24,27 @@ export function marketFor(place) {
   return best;
 }
 export function marketPage(place, flags = G.flags) {
-  const k = marketFor(place); if (!k) return null; const m = merchant(k.who), f = m ? R.priceMul(m.faction) * (freed(m) ? .9 : 1) : 1;
-  const rows = Object.keys(k.mul).map(id => { const base = E.GOODS[id].base, buy = E.buyPrice(flags, k.who, id, f), sell = E.sellPrice(flags, k.who, id, f); return { name: E.GOODS[id].name, buy, sell, lean: (sell ?? base) / base }; })
+  const k = marketFor(place); if (!k) return null;
+  const m = merchants().find(q => q.goods && q.who === k.who && !q.hidden);
+  const quotes = m && marketQuotes(m.id, flags); if (!quotes) return null;
+  const no = merchantRefusal(m.id); if (no) return page('market', { title: k.name, sub: 'Closed to you', rows: [[no, '', 'bad']] });
+  const rows = quotes.map(({ id, buy, sell }) => { const base = E.GOODS[id].base; return { name: E.GOODS[id].name, buy, sell, lean: (sell ?? base) / base }; })
     .sort((a, b) => Math.abs(b.lean - 1) - Math.abs(a.lean - 1)).slice(0, 5)
     .map(g => [g.name, `${g.buy == null ? 'none to sell' : 'buy ' + g.buy}  /  sell ${g.sell}`, g.lean > 1.08 ? 'good' : g.lean < .8 ? 'bad' : '']);
   const talk = E.news(flags, k.place, place.zone);
   return page('market', { title: k.name, sub: 'Prices now, in credits', rows, foot: talk || (k.place === place.id ? 'Trade at the counter here' : `Trade at ${G.places.find(p => p.id === k.place)?.name || k.name}`) });
 }
 export function shopPage(id) {
-  const m = merchant(id); if (!m) return null; const no = merchantRefusal(id), list = no ? [] : listing(id).filter(e => e.left !== 0).slice(0, 5);
+  const m = merchant(id); if (!m || m.hidden || !G.rpg) return null; const no = merchantRefusal(id), list = no ? [] : listing(id).filter(e => e.left !== 0).slice(0, 5);
   return page('shop', { title: m.name, sub: no ? 'Closed to you' : 'On the shelf now', rows: no ? [[no, '', 'bad']] : list.length ? list.map(e => [e.name, cr(e.price), e.ok ? '' : 'dim']) : [['Sold out', 'restocking', 'dim']], foot: m.keeper ? `Ask for ${m.keeper}` : undefined });
 }
 export function hangarPage(ship) {
-  const D = VEH[G.ship]; if (!D) return null; const fit = fitOf(G, G.ship), custom = Object.entries(fit.mods || {}).filter(([slot, id]) => id && id !== STOCK[slot] && MODS[id]), held = Object.values(G.cargo || {}).reduce((n, v) => n + (v > 0 ? v : 0), 0), room = R.holdSize();
+  const D = VEH[G.ship]; if (!D) return null; const fit = G.fleet?.[G.ship] || {}, custom = Object.entries(fit.mods || {}).filter(([slot, id]) => id && id !== STOCK[slot] && MODS[id]), held = Object.values(G.cargo || {}).reduce((n, v) => n + (v > 0 ? v : 0), 0), room = G.rpg ? R.holdSize() : R.HOLD;
   const hull = ship && ship.hullMax > 0 ? ship.hull / ship.hullMax : fit.wear ?? 1, rows = [['Hull', pct(hull), hull < .4 ? 'bad' : hull < .8 ? 'accent' : 'good', hull]];
   if (ship?.shieldMax > 0) rows.push(['Shield', pct(ship.shield / ship.shieldMax), '', ship.shield / ship.shieldMax]);
   if (ship && Number.isFinite(ship.missiles)) rows.push(['Missiles', String(Math.floor(ship.missiles)), ship.missiles < 1 ? 'bad' : '']);
   rows.push(['Hold', `${held} of ${room}`, held >= room ? 'bad' : '', room ? held / room : 0], ['Fitted', custom.length ? custom.slice(0, 2).map(([, id]) => MODS[id].name).join(', ') : 'Stock fittings', 'dim']);
-  return page('hangar', { title: D.name || G.ship, sub: 'On the pad', rows: rows.slice(0, 5), foot: 'Open the hangar here' });
+  return page('hangar', { title: D.name || G.ship, sub: ship ? 'On the pad' : 'Stored ship condition', rows: rows.slice(0, 5), foot: 'Open the hangar here' });
 }
 export function jobsPage(model, place) {
   if (!model) return null; const near = m => m.pos && m.zone === place.zone ? Math.hypot(m.pos.x - place.x, m.pos.z - place.z) : 1e8;
@@ -55,7 +58,7 @@ export function noticesPage(place, flags = G.flags) {
   if (m && freed(m)) rows.push(['Posts held here', 'free, tolls lifted', 'good']);
   for (const e of E.active(flags).slice(0, 2)) rows.push([e.radio?.[1] || 'Market disturbance', `${Math.max(1, Math.ceil(e.left / 60))} min left`, 'accent']);
   // Reading a board must not start the day's count, so contracts nobody has opened yet show what they ask and no progress.
-  const day = dayKey(), open = flags.contracts?.d?.k === day ? contracts(Date.now(), flags) : [...contractsFor('day', day), ...contractsFor('week', weekKey(day))];
+  const open = previewContracts(Date.now(), flags);
   for (const c of open) rows.push([c.title, c.claimed ? 'paid' : c.done ? 'claim it' : c.have === undefined ? cr(c.credits) : c.need >= 1000 ? pct(c.have / c.need) : `${c.have} of ${c.need}`, c.claimed ? 'dim' : c.done ? 'good' : '', c.have === undefined ? undefined : c.have / c.need]);
   return page('notices', { title: 'Public notices', sub: place.name, rows: rows.slice(0, 5) });
 }
