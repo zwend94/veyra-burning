@@ -812,6 +812,8 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 
 **#669 active city Low detail:** exact same original 700m/742m visibility and collision, one bounded prefetch queue; hidden distant ground-only details pack, conservative speed/boost lead prefetch restores before draw. Atomic transfer into global #664 archive preserves full original corpus/guards. Native exact and actual boosted2177.72m, 230m/s, early preload13, zero ordinary emergency or absent visible attrs; direct recovery one exact fallback16.4ms. Independent same-runner software timing/heap and source acceptance passed; no pixel/hardware/FPS or universal 170 claim.
 
+Final exact full stack `05aeb1fd` native and actual desktop/touch run53156754555 all PASS, including four fleet-practice receipts, active hidden detail and original global archive. Coarse unforced214.58 desktop/202.18 touch; physical validation and 170 target open.
+
 Independent combined native/desktop/touch run53154392486 all pass on exact 66-hull/historical/travel and archive union `056fa42f`; coarse unforced heap 189.78 phone/242.23 desktop, within existing gates but not 170. No hardware claim.
 
 Four lessons require actual buyback (exact sale reversal), confirmed dismantle (real scrap), paid repair improving actual craft, liked gift consumes owned item and improves relationship. Disliked gift does not complete; no-op/sound craft/unconfirmed destruction refused. Correct in-game instruction points to Factions→Gifts and favors. Scoped Contacts stand-alone scroll container fixes genuine clipped touch Give control, no shared CSS changed. Hosted both actual profiles and ordinary Pause/Quit/Continue preserve transactions, gift history and repaired craft exactly; optional receipts reset. See QA.
