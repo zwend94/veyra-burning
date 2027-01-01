@@ -1,5 +1,17 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
+
+Branch `feature/visual-overhaul-4-cockpits`, draft PR, not merged or deployed. Independent of parts 1 to 3.
+
+- `js/cockpit-instruments.js`: `instrumentModel()` turns the HUD's own frame state plus the ship into plain figures, `guidance()` picks the one line, `createInstruments()` draws them on one 1024 by 384 texture in one draw, at most ten times a second and only the pane whose figures moved. `js/cockpits.js` keeps the canopy of each hull class and frames the glass.
+- `js/player.js`: `updateCockpit()` adds attitude, rack, hold, ships that target you, and the nearest dock or pad (distance, height, whether it will take you). `cockpitGlass()` says when the dash is readable; a screen narrower than 5:4 keeps the HUD panels, so portrait phones are unchanged.
+- `css/cockpit.css` holds every style of this change. `css/style.css` is not touched.
+- Touch has a View control among the secondary flight controls, 46 px, overlapping nothing.
+- Zenith coverage: docking guidance names the Zenith Exchange like any other dock. No new mechanic.
+- Evidence: [QA](QA_REPORT.md#cockpit-instruments-and-phone-hud-2026-12-31).
+
+
 ## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).

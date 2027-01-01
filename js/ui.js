@@ -288,7 +288,7 @@ function buildHud() {
   o.keys = POWERS.map(p => { const e = $('span', 'pow', o.pows), k = $('kbd', '', e, p.key); $('span', '', e, p.name); return { e, sweep: $('i', 'cd', k) }; });
   { const e = $('span', 'pow sel', o.pows), k = $('kbd', '', e, 'T'); o.sel = { e, name: $('span', '', e), cost: $('small', '', e), next: $('small', 'next', e, 'Z next'), sweep: $('i', 'cd', k) }; show(e, false); }
   o.veil = $('div', 'slowveil', h); show(o.veil, false);
-  const br = $('div', 'plate br', h);
+  const br = o.br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
   o.altw = $('div', 'alt', big); o.altw.title = 'Height above the world datum, in metres; not ground clearance'; $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
@@ -450,10 +450,12 @@ function hud(s) {
       show(o.flightControls.vector, G.veh?.D.space && !G.prologueActive);
       o.flightControls.vector.setAttribute('aria-pressed', String(vector));
     }
-  } else o.pack.set(s.pack);
+  } else { o.pack.set(s.pack); if (touch) show(o.pack.r, s.pack < .99); }
   const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = hushAvailable(G);
   txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
   cls(o.gun.r, 'blade', bladed); show(o.blade, bladed);
+  // The ground panel on touch: a full pack and a cold sidearm say nothing, and with neither row there is no panel.
+  if (touch && !fly) { const live = bladed || s.energy > .04; show(o.gun.r, live); show(o.br, live || s.pack < .99); } else show(o.br, true);
   if (bladed) {
     show(o.combo, P.combo > 0); o.cpips.forEach((p, i) => { show(p, i < (P.bladeChainCap || 3)); cls(p, 'lit', i < P.combo); });
     show(o.guard, P.block > 0.5);

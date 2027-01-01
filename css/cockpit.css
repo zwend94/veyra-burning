@@ -15,3 +15,5 @@ body.touch.cockpit-glass[data-mode="fly"] #hud .tr .credits { visibility: hidden
 body[data-mode="fly"] .tb[data-act="view"] { display: block; }
 body.touch[data-secondary="closed"] .tb[data-act="view"] { display: none; }
 body.touch[data-mode="fly"] .tb[data-act="view"] { width: var(--flight-key); height: var(--flight-key); font-size: 13px; left: auto; top: auto; right: calc(var(--flight-edge-r) + 3 * var(--flight-step)); bottom: calc(var(--flight-row, 0px) + var(--flight-floor) + 2 * var(--flight-step)); }
+/* a medkit or patch kit you hold already has its own touch button with the count on it */
+body.touch #hud .bl .qk:not(.none) { display: none; }
