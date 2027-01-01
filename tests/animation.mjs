@@ -81,4 +81,27 @@ const person = o => ({ ph: 1, talk: 0, hurt: 0, down: 0, robe: false, kit: { sta
   assert.equal(p.perf, state); assert.ok(jump < .2, 'crowd arms jump ' + jump.toFixed(3));
   const strap = person({ strap: true }), q = flat(); q[4] = -.3; q[5] = -1.75; G.time += DT; crowdPerform('halden', strap, q, 0, DT, 3); assert.deepEqual([q[4], q[5]], [Math.fround(-.3), -1.75]);
 }
+// Duty clips use the same instanced channels as the civic crowd. A real
+// workstation selects work, conversation takes priority and walking returns
+// to locomotion, with no state retained beyond the distance budget.
+{
+  const crew = { capitalDuty: { protected: true, workstation: 'command-console' }, ph: .7, talk: 0 };
+  const pose = new Float32Array(11);
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, 4);
+  assert.equal(crew.perf.track.clip, 'civicWork');
+  crew.talk = 4;
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, 4);
+  assert.notEqual(crew.perf.track.clip, 'civicWork');
+  crew.talk = 0;
+  crowdPerform('owned-capital-berth', crew, pose, 0, 1 / 30, RANGE.at(-1) * 2);
+  assert.equal(crew.perf.weight, 0);
+  const [listener, reference] = [makePerson(LOOKS.odessa), makePerson(LOOKS.odessa)];
+  for (const g of [listener, reference]) { g.userData.perform = createPerformer('watch', 1); g.userData.a.t = 0; }
+  for (let i = 0; i < 60; i++) {
+    animatePerson(listener, { talk: true, lookYaw: .6 }, DT);
+    animatePerson(reference, { talk: true, lookYaw: 0 }, DT);
+  }
+  assert(listener.userData.j.head.rotation.y - reference.userData.j.head.rotation.y > .22);
+  assert(gap(listener, reference, ['hips', 'legL', 'legR', 'footL', 'footR']) < .006);
+}
 console.log('ok: clips fit the rig and blend; feet, root and combat are unchanged; crowd layer bounded');

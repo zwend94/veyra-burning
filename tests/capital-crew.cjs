@@ -44,6 +44,13 @@ const phone=process.argv.includes('phone'), hull=phone?'eternity':'sentinel';
     assert.match(await p.locator('.msgs .prompt').textContent(),new RegExp('Talk to '+initial.person.name));
     if(phone)await p.locator('#touch [data-act=act]').tap();else await p.keyboard.press('KeyE');await p.sim(.2);
     assert.match(await p.locator('.talk').textContent(),/Navigation officer|passage chart/);
+    const performance = await p.evaluate(async () => {
+      const { deck } = await import('/js/capital-frame.js');
+      const q = deck.berth.pl.people.find(p => p.capitalDuty.role === 'navigator');
+      return q.perf?.track.clip;
+    });
+    assert.equal(performance, 'civicTalk', 'the nearby navigator gestures during the real dialogue');
+    if (process.argv.includes('record')) await p.shot('capital-crew-animation-' + (phone ? 'phone' : 'desktop'));
     await use(p.getByRole('button',{name:'Leave',exact:true}));await p.sim(.3);
     assert.ok(await locate(2.1));await p.sim(.3);
     await p.evaluate(()=>{VB.P.focus=VB.P.focusMax;}); // earned Hush checkpoint restored at full focus
