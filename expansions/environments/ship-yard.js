@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'ship-yard', title: 'The yard at shift change', bounds: [-40, -38, 40, 42],
+  id: 'ship-yard', title: 'The yard at shift change', bounds: [-40, -38, 40, 42], assetBytes: 880_000,
   rows: [
     // The slip, with a hull half taken and a gantry over it.
     ...[-24, -12, 0].map(z => ['yard-hull-section', 0, z]), ['yard-gantry', 0, -8], ['yard-crane', -20, -22], ['yard-foundry', 24, -22], ['yard-tug', -24, 4, 1],

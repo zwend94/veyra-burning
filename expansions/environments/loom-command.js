@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'loom-command', title: 'Command hall of the High Loom', bounds: [-32, -40, 32, 42],
+  id: 'loom-command', title: 'Command hall of the High Loom', bounds: [-32, -40, 32, 42], assetBytes: 840_000,
   rows: [
     ['loom-command', 0, -24], ...[-11, -5, 1].map(z => ['loom-hall', 0, z]), ['loom-signal-tower', -16, -24], ['loom-signal-tower', 26, 12, 1],
     ...[-26, -20, -14].map(x => ['loom-row-house', x, 6]), ...[14, 20, 26].map(x => ['loom-row-house', x, -4]),

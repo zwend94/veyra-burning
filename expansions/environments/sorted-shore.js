@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'sorted-shore', title: 'The sorted shore', bounds: [-34, -40, 34, 42],
+  id: 'sorted-shore', title: 'The sorted shore', bounds: [-34, -40, 34, 42], assetBytes: 960_000,
   rows: [
     ...[8, 13, 18, 23].flatMap(z => [-16, -26].map(x => ['lull-sorted-doors', x, z])), ...[8, 15, 22].flatMap(z => [14, 23].map(x => ['lull-sorted-lamps', x, z])),
     ['lull-iris', 0, 2], ...[-8, -16, -24].map(z => ['lull-sorting-hall', 0, z]), ['lull-pool', 0, -34],

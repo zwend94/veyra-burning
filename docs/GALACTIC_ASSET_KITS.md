@@ -53,7 +53,7 @@ point (software Chromium, shadows not counted):
 | `longwick-hollow` | Longwick, Briarhame | 15 / 11,863 | 18 / 27,939 | 169 KiB |
 | `great-house` | Lack's Table; A Guest for Winter | 22 / 9,749 | 29 / 18,398 | 234 KiB |
 | `ship-yard` | Tamsel Yards, Anvil Deep | 20 / 6,934 | 25 / 14,569 | 158 KiB |
-| `loom-command` | High Loom, Fourth Gate; Houses of the High Loom | 20 / 8,302 | 28 / 11,318 | 153 KiB |
+| `loom-command` | High Loom, Fourth Gate; Houses of the High Loom | 20 / 8,430 | 28 / 11,318 | 155 KiB |
 | `sorted-shore` | Sedge Current, The Tidied Place; A Different Medium | 16 / 14,504 | 21 / 27,228 | 163 KiB |
 
 Pictures, Low beside High for each model, then two views of each setting:
@@ -103,6 +103,14 @@ bakes occlusion, fits every level to one envelope and refuses one over the
 game's loader, keeps collision inside the model and openings clear, walks each
 setting from its arrival point, refuses a model that shows its wrong side, and
 checks that closing a setting leaves nothing behind.
+
+Each setting declares `assetBytes`, the most it can hold with full detail: every
+Low model plus both detail levels of whatever can be near at once, 0.71 to
+1.95 MB. `node tools/expansion/budget.mjs` works it out; the test refuses a
+declared number that is too small or padded, then switches detail up and down
+through the package's own scope at every spot and meters it. A pack that uses a
+setting copies the number into `budgets.assetBytes`. It is a measurement, not an
+approval to activate anything.
 
 ## Rules
 

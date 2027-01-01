@@ -11,9 +11,10 @@ import { createExpansionWorldPackages } from '../js/galactic-world-packages.js';
 import { isCatalogId } from '../js/asset-catalog.js';
 import { CONTRACTS } from '../expansions/contracts.js';
 import { createExpansionLibrary } from '../expansions/library.js';
-import { assetsOf, layout, placeKit, worldBoxes } from '../expansions/place.js';
+import { assetsOf, layout, modelsOf, placeKit, worldBoxes } from '../expansions/place.js';
 import { CAMPAIGNS, KITS, REUSE, WORLDS } from '../expansions/roadmap.js';
 import { FAMILIES, RECIPES } from '../tools/expansion/index.mjs';
+import { peakBytes } from '../tools/expansion/budget.mjs';
 import { wrongSide } from '../tools/expansion/skins.mjs';
 
 const root = new URL('../', import.meta.url), at = path => new URL(path, root), EPS = .02;
@@ -112,6 +113,18 @@ function walk({ rows, spots, bounds: [x0, z0, x1, z1] }, name) {
   }
   return seen.size;
 }
+// A provider that counts the bytes of the models held right now, one charge per
+// model however many leases, and refuses one that would pass the cap.
+const newMeter = () => ({ held: new Map(), now: 0, peak: 0, refused: 0 });
+const metered = (meter, cap) => async (id, options) => {
+  const lease = await library.get(id, options), row = meter.held.get(id) ?? { refs: 0 };
+  if (!row.refs && meter.now + lease.bytes > cap) { meter.refused++; lease.release(); throw Error('asset-byte budget: ' + id); }
+  if (!row.refs++) { meter.held.set(id, row); meter.now += lease.bytes; meter.peak = Math.max(meter.peak, meter.now); }
+  let open = true;
+  return { ...lease, release() { if (!open) return; open = false; lease.release(); if (!--row.refs) { meter.held.delete(id); meter.now -= lease.bytes; } } };
+};
+const idle = async () => { for (let calm = 0; calm < 2;) { await new Promise(done => setTimeout(done, 2)); const { loading, queued } = library.usage(); calm = loading || queued ? 0 : calm + 1; } };
+
 const environments = [];
 for (const file of readdirSync(at('expansions/environments/')).sort()) {
   const module = await import(at('expansions/environments/' + file)), { environment } = module;
@@ -127,10 +140,10 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
   const range = { min: '1.0.0', before: '2.0.0' }, pack = 'fixture-' + environment.id, world = pack + '-world', assets = assetsOf(environment.rows);
   const sizes = new Map(rows.map(r => [r.id, r.bytes])), lowBytes = [...new Set(environment.rows.map(r => r[0]))].reduce((n, id) => n + sizes.get(id), 0);
   const manifest = { id: pack, version: '1.0.0', status: 'released', release: { flag: 'fixture', discoverable: false }, engine: range, required: [], optional: [], systems: [], chronology: { era: 'test', start: 0, end: 0 },
-    save: { version: 1, rollbackFloor: 1, migrations: [] }, budgets: { assetBytes: lowBytes, residentWorlds: 1, eventsPerTick: 1 }, assets, planets: [world], campaigns: [], characters: [], resources: [], hooks: [], tests: ['expansion-kits'] };
-  const importers = { [world]: async () => module }, io = { acquireAsset: library.get };
+    save: { version: 1, rollbackFloor: 1, migrations: [] }, budgets: { assetBytes: environment.assetBytes, residentWorlds: 1, eventsPerTick: 1 }, assets, planets: [world], campaigns: [], characters: [], resources: [], hooks: [], tests: ['expansion-kits'] };
+  const importers = { [world]: async () => module }, io = { acquireAsset: library.get }, policy = { enabled: true, enabledFlags: ['fixture'], accessible: [pack], approvedAssets: assets, engineVersion: '1.0.0', systems: {} };
   assert.equal(createExpansionWorldPackages(createExpansionRegistry([{ ...manifest, status: 'planned' }]), importers, io)(world), null, 'a planned pack mounts nothing');
-  const open = createExpansionWorldPackages(createExpansionRegistry([manifest], { enabled: true, enabledFlags: ['fixture'], accessible: [pack], approvedAssets: assets, engineVersion: '1.0.0', systems: {} }), importers, io);
+  const open = createExpansionWorldPackages(createExpansionRegistry([manifest], policy), importers, io);
   let usage;
   for (let lap = 0; lap < 2; lap++) {
     const lease = open(world), value = await lease.ready;
@@ -139,7 +152,35 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
     assert.equal(value.surface.children.length, 0); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, environment.id + ' releases everything');
   }
   assert.ok(usage.draws <= 60 && usage.triangles <= 120000, `${environment.id}: ${usage.draws} draws, ${usage.triangles} triangles at Low`);
-  console.log(`${environment.id}: ${environment.rows.length} placements, ${usage.models} models, ${usage.draws} draws, ${usage.triangles} triangles, ${(lowBytes / 1024).toFixed(0)} KiB at Low; ${reached} half-metre cells walkable`);
+
+  // The declared budget is the worked-out peak, rounded up to 10,000 bytes.
+  const { low, peak } = peakBytes(environment, sizes), { assetBytes } = environment;
+  assert.ok(low === lowBytes && peak <= assetBytes && assetBytes - peak < 10000, `${environment.id} declares ${assetBytes} bytes for a peak of ${peak}`);
+  // Detail through the package's own scope, metered: up, down, interrupted, refused.
+  const mounted = (cap, meter) => createExpansionWorldPackages(createExpansionRegistry([{ ...manifest, budgets: { ...manifest.budgets, assetBytes: cap } }], policy), importers, { acquireAsset: metered(meter, cap) })(world);
+  const meter = newMeter(), lease = mounted(assetBytes, meter), value = await lease.ready, models = modelsOf(environment.rows), draws = () => value.surface.children[0].children.reduce((n, mesh) => n + (mesh.visible ? mesh.count : 0), 0), whole = draws();
+  const near = ([x, y, z]) => models.filter(id => placed.some(p => p.id === id && Math.hypot(p.at[0] - x, p.at[1] - y, p.at[2] - z) < p.contract.range));
+  let detailed = 0;
+  for (const [x, y, z] of Object.values(environment.spots)) {
+    const eye = { x, y: y + 1.6, z }, close = near([x, y + 1.6, z]);
+    for (const tier of [0, 1, 2, 0]) {
+      value.update(eye, tier); await idle();
+      const expected = tier ? close.map(id => CONTRACTS[id].tiers[tier]) : []; detailed += expected.length;
+      assert.deepEqual([...meter.held.keys()].sort(), [...models, ...expected].sort(), `${environment.id} holds Low and tier ${tier} at ${[x, y, z]}, nothing else`);
+      assert.equal(draws(), whole, environment.id + ' draws each copy once');
+    }
+    for (const tier of [1, 2, 1, 2]) value.update(eye, tier);
+    value.update(eye, 0); await idle(); assert.equal(meter.now, low, environment.id + ' drops detail that arrives late');
+  }
+  assert.ok(detailed && meter.peak > low && meter.peak <= assetBytes, `${environment.id} peaked at ${meter.peak} of ${assetBytes} bytes`);
+  const [ax, ay, az] = environment.spots.arrive; value.update({ x: ax, y: ay + 1.6, z: az }, 2); lease.release(); await idle();
+  assert.equal(meter.now, 0); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, environment.id + ' can close while detail loads');
+  // Room for Low only: detail is refused and the setting stays whole.
+  const tight = newMeter(), small = mounted(low, tight), plain = await small.ready, spot = Object.values(environment.spots).find(([x, y, z]) => near([x, y + 1.6, z]).length);
+  plain.update({ x: spot[0], y: spot[1] + 1.6, z: spot[2] }, 2); await idle();
+  assert.ok(tight.refused && tight.now === low && plain.usage().models === models.length && plain.usage().triangles === usage.triangles, environment.id + ' stays whole at Low when detail is refused');
+  small.release(); await idle(); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 });
+  console.log(`${environment.id}: ${environment.rows.length} placements, ${usage.models} models, ${usage.draws} draws, ${usage.triangles} triangles, ${(lowBytes / 1024).toFixed(0)} KiB at Low, seen ${(meter.peak / 1024).toFixed(0)} of ${(assetBytes / 1024).toFixed(0)} KiB with detail; ${reached} half-metre cells walkable`);
 }
 
 // Near-field detail: quality 0 asks for nothing, detail swaps whole copies, leaving drops it.

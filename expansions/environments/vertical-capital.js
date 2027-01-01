@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'vertical-capital', title: 'Foot of the Stair', bounds: [-36, -42, 36, 48],
+  id: 'vertical-capital', title: 'Foot of the Stair', bounds: [-36, -42, 36, 48], assetBytes: 1_950_000,
   rows: [
     // The road: shops below, street above, one flight between.
     ...[-22.7, -10.7, 10.7, 22.7].map(x => ['stair-terrace', x, -10]), ['stair-grand-steps', 0, -8], ...[-24, -12, 0, 12, 24].map(x => ['stair-terrace', x, -18, 2]),

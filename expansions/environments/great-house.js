@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'great-house', title: 'The house of polite rooms', bounds: [-34, -42, 34, 40],
+  id: 'great-house', title: 'The house of polite rooms', bounds: [-34, -42, 34, 40], assetBytes: 1_270_000,
   rows: [
     // The garden front.
     ['gallery-portico', 0, -2], ...[-25.2, -13.1, 13.1, 25.2].map(x => ['gallery-house-front', x, -2]), ...[-9, 9].flatMap(x => [10, 22].map(z => ['gallery-standard', x, z])),
