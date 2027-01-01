@@ -61,7 +61,7 @@ run(async p => {
   insist(approach, 'a clear native approach to Ngozi at the real registered giver');
   await p.sim(.18);
   const before = await read();
-  insist(before.slate.map(o => o.id).join() === 'offer:fac_traders1,offer:fac_traders2' && before.slate.every(o => o.who === 'ngozi' && !o.busy), 'only the two rank-eligible Trader contracts are offered');
+  insist(before.slate.map(o => o.id).join() === 'offer:fac_traders1,offer:fac_traders2' && before.slate.every(o => o.who === 'ngozi' && !o.busy && o.pos.every((v, i) => Math.abs(v - approach.target[i]) < .01)), 'only the two rank-eligible Trader contracts at the actual native giver are offered');
   await pause(); await press(button('Missions'));
   const journal = p.locator('.journal'); await journal.waitFor();
   await press(journal.getByRole('button', { name: /^Available / }));
@@ -71,9 +71,27 @@ run(async p => {
   await press(button('Show on map', row));
   const card = p.locator('.map .pick'); await card.waitFor();
   insist(/The stall round/.test(await card.innerText()), 'Show on map selects this exact mission pin');
-  await press(button('Set waypoint', card));
+  // The compact selection gives the card priority, and Clear restores the
+  // ordinary mission list. Reselect the exact offer through the actual chart.
+  if (phone) {
+    await press(button('Clear', card));
+    insist(await p.locator('.map .mission-pins').isVisible(), 'Clear restores the actual mission list');
+    await press(p.locator('.map .mission-pins').getByRole('button', { name: 'Mission available: The stall round · Ngozi', exact: true }));
+    insist(/The stall round/.test(await card.innerText()), 'the restored list can select the same mission again');
+  }
+  // The ordinary marker is automatically cleared by the HUD when we are
+  // already inside its arrival radius. Read the real click/tap result before
+  // stepping the paused harness, then verify the normal arrival lifecycle.
+  const setWay = button('Set waypoint', card);
+  await setWay.waitFor({ timeout: 8000 }); await p.waitForTimeout(240);
+  await setWay.scrollIntoViewIfNeeded();
+  insist(await setWay.evaluate(b => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'the waypoint control is visible and physically hittable');
+  if (phone) await setWay.tap(); else await setWay.click();
   const waypoint = await p.evaluate(() => VB.G.waypoint && { zone: VB.G.waypoint.zone, label: VB.G.waypoint.label, pos: VB.G.waypoint.pos.toArray() });
+  console.log(JSON.stringify({ waypoint, expectedGiver: before.slate[0].pos, actualGiver: approach.target }));
   insist(waypoint?.zone === 'city' && /stall round/i.test(waypoint.label) && waypoint.pos.every((v, i) => Math.abs(v - before.slate[0].pos[i]) < .01), 'ordinary map action tracks the native giver coordinate');
+  await p.sim(.16);
+  insist(await p.evaluate(() => !VB.G.waypoint), 'nearby ordinary waypoint clears on arrival after the next frame');
   const afterRead = await read();
   // Opening the actual map can mark its separate onboarding tip done. No
   // other flag is allowed to change, and pure journal reads change no flag.
