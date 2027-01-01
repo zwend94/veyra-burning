@@ -13,10 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: faction-desktop, revision: f6936085a98dec05fd045b8ed59ff3eab131fbc0, tree: ed206fddc52817ab4f5c36cb6e5de837b32c0bcb, kind: faction, profile: desktop}
-          - {id: faction-phone, revision: f6936085a98dec05fd045b8ed59ff3eab131fbc0, tree: ed206fddc52817ab4f5c36cb6e5de837b32c0bcb, kind: faction, profile: phone}
-          - {id: services-save-desktop, revision: 82fd7ddb5253b01834eb422cf45929609c36838d, tree: ab2f7c9e4f248082178557785b5fbe1f3969f98b, kind: services, profile: desktop}
-          - {id: services-save-phone, revision: 82fd7ddb5253b01834eb422cf45929609c36838d, tree: ab2f7c9e4f248082178557785b5fbe1f3969f98b, kind: services, profile: phone}
+          - {id: capital-baseline-desktop, revision: 711f7dbd19f1da928c41bc9bdc275b0ec6b9f9fe, tree: 535116661c7d0ade0eb941df378d87f551690748, kind: baseline, profile: desktop}
+          - {id: capital-baseline-phone, revision: 711f7dbd19f1da928c41bc9bdc275b0ec6b9f9fe, tree: 535116661c7d0ade0eb941df378d87f551690748, kind: baseline, profile: phone}
+          - {id: faction-desktop, revision: 51c2214a945877f0f1aaf4807c34bc87caf4e6c5, tree: 0e42db62101d1b742993b3fbc56b3cd8e2adebe8, kind: faction, profile: desktop}
+          - {id: faction-phone, revision: 51c2214a945877f0f1aaf4807c34bc87caf4e6c5, tree: 0e42db62101d1b742993b3fbc56b3cd8e2adebe8, kind: faction, profile: phone}
+          - {id: services-save-desktop, revision: 878296d4301cf10d0aec36f2b4a92487fe7efac9, tree: 55549fe11b276eb2e68e6ba80a18b4958f943894, kind: services, profile: desktop}
+          - {id: services-save-phone, revision: 878296d4301cf10d0aec36f2b4a92487fe7efac9, tree: 55549fe11b276eb2e68e6ba80a18b4958f943894, kind: services, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -45,9 +47,9 @@ jobs:
           case "$KIND" in
             attack) node tests/attack-corvettes-browser.cjs "$PROFILE" "$HULL" ;;
             footwork) node tests/prologue-footwork.cjs "$PROFILE" ;;
-            faction) node tests/faction-work-journal.cjs "$PROFILE" ;;
-            services) NO_SHOTS=1 node tests/wayfarer-services-save.cjs "$PROFILE" ;;
-            *) exit 2 ;;
+            faction) node tests/faction-work-journal.mjs && node tests/mapdata.mjs && node tests/faction-work-journal.cjs "$PROFILE" ;;
+            services) node tests/tutorial-exercises.mjs && NO_SHOTS=1 node tests/wayfarer-services-save.cjs "$PROFILE" ;;
+            baseline) node tests/capital-interior-decoupling.cjs "$PROFILE" "ci-results/capital-interior-$PROFILE.json" ;;\n            *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
