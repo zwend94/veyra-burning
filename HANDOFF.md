@@ -1,3 +1,16 @@
+# Halden Terrace civilian simulation and transportation — PR #683
+
+Branch `feat/halden-civilian-transport`, head `c69b478c4a68d2769269449aa7d9a7f60908f194`, open PR #683, coordination issue #680. Implementation is scoped to the transportation/civilian runtime and its focused tests; it does not merge or deploy.
+
+- `js/halden-activity-plan.js` and `js/halden-activity.js` add Halden's street-speeder loop, freight loop, four public transit stops, local and Concord destination selection, fares, terrace runabout access, and occupational worker data/runtime.
+- `js/crowd.js` adds `dutyPose` only for the six bounded occupational addStation actors. Existing random civilian, named mission actor, crowd rendering, and routine systems remain authoritative.
+- `js/main.js` mounts/releases the bounded activity runtime with city re-entry and zone departure.
+- `tests/halden-activity.mjs` and `tests/halden-activity.cjs` register native and desktop/touch browser acceptance. `tests/suite.cjs` and `tools/ci-plan.cjs` include the native node job and CI routes.
+
+Verified locally: `node --check --input-type=module` for touched modules, `node tests/halden-activity.mjs`, `node tests/civilian-depth.mjs`, `node tests/saves.mjs`, `node tests/surface-transport.mjs`, and tier-1 `node-halden-activity node-civilian-depth node-saves` (4/4 including syntax). `node tools/check-doc-links.cjs main HEAD` passes.
+
+Remaining gates: hosted desktop/touch browser evidence, applicable `budget.cjs` and lifecycle/performance evidence, independent review, exact integrated source/CI, save/re-entry acceptance, and physical-device limitations. No merge or production claim.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
