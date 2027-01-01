@@ -1,4 +1,5 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
+import { WASP_GRIP, WASP_PEG } from './vehicle-rig-points.js';
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
@@ -721,6 +722,13 @@ function faceQ(q, z, hint) {
   bX.normalize(); bY.crossVectors(bZ, bX); return q.setFromRotationMatrix(m4.makeBasis(bX, bY, bZ));
 }
 
+function waspContacts(rig, scale) {
+  const inv = rig.quaternion.clone().invert();
+  const local = (point, lift) => [1, -1].map(side => V3(-side * point[0], point[1] + lift, point[2])
+    .sub(rig.position).applyQuaternion(inv).multiplyScalar(1 / scale));
+  return { hands: local(WASP_GRIP, 0), feet: local(WASP_PEG, ANKLE * scale) };
+}
+
 export function animatePerson(g, s, dt) {
   const ud = g.userData, j = ud.j, lk = ud.look, root = g.children[0];
   const st = ud.a || (ud.a = { ph: 0, t: Math.random() * 20, v: 0, move: 0, air: 0, aim: 0, talk: 0, sit: 0, ride: 0, dead: 0, land: 0, hipY: HIP - 0.012, pitch: 0, blade: 0, block: 0, stag: 0, cast: 0, sw: 0, two: 0, first: true });
@@ -738,6 +746,10 @@ export function animatePerson(g, s, dt) {
   const av = Math.abs(st.v), run = smooth(2.2, 4.8, av), sc = root.scale.x;
   const cycle = clamp(0.95 + av * 0.27, 1.05, 2.7), beta = lerp(0.6, 0.3, run);
   st.ph = (st.ph + dt * st.v / (cycle * sc) + 1) % 1;
+  const wasp = s.ride && G.player?.rig === g && G.veh?.type === 'wasp' && g.parent === G.veh.inner ? G.veh : null;
+  if (wasp) st.wasp ||= waspContacts(g, sc);
+  else if (st.wasp && (s.ride || s.sit || st.ride < .002)) st.wasp = null;
+  const contacts = st.wasp;
   const sit = st.sit, ride = st.ride, ground = (1 - sit) * (1 - ride), air = st.air * ground, move = st.move * ground * (1 - air), aim = st.aim;
   const dead = st.dead, buckle = smooth(0, 0.45, dead), fall = Math.pow(smooth(0.22, 1, dead), 1.6), alive = 1 - smooth(0, 0.3, dead);
   const ph = st.ph * TAU, br = Math.sin(st.t * 1.7), sway = Math.sin(st.t * 0.55);
@@ -769,13 +781,13 @@ export function animatePerson(g, s, dt) {
   hy = lerp(hy, HIP, air); hy = lerp(hy, 0.53, sit); hy = lerp(hy, 0.62, ride); hy -= buckle * 0.3 * (1 - fall); hy = lerp(hy, HIP - 0.02, fall);
   const hx = (Math.sin(ph) * 0.028 * (1 - run * 0.6) * move + sway * 0.012 * (1 - move) * (1 - aim)) * ground * alive;
   const yaw = -Math.cos(ph) * (0.09 + 0.05 * run) * move * (1 - aim * 0.7);
-  j.hips.position.set(hx, hy, -sit * 0.1 - ride * 0.08);
+  j.hips.position.set(hx, hy, -sit * 0.1 + ride * (contacts ? .16 : -.08));
   j.hips.rotation.set(0, yaw, Math.sin(ph) * 0.045 * move - sway * 0.015 * (1 - move) * ground);
 
   const lean = (0.035 + av * 0.012 + run * 0.14) * move + air * 0.08 + st.land * 0.2;
   j.torso.rotation.set(
-    lean * (1 - aim * 0.5) + br * 0.012 + ride * 0.55 + sit * -0.04 - aim * st.pitch * 0.25 + st.talk * 0.02 * Math.sin(st.t * 2.3) + buckle * 0.45 * (1 - fall),
-    -yaw * 2.1 - aim * 0.24 * ground, -j.hips.rotation.z * 0.8);
+    lean * (1 - aim * 0.5) + br * 0.012 + ride * (contacts ? .68 : .55) + sit * -0.04 - aim * st.pitch * 0.25 + st.talk * 0.02 * Math.sin(st.t * 2.3) + buckle * 0.45 * (1 - fall),
+    -yaw * 2.1 - aim * 0.24 * ground, -j.hips.rotation.z * 0.8 - (wasp?.bank || 0) * ride * .12);
   j.torso.position.y = br * 0.003 * (1 - move);
   j.head.rotation.set(
     -j.torso.rotation.x * 0.7 - aim * st.pitch * 0.55 + st.talk * Math.sin(st.t * 3.1) * 0.06 + buckle * 0.3 * (1 - fall) - fall * 0.15,
@@ -827,7 +839,8 @@ export function animatePerson(g, s, dt) {
   const toTorso = p => p.sub(j.hips.position).applyQuaternion(q2.copy(j.hips.quaternion).invert()).sub(j.torso.position).applyQuaternion(q2.copy(j.torso.quaternion).invert());
   if (ride > 0.001) for (const side of [1, -1]) {
     const S_ = side > 0 ? 'L' : 'R';
-    T.set(side * 0.24, 0.9, 0.46); toTorso(T); hR.copy(T);
+    if (contacts) T.copy(contacts.hands[side > 0 ? 0 : 1]); else T.set(side * 0.24, 0.9, 0.46);
+    toTorso(T); hR.copy(T);
     ik(j['arm' + S_], j['fore' + S_], hR, pole.set(side, -0.4, -0.5), UPPER, FORE, -1, ride * alive);
   }
   dir.set(0, Math.sin(st.pitch), Math.cos(st.pitch));
@@ -892,7 +905,12 @@ export function animatePerson(g, s, dt) {
     let { x, y, z, pitch } = f;
     x = lerp(x, f.side * 0.11, air); y = lerp(y, f.side > 0 ? 0.36 : 0.2, air); z = lerp(z, f.side > 0 ? 0.2 : -0.17, air); pitch = lerp(pitch, f.side > 0 ? 0.15 : 0.55, air);
     x = lerp(x, f.side * 0.14, sit); y = lerp(y, ANKLE, sit); z = lerp(z, f.side > 0 ? 0.36 : 0.3, sit); pitch *= 1 - sit;
-    x = lerp(x, f.side * 0.19, ride); y = lerp(y, 0.24, ride); z = lerp(z, 0.27, ride); pitch = lerp(pitch, 0.1, ride);
+    if (contacts) {
+      const peg = contacts.feet[f.side > 0 ? 0 : 1];
+      x = lerp(x, peg.x, ride); y = lerp(y, peg.y, ride); z = lerp(z, peg.z, ride); pitch *= 1 - ride;
+    } else {
+      x = lerp(x, f.side * 0.19, ride); y = lerp(y, 0.24, ride); z = lerp(z, 0.27, ride); pitch = lerp(pitch, 0.1, ride);
+    }
     x = lerp(x, f.side * 0.17, fall); y = lerp(y, f.side > 0 ? 0.075 : 0.13, fall); z = lerp(z, f.side > 0 ? -0.01 : 0.03, fall); pitch = lerp(pitch, 0.5, fall);
     T.set(x, y, z).sub(j.hips.position).applyQuaternion(q2.copy(j.hips.quaternion).invert()); hR.copy(T);
     leg.quaternion.identity(); shin.quaternion.identity();

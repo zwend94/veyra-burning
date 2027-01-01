@@ -34,6 +34,12 @@ A change of clip starts from the pose on screen. Resting clips cross in 0.8 to 0
 
 Outside that range a person keeps the procedural pose. State is one small record per performer; there are no GPU resources, downloads or saved fields.
 
+## Wasp rider contact
+
+The rider uses both grips and footpeg tops defined by the Wasp hull builder. The existing two-bone solve holds wrists and ankles at those points through roll. The torso leans into the reach and banks against the turn. The last seated pose eases out on the ordinary dismount. No changes to boarding, flight, steering, landing or saving are needed.
+
+[Watch the live Wasp bank](evidence/wasp-rider/wasp-rider.mp4). The native rig check covers both bank limits. The desktop and touch Chromium checks boarded through the real prompt, banked through flight input and used Set down to return to normal foot control. Wrist and ankle target errors stayed below a millimetre in the sampled frames. The touch bank sampled 147 draw calls, 639,536 triangles, 152 geometries and 25 textures. The pose reuses the hull and rig buffers.
+
 ## Free sources first
 
 Owner direction, 2026-12-30: for graphics work, find, adapt and integrate free, commercially usable assets before making them from scratch, without costing performance. Licences follow [the asset rules](../assets/CREDITS.md). So before authoring a new clip, look for one to retarget.

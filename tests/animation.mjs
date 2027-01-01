@@ -19,6 +19,33 @@ const gap = (a, b, names = JOINTS) => Math.max(...names.map(n => Math.max(a.user
 // The rig the clips were authored on is the rig the game builds.
 const [rig] = pair(), j = rig.userData.j, close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 close(j.foreL.position.y, -RIG.upper); close(j.shinL.position.y, -RIG.thigh); close(j.footL.position.y, -RIG.shin); close(j.head.position.y, RIG.headY); close(j.armL.position.x, RIG.shoulder * (rig.userData.look.build ?? 1));  // a look widens or narrows the shoulders only close(j.armL.position.y, RIG.shoulderY);
+{
+  const { WASP_GRIP, WASP_PEG } = await import('../js/vehicle-rig-points.js');
+  const rig = makePerson(LOOKS.hero), inner = new THREE.Group();
+  inner.add(rig);
+  rig.position.set(0, -.16, .35);
+  rig.rotation.y = Math.PI;
+  G.mode = 'fly';
+  G.player = { rig };
+  G.veh = { type: 'wasp', inner, bank: 0 };
+  const sc = rig.children[0].scale.x;
+  for (const bank of [0, .75, -.75]) {
+    G.veh.bank = bank;
+    inner.rotation.z = bank;
+    for (let f = 0; f < 90; f++) animatePerson(rig, { ride: true }, DT);
+    inner.updateMatrixWorld(true);
+    for (const [side, label] of [[-1, 'L'], [1, 'R']]) {
+      const grip = new THREE.Vector3(side * WASP_GRIP[0], WASP_GRIP[1], WASP_GRIP[2]);
+      const peg = new THREE.Vector3(side * WASP_PEG[0], WASP_PEG[1] + .085 * sc, WASP_PEG[2]);
+      const handError = inner.worldToLocal(at(rig, 'fore' + label, -RIG.fore)).distanceTo(grip);
+      const footError = inner.worldToLocal(at(rig, 'foot' + label)).distanceTo(peg);
+      assert(handError < .035, `Wasp ${label} hand misses by ${handError.toFixed(3)} m at bank ${bank}`);
+      assert(footError < .045, `Wasp ${label} foot misses by ${footError.toFixed(3)} m at bank ${bank}`);
+    }
+  }
+  G.player = G.veh = null;
+}
+
 // Data: whole frames, finite, small angles, loops that close.
 for (const [name, c] of Object.entries(CLIPS)) {
   assert.equal(c.n, Math.round(c.s * FPS), name);
