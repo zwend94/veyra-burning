@@ -32,12 +32,26 @@ run(async p => {
   p.ok(/Read the public board/i.test(at?.prompt||''),'native visible public board prompt');
   if(phone)p.ok(at.uses.stick,'native touch joystick used on ordinary approach');
   await p.shot('live-board-'+(phone?'phone':'desktop'));
-  const before=await p.evaluate(()=>({cr:VB.G.credits,story:VB.G.story,job:VB.missions.jobObjective()?.title||null,flags:JSON.stringify(VB.G.flags)}));
+  const before=await p.evaluate(()=>{
+    const G=VB.G, snapshot=()=>JSON.stringify({flags:G.flags,rpg:G.rpg,journal:G.journal,fleet:G.fleet,mods:G.mods,cargo:G.cargo,credits:G.credits,story:G.story,job:VB.missions.jobState()});
+    const original=VB.missions.journal;window.boardJournalChecks=[];
+    VB.missions.journal=function(...args){const paused=G.frozen, before=snapshot(), r=original.apply(this,args);if(paused)boardJournalChecks.push({same:before===snapshot()});return r;};
+    window.boardSnapshot=snapshot;
+    return {cr:G.credits,story:G.story,job:VB.missions.jobState(),flags:structuredClone(G.flags),time:G.time};
+  });
   if(phone)await p.locator('#touch [data-act="act"]').tap();else await p.keyboard.press('KeyE');
-  await p.sim(.1);await p.waitForTimeout(300);
-  const open=await p.evaluate(()=>({open:VB.ui.isOpen(),frozen:VB.G.frozen,heading:document.querySelector('.journal h2')?.textContent,cr:VB.G.credits,story:VB.G.story,job:VB.missions.jobObjective()?.title||null,flags:JSON.stringify(VB.G.flags)}));
-  p.ok(open.open&&open.frozen&&open.heading==='Missions','ordinary prompt opens actual mission journal');
-  p.ok(open.cr===before.cr&&open.story===before.story&&open.job===before.job&&open.flags===before.flags,'reading existing board changes no saved mission/economy state');
+  const opened=await p.evaluate(async before=>{
+    const E=await import('/js/economy.js'), {syncContracts}=await import('/js/contracts.js'), G=VB.G, dt=1/60, expected=structuredClone(before.flags);
+    let frames=0;while(!G.frozen&&frames<12){VB.step(dt);frames++;E.tick(expected,dt,()=>1);if(G.time%2<dt)syncContracts(Date.now(),expected);}
+    const different=Object.keys({...expected,...G.flags}).filter(k=>JSON.stringify(expected[k])!==JSON.stringify(G.flags[k]));
+    return {frames,different,details:different.map(k=>({key:k,before:before.flags[k],expected:expected[k],actual:G.flags[k]})),snapshot:boardSnapshot(),checks:boardJournalChecks.slice(),cr:G.credits,story:G.story,job:VB.missions.jobState(),open:VB.ui.isOpen(),frozen:G.frozen,heading:document.querySelector('.journal h2')?.textContent};
+  },before);
+  await p.waitForTimeout(300);
+  const paused=await p.evaluate(()=>({snapshot:boardSnapshot(),checks:boardJournalChecks.slice()}));
+  p.ok(opened.open&&opened.frozen&&opened.heading==='Missions'&&opened.frames>0,'ordinary prompt opens actual mission journal');
+  console.log(JSON.stringify({activationFrames:opened.frames,changedFields:opened.details,journalChecks:opened.checks}));
+  p.ok(opened.checks.length>0&&opened.checks.every(c=>c.same)&&opened.snapshot===paused.snapshot&&paused.checks.every(c=>c.same),'real paused journal read changes no saved mission/economy state');
+  p.ok(opened.cr===before.cr&&opened.story===before.story&&JSON.stringify(opened.job)===JSON.stringify(before.job)&&opened.different.length===0,'only the exact ordinary activation-frame market/contract clock advances');
   await p.waitForTimeout(250);
   const back=p.locator('.journal').getByRole('button',{name:'Back',exact:true});if(phone)await back.tap();else await back.click();
   await p.waitForTimeout(250);
