@@ -40,7 +40,7 @@ function throne(k, c, t) {
   if (d) for (let i = 0; i < n(0, 6, 14); i++) { const a = Math.PI * (i + .5) / n(1, 6, 14), r = .68, x = Math.cos(a) * r, y = 2.45 + Math.sin(a) * .8; k.box(x - .03, x + .03, y - .12, y + .12, -.72, -.69, c.trim, { open: ['-z'] }); }
   k.face([[-.5, 1.3, -.715], [.5, 1.3, -.715], [.4, 2.4, -.715], [-.4, 2.4, -.715]], c.second);
   // Listening horns bring the wards' noise in from four sides.
-  for (const s of [-1, 1]) for (const [h, r, z] of [[2.9, 1.62, -.5], [2.1, 1.72, .45]]) { limb([[s * .55, h - .2, -.8], [s * 1.1, h + .15, z * .5 - .3], [s * r, h + .45, z]], [.06, .09, .15], c.accent, { sides: [6, 8, 12], m: METAL }); const q = s * r; k.lathe('x', h + .45, z, s > 0 ? [[q - .06, .14], [q + .2, .24], [q + .36, .44]] : [[q - .36, .44], [q - .2, .24], [q + .06, .14]], c.accent, { n: n(8, 12, 20), m: METAL, caps: [false, false] }); k.lathe('x', h + .45, z, s > 0 ? [[q + .3, .4], [q + .02, .1]] : [[q - .02, .1], [q - .3, .4]], c.dark, { n: n(8, 12, 20), caps: [s < 0, s > 0], bore: false }); }
+  for (const s of [-1, 1]) for (const [h, r, z] of [[2.9, 1.62, -.5], [2.1, 1.72, .45]]) { limb([[s * .55, h - .2, -.8], [s * 1.1, h + .15, z * .5 - .3], [s * r, h + .45, z]], [.06, .09, .15], c.accent, { sides: [6, 8, 12], m: METAL }); const q = s * r; k.lathe('x', h + .45, z, s > 0 ? [[q - .06, .14], [q + .2, .24], [q + .36, .44]] : [[q - .36, .44], [q - .2, .24], [q + .06, .14]], c.accent, { n: n(8, 12, 20), m: METAL, caps: [false, false] }); k.lathe('x', h + .45, z, s > 0 ? [[q + .355, .425], [q + .19, .2], [q, .08]] : [[q, .08], [q - .19, .2], [q - .355, .425]], c.dark, { n: n(8, 12, 20), caps: [s < 0, s > 0], bore: true }); }
   for (const s of [-1, 1]) { k.lathe('y', s * 1.5, 1.35, [[.22, .16], [.3, .2], [.36, .1]], c.dark, { n: n(6, 8, 12) }); k.lathe('y', s * 1.5, 1.35, [[.36, .07], [.52 + (s > 0 ? .12 : 0), .07], [.56 + (s > 0 ? .12 : 0), .02]], c.pale, { n: n(5, 7, 10) }); k.lathe('y', s * 1.5, 1.35, [[.56 + (s > 0 ? .12 : 0), .015], [.62 + (s > 0 ? .12 : 0), .035], [.74 + (s > 0 ? .12 : 0), .005]], c.warm, { n: 5, m: GLOW }); }
 }
 
@@ -60,7 +60,7 @@ function horn(k, c, t) {
   const q = (w, y, x) => [[x + w, y, w], [x + w, y, -w], [x - w, y, -w], [x - w, y, w]]; k.box(-1.5, 1.5, 0, .5, -1.5, 1.5, c.hullB, { cut: .1, open: ['-y'] });
   k.loft([q(1, .5, 0), q(.82, 3, .05), q(.62, 6, .18), q(.42, 8.3, .34), q(.16, 9, .42)], r => tone(r % 2 ? c.hull : c.hullB, .1), { crease: 15, flip: false });
   for (const y of n([2.6], [1.8, 3.4], [1.4, 2.4, 3.4])) { const w = 1.0 - (y - .5) * .07; k.box(-w - .05, w + .09, y, y + .16, -w - .05, w + .05, c.trim, { cut: .03 }); }
-  const H = [[.3, .34], [.95, .42], [1.6, .9], [1.7, .92], [1.62, .78]]; k.lathe('z', .1, 5, H, i => i === 3 ? c.trim : c.accent, { n: n(10, 16, 28), m: METAL, caps: [false, false] }); k.lathe('z', .1, 5, [[1.62, .8], [.9, .3], [.7, .01]], c.dark, { n: n(10, 16, 28), caps: [false, false], flip: true });
+  const H = [[.3, .34], [.95, .42], [1.6, .9], [1.7, .92], [1.62, .78]]; k.lathe('z', .1, 5, H, i => i === 3 ? c.trim : c.accent, { n: n(10, 16, 28), m: METAL, caps: [false, false] }); k.lathe('z', .1, 5, [[1.62, .8], [.9, .3], [.7, .01]], c.dark, { n: n(10, 16, 28), caps: [false, false], bore: true });
   limb([[-.5, 3.9, .7], [-.7, 2.4, 1.15], [-.55, .5, 1.25]], [.09, .09, .09], c.accent, { sides: [5, 7, 10], m: METAL });
   if (d) for (let i = 0; i < n(0, 5, 9); i++) { const y = 1 + i * 6 / n(1, 5, 9), w = 1 - (y - .5) * .078; k.box(-.3 + y * .03, .3 + y * .03, y, y + .07, -w - .04, -w + .1, c.dark, {}); }
   t.turnedGlow(1.15, 1.15, [[.5, .1], [.62, .12], [.8, .02]]);
@@ -103,7 +103,7 @@ function stair(k, c, t) {
 function ledge(k, c, t) {
   const { d, n, tone, courses, rnd } = t;
   // Solid cut shelf, 12 by 8 m, its top 4 m up: what the quarry stair climbs to.
-  cliff(k, c, t, -6, 6, 3.7, -4, 3.4); k.box(-6, 6, 3.55, 3.8, -4, 4, c.second, { cut: .05, open: ['-x', '+x'] });
+  cliff(k, c, t, -6, 6, 3.7, -4, 3.4); k.box(-6, 6, 3.55, 3.8, -4, 4, c.second, { cut: .05 });
   k.box(-6, 6, 0, 3.55, 1.4, 3.2, c.hullB, { open: ['-y', '+y'] }); courses(front(-6, 6, .05, 3.5, 3.24), 5, 9, c.hull, { rise: .08, odd: c.trim, spread: .28 });
   const nx = n(3, 5, 8), nz = n(2, 4, 5); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const w = 12 / nx, e = 8 / nz; k.box(-6 + i * w + .02, -6 + (i + 1) * w - .02, 3.8, d ? 3.97 + rnd() * .03 : 4, -4 + j * e + .02, -4 + (j + 1) * e - .02, tone(c.deck, .2), { cut: .04, open: ['-y'] }); }
   for (const x of [-5.4, 5.4]) { k.box(x - .3, x + .3, 4 - .02, 4.7, 3.3, 3.9, c.hull, { cut: .06 }); k.lathe('y', x, 3.6, [[4.7, .12], [4.8, .18], [4.84, .15]], c.accent, { n: n(6, 9, 14), m: METAL }); t.turnedGlow(x, 3.6, [[4.82, .1], [4.95, .1], [5.2, .01]]); }

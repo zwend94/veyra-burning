@@ -40,7 +40,7 @@ function hall(k, c, t) {
     for (const [X, o] of [[5.56, 1], [4.76, -1]]) { const f = q => o > 0 ? q : [...q].reverse(); k.face(f(right(X, 1.5, 4.0, -.95, .95)), c.trim); k.face(f(right(X + .02 * o, 1.7, 3.8, -.7, .7)), shade(c.cloth, .7), { m: GLOW }); for (const z of n([0], [0], [-.35, 0, .35])) k.face(f(right(X + .035 * o, 1.7, 3.8, z - .035, z + .035)), c.trim);
       const m = n(8, 12, 20), eye = (r, x) => Array.from({ length: m }, (_, i) => { const a = Math.PI * 2 * i / m; return [x, 5.05 + Math.sin(a) * r, -Math.cos(a) * r]; }); k.face(f(eye(.78, X)), c.trim); k.face(f(eye(.55, X + .02 * o)), shade(c.warm, .8), { m: GLOW }); if (d) for (const a of [0, 1]) k.face(f(a ? right(X + .035 * o, 4.5, 5.6, -.035, .035) : right(X + .035 * o, 5.015, 5.085, -.55, .55)), c.trim); }
     // Roof slab leans in and stops short: light falls down the middle.
-    k.loft([[[5.9, 6.3], [.55, 8.6], [.55, 9], [5.9, 6.8]]].flatMap(r => [-4, 4].map(z => r.map(([x, y]) => [x, y, z]))), tone(c.hullB, .06), { crease: 20, flip: false });
+    k.loft([[[5.9, 6.3], [.55, 8.6], [.55, 9], [5.9, 6.8]]].flatMap(r => [-4, 4].map(z => r.map(([x, y]) => [x, y, z]))), tone(c.hullB, .06), { crease: 20, flip: true });
     for (let i = 0; i < n(0, 3, 6); i++) { const u0 = i / n(1, 3, 6), u1 = (i + .94) / n(1, 3, 6), p = (u, z) => [5.9 - 5.35 * u, 6.83 + 2.2 * u, z]; for (let j = 0; j < n(1, 2, 4); j++) { const e = 8 / n(1, 2, 4), z = -4 + j * e; k.face([p(u0, z + e - .04), p(u0, z + .04), p(u1, z + .04), p(u1, z + e - .04)], rndTone(t, c)); } }
     t.column(4.3, 0, .25, 6.5, .3, c.hull, { flute: true, cap: c.trim }); if (d) k.box(3.6, 4.75, .25, .72, -2.6, -.6, c.wood, { cut: .04, open: ['-y'] }); if (d) k.box(3.6, 4.75, .25, .72, .6, 2.6, c.wood, { cut: .04, open: ['-y'] });
   });
@@ -79,11 +79,11 @@ function stack(k, c, t) {
 function cloister(k, c, t) {
   const { d, n, archWall, tone, courses, shade } = t;
   // Walk 4 m deep, one 4 m bay along X, open to +Z. Back wall carries a slate.
-  k.box(-2, 2, 0, .3, -2, 2, c.deck, { open: ['-y', '-x', '+x'] }); for (let i = 0; i < n(1, 2, 3); i++) for (let j = 0; j < n(2, 3, 4); j++) { const w = 4 / n(1, 2, 3), e = 3.6 / n(2, 3, 4); k.face(above(-2 + i * w + .02, -2 + (i + 1) * w - .02, .305, -1.6 + j * e + .02, -1.6 + (j + 1) * e - .02), tone(c.hullB, .14)); }
+  k.box(-2, 2, 0, .3, -2, 2, c.deck, { open: ['-y'] }); for (let i = 0; i < n(1, 2, 3); i++) for (let j = 0; j < n(2, 3, 4); j++) { const w = 4 / n(1, 2, 3), e = 3.6 / n(2, 3, 4); k.face(above(-2 + i * w + .02, -2 + (i + 1) * w - .02, .305, -1.6 + j * e + .02, -1.6 + (j + 1) * e - .02), tone(c.hullB, .14)); }
   k.within(p => [p[0], p[1], p[2]], () => archWall(-2, 2, .3, 4, 1.45, 1.95, 3.1, 1.9, 3.45, c.hull, { band: c.trim, sole: false }));
-  k.box(-2, 2, .3, 4, -2, -1.6, c.hullB, { open: ['-y', '-x', '+x'] }); courses(front(-2, 2, .32, 3.95, -1.6), 6, 4, c.hull, { rise: .025 }); k.within(p => [-p[0], p[1], -p[2]], () => courses(front(-2, 2, .05, 3.95, 2), 6, 4, c.hull, { rise: .0005, odd: c.moss }));
+  k.box(-2, 2, .3, 4, -2, -1.6, c.hullB, { open: ['-y'] }); courses(front(-2, 2, .32, 3.95, -1.6), 6, 4, c.hull, { rise: .025 }); k.within(p => [-p[0], p[1], -p[2]], () => courses(front(-2, 2, .05, 3.95, 2), 6, 4, c.hull, { rise: .0005, odd: c.moss }));
   for (const s of [-1, 1]) t.column(s * 1.78, 1.98, .3, 1.95, .13, c.trim, { foot: 1.5, head: 1.5 });
-  k.box(-2, 2, 4, 4.3, -2, 2, c.trim, { open: ['-x', '+x'] }); k.face(below(-2, 2, 3.98, -1.6, 1.45), c.wood); for (const x of n([-1, 1], [-1.2, 0, 1.2], [-1.6, -.8, 0, .8, 1.6])) k.box(x - .08, x + .08, 3.82, 3.99, -1.6, 1.45, c.wood, { open: ['+y', '-z', '+z'] });
+  k.box(-2, 2, 4, 4.3, -2, 2, c.trim); k.face(below(-2, 2, 3.98, -1.6, 1.45), c.wood); for (const x of n([-1, 1], [-1.2, 0, 1.2], [-1.6, -.8, 0, .8, 1.6])) k.box(x - .08, x + .08, 3.82, 3.99, -1.6, 1.45, c.wood, { open: ['+y', '-z', '+z'] });
   k.loft([-2, 2].map(x => [[x, 4.3, -2.15], [x, 4.3, 2.15], [x, 4.42, 2.15], [x, 4.95, 0], [x, 4.42, -2.15]]), (r, s) => s === 2 || s === 3 ? tone(c.hullB, .1) : c.trim, { crease: 15, flip: true });
   k.box(-1.1, 1.1, 1.3, 2.7, -1.58, -1.5, c.wood, { cut: .02, open: ['-z'] }); k.face(front(-1, 1, 1.4, 2.6, -1.495), 0x2b3a38); for (let i = 0; i < n(3, 5, 8); i++) k.face(front(-.9, -.9 + .5 + t.rnd() * 1.2, 2.45 - i * 1.0 / n(3, 5, 8), 2.48 - i * 1.0 / n(3, 5, 8), -1.49), shade(c.pale, .6));
   k.box(-1.5, 1.5, .3, .74, -1.45, -1.0, c.hull, { cut: .05, open: ['-y'] });
@@ -93,8 +93,8 @@ function causeway(k, c, t) {
   const { d, n, tone, limb, rnd, shade, rock } = t;
   // 4 m wide, 8 m along Z, deck at y = 1; piers stand in water or bog.
   for (let i = 0; i < n(3, 5, 8); i++) { const e = 8 / n(3, 5, 8), z = -4 + i * e; for (let j = 0; j < n(1, 2, 3); j++) { const w = 3.5 / n(1, 2, 3); k.box(-1.75 + j * w + .015, -1.75 + (j + 1) * w - .015, .7, .97 + (d ? rnd() * .03 : .02), z + .02, z + e - .02, tone(c.deck, .2), { cut: .03, open: ['-y'] }); } }
-  for (const s of [-1, 1]) { k.box(s * 1.88 - .14, s * 1.88 + .14, .62, 1.12, -4, 4, c.hull, { cut: .04, open: ['-z', '+z'] }); for (const z of [-3.2, 0, 3.2]) k.box(s * 1.9 - .2, s * 1.9 + .2, .6, 1.3, z - .24, z + .24, tone(c.trim, .1), { cut: .06 }); }
-  k.box(-1.7, 1.7, .45, .72, -4, 4, c.hullB, { open: ['-z', '+z', '+y'] }); for (const z of [-2.2, 2.2]) k.box(-1.5, 1.5, 0, .5, z - .5, z + .5, c.hullB, { cut: .08, open: ['-y', '+y'] });
+  for (const s of [-1, 1]) { k.box(s * 1.88 - .14, s * 1.88 + .14, .62, 1.12, -4, 4, c.hull, { cut: .04 }); for (const z of [-3.2, 0, 3.2]) k.box(s * 1.9 - .2, s * 1.9 + .2, .6, 1.3, z - .24, z + .24, tone(c.trim, .1), { cut: .06 }); }
+  k.box(-1.7, 1.7, .45, .72, -4, 4, c.hullB, { open: ['+y'] }); for (const z of [-2.2, 2.2]) k.box(-1.5, 1.5, 0, .5, z - .5, z + .5, c.hullB, { cut: .08, open: ['-y', '+y'] });
   k.lathe('y', 1.9, 0, [[1.3, .1], [1.95, .07]], c.wood, { n: 6, caps: [false, false] }); k.lathe('y', 1.9, 0, [[1.95, .1], [2.08, .16], [2.25, .08]], c.warm, { n: n(6, 8, 12), m: GLOW }); k.lathe('y', 1.9, 0, [[2.25, .2], [2.4, .03]], c.trim, { n: n(6, 8, 12) });
   limb([[-2.2, 0, -3.4], [-2.05, .8, -2.2], [-1.7, 1.13, -1.2], [-2.05, .9, .1], [-2.2, .1, 1.2]], [.15, .13, .11, .09, .05], c.bark, { sides: [5, 6, 9] });
   for (let i = 0; i < n(3, 6, 12); i++) { const s = rnd() > .5 ? 1 : -1, z = -3.6 + rnd() * 7.2; k.lathe('y', s * 1.62, z, [[1.0, .16 + rnd() * .1], [1.09, .06]], rnd() > .5 ? c.leaf : c.leafB, { n: 5 }); }

@@ -13,8 +13,8 @@ function hangarBay(k, c, t) {
   const seg = n(8, 12, 20), inner = arc(7.55, 4.15, seg), outer = arc(8, 4.6, seg);
   for (let i = 0; i < seg; i++) {
     const [a, b] = [inner[i], inner[i + 1]], [e, f] = [outer[i], outer[i + 1]], sky = i === seg / 2 - 1 || i === seg / 2;
-    k.face([[a[0], a[1], -4], [a[0], a[1], 4], [b[0], b[1], 4], [b[0], b[1], -4]].reverse(), sky ? c.glass : shade(c.hull, .8 + rnd() * .1), { m: sky ? METAL : undefined, crease: 20 });
-    k.face([[e[0], e[1], 4], [e[0], e[1], -4], [f[0], f[1], -4], [f[0], f[1], 4]].reverse(), sky ? c.glass : shade(i % 2 ? c.hull : c.hullB, .95), { m: sky ? METAL : undefined, crease: 20 });
+    k.face([[a[0], a[1], -4], [a[0], a[1], 4], [b[0], b[1], 4], [b[0], b[1], -4]], sky ? c.glass : shade(c.hull, .8 + rnd() * .1), { m: sky ? METAL : undefined, crease: 20 });
+    k.face([[e[0], e[1], 4], [e[0], e[1], -4], [f[0], f[1], -4], [f[0], f[1], 4]], sky ? c.glass : shade(i % 2 ? c.hull : c.hullB, .95), { m: sky ? METAL : undefined, crease: 20 });
     for (const [z, s] of [[4, 1], [-4, -1]]) { const q = [[a[0], a[1], z], [e[0], e[1], z], [f[0], f[1], z], [b[0], b[1], z]]; k.face(s > 0 ? q : [...q].reverse(), c.dark); }
   }
   // Ribs under the skin.
@@ -32,7 +32,7 @@ function hangarBay(k, c, t) {
     plates(right(8, .2, 3.3, -3.95, 3.95), 6, 2, c.hull, { odd: c.trim, rise: .0 + .001 });
     k.box(7.1, 7.5, .12, .55, -4, 4, c.dark, { open: ['-y', '-z', '+z'] });
     for (let i = 0; i < n(2, 4, 4); i++) {
-      const w = 7.2 / n(2, 4, 4), z = -3.6 + i * w, q = [[7.47, .75, z + .06], [7.47, .75, z + w - .06], [7.47, 2.75, z + w - .06], [7.47, 2.75, z + .06]].reverse();
+      const w = 7.2 / n(2, 4, 4), z = -3.6 + i * w, q = [[7.47, .75, z + .06], [7.47, .75, z + w - .06], [7.47, 2.75, z + w - .06], [7.47, 2.75, z + .06]];
       if (s > 0) { k.inset(q, d ? .05 : .001, .07, rnd() > .6 ? c.accent : c.hullB, { frame: c.trim }); if (d > 1) { for (let j = 0; j < 3; j++) k.box(7.42, 7.45, 2.2 + j * .12, 2.25 + j * .12, z + w * .3, z + w * .7, c.dark); metal(7.36, 7.44, 1.5, 1.8, z + w - .3, z + w - .24, c.steel); } }
       else k.inset(q, .06, .06, i % 2 ? shade(c.warm, .8) : c.glass, { m: i % 2 ? GLOW : METAL, frame: c.trim, fm: 0 });
     }
@@ -130,7 +130,7 @@ function blastGate(k, c, t) {
     plates(front(3.15, 4.85, .7, 5.0, 1), 2, 4, c.hull, { odd: c.accent, rise: .0005 });
     k.within(p => [p[0], p[1], -p[2]], () => plates(front(3.15, 4.85, .7, 5.0, 1), 2, 4, c.hull, { rise: .0005 }));
     k.box(3.0, 3.55, .1, 4.95, -.28, .28, c.trim, { cut: .05 });
-    for (let i = 0; i < n(3, 5, 9); i++) { const y = .4 + i * 4.3 / n(3, 5, 9); k.face([[2.995, y, .26], [2.995, y, -.26], [2.995, y + .24, -.26], [2.995, y + .24, .26]], i % 2 ? c.hazard : c.dark); }
+    for (let i = 0; i < n(3, 5, 9); i++) { const y = .4 + i * 4.3 / n(3, 5, 9); k.face([[2.995, y, .26], [2.995, y, -.26], [2.995, y + .24, -.26], [2.995, y + .24, .26]].reverse(), i % 2 ? c.hazard : c.dark); }
     lamp(2.86, 3.0, 5.02, 5.14, -.7, .7, c.warm); lamp(4.1, 4.4, 6.5, 6.75, .7, 1, s > 0 ? c.starboard : c.port);
     k.pipe([[4.97, .5, .5], [4.97, 5.1, .5]], .03, c.steel, { n: 7 });
   });

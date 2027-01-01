@@ -12,7 +12,9 @@ import { isCatalogId } from '../js/asset-catalog.js';
 import { CONTRACTS } from '../expansions/contracts.js';
 import { createExpansionLibrary } from '../expansions/library.js';
 import { assetsOf, layout, placeKit, worldBoxes } from '../expansions/place.js';
+import { CAMPAIGNS, KITS, REUSE, WORLDS } from '../expansions/roadmap.js';
 import { FAMILIES, RECIPES } from '../tools/expansion/index.mjs';
+import { wrongSide } from '../tools/expansion/skins.mjs';
 
 const root = new URL('../', import.meta.url), at = path => new URL(path, root), EPS = .02;
 const fetcher = async url => new Response(await readFile(new URL(url.pathname, url)));
@@ -36,6 +38,13 @@ for (const row of rows) {
   readFileSync(at(row.source));
 }
 
+// One position and index list for a loaded model.
+function flat(scene) {
+  const points = [], index = [], v = new Vector3(); scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position, from = points.length / 3; for (let i = 0; i < p.count; i++) points.push(...v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); for (const i of o.geometry.index.array) index.push(from + i); });
+  return [points, index];
+}
+
 // Real loader, real files: bounds, draws and growth per tier, nothing left behind.
 const byId = new Map(rows.map(r => [r.id, r]));
 for (const [id, contract] of Object.entries(CONTRACTS)) {
@@ -45,6 +54,8 @@ for (const [id, contract] of Object.entries(CONTRACTS)) {
     assert.equal(lease.draws, leases[0].draws, row.id + ' keeps its draws');
     assert.ok(box.min.distanceTo(new Vector3(...contract.bounds[0])) < EPS && box.max.distanceTo(new Vector3(...contract.bounds[1])) < EPS, row.id + ' keeps its envelope');
     if (tier) assert.ok(lease.triangles > leases[tier - 1].triangles, row.id + ' adds detail');
+    const seen = wrongSide(...flat(lease.scene));
+    assert.ok(seen.share < .03, `${row.id} shows its wrong side over ${(seen.share * 100).toFixed(1)}% seen from ${seen.from}`);
   });
   assert.ok(Math.abs(contract.bounds[0][1]) < EPS, id + ' stands on its origin');
   leases.forEach(lease => lease.release());
@@ -144,6 +155,18 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
   assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, 'a late detail is released');
   const stop = new AbortController(), pending = placeKit({ rows: [['seat-gate', 0, 0]], acquire: library.get, signal: stop.signal }); stop.abort();
   await assert.rejects(pending); await settle(); assert.equal(library.resources().leases, 0, 'a cancelled arrival holds nothing');
+}
+
+// Roadmap: every planned world has a kit, every kit a world, and what is named exists.
+{
+  const plan = JSON.parse(readFileSync(at('docs/data/galactic-campaign-catalogue.json'))), campaigns = new Set(plan.campaigns.map(c => c.id)), settings = new Set(environments.map(e => e.environment.id));
+  assert.deepEqual(Object.keys(WORLDS).sort(), plan.planetaryRequirements.map(w => w.id.replace('proposal-', '')).sort());
+  for (const [id, w] of Object.entries(WORLDS)) assert.ok(w.kits.length && w.kits.every(k => KITS[k]) && w.reuse.every(k => REUSE[k]) && w.note, id);
+  for (const id of Object.values(REUSE).flat()) assert.ok(main.has(id), id + ' is a registered model');
+  for (const c of CAMPAIGNS) assert.ok(campaigns.has(c.id) && c.kits.every(k => KITS[k]) && (!c.setting || settings.has(c.setting)), c.id);
+  for (const id of plan.flagshipCampaignIds) assert.ok(CAMPAIGNS.some(c => c.id === id), id + ' has its kits named');
+  for (const k of Object.keys(KITS)) assert.ok(Object.values(WORLDS).some(w => w.kits.includes(k)), k + ' has a world');
+  for (const k of Object.keys(FAMILIES)) assert.ok(KITS[k], k + ' is on the plan');
 }
 
 // Dormant: the running game, its offline cache and its deployment know nothing of it.

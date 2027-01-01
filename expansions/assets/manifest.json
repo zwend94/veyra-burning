@@ -6,22 +6,22 @@
   {
    "file": "manifest-watch.json",
    "bytes": 35638,
-   "sha256": "a0b902c134125e6ac9d1e5be2d80e32b764799385551a90e8317c01651fecaf5"
+   "sha256": "3308801f7a3de360072669bf312c927ca54c8fe176717563206f7af3bd813155"
   },
   {
    "file": "manifest-refuge.json",
    "bytes": 36373,
-   "sha256": "9f471958d229fe34cea9c306b0ed9e208e87a1af02235d5810fc37ac97dcc220"
+   "sha256": "7fd434c9a6dfa8d7d2ee52c7b6bd134225eec42c781caa9fc42862c3dc927553"
   },
   {
    "file": "manifest-lesson.json",
    "bytes": 36137,
-   "sha256": "317dae0615a2c8b052fcaf26a8a02b52a039e034d7a0841a8da8a19cc0c62f45"
+   "sha256": "af0f248b5e3795309f0ba3ade7dac52d39f9abf81a8d9697a538299df77fc304"
   },
   {
    "file": "manifest-seat.json",
    "bytes": 46063,
-   "sha256": "066e5bdd0214a4f2c89083e121be6473a818608f7a8e027fdedb39b50ec5616d"
+   "sha256": "3eddaf690cc7a34825126b238d416747cb225e119b0bc58a2e5eb99766939b3e"
   }
  ],
  "index": {

@@ -25,6 +25,7 @@ function rowHouse(k, c, t) {
   ribs(1, -3.7, -.1); ribs(1, 1.25, 3.7); k.within(p => [-p[0], p[1], -p[2]], () => ribs(1, -3.7, 3.7));
   barrel(k, c, -4, 4, 2.45, 2.45, 1.15, seg, i => i % n(2, 3, 4) === 1 ? c.cloth : tone(c.hullB, .06), null);
   const gable = arc(2.3, 2.45, 1.02, seg); for (const s of [1, -1]) { const q = gable.map(([z, y]) => [3.9 * s, y, z]); k.face(s > 0 ? [...q].reverse().map(p => p).reverse().reverse() : q, c.cloth); }
+  k.box(-4, 4, 2.38, 2.45, -2.45, 2.45, c.trim, { cut: .01, open: ['+y'] }); // eaves
   // Strap bands hold the canvas down.
   for (const x of n([-2.6, 2.6], [-2.6, 0, 2.6], [-3.3, -1.1, 1.1, 3.3])) { const a = arc(2.47, 2.45, 1.17, seg); for (let i = 0; i < seg; i++) k.face([[x - .06, a[i][1], a[i][0]], [x + .06, a[i][1], a[i][0]], [x + .06, a[i + 1][1], a[i + 1][0]], [x - .06, a[i + 1][1], a[i + 1][0]]], c.trim, { crease: 50 }); }
   slab(.1, 1.1, .5, 2.4, 2.2, .07, c.trim); k.face(front(.18, 1.02, .52, 2.3, 2.275), c.accent); if (d) k.face(front(.34, .86, 1.5, 2.1, 2.28), shade(c.warm, .7), { m: GLOW }); metal(.24, .3, 1.2, 1.42, 2.27, 2.33, c.steel);
@@ -68,7 +69,7 @@ function waterStand(k, c, t) {
   lamp(-.05, .05, 2.6, 3.3, 1.14, 1.2, c.cool); k.pipe([[0, 2.35, 0], [0, 1.0, 0]], .09, c.steel, { n: 8 });
   metal(-1, 1, .92, 1.02, 1.0, 1.1, c.steel, { cut: .02 }); metal(-.05, .05, .94, 1.0, 0, 1, c.steel);
   for (const x of [-.75, -.25, .25, .75]) { k.pipe([[x, .97, 1.1], [x, .97, 1.24], [x, .84, 1.27]], .028, c.second, { n: 6 }); if (d) metal(x - .05, x + .05, 1.02, 1.05, 1.1, 1.18, c.accent); }
-  k.box(-1.1, 1.1, .12, .42, 1.08, 1.48, c.hullB, { cut: .03, open: ['-y', '+y'] }); k.face(above(-1.05, 1.05, .34, 1.13, 1.43), c.glass, { m: METAL }); for (const [a, b, e, f] of [[-1.1, 1.1, 1.08, 1.13], [-1.1, 1.1, 1.43, 1.48]]) k.face(above(a, b, .42, e, f), c.trim);
+  k.box(-1.1, 1.1, .12, .42, 1.08, 1.48, c.hullB, { cut: .03, open: ['-y'] }); k.face(above(-1.03, 1.03, .425, 1.15, 1.41), c.glass, { m: METAL });
   k.pipe([[.95, 2.4, -1.3], [.95, .3, -1.3]], .03, c.iron, { n: 5 }); k.pipe([[.6, 2.4, -1.3], [.6, .3, -1.3]], .03, c.iron, { n: 5 }); for (let i = 0; i < n(3, 5, 7); i++) k.pipe([[.6, .4 + i * 1.9 / n(3, 5, 7), -1.3], [.95, .4 + i * 1.9 / n(3, 5, 7), -1.3]], .02, c.iron, { n: 4 });
   k.box(-.95, -.35, 2.65, 3.2, 1.12, 1.19, c.pale, { open: ['-z'] }); t.glyphs(front(-.9, -.4, 2.72, 3.14, 1.195), 1, c.accent);
 }
