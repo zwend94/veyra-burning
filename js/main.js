@@ -619,7 +619,7 @@ function resetPreludePilot() {
 function respawn() { if (prologue.active) { prologue.retry(); lock(); return; } P.alive = true; P.hp = P.maxHp; P.since = 9; fleet.sweep(); clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { if (prologue.active) return prologue.retry(); const pl = recoveryPlace() || savedPlace(G.places, 'halden', 'city'); if (pl.zone !== G.zone) return spawnAt(pl.id, pl.zone); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
 async function crossing(route) {
-  const v = G.veh, from = G.zone;
+  const v = G.veh, from = G.zone, session = G.flags;
   if (!route || zones.blocked(route.zone) || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
   G.crossing = true;
   let faded = false, restoringCity = false;
@@ -636,7 +636,7 @@ async function crossing(route) {
     if (route.zone === 'city') {
       restoringCity = true;
       const restored = prepareCityStatics();
-      if (restored !== true && (!await restored || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
+      if (restored !== true && (!await restored || G.flags !== session || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
     }
     if (route.launchClamp != null) v.pos.y = route.launchClamp;
     const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');

@@ -184,12 +184,14 @@ function eligibleAttribute(a) {
 // No-op on older hosts lacking immediate backing-store transfer.
 export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => setTimeout(fn, 0),
   cancel = id => clearTimeout(id), now = () => performance.now(), onError = () => {} }) {
-  let generation = 0, timer = null, queue = [], current = null, records = [], retired = new Set(), restoring = null;
+  let generation = 0, timer = null, queue = [], current = null, records = [], restoring = null;
   let peakTaskMs = 0, restoreMs = 0, restorePeakTaskMs = 0;
   const forget = blocks => { for (const b of blocks) freeBuffer(b.data.buffer); };
   function resetPending() {
     generation++; if (timer !== null) cancel(timer); timer = null; queue = [];
-    if (current) forget(current.blocks); current = null; retired.clear();
+    if (current?.work) forget(current.work.blocks);
+    if (current) for (const work of current.ready) forget(work.blocks);
+    current = null;
   }
   function restoreWork(row) {
     if (row.a.array !== row.empty) { forget(row.blocks); return null; } // a newer owner changed it
@@ -197,12 +199,15 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
     return {row,out,bytes:new Uint8Array(out.buffer),offset:0,block:0};
   }
   function restoreBlock(work) {
-    const {row,bytes}=work,block=row.blocks[work.block++];
+    const {row,bytes}=work;
+    if(row.a.array!==row.empty){freeBuffer(work.out.buffer);forget(row.blocks);return true;}
+    const block=row.blocks[work.block++];
     unpackBlock(block,bytes.subarray(work.offset,work.offset+block.length),row.stride);
     work.offset += block.length;
     if (work.block !== row.blocks.length) return false;
     if (work.offset !== bytes.length) throw new Error('Invalid static archive length');
-    row.a.array=work.out;row.a.needsUpdate=true;
+    if(row.a.array===row.empty){row.a.array=work.out;row.a.needsUpdate=true;}
+    else freeBuffer(work.out.buffer);
     forget(row.blocks);
     return true;
   }
@@ -273,23 +278,33 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
       const count = occurrences.get(g) || 0; occurrences.set(g, count + 1);
       if (!count) for (const a of allAttrs(g)) countArray(a);
     });
-    for (const [g,owner] of desired) if (occurrences.get(g) === 1) for (const a of normalAttrs(g)) {
-      if (eligibleAttribute(a) && arrays.get(a.array.buffer) === 1) queue.push({g,a,owner});
+    for (const [g,owner] of desired) if (occurrences.get(g) === 1) {
+      const attrs=normalAttrs(g).filter(a=>eligibleAttribute(a)&&arrays.get(a.array.buffer)===1);
+      if(attrs.length)queue.push({g,owner,attrs});
     }
   }
-  // Packing yields between blocks. Validate exclusive live membership again
-  // immediately before detachment, so a late mesh clone or aliased attribute
-  // cannot invalidate the earlier reference scan.
+  // Packing yields between blocks, but GPU retirement and detachment are
+  // committed per complete geometry. Validate current ownership of every
+  // candidate backing in one final scene scan. Late mesh clones, changed
+  // attribute versions and external aliases refuse the whole batch.
   function exclusive(row, roots, scene) {
-    if (!canSuspend() || row.a.array !== row.array || row.owner.geometry !== row.g) return false;
+    if (!canSuspend() || row.owner.geometry !== row.g || !row.ready.length) return false;
     let inside = false;
     for (let p=row.owner;p;p=p.parent) if (roots.includes(p)) { inside = true; break; }
     if (!inside) return false;
-    const buffer = row.array.buffer;
-    let uses = 0, refs = 0;
-    const count = a => { if (a && backing(a) === buffer) refs++; };
+    const targets=new Map();
+    for(const work of row.ready){
+      if(work.a.array!==work.array||work.a.version!==work.version)return false;
+      if(targets.has(work.array.buffer))return false;
+      targets.set(work.array.buffer,0);
+    }
+    let uses = 0, aliased=false;
+    const count = a => {
+      if(!a)return;const buffer=backing(a);
+      if(targets.has(buffer)){const n=targets.get(buffer)+1;targets.set(buffer,n);if(n>1)aliased=true;}
+    };
     function walk(o) {
-      if (uses > 1 || refs > 1) return;
+      if (uses > 1 || aliased) return;
       count(o.instanceMatrix); count(o.instanceColor);
       const g = o.geometry;
       if (g) {
@@ -298,11 +313,25 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
         count(g.index);
         for (const key in g.morphAttributes) for (const a of g.morphAttributes[key]) count(a);
       }
-      if (uses > 1 || refs > 1) return;
+      if (uses > 1 || aliased) return;
       for (const child of o.children) walk(child);
     }
     for (const root of scene ? [scene] : roots) if (root) walk(root);
-    return uses === 1 && refs === 1;
+    return uses===1&&!aliased&&[...targets.values()].every(n=>n===1);
+  }
+  function commitGeometry(row,roots,scene) {
+    if(!exclusive(row,roots,scene)){for(const work of row.ready)forget(work.blocks);row.ready=[];return;}
+    releaseGpu(row.g);
+    // Each backing has been fully encoded and independently validated. The
+    // record is moved to the archive immediately after successful transfer.
+    // If a rare transfer throws, all earlier records remain restorable.
+    while(row.ready.length){
+      const work=row.ready[0],empty=new work.array.constructor(0),length=work.array.length,bytes=work.array.byteLength;
+      freeBuffer(work.array.buffer);
+      work.a.array=empty;
+      records.push({a:work.a,empty,ctor:work.array.constructor,length,bytes,stride:work.stride,size:work.size,blocks:work.blocks});
+      row.ready.shift();
+    }
   }
   function suspend(roots, scene) {
     // An interrupted earlier pass has no authority after return. Duplicate
@@ -321,30 +350,22 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
         // Work several small blocks at most, yielding before the next
         // attribute. This is not a frame-time budget or a device FPS claim.
         for (let blocks = 0; (current || queue.length) && blocks < 4 && (blocks === 0 || now() - started < 3); blocks++) {
-          if (!current) {
-            const row = queue.shift(), array = row.a.array;
-            if (!eligibleAttribute(row.a)) continue;
-            current = {...row, array, stride: row.a.itemSize * array.BYTES_PER_ELEMENT, offset: 0, size: 0, blocks: []};
+          if(!current){const row=queue.shift();current={...row,next:0,work:null,ready:[]};}
+          const row=current;
+          if(!row.work){
+            if(row.next===row.attrs.length){commitGeometry(row,roots,scene);current=null;continue;}
+            const a=row.attrs[row.next++],array=a.array;
+            if(!eligibleAttribute(a))continue;
+            row.work={a,array,version:a.version,stride:a.itemSize*array.BYTES_PER_ELEMENT,offset:0,size:0,blocks:[]};
           }
-          const row = current, remaining = row.array.byteLength - row.offset;
-          if (row.a.array !== row.array || !remaining) { forget(row.blocks); current = null; continue; }
-          const max = Math.floor(ARCHIVE_BLOCK / row.stride) * row.stride;
-          const length = Math.min(max, remaining);
-          const block = packBlock(new Uint8Array(row.array.buffer, row.offset, length), row.stride);
-          row.blocks.push(block); row.offset += length; row.size += block.data.byteLength;
-          if (row.offset !== row.array.byteLength) continue;
-          // Do not archive incompressible input or detach a changed/shared
-          // backing. Transfer occurs only after every byte is encoded.
-          if (row.size <= row.array.byteLength * .9 && row.array.byteLength - row.size >= 4096 && exclusive(row, roots, scene)) {
-            const empty = new row.array.constructor(0), length = row.array.length, bytes = row.array.byteLength;
-            if (!retired.has(row.g)) { releaseGpu(row.g); retired.add(row.g); }
-            // Transfer can throw on an unusual backing store; leave the
-            // original attribute in place until that operation succeeds.
-            freeBuffer(row.array.buffer);
-            row.a.array = empty;
-            records.push({a: row.a, empty, ctor: row.array.constructor, length, bytes, stride: row.stride, size: row.size, blocks: row.blocks});
-          } else forget(row.blocks);
-          current = null;
+          const work=row.work,remaining=work.array.byteLength-work.offset;
+          if(work.a.array!==work.array||work.a.version!==work.version||!remaining){forget(work.blocks);row.work=null;continue;}
+          const max=Math.floor(ARCHIVE_BLOCK/work.stride)*work.stride,length=Math.min(max,remaining);
+          const block=packBlock(new Uint8Array(work.array.buffer,work.offset,length),work.stride);
+          work.blocks.push(block);work.offset+=length;work.size+=block.data.byteLength;
+          if(work.offset!==work.array.byteLength)continue;
+          if(work.size<=work.array.byteLength*.9&&work.array.byteLength-work.size>=4096)row.ready.push(work);else forget(work.blocks);
+          row.work=null;
         }
       } catch (error) {
         resetPending(); onError(error);
@@ -353,7 +374,6 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
         return;
       } finally { peakTaskMs = Math.max(peakTaskMs, now() - started); }
       if (current || queue.length) timer = schedule(tick);
-      else retired.clear();
     }
     timer = schedule(tick);
   }

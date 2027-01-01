@@ -107,6 +107,21 @@ if (frees) {
   for(let count=0;pending.size&&count<10000;count++){const [k,f]=pending.entries().next().value;pending.delete(k);f();}
   assert.equal(pending.size,0);assert.equal(lateArchive.stats().attributes,0);assert.equal(a1.array.byteLength,480000);assert.equal(a2.array.byteLength,480000);
   offworld=false;lateArchive.resume();
+  // A marked attribute explicitly updated during packing must not archive
+  // the earlier version, even when it retains the same backing object.
+  lateOther.clear();offworld=true;lateArchive.suspend([lateRoot],lateScene);
+  {const [k,f]=pending.entries().next().value;pending.delete(k);f();}
+  a1.array[0]=12;a1.needsUpdate=true;
+  for(let count=0;pending.size&&count<10000;count++){const [k,f]=pending.entries().next().value;pending.delete(k);f();}
+  assert.equal(a1.array.byteLength,480000);assert.equal(a1.array[0],12);
+  // The other attribute has been fully archived. A replacement by a newer
+  // owner while its asynchronous decode is in progress is not overwritten.
+  assert.equal(a2.array.byteLength,0);offworld=false;
+  const newest=lateArchive.resumeAsync();
+  {const [k,f]=pending.entries().next().value;pending.delete(k);f();}
+  const replacement=new Float32Array(120000).fill(9);a2.array=replacement;a2.needsUpdate=true;
+  for(let count=0;pending.size&&count<10000;count++){const [k,f]=pending.entries().next().value;pending.delete(k);f();}
+  assert.equal(await newest,true);assert.equal(a2.array,replacement);assert.equal(a2.array[500],9);
   // The normal flight path restores in bounded asynchronous blocks;
   // synchronous recovery can supersede a partially decoded return.
   offworld=true;archive.suspend([district],scene);finish();

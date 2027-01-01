@@ -82,7 +82,13 @@ const mib=v=>Number.isFinite(v)?+(v/1048576).toFixed(2):null;
  // exercise the original flight state machine and fade at ordinary ticks.
  const crossing=await p.evaluate(async()=>{
   const {surfaceFor}=await import('/js/universe.js'),world=surfaceFor('city'),ship=VB.G.vehicles.find(v=>v.owned);
-  const wait=ms=>new Promise(r=>setTimeout(r,ms));VB.enter(ship);ship.pos.copy(world.center);ship.pos.z+=world.entryRadius-10;ship.vel.set(0,0,0);
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));VB.enter(ship);
+  // Dock boarding first enters a real auto-launch path. Do not overwrite
+  // that path: let the ship clear the berth and finish before staging the
+  // atmospheric approach at the normal upper entry boundary.
+  for(let i=0;i<400&&VB.G.mode==='auto';i++){VB.step(1/30);if(i%12===0)await wait(0);}
+  if(VB.G.mode!=='fly'||VB.G.veh!==ship)throw Error('ordinary dock launch did not finish');
+  ship.pos.copy(world.center);ship.pos.y+=world.entryRadius-10;ship.vel.set(0,0,0);
   let last=performance.now(),gaps=[],steps=[],frames=0;
   const timer=setInterval(()=>{const now=performance.now();gaps.push(now-last);last=now;},10);
   const start=performance.now();
@@ -101,20 +107,27 @@ const mib=v=>Number.isFinite(v)?+(v/1048576).toFixed(2):null;
  await spawn('ashwater','kharuun');await p.waitForTimeout(100);await spawn('halden','city');await p.waitForTimeout(400);
  assert(await witness(false),'rapid return preserves exact static geometry');
  const recovered=await sample('rapid city recovery');if(!control)assert(!recovered.archive.pending&&recovered.archive.attributes===0);
+ await cdp.send('HeapProfiler.collectGarbage');const retainedCity=await cdp.send('Runtime.getHeapUsage');
+ console.log('FORCED_GC_CITY_SECONDARY '+JSON.stringify({used:mib(retainedCity.usedSize),backing:mib(retainedCity.backingStorageSize),embedder:mib(retainedCity.embedderHeapUsedSize)}));
  // Actual menu saves then ordinary Continue recovers the same player state.
- const state=()=>p.evaluate(()=>JSON.stringify({story:VB.G.story,credits:VB.G.credits,owned:VB.G.owned,flags:VB.G.flags,last:VB.G.last,zone:VB.G.zone}));
- const saved=await state();
+ const state=()=>p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,owned:VB.G.owned,ship:VB.G.ship,flags:VB.G.flags,last:VB.G.last,zone:VB.G.zone}));
  if(phone){const menu=p.locator('.tb[data-act="menu"]');await menu.waitFor();await menu.tap();}else await p.keyboard.press('KeyP');
- await p.sim(.18);const quit=p.getByRole('button',{name:'Quit to title',exact:true});await quit.waitFor();await p.waitForTimeout(240);
+ await p.sim(.18);const saved=await state();const quit=p.getByRole('button',{name:'Quit to title',exact:true});await quit.waitFor();await p.waitForTimeout(240);
  const nav=p.waitForEvent('framenavigated',{predicate:f=>f===p.mainFrame(),timeout:20000});
  if(phone)await quit.tap();else await quit.click();await nav;
  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
  const next=p.getByRole('button',{name:'Continue',exact:true});await next.waitFor();await p.waitForTimeout(240);if(phone)await next.tap();else await next.click();
  if(await p.locator('.slots button').count()){const slot=p.locator('.slots button').first();await p.waitForTimeout(240);if(phone)await slot.tap();else await slot.click();}
  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:100,timeout:30000});
- assert.equal(await state(),saved,'ordinary Quit/Continue saved state');
- assert.equal(p.errs.length,0);console.log('RENDERER '+await rendererName(p));const cdp2=await p.context().newCDPSession(p);await cdp2.send('HeapProfiler.collectGarbage');
- const h=await cdp2.send('Runtime.getHeapUsage');console.log('FORCED_GC_SECONDARY '+JSON.stringify({used:mib(h.usedSize),backing:mib(h.backingStorageSize),embedder:mib(h.embedderHeapUsedSize)}));
+ assert.deepEqual(await state(),saved,'ordinary Quit/Continue saved state');
+ // Secondary retained offworld witness in the fresh game: not part of
+ // the earlier unforced sample series and never used to claim its cap.
+ await spawn('cinder','space');await p.waitForTimeout(6500);
+ const cdp2=await p.context().newCDPSession(p);await cdp2.send('HeapProfiler.collectGarbage');
+ const h=await cdp2.send('Runtime.getHeapUsage'),archive=await p.evaluate(async()=>{const c=await import('/js/city.js');return c.cityStaticMemory?.()??null;});
+ console.log('FORCED_GC_OFFWORLD_SECONDARY '+JSON.stringify({used:mib(h.usedSize),backing:mib(h.backingStorageSize),embedder:mib(h.embedderHeapUsedSize),archive}));
+ if(!control)assert(!archive.pending&&archive.originalBytes-archive.archiveBytes>=20*1048576);
+ assert.equal(p.errs.length,0);console.log('RENDERER '+await rendererName(p));
  console.log('PASS static city exact restoration, natural descent state machine, rapid recovery, ordinary save/Continue and unchanged Low heap ceiling');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
