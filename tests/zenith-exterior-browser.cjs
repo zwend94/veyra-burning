@@ -9,7 +9,7 @@ run(async p => {
   p.ok(await start([330, 30, -40]) === 'fly', 'flying beside the station');
   const side = await p.evaluate(async () => { const { G } = VB, v = G.vehicles.find(v => v.owned && v.zone === 'space'), c = VB.caps.zenith.pos.clone().add({ x: 0, y: 23, z: -40 }); let least = 1e9; for (let i = 0; i < 260 && G.mode === 'fly'; i++) { B.flyTo(c, .18); B.sim(.1); least = Math.min(least, v.pos.distanceTo(c)); if (i % 20 === 0) await new Promise(r => setTimeout(r)); } B.key('KeyW', false); B.key('KeyS', false); return { least: Math.round(least), mode: G.mode, alive: VB.P.alive }; });
   p.ok(side.least > 90 && side.least < 150, `the hull stops a ship at its own surface, 104 m out ${JSON.stringify(side)}`);
-  await start([40, 60, -330]); await p.shot('zenith-exterior-rear');
+  await start([40, 60, -330]); await p.evaluate(() => { const v = VB.G.vehicles.find(v => v.owned && v.zone === 'space'); v.q.set(0, 1, 0, 0); v.vel.set(0, 0, 0); B.sim(1.2); }); await p.shot('zenith-exterior-rear');
   const far = await p.evaluate(() => B.prompt());
   const dock = await p.evaluate(async () => { const { G } = VB, v = G.vehicles.find(v => v.owned && v.zone === 'space'), c = VB.caps.zenith.pos.clone().add({ x: 0, y: 23, z: -40 }), hull = v.hull; B.tap('KeyE'); let least = 1e9, n = 0; for (; n < 900; n++) { B.sim(.1); if (v.pos.z < c.z + 90) least = Math.min(least, v.pos.distanceTo(c)); if (G.mode === 'foot' || v.landed) break; if (n % 20 === 0) await new Promise(r => setTimeout(r)); } return { mode: G.mode, docked: G.api.dockedAt?.(), least: Math.round(least), secs: n / 10, hull: [hull, v.hull] }; });
   p.ok(/^.*Dock at/.test(far), `offered the dock from behind: ${far}`);
