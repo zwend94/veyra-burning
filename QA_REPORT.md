@@ -2589,3 +2589,11 @@ The corrected #650 exact required Plan run53099744796 stopped before gameplay be
 - Draws before → after, phone Low close-ups: apron 201 → 200, porter 219 → 220, mechanic 208 → 212, stall keeper 146 → 148. The porter view already exceeds the 210 phone ceiling; the mechanic view goes over it, cause not proved. These are staged views, not budget scenes.
 - Software screenshots: mechanic [before](docs/evidence/halden-work/before-mechanic.png) / [after](docs/evidence/halden-work/after-mechanic.png); porter [before](docs/evidence/halden-work/before-porter.png) / [after](docs/evidence/halden-work/after-porter.png).
 - Not verified: physical devices, desktop budget, night look, live motion, warden visibility in captures, independent visual review.
+
+## Halden arrival-pad speeder service — 2027-01-01
+
+- `vehicle-berths`, `transport`, `transport-lifecycle`, `surface-transport`, `vehicle-state`, `native-vehicle-buffers`, `vehicle-tiers`, `native-figure-buffers`, `planet-package`, `city-cache` Node tests and the `transport.cjs`, `transport-city.cjs`, `garage.cjs` browser tests: PASS (software Chromium; some before the last shadow change).
+- Phone Low Halden street: draws 187 → 199 (ceiling 210), ktris 892 → 903. The north-west view from the pad exceeds the draw ceiling before and after (225 → 241).
+- `budget.cjs phone` fails heap (260 MiB) in views that differ between runs, on both current main and this branch (up to 280 MB); no heap pass is claimed.
+- Software screenshots: yard [before](docs/evidence/vehicle-berths/before-yard.png) / [after](docs/evidence/vehicle-berths/after-yard.png); taxi [before](docs/evidence/vehicle-berths/before-taxi.png) / [after](docs/evidence/vehicle-berths/after-taxi.png).
+- Not verified: physical devices, by-hand purchase, boarding passengers visible in captures, independent visual review.
