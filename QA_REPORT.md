@@ -2541,3 +2541,10 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+
+## Moving banners and machinery — 2027-01-01
+
+- `node tests/ambient-motion.mjs`, `planet-package`, `city-cache`, `district-facades`, `district-looks`, `halden-sanctuary`, `kharuun-frontier` and `node tests/budget.cjs phone` (software Chromium, with the Halden hook): PASS.
+- Draws before → after at staged poses (phone): Halden gate 316 → 317, Halden arrival 319 → 320, Ashwater gate 170 → 171, Ashwater works 71 → 73. The Halden poses already exceed 210 draws on main; they are not budget scenes. Heap samples vary both ways; no memory claim.
+- Software screenshots: Halden gate [before](docs/evidence/ambient-motion/before-halden-gate.png) / [after](docs/evidence/ambient-motion/after-halden-gate.png); Ashwater gate [before](docs/evidence/ambient-motion/before-ashwater-gate.png) / [after](docs/evidence/ambient-motion/after-ashwater-gate.png); works [before](docs/evidence/ambient-motion/before-ashwater-works.png) / [after](docs/evidence/ambient-motion/after-ashwater-works.png).
+- Not verified: physical devices, reduced motion by eye, browser zone re-entry, walking into the new Ashwater boxes in a browser, independent visual review.

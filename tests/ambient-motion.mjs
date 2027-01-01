@@ -95,6 +95,7 @@ for (const [x, seen] of [[1000, false], [10, true]]) {
 assert.throws(() => mountAmbient({ id: 'x', at: [0, 0, 0], range: 1, pieces: [{ type: 'nope', at: [0, 0, 0] }] }, { parent }), /Unknown ambient piece/);
 assert.equal(Object.keys(AMBIENT_PIECES).length, 6);
 
-// Wired into Kharuun, which releases it with the surface. (The Halden hook is in a lead-owned module.)
+// Wired into the Halden gate, and into Kharuun, which releases it with the surface.
+assert.match(await source('districts.js'), /mountAmbient\(HALDEN_AMBIENT, \{ parent: group \}\)/);
 assert.match(await source('kharuun-runtime.js'), /scope\.own\(mountAmbient\(site, \{ parent: root \}\)\)/);
 console.log(`ok    ambient motion: ${mounted.length} sites, ${triangles} triangles, one draw each`);

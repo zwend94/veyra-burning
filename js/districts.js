@@ -26,6 +26,8 @@ import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
+import { mountAmbient } from './ambient-motion.js';
+import { HALDEN_AMBIENT } from './ambient-sites.js';
 
 // Recovered from f63e42ed's industrial wayfinding sketch. The original
 // x8 route crossed current pipes/crates and a pad; this surveyed aisle is
@@ -1644,6 +1646,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (const v of [-24, 24]) for (const u of [-48, 48]) string(v, u, [0xffc060, 0xff8a4a]);
     W.sign('HALDEN TERRACE', 14, '#ffb45e', 117, 8, -22, H);
     gate(117, -22);
+    mountAmbient(HALDEN_AMBIENT, { parent: group }); // lives as long as the district: cloth and roof gear on that gate
   } else if (id === 'glass') {
     for (const v of [-24, 24]) for (const u of [-60, 36]) {
       const ax = u > 0, col = pk(AWN), y = between(5.8, 7);
