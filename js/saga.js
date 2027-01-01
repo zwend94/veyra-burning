@@ -67,17 +67,26 @@ export function createSaga(H) {
   // ---------------------------------------------------------------- offers
   const written = id => WRITTEN.includes(id);
   const open = () => (G.prologueActive ? [] : S.openBooks(G.flags).filter(b => written(b.id)));
-  const begin = kind => { const { book } = locate(kind); startJob(Object.assign(makeJob(kind), { from: S.bookState(G.flags, book.id).aside })); };
+  // Offers outlive asynchronously loaded books and dialogue screens. Recheck the
+  // exact campaign record and chapter at acceptance, not just when it opens.
+  const canBegin = (kind, flags) => flags === G.flags && !G.prologueActive && !running() && isSagaKind(kind) && written(locate(kind).book.id) && S.isNext(flags, kind);
+  const begin = (kind, flags) => {
+    if (!canBegin(kind, flags)) return false;
+    const { book } = locate(kind); return startJob(Object.assign(makeJob(kind), { from: S.bookState(flags, book.id).aside }));
+  };
   // The giver tells it once, before the first chapter; after that they only hold the place
-  const offer = b => withBook(b.id, m => {
-    const kind = S.nextKind(G.flags, b.id); if (!kind || running()) return;
-    const s = S.bookState(G.flags, b.id);
-    if (s.done || s.aside || !m.offer) return begin(kind);
-    const [who, line, reply] = m.offer[m.offer.length - 1];
-    const ask = () => choose(who, b.title, line, [{ t: reply, note: `${b.chapters.length} chapters`, f: later(() => begin(kind)) }, { t: 'Another time', f: later() }]);
-    const before = m.offer.slice(0, -1).filter(p => S.fits(p[3], ctx(b.id)));
-    if (before.length) converse(before.map(p => p.slice(0, 3)), ask); else ask();
-  });
+  const offer = (b, flags) => {
+    if (flags !== G.flags || G.prologueActive || running()) return;
+    return withBook(b.id, m => {
+      const kind = S.nextKind(flags, b.id); if (!canBegin(kind, flags)) return;
+      const s = S.bookState(flags, b.id);
+      if (s.done || s.aside || !m.offer) return begin(kind, flags);
+      const [who, line, reply] = m.offer[m.offer.length - 1];
+      const ask = () => { if (canBegin(kind, flags)) choose(who, b.title, line, [{ t: reply, note: `${b.chapters.length} chapters`, f: later(() => begin(kind, flags)) }, { t: 'Another time', f: later() }]); };
+      const before = m.offer.slice(0, -1).filter(p => S.fits(p[3], ctx(b.id)));
+      if (before.length) converse(before.map(p => p.slice(0, 3)), ask); else ask();
+    });
+  };
   let calm = 0, turn = null; // the book whose next chapter is about to offer itself
   const giver = b => npcMark(b.giver).label;
   return {
@@ -88,8 +97,9 @@ export function createSaga(H) {
     // Dropped at the job board, a chapter keeps its place; says who is holding it
     setAside(kind, i) { if (!isSagaKind(kind) || !S.setAside(G.flags, kind, i)) return ''; turn = null; return giver(locate(kind).book); },
     services(id, busy) {
+      const flags = G.flags;
       return open().filter(b => b.giver === id).map(b => { const s = S.bookState(G.flags, b.id), c = b.chapters[Math.min(s.done, b.chapters.length - 1)];
-        return { t: s.done || s.aside ? `${b.title}: ${c.title}` : b.title, note: busy ? 'After your current job' : b.record ? 'From Corrin’s shelf' : 'The Long Lane', off: busy, f: later(() => offer(b)) }; });
+        return { t: s.done || s.aside ? `${b.title}: ${c.title}` : b.title, note: busy ? 'After your current job' : b.record ? 'From Corrin’s shelf' : 'The Long Lane', off: busy, f: later(() => offer(b, flags)) }; });
     },
     // Lines a finished book leaves with people in the city; the latest book has the word. A book not here yet is fetched for the next time
     greet(id) {
@@ -98,15 +108,16 @@ export function createSaga(H) {
         const line = loaded[b.id].greets?.[id], t = line && S.said(line, ctx(b.id)); if (t) return t;
       }
     },
-    chapterDone(kind) { const w = locate(kind); if (w && S.isOpen(G.flags, w.book.id)) turn = w.book.id; },
+    chapterDone(kind) { const w = locate(kind); if (w && S.isOpen(G.flags, w.book.id)) turn = { book: w.book.id, flags: G.flags }; },
     // One call when a book opens, and after a chapter one question about going on, on whatever world the player is
     update(dt, quiet) {
       if (quiet || running() || uiOpen() || G.prologueActive || !G.player?.alive || G.heat > 0 || (G.mode !== 'foot' && G.mode !== 'fly') || G.skip || G.crossing) { calm = 0; return; }
-      const b = turn && BOOK[turn];
+      if (turn && turn.flags !== G.flags) { calm = 0; turn = null; }
+      const b = turn && BOOK[turn.book];
       if (b) {
-        if ((calm += dt) < 4) return; calm = 0; turn = null; const kind = S.nextKind(G.flags, b.id); if (!kind) return;
+        if ((calm += dt) < 4) return; calm = 0; const flags = turn.flags; turn = null; const kind = S.nextKind(flags, b.id); if (!canBegin(kind, flags)) return;
         document.exitPointerLock?.(); const c = locate(kind).chapter;
-        return choose(b.title, c.act, c.hint, [{ t: c.title, note: 'Go on', f: later(() => begin(kind)) }, { t: `Later. ${giver(b)} keeps the place`, f: later() }]);
+        return choose(b.title, c.act, c.hint, [{ t: c.title, note: 'Go on', f: later(() => begin(kind, flags)) }, { t: `Later. ${giver(b)} keeps the place`, f: later() }]);
       }
       const all = S.readSaga(G.flags), fresh = open().find(b => !all.heard.includes(b.id) && !S.bookState(G.flags, b.id).done);
       if (!fresh) { calm = 0; return; }
