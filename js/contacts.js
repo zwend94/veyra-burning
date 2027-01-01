@@ -17,7 +17,9 @@ function board({ $, button, openSheet }, audio, G, onClose) {
   let who = null, said = '';
   const sh = openSheet({ title: 'People you know', tabs: Object.fromEntries(worlds.map(w => [w, w])), show: () => { who = null; said = ''; draw(); }, onClose: () => { G.api?.refresh?.(); G.api?.save?.(); onClose?.(); } });
   if (!sh) return;
-  const body = $('div', 'body', sh.box); body.style.flex = '1';
+  // Contacts has no .main wrapper: keep its own scroll container even on
+  // narrow touch layouts where the common sheet delegates scrolling to .main.
+  const body = $('div', 'body', sh.box); body.style.flex = '1'; body.style.overflowY = 'auto';
   const done = (r, text) => { audio.sfx(r.ok ? 'win' : 'deny'); said = r.ok ? text : r.why; if (r.ok) { G.api?.refresh?.(); G.api?.save?.(); } draw(); };
   const standing = c => `${Rel.STAGE_NAME[c.stage]}, ${c.value > 0 ? '+' : ''}${c.value}`;
   function draw() {

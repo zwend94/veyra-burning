@@ -237,7 +237,9 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false,servic
     await p.waitForSelector('.sheeted');await p.waitForTimeout(240);
     await key('who-tamsin');
   };
-  await contact();await key('give-vacuum_gin');
+  await contact();
+  p.ok(await p.locator('.sheeted .body').evaluate(el=>getComputedStyle(el).overflowY==='auto'&&el.getBoundingClientRect().bottom<=innerHeight+1),'real Contacts body is a viewport-bounded vertical scroll container');
+  await key('give-vacuum_gin');
   const disliked=await p.evaluate(async b=>{const R=await import('/js/rpg.js'),Rel=await import('/js/relations.js');return {consumed:R.itemCount('vacuum_gin')===b.gin-1,value:Rel.value('tamsin')};},services);
   p.ok(disliked.consumed&&disliked.value<services.gift,'ordinary disliked gift consumes owned item but lowers real relationship');
   await key('close');await openPractice();
@@ -251,4 +253,3 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false,servic
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-services-practice-'+(phone?'phone':'desktop'));
   await press(dialog.getByRole('button',{name:'Close',exact:true}));
 };
-

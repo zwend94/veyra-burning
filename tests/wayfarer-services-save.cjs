@@ -26,7 +26,13 @@ require('./lib.cjs').run(async p=>{
  const press=async q=>{if(phone)await q.tap();else await q.click();await p.waitForTimeout(240);};
  if(phone)await p.tap('[data-act="menu"]');else await p.keyboard.press('KeyP');
  await p.sim(.2);
- await press(p.getByRole('button',{name:'Quit to title',exact:true}));
+ const quit=p.getByRole('dialog',{name:'Paused',exact:true}).getByRole('button',{name:'Quit to title',exact:true});
+ await quit.waitFor({timeout:15000});
+ // The real menu rejects the opening tap for 180ms; do not let the
+ // deterministic stepped clock compress this wall-clock safety interval.
+ await p.waitForTimeout(240);
+ await Promise.all([p.waitForEvent('framenavigated',{predicate:f=>f===p.mainFrame(),timeout:30000}),press(quit)]);
+ await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
  const resume=p.getByRole('button',{name:'Continue',exact:true});
  await resume.waitFor({timeout:15000});await p.waitForTimeout(240);await press(resume);
  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen()&&!VB.G.crossing,{},{timeout:20000});

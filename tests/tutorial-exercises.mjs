@@ -62,6 +62,7 @@ try {
   const node=key=>doc.uiRoot.all().find(e=>e.dataset.k===key);
   K.openContacts();for(let i=0;i<80&&!node('who-tamsin');i++)await new Promise(r=>setTimeout(r,10));
   assert.ok(node('who-tamsin'),'real contacts DOM');
+  assert.equal(doc.uiRoot.all().find(e=>e.className==='body')?.style.overflowY,'auto','stand-alone Contacts body retains vertical scrolling on narrow layouts');
   node('who-tamsin').click();
   const before=Rel.value('tamsin'),gin=R.itemCount('vacuum_gin'),coffee=R.itemCount('night_coffee');
   node('give-vacuum_gin').click();
