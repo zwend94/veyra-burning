@@ -142,3 +142,5 @@ Starting Credits advances onboarding with a configurable ordinary new-campaign t
 P0 mobile helm layout candidate: verified existing Tier V and VI portrait panel overlap in all three piloting views, independent of Sovereign assets. Preserve 40 px hit areas, complete combat controls, clear center and safe-area bounds; actual corrected portrait/landscape software-profile acceptance passed, final required gate and physical-device evidence remain.
 
 Dormant expansion readiness candidate #642: enforce owner-scoped measured resource ceiling on detail acquisitions after mount and pass cancellation to existing library. No expansion world is activated. Future actual world/device acceptance remains required.
+
+Historical flagship optional training (#641): actual Inventory filter/search over isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint; fresh staged desktop and touch routes include retry, Continue and skip. Not full interactive mechanic coverage.
