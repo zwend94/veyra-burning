@@ -11,7 +11,7 @@ import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, isShipboardStage, nextShipboardStage } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -47,9 +47,10 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
+  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
+    shipboard?.dispose(); shipboard = null;
     duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
@@ -153,7 +154,8 @@ export function createPrologue(engine) {
     }
   }
   function showFilm(script) {
-    const opening = stage === 'briefing', onEnd = () => check(opening ? 'launch' : 'close');
+    const opening = stage === 'briefing', onEnd = reason => check(opening ? (engine.shipboard && reason === 'completed' ? 'shipboard' : 'launch') : 'close');
+    if (opening && engine.shipboard) script=script.map((page,i)=>i===script.length-1?{...page,action:'Proceed to the flight deck'}:page);
     closeFilm = engine.film({
       title: FLAGSHIP, intro: opening ? 'Veyra high orbit · An earlier run' : 'Private log · After receipt',
       script, onEnd, skipLabel: opening ? 'Skip briefing' : 'Skip closing scene',
@@ -162,7 +164,8 @@ export function createPrologue(engine) {
   function enterStage(next) {
     // Hand the existing orbit entry its normal starting state only after the
     // interactive launch cue. The relay completion similarly owns a closed cut.
-    if (next === 'flight' || next === 'debrief') return start(next);
+    if (next === 'flight' || next === 'debrief' || (isShipboardStage(next) && !shipboard)) return start(next);
+    if(isShipboardStage(next)) { stage=next; promptOpen=false; checkpoint(); return true; }
     stage = next; G.flags.prologue = stage; promptOpen = false;
     // Physical touchdown: the borrowed blade comes out with the pilot.
     if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; }
@@ -175,6 +178,12 @@ export function createPrologue(engine) {
     stage = next; G.prologueActive = true; G.flags.prologue = stage;
     const film = bridgeScript(next);
     if (film) { checkpoint(); showFilm(film); return true; }
+    if(isShipboardStage(stage)) {
+      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>next===nextShipboardStage(stage)&&check('shipboardComplete'),
+        choose:config=>{ui.choose(config);document.exitPointerLock?.();}});
+      if(!shipboard){ui.toast('The historical deck is unavailable. Restart or skip the briefing.','bad');return start('briefing');}
+      origin=shipboard.spawn(stage); checkpoint(); return true;
+    }
     const orbit = ['flight', 'battle', 'chart'].includes(stage);
     origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
@@ -206,6 +215,7 @@ export function createPrologue(engine) {
       return check('arrival');
     },
     interaction() {
+      if (shipboard) return shipboard.interaction(P);
       if (stage === 'landing' && !G.crossing && G.mode === 'fly' && landingCraft && G.veh === landingCraft && landingNear(landingCraft.pos)) {
         const it = engine.landingInteraction();
         if (it?.t === 'Land') return it; // shared player-controlled physical landing path
@@ -256,6 +266,7 @@ export function createPrologue(engine) {
       } };
     },
     update(dt) {
+      shipboard?.update(dt,P.pos);
       if (visitor) animatePerson(visitor,{talk:promptOpen?1:0},dt);
       groundFilm?.update(dt, stage, P.pos, promptOpen);
       if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
@@ -323,6 +334,7 @@ export function createPrologue(engine) {
       return { id: 'memory-kit', keys: KIT_TIP[device()], lit: '' };
     },
     markers() {
+      if(shipboard){const m=shipboard.marker(stage);return m?[m]:[];}
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
       if (stage === 'battle' || stage === 'defend' || stage === 'duel') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
@@ -333,6 +345,7 @@ export function createPrologue(engine) {
       return [];
     },
     objective() {
+      if(shipboard){const o=shipboard.objective(stage);return o?{title:FLAGSHIP,text:o.text,sub:o.sub,hint:G.hints===false?null:{keys:[[{touch:'Use',keys:'E',pad:'X'}[device()],'Interact']],coach:'act'}}:null;}
       if (!stage || !TEXT[stage]) return null;
       // The historical chart checkpoint spans the jump and the ordinary
       // approach. Describe the actual current leg rather than asking twice.
