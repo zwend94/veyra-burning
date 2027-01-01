@@ -238,7 +238,16 @@ const place = id => findPlace(G.places, id, G.zone);
 // Where a craft waits for someone at this place: its own pad, or its home place's when it is underground and has none
 const padAt = pl => (pl.pads[0] ? pl : place(pl.home) || place('halden')).pads[0];
 const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < (pl.reach || 156) && Math.abs(p.z - pl.z) < (pl.reach || 156) && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
-const placeAt = p => G.places.find(k => inside(k, p));
+const placeAt = p => {
+  // The owned deck is authoritative when its local body is aboard. In a
+  // scoped world transform the player's P.pos is temporarily orbital.
+  const berth=deck.berth,owned=berth?.pl;
+  if(owned&&G.mode==='foot'&&owned.zone===G.zone){
+    const local=p===P.pos&&deck.aboard&&deck.depth?deck.toDeck(deckPos.copy(p)):p;
+    if(inside(owned,local))return owned;
+  }
+  return G.places.find(k=>inside(k,p));
+};
 // Aboard a ship that has left her berth, the deck and the orbit are two frames (capital-frame.js): who stands
 // where on the deck is asked with the first of these, whichever frame is current.
 const deckPos = V3(), onDeck = () => deck.aboard && deck.depth ? deck.toDeck(deckPos.copy(P.pos)) : P.pos, placeHere = () => (deck.aboard ? deck.berth.pl : placeAt(P.pos));
@@ -275,7 +284,15 @@ const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
   metricMission: gameplayMetrics.mission,
   buyCapital: (id, facility) => ownedCapital.purchase(id,facility),
-  deployCapital: (id,facility)=>ownedCapital.deploy(id,facility),
+  deployCapital: (id,facility)=>{
+    if(fleet.hot||fleet.action)return false;
+    fleet.keep();
+    if(!ownedCapital.deploy(id,facility))return false;
+    // Rebind the one live fleet to the new physical berth before another UI
+    // action or autosave can observe the disposed previous flagship.
+    fleet.update(0,true);
+    return true;
+  },
   spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
@@ -604,9 +621,15 @@ function startCapitalHelm() {
 function endCapitalHelm(moved,lost) {
   releaseAll();prompted=null;ui.prompt(null);
   document.body.classList.remove('helming');helmPanel.hide();
-  const pose = !lost ? currentCaptainPose() : null;
+  const berth=ownedCapital.berth;
+  const pose = !lost&&berth===deck.berth&&berth?.pl.zone===G.zone ? currentCaptainPose() : null;
+  // An ordinary helm release is a handoff within the SAME live deck,
+  // not a world-space disembarkation. Restore deck ownership before foot
+  // collision or the first camera frame can see the old orbital anchorage.
+  if(pose){deck.aboard=true;deck.riding=false;deck.free=false;}
   releaseCapitalPlayer(pose);
   if(!pose)return;
+  camera(0);
   G.last=CAPITAL_BERTH;G.lastZone=G.zone;
   if(moved){save();ui.toast(fleet.hot?'The watch fights the ship.':capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
@@ -1112,7 +1135,8 @@ export function step(dt) {
     if (prologue.active && G.crossing) clearEdges();
     if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && aboard()) return openDeckPlan(); if (!prologue.active && !capitalHelm.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
-    deck.aboard = !!deck.berth && deck.berth.pl.zone === G.zone && (G.mode === 'foot' ? placeAt(P.pos) === deck.berth.pl : G.mode === 'auto' && deck.riding);
+    const localBerth=deck.berth?.pl;
+    deck.aboard = !!localBerth&&localBerth.zone===G.zone&&(G.mode==='foot'?(capitalHelm.active||inside(localBerth,P.body.p)||inside(localBerth,P.pos)):G.mode==='auto'&&deck.riding);
     if (G.mode === 'foot') deck.riding = false;
     if (!open || !capitalHelm.active) capitalHelm.step(dt);
     G.sheltered = deck.aboard;

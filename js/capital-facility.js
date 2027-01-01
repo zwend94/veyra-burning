@@ -88,16 +88,19 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
   function sync(zone) {
     const id=zone===capitalLocation(state)?activeCapital(state):null;
     if(current?.id===id&&current.pl.zone===zone || (!current&&!id))return true;
-    clear();
-    if(!id)return true;
-    const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.();
-    if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchorOf(zone))return false;
-    // Future orbit content must not silently overlap a reserved approach.
+    if(!id){clear();return true;}
+    const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.(), prior=current;
+    if(!local||(Object.hasOwn(local,CAPITAL_BERTH)&&local[CAPITAL_BERTH]!==prior?.cap)||!anchorOf(zone))return false;
+    // Preflight before retiring the live dock. A denied activation must not
+    // destroy the existing flagship, player collision or the deck attachment.
     const center=V3(...anchorOf(zone));
-    if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
+    if(Object.values(local).some(c=>c!==prior?.cap&&c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
     if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
-    current=createCapitalBerth(id,zone,capitalMooring(state));
-    if(!current)return false;
+    // Build off-scene; only one berth is ever registered/mounted. If the
+    // factory fails, the previous live hull has not been touched.
+    const next=createCapitalBerth(id,zone,capitalMooring(state));
+    if(!next)return false;
+    clear();current=next;
     deck.attach(current);
     registry=local;registry[CAPITAL_BERTH]=current.cap;
     if(zone===CAPITAL_HOME_ZONE)definitions[CAPITAL_BERTH]=current.def;
@@ -136,31 +139,33 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
   function purchase(id,facility) {
     if(state.mode!=='foot'||state.zone!==facility?.zone||state.api?.dockedAt?.()!==facility?.id)
       return {ok:false,why:'You must be at the shipyard.'};
-    const before=state.flags?.capitalFleet, had=Object.hasOwn(state.flags||{},'capitalFleet'), credits=state.credits;
+    const before=state.flags?.capitalFleet, had=Object.hasOwn(state.flags||{},'capitalFleet'), credits=state.credits, prior=current;
     const result=buyCapital(state,id,facility);
     if(!result.ok)return result;
     try { if(sync(state.zone))return result; } catch {}
     state.credits=credits;
     if(had)state.flags.capitalFleet=before;else delete state.flags.capitalFleet;
-    clear();try{sync(state.zone);}catch{}return {ok:false,why:'The capital berth is not available.'};
+    if(current!==prior){clear();try{sync(state.zone);}catch{}}return {ok:false,why:'The capital berth is not available.'};
   }
   function deploy(id,facility) {
     if(state.mode!=='foot'||state.zone!==facility?.zone||state.api?.dockedAt?.()!==facility?.id)return false;
-    const before=state.flags.capitalFleet;
+    const before=state.flags.capitalFleet,beforeCommand=state.flags.capitalCommand,prior=current;
     if(!deployCapital(state,id,facility))return false;
     try{if(sync(state.zone))return true;}catch{}
-    clear();state.flags.capitalFleet=before;try{sync(state.zone);}catch{}return false;
+    state.flags.capitalFleet=before;
+    if(beforeCommand===undefined)delete state.flags.capitalCommand;else state.flags.capitalCommand=beforeCommand;
+    if(current!==prior){clear();try{sync(state.zone);}catch{}}return false;
   }
   function relocate(zone) {
-    const from=capitalLocation(state),before=state.flags.capitalFleet,beforeCommand=state.flags.capitalCommand;
+    const from=capitalLocation(state),before=state.flags.capitalFleet,beforeCommand=state.flags.capitalCommand,prior=current;
     if(state.mode!=='foot'||state.zone!==from||state.api?.dockedAt?.()!==CAPITAL_BERTH||
        !current||current.pl.zone!==from||!orbitFor(zone))return false;
     const carried=transportedEscortRefs(state);
     if(!relocateCapital(state,zone,carried))return false;
     try {relocateEscortMoorings(state,from,zone,carried);if(sync(zone))return true;}catch{}
-    clear();state.flags.capitalFleet=before;
+    state.flags.capitalFleet=before;
     if(beforeCommand===undefined)delete state.flags.capitalCommand;else state.flags.capitalCommand=beforeCommand;
-    sync(from);return false;
+    if(current!==prior){clear();try{sync(from);}catch{}}return false;
   }
   // What keeps the ship from standing at this offset from its anchor: the range of the orbit's
   // beacons, another hull or a world's approach. Null when the place is clear.
