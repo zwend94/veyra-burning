@@ -1,4 +1,4 @@
-import { buildElyndraPad } from './elyndra-pad-kit.js';
+import { buildElyndraPad, elyndraPadFarTone } from './elyndra-pad-kit.js';
 // Terrain, livable courts and original landmarks. Bounded batches, only nearby region details visible.
 import { G, THREE, Kit, rng } from './core.js';
 import {createNaturalSet,fillPatch} from './natural-scatter.js';
@@ -98,7 +98,7 @@ export function buildElyndraScene(){
   // Pad and promenade have no vertical lip, and all approach / mission points stay unobstructed.
   // Keep the original, below-ground support collider and landing coordinates.
   boxes.push({x0:bx-66,x1:bx-32,y0:y-.36,y1:y,z0:bz-17,z1:bz+17});
-  buildElyndraPad(k,bx-49,y,bz,r.kind,{trim,stone,glow});
+  buildElyndraPad(k,bx-49,y,bz,r.kind,{trim,glow});
   box(-10,y-.12,0,46,.24,30,stone,true,.04);box(0,y-1.0,0,60,1.5,47,roof,false);
   for(const side of [-1,1])for(let i=0;i<4;i++){box(-18+i*12,y+3.2,side*20,1.5,6.4,1.5,stone);box(-18+i*12,y+6.5,side*20,7,.7,4,roof);}
   // Open three-walled market: front at +Z; access at +/-X.
@@ -256,7 +256,7 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
   // blanking the other islands on arrival. A single tiny batched skyline per
   // region preserves native silhouettes without mounting full scene detail.
   const outline=new Kit(),ob=(x,h,z,w,ht,d,c)=>outline.box(bx+x,y+h,bz+z,w,ht,d,c,{flat:true});
-  ob(-49,-.13,0,34,.34,34,trim);ob(-10,.04,0,46,.12,30,stone);
+  ob(-49,-.13,0,34,.34,34,elyndraPadFarTone(r.kind));ob(-10,.04,0,46,.12,30,stone);
   if(r.kind==='academy'){ob(0,4,-57,42,8,28,stone);ob(0,8.2,-57,44,.4,29,roof);outline.tor(bx,y+14,bz,17,.8,roof,{seg:20,rs:5});ob(142,-.5,0,108,1,12,stone);ob(219,-.6,0,48,1.2,40,stone);ob(216,8,0,24,.65,28,roof);}
   else if(r.kind==='forest'){ob(48,2.8,46,23,5.6,15,roof);for(let j=0;j<12;j++){const q=j*2.39996,d=42+(j%3)*13;outline.cyl(bx+Math.cos(q)*d,y+4,bz+Math.sin(q)*d,2,4,8,0x367b51,{seg:5});}}
   else if(r.kind==='salvage'){for(let j=0;j<6;j++)ob(5+j*9,1.5,35,6,3,7,j%2?wood:trim);ob(55,9,18,2,18,2,trim);ob(40,17,18,32,1.8,2,trim);ob(0,4,-53,40,8,31,roof);}
