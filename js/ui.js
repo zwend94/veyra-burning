@@ -1,4 +1,5 @@
 import { GRAPHICS_LABELS } from './graphics-quality.js';
+import { cockpitRadarNeeded } from './cockpit-instruments.js';
 // DOM interface: HUD, panels, menus and map. Conventions the engine relies on:
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
@@ -288,7 +289,7 @@ function buildHud() {
   o.keys = POWERS.map(p => { const e = $('span', 'pow', o.pows), k = $('kbd', '', e, p.key); $('span', '', e, p.name); return { e, sweep: $('i', 'cd', k) }; });
   { const e = $('span', 'pow sel', o.pows), k = $('kbd', '', e, 'T'); o.sel = { e, name: $('span', '', e), cost: $('small', '', e), next: $('small', 'next', e, 'Z next'), sweep: $('i', 'cd', k) }; show(e, false); }
   o.veil = $('div', 'slowveil', h); show(o.veil, false);
-  const br = $('div', 'plate br', h);
+  const br = o.br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
   o.altw = $('div', 'alt', big); o.altw.title = 'Height above the world datum, in metres; not ground clearance'; $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
@@ -413,7 +414,9 @@ function hud(s) {
   cls(document.body, 'touch', s.touch || coarse.matches);
   show(hudEl, mode !== 'title'); if (mode === 'title') return;
   immersion(G, s, { modal: stack.length > 0, busyLane: !radioEl.hidden || !bannerEl.hidden });
-  const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
+  const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight, touch = s.touch || coarse.matches;
+  cls(document.body, 'cockpit-glass', !!s.glass); // the instruments are on the dash (cockpit-instruments.js), so the panels that repeat them go
+  cls(document.body, 'cockpit-radar-needed', !!s.glass && cockpitRadarNeeded(s));
 
   const ob = s.objective, jb = s.job;
   o.trackObjective(ob, mode === 'fly' && (s.touch || coarse.matches) && G.hints !== false); o.mt.sync({ obj: ob ? s.objectiveCls || 'main' : null, job: jb ? s.jobCls || 'side' : null }); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
@@ -440,6 +443,8 @@ function hud(s) {
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
     const vector = Boolean(G.veh?.vector), throttle = s.throttle || 0;
     o.thr.set(Math.abs(throttle)); o.bst.set(s.boost);
+    // On touch the speed slider already shows the throttle, and a full boost or cold guns say nothing: those rows wait until they do.
+    if (touch) { show(o.thr.r, !o.lever); show(o.bst.r, s.boost < .99); show(o.gun.r, mode !== 'drive' && s.energy > .04); }
     if (o.lever) {
       const n = Math.round(throttle * 100), slider = vector ? vectorSlider(throttle) : throttle;
       if (n !== o.leverV || o.leverVector !== vector) {
@@ -452,10 +457,12 @@ function hud(s) {
       show(o.flightControls.vector, G.veh?.D.space && !G.prologueActive);
       o.flightControls.vector.setAttribute('aria-pressed', String(vector));
     }
-  } else o.pack.set(s.pack);
+  } else { o.pack.set(s.pack); if (touch) show(o.pack.r, s.pack < .99); }
   const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = hushAvailable(G);
   txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
   cls(o.gun.r, 'blade', bladed); show(o.blade, bladed);
+  // The ground panel on touch: a full pack and a cold sidearm say nothing, and with neither row there is no panel.
+  if (touch && !fly) { const live = bladed || s.energy > .04; show(o.gun.r, live); show(o.br, live || s.pack < .99); } else show(o.br, true);
   if (bladed) {
     show(o.combo, P.combo > 0); o.cpips.forEach((p, i) => { show(p, i < (P.bladeChainCap || 3)); cls(p, 'lit', i < P.combo); });
     show(o.guard, P.block > 0.5);
@@ -497,19 +504,18 @@ function hud(s) {
   if (o.flightControls) show(o.flightControls.missile, mode !== 'fly' || s.missiles != null);
   let lane = null;
   if (mobileFlight) {
-    const key = [W, Ht, document.body.dataset.secondary, document.body.dataset.coach?.split(' ').includes('roll')].join(':');
+    const key = [W, Ht, !!s.glass, document.body.dataset.secondary, document.body.dataset.coach?.split(' ').includes('roll')].join(':');
     if (o.flightLaneKey !== key) { o.flightLaneKey = key; o.flightLane = o.marks.getBoundingClientRect(); }
     lane = o.flightLane;
   } else o.flightLaneKey = null;
 
   const bounds = lane || {left:0,top:0,width:W,height:Ht};
-  const touch = document.body.classList.contains('touch');
   const tpos = targetHudPosition(t,bounds,touch);
   if (tpos) { sty(o.tinfo,'left',Math.round(tpos.dx)+'px');sty(o.tinfo,'top',Math.round(tpos.dy)+'px');sty(o.tinfo,'bottom','auto');
     sty(o.lockt,'left',Math.round(tpos.dx)+'px');sty(o.lockt,'top',Math.round(tpos.dy-15)+'px');sty(o.lockt,'bottom','auto'); }
   const projected = (s.markers || []).map(m=>{
     const p=lane?flightMarkerPosition(m,lane):null;
-    return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,Ht-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
+    return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,(s.glass?Ht*.64:Ht)-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
   });
   const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect,occupied:touch?[]:o.edgeObstacles(W,Ht)});
   for(let i=0;i<ms.length;i++){
@@ -1089,8 +1095,8 @@ function buildTouch() {
   const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
   // the throttle of whatever is being flown: stays where the thumb leaves it (read in input.js)
   const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
-  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip', vector: 'Vector' };
-  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','vector','push','pull','cast','power','char','charge'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
+  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip', vector: 'Vector', view: 'View' };
+  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','vector','view','push','pull','cast','power','char','charge'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   H.flightControls = {};
   for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; if (act === 'act') H.flightControls.action = b; if (act === 'vector') H.flightControls.vector = b; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
