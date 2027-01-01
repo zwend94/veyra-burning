@@ -6,6 +6,24 @@
 - **Near-only architecture (`js/district-facades.js` `STYLES.halden`, `js/wall-fittings.js` `PLACES.halden`):** Layered port towers with battered plinths, stepped pilasters, cantilevered upper galleries, utility risers, rooftop penthouses/stacks, and the 7 existing CC0 Poly Haven wall fittings (`wall-aircon`, `wall-duct`, `wall-pipe`, `wall-shutter`, `wall-shutter-small`, `wall-cabinet`, `wall-lamp`) within `CAP`/`FIT` budgets and 2 draw calls.
 - **Streamed registered GLB mounts (`js/halden-visuals.js`):** 12 clear-footprint placements (`transit-stop`, `metro-sidewalk-service`, `pump-skid`, `cargo-crate`, `deck-lamp`, `table-set`) on Medium+ (`quality > 0`), merged by material name into `<= 3` draw calls and released on leaving range, zone, or switching to Low. Provenance: existing `assets/manifest.json` and `assets/CREDITS.md` (Apache-2.0 / CC0).
 
+## Elyndra landing pads: diversity checkpoint
+
+Six `REGIONS` in `js/elyndra-data.js` shared one flat blue square and cross. `js/elyndra-pad-family.js` now assigns each settlement one of three deck constructions by role, and `js/elyndra-pad-kit.js` builds them: **civic** concentric stone rings with an inlaid teal band (Crownwater); **service** plated steel with grated drains, concrete aprons and amber touchdown brackets (Shattered Coast, Drowned Archive); **survey** pinwheel timber planking round a stone touchdown plate (Verdant Reach, Skyroot Highlands, Silent Basin). Each deck is one tessellated surface with recessed joints, so no flat layers are stacked. Every deck fills the original 34 m square, and its support collider, position and landing height are unchanged.
+
+`PAD_FITTINGS` in `js/elyndra-asset-catalog.js` places existing registry models at the deck edges, clear of the ship, terminal, kiosk and plaza: deck lamps and a pump skid everywhere, then planters and a café table (civic), a second skid and freight crates (service), or a sample bench and case (survey). They use the existing surface leases and have colliders. `js/elyndra-look.js` adds an optional `surf` attribute so the shared masonry seams skip surfaces that draw their own joints.
+
+Matched Low views, main left and candidate right: [desktop 960×540](evidence/asset-variants/elyndra-pads/desktop.jpg) and [phone viewport 844×390](evidence/asset-variants/elyndra-pads/phone.jpg). Fifteen fixed cameras per viewport, at eye height and elevated, across all six settlements; software rendering, staged with `spawnAt`.
+
+| Measure over the 15 views, main → candidate | Desktop | Phone viewport |
+|---|---|---|
+| Draws, highest view | 108 → 129 | 108 → 129 |
+| Triangles, highest view | 145,032 → 158,824 | 149,489 → 155,135 |
+| Heap samples, MiB (garbage collection not forced) | 131.9–175.7 → 132.5–190.4 | 131.1–198.3 → 132.5–189.6 |
+
+Heap ranges overlap and are not a controlled comparison. The exact Drowned Archive region triangle assertion moved from 64,942 to 67,742; the region budget is unchanged. `tests/elyndra.mjs` also checks that each deck covers its square exactly once, and that every fitting is supported and clear of the ship and walking routes. In software-rendered Chromium with game input, all six pads passed a seven-point edge walk, boarding the Kestrel, lift-off, landing, and disembarking on desktop; one pad of each construction passed the same route by touch. Physical devices, frame rate, night and weather, higher quality tiers and the far-to-near transition remain unverified.
+
+The source inventory (`node tools/asset-source-inventory.cjs`) reports 506 manifest rows, 76 material/geometry recipes, 78 declared procedural entries and 215 factory candidates; it explicitly does not prove runtime placement or visual uniqueness. Priority remains capital interiors (coordinate with [#662](https://github.com/zwend94/veyra-burning/pull/662)), other planetary pads and stations, buildings/interiors, vehicles/props, then clothing/equipment. Those families and all other accessible places have not yet been fully audited or accepted; material-only and quality-tier recipes do not establish distinct silhouettes.
+
 ## Regional variants and spacecraft fittings
 
 The [source inventory command](../tools/asset-source-inventory.cjs) combines manifest entries, placement ledger evidence and literal source references. It emits procedural factory candidates with review status. A source reference alone does not establish a native mount.

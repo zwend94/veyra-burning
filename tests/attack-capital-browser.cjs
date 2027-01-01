@@ -36,6 +36,18 @@ require('./lib.cjs').run(async p=>{
  await sim(.18);assert.ok(await p.evaluate(name=>!VB.G.skip&&B.prompt().includes('Dock at '+name),d.name),'actual selected capital is the dock target');await act();await sim(7);
  assert.equal(await berth(),'owned-capital-berth');assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'));
  await measure('hangar');await p.shot(tag+'-hangar');
+ if(process.env.VB_HALL_GALLERY==='1'){
+  const route=await p.evaluate(async()=>{
+   const {deck}=await import('/js/capital-frame.js'),{deckPlan}=await import('/js/capital-minimap.js');
+   const b=deck.berth,r=deckPlan(b).rooms.find(r=>r.id==='passage0'),o=b.cap.pos;
+   return {x:o.x+(r.x0+r.x1)/2,y:b.pl.y,z:o.z+(r.z0+r.z1)/2};
+  });
+  assert.ok(await walk([route.x,route.y,route.z],'',.9),'ordinary route into first deck hall');
+  await p.evaluate(async q=>{for(let i=0;i<6;i++){B.face(q.x,q.y+2.2,q.z-7,.95);VB.step(1/30);await new Promise(r=>setTimeout(r,0));}},route);
+  await sim(.2);await p.shot(tag+'-regional-hall-fore');
+  await p.evaluate(async q=>{for(let i=0;i<8;i++){B.face(q.x+2.98,q.y+2.95,q.z,.95);VB.step(1/30);await new Promise(r=>setTimeout(r,0));}},route);
+  await sim(.2);await p.shot(tag+'-regional-hall-directory');await measure('regional hall');
+ }
  // Long deck navigation uses ordinary DOM input solver (also in touch profile).
  // Touch service activation and helm movement are actual mobile controls.
  const servicePrompt=d.station==='briefCapitalOps'?'Read the contract board':'Use the workshop';

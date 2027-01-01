@@ -100,6 +100,7 @@ for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'imme
 LIST.push(['prologue-hush-desktop','prologue-hush.cjs','desktop','240'],['prologue-hush-phone','prologue-hush.cjs','phone','240']);
 LIST.push(...['desktop','phone'].flatMap(device=>[['prologue-rover-'+device,'prologue-rover.cjs',device,'240'],['prologue-rover-skip-'+device,'prologue-rover.cjs',device,'skip','240']]));
 LIST.push(...['desktop','phone'].map(device=>['prologue-projectile-'+device,'prologue-projectile.cjs',device,'240']));
+LIST.push(...['desktop','phone'].map(device=>['prologue-flight-practice-'+device,'prologue-flight-practice.cjs',device,'240']));
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);
@@ -184,8 +185,10 @@ LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-de
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','phone'].map(n=>['shop-accessibility-'+n,'shop-accessibility-browser.cjs',n,'300']));
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
+LIST.push(...['desktop','phone'].map(n=>['market-rise-dispatch-'+n,'market-rise-dispatch.cjs',n,'300']));
 LIST.push(['node-odessa-bay', 'odessa-bay.mjs'], ['odessa-workshop', 'odessa-workshop.cjs'], ['odessa-workshop-phone', 'odessa-workshop.cjs', 'phone']);
 LIST.push(['touch-pulse-charge','touch-pulse-charge.cjs']);
+LIST.push(['node-halden-rig-batch','halden-rig-batch.mjs']);
 const softwareRelease=args.includes('--software-release');
 const softwareBrowserOnly=args.includes('--software-browser-only');
 const SLOW = /prologue-relief|prologue-shipboard|capital-lifecycle-(?:helm|long|return)|moved-capital-return-diagnostic|capital-flagship-selection|capital-crew|starting-credits-browser|wayfarer-terminal-browser|fleet-battle|kharuun-operation-orbit-play\.cjs|corrowmere-browser|chandra-seven-browser|chandra-towns-browser|chandra-story-browser|convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|capital-locker\.cjs|capital-resolute\.cjs|capital-large\.cjs|open-muster(?:-input)?\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
