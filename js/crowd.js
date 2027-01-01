@@ -14,6 +14,7 @@ import { audio } from './audio.js';
 import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import { prepareHallShopShadows } from './shop-accessibility.js';
 import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
+import { dutyPose } from './halden-activity-plan.js';
 import { remark } from './deeds.js';
 import { protectedCrew, advanceCrewDuty } from './capital-crew.js';
 import './deeds-veyra.js';
@@ -209,7 +210,7 @@ export function updateCrowd(p, dt) {
     }
     a.ph += dt * v * 3.4; const h = a.h * .985, step = Math.sin(a.ph) * (v > 0 ? Math.min(.95, .28 + v * .17) : 0), st = Math.sin(tip), cam = G.cam.position;
     const far = Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z);
-    posture(a, v, h, a.robe); crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
+    posture(a, v, h, a.robe); if (a.duty && !a.down && !(a.hurt > 0) && !(a.talk > 0) && far < 55) dutyPose(a.duty.kind, a.duty.t, a.duty.stride, pose); crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
     figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, far);
   }
   if (pl) figures.end(); else figures?.rest();
