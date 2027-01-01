@@ -29,8 +29,11 @@ a world: only the owner does that, and Dot integrates.
 | `refuge` | Emptied ports, camps and their ships | Built, 7 models |
 | `lesson` | Old schools, archives, practice grounds | Built, 7 models |
 | `seat` | Quarry tombs and the schools that fear them | Built, 8 models |
-| `stair`, `drybed`, `lagoon`, `rootfold` | Vertical capitals; sea-floor towns; canal palaces; forest ruins | Next |
-| `gallery`, `yard`, `loom`, `lull` | Great houses; shipyards; woven cities and command; grown places | After that |
+| `stair` | Vertical capitals, towers that stack, a council chamber | Built, 10 models |
+| `drybed` | Walled towns on a dry sea floor | Built, 8 models |
+| `lagoon` | Canal palaces, gardens, an envoy's yacht | Built, 7 models |
+| `rootfold` | Forest ruins, stilt huts, fibre trees | Built, 7 models |
+| `gallery`, `yard`, `loom`, `lull` | Great houses; shipyards; woven cities and command; grown places | Next |
 
 Settings, with what they cost the renderer at each quality from their arrival
 point (software Chromium, shadows not counted):
@@ -41,12 +44,20 @@ point (software Chromium, shadows not counted):
 | `tidy-camp` | The Kindest Fleet books; what help costs | 20 / 11,861 | 20 / 16,089 | 180 KiB |
 | `open-school` | An Unlicensed Lesson; The Last Lamps; The Terms of Listening | 14 / 12,649 | 19 / 21,082 | 207 KiB |
 | `last-seat` | The Last Named Seat | 20 / 9,690 | 21 / 14,994 | 145 KiB |
+| `vertical-capital` | Verrin Stair, Commonlock; The Family on Paper | 27 / 13,746 | 27 / 13,746 | 270 KiB |
+| `salt-town` | Ravenn Reach; The Salt Before Names | 17 / 5,222 | 20 / 7,140 | 116 KiB |
+| `canal-court` | Ilmere, Farren Sound, Pale Orchard | 20 / 12,102 | 22 / 18,461 | 185 KiB |
+| `longwick-hollow` | Longwick, Briarhame | 15 / 11,863 | 18 / 27,939 | 169 KiB |
 
 Pictures, Low beside High for each model, then two views of each setting:
 [watch](asset-fidelity/expansion/watch-kit.jpg), [base](asset-fidelity/expansion/night-watch-base.jpg),
 [refuge](asset-fidelity/expansion/refuge-kit.jpg), [camp](asset-fidelity/expansion/tidy-camp.jpg),
 [lesson](asset-fidelity/expansion/lesson-kit.jpg), [school](asset-fidelity/expansion/open-school.jpg),
-[seat](asset-fidelity/expansion/seat-kit.jpg), [tomb](asset-fidelity/expansion/last-seat.jpg).
+[seat](asset-fidelity/expansion/seat-kit.jpg), [tomb](asset-fidelity/expansion/last-seat.jpg),
+[stair](asset-fidelity/expansion/stair-kit.jpg), [capital](asset-fidelity/expansion/vertical-capital.jpg),
+[drybed](asset-fidelity/expansion/drybed-kit.jpg), [salt town](asset-fidelity/expansion/salt-town.jpg),
+[lagoon](asset-fidelity/expansion/lagoon-kit.jpg), [canal court](asset-fidelity/expansion/canal-court.jpg),
+[rootfold](asset-fidelity/expansion/rootfold-kit.jpg), [hollow](asset-fidelity/expansion/longwick-hollow.jpg).
 
 ## Use one
 

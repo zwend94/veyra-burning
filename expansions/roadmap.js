@@ -54,7 +54,12 @@ export const CAMPAIGNS = Object.freeze([
   { id: 'an-unlicensed-lesson', kits: ['lesson'], setting: 'open-school' }, { id: 'old-desks-new-users', kits: ['lesson', 'refuge'], setting: 'open-school' }, { id: 'the-terms-of-listening', kits: ['lesson'], setting: 'open-school' },
   { id: 'the-last-named-seat', kits: ['seat'], setting: 'last-seat' }, { id: 'what-help-costs', kits: ['refuge'], setting: 'tidy-camp' },
   { id: 'the-beneficiary-list', kits: ['refuge', 'loom'], setting: 'tidy-camp' }, { id: 'the-passengers-of-dovetail', kits: ['refuge', 'yard'], setting: 'tidy-camp' }, { id: 'one-signature-too-many', kits: ['refuge', 'loom'], setting: 'tidy-camp' },
-  { id: 'a-different-medium', kits: ['lull', 'refuge'], setting: null }, { id: 'houses-outside-the-clock', kits: ['gallery', 'stair'], setting: null }, { id: 'the-family-on-paper', kits: ['stair'], setting: null },
+  { id: 'a-different-medium', kits: ['lull', 'refuge'], setting: null }, { id: 'houses-outside-the-clock', kits: ['gallery', 'stair'], setting: null }, { id: 'the-family-on-paper', kits: ['stair'], setting: 'vertical-capital' },
   { id: 'a-guest-for-winter', kits: ['gallery'], setting: null }, { id: 'houses-of-the-high-loom', kits: ['loom'], setting: null }, { id: 'attention-to-the-ordinary', kits: ['loom', 'lagoon'], setting: null },
-  { id: 'the-salt-before-names', kits: ['lesson', 'drybed'], setting: null },
+  { id: 'the-salt-before-names', kits: ['lesson', 'drybed'], setting: 'salt-town' },
+  // Planned campaigns set on worlds whose kit is ready.
+  { id: 'route-below-the-number', kits: ['stair'], setting: 'vertical-capital' }, { id: 'no-quarter-on-paper', kits: ['stair'], setting: 'vertical-capital' }, { id: 'the-partition-of-commons', kits: ['stair', 'yard'], setting: 'vertical-capital' },
+  { id: 'a-cargo-of-office-hours', kits: ['drybed'], setting: 'salt-town' }, { id: 'a-seal-on-forwarding', kits: ['drybed'], setting: 'salt-town' },
+  { id: 'the-token-kept-safe', kits: ['lagoon'], setting: 'canal-court' }, { id: 'previous-occupants', kits: ['lagoon', 'refuge'], setting: 'canal-court' }, { id: 'the-public-rate', kits: ['lagoon', 'loom'], setting: 'canal-court' },
+  { id: 'a-measure-of-return', kits: ['rootfold'], setting: 'longwick-hollow' }, { id: 'the-seats-we-make', kits: ['rootfold'], setting: 'longwick-hollow' }, { id: 'a-bridge-every-season', kits: ['rootfold'], setting: 'longwick-hollow' },
 ]);
