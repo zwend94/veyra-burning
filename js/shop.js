@@ -65,7 +65,7 @@ export function openShop(mid, tab) {
   let sh = null;
   const place = () => G.api.place?.(m.place)?.name || m.place;
   const say = (msg, good = true) => { v.msg = msg; v.bad = !good; audio.sfx(good ? 'buy' : 'deny'); };
-  const commit = (r, msg, action) => { if (r.ok) { if(action)tutorialExercises.observe(G.flags,action,r); applyStats(); G.api.save?.(); } say(r.ok ? msg(r) : r.why, r.ok); draw(); };
+  const commit = (r, msg, action) => { if (r.ok) { if(action&&!G.prologueActive)tutorialExercises.observe(G.flags,action,r); applyStats(); G.api.save?.(); } say(r.ok ? msg(r) : r.why, r.ok); draw(); };
   // when the line a deal was on has left the list, nothing is picked: a second press must not deal in its neighbour
   const gone = (r, left, msg, action) => { if (r.ok && left()) { const text = msg(r); v.sel = ''; commit(r, () => text, action); v.n = 1; } else commit(r, msg, action); };
   const select = (key, act) => { const again = v.sel === key; v.sel = key; if (!again) { v.n = 1; v.msg = ''; } draw(); if (again) sh.find(act)?.focus(); };
@@ -178,7 +178,7 @@ export function openShop(mid, tab) {
     for (const b of shown) row(body, key(b), b.name, b.n > 1 ? `${b.n} of them` : 'As you left it', `${b.price} cr`, 0, G.credits >= b.price, 'do-back');
     if (!b) return v.q ? hiddenSelection(side) : list.length && $('p', 'note', side, 'Pick something to buy back.');
     $('h3', '', side, b.name); $('p', '', side, 'Returned for exactly what you were paid.');
-    button($('div', 'acts', side), `Buy back for ${b.price} cr`, 'btn primary', 'do-back', () => gone(C.buyback(mid, b.i), () => true, () => `${b.name} is yours again`));
+    button($('div', 'acts', side), `Buy back for ${b.price} cr`, 'btn primary', 'do-back', () => gone(C.buyback(mid, b.i), () => true, () => `${b.name} is yours again`, 'buyback'));
   }
 
   function benchTab(side, body) {
@@ -205,7 +205,7 @@ export function openShop(mid, tab) {
     $('p','',side,up.ok?'Improve to '+up.quality+' for '+up.scrap+' scrap and '+up.cost+' cr.':up.why);
     button(side,'Improve','btn primary','upgrade-equipment',()=>commit(R.equipmentWorkshop(it.uid,'upgrade'),x=>'Improved to '+x.quality,'upgrade')).setAttribute('aria-disabled',!up.ok);
     $('p','',side,down.ok?'Recover one scrap. The selected piece is consumed.':down.why);
-    let armed=false;const confirm=button(side,'Dismantle…','btn','dismantle-equipment',()=>{if(!down.ok)return;if(!armed){armed=true;confirm.textContent='Confirm dismantling';return;}gone(R.equipmentWorkshop(it.uid,'dismantle'),()=>true,()=>it.name+' dismantled');});
+    let armed=false;const confirm=button(side,'Dismantle…','btn','dismantle-equipment',()=>{if(!down.ok)return;if(!armed){armed=true;confirm.textContent='Confirm dismantling';return;}gone(R.equipmentWorkshop(it.uid,'dismantle'),()=>true,()=>it.name+' dismantled','dismantle');});
     confirm.setAttribute('aria-disabled',!down.ok);
   }
 
@@ -214,7 +214,9 @@ export function openShop(mid, tab) {
     if (serves('repair')) {
       const cost = s ? Math.ceil(((1 - s.hull / s.hullMax) * 300 + Math.max(0, (s.fit?.rack || 0) - s.missiles) * 40) * R.vendorMul(m.who)) : 0;
       $('h3', '', body, 'Yard work'); $('p', 'note', body, s ? `${s.D.name}: hull ${Math.round(s.hull / s.hullMax * 100)}%` : 'No ship to work on.');
-      button(body, cost ? `Repair and rearm for ${cost} cr` : 'Nothing to repair', 'btn primary', 'do-repair', () => { if (!cost) return say('Your ship is sound', false), draw(); const ok = C.spend(cost); if (ok) repair(); commit({ ok, why: 'Not enough credits' }, () => 'Patched, painted over and rearmed'); });
+      button(body, cost ? `Repair and rearm for ${cost} cr` : 'Nothing to repair', 'btn primary', 'do-repair', () => { if (!cost) return say('Your ship is sound', false), draw(); const before=myShip(), hull=before?.hull, missiles=before?.missiles; const ok = C.spend(cost); if (ok) repair();
+        const improved=ok&&before&&(before.hull>hull||before.missiles>missiles);
+        commit({ ok, why: 'Not enough credits' }, () => 'Patched, painted over and rearmed',improved?'repair':undefined); });
     }
     if (serves('hangar')) { $('h3', '', body, 'Hangar'); button(body, 'Open the hangar', 'btn', 'do-hangar', () => { sh.close(); G.api.hangar?.(); }); }
   }
