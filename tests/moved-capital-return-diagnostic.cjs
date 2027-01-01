@@ -1,7 +1,7 @@
 // Diagnostic: ordinary launch from a staged legitimate persisted moved flagship pose.
 const assert=require('node:assert/strict'),path=require('node:path');
 const {open}=require('./lib.cjs');
-const args=process.argv.slice(2).filter(x=>x!=='phone');
+const args=process.argv.slice(2).filter(x=>x!=='phone'&&x!=='desktop');
 const phone=process.argv.includes('phone'),[mx,mz,heading,throttle]=[0,-1850,.5,1].map((n,i)=>args[i]===undefined?n:Number(args[i]));
 assert.ok([mx,mz,heading,throttle].every(Number.isFinite),'valid staged pose');
 (async()=>{
@@ -9,7 +9,11 @@ assert.ok([mx,mz,heading,throttle].every(Number.isFinite),'valid staged pose');
   const [b,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone,freePointer:true,init:[init]});const use=el=>phone?el.tap():el.click();
   try{
     await use(p.getByRole('button',{name:'Continue',exact:true}));await p.addScriptTag({path:path.join(__dirname,'bot.js')});if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.settleScene();
-    await p.evaluate(async()=>{const pilot=await PILOT;await pilot.board();await pilot.tick(.3);});await p.sim(8);
+    // The initial Ashwater pad can choose either ordinary parked approach.
+    // Require boarding, not merely a pilot helper returning: if the first
+    // walk ends beside the wrong local prompt, re-approach by ordinary input.
+    const board=await p.evaluate(async()=>{const pilot=await PILOT;const attempts=[];for(let i=0;i<3&&VB.G.mode==='foot';i++){await pilot.board();await pilot.tick(.3);attempts.push({mode:VB.G.mode,prompt:B.prompt(),pos:VB.P.pos.toArray(),owned:VB.G.vehicles.find(v=>v.owned)?.pos.toArray()});}return {mode:VB.G.mode,attempts};});
+    assert.ok(board.mode==='fly'||board.mode==='auto',JSON.stringify(board));await p.sim(8);assert.equal(await p.evaluate(()=>VB.G.mode),'fly');
     const climbed=await p.evaluate(async()=>{const {G,P}=VB,craft=G.veh,V=P.pos.constructor;let t=0;while(t<90&&G.zone==='kharuun'&&G.veh&&P.alive){if(G.crossing)B.sim(.1);else {B.key('Space',true);B.flyTo(new V(craft.pos.x,craft.pos.y+600,craft.pos.z-600),.9);B.sim(.1);}t+=.1;await new Promise(r=>setTimeout(r,0));}for(const k of ['Space','KeyW','KeyS'])B.key(k,false);return {zone:G.zone,mode:G.mode,same:G.veh===craft,alive:P.alive,t};});assert.equal(climbed.zone,'kharuun-orbit',JSON.stringify(climbed));await p.settleScene();
     const snapshot=()=>p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js'), {chartFacility,dockDecision}=await import('/js/orbit-facilities.js');const G=VB.G,v=G.veh,pl=G.places.find(q=>q.id==='owned-capital-berth'),cap=pl.cap,q=chartFacility(pl.id,cap,pl),mouth=deck.toWorld(pl.mouth.clone());return {zone:G.zone,mode:G.mode,time:G.time,pos:v?.pos.toArray(),vel:v?.vel.toArray(),q:v?.q.toArray(),base:cap.pos.toArray(),capAt:cap.at.toArray(),capQ:cap.group.quaternion.toArray(),mouth:mouth.toArray(),range:mouth.distanceTo(v.pos),centreRange:q.p.distanceTo(v.pos),skipRadius:q.skipRadius,arrival:q.arrival.toArray(),skip:G.skip&&{t:G.skip.t,dst:G.skip.dst.toArray(),face:G.skip.face.toArray()},savedMoor:G.flags.capitalFleet.mooring,savedHelm:G.flags.capitalCommand?.helm,prompt:B.prompt(),toast:[...document.querySelectorAll('.toast')].map(q=>q.textContent),dock:dockDecision?.(pl,G)};});
     console.log('before map',JSON.stringify(await snapshot()));if(phone)await p.locator('.tb[data-act=map]').tap();else await p.keyboard.press('KeyM');await p.sim(.25);await p.waitForTimeout(240);const near=p.locator('.places li').filter({hasText:'Sentinel • your ship'});await near.waitFor({state:'visible',timeout:10000});console.log('before click',JSON.stringify(await snapshot()));await use(near.getByRole('button',{name:/skip drive/i}));await p.waitForTimeout(400);const selected=await snapshot();console.log('after click',JSON.stringify(selected));assert.ok(selected.skip,'chart must initiate Skip drive');
