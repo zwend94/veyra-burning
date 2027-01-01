@@ -4,6 +4,17 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Halden Terrace visual work, handoff 2027-01-01
+
+Stopped by owner. Branches: `feat/halden-visual-gold-standard` (PR #686, first pass) and `feat/halden-visual-gold-standard-phase2` (draft PR #693, continues it). Neither is merged or deployed.
+
+- **Verified in source and Node:** Halden deck families, 3-variant furniture/stalls, Orrery-Beacon, near-only facades with CC0 fittings, and registered GLB mounts (`node tests/halden-visuals.mjs`, `district-facades.mjs`, `district-looks.mjs`).
+- **Verified in software Chromium:** matched desktop and phone captures in `docs/evidence/halden-visuals/` are from the first pass only (`#686`).
+- **Not re-captured:** the lit-window variation in phase 2 (`540c989`) has passed Node tests but has no new screenshot. Recapture before integration.
+- **Not done:** Coruscant and 1313 reference-driven public-space detail, a second pass on signage legibility, and hosted CI on the phase 2 head.
+- **Next executable task:** recapture matched desktop (960x540, quality 2) and phone (844x390, quality 0) Halden views, then check the window change against the Low-minimum list in `docs/VISUAL_STANDARDS.md`.
+
+
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
 Branch `feature/visual-overhaul-4-cockpits`, draft PR, not merged or deployed. Independent of parts 1 to 3.
