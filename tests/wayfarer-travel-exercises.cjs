@@ -17,7 +17,9 @@ const phone=process.argv[2]==='phone';
  const terminal=async(place,zone)=>{
    await p.evaluate(async([place,zone])=>await VB.spawnAt(place,zone),[place,zone]);await p.settleScene();
    await p.evaluate(async([place,zone])=>{const site=VB.wayfarerLocations().find(q=>q.id==='wayfarer:'+zone+':'+place);if(!site)throw Error('missing physical archive '+place);const {placePlayer}=await import('/js/player.js');placePlayer(site.p.x,site.p.y,site.p.z,site.yaw+Math.PI);},[place,zone]);
-   await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');await act();await dialog.waitFor();await p.waitForTimeout(240);
+   await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');await act();try{await dialog.waitFor({timeout:5000});}catch(error){
+     console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
+   }await p.waitForTimeout(240);
    const tab=dialog.locator('header').getByRole('button',{name:/^Practice/});if(await tab.isVisible())await press(tab);
    await dialog.locator('.practice-list').waitFor({state:'visible'});
  };
@@ -61,9 +63,11 @@ const phone=process.argv[2]==='phone';
      // Use one real CDP thumb contact and release it before dismounting. The
      // generic bot's throttle latch persists through mode changes, so it is
      // not a suitable driver for this drive-to-foot archive transition.
-     const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width*.4,y=box.y+box.height*.6;
-     const owns=await p.evaluate(([x,y])=>document.querySelector('#tl-stick').contains(document.elementFromPoint(x,y)),[x,y]);assert.ok(owns,'visible unobstructed thumb area');
-     const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-50}]});
+     const box=await p.locator('#tl-thr').boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.5;
+     const owns=await p.evaluate(([x,y])=>document.querySelector('#tl-thr').contains(document.elementFromPoint(x,y)),[x,y]);assert.ok(owns,'visible unobstructed ground throttle');
+     const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+     const speedY=box.y+box.height-14-.45*(box.height-28);
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:speedY}]});
      await p.sim(2.8);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
    }else{await p.keyboard.down('KeyW');await p.sim(2.8);await p.keyboard.up('KeyW');}
    assert.ok(await p.evaluate(a=>Math.hypot(VB.G.veh.pos.x-a[0],VB.G.veh.pos.z-a[2])>8,before),'actual controller moved over eight metres');
