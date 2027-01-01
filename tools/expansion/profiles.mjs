@@ -1,0 +1,17 @@
+// One look per expansion family: what the recipes bake into vertex colour. sRGB
+// hex, same fields as tools/forge/profiles.mjs. Violet stays the Dominion's and
+// sick green the syndicate's (docs/ART_BIBLE.md section 2), so neither is used here.
+const shared = { rubber: 0x191d1f, seam: 0x2c353a, steel: 0xa3adb2, iron: 0x68747b, glass: 0x35596a,
+  warm: 0xffb45e, pale: 0xffe2ae, cool: 0x8edadd, port: 0xff5a48, starboard: 0x6fe39a, hazard: 0xd9a22e, sign: 0xffb45e };
+const look = own => Object.freeze({ ...shared, cut: 1, ...own });
+
+export const LOOKS = Object.freeze({
+  // Night pilots: slate paint, cream panels, lamp amber.
+  watch: look({ hull: 0x7d8c96, hullB: 0x5f6d78, trim: 0xd8cdb4, accent: 0xc98a35, second: 0x9a5a3a, dark: 0x2b353d, deck: 0x49545c, wood: 0x6d5340, cloth: 0x8a5a34 }),
+  // Emptied ports and camps: canvas, tin and numbered white tags.
+  refuge: look({ hull: 0xc9c0a8, hullB: 0xa9a48f, trim: 0x6f7f86, accent: 0x5a7f94, second: 0xb5774a, dark: 0x3c4348, deck: 0x6a655a, wood: 0x84664a, cloth: 0xb9a987, pale: 0xf3ead2 }),
+  // Old schools: grey-gold stone, moss, rope and still water.
+  lesson: look({ hull: 0xb3a588, hullB: 0x948a72, trim: 0x6f6a58, accent: 0x5f7a4a, second: 0x9a7a4c, dark: 0x3a3a32, deck: 0x857c67, wood: 0x6b4f38, cloth: 0x4f7a78, leaf: 0x55703a, leafB: 0x6f8748, moss: 0x8f9468, bark: 0x5d4b3a }),
+  // The quarry seat: black basalt, rust veins, tallow light.
+  seat: look({ hull: 0x4a4644, hullB: 0x383536, trim: 0x5f3e33, accent: 0x85583a, second: 0x6d6258, dark: 0x1f1d1f, deck: 0x55504c, wood: 0x4c382c, cloth: 0x7a3226, warm: 0xff9a4a }),
+});

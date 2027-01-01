@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "up": "+Y",
+ "shards": [
+  {
+   "file": "manifest-watch.json",
+   "bytes": 35638,
+   "sha256": "a0b902c134125e6ac9d1e5be2d80e32b764799385551a90e8317c01651fecaf5"
+  },
+  {
+   "file": "manifest-refuge.json",
+   "bytes": 36373,
+   "sha256": "9f471958d229fe34cea9c306b0ed9e208e87a1af02235d5810fc37ac97dcc220"
+  },
+  {
+   "file": "manifest-lesson.json",
+   "bytes": 36137,
+   "sha256": "317dae0615a2c8b052fcaf26a8a02b52a039e034d7a0841a8da8a19cc0c62f45"
+  },
+  {
+   "file": "manifest-seat.json",
+   "bytes": 46063,
+   "sha256": "066e5bdd0214a4f2c89083e121be6473a818608f7a8e027fdedb39b50ec5616d"
+  }
+ ],
+ "index": {
+  "file": "catalogue-index.json",
+  "bytes": 1989,
+  "sha256": "a7830411415399de07827b76ad9c25ec997d59a29da4e48c650339fc29703be3"
+ },
+ "assets": []
+}

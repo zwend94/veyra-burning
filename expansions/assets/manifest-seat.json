@@ -1,0 +1,2495 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "up": "+Y",
+ "assets": [
+  {
+   "id": "seat-gate",
+   "path": "assets/seat/seat-gate.glb",
+   "format": "glb",
+   "title": "Quarry tomb gate",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Monumental way through a cliff or wall; 5.5 m clear along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "fee38fb25dde74ff5a4998ddf823029b575ed9455704143ab197bbddf648a258",
+   "bytes": 28212,
+   "triangles": 660,
+   "draws": 2,
+   "geometryBytes": 26200,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    18.4,
+    15.4,
+    7.269
+   ],
+   "boundsM": [
+    [
+     -9.2,
+     0,
+     -3.019
+    ],
+    [
+     9.2,
+     15.4,
+     4.25
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -9.2,
+     0,
+     -3.019
+    ],
+    "max": [
+     9.2,
+     15.4,
+     4.25
+    ],
+    "boxes": [
+     [
+      -9,
+      0,
+      -3,
+      -2.75,
+      12.3,
+      3
+     ],
+     [
+      2.75,
+      0,
+      -3,
+      9,
+      12.3,
+      3
+     ],
+     [
+      -9.2,
+      9.1,
+      -2.7,
+      9.2,
+      13.4,
+      2.7
+     ],
+     [
+      -5,
+      13.4,
+      -2,
+      5,
+      15.4,
+      2
+     ],
+     [
+      -7.1,
+      0,
+      2.6,
+      -4.9,
+      6.85,
+      4.1
+     ],
+     [
+      4.9,
+      0,
+      2.6,
+      7.1,
+      6.85,
+      4.1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-chair",
+   "path": "assets/seat/seat-chair.glb",
+   "format": "glb",
+   "title": "The listening chair",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "One worn stone seat with four horns and two candles. Faces +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "9d38fab93aedefe42dfdf78033dc5456a2115f3bb690261c23253889d162456b",
+   "bytes": 23452,
+   "triangles": 612,
+   "draws": 3,
+   "geometryBytes": 20712,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.16,
+    3.785,
+    3.8
+   ],
+   "boundsM": [
+    [
+     -2.08,
+     0,
+     -1.9
+    ],
+    [
+     2.08,
+     3.785,
+     1.9
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.08,
+     0,
+     -1.9
+    ],
+    "max": [
+     2.08,
+     3.785,
+     1.9
+    ],
+    "boxes": [
+     [
+      -1.9,
+      0,
+      -1.9,
+      1.9,
+      0.22,
+      1.9
+     ],
+     [
+      -1.5,
+      0.22,
+      -1.5,
+      1.5,
+      0.44,
+      1.4
+     ],
+     [
+      -1.1,
+      0.44,
+      -1.1,
+      1.1,
+      1.45,
+      0.7
+     ],
+     [
+      -1.05,
+      1.45,
+      -1.1,
+      1.05,
+      3.7,
+      -0.7
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-quarry-wall",
+   "path": "assets/seat/seat-quarry-wall.glb",
+   "format": "glb",
+   "title": "Quarry wall",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Benched cut face toward +Z; chain along X every 12 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "653620fea943f6cfc26579c31bdbb74c742bf4503ff6e27203c64e0fbe39149b",
+   "bytes": 12268,
+   "triangles": 266,
+   "draws": 1,
+   "geometryBytes": 11036,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    10,
+    6.815
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -2.5
+    ],
+    [
+     6,
+     10,
+     4.315
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -2.5
+    ],
+    "max": [
+     6,
+     10,
+     4.315
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -2.5,
+      6,
+      10,
+      2.5
+     ],
+     [
+      -0.9,
+      0,
+      2.9,
+      1.5,
+      1.5,
+      4.3
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-ward-horn",
+   "path": "assets/seat/seat-ward-horn.glb",
+   "format": "glb",
+   "title": "Ward horn",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Leaning listening horn; landmark that points at a street or a seat.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "ffee6e4254ec91a4cd39ffeb2f1b2f75013817c1d422b65292e7592c05c0a991",
+   "bytes": 10408,
+   "triangles": 236,
+   "draws": 3,
+   "geometryBytes": 7676,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3,
+    9,
+    3.2
+   ],
+   "boundsM": [
+    [
+     -1.5,
+     0,
+     -1.5
+    ],
+    [
+     1.5,
+     9,
+     1.7
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "max": [
+     1.5,
+     9,
+     1.7
+    ],
+    "boxes": [
+     [
+      -1.5,
+      0,
+      -1.5,
+      1.5,
+      0.5,
+      1.5
+     ],
+     [
+      -1,
+      0.5,
+      -1,
+      1.1,
+      9,
+      1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-crypt-bay",
+   "path": "assets/seat/seat-crypt-bay.glb",
+   "format": "glb",
+   "title": "Holders’ passage",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Vaulted passage with four niches, one empty; chain along Z every 6 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "bfc572d372c96781c8c166e193a305cfc8de461c557ef15838378e9ed2c2edeb",
+   "bytes": 27700,
+   "triangles": 626,
+   "draws": 2,
+   "geometryBytes": 25696,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6,
+    5.3,
+    6
+   ],
+   "boundsM": [
+    [
+     -3,
+     0,
+     -3
+    ],
+    [
+     3,
+     5.3,
+     3
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3,
+     0,
+     -3
+    ],
+    "max": [
+     3,
+     5.3,
+     3
+    ],
+    "boxes": [
+     [
+      -3,
+      0,
+      -3,
+      3,
+      0.2,
+      3
+     ],
+     [
+      -3,
+      0,
+      -3,
+      -2.2,
+      5.3,
+      3
+     ],
+     [
+      2.2,
+      0,
+      -3,
+      3,
+      5.3,
+      3
+     ],
+     [
+      -3,
+      4.9,
+      -3,
+      3,
+      5.3,
+      3
+     ],
+     [
+      -2.2,
+      0,
+      -0.34,
+      -1.88,
+      4.1,
+      0.34
+     ],
+     [
+      1.88,
+      0,
+      -0.34,
+      2.2,
+      4.1,
+      0.34
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-brazier",
+   "path": "assets/seat/seat-brazier.glb",
+   "format": "glb",
+   "title": "Bronze brazier",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Fire bowl for gates, stairs and passages.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "27517e0dfdda9b1ef6795d1a922691642d3d74a1bf41eb1987b03420472e034c",
+   "bytes": 13580,
+   "triangles": 326,
+   "draws": 3,
+   "geometryBytes": 10836,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    1.309,
+    2.12,
+    1.309
+   ],
+   "boundsM": [
+    [
+     -0.654,
+     0,
+     -0.654
+    ],
+    [
+     0.654,
+     2.12,
+     0.654
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -0.654,
+     0,
+     -0.654
+    ],
+    "max": [
+     0.654,
+     2.12,
+     0.654
+    ],
+    "boxes": [
+     [
+      -0.62,
+      0,
+      -0.62,
+      0.62,
+      1.56,
+      0.62
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-ledge",
+   "path": "assets/seat/seat-ledge.glb",
+   "format": "glb",
+   "title": "Quarry ledge",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Solid shelf with its floor at 4 m, level with the quarry stair; chain along X every 12 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "910fa888b92637643782abecb83fe66420609adf71e528b25f0ea2aa01a3d3d0",
+   "bytes": 14900,
+   "triangles": 300,
+   "draws": 3,
+   "geometryBytes": 12180,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    5.2,
+    8
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -4
+    ],
+    [
+     6,
+     5.2,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -4
+    ],
+    "max": [
+     6,
+     5.2,
+     4
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -4,
+      6,
+      4,
+      4
+     ],
+     [
+      -5.7,
+      4,
+      3.3,
+      -5.1,
+      4.84,
+      3.9
+     ],
+     [
+      5.1,
+      4,
+      3.3,
+      5.7,
+      4.84,
+      3.9
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-stair",
+   "path": "assets/seat/seat-stair.glb",
+   "format": "glb",
+   "title": "Quarry stair",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Fourteen steps up 4 m toward -Z, between battered walls.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "5847aeac6ae0741fa44d036ccecc6341a1013aa0c441ec0a143f7ea25aaed6d9",
+   "bytes": 15556,
+   "triangles": 330,
+   "draws": 3,
+   "geometryBytes": 12820,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.8,
+    5,
+    8.8
+   ],
+   "boundsM": [
+    [
+     -4.4,
+     0,
+     -4
+    ],
+    [
+     4.4,
+     5,
+     4.8
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.4,
+     0,
+     -4
+    ],
+    "max": [
+     4.4,
+     5,
+     4.8
+    ],
+    "boxes": [
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.286,
+      4
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.571,
+      3.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.857,
+      3
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.143,
+      2.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.429,
+      2
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.714,
+      1.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2,
+      1
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.286,
+      0.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.571,
+      0
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.857,
+      -0.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.143,
+      -1
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.429,
+      -1.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.714,
+      -2
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      4,
+      -2.5
+     ],
+     [
+      -3.4,
+      0,
+      -4,
+      3.4,
+      4,
+      -3
+     ],
+     [
+      -4.2,
+      0,
+      -4,
+      -3.4,
+      5,
+      0
+     ],
+     [
+      3.4,
+      0,
+      -4,
+      4.2,
+      5,
+      0
+     ],
+     [
+      -4.4,
+      0,
+      0,
+      -3.4,
+      2.9,
+      4.8
+     ],
+     [
+      3.4,
+      0,
+      0,
+      4.4,
+      2.9,
+      4.8
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-gate-medium",
+   "path": "assets/seat/seat-gate-medium.glb",
+   "format": "glb",
+   "title": "Quarry tomb gate — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Monumental way through a cliff or wall; 5.5 m clear along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "f10ce251473732f8890fc66a152975e27163c6c855aa0009cce822b4d9926877",
+   "bytes": 45028,
+   "triangles": 1188,
+   "draws": 2,
+   "geometryBytes": 43008,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    18.4,
+    15.4,
+    7.269
+   ],
+   "boundsM": [
+    [
+     -9.2,
+     0,
+     -3.019
+    ],
+    [
+     9.2,
+     15.4,
+     4.25
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -9.2,
+     0,
+     -3.019
+    ],
+    "max": [
+     9.2,
+     15.4,
+     4.25
+    ],
+    "boxes": [
+     [
+      -9,
+      0,
+      -3,
+      -2.75,
+      12.3,
+      3
+     ],
+     [
+      2.75,
+      0,
+      -3,
+      9,
+      12.3,
+      3
+     ],
+     [
+      -9.2,
+      9.1,
+      -2.7,
+      9.2,
+      13.4,
+      2.7
+     ],
+     [
+      -5,
+      13.4,
+      -2,
+      5,
+      15.4,
+      2
+     ],
+     [
+      -7.1,
+      0,
+      2.6,
+      -4.9,
+      6.85,
+      4.1
+     ],
+     [
+      4.9,
+      0,
+      2.6,
+      7.1,
+      6.85,
+      4.1
+     ]
+    ]
+   },
+   "variantOf": "seat-gate",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-gate remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-chair-medium",
+   "path": "assets/seat/seat-chair-medium.glb",
+   "format": "glb",
+   "title": "The listening chair — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "One worn stone seat with four horns and two candles. Faces +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "d136877d48cedac106b274f59e84397dd1808cee1ea3e849c0e68fc357a8b776",
+   "bytes": 37396,
+   "triangles": 1144,
+   "draws": 3,
+   "geometryBytes": 34644,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.16,
+    3.785,
+    3.8
+   ],
+   "boundsM": [
+    [
+     -2.08,
+     0,
+     -1.9
+    ],
+    [
+     2.08,
+     3.785,
+     1.9
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.08,
+     0,
+     -1.9
+    ],
+    "max": [
+     2.08,
+     3.785,
+     1.9
+    ],
+    "boxes": [
+     [
+      -1.9,
+      0,
+      -1.9,
+      1.9,
+      0.22,
+      1.9
+     ],
+     [
+      -1.5,
+      0.22,
+      -1.5,
+      1.5,
+      0.44,
+      1.4
+     ],
+     [
+      -1.1,
+      0.44,
+      -1.1,
+      1.1,
+      1.45,
+      0.7
+     ],
+     [
+      -1.05,
+      1.45,
+      -1.1,
+      1.05,
+      3.7,
+      -0.7
+     ]
+    ]
+   },
+   "variantOf": "seat-chair",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-chair remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-quarry-wall-medium",
+   "path": "assets/seat/seat-quarry-wall-medium.glb",
+   "format": "glb",
+   "title": "Quarry wall — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Benched cut face toward +Z; chain along X every 12 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "35fb381be91a865fe0246ac42ea5f4e2f605c964c12a3b7ff6ca563b14d86bfa",
+   "bytes": 21524,
+   "triangles": 494,
+   "draws": 1,
+   "geometryBytes": 20284,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    10,
+    6.815
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -2.5
+    ],
+    [
+     6,
+     10,
+     4.315
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -2.5
+    ],
+    "max": [
+     6,
+     10,
+     4.315
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -2.5,
+      6,
+      10,
+      2.5
+     ],
+     [
+      -0.9,
+      0,
+      2.9,
+      1.5,
+      1.5,
+      4.3
+     ]
+    ]
+   },
+   "variantOf": "seat-quarry-wall",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-quarry-wall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-ward-horn-medium",
+   "path": "assets/seat/seat-ward-horn-medium.glb",
+   "format": "glb",
+   "title": "Ward horn — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Leaning listening horn; landmark that points at a street or a seat.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "995031c271cb89e8646fead35233198448fa9317f8c1ffa524690bea4f45567a",
+   "bytes": 17204,
+   "triangles": 450,
+   "draws": 3,
+   "geometryBytes": 14460,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3,
+    9,
+    3.2
+   ],
+   "boundsM": [
+    [
+     -1.5,
+     0,
+     -1.5
+    ],
+    [
+     1.5,
+     9,
+     1.7
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "max": [
+     1.5,
+     9,
+     1.7
+    ],
+    "boxes": [
+     [
+      -1.5,
+      0,
+      -1.5,
+      1.5,
+      0.5,
+      1.5
+     ],
+     [
+      -1,
+      0.5,
+      -1,
+      1.1,
+      9,
+      1
+     ]
+    ]
+   },
+   "variantOf": "seat-ward-horn",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-ward-horn remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-crypt-bay-medium",
+   "path": "assets/seat/seat-crypt-bay-medium.glb",
+   "format": "glb",
+   "title": "Holders’ passage — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Vaulted passage with four niches, one empty; chain along Z every 6 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "77a2487cce6aa05084a4ff81a140b3e4f8cfd81ae2a5de5c706d3f84a5ac7d4e",
+   "bytes": 32184,
+   "triangles": 892,
+   "draws": 2,
+   "geometryBytes": 30172,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6,
+    5.3,
+    6
+   ],
+   "boundsM": [
+    [
+     -3,
+     0,
+     -3
+    ],
+    [
+     3,
+     5.3,
+     3
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3,
+     0,
+     -3
+    ],
+    "max": [
+     3,
+     5.3,
+     3
+    ],
+    "boxes": [
+     [
+      -3,
+      0,
+      -3,
+      3,
+      0.2,
+      3
+     ],
+     [
+      -3,
+      0,
+      -3,
+      -2.2,
+      5.3,
+      3
+     ],
+     [
+      2.2,
+      0,
+      -3,
+      3,
+      5.3,
+      3
+     ],
+     [
+      -3,
+      4.9,
+      -3,
+      3,
+      5.3,
+      3
+     ],
+     [
+      -2.2,
+      0,
+      -0.34,
+      -1.88,
+      4.1,
+      0.34
+     ],
+     [
+      1.88,
+      0,
+      -0.34,
+      2.2,
+      4.1,
+      0.34
+     ]
+    ]
+   },
+   "variantOf": "seat-crypt-bay",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-crypt-bay remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-brazier-medium",
+   "path": "assets/seat/seat-brazier-medium.glb",
+   "format": "glb",
+   "title": "Bronze brazier — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Fire bowl for gates, stairs and passages.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "5783db69397eff014d14a1d6125cc8717c9311ce65ed781ff4c961fe12bf5c73",
+   "bytes": 22400,
+   "triangles": 624,
+   "draws": 3,
+   "geometryBytes": 19644,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    1.309,
+    2.12,
+    1.309
+   ],
+   "boundsM": [
+    [
+     -0.654,
+     0,
+     -0.654
+    ],
+    [
+     0.654,
+     2.12,
+     0.654
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -0.654,
+     0,
+     -0.654
+    ],
+    "max": [
+     0.654,
+     2.12,
+     0.654
+    ],
+    "boxes": [
+     [
+      -0.62,
+      0,
+      -0.62,
+      0.62,
+      1.56,
+      0.62
+     ]
+    ]
+   },
+   "variantOf": "seat-brazier",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-brazier remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-ledge-medium",
+   "path": "assets/seat/seat-ledge-medium.glb",
+   "format": "glb",
+   "title": "Quarry ledge — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Solid shelf with its floor at 4 m, level with the quarry stair; chain along X every 12 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "8cf27d6cb58b018217af6cf8e36ad410686877ec43b579206737b740e9e9d89a",
+   "bytes": 26752,
+   "triangles": 630,
+   "draws": 3,
+   "geometryBytes": 24020,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    5.2,
+    8
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -4
+    ],
+    [
+     6,
+     5.2,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -4
+    ],
+    "max": [
+     6,
+     5.2,
+     4
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -4,
+      6,
+      4,
+      4
+     ],
+     [
+      -5.7,
+      4,
+      3.3,
+      -5.1,
+      4.84,
+      3.9
+     ],
+     [
+      5.1,
+      4,
+      3.3,
+      5.7,
+      4.84,
+      3.9
+     ]
+    ]
+   },
+   "variantOf": "seat-ledge",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-ledge remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-stair-medium",
+   "path": "assets/seat/seat-stair-medium.glb",
+   "format": "glb",
+   "title": "Quarry stair — medium detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Fourteen steps up 4 m toward -Z, between battered walls.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "e5fc97da0ddcac76cb13846b112de7069041561175eccd12c2de0adf45d21e78",
+   "bytes": 19928,
+   "triangles": 470,
+   "draws": 3,
+   "geometryBytes": 17180,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.8,
+    5,
+    8.8
+   ],
+   "boundsM": [
+    [
+     -4.4,
+     0,
+     -4
+    ],
+    [
+     4.4,
+     5,
+     4.8
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.4,
+     0,
+     -4
+    ],
+    "max": [
+     4.4,
+     5,
+     4.8
+    ],
+    "boxes": [
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.286,
+      4
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.571,
+      3.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.857,
+      3
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.143,
+      2.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.429,
+      2
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.714,
+      1.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2,
+      1
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.286,
+      0.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.571,
+      0
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.857,
+      -0.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.143,
+      -1
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.429,
+      -1.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.714,
+      -2
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      4,
+      -2.5
+     ],
+     [
+      -3.4,
+      0,
+      -4,
+      3.4,
+      4,
+      -3
+     ],
+     [
+      -4.2,
+      0,
+      -4,
+      -3.4,
+      5,
+      0
+     ],
+     [
+      3.4,
+      0,
+      -4,
+      4.2,
+      5,
+      0
+     ],
+     [
+      -4.4,
+      0,
+      0,
+      -3.4,
+      2.9,
+      4.8
+     ],
+     [
+      3.4,
+      0,
+      0,
+      4.4,
+      2.9,
+      4.8
+     ]
+    ]
+   },
+   "variantOf": "seat-stair",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; seat-stair remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-gate-high",
+   "path": "assets/seat/seat-gate-high.glb",
+   "format": "glb",
+   "title": "Quarry tomb gate — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Monumental way through a cliff or wall; 5.5 m clear along Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "3c8e046475162648d6b381d28ceb713823996fdc27de47d290bca25c4981d881",
+   "bytes": 152424,
+   "triangles": 3840,
+   "draws": 2,
+   "geometryBytes": 150400,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    18.4,
+    15.4,
+    7.269
+   ],
+   "boundsM": [
+    [
+     -9.2,
+     0,
+     -3.019
+    ],
+    [
+     9.2,
+     15.4,
+     4.25
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -9.2,
+     0,
+     -3.019
+    ],
+    "max": [
+     9.2,
+     15.4,
+     4.25
+    ],
+    "boxes": [
+     [
+      -9,
+      0,
+      -3,
+      -2.75,
+      12.3,
+      3
+     ],
+     [
+      2.75,
+      0,
+      -3,
+      9,
+      12.3,
+      3
+     ],
+     [
+      -9.2,
+      9.1,
+      -2.7,
+      9.2,
+      13.4,
+      2.7
+     ],
+     [
+      -5,
+      13.4,
+      -2,
+      5,
+      15.4,
+      2
+     ],
+     [
+      -7.1,
+      0,
+      2.6,
+      -4.9,
+      6.85,
+      4.1
+     ],
+     [
+      4.9,
+      0,
+      2.6,
+      7.1,
+      6.85,
+      4.1
+     ]
+    ]
+   },
+   "variantOf": "seat-gate",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-gate remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-chair-high",
+   "path": "assets/seat/seat-chair-high.glb",
+   "format": "glb",
+   "title": "The listening chair — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "One worn stone seat with four horns and two candles. Faces +Z.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "fa024fb00b9e04c38cda2427cd50ab3477dc3b656aadee4bc83c42907b508990",
+   "bytes": 57260,
+   "triangles": 1924,
+   "draws": 3,
+   "geometryBytes": 54504,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.16,
+    3.785,
+    3.8
+   ],
+   "boundsM": [
+    [
+     -2.08,
+     0,
+     -1.9
+    ],
+    [
+     2.08,
+     3.785,
+     1.9
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.08,
+     0,
+     -1.9
+    ],
+    "max": [
+     2.08,
+     3.785,
+     1.9
+    ],
+    "boxes": [
+     [
+      -1.9,
+      0,
+      -1.9,
+      1.9,
+      0.22,
+      1.9
+     ],
+     [
+      -1.5,
+      0.22,
+      -1.5,
+      1.5,
+      0.44,
+      1.4
+     ],
+     [
+      -1.1,
+      0.44,
+      -1.1,
+      1.1,
+      1.45,
+      0.7
+     ],
+     [
+      -1.05,
+      1.45,
+      -1.1,
+      1.05,
+      3.7,
+      -0.7
+     ]
+    ]
+   },
+   "variantOf": "seat-chair",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-chair remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-quarry-wall-high",
+   "path": "assets/seat/seat-quarry-wall-high.glb",
+   "format": "glb",
+   "title": "Quarry wall — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Benched cut face toward +Z; chain along X every 12 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "23a8a1add9d61daf104edeb41dfa956a5774479b81ce9c9fcfdf2d3fcbeea227",
+   "bytes": 40644,
+   "triangles": 974,
+   "draws": 1,
+   "geometryBytes": 39404,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    10,
+    6.815
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -2.5
+    ],
+    [
+     6,
+     10,
+     4.315
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -2.5
+    ],
+    "max": [
+     6,
+     10,
+     4.315
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -2.5,
+      6,
+      10,
+      2.5
+     ],
+     [
+      -0.9,
+      0,
+      2.9,
+      1.5,
+      1.5,
+      4.3
+     ]
+    ]
+   },
+   "variantOf": "seat-quarry-wall",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-quarry-wall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-ward-horn-high",
+   "path": "assets/seat/seat-ward-horn-high.glb",
+   "format": "glb",
+   "title": "Ward horn — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Leaning listening horn; landmark that points at a street or a seat.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "12899d321bd325af7abe0d9f813312116babca8ef295360a464b62d7cdebc945",
+   "bytes": 27540,
+   "triangles": 858,
+   "draws": 3,
+   "geometryBytes": 24788,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    3,
+    9,
+    3.2
+   ],
+   "boundsM": [
+    [
+     -1.5,
+     0,
+     -1.5
+    ],
+    [
+     1.5,
+     9,
+     1.7
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -1.5,
+     0,
+     -1.5
+    ],
+    "max": [
+     1.5,
+     9,
+     1.7
+    ],
+    "boxes": [
+     [
+      -1.5,
+      0,
+      -1.5,
+      1.5,
+      0.5,
+      1.5
+     ],
+     [
+      -1,
+      0.5,
+      -1,
+      1.1,
+      9,
+      1
+     ]
+    ]
+   },
+   "variantOf": "seat-ward-horn",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-ward-horn remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-crypt-bay-high",
+   "path": "assets/seat/seat-crypt-bay-high.glb",
+   "format": "glb",
+   "title": "Holders’ passage — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Vaulted passage with four niches, one empty; chain along Z every 6 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "89e45b88d80433f35548b6bfd5834c3cf999a439791162aba91b7270612b6bf7",
+   "bytes": 50860,
+   "triangles": 1508,
+   "draws": 2,
+   "geometryBytes": 48848,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    6,
+    5.3,
+    6
+   ],
+   "boundsM": [
+    [
+     -3,
+     0,
+     -3
+    ],
+    [
+     3,
+     5.3,
+     3
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -3,
+     0,
+     -3
+    ],
+    "max": [
+     3,
+     5.3,
+     3
+    ],
+    "boxes": [
+     [
+      -3,
+      0,
+      -3,
+      3,
+      0.2,
+      3
+     ],
+     [
+      -3,
+      0,
+      -3,
+      -2.2,
+      5.3,
+      3
+     ],
+     [
+      2.2,
+      0,
+      -3,
+      3,
+      5.3,
+      3
+     ],
+     [
+      -3,
+      4.9,
+      -3,
+      3,
+      5.3,
+      3
+     ],
+     [
+      -2.2,
+      0,
+      -0.34,
+      -1.88,
+      4.1,
+      0.34
+     ],
+     [
+      1.88,
+      0,
+      -0.34,
+      2.2,
+      4.1,
+      0.34
+     ]
+    ]
+   },
+   "variantOf": "seat-crypt-bay",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-crypt-bay remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-brazier-high",
+   "path": "assets/seat/seat-brazier-high.glb",
+   "format": "glb",
+   "title": "Bronze brazier — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Fire bowl for gates, stairs and passages.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "eefc99c11faef38ff507fa28123ab125f46a4576d3e9254e5d0d16c6aaca7097",
+   "bytes": 40896,
+   "triangles": 1266,
+   "draws": 3,
+   "geometryBytes": 38136,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    1.309,
+    2.12,
+    1.309
+   ],
+   "boundsM": [
+    [
+     -0.654,
+     0,
+     -0.654
+    ],
+    [
+     0.654,
+     2.12,
+     0.654
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -0.654,
+     0,
+     -0.654
+    ],
+    "max": [
+     0.654,
+     2.12,
+     0.654
+    ],
+    "boxes": [
+     [
+      -0.62,
+      0,
+      -0.62,
+      0.62,
+      1.56,
+      0.62
+     ]
+    ]
+   },
+   "variantOf": "seat-brazier",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-brazier remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-ledge-high",
+   "path": "assets/seat/seat-ledge-high.glb",
+   "format": "glb",
+   "title": "Quarry ledge — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Solid shelf with its floor at 4 m, level with the quarry stair; chain along X every 12 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "c59dcbab376cf1e94173d076eed0040efd2b4dce7a303ea3ba34ac7681a1c270",
+   "bytes": 93444,
+   "triangles": 2284,
+   "draws": 3,
+   "geometryBytes": 90704,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    12,
+    5.2,
+    8
+   ],
+   "boundsM": [
+    [
+     -6,
+     0,
+     -4
+    ],
+    [
+     6,
+     5.2,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6,
+     0,
+     -4
+    ],
+    "max": [
+     6,
+     5.2,
+     4
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -4,
+      6,
+      4,
+      4
+     ],
+     [
+      -5.7,
+      4,
+      3.3,
+      -5.1,
+      4.84,
+      3.9
+     ],
+     [
+      5.1,
+      4,
+      3.3,
+      5.7,
+      4.84,
+      3.9
+     ]
+    ]
+   },
+   "variantOf": "seat-ledge",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-ledge remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "seat-stair-high",
+   "path": "assets/seat/seat-stair-high.glb",
+   "format": "glb",
+   "title": "Quarry stair — high detail",
+   "family": "expansion-seat",
+   "facing": "+Z",
+   "use": "Fourteen steps up 4 m toward -Z, between battered walls.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/seat.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/seat.mjs",
+   "sha256": "416be5ce8f19ff96a150b8042d2581b2bd03bcfed197bd20868f3774133d4458",
+   "bytes": 25668,
+   "triangles": 646,
+   "draws": 3,
+   "geometryBytes": 22916,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    8.8,
+    5,
+    8.8
+   ],
+   "boundsM": [
+    [
+     -4.4,
+     0,
+     -4
+    ],
+    [
+     4.4,
+     5,
+     4.8
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -4.4,
+     0,
+     -4
+    ],
+    "max": [
+     4.4,
+     5,
+     4.8
+    ],
+    "boxes": [
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.286,
+      4
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.571,
+      3.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      0.857,
+      3
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.143,
+      2.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.429,
+      2
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      1.714,
+      1.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2,
+      1
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.286,
+      0.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.571,
+      0
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      2.857,
+      -0.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.143,
+      -1
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.429,
+      -1.5
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      3.714,
+      -2
+     ],
+     [
+      -3.4,
+      0,
+      -3,
+      3.4,
+      4,
+      -2.5
+     ],
+     [
+      -3.4,
+      0,
+      -4,
+      3.4,
+      4,
+      -3
+     ],
+     [
+      -4.2,
+      0,
+      -4,
+      -3.4,
+      5,
+      0
+     ],
+     [
+      3.4,
+      0,
+      -4,
+      4.2,
+      5,
+      0
+     ],
+     [
+      -4.4,
+      0,
+      0,
+      -3.4,
+      2.9,
+      4.8
+     ],
+     [
+      3.4,
+      0,
+      0,
+      4.4,
+      2.9,
+      4.8
+     ]
+    ]
+   },
+   "variantOf": "seat-stair",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; seat-stair remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  }
+ ]
+}

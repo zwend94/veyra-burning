@@ -1,0 +1,1713 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "up": "+Y",
+ "assets": [
+  {
+   "id": "lesson-ring",
+   "path": "assets/lesson/lesson-ring.glb",
+   "format": "glb",
+   "title": "Practice ring quarter",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Quarter of a seated ring round a 14 m floor; four, turned by quarter turns, close it.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "9b7f4d10884b198eb5959ef856df25b6f7800e42940b678da4049970f39ac0b0",
+   "bytes": 19144,
+   "triangles": 436,
+   "draws": 2,
+   "geometryBytes": 17136,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13,
+    4.95,
+    13
+   ],
+   "boundsM": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     13,
+     4.95,
+     13
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     0,
+     0,
+     0
+    ],
+    "max": [
+     13,
+     4.95,
+     13
+    ],
+    "boxes": [
+     [
+      6.9,
+      0,
+      0,
+      13,
+      2.9,
+      6.5
+     ],
+     [
+      0,
+      0,
+      6.9,
+      6.5,
+      2.9,
+      13
+     ],
+     [
+      5,
+      0,
+      5,
+      9.2,
+      1.6,
+      9.2
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-hall",
+   "path": "assets/lesson/lesson-hall.glb",
+   "format": "glb",
+   "title": "Teaching hall bay",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Hall bay with a light slot; chain along Z every 8 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "6caaa38a1e69870a2e2fb72f7f2b6f56338424bc5c034a29f56ce6e845d18fb4",
+   "bytes": 30756,
+   "triangles": 682,
+   "draws": 3,
+   "geometryBytes": 28032,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13.8,
+    9.008,
+    8
+   ],
+   "boundsM": [
+    [
+     -6.9,
+     0,
+     -4
+    ],
+    [
+     6.9,
+     9.008,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.9,
+     0,
+     -4
+    ],
+    "max": [
+     6.9,
+     9.008,
+     4
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -4,
+      6,
+      0.25,
+      4
+     ],
+     [
+      -6.9,
+      0,
+      -4,
+      -4.8,
+      6.8,
+      4
+     ],
+     [
+      4.8,
+      0,
+      -4,
+      6.9,
+      6.8,
+      4
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-chimes",
+   "path": "assets/lesson/lesson-chimes.glb",
+   "format": "glb",
+   "title": "Listening chimes",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Nine hanging stones and a beater: a practice stand.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "e7c70bac6d65bbdde4fb684c23aba71a202295dbbb687b1bc4cc5960cbcddbc8",
+   "bytes": 25392,
+   "triangles": 643,
+   "draws": 2,
+   "geometryBytes": 23438,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    5.3,
+    3.6,
+    1.19
+   ],
+   "boundsM": [
+    [
+     -2.65,
+     0,
+     -0.5
+    ],
+    [
+     2.65,
+     3.6,
+     0.69
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.65,
+     0,
+     -0.5
+    ],
+    "max": [
+     2.65,
+     3.6,
+     0.69
+    ],
+    "boxes": [
+     [
+      -2.65,
+      0,
+      -0.5,
+      2.65,
+      1.2,
+      0.5
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-archive-stack",
+   "path": "assets/lesson/lesson-archive-stack.glb",
+   "format": "glb",
+   "title": "Archive stack",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Two-sided shelf of jars, slates and leaves; line them up 2.4 m apart.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "fe21376cae0d3516b762b03b7bd4f7b79a2bdbd961d984a86408e81c1fb0c687",
+   "bytes": 45160,
+   "triangles": 998,
+   "draws": 3,
+   "geometryBytes": 42408,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.3,
+    4.14,
+    1.77
+   ],
+   "boundsM": [
+    [
+     -2.15,
+     0,
+     -0.62
+    ],
+    [
+     2.15,
+     4.14,
+     1.15
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.15,
+     0,
+     -0.62
+    ],
+    "max": [
+     2.15,
+     4.14,
+     1.15
+    ],
+    "boxes": [
+     [
+      -2.15,
+      0,
+      -0.62,
+      2.15,
+      4.14,
+      0.62
+     ],
+     [
+      0.9,
+      0,
+      0.6,
+      1.5,
+      3.6,
+      1.15
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-cloister",
+   "path": "assets/lesson/lesson-cloister.glb",
+   "format": "glb",
+   "title": "Cloister bay",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Covered walk, open to +Z; chain along X every 4 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "4557b81b4d957b2e1a6595ec327bf85f234e4e353dce506a2e5d2281b8d1c2a7",
+   "bytes": 15940,
+   "triangles": 344,
+   "draws": 1,
+   "geometryBytes": 14704,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4,
+    4.95,
+    4.321
+   ],
+   "boundsM": [
+    [
+     -2,
+     0,
+     -2.15
+    ],
+    [
+     2,
+     4.95,
+     2.171
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2,
+     0,
+     -2.15
+    ],
+    "max": [
+     2,
+     4.95,
+     2.171
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -2,
+      2,
+      0.3,
+      2
+     ],
+     [
+      -2,
+      0.3,
+      -2,
+      2,
+      4.9,
+      -1.6
+     ],
+     [
+      -2,
+      0.3,
+      1.45,
+      -1.55,
+      4,
+      1.95
+     ],
+     [
+      1.55,
+      0.3,
+      1.45,
+      2,
+      4,
+      1.95
+     ],
+     [
+      -1.5,
+      0.3,
+      -1.45,
+      1.5,
+      0.74,
+      -1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-causeway",
+   "path": "assets/lesson/lesson-causeway.glb",
+   "format": "glb",
+   "title": "Stone causeway",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Raised path over water or bog, deck at 1 m; chain along Z every 8 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "4a6b020344f7bd0a202cf67707d539d11a09ba4a1e0ede28fbc69952fb3d2a8d",
+   "bytes": 13800,
+   "triangles": 298,
+   "draws": 2,
+   "geometryBytes": 11788,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.449,
+    2.4,
+    8
+   ],
+   "boundsM": [
+    [
+     -2.349,
+     0,
+     -4
+    ],
+    [
+     2.1,
+     2.4,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.349,
+     0,
+     -4
+    ],
+    "max": [
+     2.1,
+     2.4,
+     4
+    ],
+    "boxes": [
+     [
+      -2.1,
+      0,
+      -4,
+      2.1,
+      1,
+      4
+     ],
+     [
+      -2.1,
+      1,
+      -4,
+      -1.74,
+      1.3,
+      4
+     ],
+     [
+      1.74,
+      1,
+      -4,
+      2.1,
+      1.3,
+      4
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-rain-tree",
+   "path": "assets/lesson/lesson-rain-tree.glb",
+   "format": "glb",
+   "title": "Rain tree",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Old shade tree with roots over dressed stone; centre of a court.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "8c36f5c14439a602bac0226d2b1e4a51c71f8a7b38d7345c5036c8863b9a3aee",
+   "bytes": 61108,
+   "triangles": 1376,
+   "draws": 1,
+   "geometryBytes": 59836,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    9.724,
+    10.253,
+    9.499
+   ],
+   "boundsM": [
+    [
+     -5.011,
+     0,
+     -4.926
+    ],
+    [
+     4.713,
+     10.253,
+     4.573
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.011,
+     0,
+     -4.926
+    ],
+    "max": [
+     4.713,
+     10.253,
+     4.573
+    ],
+    "boxes": [
+     [
+      -1,
+      0,
+      -1,
+      1,
+      6,
+      1
+     ]
+    ]
+   },
+   "qualityTier": 0,
+   "lod": "Canonical model for phones and distance",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-ring-medium",
+   "path": "assets/lesson/lesson-ring-medium.glb",
+   "format": "glb",
+   "title": "Practice ring quarter — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Quarter of a seated ring round a 14 m floor; four, turned by quarter turns, close it.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "63422747d3728cf18bacc1b192274df2719591c69dce58e4c56a216fb20467c6",
+   "bytes": 34112,
+   "triangles": 842,
+   "draws": 2,
+   "geometryBytes": 32092,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13,
+    4.95,
+    13
+   ],
+   "boundsM": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     13,
+     4.95,
+     13
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     0,
+     0,
+     0
+    ],
+    "max": [
+     13,
+     4.95,
+     13
+    ],
+    "boxes": [
+     [
+      6.9,
+      0,
+      0,
+      13,
+      2.9,
+      6.5
+     ],
+     [
+      0,
+      0,
+      6.9,
+      6.5,
+      2.9,
+      13
+     ],
+     [
+      5,
+      0,
+      5,
+      9.2,
+      1.6,
+      9.2
+     ]
+    ]
+   },
+   "variantOf": "lesson-ring",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-ring remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-hall-medium",
+   "path": "assets/lesson/lesson-hall-medium.glb",
+   "format": "glb",
+   "title": "Teaching hall bay — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Hall bay with a light slot; chain along Z every 8 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "4ab05944a7d4f8c8c1971d1336f7bc589f330bc499badd3ca28888a28e399f90",
+   "bytes": 51284,
+   "triangles": 1278,
+   "draws": 3,
+   "geometryBytes": 48548,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13.8,
+    9.008,
+    8
+   ],
+   "boundsM": [
+    [
+     -6.9,
+     0,
+     -4
+    ],
+    [
+     6.9,
+     9.008,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.9,
+     0,
+     -4
+    ],
+    "max": [
+     6.9,
+     9.008,
+     4
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -4,
+      6,
+      0.25,
+      4
+     ],
+     [
+      -6.9,
+      0,
+      -4,
+      -4.8,
+      6.8,
+      4
+     ],
+     [
+      4.8,
+      0,
+      -4,
+      6.9,
+      6.8,
+      4
+     ]
+    ]
+   },
+   "variantOf": "lesson-hall",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-hall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-chimes-medium",
+   "path": "assets/lesson/lesson-chimes-medium.glb",
+   "format": "glb",
+   "title": "Listening chimes — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Nine hanging stones and a beater: a practice stand.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "5fea605d6e57262ef9fc095becafa0c071802c08ab690e43bf3cdbb621aa827f",
+   "bytes": 38196,
+   "triangles": 1056,
+   "draws": 2,
+   "geometryBytes": 36236,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    5.3,
+    3.6,
+    1.19
+   ],
+   "boundsM": [
+    [
+     -2.65,
+     0,
+     -0.5
+    ],
+    [
+     2.65,
+     3.6,
+     0.69
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.65,
+     0,
+     -0.5
+    ],
+    "max": [
+     2.65,
+     3.6,
+     0.69
+    ],
+    "boxes": [
+     [
+      -2.65,
+      0,
+      -0.5,
+      2.65,
+      1.2,
+      0.5
+     ]
+    ]
+   },
+   "variantOf": "lesson-chimes",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-chimes remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-archive-stack-medium",
+   "path": "assets/lesson/lesson-archive-stack-medium.glb",
+   "format": "glb",
+   "title": "Archive stack — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Two-sided shelf of jars, slates and leaves; line them up 2.4 m apart.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "9533e4cd65bb5e6719f10fcc024046608b9ce9fd401b7b6ff3499918704a8820",
+   "bytes": 91040,
+   "triangles": 2290,
+   "draws": 3,
+   "geometryBytes": 88280,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.3,
+    4.14,
+    1.77
+   ],
+   "boundsM": [
+    [
+     -2.15,
+     0,
+     -0.62
+    ],
+    [
+     2.15,
+     4.14,
+     1.15
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.15,
+     0,
+     -0.62
+    ],
+    "max": [
+     2.15,
+     4.14,
+     1.15
+    ],
+    "boxes": [
+     [
+      -2.15,
+      0,
+      -0.62,
+      2.15,
+      4.14,
+      0.62
+     ],
+     [
+      0.9,
+      0,
+      0.6,
+      1.5,
+      3.6,
+      1.15
+     ]
+    ]
+   },
+   "variantOf": "lesson-archive-stack",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-archive-stack remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-cloister-medium",
+   "path": "assets/lesson/lesson-cloister-medium.glb",
+   "format": "glb",
+   "title": "Cloister bay — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Covered walk, open to +Z; chain along X every 4 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "24e14129ec1e2713158cec70b1ca1d39a5fc566cd0cee2cd364523f49c8f956c",
+   "bytes": 22548,
+   "triangles": 544,
+   "draws": 1,
+   "geometryBytes": 21304,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4,
+    4.95,
+    4.321
+   ],
+   "boundsM": [
+    [
+     -2,
+     0,
+     -2.15
+    ],
+    [
+     2,
+     4.95,
+     2.171
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2,
+     0,
+     -2.15
+    ],
+    "max": [
+     2,
+     4.95,
+     2.171
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -2,
+      2,
+      0.3,
+      2
+     ],
+     [
+      -2,
+      0.3,
+      -2,
+      2,
+      4.9,
+      -1.6
+     ],
+     [
+      -2,
+      0.3,
+      1.45,
+      -1.55,
+      4,
+      1.95
+     ],
+     [
+      1.55,
+      0.3,
+      1.45,
+      2,
+      4,
+      1.95
+     ],
+     [
+      -1.5,
+      0.3,
+      -1.45,
+      1.5,
+      0.74,
+      -1
+     ]
+    ]
+   },
+   "variantOf": "lesson-cloister",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-cloister remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-causeway-medium",
+   "path": "assets/lesson/lesson-causeway-medium.glb",
+   "format": "glb",
+   "title": "Stone causeway — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Raised path over water or bog, deck at 1 m; chain along Z every 8 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "0d6dfb94db22953643d01492849913cc3831f6dec24cf86a3e1364cc8c90f87c",
+   "bytes": 27756,
+   "triangles": 718,
+   "draws": 2,
+   "geometryBytes": 25728,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.449,
+    2.4,
+    8
+   ],
+   "boundsM": [
+    [
+     -2.349,
+     0,
+     -4
+    ],
+    [
+     2.1,
+     2.4,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.349,
+     0,
+     -4
+    ],
+    "max": [
+     2.1,
+     2.4,
+     4
+    ],
+    "boxes": [
+     [
+      -2.1,
+      0,
+      -4,
+      2.1,
+      1,
+      4
+     ],
+     [
+      -2.1,
+      1,
+      -4,
+      -1.74,
+      1.3,
+      4
+     ],
+     [
+      1.74,
+      1,
+      -4,
+      2.1,
+      1.3,
+      4
+     ]
+    ]
+   },
+   "variantOf": "lesson-causeway",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-causeway remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-rain-tree-medium",
+   "path": "assets/lesson/lesson-rain-tree-medium.glb",
+   "format": "glb",
+   "title": "Rain tree — medium detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Old shade tree with roots over dressed stone; centre of a court.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "ef288eee062c76092a2f0479cee736b0f3035b07197d2d9548993f44849bbe17",
+   "bytes": 103644,
+   "triangles": 2570,
+   "draws": 1,
+   "geometryBytes": 102360,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    9.724,
+    10.253,
+    9.499
+   ],
+   "boundsM": [
+    [
+     -5.011,
+     0,
+     -4.926
+    ],
+    [
+     4.713,
+     10.253,
+     4.573
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.011,
+     0,
+     -4.926
+    ],
+    "max": [
+     4.713,
+     10.253,
+     4.573
+    ],
+    "boxes": [
+     [
+      -1,
+      0,
+      -1,
+      1,
+      6,
+      1
+     ]
+    ]
+   },
+   "variantOf": "lesson-rain-tree",
+   "qualityTier": 1,
+   "lod": "Near-field quality 1 variant; lesson-rain-tree remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-ring-high",
+   "path": "assets/lesson/lesson-ring-high.glb",
+   "format": "glb",
+   "title": "Practice ring quarter — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Quarter of a seated ring round a 14 m floor; four, turned by quarter turns, close it.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "9a50d33ed86c7d9f43c27b4c9d58b005bc9c7584048a690dc6806ec5d3974606",
+   "bytes": 53920,
+   "triangles": 1460,
+   "draws": 2,
+   "geometryBytes": 51900,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13,
+    4.95,
+    13
+   ],
+   "boundsM": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     13,
+     4.95,
+     13
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     0,
+     0,
+     0
+    ],
+    "max": [
+     13,
+     4.95,
+     13
+    ],
+    "boxes": [
+     [
+      6.9,
+      0,
+      0,
+      13,
+      2.9,
+      6.5
+     ],
+     [
+      0,
+      0,
+      6.9,
+      6.5,
+      2.9,
+      13
+     ],
+     [
+      5,
+      0,
+      5,
+      9.2,
+      1.6,
+      9.2
+     ]
+    ]
+   },
+   "variantOf": "lesson-ring",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-ring remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-hall-high",
+   "path": "assets/lesson/lesson-hall-high.glb",
+   "format": "glb",
+   "title": "Teaching hall bay — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Hall bay with a light slot; chain along Z every 8 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "bb20a60c96afda3a2a59dd6140cd51f0b8edcb6c81c87ea725fd372545007073",
+   "bytes": 176844,
+   "triangles": 4270,
+   "draws": 3,
+   "geometryBytes": 174100,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    13.8,
+    9.008,
+    8
+   ],
+   "boundsM": [
+    [
+     -6.9,
+     0,
+     -4
+    ],
+    [
+     6.9,
+     9.008,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -6.9,
+     0,
+     -4
+    ],
+    "max": [
+     6.9,
+     9.008,
+     4
+    ],
+    "boxes": [
+     [
+      -6,
+      0,
+      -4,
+      6,
+      0.25,
+      4
+     ],
+     [
+      -6.9,
+      0,
+      -4,
+      -4.8,
+      6.8,
+      4
+     ],
+     [
+      4.8,
+      0,
+      -4,
+      6.9,
+      6.8,
+      4
+     ]
+    ]
+   },
+   "variantOf": "lesson-hall",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-hall remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-chimes-high",
+   "path": "assets/lesson/lesson-chimes-high.glb",
+   "format": "glb",
+   "title": "Listening chimes — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Nine hanging stones and a beater: a practice stand.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "5fb917d7ccf86c6eb9723030d2b1d2422aeec2aa9f044bab832e915b35635814",
+   "bytes": 71240,
+   "triangles": 2320,
+   "draws": 2,
+   "geometryBytes": 69280,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    5.3,
+    3.6,
+    1.19
+   ],
+   "boundsM": [
+    [
+     -2.65,
+     0,
+     -0.5
+    ],
+    [
+     2.65,
+     3.6,
+     0.69
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.65,
+     0,
+     -0.5
+    ],
+    "max": [
+     2.65,
+     3.6,
+     0.69
+    ],
+    "boxes": [
+     [
+      -2.65,
+      0,
+      -0.5,
+      2.65,
+      1.2,
+      0.5
+     ]
+    ]
+   },
+   "variantOf": "lesson-chimes",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-chimes remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-archive-stack-high",
+   "path": "assets/lesson/lesson-archive-stack-high.glb",
+   "format": "glb",
+   "title": "Archive stack — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Two-sided shelf of jars, slates and leaves; line them up 2.4 m apart.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "b71d6bbce017dfa0cb8f2aca73c6af255156af2b064e12ceab75ea91be49d9e1",
+   "bytes": 216808,
+   "triangles": 6014,
+   "draws": 3,
+   "geometryBytes": 214044,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.3,
+    4.14,
+    1.77
+   ],
+   "boundsM": [
+    [
+     -2.15,
+     0,
+     -0.62
+    ],
+    [
+     2.15,
+     4.14,
+     1.15
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "interior",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.15,
+     0,
+     -0.62
+    ],
+    "max": [
+     2.15,
+     4.14,
+     1.15
+    ],
+    "boxes": [
+     [
+      -2.15,
+      0,
+      -0.62,
+      2.15,
+      4.14,
+      0.62
+     ],
+     [
+      0.9,
+      0,
+      0.6,
+      1.5,
+      3.6,
+      1.15
+     ]
+    ]
+   },
+   "variantOf": "lesson-archive-stack",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-archive-stack remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-cloister-high",
+   "path": "assets/lesson/lesson-cloister-high.glb",
+   "format": "glb",
+   "title": "Cloister bay — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Covered walk, open to +Z; chain along X every 4 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "b332c90377f42b78c4ffd6172d4fd8c6b4e71be3d27849389cde2f8955490a72",
+   "bytes": 52528,
+   "triangles": 1294,
+   "draws": 1,
+   "geometryBytes": 51284,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4,
+    4.95,
+    4.321
+   ],
+   "boundsM": [
+    [
+     -2,
+     0,
+     -2.15
+    ],
+    [
+     2,
+     4.95,
+     2.171
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2,
+     0,
+     -2.15
+    ],
+    "max": [
+     2,
+     4.95,
+     2.171
+    ],
+    "boxes": [
+     [
+      -2,
+      0,
+      -2,
+      2,
+      0.3,
+      2
+     ],
+     [
+      -2,
+      0.3,
+      -2,
+      2,
+      4.9,
+      -1.6
+     ],
+     [
+      -2,
+      0.3,
+      1.45,
+      -1.55,
+      4,
+      1.95
+     ],
+     [
+      1.55,
+      0.3,
+      1.45,
+      2,
+      4,
+      1.95
+     ],
+     [
+      -1.5,
+      0.3,
+      -1.45,
+      1.5,
+      0.74,
+      -1
+     ]
+    ]
+   },
+   "variantOf": "lesson-cloister",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-cloister remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-causeway-high",
+   "path": "assets/lesson/lesson-causeway-high.glb",
+   "format": "glb",
+   "title": "Stone causeway — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Raised path over water or bog, deck at 1 m; chain along Z every 8 m.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "963d275bab681a65feedf973f5031b2a3312c66c020a635d63145c7dca8c2644",
+   "bytes": 59880,
+   "triangles": 1576,
+   "draws": 2,
+   "geometryBytes": 57856,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    4.449,
+    2.4,
+    8
+   ],
+   "boundsM": [
+    [
+     -2.349,
+     0,
+     -4
+    ],
+    [
+     2.1,
+     2.4,
+     4
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -2.349,
+     0,
+     -4
+    ],
+    "max": [
+     2.1,
+     2.4,
+     4
+    ],
+    "boxes": [
+     [
+      -2.1,
+      0,
+      -4,
+      2.1,
+      1,
+      4
+     ],
+     [
+      -2.1,
+      1,
+      -4,
+      -1.74,
+      1.3,
+      4
+     ],
+     [
+      1.74,
+      1,
+      -4,
+      2.1,
+      1.3,
+      4
+     ]
+    ]
+   },
+   "variantOf": "lesson-causeway",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-causeway remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  },
+  {
+   "id": "lesson-rain-tree-high",
+   "path": "assets/lesson/lesson-rain-tree-high.glb",
+   "format": "glb",
+   "title": "Rain tree — high detail",
+   "family": "expansion-lesson",
+   "facing": "+Z",
+   "use": "Old shade tree with roots over dressed stone; centre of a court.",
+   "creator": "Veyra Burning contributors",
+   "license": "Apache-2.0",
+   "attribution": "Project LICENSE applies; no separate third-party credit.",
+   "source": "tools/expansion/recipes/lesson.mjs",
+   "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/expansion/recipes/lesson.mjs",
+   "sha256": "6ee749b4f65dc75e8466e4bddf0126a13023b7e92965d21296f243327ac2a394",
+   "bytes": 209388,
+   "triangles": 5427,
+   "draws": 1,
+   "geometryBytes": 208102,
+   "textureBytes": 0,
+   "textureSize": 0,
+   "dimensionsM": [
+    9.724,
+    10.253,
+    9.499
+   ],
+   "boundsM": [
+    [
+     -5.011,
+     0,
+     -4.926
+    ],
+    [
+     4.713,
+     10.253,
+     4.573
+    ]
+   ],
+   "animations": [],
+   "profile": "gltf2",
+   "category": "building",
+   "collision": {
+    "type": "box",
+    "min": [
+     -5.011,
+     0,
+     -4.926
+    ],
+    "max": [
+     4.713,
+     10.253,
+     4.573
+    ],
+    "boxes": [
+     [
+      -1,
+      0,
+      -1,
+      1,
+      6,
+      1
+     ]
+    ]
+   },
+   "variantOf": "lesson-rain-tree",
+   "qualityTier": 2,
+   "lod": "Near-field quality 2 variant; lesson-rain-tree remains canonical",
+   "optimization": "One recipe, three tiers in one envelope; baked occlusion and wear in vertex colour; quantised attributes; no textures.",
+   "status": "dormant: not registered with the game, not placed in any world"
+  }
+ ]
+}
