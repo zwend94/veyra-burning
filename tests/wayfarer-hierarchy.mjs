@@ -7,6 +7,7 @@ const { WAYFARER_TOPICS,WAYFARER_PREF_KEY,wayfarerTopic,wayfarerInScope,wayfarer
 const { VEH }=await imp('ships.js'),{ TIER_GROUND,TIER_FLIGHT }=await imp('vehicle-tiers.js'),{ ITEMS,DEFS,TREES }=await imp('rpg.js'),{ merchants }=await imp('merchants.js');
 for(const name of ['kharuun.js','elyndra.js','chandra.js','habes.js'])await imp(name);
 const flags=Object.freeze({}), context={flags,story:0,zone:'city',owned:['kestrel'],vehicles:VEH,items:{...DEFS,...ITEMS},merchants:merchants(),skills:Object.fromEntries(Object.values(TREES).flat().map(q=>[q.id,q])),discoveries:[]};
+const { BOOKS,kindOf }=await imp('saga-books.js'),{ KINDS }=await imp('convergence-state.js');
 const saved=JSON.stringify(context.flags),rows=codexEntries(context),paths=new Set(WAYFARER_TOPICS.flatMap(t=>t.children.map(c=>t.id+'/'+c.id)));
 assert.deepEqual(WAYFARER_TOPICS.map(t=>t.label),['Getting Started','Planetary Exploration','Starships and Vehicles','Fleet Command','Combat','Missions and Campaigns','Economy','Character Progression','Galactic Lore']);
 const counted=new Set();for(const topic of WAYFARER_TOPICS){
@@ -31,6 +32,13 @@ assert.ok(related.some(r=>r.id==='guide:flight'));assert.ok(related.some(r=>r.id
 assert.ok(wayfarerRelated(get('guide:flight'),rows).some(r=>r.id==='guide:start'));
 assert.ok(queryWayfarerCodex({query:'throttle',context}).some(r=>r.id==='guide:flight'));
 assert.equal(queryWayfarerCodex({query:'this-undisclosed-garbage-98123',context}).length,0);
+const book=BOOKS.find(b=>b.id==='lanterns'),chapter=kindOf(book.id,0),campaign='campaign:'+book.id,opened={...context,flags:{convergence:{v:1,done:KINDS}}};
+assert.equal(get(campaign).status,'locked');
+assert.ok(!queryWayfarerCodex({query:book.giver,context}).some(r=>r.id===campaign),'locked giver cannot leak through search');
+assert.ok(!queryWayfarerCodex({query:book.chapters[0].title,context}).some(r=>r.id==='mission:'+chapter),'sealed chapter title cannot be found');
+assert.ok(queryWayfarerCodex({query:book.giver,context:opened}).some(r=>r.id===campaign&&r.status==='available'),'opened campaign retains giver search');
+assert.ok(queryWayfarerCodex({query:book.chapters[0].title,context:opened}).some(r=>r.id==='mission:'+chapter&&r.status==='available'),'opened chapter title becomes findable');
+assert.equal(wayfarerTopic({id:'mission:other-campaign',category:'missions',progress:'locked',tags:'independent local campaign'}),'missions-campaigns/mission-journal');
 assert.equal(WAYFARER_PREF_KEY,'vb.wayfarer-navigation.v1');
 assert.equal(validWayfarerScope('fleet-command/orders'),true);assert.equal(validWayfarerScope('fleet-command/secret'),false);
 assert.deepEqual(readWayfarerPreference(null),{expanded:['getting-started'],scope:'all',contents:true});
