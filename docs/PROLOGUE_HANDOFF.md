@@ -37,6 +37,8 @@ The checklist covers all authored high-level guide IDs; engineering, accessibili
 
 Phase IV historical Hush rehearsal (#661) adds real borrowed Pull/Push displacement (≥0.6m against a living original relay attacker), optional checkpoint, retry/Continue/Skip and no permanent unlock. Real staged desktop/touch and native verification passed. See QA; this is not comprehensive Hush or full-fresh-play acceptance.
 
+Optional historical ground transport (#665): actual borrowed ownerless Dustrunner boarding, native driving and safe stopped exit, explicit unavailable-route alternative, Retry/Continue/Skip cleanup and no permanent ground records. Staged ordinary desktop/touch and native pass. Surface vehicle breadth remains partial.
+
 ## 2027-01-01 capital Wayfarer practice candidate
 
 Four additional optional post-prologue lessons use the existing physical archive and actual ordinary capital ship controls: choose a new valid deck-plan destination, take the helm at the captain’s chair, safely relinquish the helm on the same walkable bridge, and complete a real interplanetary passage carrying the selected owned shuttle. The passage uses the existing fleet store cost; neither practice nor its receipt creates ownership, items, credit, XP or any permanent progression. These are optional real-campaign exercises for advanced mechanics, not new historical combat scenes. Historical stores, crew, equipment, fleet and the original twelve checkpoints are unchanged. The historical flagship remains a local record and uses its existing physical briefing/lift/launch sequence; no permanent capital ownership or orders can leak into it.

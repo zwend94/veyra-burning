@@ -2,7 +2,8 @@
 import { G, V3, Kit } from './core.js';
 import { roots, addProvider } from './world.js';
 import { height } from './khland.js';
-import { P } from './player.js';
+import { P, makeRover, enterRover, exitRover, hardFoot, removeVehicle } from './player.js';
+import { groundFor, validGroundParking } from './ground.js';
 import { ui } from './ui.js';
 import { makePerson, animatePerson, disposeHeroBlade, LOOKS } from './people.js';
 import { device } from './hints.js';
@@ -12,7 +13,7 @@ import { aimKeyLabel } from './input.js';
 import { on as onCombatEvent } from './combat-events.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -37,6 +38,7 @@ const TEXT = {
   reliefDeliver: ['Deliver the supplies to the relay.', 'Carry the sealed medical pack to the relay handover point. This is borrowed historical cargo, not campaign inventory.', 'Use', 'E', 'X', 'act'],
   reliefDodge: ['Practise a defensive dash.', 'Move across the open sand and dodge at least a metre. Use the ordinary dash control while facing clear ground.', 'Left thumb + More → Down', 'W A S D + C', 'Left stick + B', 'down'],
   reliefGuard: ['Raise the borrowed stillblade guard.', 'Equip Mara’s ribbon if needed, then hold the guard stance steadily. This is a practice stance, not a blocked attack.', 'Swap if needed · Hold Aim', 'Q if needed · Hold keyboard aim / right mouse', 'LB if needed · Hold LT', 'aim missile'],
+  reliefRover: ['Bring the borrowed Dustrunner to the relay.', 'Board the marked relief runabout. Drive toward the marked unloading flats, slow down and dismount safely. This historical vehicle is not yours to keep.', 'Use · Left thumb · Speed slider', 'E · W/S · A/D', 'X · Left stick', 'act'],
   reliefPull: ['Draw the relay raider closer with Pull.', 'Face a marked relay attacker within reach. Borrow the quiet to draw that enemy toward you; an empty gesture will not count.', 'More → Pull', 'R', 'Right stick click', 'pull'],
   reliefPush: ['Move a relay attacker back with Push.', 'Face a living marked attacker. Push it back to make space, then clear the relay. Stay away from the wall.', 'More → Push', 'F', 'Y', 'push'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
@@ -52,10 +54,10 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0, footwork=null, hushWitness=null, stopHushWitness=null;
+  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0, footwork=null, hushWitness=null, stopHushWitness=null, rover=null, roverRoute=null, roverDriven=false;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
-    shipboard?.dispose(); shipboard = null; footwork=null; stopHushWitness?.(); stopHushWitness=null; hushWitness=null;
+    shipboard?.dispose(); shipboard = null; footwork=null; stopHushWitness?.(); stopHushWitness=null; hushWitness=null; releaseBorrowedRover();
     duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
@@ -141,6 +143,43 @@ export function createPrologue(engine) {
     if(displacement>=.6) return stage==='reliefPull'?'enemyPulled':'enemyPushed';
     return null;
   }
+  // One ownerless relief runabout, built and driven by the existing native
+  // Kharuun ground-vehicle controller. No permanent parking record or yard.
+  function releaseBorrowedRover() {
+    const v=rover; rover=null;roverRoute=null;roverDriven=false;
+    if(!v)return;
+    if(G.veh===v) { if(P.rig.parent===v.group)G.sceneAdd(P.rig);hardFoot(); }
+    removeVehicle(v);
+  }
+  function setupBorrowedRover() {
+    if(rover)return;
+    const def=groundFor('kharuun','rover');if(!def)return;
+    const pose=(x,z)=>ground([x,z]).add(V3(0,def.spec.rest,0));
+    // Use existing support and actual mounted colliders (including the
+    // landed Finch and relay crates), not a hard-coded clear-route claim.
+    for(const x of [28,32,36,40]){
+      const start=pose(x,112),end=pose(x,92);
+      if(!Array.from({length:21},(_,i)=>pose(x,112-i)).every(p=>validGroundParking(def,'kharuun',{pos:p.toArray(),yaw:0})))continue;
+      rover=makeRover(start,0);rover.prologue=true;roverRoute={start,end};roverDriven=false;return;
+    }
+  }
+  function roverInteraction() {
+    if(stage!==TRANSPORT_STAGE||G.zone!=='kharuun'||!P.alive||G.crossing)return null;
+    if(!rover){
+      if(G.mode!=='foot'||P.pos.distanceTo(ground(TALLY))>3.6)return null;
+      return {t:'Continue without rover rehearsal',f:()=>{if(stage===TRANSPORT_STAGE&&!rover&&G.mode==='foot'&&P.alive&&P.pos.distanceTo(ground(TALLY))<=3.6)check('roverUnavailable');}};
+    }
+    const v=rover;
+    if(G.mode==='drive'&&G.veh===v)return {t:'Get out',f(){
+      if(stage!==TRANSPORT_STAGE||rover!==v||G.veh!==v||!P.alive)return;
+      const atDestination=roverDriven&&Math.hypot(v.pos.x-roverRoute.end.x,v.pos.z-roverRoute.end.z)<=6&&v.vel.length()<=3;
+      exitRover();
+      if(atDestination&&G.mode==='foot'&&G.veh===null&&v.parked&&P.alive&&P.pos.distanceTo(v.pos)<10)check('roverDelivered');
+    }};
+    const boardNear=()=>G.mode==='foot'&&v.parked&&Math.hypot(P.pos.x-v.pos.x,P.pos.z-v.pos.z)<=v.D.r*.6+2.6&&Math.abs(P.body.p.y-v.pos.y)<=3.2;
+    if(boardNear())return {t:'Board borrowed Dustrunner',f(){if(stage===TRANSPORT_STAGE&&rover===v&&P.alive&&boardNear())enterRover(v);}};
+    return null;
+  }
   function spawnRelayDefense() {
     if(targets.length) return;
     const points = [[10, 90], [36, 94]].map(ground);
@@ -188,6 +227,8 @@ export function createPrologue(engine) {
       radio(GUIDE, 'Ivo, before we draw their attention, take one step out of danger. Dash across the clear sand; keep away from the relay and the crates.');
     } else if(stage==='reliefGuard'){
       radio(GUIDE, 'Good. Now lift my ribbon and hold the guard. Keep steady. That is a stance; when the shooting starts, timing will matter.');
+    } else if (stage === TRANSPORT_STAGE) {
+      setupBorrowedRover(); radio(GUIDE, rover ? 'Ivo, bring the relief runabout forward. Board, drive to the marked unloading flats and stop before getting out.' : 'The runabout cannot reach these flats safely. Leave it and keep the tally open.');
     } else if (stage === 'reliefPull') {
       spawnRelayDefense(); radio(GUIDE, 'Two attackers. Use that borrowed quiet to draw one out of position. Face it and pull.');
     } else if (stage === 'reliefPush') {
@@ -230,6 +271,7 @@ export function createPrologue(engine) {
     // interactive launch cue. The relay completion similarly owns a closed cut.
     if (next === 'flight' || next === 'debrief' || (isShipboardStage(next) && !shipboard)) return start(next);
     if(isShipboardStage(next)) { stage=next; promptOpen=false; checkpoint(); return true; }
+    if(stage===TRANSPORT_STAGE&&next!==stage)releaseBorrowedRover();
     stage = next; G.flags.prologue = stage; promptOpen = false;
     // Physical touchdown: the borrowed blade comes out with the pilot.
     if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; }
@@ -283,6 +325,7 @@ export function createPrologue(engine) {
     },
     interaction() {
       if (shipboard) return shipboard.interaction(P);
+      if (stage===TRANSPORT_STAGE)return roverInteraction();
       if (stage === 'landing' && !G.crossing && G.mode === 'fly' && landingCraft && G.veh === landingCraft && landingNear(landingCraft.pos)) {
         const it = engine.landingInteraction();
         if (it?.t === 'Land') return it; // shared player-controlled physical landing path
@@ -315,6 +358,7 @@ export function createPrologue(engine) {
             {t:'Recover the medical supplies first',f:()=>check('aid')},
             {t:'Practise defensive footwork first',f:()=>check('practiceFootwork')},
             {t:'Practise the borrowed Hush first',f:()=>check('practiceHush')},
+            {t:'Bring the relief runabout forward',f:()=>check('practiceRover')},
           ] : [{t:'Stand between Malek and the relay',f:()=>check('challenge')}],onClose:()=>{promptOpen=false;}});
           document.exitPointerLock?.();
         }};
@@ -341,6 +385,7 @@ export function createPrologue(engine) {
       if(footwork&&(G.safe||G.crossing||G.mode!=='foot'))beginFootwork(); // paused/modal time and movement never accumulate a successful rehearsal
       if(hushWitness&&(G.safe||G.crossing||G.mode!=='foot'||G.zone!=='kharuun'||!P.alive))hushWitness=null;
       if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
+      if(stage===TRANSPORT_STAGE&&G.mode==='drive'&&G.veh===rover&&roverRoute&&Math.hypot(rover.pos.x-roverRoute.start.x,rover.pos.z-roverRoute.start.z)>=12)roverDriven=true;
       if(HUSH_STAGES.includes(stage)) {
         if(G.mode!=='foot'||G.zone!=='kharuun')return;
         const event=hushEvent(dt);if(event)return check(event);
@@ -407,11 +452,12 @@ export function createPrologue(engine) {
       }
     },
     tip() {
-      if (!['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,'defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
+      if (!['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,'defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
       return { id: 'memory-kit', keys: KIT_TIP[device()], lit: '' };
     },
     markers() {
       if(shipboard){const m=shipboard.marker(stage);return m?[m]:[];}
+      if(stage===TRANSPORT_STAGE)return [{pos:rover?(G.mode==='drive'&&G.veh===rover?roverRoute.end:rover.pos):ground(TALLY),label:rover?(G.mode==='drive'?'Relief unloading flats':'Borrowed Dustrunner'):'Continue the tally'}];
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
       if (stage === 'battle' || HUSH_STAGES.includes(stage) || stage === 'defend' || stage === 'duel') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
@@ -430,11 +476,12 @@ export function createPrologue(engine) {
         : stage === 'landing' && G.mode === 'auto' ? 'touchdown' : stage;
       const [text, sub, touch, keys, pad, coach] = TEXT[lesson];
       let guidance = sub;
+      if(stage===TRANSPORT_STAGE)guidance=rover?(G.mode==='drive'?'Drive toward the unloading marker. Stop inside 6 m, then Get out.':'Walk to the marked Dustrunner and Board. This vehicle is borrowed for the memory only.'):'The runabout has no clear route. Return to the tally and choose Continue without rover rehearsal.';
       if (lesson === 'landing' && G.mode === 'fly' && !G.crossing && landingCraft && G.veh === landingCraft) {
         const p = landingCraft.pos, distance = Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]);
         if (!landingNear(p) && p.y - height(p.x, p.z) <= 30) guidance = `Move closer to the Landing flats marker (${Math.ceil(distance)} m away). Enter the 16 m landing circle; use Land when it appears.`;
       }
-      const chapter = STAGES.indexOf(RELIEF_STAGES.includes(stage)||FOOTWORK_STAGES.includes(stage)||HUSH_STAGES.includes(stage) ? 'survey' : stage);
+      const chapter = STAGES.indexOf(RELIEF_STAGES.includes(stage)||FOOTWORK_STAGES.includes(stage)||HUSH_STAGES.includes(stage)||stage===TRANSPORT_STAGE ? 'survey' : stage);
       return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${guidance}`, hint: G.hints === false || !keys ? null : {
         keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], lesson === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };
