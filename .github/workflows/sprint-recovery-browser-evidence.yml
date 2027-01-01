@@ -13,11 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: sequenced-cockpit-combined-desktop, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: cockpit-combined, profile: desktop}
-          - {id: sequenced-cockpit-combined-phone, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: cockpit-combined, profile: phone}
-          - {id: sequenced-bridge-desktop, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: bridge, profile: desktop}
-          - {id: sequenced-bridge-phone, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: bridge, profile: phone}
-          - {id: sequenced-bridge-portrait, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: bridge, profile: portrait}
+          - {id: figure-combined, revision: 89cdce2362b0204a8a4616c2896f6aec92bef918, tree: 83ee5d0489c719b4c34b132be15a8754a711e053, kind: figure, profile: desktop}
+          - {id: figure-baseline, revision: 89cdce2362b0204a8a4616c2896f6aec92bef918, tree: 83ee5d0489c719b4c34b132be15a8754a711e053, kind: figure-baseline, profile: desktop}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,6 +24,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install pinned browser test dependency (existing repo workflow)
+        if: ${{ !startsWith(matrix.kind, 'figure') }}
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
@@ -62,6 +60,8 @@ jobs:
             natural-after) if [ "$PROFILE" = phone ]; then HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural after phone; else HABES_ONLY=1 node tools/natural-approach.cjs ci-results/natural after; fi ;;
             cockpit-combined) node tests/cockpit-instruments.mjs && if [ "$PROFILE" = phone ]; then node tests/cockpit-browser.cjs phone && node tests/flight-vector.cjs phone; else node tests/cockpit-browser.cjs && node tests/flight-vector.cjs; fi ;;
             bridge) node tests/capital-displays.mjs && node tests/live-displays.mjs && node tests/capital-interior.mjs && node tests/capital-helm-seat.mjs && node tests/ci-plan.cjs && if [ "$PROFILE" = portrait ]; then node tests/capital-combat-views.cjs phone portrait; elif [ "$PROFILE" = phone ]; then node tests/capital-combat-views.cjs phone; else node tests/capital-combat-views.cjs; fi ;;
+            figure) node tests/native-figure-buffers.mjs ;;
+            figure-baseline) node tests/native-figure-buffers.mjs --baseline ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
