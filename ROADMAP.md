@@ -15,6 +15,13 @@ At that checkpoint: Zenith #149 implemented/tested deterministically, browser/bu
 
 # Veyra Burning — master development roadmap
 
+## Engineering tooling and observability checkpoint — 2027-01-01
+
+- Shared engineering policy is synchronized across `AGENTS.md`, `CLAUDE.md`, `AGENT_WORKFLOW.md` and the risk-based verification documents. The lead retains integration ownership; worker and model selection follow the bounded role table.
+- The plugin inventory is a live-session snapshot, not proof of authentication or ongoing provider availability. Reconcile it against actual tool access before use and preserve a source/QA archive rather than duplicating historical evidence.
+- Browser devtools/Playwright are the existing inspection stack. Use targeted captures and existing Inspector-style browser diagnostics only for uncovered or debugging work; routine regression remains in GitHub Actions.
+- Vercel Basic Speed Insights uses the official same-origin static script in production only. No Plus, paid event allowance, gameplay payload or duplicate provider script is authorized.
+
 **Owner supersession on 2026-12-29.** Veyra Burning is the permanent base game of an original modular galactic RPG. The [expansion architecture and rollout](docs/GALACTIC_EXPANSIONS.md) authorizes dormant foundations for at least 50 planetary worlds, original literary-inspired narrative design and reassessment of all major existing campaigns with content preservation. It supersedes the former long-term planet-count and future campaign-order constraints. Existing routing, saves, performance budgets, original-IP requirements and release gates govern the shipped game until an independently authorized activation. The [creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md) sets the standard, sagas and recommended build order for that programme, and [ten flagships with three slice specifications](docs/GALACTIC_FLAGSHIPS.md) lead it. The [canonical handoff to Codex](docs/GALACTIC_CREATIVE_HANDOFF.md) and its [readiness register](docs/GALACTIC_IMPLEMENTATION_REGISTER.md) say what may be built and what blocks it. All of it is proposed; no expansion campaign has been implemented.
 
 The permanent base game opens on five interconnected starting planets. Expanded Universe-inspired political complexity, philosophical mystery, independent local campaigns, responsive flight and a living universe. Preserve original IP, established canon and Hush boundaries. Prioritize memorable playable depth, not more systems or planet count. [Current implementation](HANDOFF.md), [actual evidence](QA_REPORT.md), [detailed requirements and preserved decisions](docs/ROADMAP_REQUIREMENTS.md).

@@ -1,18 +1,16 @@
 // Offline fixture of actual build config, static HTML startup and privacy hook.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),os=require('node:os'),path=require('node:path'),{execFileSync}=require('node:child_process');
-const root=path.join(__dirname,'..'),release='a'.repeat(40),origin='https://veyra-burning.vercel.app',scriptPath='/example_provider/script.js';
+const root=path.join(__dirname,'..'),release='a'.repeat(40),origin='https://veyra-burning.vercel.app',scriptPath='/_vercel/speed-insights/script.js';
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'veyra-basic-speed-'));
 const build=vars=>{
   execFileSync(process.execPath,[path.join(root,'tools/sentry-config.cjs')],{cwd:dir,env:{PATH:process.env.PATH,...vars}});
   return JSON.parse(fs.readFileSync(path.join(dir,'speed-insights-config.json'),'utf8'));
 };
 const prod={VERCEL:'1',VERCEL_ENV:'production',VERCEL_GIT_COMMIT_SHA:release};
-const opt={SPEED_INSIGHTS_ENABLE_BASIC:'1',SPEED_INSIGHTS_SCRIPT_PATH:scriptPath};
 const on={enabled:true,tier:'basic',environment:'production',release,scriptPath};
 try{
-  for(const vars of [{},{...prod},{...prod,SPEED_INSIGHTS_ENABLE_BASIC:'1'}, {...prod,...opt,VERCEL_ENV:'preview'}, {...prod,...opt,VERCEL_GIT_COMMIT_SHA:'latest'}, {...prod,...opt,VERCEL:''}, {...prod,...opt,SPEED_INSIGHTS_ENABLE_BASIC:'0'}])assert.deepEqual(build(vars),{enabled:false});
-  assert.deepEqual(build({...prod,...opt}),on);
-  for(const bad of ['https://third.example/script.js','//third.example/script.js','/../script.js','/a/script.js?secret=1','/a/script.js#secret','/a%2fb/script.js','/script.js','/a/b/c/d/script.js'])assert.deepEqual(build({...prod,...opt,SPEED_INSIGHTS_SCRIPT_PATH:bad}),{enabled:false});
+  for(const vars of [{},{...prod,VERCEL_ENV:'preview'}, {...prod,VERCEL_GIT_COMMIT_SHA:'latest'}, {...prod,VERCEL:''}])assert.deepEqual(build(vars),{enabled:false});
+  assert.deepEqual(build(prod),on);
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
 assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'speed-insights-config.json'),'utf8')),{enabled:false});
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),source=html.match(/<script id="vb-speed-insights">([\s\S]*?)<\/script>/)[1];

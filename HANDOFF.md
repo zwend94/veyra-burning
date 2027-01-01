@@ -1,3 +1,19 @@
+## Consolidated engineering-policy and tooling change — 2027-01-01
+
+**Branch:** `docs/consolidated-plugin-tooling-2027-01-01`
+**Base:** live `origin/main` `4221716448c17f148e049c10d73aaeb015beead0`
+**Scope:** synchronized engineering policy, plugin/tool reconciliation, Inspector/QA review, and official Vercel Basic Speed Insights activation.
+
+Coverage checklist:
+- [x] Synchronize shared coordination, model, credit, worker, parallel, historical, CI and integration rules across `AGENTS.md` and `CLAUDE.md`.
+- [x] Update `AGENT_WORKFLOW.md`, handoff, roadmap and tooling documentation.
+- [x] Remove project-specific obsolete provider routing and inventory entries.
+- [x] Reconcile remaining tools against current repository and live session evidence.
+- [x] Review existing browser/Inspector and QA tooling without duplicating CI.
+- [x] Activate only official Vercel Basic Speed Insights, with one loader and no Plus or duplicate instrumentation.
+- [x] Run documentation, configuration, build-compatibility and targeted telemetry checks.
+- [ ] Open one PR; leave main and deployment untouched.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
@@ -267,7 +283,7 @@ Draft PR #515 (`feature/material-production`): original material recipes and thr
 
 ## Natural-environment assets, draft, 2026-12-30
 
-Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no fal/Magnific/Blender pass, no physical device).
+Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no external generator pass, no physical device).
 
 ## Named figures' hair, beards, collars and cuffs, 2026-12-30
 

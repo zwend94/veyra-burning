@@ -2565,3 +2565,10 @@ Required run [53098119078](https://github.com/zwend94/veyra-burning/actions/runs
 Exact corrected focused hosted run53099646799/job164429524590 all four mini-golf, pack-surface, deeplevels and native-figure-buffers PASS; original 9-hole physics, once-only reward, save upgrade, actual sheet/controls, full physical routes, identical layout and exact interning invariants preserved. No runtime changes. Fresh required CI remains necessary.
 
 The corrected #650 exact required Plan run53099744796 stopped before gameplay because two trailing spaces in the preserved diagnostic log violated git diff --check. Only those spaces were removed at 4ca76f850e92adbb4ae546f874bb0a7d78140c11; all source, assertions, log values, and prior focused/actual results remain unchanged.
+## Consolidated engineering-policy and Speed Insights checkpoint — 2027-01-01
+
+- Documentation-only and static tooling change on branch `docs/consolidated-plugin-tooling-2027-01-01`, based on live `origin/main` `4221716448c17f148e049c10d73aaeb015beead0`.
+- `node tests/speed-insights.cjs` passed: production-only official same-origin script path, preview/local exclusion, canonical URL privacy, duplicate guard and fail-open loader behavior.
+- `node tools/check-doc-links.cjs HEAD HEAD` returned no missing local documents in the pre-commit tree.
+- `git diff --check` passed. A final committed-base link and CI check is required after the branch is pushed.
+-- No browser or physical-device gameplay acceptance is claimed; no provider generation, paid tier or infrastructure operation was performed.

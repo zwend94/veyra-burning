@@ -30,6 +30,18 @@ This policy is permanent and applies equally to every AI agent, coordinator, aut
 - End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
 - Optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency.
 
+## Shared engineering coordination policy
+
+This policy is synchronized with [AGENTS.md](AGENTS.md); neither file makes the other subordinate. [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) is the operating procedure for ownership, worker limits and integration.
+
+- **Model selection:** use the smallest model that can verify the current scope; reserve high-reasoning or escalation review for architectural defects, save-format decisions or conflicting evidence. The lead owns reconciliation and shared-file edits. Do not pass model overrides or duplicate a delegated investigation.
+- **Credit efficiency:** prefer direct work for bounded reads and edits; reuse handoff, source and valid QA evidence; run only the smallest affected test scope; do not launch paid metered jobs or infrastructure without explicit owner authorization.
+- **Worker ownership:** give each worker separate files and acceptance criteria, prohibit shared-file edits, and let only the lead merge work and integrate interfaces. Worktrees start from the lead `HEAD`; recoverable work is committed and pushed.
+- **Parallel execution:** parallelize only independent, non-overlapping work. Do not run competing browser suites or duplicate CI; routine browser regression stays in GitHub Actions. Continue authorized productive work while checks run.
+- **Historical recovery:** start with live `HEAD`, the handoff and the active PR; use session recovery and Git history for missing context; treat archives as evidence, not current instructions. Before retrying, establish what changed and which result is valid.
+- **CI handling:** inspect running checks no more than every 15 minutes, continue independent work, preserve every failure classification and retry/failure distinction, and escalate exact owner-action links for approval-only gates.
+- **Integration:** merge eligible changes sequentially only after applicable mandatory checks pass, then run the risk-based targeted regressions, reconcile documentation and QA, and update the handoff. Main and production merges/deployments require owner authorization.
+
 ## Delegation
 
 Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitted agents, ownership, model selection, testing tiers and session continuity. No duplicated investigations. At most three agents per milestone/at once unless owner authorizes otherwise; no nested delegation. Lead alone owns shared integration, merge and deployment.

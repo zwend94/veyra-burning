@@ -47,6 +47,17 @@ Only the lead edits shared files:
 
 Any other module, or a new one, can be assigned to one implementing agent at a time. An agent that needs a shared change returns it as a proposed edit. Only the lead reconciles interfaces between modules, merges and deploys. `main` is never touched without the user's approval (`CLAUDE.md`, "Publishing").
 
+## Model selection and parallel execution
+
+- Start with the smallest role model that can meet the scoped acceptance; the role table below is a selection guide, not a requirement to spawn. Direct work is preferred for a bounded read, edit or test.
+- Reserve Opus/high-reasoning escalation for save/protected-state decisions, interfaces spanning three or more modules, or defects that survived distinct fix attempts.
+- Do not pass model overrides to workers; use the model resolved for their role. Rebrief a worker after it leaves scope or fails twice rather than continuing the same trace.
+- Parallelize only independent files and questions. Keep one implementation owner per module, one lead for shared integration, and no nested delegation.
+- Run browser suites in GitHub Actions for routine regression. Locally run only a targeted fixture for debugging or uncovered CI. Do not duplicate CI, compete for browser slots or poll during a run.
+- Use existing browser devtools/Inspector-style console, network and layout inspection for a specific rendering or interaction defect. Do not add a second Inspector or analytics pipeline.
+- Optimize for verified player-facing progress, then elapsed time, then credits. Reuse handoff evidence and valid exact-tree test results instead of replaying unrelated campaigns.
+- Preserve session and historical context: start from live `HEAD`, the active handoff and PR, reconcile `git`/QA over any stale session record, and move lasting facts into the authoritative document. Archives explain history; they do not override current source or gates.
+
 ## Integration
 
 1. Commit what the agent depends on first: a worktree starts from the lead's `HEAD` and has no uncommitted changes.
