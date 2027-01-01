@@ -111,7 +111,7 @@ require('./lib.cjs').run(async p=>{
     await to('briefCapitalHelm','Take the helm');await act();await run(.5);
     p.ok(await p.locator('.helm-panel').isVisible(),'actual grand physical captain helm occupied');
     await p.shot(tag+'-helm');await measure('Sovereign helm');
-    if(touch)await click(p.getByRole('button',{name:'Hold position'}));else await act();
+    if(touch)await click(p.getByRole('button',{name:'Leave the wheel'}));else await act();
     await run(.5);await to('briefCapitalNav','Plot a capital passage');await act();await choice(/Jump to Kharuun/i);
     await p.waitForFunction(()=>VB.G.zone==='kharuun-orbit'&&!VB.G.crossing,null,{polling:100,timeout:30000});
     await p.settleScene();
@@ -130,7 +130,7 @@ require('./lib.cjs').run(async p=>{
       await run(6);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
     }
     await run(4);await p.shot(tag+'-helm');await measure('helm');
-    if(touch)await click(p.getByRole('button',{name:'Hold position'}));else await act();
+    if(touch)await click(p.getByRole('button',{name:'Leave the wheel'}));else await act();
     await run(.5);
     const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
     p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
