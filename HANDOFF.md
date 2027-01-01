@@ -1,5 +1,7 @@
 # Halden Terrace living-civilization integration — PR #683
 
+**Agent note:** the active coding model changed from `gpt-6.1-terra` to `mai-code-2-flash` during this work. This is tooling metadata, not additional implementation or verification evidence.
+
 Branch `feat/halden-civilian-transport`, reconciliation source `4435bf8`, coordination issue #680. This focused candidate reconciles #671 ambient machinery, #674 occupational work, and #675 taxi/freight/berth work with the existing crowd scheduler, animation, garage/transport, interaction and save systems. It adds scheduled Halden workers and bounded taxi/freight activity, public/transit destination selection and arrival, Concord Line passenger control, and vehicle access without changing roads, commercial interiors, narrative systems or Format-2 saves.
 
 - Live runtime: `js/halden-activity-plan.js`, `js/halden-activity.js`, `js/crowd.js`, `js/main.js`, `js/metro.js`, `js/transport-city.js`, and the Halden work/berth modules.
