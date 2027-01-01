@@ -12,7 +12,7 @@ Coverage checklist:
 - [x] Review existing browser/Inspector and QA tooling without duplicating CI.
 - [x] Activate only official Vercel Basic Speed Insights, with one loader and no Plus or duplicate instrumentation.
 - [x] Run documentation, configuration, build-compatibility and targeted telemetry checks.
-- [ ] Open one PR; leave main and deployment untouched.
+- [x] Open one PR; leave main and deployment untouched. PR #699.
 
 # Wayfarer encyclopedia integration candidate (#673)
 
