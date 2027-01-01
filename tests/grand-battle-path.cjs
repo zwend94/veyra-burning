@@ -77,11 +77,13 @@ exports.breakBlockade=async(p,{phone,use,act,walk,measure,getState,berth})=>{
   assert.equal(v.target,'Impound Writ',JSON.stringify(v));
   await use(helm.getByRole('button',{name:/All stop/i}));await p.sim(.3);
   const [stick,cdp]=phone?await Promise.all([p.locator('#tl-stick').boundingBox(),p.context().newCDPSession(p)]):[];
+  let steering=false;
   const steer=async active=>{
-    if(!phone)return active?p.keyboard.down('KeyD'):p.keyboard.up('KeyD');
+    if(steering===active)return; // Only release a stick we actually engaged.
+    if(!phone){await (active?p.keyboard.down('KeyD'):p.keyboard.up('KeyD'));steering=active;return;}
     const x=stick.x+stick.width/2,y=stick.y+stick.height/2;
-    if(active){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+48,y}]});}
-    else await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    if(active){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});steering=true;await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+48,y}]});}
+    else {await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});steering=false;}
   };
   const bearing=s=>s.primary?.range&&s.primary.bearing&&s.primary.ready>=.99;
   try {
