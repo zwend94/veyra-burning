@@ -36,7 +36,7 @@ const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
 const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
-const { caps } = await import('../js/space.js');
+const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
 const { VEH } = await import('../js/ships.js');
 const { audio } = await import('../js/audio.js');
@@ -161,8 +161,27 @@ const until = (predicate, input, max) => {
   assert.ok(predicate(), JSON.stringify({ stage: prelude.stage, pos: P.pos, alive: P.alive, targets: prelude.markers().map(x => x.label) }));
 };
 // Geometry and animation are real; the modal and WebGL draw are acceptance boundaries.
+const liveVeyra=()=>roots.space.children.filter(o=>o.geometry?.type==='SphereGeometry'&&[PR,PR*1.028].includes(o.geometry.parameters.radius));
+assert.equal(liveVeyra().length,0,'historical film can start before any runtime Veyra presentation');
 const render = makeBridgeFilm();
 const bridge = bridgeScript('briefing'), stinger = bridgeScript('debrief');
+render.cue(bridge[0]);const outsideVeyra=render.scene.getObjectByName('exterior-veyra').children;
+render.cue(bridge.find(p=>p.shot==='wide'));const windowVeyra=render.scene.getObjectByName('bridge-veyra').children;
+assert.equal(liveVeyra().length,0,'historical film does not mount the live globe');
+const ownedFilmGeos=outsideVeyra.map(m=>m.geometry),ownedFilmMats=[...outsideVeyra,...windowVeyra].map(m=>m.material);
+assert.equal(new Set(ownedFilmGeos).size,2);assert.equal(new Set(ownedFilmMats).size,4);
+for(const [i,m] of windowVeyra.entries())assert.equal(m.geometry,ownedFilmGeos[i],'full film views share one film-owned pair');
+const filmDisposals=new Map([...ownedFilmGeos,...ownedFilmMats].map(r=>[r,0]));for(const r of filmDisposals.keys())r.addEventListener('dispose',()=>filmDisposals.set(r,filmDisposals.get(r)+1));
+assert.equal(setVeyraGlobePresentation(true),true);const livePair=liveVeyra();assert.equal(livePair.length,2);
+for(const [i,m] of livePair.entries()){
+  assert.notEqual(m.geometry,ownedFilmGeos[i]);assert.notEqual(m.material,outsideVeyra[i].material);assert.deepEqual(m.geometry.parameters,ownedFilmGeos[i].parameters);
+  assert.equal(m.material.vertexShader,outsideVeyra[i].material.vertexShader);
+  assert.equal(m.material.uniforms.uSun.value.equals(outsideVeyra[i].material.uniforms.uSun.value),true,'same sun snapshot; native runtime clone independent');
+  assert.notEqual(m.material.uniforms.uSun.value,outsideVeyra[i].material.uniforms.uSun.value);
+}
+assert.equal(setVeyraGlobePresentation(false),true);assert.equal(liveVeyra().length,0);assert.ok([...filmDisposals.values()].every(n=>n===0),'runtime retirement never disposes film resources');
+assert.equal(setVeyraGlobePresentation(true),true);const resumedPair=liveVeyra(),runtimeDisposals=new Map(resumedPair.flatMap(m=>[m.geometry,m.material]).map(r=>[r,0]));
+for(const r of runtimeDisposals.keys())r.addEventListener('dispose',()=>runtimeDisposals.set(r,runtimeDisposals.get(r)+1));
 assert.equal(Object.keys(BRIDGE_ASSETS).length, 6);
 assert.ok(bridge.every(p => p.line && p.action));
 assert.equal(bridge.at(-1).action, 'Launch the cutter');
@@ -237,6 +256,9 @@ const endStart = render.camera.position.clone(); render.update(4, 1.6);
 assert.ok(render.camera.position.distanceTo(endStart) > 20, 'the finale tracks the arriving relief flagship');
 console.log(JSON.stringify({cinematicMaxDraws:maxDraws, cinematicMaxTriangles:maxTriangles}));
 render.dispose(); render.dispose();
+assert.ok([...filmDisposals.values()].every(n=>n===1),'each exclusive film geometry and material disposed exactly once');
+assert.ok([...runtimeDisposals.values()].every(n=>n===0),'film teardown preserves independently mounted live Veyra pair');
+assert.equal(setVeyraGlobePresentation(false),true);assert.ok([...runtimeDisposals.values()].every(n=>n===1));assert.equal(liveVeyra().length,0);
 assert.ok([...scenes].every(s => s.children.length === 0), 'film disposal releases scene ownership');
 assert.equal(render.update(.1, 1), false);
 // Exercise the merged loader's real exterior, and the late-load disposal path.
@@ -405,7 +427,7 @@ for(const [w,h] of lens)for(const page of [...bridge,...stinger]){
   heroDraws=Math.max(heroDraws,draws);heroTriangles=Math.max(heroTriangles,tris);
   assert.ok(draws<49&&tris<58000,JSON.stringify({shot:page.shot,aspect:w/h,draws,tris}));
 }
-heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);assert.equal(windowGeometryDisposals,2);assert.equal(exteriorGeometryDisposals,0);
+heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);assert.equal(windowGeometryDisposals,2);assert.equal(exteriorGeometryDisposals,2,'full globe is now film-owned; both unique geometries retire once, not world-borrowed');
 const heroOffline=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>{throw Error('offline hero');}});
 assert.equal(await heroOffline.captainReady,false);assert.equal(await heroOffline.interiorReady,true);
 heroOffline.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroOffline.captainMounted,false);
