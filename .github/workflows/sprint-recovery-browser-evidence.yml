@@ -13,7 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: world-after-desktop-infrastructure-retry, revision: 9f49c32803726258cd4466dddb1033655f0314fd, tree: d2d7729a369e3a01fc630cd5e3e9756e2a6e8fe2, kind: world-after, profile: desktop}
+          - {id: final-figure-desktop, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: figure, profile: desktop}
+          - {id: final-figure-baseline-desktop, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: figure-baseline, profile: desktop}
+          - {id: final-world-after-desktop, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: world-after, profile: desktop}
+          - {id: final-world-after-phone, revision: ece3fc278239209d52e8baac3cd3a030bcedf5bf, tree: 7b3bb7117414f1f981d76182046402c0b1da76f1, kind: world-after, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
