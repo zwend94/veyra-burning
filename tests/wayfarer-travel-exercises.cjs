@@ -26,21 +26,26 @@ const phone=process.argv[2]==='phone';
      // roof. The real prompt must now be absent (same strict reach as callback).
      // Walk off to clear same-floor support using the original controller.
      assert.ok(reach.dist>=3.1&&reach.prompt!=='wayfarer',JSON.stringify(reach));refusals++;console.log('INACCESSIBLE ARCHIVE REFUSED',JSON.stringify(reach));
-     const goal=await p.evaluate(async()=>{const {groundAt,solid,lineClear}=await import('/js/world.js'),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone),q=h.pos;
-       for(const [dx,dz] of [[1.4,0],[-1.4,0],[0,1.4],[0,-1.4],[2.1,0],[-2.1,0],[0,2.1],[0,-2.1],[1.5,1.5],[-1.5,1.5],[1.5,-1.5],[-1.5,-1.5],[2.5,0],[-2.5,0],[0,2.5],[0,-2.5]]){
-         const x=q.x+dx,z=q.z+dz,y=groundAt(x,q.y+1.2,z);
+     const goals=await p.evaluate(async()=>{const {groundAt,solid}=await import('/js/world.js'),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone),q=h.pos,out=[];
+       for(const r of [.8,1.2,1.6,2,2.4,2.65])for(let i=0;i<12;i++){
+         const angle=i*Math.PI/6,x=q.x+Math.cos(angle)*r,z=q.z+Math.sin(angle)*r,y=groundAt(x,q.y+1.2,z);
          if(!Number.isFinite(y)||Math.abs(y-q.y)>.4||solid(x,y+.9,z,.32,.86).length)continue;
-         return [x,y,z];
-       }return null;
-     });assert.ok(goal,'nearby accessible floor rather than remote terminal activation');
+         out.push([x,y,z]);
+       }return out;
+     });assert.ok(goals.length,'nearby accessible floor rather than remote terminal activation');
      if(!await p.evaluate(()=>!!window.B?.inp)){await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});}
-     const walked=await p.evaluate(async q=>{const {interaction}=await import('/js/player.js'),start=VB.P.pos.clone();let t=0;
-       for(;t<12;t+=.06){
-         if(interaction()?.kind==='wayfarer')break;
-         const err=B.face(q[0],q[1]+1.1,q[2],.8),d=Math.hypot(VB.P.pos.x-q[0],VB.P.pos.z-q[2]);B.key('KeyW',err<.25&&d>.3);B.sim(.06);
-         if(Math.round(t/.06)%5===0)await new Promise(r=>setTimeout(r,0));
-       }B.key('KeyW',false);B.sim(.12);return {ok:interaction()?.kind==='wayfarer',walked:start.distanceTo(VB.P.pos),used:B.used,blocked:B.blocked,feet:VB.P.body.p.y};
-     },goal);
+     const walked=await p.evaluate(async goals=>{const {interaction}=await import('/js/player.js'),start=VB.P.pos.clone(),traces=[];
+       const sample=()=>{const it=interaction(),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone);return {ok:it?.kind==='wayfarer',prompt:it?.t,can:h?.canUse(),dist:VB.P.pos.distanceTo(h.pos),pos:VB.P.pos.toArray(),feet:VB.P.body.p.y};};
+       let spent=0;
+       for(const q of goals){
+         for(let t=0;t<4;t+=.06){
+           if(sample().ok)break;
+           const err=B.face(q[0],q[1]+1.1,q[2],.8),d=Math.hypot(VB.P.pos.x-q[0],VB.P.pos.z-q[2]);B.key('KeyW',err<.25&&d>.2);B.sim(.06);spent+=.06;
+           if(Math.round(t/.06)%5===0)await new Promise(r=>setTimeout(r,0));
+         }
+         B.key('KeyW',false);B.sim(.24);const x=sample();traces.push(x);if(x.ok||spent>35)break;
+       }return {...sample(),walked:start.distanceTo(VB.P.pos),used:B.used,blocked:B.blocked,traces};
+     },goals);
      assert.ok(walked.ok&&walked.walked>.5,'walked off obstruction to actual physical archive reach: '+JSON.stringify(walked));if(phone)assert.ok(walked.used?.stick,'actual touch thumb movement');console.log('ACCESSIBLE FLOOR ROUTE',JSON.stringify(walked));
    }
    assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
