@@ -4,3 +4,6 @@ wip
 .claude
 docs/asset-fidelity
 docs/celestial
+expansions
+tools/expansion
+tools/build-expansion-kits.mjs
