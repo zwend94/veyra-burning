@@ -8,7 +8,7 @@ import { zoneRoot } from './world.js';
 import { createOrbitFacilities } from './orbit-stream.js';
 import { registerOrbit } from './universe.js';
 import { mountOrbitGlobe } from './celestial-view.js';
-import { chartFacility } from './orbit-facilities.js';
+import { chartFacility, orbitalCapitalVisible } from './orbit-facilities.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { orbitAt as at, defs, archiveDock, A, archiveId, CHART_SUPPLY_ROW, supplySpot } from './elyndra-catalog.js';
 export { CHART_SUPPLY_ROW };
@@ -113,5 +113,5 @@ export function registerElyndraOrbit(makeGlobe){
    e.mission=false;e.elyndraLane=d.id+':'+i;traffic.push(e);
   }
  }
- registerOrbit({zone:EORBIT,name:'Elyndra orbit',updateGlobeQuality:globe.updateQuality,chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();clearTraffic();},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);rooms.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!showing(CHART_ARCHIVE_ROW);if(supplyFallback)supplyFallback.visible=!showing(CHART_SUPPLY_ROW);},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
+ registerOrbit({zone:EORBIT,name:'Elyndra orbit',updateGlobeQuality:globe.updateQuality,chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();clearTraffic();},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=orbitalCapitalVisible(c,cam,4400);survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);rooms.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!showing(CHART_ARCHIVE_ROW);if(supplyFallback)supplyFallback.visible=!showing(CHART_SUPPLY_ROW);},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
 }
