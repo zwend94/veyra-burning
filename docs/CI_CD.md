@@ -153,12 +153,12 @@ Production builds now stamp the official same-origin
 and a valid release SHA. The static wrapper is fail-closed and has duplicate
 instrumentation guards. The release coordinator must verify the project
 dashboard shows **Basic/free, not Plus** and that no other Speed Insights
-instrumentation is installed before deployment.
-variables above, confirm no paid option/unsafe stale build, then allow one
-ordinary approved main deployment. Verify public generated config exact SHA,
+instrumentation is installed before merging: the next production build enables
+the configuration automatically. Confirm no paid option or unsafe stale
+build, then allow one ordinary approved main deployment. Verify public generated config exact SHA,
 actual script loaded only on production, and one ordinary browser metric
 received with canonical URL (no artificial usage flood); inspect Basic event
-count and spend. If provider activation/path/tier/budget is uncertain, leave
-disabled. No paid add-on, analytics event or provider setting changed here.
+count and spend. If provider activation/path/tier/budget is uncertain, hold
+the change until it is verified. No paid add-on, analytics event or provider setting changed here.
 `node tests/speed-insights.cjs` exercises exact config, privacy and fail-open
 behavior offline; it is not live telemetry receipt evidence.
