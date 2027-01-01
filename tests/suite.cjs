@@ -170,6 +170,7 @@ LIST.push(['node-wayfarer-exercises','tutorial-exercises.mjs'],...['desktop','ph
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-capital-exercises-'+profile,'wayfarer-capital-exercises.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-travel-exercises-'+profile,'wayfarer-travel-exercises.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-fleet-exercises-'+profile,'wayfarer-fleet-exercises.cjs',profile,'240']));
+LIST.push(['node-wayfarer-hierarchy','wayfarer-hierarchy.mjs'],...['desktop','phone','portrait'].map(profile=>['wayfarer-hierarchy-'+profile,'wayfarer-hierarchy.cjs',profile]));
 LIST.push(['node-wayfarer-codex','wayfarer-codex.mjs'],['node-wayfarer-terminal','wayfarer-terminal.mjs'],...['desktop','phone'].map(profile=>['wayfarer-terminal-'+profile,'wayfarer-terminal-browser.cjs',profile]));
 LIST.push(['node-faction-work-journal','faction-work-journal.mjs'],...['desktop','phone'].map(profile=>['faction-work-journal-'+profile,'faction-work-journal.cjs',profile,'240']));
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);

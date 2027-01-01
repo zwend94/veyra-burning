@@ -218,7 +218,7 @@ function sagaRows(c){
   const done=finished(flags,b.id),opened=done||isOpen(flags,b.id),s=bookState(flags,b.id),deps=b.needs.map(id=>id==='cv'?'The Convergence':BOOKS.find(q=>q.id===id)?.title||id);
   const prereq=deps.map(n=>'Finish '+n+'.');
   const st=opened?open():missing('Finish the required previous campaign.');
-  rows.push(row({id:'campaign:'+b.id,category:'missions',title:b.title,summary:opened?text(b.hint)||'Continue this campaign through its named giver.':'This campaign opens only after its preceding books. Read the mission journal when it becomes available.',prerequisites:prereq,controls:INTERACT,tags:'Long Lane campaign book '+b.giver,progress:done?'completed':opened?'available':'locked'},st,opened&&!done?at(publicNPC[b.giver],c):null));
+  rows.push(row({id:'campaign:'+b.id,category:'missions',title:b.title,summary:opened?text(b.hint)||'Continue this campaign through its named giver.':'This campaign opens only after its preceding books. Read the mission journal when it becomes available.',prerequisites:prereq,controls:INTERACT,tags:'Long Lane campaign book'+(opened?' '+b.giver:''),progress:done?'completed':opened?'available':'locked'},st,opened&&!done?at(publicNPC[b.giver],c):null));
   // Future chapter names and plot hints are not leaked through the encyclopedia.
   for(const [n,ch] of b.chapters.entries()){
    const complete=n<s.done&&opened,available=opened&&!done&&n===s.done,disclosed=complete||available;
