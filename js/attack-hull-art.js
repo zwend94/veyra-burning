@@ -242,16 +242,175 @@ function authorRegionalCorvette(kit,id,d,quality){
     wedge(sign*c,17,-126,30,35,46,.42,.68,p.inset);
     break;
   }
-  // Layered propulsion shells and sparse persistent navigation accents.
-  mass(sign*r,11,48,15,17,31,p.inset);
-  kit.cyl(sign*r,11,61.5,6,7,6,p.armor,{rx:Math.PI/2,seg:16,flat:true});
-  kit.cyl(sign*r,11,64.7,4.5,4.5,.8,p.engine,{rx:Math.PI/2,seg:16,glow:2});
-  light(sign*(half+.7),13,-25,1,1,1,sign<0?0xff3b30:0x39ff6a);
-  // A consistently authored outboard keel profile and visible seam detailing.
-  for(const z of [-102,-65,-28,9,39]){
-   kit.taper(sign*(half-8),-10,z,13,4,26,.72,.66,p.armor,f);
-   box(sign*(half-8),-12.1,z,8,.4,17,p.trim);
+  // Original regional outboard propulsion silhouettes. Their shapes are
+  // visual game components; the existing shared flight authority is unchanged.
+  const roundDrive=(x,y,radius,segments=16,band=p.trim)=>{
+   mass(x,y,47,radius*2+3,radius*2+3,29,p.inset);
+   kit.cyl(x,y,60,radius,radius*1.12,8,p.armor,{rx:Math.PI/2,seg:segments,flat:true});
+   kit.cyl(x,y,64.5,radius*.68,radius*.68,1,p.engine,{rx:Math.PI/2,seg:segments,glow:2});
+   kit.tor(x,y,64.8,radius*.91,.65,band,{seg:segments,rs:4,flat:true});
+  };
+  const slitDrive=(x,y,w,h)=>{
+   mass(x,y,47,w,h,29,p.inset);
+   wedge(x,y,58,w,h,13,.72,.65,p.armor);
+   box(x,y,64.65,w*.74,h*.68,.7,p.inset);
+   light(x,y,65.05,w*.67,h*.24,.2,p.engine);
+  };
+  switch(d.style){
+   case 'ridge': slitDrive(sign*r,9,18,22);box(sign*r,22,42,15,5,33,p.trim);break;
+   case 'ribbed':
+    for(const y of [5,24])slitDrive(sign*(r-1),y,22,15);
+    light(sign*r,15,65.1,16,.8,.18,p.window);break;
+   case 'arc': roundDrive(sign*(r-2),16,10,20,p.armor); break;
+   case 'terrace': for(const y of [7,25])roundDrive(sign*(r-2),y,6.5,16,p.trim);break;
+   case 'prism':
+    slitDrive(sign*(r-3),15,23,18);
+    for(const x of [sign*(r-8),sign*(r+2)])light(x,15,65.2,1.1,12,.2,p.engine);
+    break;
+   case 'buttress':
+    for(const x of [sign*(r-10),sign*(r+4)])slitDrive(x,13,12,24);
+    box(sign*(r-3),30,49,28,5,26,p.armor);break;
+   case 'crescent': roundDrive(sign*(r-4),14,9,20,p.trim);kit.taper(sign*(r-4),26,46,22,6,36,.46,.7,p.armor,f);break;
+   case 'crown':
+    for(const x of [sign*(r-12),sign*(r+3)])roundDrive(x,10,6.7,16,p.trim);
+    roundDrive(sign*(r-5),28,7.2,16,p.trim);break;
   }
+  light(sign*(half+.7),13,-25,1,1,1,sign<0?0xff3b30:0x39ff6a);
+  // Join every protective keel panel to a continuous outboard structural
+  // rail instead of floating detached pads.
+  mass(sign*(half-8),-8.5,-29,11,7,145,p.inset);
+  for(const z of [-91,-56,-21,14,39]){
+   kit.taper(sign*(half-8),-13,z,13,4,26,.77,.69,p.armor,f);
+   box(sign*(half-8),-15.1,z,8,.4,17,p.trim);
+  }
+ }
+ // The compact physical deck roof is retained as infrastructure only.
+ // Major regional structure is authored OVER it, not as a recolored row
+ // of identical rectangular roof plates. Collision approximates actual
+ // convex shapes with bounded cross-sections, all above the shared rooms.
+ const panel=(pts,y,h,c)=>{
+  kit.plate(pts,y,h,c,f);
+  const zs=pts.map(p=>p[1]),lo=Math.min(...zs),hi=Math.max(...zs);
+  // Slice at each polygon vertex as well as eight intervals; each proxy
+  // covers just the portion of the panel that exists in that strip.
+  const marks=[...new Set([lo,hi,...zs,...Array.from({length:7},(_,i)=>lo+(hi-lo)*(i+1)/8)])].sort((a,b)=>a-b);
+  const at=z=>{
+   const xs=[];
+   for(let i=0;i<pts.length;i++){
+    const [a,b]=pts[i],[c,e]=pts[(i+1)%pts.length];
+    if(z<Math.min(b,e)-.001||z>Math.max(b,e)+.001)continue;
+    if(b===e){xs.push(a,c);continue;}
+    xs.push(a+(c-a)*(z-b)/(e-b));
+   }
+   return xs;
+  };
+  for(let i=1;i<marks.length;i++){
+   const za=marks[i-1],zb=marks[i],xs=[...at(za),...at(zb)];
+   if(xs.length&&zb>za){const mn=Math.min(...xs),mx=Math.max(...xs);if(mx>mn)kit.col?.((mn+mx)/2,y,(za+zb)/2,mx-mn,h,zb-za);}
+  }
+ };
+ const raised=(x,y,z,w,h,depth,tx,tz,c)=>{kit.taper(x,y,z,w,h,depth,tx,tz,c,f);kit.col?.(x,y,z,w,h,depth);};
+ const oval=(rx,rz,z)=>Array.from({length:12},(_,i)=>[rx*Math.cos(i*Math.PI/6),z+rz*Math.sin(i*Math.PI/6)]);
+ const ring=(y,z,radius,tube,c)=>{
+  kit.tor(0,y,z,radius,tube,c,{rx:Math.PI/2,seg:32,rs:6,flat:true});
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,b=(i+1)*Math.PI/8,x0=radius*Math.cos(a),x1=radius*Math.cos(b),z0=z+radius*Math.sin(a),z1=z+radius*Math.sin(b);
+   kit.col?.((x0+x1)/2,y,(z0+z1)/2,Math.abs(x1-x0)+2*tube,2*tube,Math.abs(z1-z0)+2*tube);
+  }
+ };
+ const tall=half+3;
+ switch(d.style){
+  case 'ridge':
+   // Long twin ridge spars and an angular dorsal observation spine.
+   for(const sign of [-1,1]){
+    panel([[sign*23,-153],[sign*half,-100],[sign*(half+5),12],[sign*55,43],[sign*24,4]],41,6,p.armor);
+    panel([[sign*30,-132],[sign*(half-4),-81],[sign*(half-3),8],[sign*47,-8]],47,4,p.hull);
+    raised(sign*37,51,-63,15,14,114,.45,.65,p.inset);
+    for(const z of [-103,-68,-32])box(sign*37,59,z,11,2,16,p.trim);
+   }
+   raised(0,48,-71,24,23,132,.36,.55,p.hull);
+   box(0,60,-76,7,3,85,p.trim);
+   break;
+  case 'ribbed':
+   // Broad, stepped and bridged protective roof rather than a long box.
+   panel([[-tall,-122],[-tall,7],[-52,43],[52,43],[tall,7],[tall,-122],[37,-151],[-37,-151]],42,9,p.hull);
+   raised(0,55,-66,118,18,160,.72,.8,p.armor);
+   for(const z of [-113,-72,-32,9]){
+    mass(0,65,z,92,7,10,p.inset);
+    box(0,69,z,73,1.8,6,p.trim);
+   }
+   raised(0,73,-75,42,9,89,.68,.85,p.hull);
+   break;
+  case 'arc':
+   // Elevated open orbital ring, curved inspection shell and the three
+   // structural gallery ties that carry it above the existing bridge.
+   raised(0,43,-53,49,12,127,.78,.68,p.inset);
+   ring(55,-46,half+7,5.7,p.armor);
+   for(const sign of [-1,1]){
+    mass(sign*(half*.54),50,-46,half*.96,7,14,p.hull);
+    mass(sign*30,48,-103,34,7,20,p.hull);
+    panel([[sign*22,-136],[sign*(half-6),-91],[sign*(half+8),-19],[sign*42,16],[sign*26,-17]],38,4,p.hull);
+   }
+   ring(56,-46,half+7,1.4,p.trim);
+   break;
+  case 'terrace':
+   // Three distinct wide observation terraces, progressively rounded in plan.
+   panel(oval(half+2,91,-55),42,9,p.hull);
+   panel(oval(half*.76,72,-64),52,9,p.armor);
+   panel(oval(half*.49,51,-76),62,9,p.hull);
+   panel(oval(half*.28,34,-82),69,5,p.trim);
+   for(const sign of [-1,1])for(const z of [-104,-70,-36,2])light(sign*half*.65,55,z,.35,1.6,16,p.window);
+   break;
+  case 'prism':
+   // Tall twin prismatic sails with civic pale ceramic edges, angular
+   // silhouettes intentionally unlike the rounded Elyndran families.
+   for(const sign of [-1,1]){
+    panel([[sign*11,-155],[sign*(half+6),-87],[sign*half,18],[sign*36,28],[sign*20,-10]],41,5,p.hull);
+    raised(sign*37,59,-66,38,38,115,.08,.38,p.armor);
+    raised(sign*38,71,-70,13,14,67,.25,.55,p.hull);
+    light(sign*38,80,-70,3,.9,47,p.window);
+   }
+   mass(0,49,-36,48,10,38,p.inset);
+   box(0,55,-36,33,2,28,p.trim);
+   break;
+  case 'buttress':
+   // Open civic frame with three independent raised colonnade arches.
+   panel([[-67,-143],[-tall,13],[-56,45],[56,45],[tall,13],[67,-143]],42,7,p.armor);
+   for(const z of [-104,-52,0]){
+    for(const sign of [-1,1]){
+     raised(sign*44,58,z,21,42,22,.60,.75,p.hull);
+     box(sign*44,81,z,17,3,21,p.armor);
+    }
+    mass(0,82,z,94,9,20,p.armor);
+    box(0,87,z,71,2.5,14,p.trim);
+   }
+   break;
+  case 'crescent':
+   // Low crescent wings made from joined curved sweep panels; not a ring.
+   for(const sign of [-1,1]){
+    const h=half+12;
+    panel([[sign*16,-150],[sign*56,-127],[sign*h,-57],[sign*(h-9),3],[sign*46,-6],[sign*25,-56]],43,6,p.armor);
+    panel([[sign*46,-6],[sign*(h-9),3],[sign*(half-15),49],[sign*20,38],[sign*25,1]],43,6,p.hull);
+    panel([[sign*41,-115],[sign*(h-8),-55],[sign*(h-15),-3],[sign*32,-32]],47,3,p.hull);
+    box(sign*39,44,-113,32,5,15,p.inset);
+   }
+   panel(oval(25,105,-53),48,12,p.hull);
+   panel(oval(15,86,-59),56,6,p.trim);
+   break;
+  case 'crown':
+   // A tall layered processional spire and twin terraced private-yacht
+   // shoulders make the silhouette distinct from every other capital.
+   panel(oval(half+2,96,-52),42,8,p.armor);
+   for(const sign of [-1,1]){
+    raised(sign*52,54,-79,43,18,118,.58,.75,p.hull);
+    raised(sign*53,69,-81,31,17,83,.59,.66,p.armor);
+    raised(sign*53,81,-90,18,8,55,.72,.8,p.trim);
+   }
+   panel(oval(34,69,-73),58,10,p.hull);
+   panel(oval(28,47,-87),68,9,p.armor);
+   raised(0,83,-105,31,22,43,.4,.7,p.hull);
+   box(0,95,-105,11,3,26,p.trim);
+   break;
  }
  for(const [x,y,z] of d.mountPads){
   // The visible station plinth is tied to the solid side cheek; the
@@ -263,16 +422,24 @@ function authorRegionalCorvette(kit,id,d,quality){
   kit.cyl(x,y-1.8,z,3.4,4.1,1.6,p.armor,{seg:12,flat:true});
   light(x,y-.75,z,2,.2,2,p.window);
  }
- // Top bands and safe command collar are kept in Low; incremental
- // quality adds only surface detailing, never collision or envelopes.
- for(const z of [-130,-94,-58,-22,14,42]){
-  kit.taper(0,37,z,38,2,26,.82,.85,p.armor,f);
-  box(0,38.1,z,24,.3,16,p.inset);
- }
+ // Higher tiers add coarse readable surface construction rather than
+ // changing the actual physical envelope. Medium adds deep upper side vents
+ // and High adds layered rail/fitting strips with sufficient physical width
+ // to remain visible at ordinary gameplay distance.
  light(0,34,58.5,.8,.8,.8,0xffffff);
- for(let l=1;l<=q;l++)for(const sign of [-1,1])for(let z=-100;z<=24;z+=22){
-  box(sign*(18+5*l),36.75+l*.08,z,3,.14,11,p.trim);
-  box(sign*(18+5*l),36.97+l*.08,z+7,2.4,.15,1.5,p.inset);
+ for(let l=1;l<=q;l++)for(const sign of [-1,1])for(let z=-100;z<=24;z+=25){
+  const x=sign*(half-6);
+  if(l===1){
+   box(x,29,z,8,3,15,p.inset);
+   for(const off of [-4,0,4])box(x,31,z+off,7,1.2,1.4,p.trim);
+  }else if(l===2){
+   kit.taper(x,33,z,11,4,18,.74,.8,p.armor,f);
+   box(x,35.2,z,6,.8,12,p.inset);
+   light(x,35.7,z,5,.15,1.2,p.window);
+  }else{
+   box(x,36,z,7,2.2,14,p.hull);
+   for(const off of [-4,0,4])box(x,37.3,z+off,6,.4,1.2,p.trim);
+  }
  }
  return d;
 }

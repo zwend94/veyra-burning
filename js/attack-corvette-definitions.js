@@ -24,7 +24,8 @@ const regionalPairs=[
    prices:[242000,279000],upkeeps:[540,710],roles:['Consortium precision patrol and response','Consortium heavy protection and support']}
 ];
 for(const p of regionalPairs)for(let i=0;i<2;i++){
- const id=p.planet+'-attack-corvette-'+(i?'b':'a'), beam=p.beams[i], length=p.lengths[i], x=beam/2-16, y=i?50:44;
+ const id=p.planet+'-attack-corvette-'+(i?'b':'a'), beam=p.beams[i], length=p.lengths[i], x=beam/2-16;
+ const y=({ridge:54,ribbed:66,arc:56,terrace:62,prism:62,buttress:73,crescent:53,crown:69})[p.styles[i]];
  descriptors[id]={planet:p.planet,tier:'corvette',name:p.names[i],profile:p.profiles[i],length,beam,style:p.styles[i],palette:freeze([...p.palette]),
    mountPads:[[-x,y,-105],[x,y,-105],[-x,y,-12],[x,y,-12]]};
 }
