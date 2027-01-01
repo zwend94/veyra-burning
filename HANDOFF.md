@@ -708,3 +708,7 @@ Five optional inventory lessons require actual quickslot, remedy, supply pack an
 ## Uncounted Run historical practice — #641
 
 Fresh desktop exact 88313af7 and genuine landscape touch same runtime (supplemental fixture only) PASS, zero errors. Physical manifest alternative uses native Inventory filters/search/list on four original temporary issued stock definitions, journal Show on map and deck waypoint. Wrong waypoint and search/close alone rejected; same old ordinary RPG and cargo snapshots across checkpoints; Retry, Continue and direct deck Skip keep unpaid grant, zero credits and stock Kestrel. Ordinary #631/#632 practice hooks preserved. Fixtures and three PNGs committed; no physical-device or entire prologue completion claim. Exact combined hosted gates required.
+
+## Dormant galactic kit stack — #638/#639/#644
+
+Preserve author model bytes, 12 shards and 12 environments, 273 tier files (91 models, 12.5 MiB). Native root combined tree a9f832952d4b1ba8160b30c16ffad32faa01c8b8 tested on #642 budget enforcement: all 12 scoped Low/Medium/High/Low, rapid change cancellation, close during detail load, and Low-only refusal; measured largest 1330 of 1904 KiB, per-package candidate budgets only. No base catalogue IDs or world activation; Vercel excludes expansions and authoring tools. #638/#639 exact independent native passes 87/183 assets; preserve all earlier native/browser registrations. #636 free tooling independent synthetic 8 refused/no writes, 4 accepted, no downloads. Exact hosted candidate checks required per slice.

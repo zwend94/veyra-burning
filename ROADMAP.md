@@ -144,3 +144,5 @@ P0 mobile helm layout candidate: verified existing Tier V and VI portrait panel 
 Dormant expansion readiness candidate #642: enforce owner-scoped measured resource ceiling on detail acquisitions after mount and pass cancellation to existing library. No expansion world is activated. Future actual world/device acceptance remains required.
 
 Historical flagship optional training (#641): actual Inventory filter/search over isolated evacuation issue kit, local mission journal Show on map and correct deck waypoint; fresh staged desktop and touch routes include retry, Continue and skip. Not full interactive mechanic coverage.
+
+Dormant expansion readiness: three authored kit packs (#638/#639/#644) contain 91 model families / 273 tier files and twelve independently scoped demonstration environments, excluded from production. Exact native lifecycle including Low/Medium/High/Low, rapid changes and closing during loading passed; proposed measured per-package bytes are not approved activation budgets. No new world unlocked or active base assets changed.
