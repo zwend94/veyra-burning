@@ -1,4 +1,4 @@
-name: Review only - Halden draw-owner attribution #692
+name: Review only - Halden exact first-street object ownership #692
 on:
   push:
     branches: [dot/review-halden-civilization-692]
@@ -40,10 +40,19 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Unmodified budget route with draw-owner trace
+      - name: Matched first-street diagnostic (not acceptance)
         run: |
           git log -1 --format='%H %T'
-          VB_BUDGET_PROFILE=halden node tests/budget.cjs phone
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('tests/budget.cjs').read_text()
+          s=s.replace("const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type].join(' | ');", "const chain=[]; for(let q=object;q;q=q.parent){ if(q.userData?.j){const v=q.getWorldPosition(new V()); chain.push('rig@'+v.toArray().map(n=>n.toFixed(1)).join(','));} else if(q.name){chain.push(q.name);} else if(q.isGroup && q.position.lengthSq()>16){const v=q.getWorldPosition(new V());chain.push('group@'+v.toArray().map(n=>n.toFixed(1)).join(','));}} const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type,chain.join('>')].join(' | ');")
+          s=s.replace('.slice(0, 25)', '.slice(0, 500)')
+          s=s.replace("const ids = await p.evaluate(() => VB.G.places.filter(pl => pl.zone === 'city').map(pl => pl.id));", "const ids = ['halden'];")
+          s=s.replace("    rows.push(['hangar:dry-measure'", "    console.log('FIRST-STREET DIAGNOSTIC ONLY: '+JSON.stringify(rows)); return 0;\n    rows.push(['hangar:dry-measure'")
+          Path('tests/dot-draw-owner-detail.cjs').write_text(s)
+          PY
+          VB_BUDGET_PROFILE=halden node tests/dot-draw-owner-detail.cjs phone
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
