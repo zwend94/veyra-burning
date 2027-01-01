@@ -1,0 +1,74 @@
+name: Review only - Historical rover lessons
+on:
+  push:
+    branches: [dot/review-historical-rover]
+permissions:
+  contents: read
+jobs:
+  routes:
+    name: Actual historical rover route (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4748df2940ca7f118617f1ce13eb19d50e43a9b4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact candidate route
+        run: |
+          git log -1 --format='%H %T'
+          node tests/prologue-rover.cjs ${{ matrix.profile }}
+          node tests/prologue-rover.cjs ${{ matrix.profile }} skip
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rover-lesson-${{ matrix.profile }}
+          path: tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
+  native:
+    name: Focused native historical rover contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4748df2940ca7f118617f1ce13eb19d50e43a9b4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Native exact tests
+        run: |
+          git log -1 --format='%H %T'
+          node tests/prologue.mjs
+          node tests/prologue-shipboard.mjs
+          node tests/rover.mjs
+          node --check js/prologue-state.js
+          node --check js/prologue.js
+          node --check tests/prologue-rover.cjs
+          git fetch --depth=1 origin e050ade2eee19c57e40d76f1e3860d2e0c2609fd
+          node tools/check-doc-links.cjs e050ade2eee19c57e40d76f1e3860d2e0c2609fd HEAD
