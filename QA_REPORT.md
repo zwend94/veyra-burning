@@ -2383,3 +2383,7 @@ Exact recovered runtime 87768b0c8eacca3d6d3e61fce20b78e114ec9bb1: [Needlewatch d
 ## Optional historical defensive footwork
 
 Exact hosted candidate bec44a42cfcb16534672e01d70e022d230fc92b8 tree6f8730ed06e31bf47b656c32333dbc789f4c8b22, [desktop](docs/evidence/prologue-footwork/desktop-hosted.log) run53081087292/job164370743021 and [actual touch](docs/evidence/prologue-footwork/phone-hosted.log) job164370742686 PASS. Native ordinary walking/gun aim/brief guard denied, actual dash 1.9m and borrowed-blade guard complete, Retry and Continue, original defense and Skip, unchanged campaign state. Stage fixture at Ashwater historical checkpoint; no full natural opening or physical hardware claim.
+
+## Wayfarer service/social exercises and Contacts usability
+
+Hosted exact runtime878296d4301cf10d0aec36f2b4a92487fe7efac9 tree55549fe11b276eb2e68e6ba80a18b4958f943894 run53082183015, [desktop](docs/evidence/wayfarer-services/desktop-hosted.log) job164374293516 and [genuine touch](docs/evidence/wayfarer-services/phone-hosted.log) job164374293564 PASS all native+actual assertions, viewport-bounded Contacts scroll, purchased/reversed items, scrap, real repair payment, disliked/liked gift outcomes and history, ordinary Quit/Continue exact save, no page errors. Initial contact tab incorrect and premature Pause click/real mobile clipped Give were diagnosed in failed prior runs53081087292/53081552212; source fixes instruction and scroll, fixture waits guarded Pause. No assertions removed or physical hardware/fresh campaign claim.

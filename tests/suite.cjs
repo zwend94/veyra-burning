@@ -153,6 +153,7 @@ LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','z
 LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
+LIST.push(['node-wayfarer-exercises','tutorial-exercises.mjs'],...['desktop','phone'].map(profile=>['wayfarer-services-save-'+profile,'wayfarer-services-save.cjs',profile,'240']));
 LIST.push(['node-wayfarer-codex','wayfarer-codex.mjs'],['node-wayfarer-terminal','wayfarer-terminal.mjs'],...['desktop','phone'].map(profile=>['wayfarer-terminal-'+profile,'wayfarer-terminal-browser.cjs',profile]));
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);

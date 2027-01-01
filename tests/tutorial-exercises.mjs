@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {createTutorialExercises,TUTORIAL_EXERCISES}=await imp('tutorial-exercises.js');
 const run=createTutorialExercises(), current={credits:42}, other={credits:42};
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,15);
-assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,15);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.id)).size,19);
+assert.equal(new Set(TUTORIAL_EXERCISES.map(x=>x.action)).size,19);
 const {wayfarerCodexEntry}=await imp('wayfarer-codex.js');
 for(const lesson of TUTORIAL_EXERCISES)assert.ok(wayfarerCodexEntry('guide:'+lesson.guide),lesson.id+' links actual Codex guide');
 assert.equal(run.begin(null,'wayfarer-equip'),false);
@@ -32,4 +32,49 @@ assert.equal(run.begin(current,'wayfarer-equip'),true);
 assert.equal(run.begin(current,'wayfarer-craft'),true);
 assert.equal(run.observe(current,'equip',{ok:true}),false,'only one active lesson');
 assert.equal(run.observe(current,'craft',{ok:true}),true);
-console.log('PASS: fifteen replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
+console.log('PASS: nineteen replayable receipts, strict failures, cancellation, no duplicates, no mutations, campaign isolation');
+// Service receipts are UI-originated: direct native game transactions below
+// change real test state, but must not report a practice lesson by themselves.
+const { G }=await imp('core.js'), R=await imp('rpg.js'), C=await imp('commerce.js'), Rel=await imp('relations.js');
+const { tutorialExercises:live }=await imp('tutorial-exercises.js');
+const { doc }=await import('./node-dom.mjs');
+const K=await imp('contacts.js');
+const saved={flags:G.flags,rpg:G.rpg,credits:G.credits,cargo:G.cargo,zone:G.zone,mode:G.mode,api:G.api,vehicles:G.vehicles};
+try {
+  G.flags={econ:{clock:1000}};G.rpg=null;G.credits=10000;G.cargo={scrap:3};G.zone='city';G.mode='foot';G.api={save(){},refresh(){}};
+  R.addItem('medkit',2);
+  live.begin(G.flags,'wayfarer-buyback');
+  const sell=C.sell('odessa',{item:'medkit'},1);assert.ok(sell.ok);
+  const back=C.buybacks('odessa').find(q=>q.name===R.def('medkit').name);
+  assert.ok(back && C.buyback('odessa',back.i).ok);assert.equal(G.credits,10000);assert.equal(R.itemCount('medkit'),4);
+  assert.equal(live.progress(G.flags).active,'wayfarer-buyback','direct native service API does not falsely witness an ordinary interactive lesson');
+  const spare=R.give('work_coat');assert.ok(spare);
+  live.begin(G.flags,'wayfarer-dismantle');
+  const scrap=G.cargo.scrap;
+  assert.ok(R.equipmentWorkshop(spare.uid,'dismantle').ok);assert.equal(G.cargo.scrap,scrap+1);
+  assert.ok(!R.rpgState().inventory.some(it=>it.uid===spare.uid));
+  assert.equal(live.progress(G.flags).active,'wayfarer-dismantle');
+  // Actual contact DOM buttons: a disliked gift is a real consumption but it
+  // cannot complete this lesson; a liked gift must improve actual standing.
+  Rel.nudge('tamsin',12,'fixture-met');
+  R.addItem('vacuum_gin',1);R.addItem('night_coffee',1);
+  live.begin(G.flags,'wayfarer-gift');
+  const node=key=>doc.uiRoot.all().find(e=>e.dataset.k===key);
+  K.openContacts();for(let i=0;i<80&&!node('who-tamsin');i++)await new Promise(r=>setTimeout(r,10));
+  assert.ok(node('who-tamsin'),'real contacts DOM');
+  assert.equal(doc.uiRoot.all().find(e=>e.className==='body')?.style.overflowY,'auto','stand-alone Contacts body retains vertical scrolling on narrow layouts');
+  node('who-tamsin').click();
+  const before=Rel.value('tamsin'),gin=R.itemCount('vacuum_gin'),coffee=R.itemCount('night_coffee');
+  node('give-vacuum_gin').click();
+  assert.equal(R.itemCount('vacuum_gin'),gin-1);assert.ok(Rel.value('tamsin')<before);
+  assert.equal(live.progress(G.flags).active,'wayfarer-gift','relationship penalty is not a successful lesson');
+  const afterBad=Rel.value('tamsin');node('give-night_coffee').click();
+  assert.equal(R.itemCount('night_coffee'),coffee-1);assert.ok(Rel.value('tamsin')>afterBad);
+  assert.ok(live.progress(G.flags).completed.includes('wayfarer-gift'));
+  assert.equal(live.progress(G.flags).active,null);
+  assert.ok(!node('give-night_coffee'),'already-given gift cannot be repeated');
+  node('close').click();
+  console.log('PASS: actual Contacts native DOM-gift receipts; disliked gift denial, liked gift consumes item and improves standing; direct buyback/salvage transactions do not fake UI receipts');
+} finally {
+  Object.assign(G,saved);
+}

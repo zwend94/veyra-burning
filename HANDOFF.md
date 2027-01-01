@@ -716,3 +716,7 @@ Needlewatch and Wardstone are independently purchasable (225k/255k), fit out dis
 ## Optional Ashwater defensive footwork
 
 Existing tally branch, no new enemies/rewards/assets. Native real dodge requires >=1 m dash displacement, guard sustained >=.3 s borrowed blade stance; walking, gun aim, brief guard and modal time do not count. Native prologue/starting credits/shipboard pass. Hosted exact runtime6f8730ed (bec44a42) desktop/touch ordinary input, Retry/Continue, mandatory original defense and Skip pass. No ordinary campaign equipment/credits change. Actual fixture staged Ashwater phase; not natural entire prologue or hardware.
+
+## Wayfarer service/social practice and mobile Contacts
+
+Four lessons require actual buyback (exact sale reversal), confirmed dismantle (real scrap), paid repair improving actual craft, liked gift consumes owned item and improves relationship. Disliked gift does not complete; no-op/sound craft/unconfirmed destruction refused. Correct in-game instruction points to Factions→Gifts and favors. Scoped Contacts stand-alone scroll container fixes genuine clipped touch Give control, no shared CSS changed. Hosted both actual profiles and ordinary Pause/Quit/Continue preserve transactions, gift history and repaired craft exactly; optional receipts reset. See QA.
