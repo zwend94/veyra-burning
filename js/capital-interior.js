@@ -388,6 +388,12 @@ function dressPassage(K, room, S) {
     if(S.region)regionalPortal(K,x,fy,z,S); else K.box(x, fy + 5.72, z, 5.4, .36, .44, S.rib);
     if (i < n) K.box(x, fy + 5.86, z + step / 2, 1.6, .08, step * .55, 0xfff0d8, { glow: 1.15 });
   }
+  if(S.region && room.z1-room.z0>=7)for(const side of [-1,1]){
+    const mid=(room.z0+room.z1)/2;
+    // Wall-mounted housing behind the atlas face at ±2.98 m.
+    K.box(x+side*3.19,fy+2.975,mid,.32,1.08,4.08,S.rib);
+    K.box(x+side*3.035,fy+2.37,mid,.15,.13,3.85,S.trim);
+  }
   for (let z = z0; z < z1 - .2; z += 1.1) K.box(x, fy + .012, z + .45, 4.6, .024, .8, mix(S.runway, DARK, .25));
   for (const s of [-1, 1]) { K.box(x + s * 2.5, fy + .032, (z0 + z1) / 2, .16, .02, len, S.accent, { glow: .9 }); K.box(x + s * 3.05, fy + .02, (z0 + z1) / 2, .7, .02, len, STEEL); }
   for (const z of [z0 + .5, z1 - .5]) for (let i = 0; i < 9; i++) K.box(x - 2.2 + i * .55, fy + .045, z, .28, .014, .7, i % 2 ? DARK : 0xd8a32f);
@@ -441,7 +447,7 @@ function signBoards(plan, fy, color, directories=[]) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map }));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map })); mesh.name='capital wayfinding atlas';
   return { mesh, boards, dispose() { geometry.dispose(); mesh.material.dispose(); map.dispose(); } };
 }
 
