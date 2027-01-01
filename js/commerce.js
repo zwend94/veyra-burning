@@ -22,11 +22,11 @@ const good = id => Object.hasOwn(E.GOODS, id);
 const held = d => B.HELD.includes(d.kind);
 const unique = d => d.kind === 'module' || d.kind === 'cosmetic';
 const modId = d => d.mod || d.id;
-const standing = ([f, n]) => (R.rpgState().standing[f] || 0) >= n;
+const standing = ([f, n]) => (G.rpg?.standing?.[f] || 0) >= n;
 const carried = id => (Object.hasOwn(G.cargo, id) ? G.cargo[id] : 0);
 // faction membership is factions.js's record; only the rank is read here
 const rankIn = f => { const n = G.flags.fac?.in?.[f]; return Number.isInteger(n) ? n : 0; };
-const hostileTo = m => (R.rpgState().standing[m.faction] || 0) <= -50;
+const hostileTo = m => (G.rpg?.standing?.[m.faction] || 0) <= -50;
 // repairs, crafting and medicine are never refused outright: nobody is stranded by who they annoyed
 const essential = m => m.spec === 'medical' || m.spec === 'mechanic' || (m.services || []).some(s => s === 'craft' || s === 'repair' || s === 'upgrade');
 
@@ -119,6 +119,15 @@ const localTerms = m => Math.max(.85, Math.min(1.15, priceHooks.reduce((f, h) =>
 const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1) * arcFactor(m) * localTerms(m)
   * (hostileTo(m) && essential(m) ? 1.25 : 1)
   * (rankIn('traders') >= 3 ? .92 : rankIn('traders') >= 2 ? .95 : 1);
+// Read-only display quote: the same factor as the transaction, without recording an observation.
+export function marketQuotes(mid, flags = G.flags) {
+  const m = merchant(mid);
+  if (!m?.goods || !m.who) return null;
+  const k = E.MARKETS.find(q => q.who === m.who);
+  if (!k) return null;
+  const f = factor(m);
+  return Object.keys(k.mul).map(id => ({ id, buy: E.buyPrice(flags, m.who, id, f), sell: E.sellPrice(flags, m.who, id, f) }));
+}
 // Record observed market quotes with exactly the same terms as the counter's
 // buy/sell transactions. Observation changes only the existing price memory.
 export function observeMarket(mid) {

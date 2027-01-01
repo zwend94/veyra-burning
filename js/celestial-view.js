@@ -5,6 +5,7 @@ import { THREE, G } from './core.js';
 import { STAR, sightings, skipSwell, paintMap } from './celestial.js';
 import { graphicsLevel } from './graphics-quality.js';
 import { indexStaticBatch } from './static-buffers.js';
+import { retireGpuResource } from './gpu.js';
 import { LOCAL_SURFACE_GLSL, localSurfaceProfile } from './planet-surface.js';
 
 // Match the established Veyra/Habes near-orbit atmospheric scale, not a broad fog disc.
@@ -132,39 +133,69 @@ export function createCelestialView(parent) {
     }
   }
 
-  return { group, update, materials: () => Array.from(made.values(), mesh => mesh.material) };
+  // Private deck walking has its own bounded sky preview. The remote maps
+  // and their materials are presentation-only: retire them while that view is
+  // active, not just hide them. The shared quad survives so the next live
+  // update recreates only the current orbit's actual sightings and quality.
+  function suspend() {
+    for (const mesh of made.values()) {
+      mesh.removeFromParent();
+      mesh.material.uniforms.uMap.value.dispose();
+      mesh.material.dispose();
+    }
+    made.clear();
+  }
+  return { group, update, suspend, materials: () => Array.from(made.values(), mesh => mesh.material) };
 }
 
 // A local globe belongs to the loaded orbit. Facility registration and saved
 // destinations have a separate lifetime, so they never need to paint it.
 export function mountOrbitGlobe(parent, make) {
-  let globe, level;
+  let globe=null, level, mounted=false, presentation=true;
   function release(mesh) {
     mesh.removeFromParent();
-    mesh.geometry?.dispose();
-    mesh.material?.dispose();
+    // Authored groups such as Habes own their own complete globe lifecycle.
+    // The standard globe's surface material owns its atmosphere, map and ring.
+    if (typeof mesh.userData?.dispose==='function') mesh.userData.dispose();
+    else { if(mesh.geometry)retireGpuResource(mesh.geometry);mesh.material?.dispose(); }
+  }
+  function clear() {
+    if(!globe)return;
+    const previous=globe;globe=null;release(previous);
+  }
+  function replace(nextLevel=graphicsLevel(G.quality)) {
+    const next=make(nextLevel);
+    try {parent.add(next);}catch(error){release(next);throw error;}
+    const previous=globe;globe=next;level=nextLevel;
+    if(previous)release(previous);
   }
   return {
+    // This is the zone's first-mount receipt, independent of whether its
+    // presentation is suspended. Facilities and encounter initialization must
+    // still run on a direct Continue into a private ship with no public globe.
     load() {
-      if (globe) return false;
-      level = graphicsLevel(G.quality);
-      globe = make(level);
-      parent.add(globe);
+      if(mounted)return false;
+      if(presentation)replace();
+      mounted=true;
       return true;
     },
     unload() {
-      if (!globe) return;
-      release(globe);
-      globe = null;
+      try{clear();}finally{mounted=false;presentation=true;}
+    },
+    // Can be set before load, so direct deck recovery never acquires a globe.
+    // Repeated calls are no-ops; failed reacquisition stays safely suspended.
+    setPresentation(enabled) {
+      const next=!!enabled;
+      if(next===presentation)return false;
+      if(next&&mounted)replace();
+      else if(!next)clear();
+      presentation=next;
+      return true;
     },
     updateQuality() {
-      const nextLevel = graphicsLevel(G.quality);
-      if (!globe || level === nextLevel) return;
-      const next = make(nextLevel);
-      release(globe);
-      globe = next;
-      level = nextLevel;
-      parent.add(globe);
+      const nextLevel=graphicsLevel(G.quality);
+      if(!mounted||!presentation||!globe||level===nextLevel)return;
+      replace(nextLevel);
     },
   };
 }
@@ -242,6 +273,6 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
     ringMesh.name='local-original-ring';ringMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ringNormal(ring));mesh.add(ringMesh);
   }
   let released=false;
-  material.addEventListener('dispose',()=>{if(released)return;released=true;tex.dispose();shell.geometry.dispose();airMaterial.dispose();shell.removeFromParent();if(ringMesh){ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh.removeFromParent();ringMesh=null;}});
+  material.addEventListener('dispose',()=>{if(released)return;released=true;tex.dispose();retireGpuResource(shell.geometry);airMaterial.dispose();shell.removeFromParent();if(ringMesh){retireGpuResource(ringMesh.geometry);ringMesh.material.dispose();ringMesh.removeFromParent();ringMesh=null;}});
   return mesh;
 }

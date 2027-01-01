@@ -1,8 +1,8 @@
+import { drawCrate, drawGoods } from './cargo-dress.js';
 // Walkable platforms hanging in Veyra: layout, props, colliders and walk points.
 import { ODESSA_BAY_SOLIDS } from './odessa-bay-data.js';
 import { vents } from './fx.js';
 import { G, THREE, Kit, mats, sign, rng } from './core.js';
-import { drawCrate, drawGoods } from './cargo-dress.js';
 
 import {compactDistrict,COMPACT_LAYOUT,ALL_COMPACT_PARCELS} from './connected-worlds-plan.js';
 import {buildCompactSignBatches} from './compact-signs.js';
@@ -217,14 +217,17 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     c.win = (a, y, b, w, h, col, r = 0, o) => { const [u, v] = map(a, b); P.win(u, y, v, w, h, col, r + q * H, o); };
     return c;
   }
+  // A pane that shows the running game (world-screens.js). y is over this district's deck.
+  const screens = [];
+  function screen(F, x, y, z, w, h) { const [a, b] = F.at(x, z); screens.push({ x: ox + a, y: oy + y, z: oz + b, yaw: F.yaw, w, h }); }
   function kiosk(F, x, z, ry) {
     const k = frame0(F, x, z, ry), col = pk(S.walls);
     k.solid(0, 0, 2.2, 2.2, 0, 2.6, col, sf('paint')); k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim); k.b(0, 0, 1.6, 1.6, 2.85, 3.2, col, sf('paint'));
-    k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
+    k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
   }
   function console_(F, x, z, col = S.glow) {
     F.solid(x, z, 1.6, 0.7, 0, 1, 0x2c2c34); F.b(x, z - 0.15, 1.5, 0.12, 1, 1.9, 0x1a1b22);
-    F.win(x, 1.45, z - 0.08, 1.3, 0.7, col, 0, { glow: 1.4 }); F.b(x, z + 0.2, 1.2, 0.25, 1, 1.05, col, { glow: 1.2 });
+    F.win(x, 1.45, z - 0.08, 1.3, 0.7, col, 0, { glow: 1.4 }); screen(F, x, 1.45, z - 0.06, 1.24, 0.66); F.b(x, z + 0.2, 1.2, 0.25, 1, 1.05, col, { glow: 1.2 });
   }
   function table(F, x, z, r = 0.9) {
     F.cyl(x, 0.45, z, 0.1, 0.2, 0.9, 0x2c2c32, { seg: 6 }); F.cyl(x, 0.93, z, r, r, 0.1, 0x8a6a48, { seg: 10 }); F.col(x, z, r * 1.6, r * 1.6, 0, 0.98);
@@ -717,7 +720,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, screens, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -1690,7 +1693,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, screens, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();

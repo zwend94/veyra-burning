@@ -129,7 +129,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     const dst=hub.clone().add(liaison?V3(-1100,210,250):V3(-side*2400,460+i*100,950));
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
-  registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
+  registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality, setGlobePresentation:globe.setPresentation,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
     update(_dt,cam){harbour.update(_dt);rooms.update(_dt,cam);syncPrompts();if(cam)for(const cap of Object.values(assets))cap.group.visible=orbitalCapitalVisible(cap,cam,4400);},
     refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
     operations:{marker(){if(!markerGroup||G.prologueActive)return null;return harbour.raceMarker() ?? (witnessOpen()?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker());}}});
