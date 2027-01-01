@@ -178,3 +178,5 @@ Combined wayfarer-services desktop/touch runtime acceptance now passes ([QA evid
 Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
 
 Combined faction-journal desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
+
+Dormant expansion readiness: three authored kit packs (#638/#639/#644) contain 91 model families / 273 tier files and twelve independently scoped demonstration environments, excluded from production. Exact native lifecycle including Low/Medium/High/Low, rapid changes and closing during loading passed; proposed measured per-package bytes are not approved activation budgets. No new world unlocked or active base assets changed.
