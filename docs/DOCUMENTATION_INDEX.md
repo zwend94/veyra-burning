@@ -46,6 +46,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [World and asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — lifecycle, streaming, catalog and building contracts, then the #379 record.
 - [Natural-environment assets](NATURAL_ASSETS.md) — draft: plant, rock and formation generators, three habitat kits, evidence, what is ready for integration and what is not.
 - [Forge handoff](handoffs/FORGE_HANDOFF.md) — draft #451: state, open items, the trial merge with #424 and traps.
+- [Free asset tools](../tools/setup/README.md) — install and use Blender, meshoptimizer, the glTF validator and a headless Chromium.
 - [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
