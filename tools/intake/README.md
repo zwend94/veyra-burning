@@ -14,7 +14,8 @@ BLENDER=/path/to/blender VEYRA_ASSET_TOOLS=/path/to/tools \
 `VEYRA_ASSET_TOOLS` holds `meshoptimizer@0.23.0` and `gltf-validator@2.0.0-dev.3.10`,
 the same directory the Forge build uses. Blender 4.2.23 LTS was used (official
 download, `download.blender.org/release/Blender4.2/`); another version may not
-reproduce the bytes.
+reproduce the bytes. [tools/setup](../setup/README.md) installs all three at these
+versions with one command, also where that download site is blocked.
 
 ## Add a model
 
