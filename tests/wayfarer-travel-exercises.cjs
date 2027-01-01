@@ -35,7 +35,7 @@ const phone=process.argv[2]==='phone';
      });assert.ok(goals.length,'nearby accessible floor rather than remote terminal activation');
      if(!await p.evaluate(()=>!!window.B?.inp)){await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});}
      const walked=await p.evaluate(async goals=>{const {interaction}=await import('/js/player.js'),start=VB.P.pos.clone(),traces=[];
-       const sample=()=>{const it=interaction(),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone);return {ok:it?.kind==='wayfarer',prompt:it?.t,can:h?.canUse(),dist:VB.P.pos.distanceTo(h.pos),pos:VB.P.pos.toArray(),feet:VB.P.body.p.y};};
+       const sample=()=>{const it=interaction(),h=VB.G.handles.find(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone);return {ok:it?.kind==='wayfarer'&&VB.P.body.ground&&Math.abs(VB.P.body.p.y-h.pos.y)<=.8,prompt:it?.t,can:h?.canUse(),dist:VB.P.pos.distanceTo(h.pos),pos:VB.P.pos.toArray(),feet:VB.P.body.p.y,at:h.pos.y,ground:VB.P.body.ground};};
        let spent=0;
        for(const q of goals){
          for(let t=0;t<4;t+=.06){
@@ -46,7 +46,7 @@ const phone=process.argv[2]==='phone';
          B.key('KeyW',false);B.sim(.24);const x=sample();traces.push(x);if(x.ok||spent>35)break;
        }return {...sample(),walked:start.distanceTo(VB.P.pos),used:B.used,blocked:B.blocked,traces};
      },goals);
-     assert.ok(walked.ok&&walked.walked>.5,'walked off obstruction to actual physical archive reach: '+JSON.stringify(walked));if(phone)assert.ok(walked.used?.stick,'actual touch thumb movement');console.log('ACCESSIBLE FLOOR ROUTE',JSON.stringify(walked));
+     assert.ok(walked.ok&&walked.walked>.5,'walked off obstruction to actual physical archive reach: '+JSON.stringify(walked));if(phone)assert.ok(walked.used?.stick,'actual touch thumb movement');console.log('ACCESSIBLE SAME FLOOR ROUTE',JSON.stringify(walked));
    }
    assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
    let contact=null;
