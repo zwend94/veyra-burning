@@ -186,6 +186,8 @@ Historical Phase IV (#666) adds optional actual incoming-shot absorption and tim
 
 Independent full fresh original aid-route desktop and landscape touch passed on merged main `9174b973`, [run53157879023](https://github.com/zwend94/veyra-burning/actions/runs/53157879023): Begin Story through Halden/Odessa, retries, canonical Malek, save isolation and Continue/Skip. This closes the bounded canonical natural opening witness, not every alternate lesson or post-Halden first hour.
 
+Optional historical Phase II Finch flight lesson (#672): real cockpit/chase, roll, boost, original guide rings and actual locked native secondary against original raider, no ordinary state leak. Fresh optional and original direct full routes both desktop/touch pass. Historical capital fleet formation/helm and broader secondary/vector and physical/gamepad verification remain open.
+
 Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
 
 Four more optional ordinary fleet lessons (#668): actual changed formation, protective escort order, individual fighter launch and fresh Recall. Thirty-one replayable exercises; native, staged software desktop/touch pass; historical capital fleet battle and physical device acceptance still open.

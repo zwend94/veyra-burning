@@ -8,7 +8,7 @@ const route=[
   ['bridgeLift','Ride the lift aft',null,'bridgeDispatch'],
   ['bridgeDispatch','Confirm the flight dispatch','Launch the Finch','flight'],
 ];
-exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false}={})=>{
+exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false,flightPractice=false}={})=>{
   const ensureDriver=async()=>{if(!await p.evaluate(()=>!!window.B?.inp)){
     await p.addScriptTag({path:path.join(__dirname,'bot.js')});
     await p.waitForFunction(()=>window.B?.inp,null,{polling:50});
@@ -52,7 +52,8 @@ exports.shipboard=async(p,touch,{onReached=async()=>{},practice=false}={})=>{
     await click(plan.getByRole('button',{name:'Close',exact:true}));await onReached('bridgeChart','bridgeLift');
   };
   const current=await stage();const start=route.findIndex(r=>r[0]===current);assert.ok(start>=0);
-  for(const [id,prompt,choice,next] of route.slice(start)){
+  for(const [id,prompt,normalChoice,normalNext] of route.slice(start)){
+    const choice=flightPractice&&id==='bridgeDispatch'?'Launch with optional flight practice':normalChoice,next=flightPractice&&id==='bridgeDispatch'?'flightPracticeView':normalNext;
     await ensureDriver();assert.equal(await stage(),id);
     const reached=await approach(id,prompt);
     if(choice){assert.equal(reached.dialog,true,JSON.stringify(reached));

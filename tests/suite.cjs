@@ -100,6 +100,7 @@ for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'imme
 LIST.push(['prologue-hush-desktop','prologue-hush.cjs','desktop','240'],['prologue-hush-phone','prologue-hush.cjs','phone','240']);
 LIST.push(...['desktop','phone'].flatMap(device=>[['prologue-rover-'+device,'prologue-rover.cjs',device,'240'],['prologue-rover-skip-'+device,'prologue-rover.cjs',device,'skip','240']]));
 LIST.push(...['desktop','phone'].map(device=>['prologue-projectile-'+device,'prologue-projectile.cjs',device,'240']));
+LIST.push(...['desktop','phone'].map(device=>['prologue-flight-practice-'+device,'prologue-flight-practice.cjs',device,'240']));
 LIST.push(['node-prologue-shipboard','prologue-shipboard.mjs'],['prologue-shipboard-award','prologue-shipboard-fresh.cjs','desktop','award']);
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs'], ['node-sky-light', 'sky-light.mjs'], ['render-fidelity-desktop', 'render-fidelity.cjs', 'tiers=0,2,3', '300'], ['render-fidelity-phone', 'render-fidelity.cjs', 'phone', '300'], ['render-lifecycle-desktop', 'render-lifecycle.cjs', '', '300'], ['render-lifecycle-phone', 'render-lifecycle.cjs', 'phone', '300'], ['fleet-residency-desktop', 'fleet-residency.cjs'], ['fleet-residency-phone', 'fleet-residency.cjs', 'phone']);
