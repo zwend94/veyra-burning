@@ -1,0 +1,67 @@
+name: Review-only matched hidden city detail
+on:
+  push:
+    branches: [dot/review-hidden-detail-170]
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+        revision: [control, candidate]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.revision == 'control' && '66d7cf2c350b77faf01e663e47966b71175bbbce' || 'e6c40c1d3cad2662259691fc9d94bade4faf9ae0' }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "${{ steps.pw.outputs.cache-hit }}" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Matched ordinary input, hidden backing, visible identities and recovery
+        env:
+          PROFILE: ${{ matrix.profile }}
+          VB_DETAIL_CONTROL: ${{ matrix.revision == 'control' && '1' || '0' }}
+        run: |
+          git log -1 --format='commit %H tree %T'
+          if [ "$VB_DETAIL_CONTROL" = 1 ]; then
+            curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/e6c40c1d3cad2662259691fc9d94bade4faf9ae0/tests/city-detail-browser.cjs -o tests/city-detail-browser.cjs
+          fi
+          test "$(git hash-object tests/city-detail-browser.cjs)" = '82587e58a7c66f41c18bf10a4c494b12b0eb0068'
+          node tests/city-detail-browser.cjs "$PROFILE"
+      - name: Unchanged full city archive regression after new ownership path
+        if: ${{ always() && matrix.revision == 'candidate' }}
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: node tests/render-lifecycle-static-city.cjs "$PROFILE"
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'e6c40c1d3cad2662259691fc9d94bade4faf9ae0'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          node tests/city-detail-residency.mjs
+          node tests/native-city-detail.mjs
+          node tests/freed-buffers.mjs
