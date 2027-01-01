@@ -34,10 +34,11 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, FLIGHT_PRACTICE_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
-const { bolt } = await import('../js/fx.js');
+const { bolt, bolts } = await import('../js/fx.js');
+const { on: onCombatEvent } = await import('../js/combat-events.js');
 const { VEH } = await import('../js/ships.js');
 const { audio } = await import('../js/audio.js');
 for (const k of ['sfx', 'engine']) audio[k] = noop;
@@ -79,12 +80,15 @@ for(const [id,receipt,next] of [['bridgeInventory','inventory-filter','bridgeJou
 assert.equal(advancePrologue('bridgeJournal','inventory-filter'),'bridgeJournal','stale receipt does not advance a later review');
 assert.equal(advancePrologue('survey','practiceFootwork'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','heldBladeGuard'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','heldBladeGuard'),'defend');
 assert.equal(advancePrologue('survey','practiceHush'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPushed'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPushed'),'defend');
-for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
-  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+assert.equal(advancePrologue('survey','practiceRover'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'enemyPulled'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'roverDelivered'),'defend');
+assert.equal(advancePrologue('survey','practiceProjectileGuard'),'reliefBlockShot');assert.equal(advancePrologue('reliefBlockShot','shotDeflected'),'reliefBlockShot');assert.equal(advancePrologue('reliefBlockShot','shotBlocked'),'reliefDeflectShot');assert.equal(advancePrologue('reliefDeflectShot','shotBlocked'),'reliefDeflectShot');assert.equal(advancePrologue('reliefDeflectShot','shotDeflected'),'defend');
+assert.equal(advancePrologue('bridgeDispatch','practiceLaunch'),'flightPracticeView');assert.equal(advancePrologue('flightPracticeView','invalid'),'flightPracticeView');assert.equal(advancePrologue('flightPracticeView','viewsWitnessed'),'flightPracticeManeuver');assert.equal(advancePrologue('flightPracticeManeuver','maneuversWitnessed'),'flightPracticeGates');assert.equal(advancePrologue('flightPracticeGates','gates'),'flightPracticeSecondary');assert.equal(advancePrologue('flightPracticeSecondary','lockedSecondary'),'battle');
+for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,...PROJECTILE_GUARD_STAGES,...FLIGHT_PRACTICE_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, ...FLIGHT_PRACTICE_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
+  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,'defend','confront','duel'].includes(stage);
+  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,...PROJECTILE_GUARD_STAGES,'defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -450,7 +454,21 @@ await Promise.resolve();heroClosedFilm.dispose();closedHeroDone(closedHero);
 assert.equal(await heroClosedFilm.captainReady,false);assert.equal(closedHeroDisposals,closedHero.meshes.length);
 console.log(JSON.stringify({skinnedMaxDraws:heroDraws,skinnedMaxTriangles:heroTriangles,heroFallbackAndLateDisposal:true}));
 
-
+{
+const key=code=>{set(code,true);frame();set(code,false);frame();};
+prelude.start('flightPracticeView');assert.equal(prologueCheckpoint(disk.read(1)),'flightPracticeView');assert.equal(G.veh.type,'finch');assert.equal(G.veh.owned,false);assert.ok(G.veh.group.visible);for(let i=0;i<15;i++)frame();assert.equal(prelude.stage,'flightPracticeView','default chase is not a view receipt');
+key('KeyV');assert.equal(G.veh.group.visible,false);assert.ok(G.cam.near<=.09);assert.equal(prelude.stage,'flightPracticeView');prelude.retry();assert.ok(G.veh.group.visible);assert.equal(prelude.stage,'flightPracticeView');
+const borrowed=G.veh;key('KeyV');key('KeyV');assert.equal(prelude.stage,'flightPracticeManeuver');assert.equal(G.veh,borrowed);assert.ok(borrowed.group.visible);
+const rollAt=borrowed.pos.clone();key('KeyA');key('KeyA');assert.ok(borrowed.roll>0);until(()=>/Roll complete/.test(prelude.objective().sub),noop,2);assert.ok(borrowed.pos.distanceTo(rollAt)>=4,'actual native barrel roll moves craft');
+const boostAt=borrowed.pos.clone(),boost=borrowed.boost;set('ShiftLeft',true);until(()=>prelude.stage==='flightPracticeGates',noop,3);const boostProof={charge:borrowed.boost,distance:borrowed.pos.distanceTo(boostAt),speed:borrowed.vel.length(),normal:borrowed.D.max*2};set('ShiftLeft',false);frame();assert.ok(boostProof.charge<boost&&boostProof.distance>=20&&boostProof.speed>boostProof.normal,JSON.stringify(boostProof));assert.equal(G.veh,borrowed);
+until(()=>prelude.stage==='flightPracticeSecondary',()=>follow(prelude.markers()[0].pos,.48),24);assert.equal(G.veh,borrowed);assert.equal(G.ents.filter(e=>e.prologue&&e.faction==='pirate'&&e.alive).length,1);
+const initialAmmo=borrowed.missiles;key('KeyQ');assert.ok(borrowed.missiles<initialAmmo);assert.equal(prelude.stage,'flightPracticeSecondary','unlocked secondary is not a receipt');
+prelude.start(prologueCheckpoint(disk.read(1)));assert.equal(prelude.stage,'flightPracticeSecondary');const resumed=G.veh,foe=prelude.markers()[0].entity,escort=G.ents.find(e=>e.name==='Ashwater relay shuttle');key('KeyR');
+until(()=>G.target===foe&&G.lock>=1,()=>follow(foe.pos,.22),30);const ammo=resumed.missiles;key('KeyQ');assert.equal(prelude.stage,'battle');assert.ok(resumed.missiles<ammo);assert.equal(G.veh,resumed);assert.ok(G.ents.includes(foe)&&G.ents.includes(escort),'same original raider and shuttle after locked launch');
+assert.equal(disk.read(1).credits,250);assert.equal(G.flags.capitalFleet,undefined);
+prelude.start('flightPracticeView');const skipCraft=G.veh;prelude.interaction().f();assert.equal(prelude.stage,'flight');assert.equal(G.veh,skipCraft,'leaving optional preflight uses the same temporary craft');
+console.log('ok    native historical Finch camera/chase, real roll/boost displacement, original gates, locked secondary and direct optional leave; unchanged campaign funds/fleet');
+}
 
 assert.ok(prelude.start('briefing'));
 assert.equal(prologueCheckpoint(disk.read(1)), 'briefing');
@@ -765,6 +783,52 @@ assert.ok(second.pos.distanceTo(secondAt)>=.6&&second.pos.distanceTo(pushPilot)>
 assert.deepEqual(liveTutorial(),originalTargets,'the original defense is not respawned on rehearsal success');
 assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
 console.log('ok    native optional historical Pull and Push cause actual foe displacement, no-target rejected, original defense actors preserved, Retry/Continue and ordinary flags unchanged');
+}
+// Native borrowed relief runabout: actual vehicle controls and physical exit,
+ // never a persistent ground owner or parked record.
+{
+prelude.start('survey');walkToLesson();prelude.interaction().f();const roverChoice=dialog.opts.find(o=>o.t==='Bring the relief runabout forward');assert.ok(roverChoice);
+roverChoice.f();dialog.onClose();assert.equal(prelude.stage,TRANSPORT_STAGE);assert.equal(prologueCheckpoint(disk.read(1)),TRANSPORT_STAGE);assert.match(prelude.objective().sub,/Scene 7 of 12/);
+const getRover=()=>G.vehicles.find(v=>v.ground&&v.prologue);const first=getRover();assert.ok(first,'borrowed native rover has a verified route');assert.equal(first.groundOwner,undefined);assert.equal(first.owned,false);
+assert.equal(prelude.interaction(),null,'rover must be approached');
+walkToLesson();assert.equal(prelude.interaction().t,'Board borrowed Dustrunner');prelude.interaction().f();assert.equal(G.mode,'drive');assert.equal(G.veh,first);assert.equal(P.rig.parent,first.group);
+prelude.interaction().f();assert.equal(G.mode,'foot');assert.equal(prelude.stage,TRANSPORT_STAGE,'boarding and immediate exit not a driving receipt');
+prelude.interaction()?.f();if(G.mode!=='drive'){walkToLesson();prelude.interaction().f();}
+assert.equal(G.mode,'drive');prelude.retry();assert.equal(G.mode,'foot');assert.equal(prelude.stage,TRANSPORT_STAGE);assert.ok(!G.vehicles.includes(first)&&!first.group.parent,'retry retires first borrowed rover');assert.notEqual(P.rig.parent,first.group);
+prelude.start(prologueCheckpoint(disk.read(1)));const v=getRover();assert.ok(v&&v!==first);walkToLesson();prelude.interaction().f();
+const before=v.pos.clone(),goal=prelude.markers()[0].pos.clone();
+set('KeyW',true);until(()=>Math.hypot(v.pos.x-goal.x,v.pos.z-goal.z)<5,noop,10);set('KeyW',false);
+until(()=>v.vel.length()<=3,noop,3);assert.ok(Math.hypot(v.pos.x-before.x,v.pos.z-before.z)>=12,'ordinary ground controller drove to the marker');
+assert.equal(prelude.interaction().t,'Get out');prelude.interaction().f();assert.equal(prelude.stage,'defend');assert.equal(G.mode,'foot');assert.equal(G.veh,null);assert.ok(!G.vehicles.includes(v)&&!v.group.parent&&P.rig.parent!==v.group,'completion removes historical rover and retains player');
+assert.equal(disk.read(1).credits,250);assert.equal(G.flags.kharuun?.ground,undefined);assert.equal(disk.read(1).flags.kharuun?.ground,undefined);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
+assert.deepEqual(liveTutorial().map(e=>e.type).sort(),['thug','wisp']);
+console.log('ok    borrowed native historical Dustrunner actual board/drive/stop/exit, immediate dismount rejected, Retry/Continue releases rover, original defense and ordinary state retained');
+}
+// Genuine guard controller and incoming hostile AI bolts, no synthetic
+// projectile or pressed-key receipt.
+{
+prelude.start('survey');walkToLesson();prelude.interaction().f();
+const option=dialog.opts.find(o=>o.t==='Practise stopping incoming fire');assert.ok(option);option.f();dialog.onClose();
+assert.equal(prelude.stage,'reliefBlockShot');assert.equal(prologueCheckpoint(disk.read(1)),'reliefBlockShot');assert.equal(memoryKit(G),true);
+const witnesses=[];const stop=onCombatEvent('memory-projectile-guard',({id,owner,bolt})=>witnesses.push({id,owner,on:bolt.on,reflected:bolt.own===P&&bolt.fac==='player'}));
+const aim=G.aimKey||'KeyU',nearest=()=>liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
+const follow=()=>{const e=nearest();if(e){lookAt(e.pos);set('KeyW',e.pos.distanceTo(P.pos)>5.5);}};
+set(aim,true);for(let i=0;i<30;i++){follow();frame();}assert.ok(P.blocking);assert.equal(prelude.stage,'reliefBlockShot','stance before incoming fire is not a block receipt');
+until(()=>prelude.stage==='reliefDeflectShot',follow,60);set(aim,false);set('KeyW',false);frame();
+assert.equal(witnesses[0].id,'block');assert.equal(witnesses[0].on,false);assert.ok(liveTutorial().includes(witnesses[0].owner),'real original attacker fired the stopped projectile');
+assert.equal(prologueCheckpoint(disk.read(1)),'reliefDeflectShot');
+prelude.start(prologueCheckpoint(disk.read(1)));assert.equal(prelude.stage,'reliefDeflectShot');
+const original=liveTutorial();let heldAt=-100,releasedAt=seconds;
+const steerAndTime=()=>{const e=nearest();if(!e)return;lookAt(e.pos);set('KeyW',e.pos.distanceTo(P.pos)>5.5);
+ if(seconds-heldAt>.22&&heldAt>releasedAt){set(aim,false);releasedAt=seconds;}
+ if(seconds-releasedAt<.3||heldAt>releasedAt)return;
+ const shot=bolts.find(b=>{if(!b.on||!original.includes(b.own))return false;const d=b.v.clone().normalize(),delta=P.pos.clone().sub(b.p),along=delta.dot(d);return along>0&&along/b.v.length()<.23&&delta.addScaledVector(d,-along).length()<1.1;});
+ if(shot){lookAt(shot.own.pos);set(aim,true);heldAt=seconds;}
+};
+until(()=>prelude.stage==='defend',steerAndTime,90);set(aim,false);set('KeyW',false);frame();
+assert.ok(witnesses.some(w=>w.id==='deflect'&&w.on&&w.reflected&&original.includes(w.owner)),'a genuine incoming AI projectile reflected by native stillblade');
+assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);stop();
+console.log('ok    actual historical projectile block and timed reflection, stance alone rejected, original hostile fire and campaign isolation preserved');
 }
 // The direct option still preserves the original route for a player who
 // chooses to leave the sealed supplies behind.

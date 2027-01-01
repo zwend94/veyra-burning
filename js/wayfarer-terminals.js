@@ -113,7 +113,12 @@ export function createWayfarerTerminals({ open, state=G, places=()=>state.places
     const hx=.65*c+.48*s,hz=.65*s+.48*c;
     const box={x0:q.at.x-hx,x1:q.at.x+hx,y0:q.at.y,y1:q.at.y+1.38,z0:q.at.z-hz,z1:q.at.z+hz,noland:true};
     const provider=addProvider(zone,(x,z,r,out)=>{if(Math.abs(x-q.at.x)<r+1&&Math.abs(z-q.at.z)<r+1)out.push(box);});
-    const handle=state.api.interact({zone,pos:q.approach,r:2.7,footOnly:true,kind:'wayfarer',label:"Open Wayfarer’s Codex",f:()=>{if(mounted?.q===q&&accessible(q)&&nearBody(q))open(q);}});
+    // Use the exact same eligibility for the visible prompt and its action.
+    // A parked craft can raise the player's feet above this floor even when
+    // the ordinary interaction's broad height envelope would offer a prompt.
+    let handle=null;
+    const canUse=()=>!!handle&&mounted?.handle===handle&&mounted.q===q&&accessible(q)&&nearBody(q);
+    handle=state.api.interact({zone,pos:q.approach,r:2.7,footOnly:true,kind:'wayfarer',label:"Open Wayfarer’s Codex",canUse,f:()=>{if(canUse())open(q);}});
     mounted={q,group,provider,handle};
   }
   return {update,clear(){remove();zone='';locations=[];nextProbe=0;},rows(){return refresh(true).map(q=>({id:q.id,name:q.name,zone:q.zone,x:q.approach.x,y:q.approach.y,z:q.approach.z,p:q.approach.clone(),kind:'wayfarer',noTaxi:true,terminal:q.at.clone(),yaw:q.yaw,blurb:'Public archive terminal. Approach on foot to read the Codex.'}));},get active(){return mounted?.q||null;}};
