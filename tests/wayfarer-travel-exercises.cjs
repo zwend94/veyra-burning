@@ -20,6 +20,12 @@ const phone=process.argv[2]==='phone';
    await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');
    let contact=null;
    if(phone){
+     await p.evaluate(()=>{
+       window.archiveTrace=[];
+       for(const h of VB.G.handles.filter(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone)){
+         const orig=h.f;h.f=function(...args){window.archiveTrace.push({called:true,player:VB.P.pos.toArray(),body:VB.P.body.p.toArray(),handle:h.pos.toArray(),dist:VB.P.pos.distanceTo(h.pos),count:VB.G.handles.filter(q=>q.kind==='wayfarer'&&q.zone===VB.G.zone).length,stillMounted:VB.G.handles.includes(h)});return orig.apply(this,args);};
+       }
+     });
      // Keep the real Use touch down across a stepped simulation frame. This
      // matches a normal player tap without a stopped-RAF browser coalescing
      // rapid adjacent pointer gestures after a driving-mode transition.
@@ -32,7 +38,7 @@ const phone=process.argv[2]==='phone';
      assert.ok(!contact.before&&contact.held&&!contact.after,'actual Use contact transition '+JSON.stringify(contact));
    }else await act();
    try{await dialog.waitFor({timeout:5000});}catch(error){
-     console.log('ARCHIVE CONTACT',JSON.stringify(contact));console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
+     console.log('ARCHIVE CONTACT',JSON.stringify(contact));console.log('ARCHIVE HANDLE TRACE',JSON.stringify(await p.evaluate(()=>({trace:window.archiveTrace,player:VB.P.pos.toArray(),body:VB.P.body.p.toArray(),handles:VB.G.handles.filter(h=>h.kind==='wayfarer'&&h.zone===VB.G.zone).map(h=>({pos:h.pos.toArray(),dist:VB.P.pos.distanceTo(h.pos)})),places:VB.G.places.filter(p=>p.id==='glassmere').length}))));console.log('ARCHIVE ACTION',JSON.stringify(await p.evaluate(async()=>{const {inp}=await import('/js/input.js'),{interaction}=await import('/js/player.js'),el=document.querySelector('[data-act="act"]'),box=el?.getBoundingClientRect(),top=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return {zone:VB.G.zone,mode:VB.G.mode,frozen:VB.G.frozen,alive:VB.P.alive,prompt:interaction()?.t,rendered:document.querySelector('.msgs .prompt')?.textContent,modal:VB.ui.isOpen(),body:document.body.className,top:top?.outerHTML?.slice(0,250),touch:inp.touch,thr:inp.thr,ty:inp.ty};})));await p.shot('travel-archive-refusal-'+(phone?'phone':'desktop'));throw error;
    }await p.waitForTimeout(240);
    const tab=dialog.locator('header').getByRole('button',{name:/^Practice/});if(await tab.isVisible())await press(tab);
    await dialog.locator('.practice-list').waitFor({state:'visible'});
