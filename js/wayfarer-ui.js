@@ -174,9 +174,9 @@ export function wayfarerScreen(opts,{$,button,sub,remove}){
      $('span','status',card,stateText(q));const title=$('h3','',card,q.title);title.tabIndex=-1;
      const section=(label)=>{const el=$('section','article-section',card);$('h4','',el,label);return el;};
      const details=section('Overview');$('p','',details,q.summary||'Read the original gameplay system for this entry.');
-     if(q.controls.length){const el=section('Controls and interactions'),ul=$('ul','',el);for(const line of q.controls)$('li','',ul,line);}
-     if(q.prerequisites.length){const el=section('Prerequisites'),ul=$('ul','',el);for(const item of q.prerequisites)$('li','',ul,item);}
-     if(q.waypoint){const el=section('Location');$('p','',el,q.waypoint.label||q.waypoint.id);if(!makeWaypoint(el,q))$('small','',el,'Travel to the listed region to set a local waypoint.');}
+     {const el=section('Controls and interactions');if(q.controls.length){const ul=$('ul','',el);for(const line of q.controls)$('li','',ul,line);}else $('p','',el,'No separate control or interaction is listed for this record.');}
+     {const el=section('Prerequisites');if(q.prerequisites.length){const ul=$('ul','',el);for(const item of q.prerequisites)$('li','',ul,item);}else $('p','',el,'No additional prerequisites are listed.');}
+     {const el=section('Location');if(q.waypoint){$('p','',el,q.waypoint.label||q.waypoint.id);if(!makeWaypoint(el,q))$('small','',el,'Travel to the listed region to set a local waypoint.');}else $('p','',el,'No public waypoint is available for this entry.');}
      const related=wayfarerRelated(q,allRows);
      if(related.length){const el=section('Related entries');for(const r of related){const b=button(el,r.title,'btn small',()=>openEntry(r.id));b.dataset.related=r.id;}}
      paintContents();

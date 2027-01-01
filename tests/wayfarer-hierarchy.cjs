@@ -9,7 +9,7 @@ const init=()=>{if(!localStorage.getItem('veyra-burning-2-slot1')){
 }};
 (async()=>{
  const [b,p]=await open({w:portrait?390:phone?844:1280,h:portrait?844:phone?390:720,touch:phone,tap:phone,freePointer:true,init:[init]});
- const press=async e=>{await e.waitFor();await p.waitForTimeout(240);if(phone)await e.tap();else await e.click();await p.sim(.15);};
+ const press=async e=>{await e.waitFor();await p.waitForTimeout(240);if(phone)await e.tap();else await e.click();};
  const archive=p.getByRole('dialog',{name:'Wayfarer’s Codex',exact:true}),search=archive.getByRole('searchbox'),nav=archive.getByRole('navigation',{name:'Table of contents'});
  const start=async()=>{assert.equal(await p.getByRole('button',{name:'Wayfarer’s Codex',exact:true}).count(),0,'title gate stays disabled');await press(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();};
  const visit=async()=>{

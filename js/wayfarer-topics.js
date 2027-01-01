@@ -31,7 +31,7 @@ export function wayfarerTopic(row){
  const [kind,...tail]=String(row?.id||'').split(':'),id=tail.join(':');
  if(kind==='guide'&&Object.hasOwn(guideMap,id))return guideMap[id];
  if(kind==='lore')return 'galactic-lore/'+(loreMap[row.category]||'records');
- if(kind==='mission')return row.progress==='locked'||String(row.tags||'').includes('Long Lane campaign')?'missions-campaigns/long-lane':'missions-campaigns/mission-journal';
+ if(kind==='mission')return String(row.tags||'').includes('Long Lane campaign')?'missions-campaigns/long-lane':'missions-campaigns/mission-journal';
  if(kind==='vehicle'&&(Object.hasOwn(TIER_GROUND,id)||TIER_FLIGHT[id]?.space===false||String(row.tags||'').match(/\b(?:ground|rover|speeder|skycar|hoverbike)\b/i)))return 'starships-vehicles/surface';
  return prefixMap[kind]||categoryMap[row?.category]||'galactic-lore/records';
 }
