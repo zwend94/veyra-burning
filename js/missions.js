@@ -1187,6 +1187,7 @@ export const missions = {
     for (const o of quests.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { busy: !!job });
     // Work the other modules already offer through a named giver; each read is the same test the giver's dialogue makes
     for (const o of openRoad.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { text: o.hint, busy: !!job });
+    for (const o of facLife.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { sub: 'Faction work · repeatable', busy: !!job });
     for (const id of Object.keys(NPC)) for (const k of new Set([below.next(id), veyra.personal(id) ? 'vc_' + id : below.personal(id)])) if (k && Object.hasOwn(JOBS, k) && job?.kind !== k) offerAt('offer:' + k, 'side', JOBS[k](rng(1)).title, id, { sub: below.next(id) === k ? 'The City Beneath' : 'Personal quest', busy: !!job });
     if (veyra.ready() && G.flags.hush) offerAt('offer:veyra', 'main', 'After the Fire', 'odessa', { text: 'Ask Odessa about the dark buoy', busy: !!job });
     for (let i = 0; i < G.story && i < STORY.length; i++) completed.push({ id: 'done:story:' + i, cls: 'main', title: STORY[i].title });

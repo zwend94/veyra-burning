@@ -1,0 +1,25 @@
+Exact review job 164387013231, run 53086196168. Selected native/actual assertion lines verbatim from hosted logs (not a hardware performance sample).
+2027-01-01T04:06:50.3941341Z commit af7ef2ab8512bd00c0306857f86fb34bdb9cf0a4, tree 4a92a71b56d655fd5a180ca2aeac968818868122
+2027-01-01T04:06:50.5674196Z Faction contract discovery: all four factions / five ranks, menu/title/rank parity, busy and membership gates, zero saved or RNG mutation.
+2027-01-01T04:06:52.4443346Z all passed
+2027-01-01T04:07:05.1587231Z ok    a clear native approach to Ngozi at the real registered giver
+2027-01-01T04:07:05.2617340Z ok    only the two rank-eligible Trader contracts at the actual native giver are offered
+2027-01-01T04:07:06.1106505Z ok    ordinary Journal shows actual giver and repeatable status
+2027-01-01T04:07:06.4670716Z ok    Show on map selects this exact mission pin
+2027-01-01T04:07:06.7409440Z ok    the waypoint control is visible and physically hittable
+2027-01-01T04:07:06.7741886Z {"waypoint":{"zone":"city","label":"The stall round","pos":[-1168,60,-1494.5]},"expectedGiver":[-1168,60,-1494.5],"actualGiver":[-1168,60,-1494.5]}
+2027-01-01T04:07:06.7747638Z ok    ordinary map action tracks the native giver coordinate
+2027-01-01T04:07:06.7763056Z ok    journal and waypoint do not accept, reward or change membership
+2027-01-01T04:07:06.7781807Z ok    repeated journal reads change no saved flag
+2027-01-01T04:07:06.8746720Z ok    nearby ordinary waypoint clears on arrival after the next frame
+2027-01-01T04:07:06.8798269Z ok    resuming advances only the exact normal market clock, not faction/economic/progression rewards
+2027-01-01T04:07:07.7746108Z ok    ordinary walk reaches the real physical Talk prompt and activates the existing giver
+2027-01-01T04:07:08.3945472Z ok    actual native dialogue offers enabled Faction work
+2027-01-01T04:07:09.3136332Z ok    actual native dialogue offers enabled The stall round
+2027-01-01T04:07:10.2246475Z ok    actual native dialogue offers enabled Take the job
+2027-01-01T04:07:10.5235680Z ok    real native acceptance removes the matching offer, marks other work busy
+2027-01-01T04:07:10.5238753Z ok    discovery and acceptance do not pay a contract prematurely
+2027-01-01T04:07:19.9870827Z ok    ordinary Continue restores membership, job, busy discovery, and unchanged credits
+2027-01-01T04:07:20.3463051Z ok    abandon restores repeatable offers without reward or duplicate completion
+2027-01-01T04:07:20.3466897Z {"profile":"desktop","approach":{"start":[-1163.0502525316942,60,-1489.5502525316942],"target":[-1168,60,-1494.5],"distance":7,"place":"glass"},"waypoint":{"zone":"city","label":"The stall round","pos":[-1168,60,-1494.5]},"initial":[{"id":"offer:fac_traders1","title":"The stall round","who":"ngozi","busy":false,"pos":[-1168,60,-1494.5]},{"id":"offer:fac_traders2","title":"See the hauler home","who":"ngozi","busy":false,"pos":[-1168,60,-1494.5]}],"accepted":"fac_traders1","continued":"fac_traders1","abandoned":2}
+2027-01-01T04:07:20.3469150Z ok    no page errors
