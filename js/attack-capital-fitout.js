@@ -52,7 +52,7 @@ function dressAttackDeck(S,dock,d,quality){
    // Captain's existing forward viewport, approach and seated position are
    // untouched. These raised rank friezes distinguish the room from service halls.
    const y=h-1.3,wide=Math.min(half*1.38,48);
-   S.taper(0,y,r.z0+7,wide,1.5,3.3,P.b,.82,.7,f);
+   S.taper(0,y,r.z0+7,wide,1.5,3.3,.82,.7,P.b,f);
    for(let i=0;i<d.rank;i++)light((i-(d.rank-1)/2)*3.4,y-.83,r.z0+8.5,2.6,.1,.6,P.g);
   }
  }

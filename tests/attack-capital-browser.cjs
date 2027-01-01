@@ -31,9 +31,9 @@ require('./lib.cjs').run(async p=>{
  assert.deepEqual(await p.evaluate(()=>({active:VB.G.flags.capitalFleet.active,credits:VB.G.credits,owned:Object.keys(VB.G.flags.capitalFleet.owned).sort()})),{active:hull,credits:50000000-cost,owned:[...ids].sort()});
  if(ids.length>1){await key('deploy-capital-'+ids[0]);await key('deploy-capital-'+hull);}
  await key('close');await sim(.5);assert.ok(await walk(await pad(),'Board'));await act();await sim(4.3);assert.equal(await p.evaluate(()=>VB.G.mode),'fly');
- await input('KeyM','map');const row=p.locator('.places li').filter({hasText:d.name+' • your ship'});assert.equal(await row.count(),1);await click(row.getByRole('button',{name:/skip drive/i}));
+ await input('KeyM','map');const row=p.locator('.places li').filter({hasText:d.name+' • your ship'});assert.equal(await row.count(),1);await click(row.getByRole('button',{name:/skip drive/i}));assert.ok(await p.evaluate(()=>!!VB.G.skip),'actual selected capital Skip starts');
  await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});
- await sim(.18);assert.match(await p.evaluate(()=>B.prompt()),/Dock at/);await act();await sim(7);
+ await sim(.18);assert.ok(await p.evaluate(name=>!VB.G.skip&&B.prompt().includes('Dock at '+name),d.name),'actual selected capital is the dock target');await act();await sim(7);
  assert.equal(await berth(),'owned-capital-berth');assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'));
  await measure('hangar');await p.shot(tag+'-hangar');
  // Long deck navigation uses ordinary DOM input solver (also in touch profile).

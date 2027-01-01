@@ -107,12 +107,16 @@ for(const d of defs){
    assert.ok(!boxes.some(x=>x.intersectsBox(a)),d.id+' exterior collider enters deck');
   }
   const group=new THREE.Group();group.add(m.fore,m.aft);
-  let draws=0,tris=0;const buffers=new Set();
+  let draws=0,tris=0,maxR=0;const buffers=new Set();
   group.traverse(o=>{if(!o.geometry)return;draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+   const pos=o.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);assert.ok(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z),d.id+' invalid vertex');maxR=Math.max(maxR,Math.hypot(x,y,z));}
    for(const a of [...Object.values(o.geometry.attributes),o.geometry.index].filter(Boolean))buffers.add(a.array.buffer);});
   const bytes=[...buffers].reduce((n,b)=>n+b.byteLength,0),dims=new THREE.Box3().setFromObject(group).getSize(V3()).toArray().map(x=>+x.toFixed(2));
   assert.ok(draws<=4&&bytes<8*1048576,d.id+' geometry exceeds native 4-draw/8 MiB bound: '+[draws,bytes]);
   assert.ok(Math.abs(dims[2]-d.length)<d.length*.08,d.id+' exterior class length');
+  assert.ok(Number.isFinite(m.r)&&m.r>=d.length*.65&&m.r<=d.length*1.2,d.id+' finite physical radius matching class length '+m.r);
+  assert.ok(Math.abs(m.r-maxR)<.001,d.id+' navigation radius matches every actual vertex');
+  assert.ok(dims[0]<=d.beam*1.15&&dims[0]>=d.beam*.6&&dims[1]<=d.length*.55,d.id+' actual beam/height would obstruct orbital navigation '+dims);
   if(env){assert.deepEqual(dims,env,d.id+' envelope changed by quality');assert.ok(tris>prior,d.id+' quality seams absent');}
   else{env=dims;fingerprints.add(dims.join()+':'+tris);}
   prior=tris;
