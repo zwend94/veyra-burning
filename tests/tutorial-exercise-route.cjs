@@ -1,4 +1,4 @@
-module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>{
+module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false,servicesOnly=false}={})=>{
   const dialog=p.getByRole('dialog',{name:"Wayfarer’s Codex",exact:true});
   const press=async q=>{if(phone)await q.tap();else await q.click();await p.waitForTimeout(240);};
   const use=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);};
@@ -40,9 +40,9 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>
     const R=await import('/js/rpg.js');VB.G.credits=10000;VB.G.cargo.scrap=8;
     const item=R.give('work_coat');return {uid:item.uid,credits:VB.G.credits,crafted:R.rpgState().stats.crafted||0};
   });
-  if(!advancedOnly&&!inventoryOnly){
+  if(!advancedOnly&&!inventoryOnly&&!servicesOnly){
   await openPractice();
-  p.ok(await dialog.locator('[data-exercise]').count()===15,'all fifteen bounded interactive practice tasks visible');
+  p.ok(await dialog.locator('[data-exercise]').count()===19,'all nineteen bounded interactive practice tasks visible');
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-practice-'+(phone?'phone':'desktop'));
   await start('waypoint');
   await dialog.getByRole('searchbox').fill('flight');await p.waitForTimeout(200);
@@ -89,7 +89,7 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>
     else{await p.keyboard.press('KeyI');await p.sim(.2);}
     await p.waitForSelector('.char');await p.waitForTimeout(240);await gearKey('tab-'+tab);
   };
-  if(!inventoryOnly){
+  if(!inventoryOnly&&!servicesOnly){
   // Advanced fixture grants prerequisites only (earned-skill budget, owned
   // cosmetic and prior loadout when running this slice alone). The subsequent
   // four lesson completions still require actual ordinary UI actions.
@@ -129,7 +129,8 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>
   // Inventory-specific prerequisite fixture: consumables belong to the staged
   // ordinary player, not to the tutorial. A full-health refusal and an
   // explicit injury fixture distinguish actual use from reading instructions.
-  if(advancedOnly&&!inventoryOnly)return;
+  if(advancedOnly&&!inventoryOnly&&!servicesOnly)return;
+  if(!servicesOnly){
   const inventory=await p.evaluate(async()=>{
     const R=await import('/js/rpg.js');R.addItem('medkit',3);VB.P.hp=VB.P.maxHp;
     if(R.rpgState().quick[1]==='medkit')R.rpgState().quick[1]='';
@@ -173,5 +174,80 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false}={})=>
   await gearKey('close');await finish('retrieve');
   for(const id of ['quick-slot','quick-use','consumable','stow','retrieve'])p.ok(await lesson(id).getAttribute('data-status')==='complete','inventory practice witnessed: '+id);
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-inventory-practice-'+(phone?'phone':'desktop'));
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  }
+  if(inventoryOnly&&!servicesOnly)return;
+  // Service prerequisites are ordinary owned goods, spare unequipped gear,
+  // an already-met contact, and a separately staged repairable craft condition.
+  // No exercise receipt, result, relationship reward or service proceeds is
+  // seeded. The native UIs below must carry out the actual transactions.
+  const services=await p.evaluate(async()=>{
+    const R=await import('/js/rpg.js'),Rel=await import('/js/relations.js');
+    R.addItem('medkit',1);R.addItem('vacuum_gin',1);R.addItem('night_coffee',1);
+    const spare=R.give('work_coat');if(!spare)throw Error('Missing spare prerequisite');
+    if(!Rel.knownContacts().some(c=>c.id==='tamsin'))Rel.nudge('tamsin',12,'fixture-met');
+    return {uid:spare.uid,medkits:R.itemCount('medkit'),credits:VB.G.credits,scrap:VB.G.cargo.scrap||0,gift:Rel.value('tamsin'),gin:R.itemCount('vacuum_gin'),coffee:R.itemCount('night_coffee')};
+  });
+  await openPractice();await start('buyback');await dialog.waitFor({state:'hidden'});
+  await shop("Browse Odessa's parts stores");await key('tab-sell');
+  await p.waitForSelector('.sheeted [data-k="tab-sell"][aria-pressed="true"]');
+  await key('row-medkit');await key('do-sell');
+  p.ok(await p.evaluate(async b=>{const R=await import('/js/rpg.js');return R.itemCount('medkit')===b.medkits-1&&VB.G.credits>b.credits;},services),'genuine merchant sale creates buyback prerequisite');
+  await key('close');await openPractice();
+  p.ok(await lesson('buyback').getAttribute('data-status')==='active','selling alone does not complete buyback');
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  await shop("Browse Odessa's parts stores");await key('tab-back');
+  await p.waitForSelector('.sheeted [data-k="tab-back"][aria-pressed="true"]');
+  const buyback=await p.evaluate(async()=>{const C=await import('/js/commerce.js'),R=await import('/js/rpg.js');return C.buybacks('odessa').filter(q=>q.name===R.def('medkit').name).at(-1);});
+  if(!buyback)throw Error('No actual sold-item buyback ledger row');
+  await key('row-b'+buyback.i);await key('do-back');
+  p.ok(await p.evaluate(async b=>{const R=await import('/js/rpg.js');return R.itemCount('medkit')===b.medkits&&VB.G.credits===b.credits;},services),'genuine buyback restores sold item and reverses exactly its sales proceeds');
+  await key('close');await finish('buyback');await start('dismantle');await dialog.waitFor({state:'hidden'});
+  await shop("Work at Odessa's bench");await key('tab-equipment');
+  await p.waitForSelector('.sheeted [data-k="tab-equipment"][aria-pressed="true"]');
+  await key('row-equipment-'+services.uid);await key('dismantle-equipment');
+  p.ok(await p.evaluate(async b=>{const R=await import('/js/rpg.js');return R.rpgState().inventory.some(i=>i.uid===b.uid)&&VB.G.cargo.scrap===b.scrap;},services),'first dismantle tap only arms confirmation, no destruction or scrap');
+  await key('close');await openPractice();
+  p.ok(await lesson('dismantle').getAttribute('data-status')==='active','unconfirmed dismantle does not complete');
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  await shop("Work at Odessa's bench");await key('tab-equipment');await key('row-equipment-'+services.uid);
+  await key('dismantle-equipment');await key('dismantle-equipment');
+  p.ok(await p.evaluate(async b=>{const R=await import('/js/rpg.js');return !R.rpgState().inventory.some(i=>i.uid===b.uid)&&VB.G.cargo.scrap===b.scrap+1;},services),'confirmed native dismantle consumes spare piece and produces one actual scrap');
+  await key('close');await finish('dismantle');await start('repair');await dialog.waitFor({state:'hidden'});
+  // Sound craft prerequisite fixture proves the native no-op path.
+  const pristine=await p.evaluate(async()=>{const {myShip}=await import('/js/player.js');const v=myShip();if(!v)throw Error('No actual owned small craft');v.hull=v.hullMax;v.missiles=v.fit.rack;return {credits:VB.G.credits,hull:v.hull};});
+  await shop("Browse Odessa's parts stores");await key('tab-serve');
+  await p.waitForSelector('.sheeted [data-k="tab-serve"][aria-pressed="true"]');
+  await key('do-repair');
+  p.ok(await p.evaluate(b=>VB.G.credits===b.credits,pristine),'sound craft repair refusal spends nothing');
+  await key('close');await openPractice();
+  p.ok(await lesson('repair').getAttribute('data-status')==='active','sound craft refusal leaves repair lesson active');
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  // Stage a damaged craft separately so real paid service must restore it.
+  await p.evaluate(async()=>{const {myShip}=await import('/js/player.js');const v=myShip();v.hull=v.hullMax*.55;v.missiles=Math.max(0,v.fit.rack-1);});
+  await shop("Browse Odessa's parts stores");await key('tab-serve');
+  const damaged=await p.evaluate(async()=>{const {myShip}=await import('/js/player.js');const v=myShip();return {credits:VB.G.credits,hull:v.hull,missiles:v.missiles};});
+  const quote=Number((await p.locator('.sheeted [data-k="do-repair"]').innerText()).match(/(\d+) cr/)?.[1]);
+  p.ok(Number.isFinite(quote)&&quote>0,'actual native positive repair quote');
+  await key('do-repair');
+  p.ok(await p.evaluate(async({b,quote})=>{const {myShip}=await import('/js/player.js');const v=myShip();return VB.G.credits===b.credits-quote&&v.hull===v.hullMax&&v.missiles===v.fit.rack&&(v.hull>b.hull||v.missiles>b.missiles);},{b:damaged,quote}),'paid real repair spends exact quote and restores actual ship health/ammunition');
+  await key('close');await finish('repair');await start('gift');await dialog.waitFor({state:'hidden'});
+  const contact=async()=>{
+    await openCharacter('hero');await gearKey('contacts');
+    await p.waitForSelector('.sheeted');await p.waitForTimeout(240);
+    await key('who-tamsin');
+  };
+  await contact();await key('give-vacuum_gin');
+  const disliked=await p.evaluate(async b=>{const R=await import('/js/rpg.js'),Rel=await import('/js/relations.js');return {consumed:R.itemCount('vacuum_gin')===b.gin-1,value:Rel.value('tamsin')};},services);
+  p.ok(disliked.consumed&&disliked.value<services.gift,'ordinary disliked gift consumes owned item but lowers real relationship');
+  await key('close');await openPractice();
+  p.ok(await lesson('gift').getAttribute('data-status')==='active','relationship loss does not complete gift lesson');
+  await press(dialog.getByRole('button',{name:'Close',exact:true}));
+  await contact();await key('give-night_coffee');
+  p.ok(await p.evaluate(async({b,last})=>{const R=await import('/js/rpg.js'),Rel=await import('/js/relations.js');return R.itemCount('night_coffee')===b.coffee-1&&Rel.value('tamsin')>last;},{b:services,last:disliked.value}),'ordinary liked gift consumes owned item and genuinely improves relationship');
+  p.ok(await p.locator('.sheeted [data-k="give-night_coffee"]').count()===0,'already-given gift cannot be repeated');
+  await key('close');await finish('gift');
+  for(const id of ['buyback','dismantle','repair','gift'])p.ok(await lesson(id).getAttribute('data-status')==='complete','service/social practice witnessed: '+id);
+  if(!process.env.NO_SHOTS)await p.shot('wayfarer-services-practice-'+(phone?'phone':'desktop'));
   await press(dialog.getByRole('button',{name:'Close',exact:true}));
 };
