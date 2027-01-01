@@ -1,0 +1,92 @@
+# Galactic asset kits
+
+Models and dormant settings for the planned worlds and campaigns, kept apart from
+the running game until a world needs them. This document owns how the kits are
+built, checked and taken into use. Worlds and their activation stay with
+[galactic expansions](GALACTIC_EXPANSIONS.md).
+
+**Nothing here is active.** The game does not load this folder, its deployment
+leaves it out, and a test fails if either changes. Using a kit does not authorise
+a world: only the owner does that, and Dot integrates.
+
+## What is where
+
+| Path | Holds |
+|---|---|
+| `expansions/assets/<family>/` | Models, three detail levels each |
+| `expansions/assets/manifest*.json` | The kits' own manifests, one list per family |
+| `expansions/contracts.js` | For each model: bounds, collision boxes, clear openings, tile spacing, sockets, detail range (generated) |
+| `expansions/place.js` | Turns placement rows into instanced draws, collision and detail switching, and gives it all back |
+| `expansions/environments/` | Whole settings as dormant world-package modules |
+| `expansions/roadmap.js` | The fifty planned worlds and the campaigns, each with its kits and the existing models that fit |
+| `tools/expansion/` | Recipes, builder helpers, picture and panel checks |
+
+## Families
+
+| Family | Use | State |
+|---|---|---|
+| `watch` | Pilot schools, bases, command posts | Built, 7 models |
+| `refuge` | Emptied ports, camps and their ships | Built, 7 models |
+| `lesson` | Old schools, archives, practice grounds | Built, 7 models |
+| `seat` | Quarry tombs and the schools that fear them | Built, 8 models |
+| `stair`, `drybed`, `lagoon`, `rootfold` | Vertical capitals; sea-floor towns; canal palaces; forest ruins | Next |
+| `gallery`, `yard`, `loom`, `lull` | Great houses; shipyards; woven cities and command; grown places | After that |
+
+Settings, with what they cost the renderer at each quality from their arrival
+point (software Chromium, shadows not counted):
+
+| Setting | Serves | Low draws / triangles | High draws / triangles | Model files at Low |
+|---|---|---:|---:|---:|
+| `night-watch-base` | Lantern Section; Shift of Borrowed Names | 21 / 9,596 | 27 / 16,876 | 187 KiB |
+| `tidy-camp` | The Kindest Fleet books; what help costs | 20 / 11,565 | 20 / 15,285 | 178 KiB |
+| `open-school` | An Unlicensed Lesson; The Last Lamps; The Terms of Listening | 14 / 12,649 | 19 / 21,082 | 207 KiB |
+| `last-seat` | The Last Named Seat | 20 / 9,690 | 21 / 14,994 | 145 KiB |
+
+Pictures, Low beside High for each model, then two views of each setting:
+[watch](asset-fidelity/expansion/watch-kit.jpg), [base](asset-fidelity/expansion/night-watch-base.jpg),
+[refuge](asset-fidelity/expansion/refuge-kit.jpg), [camp](asset-fidelity/expansion/tidy-camp.jpg),
+[lesson](asset-fidelity/expansion/lesson-kit.jpg), [school](asset-fidelity/expansion/open-school.jpg),
+[seat](asset-fidelity/expansion/seat-kit.jpg), [tomb](asset-fidelity/expansion/last-seat.jpg).
+
+## Use one
+
+```js
+import { createExpansionLibrary } from './expansions/library.js';
+import { placeKit } from './expansions/place.js';
+const library = createExpansionLibrary();
+const kit = await placeKit({ acquire: library.get, signal, rows: [['seat-gate', 0, 20], ['seat-brazier', -5, 24, 1]] });
+scene.add(kit.group); // kit.boxes is the collision
+kit.update(playerPosition, quality); // after every few metres
+kit.dispose(); // gives back every lease and buffer
+```
+
+A row is `[id, x, z, quarter turns, y]`. A world package imports an environment's
+`loadWorld` instead, through `createExpansionWorldPackages`. To move one model to a
+live world, register it in the main manifest with its own id and placement, as
+[asset integration](ASSET_INTEGRATION.md) says. Do not import this folder from `js/`.
+
+## Build and check
+
+```bash
+node tools/build-expansion-kits.mjs [family|id ...]   # or --check: same bytes, no writes
+node tests/expansion-kits.mjs
+node tools/expansion/capture.cjs family watch OUT.jpg
+node tools/expansion/capture.cjs place night-watch-base OUT.jpg
+```
+
+The builder needs no packages. Pictures need Playwright and a Chromium
+(`VB_CHROMIUM_EXECUTABLE`). A recipe draws one model at three levels; the builder
+bakes occlusion, fits every level to one envelope and refuses one over the
+[asset budgets](../js/asset-budget.js). The test loads every file through the
+game's loader, keeps collision inside the model and openings clear, walks each
+setting from its arrival point, refuses a model that shows its wrong side, and
+checks that closing a setting leaves nothing behind.
+
+## Rules
+
+- Original names, shapes and marks only. A family takes a world's climate, work and
+  customs from the [reference matrix](GALACTIC_REFERENCE_MATRIX.md), never a film's look.
+- Colours follow the [art bible](ART_BIBLE.md): violet stays with the Dominion, warm amber means home or safe.
+- Models carry no flight, mission or save data. The two ships are scenery.
+- Everything here is made in this repository under Apache-2.0. A third-party source
+  goes through [intake](../tools/intake/README.md) with its licence first.
