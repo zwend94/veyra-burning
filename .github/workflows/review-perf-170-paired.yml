@@ -1,0 +1,46 @@
+name: Review-only paired static city memory and lifecycle
+on:
+  push:
+    branches: [dot/review-performance-170-paired]
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+        revision: [control, candidate]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.revision == 'control' && 'e050ade2eee19c57e40d76f1e3860d2e0c2609fd' || '2b52c394b22a8398901c5490cb1bb0bd20da9301' }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "${{ steps.pw.outputs.cache-hit }}" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Matched Low sample, exact render backing and ordinary recovery
+        env:
+          PROFILE: ${{ matrix.profile }}
+          VB_CITY_CONTROL: ${{ matrix.revision == 'control' && '1' || '0' }}
+        run: |
+          git log -1 --format='commit %H tree %T'
+          if [ "$VB_CITY_CONTROL" = 1 ]; then
+            curl -fsSL https://raw.githubusercontent.com/zwend94/veyra-burning/2b52c394b22a8398901c5490cb1bb0bd20da9301/tests/render-lifecycle-static-city.cjs -o tests/render-lifecycle-static-city.cjs
+          fi
+          test "$(git hash-object tests/render-lifecycle-static-city.cjs)" = '77c8156c7db748c6c636c0b0f9a89c10f0c002cd'
+          node tests/render-lifecycle-static-city.cjs "$PROFILE"
