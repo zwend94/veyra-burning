@@ -13,15 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: combined-cockpit-combined-desktop, revision: 5c75224c8cd8cd9488b682e0e64f9884726b6883, tree: 29e13b6062f4bfc57331f9b2d1edc0fd2fd0020a, kind: cockpit-combined, profile: desktop}
-          - {id: combined-cockpit-combined-phone, revision: 5c75224c8cd8cd9488b682e0e64f9884726b6883, tree: 29e13b6062f4bfc57331f9b2d1edc0fd2fd0020a, kind: cockpit-combined, profile: phone}
-          - {id: combined-bridge-desktop, revision: 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree: e8df2775ed57d1d728ebcd8de69cf852474290b7, kind: bridge, profile: desktop}
-          - {id: combined-bridge-phone, revision: 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree: e8df2775ed57d1d728ebcd8de69cf852474290b7, kind: bridge, profile: phone}
-          - {id: combined-bridge-portrait, revision: 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree: e8df2775ed57d1d728ebcd8de69cf852474290b7, kind: bridge, profile: portrait}
-          - {id: combined-cast-desktop, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: cast, profile: desktop}
-          - {id: combined-cast-phone, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: cast, profile: phone}
-          - {id: combined-crew-desktop, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: crew, profile: desktop}
-          - {id: combined-crew-phone, revision: 569abec6407696f9bcee794efc5e2953092d86cb, tree: 6846f869050d1dc5d9513678631a589ce2801dac, kind: crew, profile: phone}
+          - {id: sequenced-cockpit-combined-desktop, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: cockpit-combined, profile: desktop}
+          - {id: sequenced-cockpit-combined-phone, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: cockpit-combined, profile: phone}
+          - {id: sequenced-bridge-desktop, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: bridge, profile: desktop}
+          - {id: sequenced-bridge-phone, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: bridge, profile: phone}
+          - {id: sequenced-bridge-portrait, revision: 5a8231d08cf0ab759e92a0899df31d034a140d42, tree: 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc, kind: bridge, profile: portrait}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
