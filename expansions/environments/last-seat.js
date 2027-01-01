@@ -3,7 +3,7 @@
 import { environmentWorld } from '../place.js';
 
 export const environment = Object.freeze({
-  id: 'last-seat', title: 'The quarry seat', bounds: [-30, -40, 30, 46],
+  id: 'last-seat', title: 'The quarry seat', bounds: [-30, -40, 30, 46], assetBytes: 870_000,
   rows: [
     ['seat-gate', 0, 30], ['seat-brazier', -3.9, 36], ['seat-brazier', 3.9, 36], ...[24, 18, 12].map(z => ['seat-crypt-bay', 0, z]),
     ...[-15.3, 15.3].map(x => ['seat-quarry-wall', x, 28.7]),
