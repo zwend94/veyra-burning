@@ -1,15 +1,10 @@
-# Halden Terrace civilian simulation and transportation — PR #683
+# Halden Terrace living-civilization integration — PR #683
 
-Branch `feat/halden-civilian-transport`, head `c69b478c4a68d2769269449aa7d9a7f60908f194`, open PR #683, coordination issue #680. Implementation is scoped to the transportation/civilian runtime and its focused tests; it does not merge or deploy.
+Branch `feat/halden-civilian-transport`, reconciliation source `4435bf8`, coordination issue #680. This focused candidate reconciles #671 ambient machinery, #674 occupational work, and #675 taxi/freight/berth work with the existing crowd scheduler, animation, garage/transport, interaction and save systems. It adds scheduled Halden workers and bounded taxi/freight activity, public/transit destination selection and arrival, Concord Line passenger control, and vehicle access without changing roads, commercial interiors, narrative systems or Format-2 saves.
 
-- `js/halden-activity-plan.js` and `js/halden-activity.js` add Halden's street-speeder loop, freight loop, four public transit stops, local and Concord destination selection, fares, terrace runabout access, and occupational worker data/runtime.
-- `js/crowd.js` adds `dutyPose` only for the six bounded occupational addStation actors. Existing random civilian, named mission actor, crowd rendering, and routine systems remain authoritative.
-- `js/main.js` mounts/releases the bounded activity runtime with city re-entry and zone departure.
-- `tests/halden-activity.mjs` and `tests/halden-activity.cjs` register native and desktop/touch browser acceptance. `tests/suite.cjs` and `tools/ci-plan.cjs` include the native node job and CI routes.
-
-Verified locally: `node --check --input-type=module` for touched modules, `node tests/halden-activity.mjs`, `node tests/civilian-depth.mjs`, `node tests/saves.mjs`, `node tests/surface-transport.mjs`, and tier-1 `node-halden-activity node-civilian-depth node-saves` (4/4 including syntax). `node tools/check-doc-links.cjs main HEAD` passes.
-
-Remaining gates: hosted desktop/touch browser evidence, applicable `budget.cjs` and lifecycle/performance evidence, independent review, exact integrated source/CI, save/re-entry acceptance, and physical-device limitations. No merge or production claim.
+- Live runtime: `js/halden-activity-plan.js`, `js/halden-activity.js`, `js/crowd.js`, `js/main.js`, `js/metro.js`, `js/transport-city.js`, and the Halden work/berth modules.
+- Reconciled evidence: native Halden/work/traffic/vehicle/saves/metro tests, ordinary local software desktop and 390×844 touch-control, and phone/desktop budget checks pass on the reconciled source.
+- Remaining gates: exact hosted Actions acceptance on PR #683, independent review, exact integrated source/CI, applicable final re-entry/performance evidence, and physical-device acceptance. No merge or production claim.
 
 # Wayfarer encyclopedia integration candidate (#673)
 

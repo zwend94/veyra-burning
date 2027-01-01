@@ -368,14 +368,17 @@ let time=0;while(P.tramState(time).at?.id!==P.TRAM_STOPS[0].id)time+=.25;
 const platform=st=>{const r=st.station.platform;return [(r.x0+r.x1)/2,(r.z0+r.z1)/2];};
 G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
   assert.ok(Math.abs(W.groundAt(x,P.TRANSIT+.3,z)-P.TRANSIT)<.05,'platform floor');
-  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');h.f();}
+  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');
+  let menu=null;ui.choose=o=>menu=o;h.f();assert.match(menu.name,/Concord Line/);assert.ok(menu.opts.some(o=>o.t.includes(P.TRAM_STOPS[1].name)));
+  menu.opts.find(o=>o.t.includes(P.TRAM_STOPS[1].name)).f();}
 assert.ok(M.riding());
 let frames=0;for(;frames<4000;frames++){G.time+=.05;M.metroRide();const s=P.tramState(G.time);if(s.at?.id===P.TRAM_STOPS[1].id)break;}
-assert.ok(M.riding()&&Math.hypot(G.player.body.p.x-P.tramPoint(P.tramState(G.time).s).x,G.player.body.p.z-P.tramPoint(P.tramState(G.time).s).z)<.1,'carried to the next stop');
-G.handles.find(h=>/^Get off/.test(h.label)).f();assert.ok(!M.riding());
-{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the platform');}
+assert.ok(!M.riding(),'arrives automatically at the selected stop');
+{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the selected platform');}
 // leaving by any other means ends the ride
-G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();}
+G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
+  let menu=null;ui.choose=o=>menu=o;G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();
+  menu.opts.find(o=>o.t.includes(P.TRAM_STOPS[2].name)).f();}
 G.api.placeAtPoint(-1440,P.DECK,-1440);M.metroRide();assert.ok(!M.riding());
 report.tram={period:+P.TRAM_PERIOD.toFixed(1),rideFrames:frames};
 

@@ -1,8 +1,11 @@
-## Halden Terrace civilian simulation and transportation
+## Halden living civilization — 2027-01-01
 
-Implemented in `js/halden-activity-plan.js` and `js/halden-activity.js`, wired into `js/crowd.js` and `js/main.js`. Adds instanced Halden street speeder traffic and scheduled freight deliveries on the 4×4 street grid, four public transit stops with boarding, destination selection (local Halden stops plus Legation Terraces, The Anchorage, and Glass Market), fares through `commerce.spend`, vehicle access (adopt nearby street speeders or hail a Terrace Runabout), and six occupational NPCs (freight porters, maintenance technicians, campaign-reactive Dominion/Port Watch patrols) via `addStation` with zero extra crowd draw calls.
+Focused implementation `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b` reconciles the reusable runtime from #671, #674 and #675 without changing roads, interiors, missions or the save schema. It adds bounded occupational and passenger behavior through the existing crowd, animation, traffic, garage, interaction and save systems.
 
-Local native verification passed: `node tests/halden-activity.mjs`, `node tests/civilian-depth.mjs`, `node tests/saves.mjs`, `node tests/surface-transport.mjs`, and `node tests/suite.cjs --tier=1 node-halden-activity node-civilian-depth node-saves --json` (4/4 pass including syntax). Hosted Chromium browser tests (`halden-activity-desktop`, `halden-activity-phone`, `budget.cjs`) and physical-device acceptance remain pending CI (Playwright is not installed in this local environment).
+- Syntax plus Tier 1 selected `node-ambient-motion`, `node-halden-work`, `node-vehicle-berths` and `node-metro`: 7/7 passed. Native `civilian-depth`, curb collision, fixed worker count, timetable, freight, taxi fare/destination, Concord stop selection/arrival, garage record and Format-2 recovery assertions pass.
+- Ordinary local software Chromium `halden-civilization.cjs`: desktop and 390×844 touch both passed the real porter approach, occupational dialogue, existing garage purchase, freight manifest, taxi destination, charged fare, destination arrival and Continue. Touch used the native virtual joystick. `metro.cjs` passed platform boarding, destination selection, physical carriage travel, automatic arrival and runabout board/drive/park/reload. Zero page errors.
+- Mandatory `budget.cjs` passed phone and desktop. Phone Halden: 201 draws, 911k triangles, 193 geometries, 26 textures, 202.2 MiB heap. Desktop Halden: 220 draws, 1,287k triangles, 197 geometries, 43 textures, 227.9 MiB heap. No ceiling or baseline changed.
+- Re-entry and compatibility evidence is the taxi arrival/Format-2 Continue in the new fixture plus the existing metro runabout re-entry; physical devices, natural full-city traversal and production deployment are not claimed. The `halden-activity` correction pass is still in progress on PR #683.
 
 ## Wayfarer hierarchy #673 (owner approved final integration)
 

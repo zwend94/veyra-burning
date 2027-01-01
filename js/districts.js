@@ -3,6 +3,8 @@ import { drawCrate, drawGoods } from './cargo-dress.js';
 import { ODESSA_BAY_SOLIDS } from './odessa-bay-data.js';
 import { vents } from './fx.js';
 import { G, THREE, Kit, mats, sign, rng } from './core.js';
+import { mountAmbient } from './ambient-motion.js';
+import { HALDEN_AMBIENT } from './ambient-sites.js';
 
 import {compactDistrict,COMPACT_LAYOUT,ALL_COMPACT_PARCELS} from './connected-worlds-plan.js';
 import {buildCompactSignBatches} from './compact-signs.js';
@@ -1644,6 +1646,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (const v of [-24, 24]) for (const u of [-48, 48]) string(v, u, [0xffc060, 0xff8a4a]);
     W.sign('HALDEN TERRACE', 14, '#ffb45e', 117, 8, -22, H);
     gate(117, -22);
+    mountAmbient(HALDEN_AMBIENT, { parent: group, lazy: true }); // cloth and roof gear on that gate, built on first approach
   } else if (id === 'glass') {
     for (const v of [-24, 24]) for (const u of [-60, 36]) {
       const ax = u > 0, col = pk(AWN), y = between(5.8, 7);

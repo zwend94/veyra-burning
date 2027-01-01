@@ -12,7 +12,6 @@ export const HALDEN_FREIGHT_LOOP = Object.freeze({
   speed: 7.0,
   pts: Object.freeze([[185, 87], [185, 233], [233, 233], [233, 87]]),
   stops: Object.freeze([
-    Object.freeze({ x: 233, z: 160, label: 'East Arrival Gate' }),
     Object.freeze({ x: 185, z: 87, label: 'North Market Bay' }),
   ]),
   dwell: 6.0,
@@ -64,7 +63,6 @@ export function inWay(pose, tx, tz, dist = 10, wide = 2.4) {
 
 // Public transit stops in Halden (all verified collision-clear of boxes, doors, and pads).
 export const HALDEN_TRANSIT_STOPS = Object.freeze([
-  Object.freeze({ id: 'halden-east-gate', name: 'East Arrival Gate', at: [268, 0, 144], yaw: Math.PI, blurb: 'Pad gate, speeder stand & freight curb' }),
   Object.freeze({ id: 'halden-compass', name: 'Broken Compass & Market', at: [135, 0, 118], yaw: Math.PI / 2, blurb: 'Central cantina, job board & stalls' }),
   Object.freeze({ id: 'halden-concord-gate', name: 'Concord Road North Gate', at: [92, 0, 60], yaw: 0, blurb: 'North boulevard link to Dominion Quarter' }),
   Object.freeze({ id: 'halden-west-clinic', name: 'Sable Clinic & West Gate', at: [87, 0, 160], yaw: -Math.PI / 2, blurb: 'West medical street & residential blocks' }),
@@ -72,9 +70,9 @@ export const HALDEN_TRANSIT_STOPS = Object.freeze([
 
 // Connected city district arrivals over the approved surface network / Concord Road.
 export const HALDEN_CITY_LINKS = Object.freeze([
-  Object.freeze({ id: 'legation', name: 'Legation Terraces (Dominion Quarter)', at: [-1376, 180, -985], fare: 12, blurb: 'Via Concord Road' }),
-  Object.freeze({ id: 'anchorage', name: 'The Anchorage (Spaceport)', at: [-1110, 30, -1018], fare: 12, blurb: 'Via surface network' }),
-  Object.freeze({ id: 'glass', name: 'Glass Market', at: [-996, 60, -1440], fare: 12, blurb: 'Via surface network' }),
+  Object.freeze({ id: 'legation', name: 'Legation Terraces (Dominion Quarter)', fare: 12, blurb: 'Via Concord Road' }),
+  Object.freeze({ id: 'anchorage', name: 'The Anchorage (Spaceport)', fare: 12, blurb: 'Via surface network' }),
+  Object.freeze({ id: 'glass', name: 'Glass Market', fare: 12, blurb: 'Via surface network' }),
 ]);
 
 export function transitFare(dest, freeHalden) {

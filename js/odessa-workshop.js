@@ -13,6 +13,7 @@ import { qualityAssetId } from './asset-quality.js';
 import { freeReplaced } from './static-buffers.js';
 import { SURF } from './urban.js';
 import * as P from './workshop-kit.js';
+import { initHaldenWork, updateHaldenWork } from './halden-work.js';
 import { ODESSA_BAY_SOLIDS, ODESSA_BAY_COUNTERS } from './odessa-bay-data.js';
 export { ODESSA_BAY_SOLIDS };
 
@@ -305,11 +306,13 @@ export function initOdessaWorkshop() {
     const [x, z] = use.at, pos = new THREE.Vector3(site.x + x * c + z * s, site.y, site.z - x * s + z * c);
     G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, footOnly: true, pos, r: 2.1, label: use.label, f: use.f, remove() { } });
   }
+  initHaldenWork(G.places.find(p => p.id === 'halden'), site);
   return site;
 }
 
 export function updateOdessaWorkshop(cam, dt, still = false) {
   if (!site) return;
+  updateHaldenWork(cam, dt, still);
   const d = Math.hypot(cam.x - site.x, cam.y - site.y, cam.z - site.z);
   if (room && d > DROP_AT) suspendOdessaWorkshop();
   if (!room && d < BUILD_AT) build();
