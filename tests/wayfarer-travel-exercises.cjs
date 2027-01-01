@@ -1,0 +1,71 @@
+// Staged location/owned craft fixtures, actual physical terminal and gameplay
+// inputs. Neither native gameplay event nor lesson completion is injected.
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {open}=require('./lib.cjs');
+const phone=process.argv[2]==='phone';
+(async()=>{
+ const init=()=>{if(!localStorage.getItem('veyra-burning-2-slot1')){
+   localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));
+   localStorage.setItem('veyra-burning-2-slot1',JSON.stringify({v:2,story:99,last:'cinder',lastZone:'space',ship:'kestrel',owned:['kestrel'],credits:50000,flags:{orbit:1,flown:1}}));
+ }};
+ const [b,p]=await open({w:phone?844:1280,h:phone?390:720,touch:phone,tap:phone,freePointer:true,init:[init]});
+ const press=async e=>{await p.waitForTimeout(240);if(phone)await e.tap();else await e.click();await p.sim(.18);};
+ const act=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.25);};
+ const receipt=()=>p.evaluate(async()=>{const {tutorialExercises}=await import('/js/tutorial-exercises.js');return tutorialExercises.progress(VB.G.flags);});
+ const dialog=p.getByRole('dialog',{name:'Wayfarer’s Codex',exact:true});
+ const lesson=id=>dialog.locator('[data-exercise="wayfarer-'+id+'"]');
+ const terminal=async(place,zone)=>{
+   await p.evaluate(async([place,zone])=>await VB.spawnAt(place,zone),[place,zone]);await p.settleScene();
+   await p.evaluate(async([place,zone])=>{const site=VB.wayfarerLocations().find(q=>q.id==='wayfarer:'+zone+':'+place);if(!site)throw Error('missing physical archive '+place);const {placePlayer}=await import('/js/player.js');placePlayer(site.p.x,site.p.y,site.p.z,site.yaw+Math.PI);},[place,zone]);
+   await p.sim(.15);assert.equal(await p.evaluate(async()=>(await import('/js/player.js')).interaction()?.kind),'wayfarer');await act();await dialog.waitFor();await p.waitForTimeout(240);
+   const tab=dialog.locator('header').getByRole('button',{name:/^Practice/});if(await tab.isVisible())await press(tab);
+   await dialog.locator('.practice-list').waitFor({state:'visible'});
+ };
+ const start=async(id,place,zone)=>{await terminal(place,zone);await press(lesson(id).getByRole('button',{name:'Start practice',exact:true}));await dialog.waitFor({state:'hidden'});assert.equal((await receipt()).active,'wayfarer-'+id);};
+ const confirm=async(id,place,zone)=>{assert.ok((await receipt()).completed.includes('wayfarer-'+id),id+' receipt');await terminal(place,zone);assert.equal(await lesson(id).getAttribute('data-status'),'complete');await press(dialog.getByRole('button',{name:'Close',exact:true}));};
+ const boardCraft=async()=>{
+   await p.evaluate(async()=>{const {myShip,placePlayer}=await import('/js/player.js'),v=myShip(),{groundAt}=await import('/js/world.js');if(!v?.parked)throw Error('missing parked owned craft');
+     // Existing berth/pad approach, not a forced boarding action.
+     for(const [dx,dz] of [[2,0],[-2,0],[0,3],[0,-3],[0,0]]){const x=v.pos.x+dx,z=v.pos.z+dz,y=groundAt(x,v.pos.y+1,z);if(!Number.isFinite(y))continue;placePlayer(x,y,z,0);if((await import('/js/player.js')).interaction()?.t.startsWith('Board'))break;}window.practiceCraft=v;});
+   await p.sim(.2);assert.match(await p.locator('.msgs .prompt').textContent(),/Board/);await act();await p.sim(5.5);assert.equal(await p.evaluate(()=>VB.G.mode),'fly');
+ };
+ const hire=async()=>{
+   await p.evaluate(async()=>{const {height}=await import('/js/habes-data.js'),{placePlayer}=await import('/js/player.js');placePlayer(45,height(45,82),82,0);});
+   let taxi=false;for(let i=0;i<40&&!taxi;i++){await p.sim(.25);await p.waitForTimeout(100);taxi=await p.evaluate(()=>VB.G.vehicles.some(v=>v.type==='transport-ground-street-taxi'));}
+   assert.ok(taxi,'native promoted taxi');
+   await p.evaluate(async()=>{const v=VB.G.vehicles.find(v=>v.type==='transport-ground-street-taxi'),{placePlayer}=await import('/js/player.js');placePlayer(v.pos.x+2,v.pos.y-v.D.rest,v.pos.z,0);});
+   await p.sim(.2);await act();const talk=p.locator('.talk');
+   for(let i=0;i<8&&!await talk.locator('.opts').isVisible();i++){const next=talk.locator('.next');if(await next.isVisible())await press(next);else await p.waitForTimeout(150);}
+   const pick=talk.locator('.opts button').filter({hasText:/Hire for|Board/}).first();await pick.waitFor({timeout:10000});await press(pick);
+   assert.equal(await p.evaluate(()=>VB.G.mode),'drive');
+ };
+ try{
+   await press(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();
+   await start('orbital-docking','cinder','space');await boardCraft();
+   // A genuine boarding/departure; if needed stage a safe approach near the
+   // already registered mouth, then let the real docking computer complete.
+   await p.evaluate(async()=>{const v=VB.G.veh,pl=VB.G.places.find(p=>p.id==='cinder'&&p.zone==='space');if(!pl?.mouth)throw Error('missing Cinder mouth');if(v.pos.distanceTo(pl.mouth)>=850)v.pos.copy(pl.mouth).z+=250;v.vel.set(0,0,0);v.thr=0;(await import('/js/player.js')).sync(v);});
+   await p.sim(.15);assert.match(await p.locator('.msgs .prompt').textContent(),/Dock at Cinder/);assert.equal((await receipt()).active,'wayfarer-orbital-docking');
+   await act();assert.equal((await receipt()).active,'wayfarer-orbital-docking','opening docking animation not a successful arrival');
+   await p.sim(10);assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&window.practiceCraft.parked&&VB.G.vehicles.includes(window.practiceCraft)&&VB.G.api.dockedAt()==='cinder'));
+   await confirm('orbital-docking','cinder','space');
+   await start('surface-landing','ashwater','kharuun');await boardCraft();
+   await p.evaluate(async()=>{const pl=VB.G.places.find(p=>p.id==='ashwater'),pad=pl?.pads?.[0],v=VB.G.veh,{groundAt}=await import('/js/world.js');if(!pad)throw Error('missing landing pad');v.pos.set(pad.x,groundAt(pad.x,pad.y+5,pad.z)+20,pad.z);v.vel.set(0,0,0);v.thr=0;v.q.set(0,0,0,1);(await import('/js/player.js')).sync(v);});
+   await p.sim(.12);assert.match(await p.locator('.msgs .prompt').textContent(),/Land/);await act();assert.equal((await receipt()).active,'wayfarer-surface-landing','landing animation start not a receipt');
+   await p.sim(3.5);assert.ok(await p.evaluate(()=>VB.G.mode==='foot'&&window.practiceCraft.parked&&VB.G.vehicles.includes(window.practiceCraft)));
+   await confirm('surface-landing','ashwater','kharuun');
+   await start('ground-drive','glassmere','habes');await hire();
+   await p.sim(.5);assert.equal((await receipt()).active,'wayfarer-ground-drive','idle & boarding deny movement receipt');
+   const before=await p.evaluate(()=>VB.G.veh.pos.toArray());
+   if(phone){for(const file of ['bot.js','touchbot.js'])await p.addScriptTag({path:path.join(__dirname,file)});await p.evaluate(()=>B.key('KeyW',true));}
+   else await p.keyboard.down('KeyW');
+   await p.sim(2.8);if(phone)await p.evaluate(()=>B.key('KeyW',false));else await p.keyboard.up('KeyW');
+   assert.ok(await p.evaluate(a=>Math.hypot(VB.G.veh.pos.x-a[0],VB.G.veh.pos.z-a[2])>8,before),'actual controller moved over eight metres');
+   await act();assert.equal(await p.evaluate(()=>VB.G.mode),'foot');await confirm('ground-drive','glassmere','habes');
+   await start('ground-exit','glassmere','habes');await hire();assert.equal((await receipt()).active,'wayfarer-ground-exit','entering not exiting');
+   await act();assert.equal(await p.evaluate(()=>VB.G.mode),'foot');await confirm('ground-exit','glassmere','habes');
+   assert.equal((await receipt()).completed.length,4);assert.equal(p.errs.length,0);
+   console.log('PASS native orbit docking, surface landing, ground driving and safe dismount receipts',phone?'touch':'desktop');
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

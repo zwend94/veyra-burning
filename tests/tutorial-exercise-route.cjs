@@ -42,7 +42,7 @@ module.exports=async(p,phone,site,{advancedOnly=false,inventoryOnly=false,servic
   });
   if(!advancedOnly&&!inventoryOnly&&!servicesOnly){
   await openPractice();
-  p.ok(await dialog.locator('[data-exercise]').count()===23,'all twenty-three bounded interactive practice tasks visible');
+  p.ok(await dialog.locator('[data-exercise]').count()===27,'all twenty-seven bounded interactive practice tasks visible');
   if(!process.env.NO_SHOTS)await p.shot('wayfarer-practice-'+(phone?'phone':'desktop'));
   await start('waypoint');
   await dialog.getByRole('searchbox').fill('flight');await p.waitForTimeout(200);
