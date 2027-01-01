@@ -1,0 +1,65 @@
+name: Sprint recovery exact browser evidence (review only)
+on:
+  push:
+    branches: ['dot/sprint-browser-evidence']
+permissions:
+  contents: read
+jobs:
+  exact-browser:
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: needlewatch-phone, revision: cf6fc4034c04117e893c60841b2168e6abd5dd3a, tree: 6cf8ca5f321c73ce0254b10dd0c4c10aa2f1be96, kind: attack, profile: phone, hull: a}
+          - {id: wardstone-desktop, revision: cf6fc4034c04117e893c60841b2168e6abd5dd3a, tree: 6cf8ca5f321c73ce0254b10dd0c4c10aa2f1be96, kind: attack, profile: desktop, hull: b}
+          - {id: footwork-desktop, revision: bec44a42cfcb16534672e01d70e022d230fc92b8, tree: 6f8730ed06e31bf47b656c32333dbc789f4c8b22, kind: footwork, profile: desktop}
+          - {id: footwork-phone, revision: bec44a42cfcb16534672e01d70e022d230fc92b8, tree: 6f8730ed06e31bf47b656c32333dbc789f4c8b22, kind: footwork, profile: phone}
+          - {id: faction-desktop, revision: 29959e6996bdbfe9a3022782bde26d1b6d0ff33b, tree: 2b4d0c860f1d9fcaef3c800124c52d752ecbe87a, kind: faction, profile: desktop}
+          - {id: faction-phone, revision: 29959e6996bdbfe9a3022782bde26d1b6d0ff33b, tree: 2b4d0c860f1d9fcaef3c800124c52d752ecbe87a, kind: faction, profile: phone}
+          - {id: services-desktop, revision: 3b4f57fc78652a11c9735e16ab787ba16698737f, tree: 9023a2b1f9b5c6c805471a488b5f28d00430a3c5, kind: services, profile: desktop}
+          - {id: services-phone, revision: 3b4f57fc78652a11c9735e16ab787ba16698737f, tree: 9023a2b1f9b5c6c805471a488b5f28d00430a3c5, kind: services, profile: phone}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned browser test dependency (existing repo workflow)
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify exact tree and exercise original assertions
+        env:
+          EXPECTED_SHA: ${{ matrix.revision }}
+          EXPECTED_TREE: ${{ matrix.tree }}
+          KIND: ${{ matrix.kind }}
+          PROFILE: ${{ matrix.profile }}
+          HULL: ${{ matrix.hull }}
+        run: |
+          set -euo pipefail
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' | tee ci-results/tree.txt
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          case "$KIND" in
+            attack) node tests/attack-corvettes-browser.cjs "$PROFILE" "$HULL" ;;
+            footwork) node tests/prologue-footwork.cjs "$PROFILE" ;;
+            faction) node tests/faction-work-journal.cjs "$PROFILE" ;;
+            services) SERVICES_ONLY=1 node tests/tutorial-exercises-browser.cjs "$PROFILE" ;;
+            *) exit 2 ;;
+          esac 2>&1 | tee ci-results/actual.log
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: review-${{ matrix.id }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
