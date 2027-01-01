@@ -13,12 +13,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: capital-baseline-desktop, revision: f63df752d9babf84bbf622a4814e759393b650ed, tree: b5dde75cbbfbc67f143a72ea455b82f59e819d76, kind: baseline, profile: desktop}
-          - {id: capital-baseline-phone, revision: f63df752d9babf84bbf622a4814e759393b650ed, tree: b5dde75cbbfbc67f143a72ea455b82f59e819d76, kind: baseline, profile: phone}
-          - {id: capital-candidate-desktop, revision: c19405ca123240af4ff6de0e4bb88aab4c505023, tree: 440437a1535829c137c3e18934e198346e139336, kind: baseline, profile: desktop}
-          - {id: capital-candidate-phone, revision: c19405ca123240af4ff6de0e4bb88aab4c505023, tree: 440437a1535829c137c3e18934e198346e139336, kind: baseline, profile: phone}
-          - {id: faction-desktop, revision: a3dd11b2dc1d6cd07fca695adf7ddd50d4f9d45d, tree: 71db6b78d7b00d34aa52c275a8960de3bc439490, kind: faction, profile: desktop}
-          - {id: faction-phone, revision: a3dd11b2dc1d6cd07fca695adf7ddd50d4f9d45d, tree: 71db6b78d7b00d34aa52c275a8960de3bc439490, kind: faction, profile: phone}
+          - {id: capital-baseline-desktop, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: baseline, profile: desktop}
+          - {id: capital-baseline-phone, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: baseline, profile: phone}
+          - {id: capital-candidate-desktop, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: baseline, profile: desktop}
+          - {id: capital-candidate-phone, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: baseline, profile: phone}
+          - {id: film-baseline-desktop, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: film, profile: desktop}
+          - {id: film-baseline-phone, revision: 19a034d71deb677cdb318c11d4f14a7c2726ca52, tree: ff867e2bd60c5b8ee4ff5c0871f44155e4ebb698, kind: film, profile: phone}
+          - {id: film-candidate-desktop, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: film, profile: desktop}
+          - {id: film-candidate-phone, revision: 4c3132a9684b570de46046df11795fed47c85e30, tree: 09041135bccaa4870437974a380879da720ad411, kind: film, profile: phone}
+          - {id: faction-desktop, revision: 9a6a2aea4429d98a433f0562b53c43832fe375a9, tree: b8b0e291fdcdd2dc3debf3890bebf3ddf3b22994, kind: faction, profile: desktop}
+          - {id: faction-phone, revision: 9a6a2aea4429d98a433f0562b53c43832fe375a9, tree: b8b0e291fdcdd2dc3debf3890bebf3ddf3b22994, kind: faction, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -50,6 +54,7 @@ jobs:
             faction) node tests/faction-work-journal.mjs && node tests/mapdata.mjs && node tests/faction-work-journal.cjs "$PROFILE" ;;
             services) node tests/tutorial-exercises.mjs && NO_SHOTS=1 node tests/wayfarer-services-save.cjs "$PROFILE" ;;
             baseline) node tests/capital-interior-decoupling.cjs "$PROFILE" "ci-results/capital-interior-$PROFILE.json" ;;
+            film) VB_OPENING_FRAMES=1 node tests/prologue-motion.cjs "$PROFILE" ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
