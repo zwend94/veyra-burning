@@ -5,16 +5,22 @@ import { Kit, mats } from './core.js';
 import { graphicsLevel } from './graphics-quality.js';
 const freeze=Object.freeze;
 export const ATTACK_ART_PALETTE=freeze({hull:0x505660,armor:0x87919e,inset:0x272e38,trim:0xa28b69,engine:0x88d4ff,window:0xd4e5ee});
-const descriptors={
- 'veyra-attack-corvette-a':{planet:'veyra',tier:'corvette',name:'Needlewatch',profile:'forked-skirmisher',length:244,beam:132,style:'needle',mountPads:[[-56,39,-105],[56,39,-105],[-56,39,6],[56,39,6]]},
- 'veyra-attack-corvette-b':{planet:'veyra',tier:'corvette',name:'Wardstone',profile:'armored-bastion',length:258,beam:168,style:'ward',mountPads:[[-72,43,-74],[72,43,-74],[-72,43,-12],[72,43,-12]]}
-};
-export const ATTACK_HULL_ART=freeze(Object.fromEntries(Object.entries(descriptors).map(([id,d])=>[id,freeze({...d,mountPads:freeze(d.mountPads.map(freeze))})])));
+import { ATTACK_HULL_ART } from './attack-corvette-definitions.js';
+export { ATTACK_HULL_ART } from './attack-corvette-definitions.js';
 // Emit into the existing native Kit. Mount pads are visual sockets only;
 // authoritative gameplay locations and collision belong to the capital runtime.
-export function authorAttackHull(kit,id,quality=2){
+// Opt-in physical command cabin skin. Legacy visual witnesses retain their
+// original exterior exactly; the fit-out reconciles the forward structure
+// against the actual shared bridge room, not against a decorative-only model.
+export function attackHullPalette(id,operational=false){
+ if(!operational)return ATTACK_ART_PALETTE;
+ if(id==='veyra-attack-corvette-a')return Object.freeze({...ATTACK_ART_PALETTE,hull:0x466579,armor:0x9ab0be,inset:0x243847,trim:0x8cc1c5,engine:0x72dfff});
+ if(id==='veyra-attack-corvette-b')return Object.freeze({...ATTACK_ART_PALETTE,hull:0x685d55,armor:0xb3a08c,inset:0x393332,trim:0xd6a76b,engine:0xffb86b});
+ throw new RangeError('Unknown attack hull art: '+id);
+}
+export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
  const d=ATTACK_HULL_ART[id]; if(!d)throw new RangeError('Unknown attack hull art: '+id);
- const q=graphicsLevel(quality),p=ATTACK_ART_PALETTE,f={flat:true};
+ const q=graphicsLevel(quality),p=attackHullPalette(id,operational),f={flat:true};
  const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
  const mass=(x,y,z,w,h,depth,c)=>{box(x,y,z,w,h,depth,c);kit.col?.(x,y,z,w,h,depth);};
  const wedge=(x,y,z,w,h,depth,fx,fy,c)=>{
@@ -51,7 +57,13 @@ export function authorAttackHull(kit,id,quality=2){
  if(d.style==='needle'){
    // Deep, compact axial bridge collar and a swept, tapered forward keel.
    // The wedge remains ahead of the common dock; the slim booms frame it.
-   wedge(0,11,-141,48,40,60,.16,.34,p.hull);
+   if(operational){
+     // The real forward bridge occupies x ±24, z -155..-99, y 0..12.
+     // Remove only the obstructing cosmetic nose mass; side armored shoulders
+     // and roof/keel remain, and the sealed short prow begins beyond its wall.
+     for(const s of [-1,1])wedge(s*36,11,-141,22,40,60,.38,.45,p.hull);
+     wedge(0,12,-165.5,44,30,11,.15,.4,p.armor);
+   }else wedge(0,11,-141,48,40,60,.16,.34,p.hull);
    wedge(0,31,-137,32,6,34,.28,.7,p.armor);
    box(0,11,-171.2,7,3,.5,p.inset);
    light(0,11,-171.6,5.5,1.4,.18,p.window);
@@ -74,7 +86,10 @@ export function authorAttackHull(kit,id,quality=2){
    }
  }else{
    // Broad stepped armor prow, distinctly different from the Needlewatch spine.
-   wedge(0,10,-151,92,38,68,.67,.72,p.hull);
+   if(operational){
+     for(const s of [-1,1])wedge(s*37,10,-151,26,38,68,.65,.72,p.hull);
+     wedge(0,10,-172,92,38,26,.67,.72,p.hull);
+   }else wedge(0,10,-151,92,38,68,.67,.72,p.hull);
    wedge(0,32,-148,70,9,58,.62,.82,p.armor);
    wedge(0,39,-143,40,8,35,.75,.8,p.inset);
    for(const s of [-1,1]){
@@ -96,6 +111,25 @@ export function authorAttackHull(kit,id,quality=2){
        cylinder(ex,17,59,6,7.2,8,p.armor,16);
        cylinder(ex,17,64,4.5,4.5,1,p.engine,16);
        kit.tor(ex,17,64.4,3.7,.35,p.engine,{seg:16,rs:4,glow:2});
+     }
+   }
+ }
+ if(operational){
+   for(const s of [-1,1]){
+     // Distinct physical fairing detail, with no reliance on High graphics.
+     if(d.style==='needle'){
+       kit.plate([[s*19,-86],[s*48,-46],[s*48,-8],[s*26,-37]],37.5,1.3,p.inset,f);
+       for(const z of [-110,-72,-34,4]){
+         box(s*64.9,19,z,.5,8,20,p.inset);
+         light(s*65.2,20,z,.18,.8,12,p.window);
+       }
+       for(const z of [-71,-28,15])box(s*55,28.1,z,10,.6,18,p.trim);
+     }else{
+       for(const z of [-85,-48,-11]){
+         kit.taper(s*69,35.5,z,29,2.8,29,.82,.9,p.inset,f);
+         box(s*69,37.1,z,21,.7,19,p.trim);
+         for(const off of [-7,0,7])box(s*84.5,26,z+off,1.2,5,1.3,p.armor);
+       }
      }
    }
  }
