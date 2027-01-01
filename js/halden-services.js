@@ -9,8 +9,10 @@ import { env } from './city.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { openServiceInterior, serviceInteriorView, nearServicePoint } from './halden-service-interiors.js';
+import { NIGHT_BUNK_PRICE, haldenServiceApi } from './halden-service-api.js';
+import { missions } from './missions.js';
 
-export const NIGHT_BUNK_PRICE = 45;
+export { NIGHT_BUNK_PRICE };
 export const SPARE_KEY_PRICE = 65;
 export const TUMBLER_KIT_PRICE = 35;
 export const TUMBLER_KIT_SECS = 600;
@@ -311,3 +313,5 @@ export function makeSteamWashPortal(site, id, variant, choose, near) {
     remove() {},
   };
 }
+
+Object.assign(haldenServiceApi, { offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });

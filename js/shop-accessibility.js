@@ -7,8 +7,7 @@ import {LOOKS, makePerson, animatePerson} from './people.js';
 import {merchant, merchants, registerMerchant} from './merchants.js';
 import {ui} from './ui.js';
 import {syncRigShadow, clearRigShadow} from './rig-shadow.js';
-import {missions} from './missions.js';
-import {NIGHT_BUNK_PRICE,offerNightBunkRest,openKeysCutService,openSteamWashService} from './halden-services.js';
+import {NIGHT_BUNK_PRICE,haldenServiceApi} from './halden-service-api.js';
 
 export const HALL_SHOPS = [
   {id:'s_silk_spice', anchor:'shopSilkSpice', place:'glass', name:'Silk and Spice', keeper:'Sela Renn', look:'pim', spec:'boutique', mul:1.15, purse:900, buys:['apparel','trinket','food'], stock:[['look_orchid',1],['weave_fibre',8],['duster',1],['sunfruit',6]], greeting:'The fabric comes by cargo lift and the spices by hand. Take a look; everything on this counter is for sale.'},
@@ -120,13 +119,13 @@ export function initHallShops(open, choose=opts=>ui.choose(opts)) {
     if(!merchant(def.id)) registerMerchant({...data, who:def.id, faction:'traders', world, zone:pl.zone, stall:true, spot:[front.x,front.y,front.z]});
     const serviceAvailable=()=>inReach(row)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1);
     const serviceOpt=serviceKind==='dispatch'
-      ?{t:'Courier dispatch',f:()=>{if(serviceAvailable())missions.offerCourier(def.keeper,def.name,serviceAvailable);}}
+      ?{t:'Courier dispatch',f:()=>{if(serviceAvailable())haldenServiceApi.offerCourier(def.keeper,def.name,serviceAvailable);}}
       :serviceKind==='lodging'
-      ?{t:`Book Night Bunks rest (${NIGHT_BUNK_PRICE} cr)`,f:()=>{offerNightBunkRest(def.keeper,def.name,serviceAvailable,choose);}}
+      ?{t:`Book Night Bunks rest (${NIGHT_BUNK_PRICE} cr)`,f:()=>{haldenServiceApi.offerNightBunkRest(def.keeper,def.name,serviceAvailable,choose);}}
       :serviceKind==='keys'
-      ?{t:'Key-cutting service',f:()=>{openKeysCutService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
+      ?{t:'Key-cutting service',f:()=>{haldenServiceApi.openKeysCutService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
       :serviceKind==='wash'
-      ?{t:'Steam-wash service',f:()=>{openSteamWashService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
+      ?{t:'Steam-wash service',f:()=>{haldenServiceApi.openSteamWashService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
       :null;
     const handle={get zone(){return G.mode==='foot'?row.zone:'';}, pos:row.front,r:3,footOnly:true,label:'Talk to '+def.keeper,
       f(){if(!inReach(row))return;choose({name:def.keeper,sub:def.name,text:def.greeting,opts:[
