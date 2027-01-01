@@ -1,0 +1,48 @@
+name: Review-only universal world memory attribution
+on:
+  push:
+    branches: [dot/review-universal-memory-p0]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '2ebce0a22ee1946aa987128d37b54fbf60601de0'
+          path: game
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Exact baseline route
+        working-directory: game
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          git log -1 --format='commit %H tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "${{ steps.pw.outputs.cache-hit }}" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+          cp ../review/tests/crossworld-memory-attribution.cjs tests/crossworld-memory-attribution.cjs
+          test "$(git hash-object tests/crossworld-memory-attribution.cjs)" = '8bfda5f440d37aefd43714834c4da3a159d82e6c'
+          node tests/crossworld-memory-attribution.cjs "$PROFILE"
