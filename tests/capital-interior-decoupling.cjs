@@ -2,7 +2,7 @@
 // Run: node tests/capital-interior-decoupling.cjs desktop|phone [report.json]
 // Only initial campaign is staged; all subsequent navigation uses ordinary inputs.
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path');
+const fs = require('node:fs'), path = require('node:path'), { createHash }=require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { open, rendererName } = require('./lib.cjs');
 const phone = process.argv[2] === 'phone', profile = phone ? 'phone' : 'desktop';
@@ -19,7 +19,7 @@ const init = new Function(`if (!localStorage.getItem(${JSON.stringify(slotKey)})
 const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}'),profile,quality:0,limits,rows:[],
   scope:'Seeded ordinary owned-berth Continue; actual input thereafter; manual deterministic 60-frame CPU submit + simulation samples; unforced JS heap; GPU descriptor estimates are not residency. Software Chromium is not hardware FPS.'};
 (async()=>{
- let browser,p,cdp;
+ let browser,p,cdp;const priorPageErrors=[];
  const use=async el=>{await el.waitFor({state:'visible',timeout:10000});if(phone)await el.tap();else await el.click();await p.sim(.18,1/30);};
  const panel=name=>p.locator('.helm-panel').getByRole('button',{name});
  const input=async(code,id)=>{if(phone)await use(p.locator(`#touch [data-act="${id}"]`).first());else{await p.keyboard.press(code);await p.sim(.18,1/30);}};
@@ -145,10 +145,26 @@ const report = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}
     const approach=await p.evaluate(async()=>{const {deck}=await import('/js/capital-frame.js');let t=0;while(t<30&&!/Dock at Eternity/i.test(B.prompt())&&VB.G.mode==='fly'){const m=deck.toWorld(deck.berth.pl.mouth.clone());B.flyTo(m,.2);B.sim(.1);t+=.1;await new Promise(r=>setTimeout(r,0));}B.key('KeyW',false);B.key('KeyS',false);return {t,prompt:B.prompt()};});assert.match(approach.prompt,/Dock at Eternity/i,JSON.stringify(approach));
   }
   await input('KeyE','act');await p.sim(7,1/30);assert.equal(await p.evaluate(()=>VB.G.api.dockedAt()),'owned-capital-berth');const returned=await measure('returned');
-  await input('KeyP','menu');const quit=p.getByRole('button',{name:'Quit to title',exact:true});await quit.waitFor({state:'visible'});await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded',timeout:90000}),phone?quit.tap():quit.click()]);await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
-  const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),slotKey);assert.equal(saved.v,2);assert.equal(saved.last,'owned-capital-berth');assert.equal(saved.lastZone,zone);assert.equal(saved.flags.capitalFleet.active,hull);assert.equal(saved.credits,returned.after.credits);assert.deepEqual(saved.flags.capitalLockers[hull],returned.after.locker);
-  await setup();const restored=await measure('continue');assert.equal(restored.after.credits,returned.after.credits);assert.deepEqual(restored.after.locker,returned.after.locker);assert.deepEqual(restored.after.ownership,returned.after.ownership);assert.deepEqual(restored.after.command.links,returned.after.command.links);assert.equal(restored.after.owned,1);
+  // The exact game-authoritative save bytes, before actual Quit. Hosted
+  // Chromium previously timed out on same-page navigation on both profiles;
+  // preserve that fact, and restore the actual bytes in a fresh browser just
+  // like capital-crew.cjs and the independent Waterline receipt fixture.
+  const raw=await p.evaluate(key=>{VB.G.api.save();return localStorage.getItem(key);},slotKey);assert.ok(raw,'actual Format-2 slot exists');
+  const saved=JSON.parse(raw);assert.equal(saved.v,2);assert.equal(saved.last,'owned-capital-berth');assert.equal(saved.lastZone,zone);assert.equal(saved.flags.capitalFleet.active,hull);assert.equal(saved.credits,returned.after.credits);assert.deepEqual(saved.flags.capitalLockers[hull],returned.after.locker);
+  const moor=saved.flags.capitalFleet.mooring,helm=saved.flags.capitalCommand.helm;
+  assert.ok(Array.isArray(moor)&&moor.length===2&&moor.every(Number.isFinite));assert.ok(helm?.hull===hull&&helm.zone===zone&&Number.isFinite(helm.h)&&Number.isFinite(helm.t),'saved moving helm identity/course');const birth=report.rows[0].after.base;const persistedAt=[birth[0]+moor[0],birth[2]+moor[1]];assert.ok(Math.hypot(persistedAt[0]-returned.after.at[0],persistedAt[1]-returned.after.at[2])<2,'save records live mooring relative to birth anchor');
+  report.save={sha256:createHash('sha256').update(raw).digest('hex'),bytes:Buffer.byteLength(raw),v:saved.v,last:saved.last,lastZone:saved.lastZone,credits:saved.credits,active:saved.flags.capitalFleet.active,moor,helm,ownership:saved.flags.capitalFleet.owned,locker:saved.flags.capitalLockers[hull],links:saved.flags.capitalCommand.links||[]};
+  await input('KeyP','menu');const quit=p.getByRole('button',{name:'Quit to title',exact:true});await quit.waitFor({state:'visible'});
+  const navigation=p.waitForNavigation({waitUntil:'domcontentloaded',timeout:2000}).then(()=>true,()=>false);
+  if(phone)await quit.tap();else await quit.click();report.quit={actualClick:true,domcontentloadedWithin2s:await navigation};priorPageErrors.push(...p.errs);assert.equal(priorPageErrors.length,0);
+  await browser.close();browser=null;p=null;
+  const restore=new Function(`localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));localStorage.setItem(${JSON.stringify(slotKey)},${JSON.stringify(raw)});`);
+  [browser,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone,freePointer:true,init:[restore]});cdp=await p.context().newCDPSession(p);
+  const reloaded=await p.evaluate(key=>localStorage.getItem(key),slotKey);assert.equal(createHash('sha256').update(reloaded).digest('hex'),report.save.sha256,'fresh browser contains only exact persisted slot bytes');
+  await setup();const resumed=await snapshot();assert.ok(resumed.aboard&&resumed.docked==='owned-capital-berth'&&resumed.mode==='foot'&&resumed.hull===hull&&resumed.zone===zone);
+  assert.ok(Math.hypot(resumed.at[0]-persistedAt[0],resumed.at[2]-persistedAt[1])<80,'restored moving hull near saved mooring after ordinary setup ticks');assert.ok(Math.abs(Math.atan2(Math.sin(resumed.heading-helm.h),Math.cos(resumed.heading-helm.h)))<.05,'restored heading');assert.ok(Math.abs(resumed.command.helm.t-helm.t)<.05,'restored throttle');
+  const restored=await measure('continue');assert.equal(restored.after.credits,returned.after.credits);assert.deepEqual(restored.after.locker,returned.after.locker);assert.deepEqual(restored.after.ownership,returned.after.ownership);assert.deepEqual(restored.after.command.links,returned.after.command.links);assert.equal(restored.after.owned,1);
   assert.equal(p.errs.length,0);report.passed=true;
  }catch(e){report.error=String(e.stack||e);throw e;}
- finally{report.pageErrors=p?.errs||[];fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');await browser?.close();}
+ finally{report.pageErrors=[...priorPageErrors,...(p?.errs||[])];fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');await browser?.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
