@@ -184,6 +184,7 @@ LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-de
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','phone'].map(n=>['shop-accessibility-'+n,'shop-accessibility-browser.cjs',n,'300']));
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
+LIST.push(...['desktop','phone'].map(n=>['market-rise-dispatch-'+n,'market-rise-dispatch.cjs',n,'300']));
 LIST.push(['node-odessa-bay', 'odessa-bay.mjs'], ['odessa-workshop', 'odessa-workshop.cjs'], ['odessa-workshop-phone', 'odessa-workshop.cjs', 'phone']);
 LIST.push(['touch-pulse-charge','touch-pulse-charge.cjs']);
 const softwareRelease=args.includes('--software-release');
