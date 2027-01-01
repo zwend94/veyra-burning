@@ -21,7 +21,7 @@ const phone=process.argv[2]==='phone';
  };
  const start=async id=>{await terminal();await press(lesson(id).getByRole('button',{name:'Start practice',exact:true}));await archive.waitFor({state:'hidden'});assert.equal((await receipt()).active,'wayfarer-'+id);};
  const confirm=async id=>{assert.ok((await receipt()).completed.includes('wayfarer-'+id));await terminal();assert.equal(await lesson(id).getAttribute('data-status'),'complete');await press(archive.getByRole('button',{name:'Close',exact:true}));};
- const state=()=>p.evaluate(()=>{const f=VB.G.armada,r=f.report(),row=f.flag?.wing.find(q=>q.craft==='stiletto'),flight=[...f.wings.up].find(([,q])=>q.v===f.flag&&q.rec===row)?.[0];return {form:r.form,orders:r.own.slice(1).map(v=>[v.ref,v.order]),own:r.own.length,wing:row&&{id:row.id,up:!!row.up,out:!!row.out},homing:!!flight?.homing,credits:VB.G.credits,owned:[...VB.G.owned],hot:f.hot};});
+ const state=()=>p.evaluate(()=>{const f=VB.G.armada,r=f.report(),row=f.flag?.wing.find(q=>q.craft==='stiletto'),flight=[...f.wings.up].find(([,q])=>q.v===f.flag&&q.rec===row)?.[0];return {form:r.form,orders:r.own.slice(1).map(v=>[v.ref,v.order]),own:r.own.length,wing:row&&{id:row.id,up:!!row.up,out:!!row.out},homing:!!flight?.homing,credits:VB.G.credits,owned:[...VB.G.owned],hot:f.hot,wingOrder:f.flag?.wingOrder,flightCount:f.wings.up.size,flagPosition:f.flag?.at.toArray(),flightPosition:flight?.pos.toArray(),flightAlive:flight?.alive,flightHull:flight?.hull};});
  const board=async()=>{
    await p.evaluate(async()=>await VB.spawnAt('owned-capital-berth','space'));await p.settleScene();await p.evaluate(()=>{const q=VB.G.places.find(q=>q.id==='owned-capital-berth').spots.briefCapitalHelm;VB.G.api.placeAtPoint(q.x,q.y,q.z);});await p.sim(2);
    assert.match(await p.locator('.msgs .prompt').textContent(),/Take the helm/);await act();assert.ok(await p.locator('.helm-panel').getByRole('button',{name:/View: bridge/}).isVisible());
@@ -37,9 +37,11 @@ const phone=process.argv[2]==='phone';
    }await press(button);
  };
  const orderFighter=async re=>{
-   await openFleet();await choose('Fleet command',/Fighter orders/);
-   await choose('Fighter orders',/Horizon/);
+   if(re.source==='Recall')console.log('PRE_RECALL',JSON.stringify(await state()));
+   await openFleet();if(re.source==='Recall')console.log('RECALL_FLEET',JSON.stringify(await state()));await choose('Fleet command',/Fighter orders/);
+   await choose('Fighter orders',/Horizon/);if(re.source==='Recall')console.log('RECALL_DECK',JSON.stringify(await state()));
    await choose('Horizon',/Stiletto/);
+   if(re.source==='Recall'){console.log('RECALL_OPTIONS',JSON.stringify(await state()),await p.getByRole('dialog',{name:'Stiletto',exact:true}).textContent());}
    await choose('Stiletto',re);
  };
  try{
