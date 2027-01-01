@@ -71,7 +71,7 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.equal(saved.flags.capitalFleet.mooring, undefined);
   facility.clear(); assert.equal(G.places.length, 0);
 }
-assert.equal(took, 18, 'every hull has a helm station');
+assert.equal(took, 26, 'every hull has a helm station');
 
 // Other hulls in the orbit and worlds keep their distance; bad saved moorings are dropped.
 G.flags = { capitalFleet: own('sentinel') };

@@ -13,6 +13,11 @@ export { ATTACK_HULL_ART } from './attack-corvette-definitions.js';
 // original exterior exactly; the fit-out reconciles the forward structure
 // against the actual shared bridge room, not against a decorative-only model.
 export function attackHullPalette(id,operational=false){
+ const regional=ATTACK_HULL_ART[id]?.palette;
+ if(regional){
+  const [hull,armor,inset,trim,engine,window]=regional;
+  return Object.freeze({hull,armor,inset,trim,engine,window});
+ }
  if(!operational)return ATTACK_ART_PALETTE;
  if(id==='veyra-attack-corvette-a')return Object.freeze({...ATTACK_ART_PALETTE,hull:0x466579,armor:0x9ab0be,inset:0x243847,trim:0x8cc1c5,engine:0x72dfff});
  if(id==='veyra-attack-corvette-b')return Object.freeze({...ATTACK_ART_PALETTE,hull:0x685d55,armor:0xb3a08c,inset:0x393332,trim:0xd6a76b,engine:0xffb86b});
@@ -20,6 +25,7 @@ export function attackHullPalette(id,operational=false){
 }
 export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
  const d=ATTACK_HULL_ART[id]; if(!d)throw new RangeError('Unknown attack hull art: '+id);
+ if(d.palette)return authorRegionalCorvette(kit,id,d,quality);
  const q=graphicsLevel(quality),p=attackHullPalette(id,operational),f={flat:true};
  const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
  const mass=(x,y,z,w,h,depth,c)=>{box(x,y,z,w,h,depth,c);kit.col?.(x,y,z,w,h,depth);};
@@ -148,6 +154,292 @@ export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
  for(let l=1;l<=q;l++)for(const s of [-1,1])for(let z=-97;z<=13;z+=22){
    box(s*(21+l*5),37.0+l*.08,z,3.2,.15,12,p.trim);
    box(s*(21+l*5),37.3+l*.08,z+7,2.5,.24,1.8,p.inset);
+ }
+ return d;
+}
+// Regional styling uses the exact existing dock and bridge void. Every
+// solid piece below the ceiling is either outboard of x=48, under the floor,
+// or ahead of the forward bridge. Fore/aft bays and leases remain native.
+function authorRegionalCorvette(kit,id,d,quality){
+ const p=attackHullPalette(id),
+   q=graphicsLevel(quality),f={flat:true},half=d.beam/2,nose=65-d.length;
+ const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
+ const light=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,{glow:1.5});
+ const mass=(x,y,z,w,h,depth,c)=>{box(x,y,z,w,h,depth,c);kit.col?.(x,y,z,w,h,depth);};
+ const wedge=(x,y,z,w,h,depth,fx,fy,c)=>{
+   kit.wedge(x,y,z,w,h,depth,fx,fy,c,f);
+   for(let i=0;i<5;i++){const t=(i+1)/5;kit.col?.(x,y,z-depth/2+depth*(i+.5)/5,w*(fx+(1-fx)*t),h*(fy+(1-fy)*t),depth/5);}
+ };
+ const deckFront=-164, bodyFront=-110, bodyBack=58,span=bodyBack-bodyFront,bodyMid=(bodyFront+bodyBack)/2;
+ mass(0,-6,(deckFront+bodyBack)/2,91,7,bodyBack-deckFront,p.inset);
+ mass(0,33,(deckFront+bodyBack)/2,93,7,bodyBack-deckFront,p.hull);
+ wedge(0,12,(nose+deckFront)/2,90,36,deckFront-nose,.21,.3,p.armor);
+ // Continuous side cheeks provide the same reliable collision envelope
+ // around the actual physical hangar. No centreline obstacle aft of the bay.
+ mass(50.5,14,bodyMid,5,28,span,p.inset);mass(-50.5,14,bodyMid,5,28,span,p.inset);
+ for(const sign of [-1,1]){
+  const side=sign*50.5;
+  for(let z=-96;z<48;z+=28){
+   box(side+sign,14,z,1,17,24,p.hull);
+   box(side+sign*1.6,18,z,.3,1.2,20,p.trim);
+   light(side+sign*1.85,22,z,.12,.6,14,p.window);
+  }
+  const c=half-13,r=half-9;
+  // Distinct outboard profiles, all authored volumes outside shared rooms.
+  switch(d.style){
+   case 'ridge':
+    wedge(sign*c,10,-103,22,20,102,.12,.55,p.hull);
+    mass(sign*c,10,-14,22,20,76,p.armor);
+    for(let z=-52;z<38;z+=18)box(sign*c,21,z,20,3,7,p.trim);
+    break;
+   case 'ribbed':
+    mass(sign*c,14,-34,26,34,145,p.hull);
+    for(let z=-94;z<42;z+=25)mass(sign*c,14,z,30,42,7,p.armor);
+    wedge(sign*c,14,-125,26,34,42,.32,.5,p.trim);
+    break;
+   case 'arc':
+    for(let i=0;i<6;i++){
+     const z=-112+i*25,x=54+(c-54)*Math.sin(i/5*Math.PI);
+     mass(sign*x,13,z,10+i%2*2,18,24,p.hull);
+     box(sign*x,23,z,9,2.5,22,p.armor);
+    }
+    wedge(sign*c,5,-10,20,14,100,.4,.5,p.inset);
+    break;
+   case 'terrace':
+    for(let i=0;i<3;i++){
+     const z=-87+i*48,h=16+i*8;
+     mass(sign*c,8+h/2,z,26,h,45,p.hull);
+     mass(sign*c,10+h,z,29,4,43,p.armor);
+    }
+    wedge(sign*c,9,-130,26,24,40,.4,.4,p.inset);
+    break;
+   case 'prism':
+    wedge(sign*c,17,-92,26,32,102,.14,.45,p.armor);
+    mass(sign*c,17,-12,26,32,56,p.hull);
+    for(let z=-55;z<35;z+=23)kit.taper(sign*c,34,z,24,6,19,.34,.58,p.armor,f);
+    break;
+   case 'buttress':
+    mass(sign*c,12,-46,30,28,128,p.hull);
+    for(let z=-92;z<35;z+=38){
+     kit.taper(sign*c,29,z,30,17,23,.42,.65,p.armor,f);
+     box(sign*c,40,z,12,5,17,p.trim);
+    }
+    wedge(sign*c,12,-122,30,28,42,.5,.6,p.inset);
+    break;
+   case 'crescent':
+    for(let i=0;i<7;i++){
+     const z=-125+i*25,x=58+(c-58)*Math.sin(i/6*Math.PI/2);
+     mass(sign*x,15,z,16,25,26,p.hull);
+     box(sign*x,29,z,15,3,23,p.armor);
+    }
+    break;
+   case 'crown':
+    mass(sign*c,16,-29,30,36,149,p.hull);
+    for(let z=-90;z<38;z+=31){
+      kit.taper(sign*c,40,z,29,13,26,.58,.7,p.armor,f);
+      box(sign*c,48,z,13,3,18,p.trim);
+    }
+    wedge(sign*c,17,-126,30,35,46,.42,.68,p.inset);
+    break;
+  }
+  // Original regional outboard propulsion silhouettes. Their shapes are
+  // visual game components; the existing shared flight authority is unchanged.
+  const roundDrive=(x,y,radius,segments=16,band=p.trim)=>{
+   mass(x,y,47,radius*2+3,radius*2+3,29,p.inset);
+   kit.cyl(x,y,60,radius,radius*1.12,8,p.armor,{rx:Math.PI/2,seg:segments,flat:true});
+   kit.cyl(x,y,64.5,radius*.68,radius*.68,1,p.engine,{rx:Math.PI/2,seg:segments,glow:2});
+   kit.tor(x,y,64.8,radius*.91,.65,band,{seg:segments,rs:4,flat:true});
+  };
+  const slitDrive=(x,y,w,h)=>{
+   mass(x,y,47,w,h,29,p.inset);
+   wedge(x,y,58,w,h,13,.72,.65,p.armor);
+   box(x,y,64.65,w*.74,h*.68,.7,p.inset);
+   light(x,y,65.05,w*.67,h*.24,.2,p.engine);
+  };
+  switch(d.style){
+   case 'ridge': slitDrive(sign*r,9,18,22);box(sign*r,22,42,15,5,33,p.trim);break;
+   case 'ribbed':
+    for(const y of [5,24])slitDrive(sign*(r-1),y,22,15);
+    light(sign*r,15,65.1,16,.8,.18,p.window);break;
+   case 'arc': roundDrive(sign*(r-2),16,10,20,p.armor); break;
+   case 'terrace': for(const y of [7,25])roundDrive(sign*(r-2),y,6.5,16,p.trim);break;
+   case 'prism':
+    slitDrive(sign*(r-3),15,23,18);
+    for(const x of [sign*(r-8),sign*(r+2)])light(x,15,65.2,1.1,12,.2,p.engine);
+    break;
+   case 'buttress':
+    for(const x of [sign*(r-10),sign*(r+4)])slitDrive(x,13,12,24);
+    box(sign*(r-3),30,49,28,5,26,p.armor);break;
+   case 'crescent': roundDrive(sign*(r-4),14,9,20,p.trim);kit.taper(sign*(r-4),26,46,22,6,36,.46,.7,p.armor,f);break;
+   case 'crown':
+    for(const x of [sign*(r-12),sign*(r+3)])roundDrive(x,10,6.7,16,p.trim);
+    roundDrive(sign*(r-5),28,7.2,16,p.trim);break;
+  }
+  light(sign*(half+.7),13,-25,1,1,1,sign<0?0xff3b30:0x39ff6a);
+  // Join every protective keel panel to a continuous outboard structural
+  // rail instead of floating detached pads.
+  mass(sign*(half-8),-8.5,-29,11,7,145,p.inset);
+  for(const z of [-91,-56,-21,14,39]){
+   kit.taper(sign*(half-8),-13,z,13,4,26,.77,.69,p.armor,f);
+   box(sign*(half-8),-15.1,z,8,.4,17,p.trim);
+  }
+ }
+ // The compact physical deck roof is retained as infrastructure only.
+ // Major regional structure is authored OVER it, not as a recolored row
+ // of identical rectangular roof plates. Collision approximates actual
+ // convex shapes with bounded cross-sections, all above the shared rooms.
+ const panel=(pts,y,h,c)=>{
+  kit.plate(pts,y,h,c,f);
+  const zs=pts.map(p=>p[1]),lo=Math.min(...zs),hi=Math.max(...zs);
+  // Slice at each polygon vertex as well as eight intervals; each proxy
+  // covers just the portion of the panel that exists in that strip.
+  const marks=[...new Set([lo,hi,...zs,...Array.from({length:7},(_,i)=>lo+(hi-lo)*(i+1)/8)])].sort((a,b)=>a-b);
+  const at=z=>{
+   const xs=[];
+   for(let i=0;i<pts.length;i++){
+    const [a,b]=pts[i],[c,e]=pts[(i+1)%pts.length];
+    if(z<Math.min(b,e)-.001||z>Math.max(b,e)+.001)continue;
+    if(b===e){xs.push(a,c);continue;}
+    xs.push(a+(c-a)*(z-b)/(e-b));
+   }
+   return xs;
+  };
+  for(let i=1;i<marks.length;i++){
+   const za=marks[i-1],zb=marks[i],xs=[...at(za),...at(zb)];
+   if(xs.length&&zb>za){const mn=Math.min(...xs),mx=Math.max(...xs);if(mx>mn)kit.col?.((mn+mx)/2,y,(za+zb)/2,mx-mn,h,zb-za);}
+  }
+ };
+ const raised=(x,y,z,w,h,depth,tx,tz,c)=>{kit.taper(x,y,z,w,h,depth,tx,tz,c,f);kit.col?.(x,y,z,w,h,depth);};
+ const oval=(rx,rz,z)=>Array.from({length:12},(_,i)=>[rx*Math.cos(i*Math.PI/6),z+rz*Math.sin(i*Math.PI/6)]);
+ const ring=(y,z,radius,tube,c)=>{
+  kit.tor(0,y,z,radius,tube,c,{rx:Math.PI/2,seg:32,rs:6,flat:true});
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,b=(i+1)*Math.PI/8,x0=radius*Math.cos(a),x1=radius*Math.cos(b),z0=z+radius*Math.sin(a),z1=z+radius*Math.sin(b);
+   kit.col?.((x0+x1)/2,y,(z0+z1)/2,Math.abs(x1-x0)+2*tube,2*tube,Math.abs(z1-z0)+2*tube);
+  }
+ };
+ const tall=half+3;
+ switch(d.style){
+  case 'ridge':
+   // Long twin ridge spars and an angular dorsal observation spine.
+   for(const sign of [-1,1]){
+    panel([[sign*23,-153],[sign*half,-100],[sign*(half+5),12],[sign*55,43],[sign*24,4]],41,6,p.armor);
+    panel([[sign*30,-132],[sign*(half-4),-81],[sign*(half-3),8],[sign*47,-8]],47,4,p.hull);
+    raised(sign*37,51,-63,15,14,114,.45,.65,p.inset);
+    for(const z of [-103,-68,-32])box(sign*37,59,z,11,2,16,p.trim);
+   }
+   raised(0,48,-71,24,23,132,.36,.55,p.hull);
+   box(0,60,-76,7,3,85,p.trim);
+   break;
+  case 'ribbed':
+   // Broad, stepped and bridged protective roof rather than a long box.
+   panel([[-tall,-122],[-tall,7],[-52,43],[52,43],[tall,7],[tall,-122],[37,-151],[-37,-151]],42,9,p.hull);
+   raised(0,55,-66,118,18,160,.72,.8,p.armor);
+   for(const z of [-113,-72,-32,9]){
+    mass(0,65,z,92,7,10,p.inset);
+    box(0,69,z,73,1.8,6,p.trim);
+   }
+   raised(0,73,-75,42,9,89,.68,.85,p.hull);
+   break;
+  case 'arc':
+   // Elevated open orbital ring, curved inspection shell and the three
+   // structural gallery ties that carry it above the existing bridge.
+   raised(0,43,-53,49,12,127,.78,.68,p.inset);
+   ring(55,-46,half+7,5.7,p.armor);
+   for(const sign of [-1,1]){
+    mass(sign*(half*.54),50,-46,half*.96,7,14,p.hull);
+    mass(sign*30,48,-103,34,7,20,p.hull);
+    panel([[sign*22,-136],[sign*(half-6),-91],[sign*(half+8),-19],[sign*42,16],[sign*26,-17]],38,4,p.hull);
+   }
+   ring(56,-46,half+7,1.4,p.trim);
+   break;
+  case 'terrace':
+   // Three distinct wide observation terraces, progressively rounded in plan.
+   panel(oval(half+2,91,-55),42,9,p.hull);
+   panel(oval(half*.76,72,-64),52,9,p.armor);
+   panel(oval(half*.49,51,-76),62,9,p.hull);
+   panel(oval(half*.28,34,-82),69,5,p.trim);
+   for(const sign of [-1,1])for(const z of [-104,-70,-36,2])light(sign*half*.65,55,z,.35,1.6,16,p.window);
+   break;
+  case 'prism':
+   // Tall twin prismatic sails with civic pale ceramic edges, angular
+   // silhouettes intentionally unlike the rounded Elyndran families.
+   for(const sign of [-1,1]){
+    panel([[sign*11,-155],[sign*(half+6),-87],[sign*half,18],[sign*36,28],[sign*20,-10]],41,5,p.hull);
+    raised(sign*37,59,-66,38,38,115,.08,.38,p.armor);
+    raised(sign*38,71,-70,13,14,67,.25,.55,p.hull);
+    light(sign*38,80,-70,3,.9,47,p.window);
+   }
+   mass(0,49,-36,48,10,38,p.inset);
+   box(0,55,-36,33,2,28,p.trim);
+   break;
+  case 'buttress':
+   // Open civic frame with three independent raised colonnade arches.
+   panel([[-67,-143],[-tall,13],[-56,45],[56,45],[tall,13],[67,-143]],42,7,p.armor);
+   for(const z of [-104,-52,0]){
+    for(const sign of [-1,1]){
+     raised(sign*44,58,z,21,42,22,.60,.75,p.hull);
+     box(sign*44,81,z,17,3,21,p.armor);
+    }
+    mass(0,82,z,94,9,20,p.armor);
+    box(0,87,z,71,2.5,14,p.trim);
+   }
+   break;
+  case 'crescent':
+   // Low crescent wings made from joined curved sweep panels; not a ring.
+   for(const sign of [-1,1]){
+    const h=half+12;
+    panel([[sign*16,-150],[sign*56,-127],[sign*h,-57],[sign*(h-9),3],[sign*46,-6],[sign*25,-56]],43,6,p.armor);
+    panel([[sign*46,-6],[sign*(h-9),3],[sign*(half-15),49],[sign*20,38],[sign*25,1]],43,6,p.hull);
+    panel([[sign*41,-115],[sign*(h-8),-55],[sign*(h-15),-3],[sign*32,-32]],47,3,p.hull);
+    box(sign*39,44,-113,32,5,15,p.inset);
+   }
+   panel(oval(25,105,-53),48,12,p.hull);
+   panel(oval(15,86,-59),56,6,p.trim);
+   break;
+  case 'crown':
+   // A tall layered processional spire and twin terraced private-yacht
+   // shoulders make the silhouette distinct from every other capital.
+   panel(oval(half+2,96,-52),42,8,p.armor);
+   for(const sign of [-1,1]){
+    raised(sign*52,54,-79,43,18,118,.58,.75,p.hull);
+    raised(sign*53,69,-81,31,17,83,.59,.66,p.armor);
+    raised(sign*53,81,-90,18,8,55,.72,.8,p.trim);
+   }
+   panel(oval(34,69,-73),58,10,p.hull);
+   panel(oval(28,47,-87),68,9,p.armor);
+   raised(0,83,-105,31,22,43,.4,.7,p.hull);
+   box(0,95,-105,11,3,26,p.trim);
+   break;
+ }
+ for(const [x,y,z] of d.mountPads){
+  // The visible station plinth is tied to the solid side cheek; the
+  // shared deck stays physically clear and no fitting floats above it.
+  mass(x,(8+y-5)/2,z,9,y-5-8,10,p.hull);
+  const inner=Math.sign(x)*53;
+  mass((inner+x)/2,17,z,Math.abs(x-inner)+3,5,8,p.inset);
+  kit.cyl(x,y-3.8,z,4.4,5.2,2,p.inset,{seg:12,flat:true});
+  kit.cyl(x,y-1.8,z,3.4,4.1,1.6,p.armor,{seg:12,flat:true});
+  light(x,y-.75,z,2,.2,2,p.window);
+ }
+ // Higher tiers add coarse readable surface construction rather than
+ // changing the actual physical envelope. Medium adds deep upper side vents
+ // and High adds layered rail/fitting strips with sufficient physical width
+ // to remain visible at ordinary gameplay distance.
+ light(0,34,58.5,.8,.8,.8,0xffffff);
+ for(let l=1;l<=q;l++)for(const sign of [-1,1])for(let z=-100;z<=24;z+=25){
+  const x=sign*(half-6);
+  if(l===1){
+   box(x,29,z,8,3,15,p.inset);
+   for(const off of [-4,0,4])box(x,31,z+off,7,1.2,1.4,p.trim);
+  }else if(l===2){
+   kit.taper(x,33,z,11,4,18,.74,.8,p.armor,f);
+   box(x,35.2,z,6,.8,12,p.inset);
+   light(x,35.7,z,5,.15,1.2,p.window);
+  }else{
+   box(x,36,z,7,2.2,14,p.hull);
+   for(const off of [-4,0,4])box(x,37.3,z+off,6,.4,1.2,p.trim);
+  }
  }
  return d;
 }
