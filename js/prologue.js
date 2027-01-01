@@ -9,9 +9,10 @@ import { device } from './hints.js';
 import { BLADE_SLOT, swinging, stowBlade } from './melee.js';
 import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
+import { on as onCombatEvent } from './combat-events.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -36,6 +37,8 @@ const TEXT = {
   reliefDeliver: ['Deliver the supplies to the relay.', 'Carry the sealed medical pack to the relay handover point. This is borrowed historical cargo, not campaign inventory.', 'Use', 'E', 'X', 'act'],
   reliefDodge: ['Practise a defensive dash.', 'Move across the open sand and dodge at least a metre. Use the ordinary dash control while facing clear ground.', 'Left thumb + More → Down', 'W A S D + C', 'Left stick + B', 'down'],
   reliefGuard: ['Raise the borrowed stillblade guard.', 'Equip Mara’s ribbon if needed, then hold the guard stance steadily. This is a practice stance, not a blocked attack.', 'Swap if needed · Hold Aim', 'Q if needed · Hold keyboard aim / right mouse', 'LB if needed · Hold LT', 'aim missile'],
+  reliefPull: ['Draw the relay raider closer with Pull.', 'Face a marked relay attacker within reach. Borrow the quiet to draw that enemy toward you; an empty gesture will not count.', 'More → Pull', 'R', 'Right stick click', 'pull'],
+  reliefPush: ['Move a relay attacker back with Push.', 'Face a living marked attacker. Push it back to make space, then clear the relay. Stay away from the wall.', 'More → Push', 'F', 'Y', 'push'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
   duel: ['Hold out against Lord Malek.', 'Defend the civilian copy. Block and strike to buy Mara time, even against a superior opponent.', 'Swap, Aim, Fire', 'Q, keyboard aim / right mouse, Fire', 'LB, LT, RT', 'aim fire'],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire, Swap, Push, Pull', 'Q: swap, F/R: Push/Pull, Aim/Fire', 'LB: swap, Y / right stick click, LT / RT', 'aim fire down'],
@@ -49,10 +52,10 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0, footwork=null;
+  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0, footwork=null, hushWitness=null, stopHushWitness=null;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
-    shipboard?.dispose(); shipboard = null; footwork=null;
+    shipboard?.dispose(); shipboard = null; footwork=null; stopHushWitness?.(); stopHushWitness=null; hushWitness=null;
     duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
@@ -117,6 +120,34 @@ export function createPrologue(engine) {
     return null;
   }
 
+  // Observe actual displacement of one of this checkpoint's original actors.
+  // Power success alone is insufficient: a blocked fling, empty cast, stale
+  // actor, modal or wrong power cannot complete a historical exercise.
+  function beginHushWitness() {
+    stopHushWitness?.(); stopHushWitness=null; hushWitness=null;
+    if (!HUSH_STAGES.includes(stage)) return;
+    const expected = stage === 'reliefPull' ? 'pull' : 'push';
+    stopHushWitness = onCombatEvent('memory-displacement', ({id,e,x,z}) => {
+      if(id!==expected || G.safe || G.crossing || G.zone!=='kharuun' || G.mode!=='foot' || !P.alive || !targets.includes(e) || !e.alive || e.removed) return;
+      if(!Number.isFinite(x) || !Number.isFinite(z) || Math.hypot(x,z)<.99) return;
+      hushWitness={e,x,z,start:e.pos.clone(),elapsed:0};
+    });
+  }
+  function hushEvent(dt) {
+    if (!hushWitness) return null;
+    const w=hushWitness; w.elapsed+=Math.max(0,dt);
+    if(w.elapsed>1.25 || !w.e.alive || w.e.removed || !targets.includes(w.e) || !(w.e.type==='wisp'?w.e.stag>0:w.e.thrown>0)) {hushWitness=null;return null;}
+    const displacement=(w.e.pos.x-w.start.x)*w.x+(w.e.pos.z-w.start.z)*w.z;
+    if(displacement>=.6) return stage==='reliefPull'?'enemyPulled':'enemyPushed';
+    return null;
+  }
+  function spawnRelayDefense() {
+    if(targets.length) return;
+    const points = [[10, 90], [36, 94]].map(ground);
+    targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
+    for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.hull = e.hullMax = 24; e.cd = 6; }
+    targets[0].name = 'Relay raider';
+  }
   function shuttleAt(at, length) {
     const dest = at.clone().add(V3(0, -25, -length));
     const [shuttle] = G.api.spawnShips('shuttle', 'player', 1, at, { name: 'Ashwater relay shuttle', spread: 0, dest, face: dest, passive: true });
@@ -157,11 +188,12 @@ export function createPrologue(engine) {
       radio(GUIDE, 'Ivo, before we draw their attention, take one step out of danger. Dash across the clear sand; keep away from the relay and the crates.');
     } else if(stage==='reliefGuard'){
       radio(GUIDE, 'Good. Now lift my ribbon and hold the guard. Keep steady. That is a stance; when the shooting starts, timing will matter.');
+    } else if (stage === 'reliefPull') {
+      spawnRelayDefense(); radio(GUIDE, 'Two attackers. Use that borrowed quiet to draw one out of position. Face it and pull.');
+    } else if (stage === 'reliefPush') {
+      spawnRelayDefense(); radio(GUIDE, 'Now make room in front of you. Push a living attacker away. Neither gift is yours to keep.');
     } else if (stage === 'defend') {
-      const points = [[10, 90], [36, 94]].map(ground);
-      targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
-      for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.hull = e.hullMax = 24; e.cd = 6; }
-      targets[0].name = 'Relay raider';
+      spawnRelayDefense();
       radio(GUIDE, 'A raider and a gun drone. Find your feet, then clear both. I can’t send a thing through that noise.');
     } else if (stage === 'confront') {
       visitor = makePerson(MALEK_LOOK); visitor.position.copy(ground(MALEK)); visitor.rotation.y = -1.45; roots.kharuun.add(visitor);
@@ -201,7 +233,7 @@ export function createPrologue(engine) {
     stage = next; G.flags.prologue = stage; promptOpen = false;
     // Physical touchdown: the borrowed blade comes out with the pilot.
     if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; }
-    beginFootwork();beat();
+    beginFootwork();beat();beginHushWitness();
     checkpoint();
   }
   function start(next) {
@@ -221,7 +253,7 @@ export function createPrologue(engine) {
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
     else if (stage === 'landing') { engine.surfaceFlight(origin.clone().add(V3(0, 180, 230)), landingMark()); landingCraft = G.veh; setupRelay(); }
     else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; } }
-    beginFootwork();beat(); checkpoint();
+    beginFootwork();beat();beginHushWitness(); checkpoint();
     return true;
   }
   function finish() { if (!stage) return; dispose(); stage = null; G.prologueActive = false; engine.finish(); }
@@ -282,6 +314,7 @@ export function createPrologue(engine) {
             {t:'Keep the tally open',f:()=>check('readTally')},
             {t:'Recover the medical supplies first',f:()=>check('aid')},
             {t:'Practise defensive footwork first',f:()=>check('practiceFootwork')},
+            {t:'Practise the borrowed Hush first',f:()=>check('practiceHush')},
           ] : [{t:'Stand between Malek and the relay',f:()=>check('challenge')}],onClose:()=>{promptOpen=false;}});
           document.exitPointerLock?.();
         }};
@@ -306,7 +339,13 @@ export function createPrologue(engine) {
       if (visitor) animatePerson(visitor,{talk:promptOpen?1:0},dt);
       groundFilm?.update(dt, stage, P.pos, promptOpen);
       if(footwork&&(G.safe||G.crossing||G.mode!=='foot'))beginFootwork(); // paused/modal time and movement never accumulate a successful rehearsal
+      if(hushWitness&&(G.safe||G.crossing||G.mode!=='foot'||G.zone!=='kharuun'||!P.alive))hushWitness=null;
       if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
+      if(HUSH_STAGES.includes(stage)) {
+        if(G.mode!=='foot'||G.zone!=='kharuun')return;
+        const event=hushEvent(dt);if(event)return check(event);
+        if(defeated(targets)){ui.toast('Both attackers are down. Try the Hush rehearsal again, or restart at your checkpoint.','info');return start(stage);}
+      }
       if(FOOTWORK_STAGES.includes(stage)){const event=footworkEvent(dt);if(event)return check(event);}
       if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
       if (stage === 'battle' && ships.some(s => !s.alive)) {
@@ -368,13 +407,13 @@ export function createPrologue(engine) {
       }
     },
     tip() {
-      if (!['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,'defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
+      if (!['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,'defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
       return { id: 'memory-kit', keys: KIT_TIP[device()], lit: '' };
     },
     markers() {
       if(shipboard){const m=shipboard.marker(stage);return m?[m]:[];}
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
-      if (stage === 'battle' || stage === 'defend' || stage === 'duel') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
+      if (stage === 'battle' || HUSH_STAGES.includes(stage) || stage === 'defend' || stage === 'duel') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
       if (stage === 'landing') return [{ pos: landingMark(), label: 'Landing flats' }];
       if (RELIEF_STAGES.includes(stage)) return [{pos:ground(stage==='reliefCollect'?AID:AID_RETURN),label:stage==='reliefCollect'?'Medical supplies':'Relief handover'}];
@@ -395,7 +434,7 @@ export function createPrologue(engine) {
         const p = landingCraft.pos, distance = Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]);
         if (!landingNear(p) && p.y - height(p.x, p.z) <= 30) guidance = `Move closer to the Landing flats marker (${Math.ceil(distance)} m away). Enter the 16 m landing circle; use Land when it appears.`;
       }
-      const chapter = STAGES.indexOf(RELIEF_STAGES.includes(stage)||FOOTWORK_STAGES.includes(stage) ? 'survey' : stage);
+      const chapter = STAGES.indexOf(RELIEF_STAGES.includes(stage)||FOOTWORK_STAGES.includes(stage)||HUSH_STAGES.includes(stage) ? 'survey' : stage);
       return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${guidance}`, hint: G.hints === false || !keys ? null : {
         keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], lesson === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };
