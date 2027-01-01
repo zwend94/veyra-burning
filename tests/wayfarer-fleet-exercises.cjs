@@ -21,7 +21,7 @@ const phone=process.argv[2]==='phone';
  };
  const start=async id=>{await terminal();await press(lesson(id).getByRole('button',{name:'Start practice',exact:true}));await archive.waitFor({state:'hidden'});assert.equal((await receipt()).active,'wayfarer-'+id);};
  const confirm=async id=>{assert.ok((await receipt()).completed.includes('wayfarer-'+id));await terminal();assert.equal(await lesson(id).getAttribute('data-status'),'complete');await press(archive.getByRole('button',{name:'Close',exact:true}));};
- const state=()=>p.evaluate(()=>{const f=VB.G.armada,r=f.report(),row=f.flag?.wing.find(q=>q.craft==='stiletto'),flight=[...f.wings.up].find(([,q])=>q.v===f.flag&&q.rec===row)?.[0];return {form:r.form,orders:r.own.slice(1).map(v=>[v.ref,v.order]),own:r.own.length,wing:row&&{id:row.id,up:!!row.up,out:!!row.out},homing:!!flight?.homing,credits:VB.G.credits,owned:[...VB.G.owned],hot:f.hot,wingOrder:f.flag?.wingOrder,flightCount:f.wings.up.size,flagPosition:f.flag?.at.toArray(),flightPosition:flight?.pos.toArray(),flightAlive:flight?.alive,flightHull:flight?.hull};});
+ const state=()=>p.evaluate(()=>{const f=VB.G.armada,r=f.report(),row=f.flag?.wing.find(q=>q.craft==='stiletto'),flight=[...f.wings.up].find(([,q])=>q.v===f.flag&&q.rec===row)?.[0];return {form:r.form,orders:r.own.slice(1).map(v=>[v.ref,v.order]),own:r.own.length,wing:row&&{id:row.id,up:!!row.up,out:!!row.out,rest:row.rest||0},time:VB.G.time,homing:!!flight?.homing,credits:VB.G.credits,owned:[...VB.G.owned],hot:f.hot,wingOrder:f.flag?.wingOrder,flightCount:f.wings.up.size,flagPosition:f.flag?.at.toArray(),flightPosition:flight?.pos.toArray(),flightAlive:flight?.alive,flightHull:flight?.hull};});
  const board=async()=>{
    await p.evaluate(async()=>await VB.spawnAt('owned-capital-berth','space'));await p.settleScene();await p.evaluate(()=>{const q=VB.G.places.find(q=>q.id==='owned-capital-berth').spots.briefCapitalHelm;VB.G.api.placeAtPoint(q.x,q.y,q.z);});await p.sim(2);
    assert.match(await p.locator('.msgs .prompt').textContent(),/Take the helm/);await act();assert.ok(await p.locator('.helm-panel').getByRole('button',{name:/View: bridge/}).isVisible());
@@ -60,7 +60,12 @@ const phone=process.argv[2]==='phone';
    await orderFighter(/Recall/);for(let i=0;i<20&&(await state()).wing.up;i++)await p.sim(2);
    assert.equal((await state()).wing.up,false,'previous launch returned to berth');
    await leave();await confirm('fighter-launch');
-   await start('fighter-recall');await board();await orderFighter(/Launch/);
+   await start('fighter-recall');await board();
+   // The ordinary flight deck has an eight-second turnaround after recovery.
+   // Let that real simulation time elapse rather than force a ready wing.
+   const preflight=await state();console.log('TURNAROUND',JSON.stringify(preflight));
+   if(preflight.wing.rest>preflight.time)await p.sim(preflight.wing.rest-preflight.time+.25);
+   await orderFighter(/Launch/);assert.equal((await state()).wing.up,true,'the second real launch has cleared normal turnaround');
    assert.equal((await receipt()).active,'wayfarer-fighter-recall','launch is not a recall');
    await orderFighter(/Recall/);const ordered=await state();assert.ok(ordered.homing||!ordered.wing.up,'actual return order or completed recovery');
    for(let i=0;i<20&&(await state()).wing.up;i++)await p.sim(2);
