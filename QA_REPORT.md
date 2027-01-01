@@ -2462,3 +2462,7 @@ Owner takeover preserves cockpit authored image, one shared atlas/mesh/draw. Nat
 
 
 Sequenced cockpit+public/bridge/Zenith/vegetation/P0/footwork source 5a8231d0/tree8fb0df18, exact hosted run53090537831 all five PASS. Desktop and genuine touch cockpit/vector: target, hardpoint Fire, view exit, launch, reverse thrust, lateral translation and return to standard flight controls. All three bridge desktop/landscape/portrait real targeting/lock/projectiles/store/fighter orders/Fleet menu/camera state preserved; all eighteen captain helms and fifteen interior native/111 leases passed. Five exact log excerpts stored under docs/asset-fidelity/cockpits/sequenced-*-hosted.log with artifact IDs. Required exact release CI pending, no physical device/FPS claim.
+
+### #648 exact static-gate correction
+
+Required Plan run53094567176 stopped at git diff --check for an extra blank line at the end of HANDOFF.md and ROADMAP.md; gameplay checks did not execute in that attempt. Corrected only those two trailing blank lines at 7045fc1236ff1314261f9e3c8d0ba2d1e69f65cd. Source, test assertions, native/actual hosted evidence and thresholds are unchanged. Final exact required CI still applies.
