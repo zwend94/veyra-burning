@@ -704,3 +704,7 @@ Four optional lessons use the existing RPG/shop/loadout authorities and require 
 ## Wayfarer inventory practice — #632
 
 Five optional inventory lessons require actual quickslot, remedy, supply pack and locker transactions. Both staged desktop and genuine touch actual routes passed 22 assertions; ordinary Quit/Continue restores medkits 3, quickslot 2 medkit, empty locker, credits 10000 and scrap 8; practice receipts reset. Initial desktop fixture failed because passive regeneration erased the injury prerequisite; preserved original log and corrected only fixture prerequisites, no weakened assertion. Exact tested tree f9bef5e5d750e9f17b5a84894c1dd1c8a24e4d19. Exact combined hosted acceptance pending; physical device and full natural prologue still open.
+
+## P0 capital interior render decoupling (draft)
+
+New js/capital-walking-view.js wraps the existing bridge stencil render only on ordinary owned-deck foot movement. Registry-derived 192×96 preview (73,728 bytes, 960 triangles) plus shared sky; local berth, actual carried craft, ground actors and FX kept. Helm, fly, auto, crossing, historic/cinematic paths bypass; visibility restored in finally, no change to simulation or saved state. Native lifecycle and route guard passed; actual desktop/touch and before/after results pending. This slice does not unload live orbital meshes: next safe presentation-only detail/celestial leases and then generic local globe lifecycle. Duet retains bridge/cockpit visual scope; shared main hook is additive.

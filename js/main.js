@@ -19,6 +19,7 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
+import { createCapitalWalkingView } from './capital-walking-view.js';
 import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveParkedShuttle, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
@@ -269,6 +270,8 @@ ownedCapital.plot(()=>fleetOrders.courses());
 const helmEye = V3(0,1e7,0); // nobody's crowd is in view from the helm
 deck.roots.add(crowdRoot);
 const bridgeView = createBridgeView({renderer,crowd:crowdRoot,backdrop:()=>[sky.material,...celestialView.materials()]});
+const walkingView=createCapitalWalkingView({scene});
+const walkingViewContext=()=>({state:G,deck,berth:ownedCapital.berth,orbitRoot:roots[G.zone],camera:cam,liveCelestial:celestialView.group,helmActive:capitalHelm.active,historical:prologue.active||!!preludeFilm||campaignFilm.active});
 const deckMap = createDeckMap({berth:()=>ownedCapital.berth,craft:()=>myShip()});
 const aboard = () => G.mode==='foot'&&!prologue.active&&!!ownedCapital.berth&&placeHere()?.id===CAPITAL_BERTH;
 function openDeckPlan() {
@@ -1294,7 +1297,7 @@ function drawScene() {
   if (view.cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     view.cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: scene.fog.color, haze: sp ? 0 : 1, shaft: sp ? 0 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); }
   prepareHaldenShadows();
-  orbitInteriors.render(G.places, G.zone, G.mode, cam, () => bridgeView.draw(deck.berth, deck.aboard && !deck.free, [P.rig.parent === scene ? P.rig : null], () => view.draw()));
+  orbitInteriors.render(G.places, G.zone, G.mode, cam, () => walkingView.draw(walkingViewContext(),()=>bridgeView.draw(deck.berth, deck.aboard && !deck.free, [P.rig.parent === scene ? P.rig : null], () => view.draw())));
 }
 function frame(t) {
   requestAnimationFrame(frame);
@@ -1399,5 +1402,5 @@ async function boot() {
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { wayfarerLocations:()=>wayfarer.rows(), configureGraphics: view.configure, graphicsResources: () => graphicsResources(renderer, scene, view.composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, view.composer, draw, options), remake: view.rebuild, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone: zones.request, renderer, cam, missions, prologue, scene, size: view.resize, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: view.setScale };
+window.VB = { capitalWalkingView:()=>walkingView.stats(), wayfarerLocations:()=>wayfarer.rows(), configureGraphics: view.configure, graphicsResources: () => graphicsResources(renderer, scene, view.composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, view.composer, draw, options), remake: view.rebuild, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone: zones.request, renderer, cam, missions, prologue, scene, size: view.resize, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: view.setScale };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });

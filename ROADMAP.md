@@ -142,3 +142,5 @@ Starting Credits advances onboarding with a configurable ordinary new-campaign t
 P0 mobile helm layout candidate: verified existing Tier V and VI portrait panel overlap in all three piloting views, independent of Sovereign assets. Preserve 40 px hit areas, complete combat controls, clear center and safe-area bounds; actual corrected portrait/landscape software-profile acceptance passed, final required gate and physical-device evidence remain.
 
 Dormant expansion readiness candidate #642: enforce owner-scoped measured resource ceiling on detail acquisitions after mount and pass cancellation to existing library. No expansion world is activated. Future actual world/device acceptance remains required.
+
+Owner P0 capital interior rendering separation: ordinary foot traversal uses a bounded registry-derived viewport while all helm/camera/targeting/combat modes retain live orbit. First candidate isolates submitted render groups only; live resource residency/deferred loading and paired performance acceptance remain mandatory outstanding requirements, not completed.
