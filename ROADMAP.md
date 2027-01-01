@@ -182,6 +182,8 @@ Historical Phase IV (#665) adds an optional native ownerless utility rover lesso
 
 Historical Phase IV (#666) adds optional actual incoming-shot absorption and timed reflection; guard stance alone cannot advance, native effect and original attacker required, no historical reward leakage. Both ordinary staged desktop/touch and native pass; timing variability and complete fresh/hardware acceptance remain open.
 
+Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
+
 
 Faction journal discovery (milestone 1, bounded recovery): eligible native repeatable faction contracts now appear in journal/chart, compact mission selection and Clear restore real touch controls. Isolated native and software desktop/touch pass; combined runtime verification passes; release CI remains pending. Other giver families and physical hardware remain open. [QA](QA_REPORT.md#faction-work-discovery-and-compact-chart).
 
