@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -79,12 +79,13 @@ for(const [id,receipt,next] of [['bridgeInventory','inventory-filter','bridgeJou
 assert.equal(advancePrologue('bridgeJournal','inventory-filter'),'bridgeJournal','stale receipt does not advance a later review');
 assert.equal(advancePrologue('survey','practiceFootwork'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','heldBladeGuard'),'reliefDodge');assert.equal(advancePrologue('reliefDodge','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','movedDuringDodge'),'reliefGuard');assert.equal(advancePrologue('reliefGuard','heldBladeGuard'),'defend');
 assert.equal(advancePrologue('survey','practiceHush'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPushed'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPushed'),'defend');
-for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
-  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+assert.equal(advancePrologue('survey','practiceRover'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'enemyPulled'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'roverDelivered'),'defend');
+for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
+  const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,'defend','confront','duel'].includes(stage);
+  const expected=['walk','survey',...RELIEF_STAGES,...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,'defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -765,6 +766,26 @@ assert.ok(second.pos.distanceTo(secondAt)>=.6&&second.pos.distanceTo(pushPilot)>
 assert.deepEqual(liveTutorial(),originalTargets,'the original defense is not respawned on rehearsal success');
 assert.equal(prologueCheckpoint(disk.read(1)),'defend');assert.equal(disk.read(1).credits,250);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
 console.log('ok    native optional historical Pull and Push cause actual foe displacement, no-target rejected, original defense actors preserved, Retry/Continue and ordinary flags unchanged');
+}
+// Native borrowed relief runabout: actual vehicle controls and physical exit,
+ // never a persistent ground owner or parked record.
+{
+prelude.start('survey');walkToLesson();prelude.interaction().f();const roverChoice=dialog.opts.find(o=>o.t==='Bring the relief runabout forward');assert.ok(roverChoice);
+roverChoice.f();dialog.onClose();assert.equal(prelude.stage,TRANSPORT_STAGE);assert.equal(prologueCheckpoint(disk.read(1)),TRANSPORT_STAGE);assert.match(prelude.objective().sub,/Scene 7 of 12/);
+const getRover=()=>G.vehicles.find(v=>v.ground&&v.prologue);const first=getRover();assert.ok(first,'borrowed native rover has a verified route');assert.equal(first.groundOwner,undefined);assert.equal(first.owned,false);
+assert.equal(prelude.interaction(),null,'rover must be approached');
+walkToLesson();assert.equal(prelude.interaction().t,'Board borrowed Dustrunner');prelude.interaction().f();assert.equal(G.mode,'drive');assert.equal(G.veh,first);assert.equal(P.rig.parent,first.group);
+prelude.interaction().f();assert.equal(G.mode,'foot');assert.equal(prelude.stage,TRANSPORT_STAGE,'boarding and immediate exit not a driving receipt');
+prelude.interaction()?.f();if(G.mode!=='drive'){walkToLesson();prelude.interaction().f();}
+assert.equal(G.mode,'drive');prelude.retry();assert.equal(G.mode,'foot');assert.equal(prelude.stage,TRANSPORT_STAGE);assert.ok(!G.vehicles.includes(first)&&!first.group.parent,'retry retires first borrowed rover');assert.notEqual(P.rig.parent,first.group);
+prelude.start(prologueCheckpoint(disk.read(1)));const v=getRover();assert.ok(v&&v!==first);walkToLesson();prelude.interaction().f();
+const before=v.pos.clone(),goal=prelude.markers()[0].pos.clone();
+set('KeyW',true);until(()=>Math.hypot(v.pos.x-goal.x,v.pos.z-goal.z)<5,noop,10);set('KeyW',false);
+until(()=>v.vel.length()<=3,noop,3);assert.ok(Math.hypot(v.pos.x-before.x,v.pos.z-before.z)>=12,'ordinary ground controller drove to the marker');
+assert.equal(prelude.interaction().t,'Get out');prelude.interaction().f();assert.equal(prelude.stage,'defend');assert.equal(G.mode,'foot');assert.equal(G.veh,null);assert.ok(!G.vehicles.includes(v)&&!v.group.parent&&P.rig.parent!==v.group,'completion removes historical rover and retains player');
+assert.equal(disk.read(1).credits,250);assert.equal(G.flags.kharuun?.ground,undefined);assert.equal(disk.read(1).flags.kharuun?.ground,undefined);assert.equal(G.flags.hush,undefined);assert.equal(G.flags.blade,undefined);
+assert.deepEqual(liveTutorial().map(e=>e.type).sort(),['thug','wisp']);
+console.log('ok    borrowed native historical Dustrunner actual board/drive/stop/exit, immediate dismount rejected, Retry/Continue releases rover, original defense and ordinary state retained');
 }
 // The direct option still preserves the original route for a player who
 // chooses to leave the sealed supplies behind.
