@@ -182,6 +182,7 @@ function eligibleAttribute(a) {
 // materials, mesh/attribute identities, count, normalization and ownership
 // are retained; nothing from the logical collision world is archived.
 // No-op on older hosts lacking immediate backing-store transfer.
+const dormancyOwners = new WeakMap();
 const deferStaticTask = fn => setTimeout(fn, 0);
 export function createStaticDormancy({ canSuspend, releaseGpu, schedule = deferStaticTask,
   cancel = id => clearTimeout(id), now = () => performance.now(), onError = () => {} }) {
@@ -355,10 +356,10 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = deferS
       row.ready.shift();
     }
   }
-  function suspend(roots, scene) {
+  function suspend(roots, scene, {extend=false}={}) {
     // An interrupted earlier pass has no authority after return. Duplicate
     // unload notifications do not restart an already archived generation.
-    if (timer !== null || current || records.length || restoring || typeof ArrayBuffer.prototype.transfer !== 'function') return;
+    if (timer !== null || current || (!extend && records.length) || restoring || typeof ArrayBuffer.prototype.transfer !== 'function') return;
     const tag = ++generation;
     peakTaskMs = 0; restoreMs = restorePeakTaskMs = 0;
     let planned = false;
@@ -399,10 +400,24 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = deferS
     }
     timer = schedule(tick);
   }
-  return { suspend, resume, resumeAsync, get active() { return timer !== null || current !== null || records.length > 0 || restoring !== null; }, stats: () => ({
+  // Move dormant records, never backing arrays, from local detail ownership
+  // to the whole-city archive as it departs. Current encode/decode tasks
+  // relinquish authority before either archive can touch the records again.
+  const owner={ suspend, resume, resumeAsync, pause(){resetPending();cancelRestore();},
+    transferInto(target){
+      const take=dormancyOwners.get(target);
+      if(!take||target===owner)throw new Error('Invalid static archive owner');
+      resetPending();cancelRestore();
+      if(records.length){take(records);records=[];}
+    }, get active() { return timer !== null || current !== null || records.length > 0 || restoring !== null; }, stats: () => ({
     pending: timer !== null || current !== null || restoring !== null, attributes: records.length,
     originalBytes: records.reduce((n,row) => n+row.bytes,0),
     archiveBytes: records.reduce((n,row) => n+row.size,0),
     peakTaskMs, restoreMs, restorePeakTaskMs,
   }) };
+  dormancyOwners.set(owner, rows=>{
+    resetPending();cancelRestore();
+    records.push(...rows);
+  });
+  return owner;
 }
