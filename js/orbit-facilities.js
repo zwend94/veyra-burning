@@ -1,6 +1,6 @@
 // Orbital facilities share chart, dock placement and access rules. Orbit content
 // supplies the actual station/capital models and policies; no new geometry here.
-import { V3 } from './core.js';
+import { G, V3 } from './core.js';
 import { allOrbits, orbitFor } from './universe.js';
 import { facilityAccess } from './access.js';
 export { facilityAccess } from './access.js';
@@ -45,6 +45,13 @@ export function makeDockPlace(zone, id, c, def, options = {}) {
     ...(def?.noHangar ? { noHangar: true } : {}),
     ...(def?.shipyard ? { shipyard: def.shipyard } : {}),
   };
+}
+// Spatial culling must use the current orbital pose of a moving private
+// hull rather than its immutable deck/collision origin. While the player is
+// physically aboard (including tactical/chase view), never hide that single
+// mounted hull. Static traffic retains the original range exactly.
+export function orbitalCapitalVisible(cap,eye,range,state=G){
+  return !eye||(cap.ownedHull&&state.mode==='foot'&&state.api?.dockedAt?.()===cap.id)||eye.distanceToSquared(cap.at||cap.pos)<range**2;
 }
 export function chartFacility(id, c, def, options = {}) {
   if (!c?.alive) return null;

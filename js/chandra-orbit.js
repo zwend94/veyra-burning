@@ -4,7 +4,7 @@ import {createOrbitFacilities} from './orbit-stream.js';
 import {orbitalServiceRooms} from './orbital-service-rooms.js';
 import {mountOrbitGlobe} from './celestial-view.js';
 import {registerOrbit} from './universe.js';
-import {chartFacility} from './orbit-facilities.js';
+import {chartFacility,orbitalCapitalVisible} from './orbit-facilities.js';
 import {registerMerchant} from './merchants.js';
 import {grant} from './commerce.js';
 import {addXp,stand} from './rpg.js';
@@ -130,7 +130,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
   registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
-    update(_dt,cam){harbour.update(_dt);rooms.update(_dt,cam);syncPrompts();if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
+    update(_dt,cam){harbour.update(_dt);rooms.update(_dt,cam);syncPrompts();if(cam)for(const cap of Object.values(assets))cap.group.visible=orbitalCapitalVisible(cap,cam,4400);},
     refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
     operations:{marker(){if(!markerGroup||G.prologueActive)return null;return harbour.raceMarker() ?? (witnessOpen()?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker());}}});
 }
