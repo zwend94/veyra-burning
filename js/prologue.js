@@ -11,9 +11,10 @@ import { BLADE_SLOT, swinging, stowBlade } from './melee.js';
 import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { on as onCombatEvent } from './combat-events.js';
+import { bolts } from './fx.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, FLIGHT_PRACTICE_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -25,6 +26,10 @@ const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]
 const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
 export { PROLOGUE_PILOT_LOOK } from './prologue-bridge.js';
 const TEXT = {
+  flightPracticeView: ['Try the cockpit and chase views.', 'Switch to the cockpit, then back to chase. Neither view changes who owns this borrowed Finch. Leave flight practice with Use if desired.', 'More → View · Use to leave', 'V · E to leave', 'View · X to leave', 'view'],
+  flightPracticeManeuver: ['Practise a barrel roll, then boost.', 'Use the native roll to move sideways, then boost to accelerate. Leave flight practice with Use if desired.', 'More → Roll · Boost', 'Double tap A or D · Hold Shift', 'D-pad down · Hold RB', 'roll boost'],
+  flightPracticeGates: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
+  flightPracticeSecondary: ['Lock the raider and fire a missile.', 'Target the marked raider, hold your nose on it until lock is complete, then launch a real secondary missile. Leave flight practice with Use if desired.', 'Target · wait for lock · Missile', 'R · wait for lock · Q', 'Y · wait for lock · LT', 'target missile'],
   flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
   chart: ['Open the chart and skip to Kharuun.', 'Kharuun is the destination for this relay run. Select its chart entry, then Skip drive.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
@@ -56,10 +61,10 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0, footwork=null, hushWitness=null, stopHushWitness=null, rover=null, roverRoute=null, roverDriven=false, shotWitness=null, stopShotWitness=null;
+  let stage = null, shipboard = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0, footwork=null, hushWitness=null, stopHushWitness=null, rover=null, roverRoute=null, roverDriven=false, shotWitness=null, stopShotWitness=null, flightWitness=null;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
-    shipboard?.dispose(); shipboard = null; footwork=null; stopHushWitness?.(); stopHushWitness=null; hushWitness=null; stopShotWitness?.();stopShotWitness=null;shotWitness=null;releaseBorrowedRover();
+    shipboard?.dispose(); shipboard = null; footwork=null; stopHushWitness?.(); stopHushWitness=null; hushWitness=null; stopShotWitness?.();stopShotWitness=null;shotWitness=null;flightWitness=null;releaseBorrowedRover();
     duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
@@ -201,6 +206,39 @@ export function createPrologue(engine) {
     for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.hull = e.hullMax = 24; e.cd = 6; }
     targets[0].name = 'Relay raider';
   }
+  // Measure native controller output on the single borrowed Finch. No key
+  // press itself completes a lesson, and no permanent input flag is needed.
+  function beginFlightWitness(){
+    const v=G.veh;flightWitness=FLIGHT_PRACTICE_STAGES.includes(stage)&&v?.type==='finch'&&!v.owned?
+      {v,seenCockpit:false,armedRoll:!(v.roll>0),rolled:false,rollStart:null,boostStart:null,last:v.pos.clone(),boost:v.boost,ammo:v.missiles}:null;
+  }
+  function flightEvent(dt){
+    const w=flightWitness,v=G.veh;
+    if(!w||w.v!==v||G.mode!=='fly'||G.zone!=='space'||!P.alive||G.skip)return null;
+    if(stage==='flightPracticeView'){
+      if(v.group.visible===false&&G.cam?.near<=.09)w.seenCockpit=true;
+      if(w.seenCockpit&&v.group.visible===true&&G.cam?.near>=.3)return 'viewsWitnessed';
+    }else if(stage==='flightPracticeManeuver'){
+      if(!w.rolled){
+        if(!(v.roll>0)){w.armedRoll=true;w.rollStart=null;}
+        else if(w.armedRoll){
+          w.rollStart??=w.last.clone();
+          if(Math.abs(v.pos.clone().sub(w.rollStart).dot(V3(1,0,0).applyQuaternion(v.q)))>=4)w.rolled=true;
+        }
+      }
+      if(w.rolled&&v.boost<w.boost){
+        w.boostStart??=w.last.clone();
+        if(v.pos.distanceTo(w.boostStart)>=20&&v.vel.length()>v.D.max*2)return 'maneuversWitnessed';
+      }else w.boostStart=null;
+      w.last.copy(v.pos);w.boost=v.boost;
+    }else if(stage==='flightPracticeSecondary'){
+      // A real locked launch spends rack ammo, clears lock, and spawns a
+      // new homing projectile via the ordinary Finch flight controller.
+      if((v.missiles<w.ammo||v.mr===0)&&bolts.some(b=>b.own===P&&targets.includes(b.home)&&b.boom>0&&b.t>=0&&b.t<=Math.max(.1,dt+1e-5)))return 'lockedSecondary';
+      w.ammo=v.missiles;
+    }
+    return null;
+  }
   function shuttleAt(at, length) {
     const dest = at.clone().add(V3(0, -25, -length));
     const [shuttle] = G.api.spawnShips('shuttle', 'player', 1, at, { name: 'Ashwater relay shuttle', spread: 0, dest, face: dest, passive: true });
@@ -210,18 +248,24 @@ export function createPrologue(engine) {
     ships = [shuttle];
   }
   function beat() {
-    if (stage === 'flight') {
+    if (stage === 'flightPracticeView') {
+      radio(GUIDE,'Check the cockpit instruments and return to the chase view before we depart.');
+    } else if(stage==='flightPracticeManeuver'){
+      radio(GUIDE,'Make a quick roll to clear your flank, then use a short boost. Stay near the departure lane.');
+    } else if (stage === 'flight' || stage==='flightPracticeGates') {
       rings = G.api.ringSet(GATES.map(q => V3(...q)));
       shuttleAt(V3(...GATES[0]).add(V3(-75, 6, -115)), 2050);
       ui.banner(PROLOGUE_TITLE, 'Veyra high orbit · An earlier run', 'narrative');
       radio(GUIDE, 'Ivo, Ashwater needs the refugee passenger list before dawn. Stay with the relay shuttle and follow the amber rings.');
-    } else if (stage === 'battle') {
+    } else if (stage === 'battle' || stage==='flightPracticeSecondary') {
       if (!ships.length) shuttleAt(V3(...GATES[1]).add(V3(-74, 8, -160)), 2050);
-      const v = G.veh;
-      const at = V3(-14, 0, -205).applyQuaternion(v.q).add(v.pos);
-      targets = G.api.spawnShips('scrapper', 'pirate', 1, at, { name: 'Rake One', spread: 0, skill: .05, target: ships[0], face: P.pos });
-      for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.ai.fire = 6; e.shield = e.shieldMax = 0; e.hull = e.hullMax = 32; }
-      radio(GUIDE, 'One contact, no call sign. It’s between us and the drop. Take your time, then get it off our shuttle.');
+      if(!targets.length){
+        const v = G.veh;
+        const at = V3(-14, 0, -205).applyQuaternion(v.q).add(v.pos);
+        targets = G.api.spawnShips('scrapper', 'pirate', 1, at, { name: 'Rake One', spread: 0, skill: .05, target: ships[0], face: P.pos });
+        for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.ai.fire = 6; e.shield = e.shieldMax = 0; e.hull = e.hullMax = 32; }
+      }
+      radio(GUIDE, stage==='flightPracticeSecondary'?'One contact. Target that raider, wait for the lock and use the secondary launcher.':'One contact, no call sign. It’s between us and the drop. Take your time, then get it off our shuttle.');
     } else if (stage === 'chart') {
       G.api.removeEnts(ships); ships = []; G.target = null;
       radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open; use the chart to jump to Kharuun.');
@@ -287,13 +331,14 @@ export function createPrologue(engine) {
   function enterStage(next) {
     // Hand the existing orbit entry its normal starting state only after the
     // interactive launch cue. The relay completion similarly owns a closed cut.
-    if (next === 'flight' || next === 'debrief' || (isShipboardStage(next) && !shipboard)) return start(next);
+    const fromFlightPractice=FLIGHT_PRACTICE_STAGES.includes(stage)&&G.mode==='fly';
+    if ((next === 'flight' && (!fromFlightPractice||stage==='flightPracticeGates')) || next === 'debrief' || (isShipboardStage(next) && !shipboard) || (shipboard&&FLIGHT_PRACTICE_STAGES.includes(next))) return start(next);
     if(isShipboardStage(next)) { stage=next; promptOpen=false; checkpoint(); return true; }
     if(stage===TRANSPORT_STAGE&&next!==stage)releaseBorrowedRover();
     stage = next; G.flags.prologue = stage; promptOpen = false;
     // Physical touchdown: the borrowed blade comes out with the pilot.
     if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; }
-    beginFootwork();beat();beginHushWitness();beginShotWitness();
+    beginFootwork();beat();beginHushWitness();beginShotWitness();beginFlightWitness();
     checkpoint();
   }
   function start(next) {
@@ -303,17 +348,18 @@ export function createPrologue(engine) {
     const film = bridgeScript(next);
     if (film) { checkpoint(); showFilm(film); return true; }
     if(isShipboardStage(stage)) {
-      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>stage==='bridgeManifest'&&next==='bridgeInventory'?check('shipboardPractice'):next===nextShipboardStage(stage)&&check('shipboardComplete'),
+      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>stage==='bridgeManifest'&&next==='bridgeInventory'?check('shipboardPractice'):stage==='bridgeDispatch'&&next===FLIGHT_PRACTICE_STAGES[0]?check('practiceLaunch'):next===nextShipboardStage(stage)&&check('shipboardComplete'),
         choose:config=>{ui.choose(config);document.exitPointerLock?.();}});
       if(!shipboard){ui.toast('The historical deck is unavailable. Restart or skip the briefing.','bad');return start('briefing');}
       origin=shipboard.spawn(stage); checkpoint(); return true;
     }
-    const orbit = ['flight', 'battle', 'chart'].includes(stage);
-    origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
-    if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
+    const preGates=stage==='flight'||FLIGHT_PRACTICE_STAGES.slice(0,3).includes(stage);
+    const orbit = preGates||['battle','chart','flightPracticeSecondary'].includes(stage);
+    origin = orbit ? V3(...(preGates ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
+    if (orbit) engine.orbit(origin, preGates ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
     else if (stage === 'landing') { engine.surfaceFlight(origin.clone().add(V3(0, 180, 230)), landingMark()); landingCraft = G.veh; setupRelay(); }
     else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; } }
-    beginFootwork();beat();beginHushWitness();beginShotWitness(); checkpoint();
+    beginFootwork();beat();beginHushWitness();beginShotWitness();beginFlightWitness(); checkpoint();
     return true;
   }
   function finish() { if (!stage) return; dispose(); stage = null; G.prologueActive = false; engine.finish(); }
@@ -343,6 +389,7 @@ export function createPrologue(engine) {
     },
     interaction() {
       if (shipboard) return shipboard.interaction(P);
+      if(FLIGHT_PRACTICE_STAGES.includes(stage)&&G.mode==='fly'&&G.zone==='space'&&!G.skip&&P.alive){const at=stage,v=G.veh;return {t:'Leave optional flight practice',f:()=>{if(stage===at&&G.veh===v&&G.mode==='fly'&&G.zone==='space'&&!G.skip&&P.alive)check('leaveFlightPractice');}};}
       if (stage===TRANSPORT_STAGE)return roverInteraction();
       if(PROJECTILE_GUARD_STAGES.includes(stage)&&P.alive&&G.mode==='foot'&&G.zone==='kharuun'&&P.pos.distanceTo(ground(TALLY))<=3.6){const at=stage;return {t:'Leave projectile practice',f:()=>{if(stage===at&&P.alive&&G.mode==='foot'&&G.zone==='kharuun'&&P.pos.distanceTo(ground(TALLY))<=3.6)check('leaveProjectilePractice');}};}
       if (stage === 'landing' && !G.crossing && G.mode === 'fly' && landingCraft && G.veh === landingCraft && landingNear(landingCraft.pos)) {
@@ -405,7 +452,9 @@ export function createPrologue(engine) {
       if(footwork&&(G.safe||G.crossing||G.mode!=='foot'))beginFootwork(); // paused/modal time and movement never accumulate a successful rehearsal
       if(hushWitness&&(G.safe||G.crossing||G.mode!=='foot'||G.zone!=='kharuun'||!P.alive))hushWitness=null;
       if(shotWitness&&(G.safe||G.crossing||G.mode!=='foot'||G.zone!=='kharuun'||!P.alive))shotWitness=null;
+      if(flightWitness&&(G.safe||G.crossing||G.mode!=='fly'||G.zone!=='space'||!P.alive))beginFlightWitness();
       if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
+      if(FLIGHT_PRACTICE_STAGES.includes(stage)){const event=flightEvent(dt);if(event)return check(event);}
       if(PROJECTILE_GUARD_STAGES.includes(stage)){
         if(shotWitness){const event=shotWitness;shotWitness=null;return check(event);}
         if(defeated(targets)){ui.toast('The relay attackers are down. Retry the rehearsal or return to the tally to leave practice.','info');return start(stage);}
@@ -417,12 +466,13 @@ export function createPrologue(engine) {
         if(defeated(targets)){ui.toast('Both attackers are down. Try the Hush rehearsal again, or restart at your checkpoint.','info');return start(stage);}
       }
       if(FOOTWORK_STAGES.includes(stage)){const event=footworkEvent(dt);if(event)return check(event);}
-      if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
-      if (stage === 'battle' && ships.some(s => !s.alive)) {
+      if ((stage === 'flight'||stage==='flightPracticeGates') && rings?.done) { rings.remove(); rings = null; return check('gates'); }
+      if ((stage === 'battle'||stage==='flightPracticeSecondary') && ships.some(s => !s.alive)) {
         ui.toast('The relay shuttle was lost. Back to the interception.', 'bad');
-        start('battle');
+        start(stage);
         return;
       }
+      if(stage==='flightPracticeSecondary'&&defeated(targets)){ui.toast('The raider fell before the locked-launch rehearsal. Retry or leave optional flight practice.','info');return start(stage);}
       if (stage === 'battle' && defeated(targets)) { targets = []; return check('raiders'); }
       if (stage === 'landing' && G.zone === 'kharuun' && G.mode === 'fly' && landingCraft && G.veh === landingCraft && !landingAdvice && G.hints !== false) {
         const p = landingCraft.pos;
@@ -483,8 +533,8 @@ export function createPrologue(engine) {
     markers() {
       if(shipboard){const m=shipboard.marker(stage);return m?[m]:[];}
       if(stage===TRANSPORT_STAGE)return [{pos:rover?(G.mode==='drive'&&G.veh===rover?roverRoute.end:rover.pos):ground(TALLY),label:rover?(G.mode==='drive'?'Relief unloading flats':'Borrowed Dustrunner'):'Continue the tally'}];
-      if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
-      if (stage === 'battle' || HUSH_STAGES.includes(stage) || PROJECTILE_GUARD_STAGES.includes(stage) || stage === 'defend' || stage === 'duel') {
+      if ((stage === 'flight'||stage==='flightPracticeGates') && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
+      if (stage === 'battle'||stage==='flightPracticeSecondary' || HUSH_STAGES.includes(stage) || PROJECTILE_GUARD_STAGES.includes(stage) || stage === 'defend' || stage === 'duel') {
         const markers=targets.filter(e=>e.alive&&!e.removed&&e.zone===G.zone).map(e=>({pos:e.pos,label:e.name,kind:'enemy',entity:e}));
         if(PROJECTILE_GUARD_STAGES.includes(stage))markers.push({pos:ground(TALLY),label:'Leave practice at tally'});
         return markers;
@@ -505,12 +555,14 @@ export function createPrologue(engine) {
         : stage === 'landing' && G.mode === 'auto' ? 'touchdown' : stage;
       const [text, sub, touch, keys, pad, coach] = TEXT[lesson];
       let guidance = sub;
+      if(stage==='flightPracticeManeuver'&&flightWitness?.rolled)guidance='Roll complete. Now hold Boost until the Finch accelerates and crosses open space. Use leaves practice.';
+      if(stage==='flightPracticeSecondary'&&G.lock>=1&&targets.includes(G.target))guidance='Lock acquired. Launch the ordinary secondary missile now; Use leaves practice.';
       if(stage===TRANSPORT_STAGE)guidance=rover?(G.mode==='drive'?'Drive toward the unloading marker. Stop inside 6 m, then Get out.':'Walk to the marked Dustrunner and Board. This vehicle is borrowed for the memory only.'):'The runabout has no clear route. Return to the tally and choose Continue without rover rehearsal.';
       if (lesson === 'landing' && G.mode === 'fly' && !G.crossing && landingCraft && G.veh === landingCraft) {
         const p = landingCraft.pos, distance = Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]);
         if (!landingNear(p) && p.y - height(p.x, p.z) <= 30) guidance = `Move closer to the Landing flats marker (${Math.ceil(distance)} m away). Enter the 16 m landing circle; use Land when it appears.`;
       }
-      const chapter = STAGES.indexOf(RELIEF_STAGES.includes(stage)||FOOTWORK_STAGES.includes(stage)||HUSH_STAGES.includes(stage)||stage===TRANSPORT_STAGE||PROJECTILE_GUARD_STAGES.includes(stage) ? 'survey' : stage);
+      const chapter = STAGES.indexOf(FLIGHT_PRACTICE_STAGES.includes(stage)?stage==='flightPracticeSecondary'?'battle':'flight':RELIEF_STAGES.includes(stage)||FOOTWORK_STAGES.includes(stage)||HUSH_STAGES.includes(stage)||stage===TRANSPORT_STAGE||PROJECTILE_GUARD_STAGES.includes(stage) ? 'survey' : stage);
       return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${guidance}`, hint: G.hints === false || !keys ? null : {
         keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], lesson === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };

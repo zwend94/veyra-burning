@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, FLIGHT_PRACTICE_STAGES, SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, validShipboardReceipt, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps,PR,setVeyraGlobePresentation } = await import('../js/space.js');
 const { bolt, bolts } = await import('../js/fx.js');
@@ -82,8 +82,9 @@ assert.equal(advancePrologue('survey','practiceFootwork'),'reliefDodge');assert.
 assert.equal(advancePrologue('survey','practiceHush'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPushed'),'reliefPull');assert.equal(advancePrologue('reliefPull','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPulled'),'reliefPush');assert.equal(advancePrologue('reliefPush','enemyPushed'),'defend');
 assert.equal(advancePrologue('survey','practiceRover'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'enemyPulled'),TRANSPORT_STAGE);assert.equal(advancePrologue(TRANSPORT_STAGE,'roverDelivered'),'defend');
 assert.equal(advancePrologue('survey','practiceProjectileGuard'),'reliefBlockShot');assert.equal(advancePrologue('reliefBlockShot','shotDeflected'),'reliefBlockShot');assert.equal(advancePrologue('reliefBlockShot','shotBlocked'),'reliefDeflectShot');assert.equal(advancePrologue('reliefDeflectShot','shotBlocked'),'reliefDeflectShot');assert.equal(advancePrologue('reliefDeflectShot','shotDeflected'),'defend');
-for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,...PROJECTILE_GUARD_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
-for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
+assert.equal(advancePrologue('bridgeDispatch','practiceLaunch'),'flightPracticeView');assert.equal(advancePrologue('flightPracticeView','invalid'),'flightPracticeView');assert.equal(advancePrologue('flightPracticeView','viewsWitnessed'),'flightPracticeManeuver');assert.equal(advancePrologue('flightPracticeManeuver','maneuversWitnessed'),'flightPracticeGates');assert.equal(advancePrologue('flightPracticeGates','gates'),'flightPracticeSecondary');assert.equal(advancePrologue('flightPracticeSecondary','lockedSecondary'),'battle');
+for(const id of [...FOOTWORK_STAGES,...HUSH_STAGES,TRANSPORT_STAGE,...PROJECTILE_GUARD_STAGES,...FLIGHT_PRACTICE_STAGES])assert.equal(prologueCheckpoint(upgrade(make({prologue:id}),VEH)),id);
+for (const stage of [...STAGES, ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, ...FLIGHT_PRACTICE_STAGES, ...SHIPBOARD_STAGES, ...SHIPBOARD_PRACTICE_STAGES]) {
   const expectedZone = ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
   assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
@@ -453,7 +454,21 @@ await Promise.resolve();heroClosedFilm.dispose();closedHeroDone(closedHero);
 assert.equal(await heroClosedFilm.captainReady,false);assert.equal(closedHeroDisposals,closedHero.meshes.length);
 console.log(JSON.stringify({skinnedMaxDraws:heroDraws,skinnedMaxTriangles:heroTriangles,heroFallbackAndLateDisposal:true}));
 
-
+{
+const key=code=>{set(code,true);frame();set(code,false);frame();};
+prelude.start('flightPracticeView');assert.equal(prologueCheckpoint(disk.read(1)),'flightPracticeView');assert.equal(G.veh.type,'finch');assert.equal(G.veh.owned,false);assert.ok(G.veh.group.visible);for(let i=0;i<15;i++)frame();assert.equal(prelude.stage,'flightPracticeView','default chase is not a view receipt');
+key('KeyV');assert.equal(G.veh.group.visible,false);assert.ok(G.cam.near<=.09);assert.equal(prelude.stage,'flightPracticeView');prelude.retry();assert.ok(G.veh.group.visible);assert.equal(prelude.stage,'flightPracticeView');
+const borrowed=G.veh;key('KeyV');key('KeyV');assert.equal(prelude.stage,'flightPracticeManeuver');assert.equal(G.veh,borrowed);assert.ok(borrowed.group.visible);
+const rollAt=borrowed.pos.clone();key('KeyA');key('KeyA');assert.ok(borrowed.roll>0);until(()=>/Roll complete/.test(prelude.objective().sub),noop,2);assert.ok(borrowed.pos.distanceTo(rollAt)>=4,'actual native barrel roll moves craft');
+const boostAt=borrowed.pos.clone(),boost=borrowed.boost;set('ShiftLeft',true);until(()=>prelude.stage==='flightPracticeGates',noop,3);set('ShiftLeft',false);frame();assert.ok(borrowed.boost<boost&&borrowed.pos.distanceTo(boostAt)>=20&&borrowed.vel.length()>borrowed.D.max*2);assert.equal(G.veh,borrowed);
+until(()=>prelude.stage==='flightPracticeSecondary',()=>follow(prelude.markers()[0].pos,.48),24);assert.equal(G.veh,borrowed);assert.equal(G.ents.filter(e=>e.prologue&&e.faction==='pirate'&&e.alive).length,1);
+const initialAmmo=borrowed.missiles;key('KeyQ');assert.ok(borrowed.missiles<initialAmmo);assert.equal(prelude.stage,'flightPracticeSecondary','unlocked secondary is not a receipt');
+prelude.start(prologueCheckpoint(disk.read(1)));assert.equal(prelude.stage,'flightPracticeSecondary');const resumed=G.veh,foe=prelude.markers()[0].entity,escort=G.ents.find(e=>e.name==='Ashwater relay shuttle');key('KeyR');
+until(()=>G.target===foe&&G.lock>=1,()=>follow(foe.pos,.22),30);const ammo=resumed.missiles;key('KeyQ');assert.equal(prelude.stage,'battle');assert.ok(resumed.missiles<ammo);assert.equal(G.veh,resumed);assert.ok(G.ents.includes(foe)&&G.ents.includes(escort),'same original raider and shuttle after locked launch');
+assert.equal(disk.read(1).credits,250);assert.equal(G.flags.capitalFleet,undefined);
+prelude.start('flightPracticeView');const skipCraft=G.veh;prelude.interaction().f();assert.equal(prelude.stage,'flight');assert.equal(G.veh,skipCraft,'leaving optional preflight uses the same temporary craft');
+console.log('ok    native historical Finch camera/chase, real roll/boost displacement, original gates, locked secondary and direct optional leave; unchanged campaign funds/fleet');
+}
 
 assert.ok(prelude.start('briefing'));
 assert.equal(prologueCheckpoint(disk.read(1)), 'briefing');

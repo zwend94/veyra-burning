@@ -6,6 +6,7 @@ const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', '
 // renumbering the original twelve scenes or touching ordinary campaign state.
 export const SHIPBOARD_STAGES = Object.freeze(['bridgeOrders','bridgeManifest','bridgeLift','bridgeDispatch']);
 export const SHIPBOARD_PRACTICE_STAGES = Object.freeze(['bridgeInventory','bridgeJournal','bridgeChart']);
+export const FLIGHT_PRACTICE_STAGES = Object.freeze(['flightPracticeView','flightPracticeManeuver','flightPracticeGates','flightPracticeSecondary']);
 // A historical issue ledger, not an equipable pack or campaign inventory.
 // Definitions are existing catalogue IDs; quantities never enter G or a save.
 export const SHIPBOARD_FIELD_KIT = Object.freeze([
@@ -22,7 +23,7 @@ export const FOOTWORK_STAGES = Object.freeze(['reliefDodge','reliefGuard']);
 export const HUSH_STAGES = Object.freeze(['reliefPull','reliefPush']);
 export const TRANSPORT_STAGE = 'reliefRover';
 export const PROJECTILE_GUARD_STAGES = Object.freeze(['reliefBlockShot','reliefDeflectShot']);
-export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || FOOTWORK_STAGES.includes(value) || HUSH_STAGES.includes(value) || value === TRANSPORT_STAGE || PROJECTILE_GUARD_STAGES.includes(value) || isShipboardStage(value);
+export const validCheckpoint = value => STAGES.includes(value) || RELIEF_STAGES.includes(value) || FOOTWORK_STAGES.includes(value) || HUSH_STAGES.includes(value) || value === TRANSPORT_STAGE || PROJECTILE_GUARD_STAGES.includes(value) || FLIGHT_PRACTICE_STAGES.includes(value) || isShipboardStage(value);
 // Scene code is required only when the saved stage places the player on Kharuun.
 // The orbital chart and both films do not build its surface.
 export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', ...RELIEF_STAGES, ...FOOTWORK_STAGES, ...HUSH_STAGES, TRANSPORT_STAGE, ...PROJECTILE_GUARD_STAGES, 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
@@ -45,6 +46,12 @@ export function prologueCheckpoint(s) {
 export function advancePrologue(stage, event) {
   if (stage === 'briefing' && event === 'shipboard') return SHIPBOARD_STAGES[0];
   if (stage === 'bridgeManifest' && event === 'shipboardPractice') return SHIPBOARD_PRACTICE_STAGES[0];
+  if (stage === 'bridgeDispatch' && event === 'practiceLaunch') return FLIGHT_PRACTICE_STAGES[0];
+  if (stage === 'flightPracticeView' && event === 'viewsWitnessed') return 'flightPracticeManeuver';
+  if (stage === 'flightPracticeManeuver' && event === 'maneuversWitnessed') return 'flightPracticeGates';
+  if (stage === 'flightPracticeGates' && event === 'gates') return 'flightPracticeSecondary';
+  if (stage === 'flightPracticeSecondary' && event === 'lockedSecondary') return 'battle';
+  if (FLIGHT_PRACTICE_STAGES.includes(stage) && event === 'leaveFlightPractice') return stage === 'flightPracticeSecondary' ? 'battle' : 'flight';
   if (isShipboardStage(stage) && !isShipboardPractice(stage) && event === 'shipboardComplete') return nextShipboardStage(stage);
   if (validShipboardReceipt(stage,event)) return nextShipboardStage(stage);
   if (stage === 'survey' && event === 'aid') return 'reliefCollect';

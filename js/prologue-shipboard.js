@@ -9,7 +9,7 @@ import { createCapitalInterior } from './capital-interior.js';
 import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
 import { FLAGSHIP, VALECH } from './prologue-bridge.js';
 
-import { SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, isShipboardPractice, isShipboardStage, nextShipboardStage } from './prologue-state.js';
+import { SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, FLIGHT_PRACTICE_STAGES, isShipboardPractice, isShipboardStage, nextShipboardStage } from './prologue-state.js';
 import { createDeckMap } from './capital-minimap.js';
 export { SHIPBOARD_STAGES, isShipboardStage, nextShipboardStage };
 export const HISTORICAL_BERTH = 'memory-measured-horizon';
@@ -100,7 +100,8 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
           opened=true;
           choose({name:id==='bridgeOrders'?VALECH:id==='bridgeDispatch'?'Mara Tesk · Shuttle comms':'Measured Horizon · Manifest',sub:FLAGSHIP,text:l.lines,
             opts:[{t:l.choice,f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance(l.next);}}},
-              ...(id==='bridgeManifest'&&typeof practice==='function'?[{t:'Review the field kit and route first',f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance('bridgeInventory');}}}]:[])],onClose:()=>{opened=false;}});
+              ...(id==='bridgeManifest'&&typeof practice==='function'?[{t:'Review the field kit and route first',f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance('bridgeInventory');}}}]:[]),
+              ...(id==='bridgeDispatch'?[{t:'Launch with optional flight practice',f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance(FLIGHT_PRACTICE_STAGES[0]);}}}]:[])],onClose:()=>{opened=false;}});
           return true;
         }};
       },
