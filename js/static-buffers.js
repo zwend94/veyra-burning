@@ -141,7 +141,18 @@ function unpackBlock(block, out, stride) {
   if (block.raw) { out.set(block.data); return; }
   const src = block.data;
   let at = 0;
-  for (let plane = 0; plane < stride; plane++) {
+  if (stride === 1) {
+    let i = 0;
+    while (i < out.length) {
+      const code = src[at++];
+      if (code === undefined) throw new Error('Truncated static archive');
+      const run = code & 128, count = run ? (code & 127) + 3 : code + 1;
+      if (i + count > out.length || at + (run ? 1 : count) > src.length) throw new Error('Invalid static archive row');
+      if (run) out.fill(src[at++], i, i+count);
+      else { out.set(src.subarray(at, at+count), i); at += count; }
+      i += count;
+    }
+  } else for (let plane = 0; plane < stride; plane++) {
     let i = plane;
     while (i < out.length) {
       const code = src[at++];
@@ -173,39 +184,85 @@ function eligibleAttribute(a) {
 // No-op on older hosts lacking immediate backing-store transfer.
 export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => setTimeout(fn, 0),
   cancel = id => clearTimeout(id), now = () => performance.now(), onError = () => {} }) {
-  let generation = 0, timer = null, queue = [], current = null, records = [], retired = new Set();
-  let peakTaskMs = 0, restoreMs = 0;
+  let generation = 0, timer = null, queue = [], current = null, records = [], retired = new Set(), restoring = null;
+  let peakTaskMs = 0, restoreMs = 0, restorePeakTaskMs = 0;
   const forget = blocks => { for (const b of blocks) freeBuffer(b.data.buffer); };
   function resetPending() {
     generation++; if (timer !== null) cancel(timer); timer = null; queue = [];
     if (current) forget(current.blocks); current = null; retired.clear();
   }
+  function restoreWork(row) {
+    if (row.a.array !== row.empty) { forget(row.blocks); return null; } // a newer owner changed it
+    const out = new row.ctor(row.length);
+    return {row,out,bytes:new Uint8Array(out.buffer),offset:0,block:0};
+  }
+  function restoreBlock(work) {
+    const {row,bytes}=work,block=row.blocks[work.block++];
+    unpackBlock(block,bytes.subarray(work.offset,work.offset+block.length),row.stride);
+    work.offset += block.length;
+    if (work.block !== row.blocks.length) return false;
+    if (work.offset !== bytes.length) throw new Error('Invalid static archive length');
+    row.a.array=work.out;row.a.needsUpdate=true;
+    forget(row.blocks);
+    return true;
+  }
+  function cancelRestore() {
+    const job = restoring;
+    if (!job) return;
+    restoring = null;
+    if (job.timer !== null) cancel(job.timer);
+    if (job.work) freeBuffer(job.work.out.buffer);
+    job.resolve(false);
+  }
+  // A recovery/load path already entering the scene remains synchronous:
+  // finish the archive before the first drawn frame, even if an async
+  // flight transition was superseded. Exact metadata/attribute objects stay.
   function resume() {
-    resetPending();
+    resetPending(); cancelRestore();
+    if (!records.length) return;
     const started = now();
-    // A changed array is a newer owner; do not overwrite it on restoration.
-    // A normal return retains every original BufferAttribute object.
-    for (const row of records) {
-      if (row.a.array === row.empty) {
-        const restored = new row.ctor(row.length), bytes = new Uint8Array(restored.buffer);
-        let offset = 0;
-        for (const block of row.blocks) { unpackBlock(block, bytes.subarray(offset, offset + block.length), row.stride); offset += block.length; }
-        if (offset !== bytes.length) throw new Error('Invalid static archive length');
-        row.a.array = restored; row.a.needsUpdate = true;
-      }
-      forget(row.blocks);
+    while (records.length) {
+      const work=restoreWork(records[0]);
+      if (work) while (!restoreBlock(work)) {}
+      records.shift();
     }
-    records = []; restoreMs = now() - started;
+    restoreMs = now() - started; restorePeakTaskMs=restoreMs;
+  }
+  // Ordinary orbital descent already has an asynchronous fade boundary.
+  // Decode in independently bounded blocks while the city is still hidden;
+  // synchronous recovery can supersede this job without losing any record.
+  function resumeAsync() {
+    if (restoring) return restoring.promise;
+    resetPending();
+    if (!records.length) return true;
+    const job={timer:null,work:null,started:now(),resolve:null,promise:null};
+    job.promise=new Promise(resolve=>{job.resolve=resolve;});
+    restoring=job;restorePeakTaskMs=0;
+    function tick() {
+      if (restoring!==job) return;
+      job.timer=null;const started=now();
+      try {
+        for(let blocks=0;records.length&&blocks<4&&(blocks===0||now()-started<3);blocks++){
+          if(!job.work){job.work=restoreWork(records[0]);if(!job.work){records.shift();continue;}}
+          if(restoreBlock(job.work)){job.work=null;records.shift();}
+        }
+      }catch(error){cancelRestore();onError(error);return;}
+      finally{restorePeakTaskMs=Math.max(restorePeakTaskMs,now()-started);}
+      if(records.length){job.timer=schedule(tick);return;}
+      restoreMs=now()-job.started;restoring=null;job.resolve(true);
+    }
+    job.timer=schedule(tick);
+    return job.promise;
   }
   // Build a conservative queue only after the root really is hidden. The
   // scene scan refuses external users as well as multiple references to a
   // backing buffer. This catches clones without relying on mesh names.
   function plan(roots, scene) {
-    const desired = new Set(), occurrences = new Map(), arrays = new Map();
+    const desired = new Map(), occurrences = new Map(), arrays = new Map();
     for (const root of roots) root?.traverse(o => {
       const g = o.geometry;
       if (g && staticGeometry.has(g) && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh &&
-          !Object.keys(g.morphAttributes).length) desired.add(g);
+          !Object.keys(g.morphAttributes).length) desired.set(g,o);
     });
     const countArray = a => { const b = backing(a); if (b) arrays.set(b, (arrays.get(b) || 0) + 1); };
     for (const root of scene ? [scene] : roots) root?.traverse(o => {
@@ -216,16 +273,43 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
       const count = occurrences.get(g) || 0; occurrences.set(g, count + 1);
       if (!count) for (const a of allAttrs(g)) countArray(a);
     });
-    for (const g of desired) if (occurrences.get(g) === 1) for (const a of normalAttrs(g)) {
-      if (eligibleAttribute(a) && arrays.get(a.array.buffer) === 1) queue.push({g,a});
+    for (const [g,owner] of desired) if (occurrences.get(g) === 1) for (const a of normalAttrs(g)) {
+      if (eligibleAttribute(a) && arrays.get(a.array.buffer) === 1) queue.push({g,a,owner});
     }
+  }
+  // Packing yields between blocks. Validate exclusive live membership again
+  // immediately before detachment, so a late mesh clone or aliased attribute
+  // cannot invalidate the earlier reference scan.
+  function exclusive(row, roots, scene) {
+    if (!canSuspend() || row.a.array !== row.array || row.owner.geometry !== row.g) return false;
+    let inside = false;
+    for (let p=row.owner;p;p=p.parent) if (roots.includes(p)) { inside = true; break; }
+    if (!inside) return false;
+    const buffer = row.array.buffer;
+    let uses = 0, refs = 0;
+    const count = a => { if (a && backing(a) === buffer) refs++; };
+    function walk(o) {
+      if (uses > 1 || refs > 1) return;
+      count(o.instanceMatrix); count(o.instanceColor);
+      const g = o.geometry;
+      if (g) {
+        if (g === row.g) uses++;
+        for (const key in g.attributes) count(g.attributes[key]);
+        count(g.index);
+        for (const key in g.morphAttributes) for (const a of g.morphAttributes[key]) count(a);
+      }
+      if (uses > 1 || refs > 1) return;
+      for (const child of o.children) walk(child);
+    }
+    for (const root of scene ? [scene] : roots) if (root) walk(root);
+    return uses === 1 && refs === 1;
   }
   function suspend(roots, scene) {
     // An interrupted earlier pass has no authority after return. Duplicate
     // unload notifications do not restart an already archived generation.
-    if (timer !== null || current || records.length || typeof ArrayBuffer.prototype.transfer !== 'function') return;
+    if (timer !== null || current || records.length || restoring || typeof ArrayBuffer.prototype.transfer !== 'function') return;
     const tag = ++generation;
-    peakTaskMs = 0; restoreMs = 0;
+    peakTaskMs = 0; restoreMs = restorePeakTaskMs = 0;
     let planned = false;
     function tick() {
       if (tag !== generation) return;
@@ -251,7 +335,7 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
           if (row.offset !== row.array.byteLength) continue;
           // Do not archive incompressible input or detach a changed/shared
           // backing. Transfer occurs only after every byte is encoded.
-          if (row.size <= row.array.byteLength * .9 && row.array.byteLength - row.size >= 4096) {
+          if (row.size <= row.array.byteLength * .9 && row.array.byteLength - row.size >= 4096 && exclusive(row, roots, scene)) {
             const empty = new row.array.constructor(0), length = row.array.length, bytes = row.array.byteLength;
             if (!retired.has(row.g)) { releaseGpu(row.g); retired.add(row.g); }
             // Transfer can throw on an unusual backing store; leave the
@@ -273,10 +357,10 @@ export function createStaticDormancy({ canSuspend, releaseGpu, schedule = fn => 
     }
     timer = schedule(tick);
   }
-  return { suspend, resume, get active() { return timer !== null || current !== null || records.length > 0; }, stats: () => ({
-    pending: timer !== null || current !== null, attributes: records.length,
+  return { suspend, resume, resumeAsync, get active() { return timer !== null || current !== null || records.length > 0 || restoring !== null; }, stats: () => ({
+    pending: timer !== null || current !== null || restoring !== null, attributes: records.length,
     originalBytes: records.reduce((n,row) => n+row.bytes,0),
     archiveBytes: records.reduce((n,row) => n+row.size,0),
-    peakTaskMs, restoreMs,
+    peakTaskMs, restoreMs, restorePeakTaskMs,
   }) };
 }

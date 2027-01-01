@@ -15,7 +15,7 @@ import {applyCompactCityLOD} from './compact-city-lod.js';
 import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
-import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
+import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk, prepareCityStatics, archiveCityStatics } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, setVeyraGlobePresentation, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
@@ -622,7 +622,7 @@ async function crossing(route) {
   const v = G.veh, from = G.zone;
   if (!route || zones.blocked(route.zone) || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
   G.crossing = true;
-  let faded = false;
+  let faded = false, restoringCity = false;
   try {
     // Wait for the world's code in flight, never behind a black screen.
     const ready = zones.prepare(route.zone);
@@ -631,6 +631,13 @@ async function crossing(route) {
     faded = await ui.fade(true, .35);
     // A respawn, landing or a different craft during the fade invalidates it.
     if (!faded || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
+    // Keep the existing fade boundary and yield between immutable city
+    // archive blocks. No city mesh is exposed until all bytes are restored.
+    if (route.zone === 'city') {
+      restoringCity = true;
+      const restored = prepareCityStatics();
+      if (restored !== true && (!await restored || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
+    }
     if (route.launchClamp != null) v.pos.y = route.launchClamp;
     const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
     e.z = 0;
@@ -658,6 +665,7 @@ async function crossing(route) {
     return true;
   } finally {
     G.crossing = false;
+    if (restoringCity && G.zone !== 'city') archiveCityStatics();
     if (faded) ui.fade(false, .7);
   }
 }

@@ -26,6 +26,10 @@ const sleepingCity = createStaticDormancy({
 });
 export const cityStaticMemory = () => sleepingCity.stats();
 export function restoreCityStatics() { sleepingCity.resume(); }
+export function prepareCityStatics() { return sleepingCity.active ? sleepingCity.resumeAsync() : true; }
+export function archiveCityStatics() {
+  sleepingCity.suspend(G.places.filter(p => p.zone === 'city' && p.group).map(p => p.group), root.parent ?? root);
+}
 export const env = { night: { value: 0 }, sunDir: { value: V3(0, 1, 0) }, fogCol: new THREE.Color(), t: 0.70 }; // t: 0 noon .25 dusk .5 midnight .75 dawn
 
 // ------------------------------------------------------------ building shader
@@ -246,7 +250,7 @@ export function releaseCityChunks() {
   for (const m of [...Object.values(inst), ...det]) empty(m);
   // ZoneSession changes visibility before the scheduled first archive block.
   // A rollback/fast return cancels this work without replacing the scene.
-  sleepingCity.suspend(G.places.filter(p => p.zone === 'city' && p.group).map(p => p.group), root.parent ?? root);
+  archiveCityStatics();
 }
 function* rebuild(cx, cz, R) {
   const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = [-1, 2, 5, 8][G.quality];

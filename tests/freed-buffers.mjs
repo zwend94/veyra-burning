@@ -94,6 +94,30 @@ if (frees) {
   offworld=true;archive.suspend([district],scene);finish();assert.equal(archive.stats().originalBytes,metrics.originalBytes);
   offworld=false;archive.resume();returned++;assert.equal(returned,2);assert.deepEqual(hits(),originalHits);
   for(const x of witness)assert.deepEqual(Buffer.from(x.a.array.buffer),x.bytes);
+  // A mesh or backing alias acquired after the plan, while this large
+  // attribute is still being incrementally encoded, prevents its retirement.
+  const lateRoot=new THREE.Group(), lateOther=new THREE.Group(), lateScene=new THREE.Scene();lateScene.add(lateRoot,lateOther);
+  const a1=new THREE.BufferAttribute(new Float32Array(120000).fill(1),3),a2=new THREE.BufferAttribute(new Float32Array(120000).fill(2),3);
+  const late1=markStaticGeometry(new THREE.BufferGeometry().setAttribute('position',a1)),late2=markStaticGeometry(new THREE.BufferGeometry().setAttribute('position',a2));
+  lateRoot.add(new THREE.Mesh(late1),new THREE.Mesh(late2));
+  let lateId=0;const pending=new Map(),lateArchive=createStaticDormancy({canSuspend:()=>offworld,releaseGpu:g=>g.dispose(),schedule:f=>(pending.set(++lateId,f),lateId),cancel:k=>pending.delete(k)});
+  offworld=true;lateArchive.suspend([lateRoot],lateScene);
+  const [k,f]=pending.entries().next().value;pending.delete(k);f(); // plan + initial blocks, never complete 480 KB attr in one task
+  lateOther.add(new THREE.Mesh(late1),new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',a2)));
+  for(let count=0;pending.size&&count<10000;count++){const [k,f]=pending.entries().next().value;pending.delete(k);f();}
+  assert.equal(pending.size,0);assert.equal(lateArchive.stats().attributes,0);assert.equal(a1.array.byteLength,480000);assert.equal(a2.array.byteLength,480000);
+  offworld=false;lateArchive.resume();
+  // The normal flight path restores in bounded asynchronous blocks;
+  // synchronous recovery can supersede a partially decoded return.
+  offworld=true;archive.suspend([district],scene);finish();
+  const interrupted=archive.resumeAsync();assert(interrupted instanceof Promise);one();
+  offworld=false;archive.resume();assert.equal(await interrupted,false);
+  for(const x of witness)assert.deepEqual(Buffer.from(x.a.array.buffer),x.bytes);
+  offworld=true;archive.suspend([district],scene);finish();
+  const asynchronous=archive.resumeAsync();finish();assert.equal(await asynchronous,true);
+  assert.equal(archive.stats().attributes,0);assert.equal(archive.active,false);
+  for(const x of witness)assert.deepEqual(Buffer.from(x.a.array.buffer),x.bytes);
+  assert.deepEqual(hits(),originalHits);
   // Older browsers keep normal scene buffers, without starting an archive.
   const transfer=ArrayBuffer.prototype.transfer;ArrayBuffer.prototype.transfer=undefined;
   offworld=true;archive.suspend([district],scene);assert.equal(callbacks.size,0);assert.equal(archive.active,false);
