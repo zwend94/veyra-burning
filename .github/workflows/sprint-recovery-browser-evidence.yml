@@ -13,10 +13,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: habes-before-desktop, revision: c6fc0d74274b720b4f38a0927e784e2e3bb99db4, tree: 7dd6675a71e7ef6de97e6ec9043a9d934a11a0c5, kind: natural-before, profile: desktop}
-          - {id: habes-before-phone, revision: c6fc0d74274b720b4f38a0927e784e2e3bb99db4, tree: 7dd6675a71e7ef6de97e6ec9043a9d934a11a0c5, kind: natural-before, profile: phone}
-          - {id: habes-after-desktop, revision: d4ea30be0fac481c0b14607851320cf586cc2adc, tree: 866aa7925ab9aff9ecefa2ade7dcc97362c8b516, kind: natural-after, profile: desktop}
-          - {id: habes-after-phone, revision: d4ea30be0fac481c0b14607851320cf586cc2adc, tree: 866aa7925ab9aff9ecefa2ade7dcc97362c8b516, kind: natural-after, profile: phone}
+          - {id: combined-zenith-exterior-desktop, revision: 27589f25c3dde1cba5109ab57f7100f037a79833, tree: 2f6c742af83a168f27341905dcb358892902451a, kind: zenith-exterior, profile: desktop}
+          - {id: combined-zenith-exterior-phone, revision: 27589f25c3dde1cba5109ab57f7100f037a79833, tree: 2f6c742af83a168f27341905dcb358892902451a, kind: zenith-exterior, profile: phone}
+          - {id: combined-gait-desktop, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: gait, profile: desktop}
+          - {id: combined-gait-phone, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: gait, profile: phone}
+          - {id: combined-combat-animation-desktop, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: combat-animation, profile: desktop}
+          - {id: combined-combat-animation-phone, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: combat-animation, profile: phone}
+          - {id: combined-ride-desktop, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: ride, profile: desktop}
+          - {id: combined-ride-phone, revision: fefc2812f832dce94cfeb2457aa2e6c7355b514f, tree: 093b254592fef0467344ed04b4df9912a32bc89d, kind: ride, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
