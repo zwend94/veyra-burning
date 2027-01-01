@@ -14,7 +14,7 @@ const { hullFor } = await imp('fleet-detail-data.js');
 const noop = () => {};
 
 const ids = Object.keys(CAPITAL_HULLS), only = process.argv[2];
-assert.equal(ids.length, 18);
+assert.equal(ids.length, 26);
 assert.deepEqual([...S.CAPITAL_AVAILABLE], ids, 'every catalogue hull has a runtime');
 assert.equal(PLANNED_HULLS.length, 11);
 assert.equal(new Set(PLANNED_HULLS.map(id => PLANS[id].rooms.join())).size, 11, 'each planned hull has its own deck plan');
@@ -132,5 +132,5 @@ for (const id of ids) {
   assert.equal(G.handles.length, 0); assert.equal(caps[S.CAPITAL_BERTH], undefined);
 }
 console.table(rows);
-if (!only) assert.equal(fingerprints.size, 18, 'eighteen distinct silhouettes');
+if (!only) assert.equal(fingerprints.size, 26, 'twenty-six distinct silhouettes');
 console.log('PASS capital hulls: distinct class-length exteriors, clear approach, physical walk to every service');
