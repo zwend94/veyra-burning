@@ -7,8 +7,9 @@ Every new name, line, identifier and number below is **[proposed]**.
 
 ## Premise
 
-The Iron Meridian has burned. The relays are dark, and some of the patrols have gone home, gone quiet, or asked
-Brannik for work (the Act I ending, `js/missions.js`). The water still arrives, because the Meter is the only body
+The Iron Meridian has burned. The relays are dark and the Dominion's central command has come apart with its flagship, but
+its regional garrisons and occupation forces still hold their posts. Some patrols went home, some went quiet, and some asked
+Brannik for work (the Act I ending, `js/missions.js`). The district posts stay as Act III content. The water still arrives, because the Meter is the only body
 that knows how to allocate it ([STORY Act III](lore/STORY.md)). Allocation follows the roll. Families who came up on
 the Sump lift have no line on it, so they have no ration stamps. Somebody on Halden Terrace has been giving them
 good ones.
@@ -242,5 +243,5 @@ reward; skipping the package leaves the story, Convergence, First Watch, Act III
 
 1. **Name collision (resolved in this PR, coordinating with commerce/#684).** `js/shop-portal.js` previously used `Mara` and `Ivo` in its Halden keeper pool beside prologue's Mara Tesk and Ivo Serrat (and Habes's Ivo Dask); replaced with original names `Kora` and `Tavin`.
 2. **Home district labels (resolved in this PR, coordinating with lead).** `js/missions.js` (`NPC`), `js/journal.js` (`CODEX`), and `docs/lore/CHARACTERS.md` now align `quill` and `sable` to `'halden'`, matching their live placement in `js/districts.js`, `js/merchants.js`, `js/crisis.js`, and `js/civilian-routines.js`.
-3. **Patrols and Act III posts.** The Act I ending says patrols went home or went quiet, while district posts remain active after `flags.won` because Act III (`js/veyra-campaign.js`) begins after `flags.won` and requires clearing posts in six districts. This design treats the garrison as partly broken and never assumes Halden is free.
-4. **Roadmap / Aftermath catalogue fit.** `docs/data/galactic-campaign-catalogue.json` has no *Aftermath* reference entry; closest original entries for post-regime aftermath themes are in `lost-institutions` (`post-burning`: `route-below-the-number`, `old-desks-new-users`, `under-the-old-notice`, `the-counter-that-stayed`), `second-republic` (`passage-years`: `charter-after-appointment`, `a-treaty-of-borrowed-boats`, `the-partition-of-commons`), and `meridian-squadron` (`no-quarter-on-paper`, `the-wards-that-waited`). This remains a district side package and activates no catalogue campaign.
+3. **Patrols and Act III posts (resolved by owner decision).** Dominion posts stay as Act III content. Act I's ending text (`js/missions.js`, chapter 7's `Veyra Unbound` choice) now says central command fractured while regional garrisons and occupation forces still hold their posts. Text only: missions, progression, saves and the Act I campaign are unchanged. `js/veyra-campaign.js` still requires clearing posts in six districts after `flags.won`.
+4. **Roadmap / Aftermath catalogue fit.** `docs/data/galactic-campaign-catalogue.json` has no *Aftermath* reference entry. The technique table above lists the original entries used. This remains a district side package and activates no catalogue campaign.
