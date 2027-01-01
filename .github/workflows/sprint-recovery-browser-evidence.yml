@@ -13,16 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: cockpit-desktop, revision: 6c42a2e523c0368c81785bf5613b9694e741fd0e, tree: ffeb4c8eeb66b782a384d0aaa45a89eae5c0502b, kind: cockpit, profile: desktop}
-          - {id: cockpit-phone, revision: 6c42a2e523c0368c81785bf5613b9694e741fd0e, tree: ffeb4c8eeb66b782a384d0aaa45a89eae5c0502b, kind: cockpit, profile: phone}
-          - {id: cast-desktop, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: cast, profile: desktop}
-          - {id: cast-phone, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: cast, profile: phone}
-          - {id: crew-desktop, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: crew, profile: desktop}
-          - {id: crew-phone, revision: 7c1c62abea0ff9d8a6b5ef245f009e34763a1f6c, tree: 07f78541c9751063ad3922de412a12887e271773, kind: crew, profile: phone}
-          - {id: combat-animation-desktop, revision: 1897f1ecde1e3c66a75b53bc2d53a9d53ca6d145, tree: 16797615891aa3bd81e858f4c67147e5e7c9d97e, kind: combat-animation, profile: desktop}
-          - {id: combat-animation-phone, revision: 1897f1ecde1e3c66a75b53bc2d53a9d53ca6d145, tree: 16797615891aa3bd81e858f4c67147e5e7c9d97e, kind: combat-animation, profile: phone}
-          - {id: ride-desktop, revision: 631ae6df1ebce3635fd77683331298e9ba3fe3e7, tree: b0f5589749563471e42e1ae650ac658cf4f0af74, kind: ride, profile: desktop}
-          - {id: ride-phone, revision: 631ae6df1ebce3635fd77683331298e9ba3fe3e7, tree: b0f5589749563471e42e1ae650ac658cf4f0af74, kind: ride, profile: phone}
+          - {id: zenith-exterior-desktop, revision: 1d6ccf4e5e9c1fc317c6070f7b1b9c685bff9b48, tree: 20e201cc18a25dc8a86302a17ebdb13a27c6e9fe, kind: zenith-exterior, profile: desktop}
+          - {id: zenith-exterior-phone, revision: 1d6ccf4e5e9c1fc317c6070f7b1b9c685bff9b48, tree: 20e201cc18a25dc8a86302a17ebdb13a27c6e9fe, kind: zenith-exterior, profile: phone}
+          - {id: live-displays-desktop, revision: 70d37e691e476ef3e3ce6ab9df3dc84f6674e8f4, tree: 93faf3d3deeca5e91c9062bbd92236ec82716d2c, kind: live-displays, profile: desktop}
+          - {id: live-displays-phone, revision: 70d37e691e476ef3e3ce6ab9df3dc84f6674e8f4, tree: 93faf3d3deeca5e91c9062bbd92236ec82716d2c, kind: live-displays, profile: phone}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -61,6 +55,8 @@ jobs:
             crew) node tests/capital-crew.cjs "$PROFILE" ;;
             combat-animation) node tests/animation.mjs && node tests/animation-player.cjs "$PROFILE" combat ;;
             ride) node tests/animation.mjs && node tests/animation-ride.cjs "$PROFILE" ;;
+            zenith-exterior) node tests/zenith-exterior.mjs && if [ "$PROFILE" = phone ]; then node tests/zenith-exterior-browser.cjs phone; else node tests/zenith-exterior-browser.cjs; fi ;;
+            live-displays) node tests/live-displays.mjs && if [ "$PROFILE" = phone ]; then node tests/live-displays-browser.cjs phone; else node tests/live-displays-browser.cjs; fi ;;
             *) exit 2 ;;
           esac 2>&1 | tee ci-results/actual.log
           git diff --exit-code -- tests/baseline.json
