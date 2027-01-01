@@ -10,7 +10,7 @@ const at = (x, z) => V3(x, 1800, z), add = (model, faction, pos, o = {}) => batt
 const run = (sec, each = () => {}) => { for (let t = 0; t < sec; t += .05) { G.time += .05; battle.update(.05); combat.updateCombat(.05); each(); } };
 const count = (v, kind) => v.parts.filter(p => p.kind === kind).length, wipe = () => { battle.clear(); combat.removeEnts([...G.ents]); };
 
-// Every hull of all five tiers: a full set of systems, inside its own outline, growing with the class.
+// Every hull of all six tiers: a full set of systems, inside its own outline, growing with the class.
 const tiers = {};
 for (const id of Object.keys(CAPITAL_HULLS)) {
   const v = add(id, 'dominion', at(0, 0)), rank = C.rankOf(id), box = v.shape.box.clone().expandByScalar(40);
@@ -19,7 +19,7 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.equal(count(v, 'hangar'), rank > 1 ? 1 : 0); tiers[rank] = { guns: count(v, 'turret') + count(v, 'battery'), hull: v.parts.find(p => p.kind === 'core').hull, max: Math.max(tiers[rank]?.max || 0, v.max), turn: v.turn, face: v.faceMax };
   battle.remove(v);
 }
-for (let r = 2; r <= 5; r++) assert.ok(tiers[r].guns > tiers[r - 1].guns && tiers[r].hull > tiers[r - 1].hull && tiers[r].face > tiers[r - 1].face && tiers[r].max < tiers[1].max && tiers[r].turn < tiers[r - 1].turn, 'tier ' + r + ' trades handling for weight');
+for (let r = 2; r <= 6; r++) assert.ok(tiers[r].guns > tiers[r - 1].guns && tiers[r].hull > tiers[r - 1].hull && tiers[r].face > tiers[r - 1].face && tiers[r].max < tiers[1].max && tiers[r].turn < tiers[r - 1].turn, 'tier ' + r + ' trades handling for weight');
 
 // Shields stand on four sides and only the side that is hit gives way.
 let a = add('horizon', 'player', at(0, 0)), b = add('horizon', 'dominion', at(0, -1500)); battle.setHot(true);
@@ -78,7 +78,7 @@ a = add('eternity', 'dominion', at(0, 0)); battle.setHot(true); battle.update(.0
 assert.ok(c.hits(V3(2000, 1800, 0), V3(-1, 0, 0), 2100, 1) > 1700 && c.hits(V3(2000, 2600, 0), V3(-1, 0, 0), 2100, 1) < 0);
 const p = a.at.clone().add(V3(0, a.shape.half.y - 1, 0)); assert.ok(battle.pushOut(p, 6)); assert.ok(p.y >= a.at.y + a.shape.half.y); wipe();
 assert.equal(models.fleetModelsHeld(), 0, 'every shell is handed back');
-console.log('PASS capital battle: fifteen hulls, sided shields, systems with consequences, arcs and ranges, broadsides on command, disabling, sinking and saved damage');
+console.log('PASS capital battle: sixteen hulls, sided shields, systems with consequences, arcs and ranges, broadsides on command, disabling, sinking and saved damage');
 
 {
   const { bolts, clearBolts } = await imp('fx.js');
@@ -164,3 +164,18 @@ console.log('PASS capital battle: fifteen hulls, sided shields, systems with con
   clearBolts(); wipe();
   console.log('PASS manual target isolation: an out-of-range selection cannot snap firing toward a different hull');
 }
+
+// A real existing hull outline exercises the finite sixth-class system policy. This is not
+// evidence of a registered Tier VI hull: its future distinct factory must pass these same checks.
+{
+  const { FACE_SHIELD }=await imp('capital-battle.js');
+  const probe=add('dominion','player',at(0,0));
+  const rows=battleStations(6,probe.shape), prior=battleStations(5,probe.shape);
+  assert.ok(rows.length<=24,'unchanged persisted damage record limit');
+  assert.equal(new Set(rows.map(p=>p.id)).size,rows.length);
+  assert.ok(rows.every(p=>Number.isFinite(p.hull)&&p.hull>0&&p.pos.every(Number.isFinite)&&probe.shape.box.clone().expandByScalar(40).containsPoint(V3(...p.pos))));
+  assert.ok(rows.find(p=>p.kind==='core').hull>prior.find(p=>p.kind==='core').hull);
+  assert.ok(FACE_SHIELD[5]>FACE_SHIELD[4]);
+  wipe(); assert.equal(models.fleetModelsHeld(),0);
+}
+console.log('PASS sixth-class finite subsystem policy within existing 24-station save limit');

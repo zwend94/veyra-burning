@@ -188,3 +188,30 @@ console.log('PASS fleet command: escort places, six formations, orders, named fi
   assert.equal(models.fleetModelsHeld(),0);
 }
 console.log('PASS stored fleet branch releases and redeploys actual native hulls within unchanged Low residency ceiling');
+
+{
+  const carrier='sovereign-carrier',q=rig(carrier,{quality:0}),g=q.fleet;
+  for(const ref of ['sentinel','bastion','resolute','horizon','ark','colossus'])G.flags.capitalFleet.owned[ref]={owned:true};
+  for(const ref of ['sentinel','bastion','resolute','horizon','ark','colossus'])assert.ok(C.assignEscort(G,ref,carrier).ok);
+  for(let i=0;i<48;i++)assert.ok(C.buyEscort(G,['sentinel','resolute','horizon','ark','colossus'][i%5],{id:'cinder',zone:'space'}).ok);
+  for(let i=0;i<32;i++){assert.ok(C.buyFighter(G,carrier,'interceptor',{id:'cinder',zone:'space'}).ok);assert.ok(C.buyFighter(G,carrier,'freighter',{id:'cinder',zone:'space'}).ok);}
+  g.refit();q.sim(3);
+  assert.equal(g.own.length,1,'54 stored lower hull identities cost no additional resident model');
+  assert.equal(g.report().queue,0);
+  assert.ok(C.setSquadronStowed(G,carrier,false).ok);
+  g.refit();q.sim(6);
+  assert.ok(g.battle.vessels.length<=7,'unchanged Low hull residency ceiling');
+  assert.equal(g.own.length+g.report().queue,55,'queued metadata retains every explicitly deployed lower hull');
+  g.syncWings();
+  for(const row of g.flag.wing)g.launchFighter(carrier,row.id);
+  assert.equal(g.wings.count,5,'unchanged Low wing residency cap even with 64 owned craft');
+  const auxiliaries=[...g.wings.up.keys()].filter(e=>e.type==='atlas');assert.ok(auxiliaries.length&&auxiliaries.every(e=>e.choose(e)===null),'actual auxiliary freighters launch but seek no targets');
+  g.wings.stow();
+  assert.ok(C.setSquadronStowed(G,carrier,true).ok);
+  g.refit();q.sim(3);
+  assert.equal(g.own.length,1);assert.equal(g.report().queue,0);
+  assert.equal(C.capitalCommand(G).escorts.length,48);
+  assert.equal(C.capitalCommand(G).hulls[carrier].wing.length,64);
+  done(q);assert.equal(models.fleetModelsHeld(),0);
+}
+console.log('PASS actual Tier VI stored/deployed fleet and wing limits, unchanged Low residency and disposal');
