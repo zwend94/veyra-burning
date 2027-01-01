@@ -3,6 +3,7 @@
 // collision, combat poses and timing stay with people.js and the game.
 import { THREE, G, clamp, damp, lerp, smooth } from './core.js';
 import { CHANNELS, CLIPS } from './anim-data.js';
+import { workPose, WORK_RANGE } from './halden-work-data.js';
 
 // Seconds to cross into a clip: unhurried between resting poses, quick into speech, gait and seat.
 export const FADE = .45, FADES = { idle: .9, shift: .9, work: .9, civicIdle: .8, civicWork: .8 };
@@ -97,6 +98,12 @@ export function createPerformer(kind = 'named', seed = 0) {
 // The crowd's hinge angles: [shoulder, elbow] left then right at 4..7, lean 8, head turn 9 (crowd.js posture).
 const HINGE = [[4, AT.lax], [5, AT.lex], [6, AT.rax], [7, AT.rex], [8, AT.tx], [9, AT.hy]];
 export function crowdPerform(place, a, pose, v, dt, far) {
+  // A townsperson at a trade (halden-work.js) bends to it instead of idling; talk and harm come first.
+  if (a.work) {
+    const w = a.work; w.posed = !a.down && !(a.hurt > 0) && !(a.talk > 0) && far < WORK_RANGE;
+    if (w.posed) { workPose(w.kind, w.t, w.stride, pose); a.strap = false; }
+    w.arms.set(pose.subarray(4, 9)); return;
+  }
   const crew = a.capitalDuty?.protected === true;
   const kind = crew ? 'crew' : CROWD_PLACES[place]; if (!kind) return;
   const q = quality(), busy = a.down || a.hurt > 0 || v > 3; let m = a.perf;
