@@ -13,6 +13,11 @@ export { ATTACK_HULL_ART } from './attack-corvette-definitions.js';
 // original exterior exactly; the fit-out reconciles the forward structure
 // against the actual shared bridge room, not against a decorative-only model.
 export function attackHullPalette(id,operational=false){
+ const regional=ATTACK_HULL_ART[id]?.palette;
+ if(regional){
+  const [hull,armor,inset,trim,engine,window]=regional;
+  return Object.freeze({hull,armor,inset,trim,engine,window});
+ }
  if(!operational)return ATTACK_ART_PALETTE;
  if(id==='veyra-attack-corvette-a')return Object.freeze({...ATTACK_ART_PALETTE,hull:0x466579,armor:0x9ab0be,inset:0x243847,trim:0x8cc1c5,engine:0x72dfff});
  if(id==='veyra-attack-corvette-b')return Object.freeze({...ATTACK_ART_PALETTE,hull:0x685d55,armor:0xb3a08c,inset:0x393332,trim:0xd6a76b,engine:0xffb86b});
@@ -20,6 +25,7 @@ export function attackHullPalette(id,operational=false){
 }
 export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
  const d=ATTACK_HULL_ART[id]; if(!d)throw new RangeError('Unknown attack hull art: '+id);
+ if(d.palette)return authorRegionalCorvette(kit,d,quality);
  const q=graphicsLevel(quality),p=attackHullPalette(id,operational),f={flat:true};
  const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
  const mass=(x,y,z,w,h,depth,c)=>{box(x,y,z,w,h,depth,c);kit.col?.(x,y,z,w,h,depth);};
@@ -148,6 +154,121 @@ export function authorAttackHull(kit,id,quality=2,{operational=false}={}){
  for(let l=1;l<=q;l++)for(const s of [-1,1])for(let z=-97;z<=13;z+=22){
    box(s*(21+l*5),37.0+l*.08,z,3.2,.15,12,p.trim);
    box(s*(21+l*5),37.3+l*.08,z+7,2.5,.24,1.8,p.inset);
+ }
+ return d;
+}
+// Regional styling uses the exact existing dock and bridge void. Every
+// solid piece below the ceiling is either outboard of x=48, under the floor,
+// or ahead of the forward bridge. Fore/aft bays and leases remain native.
+function authorRegionalCorvette(kit,d,quality){
+ const p=attackHullPalette(Object.keys(ATTACK_HULL_ART).find(id=>ATTACK_HULL_ART[id]===d)),
+   q=graphicsLevel(quality),f={flat:true},half=d.beam/2,nose=65-d.length;
+ const box=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,f);
+ const light=(x,y,z,w,h,depth,c)=>kit.box(x,y,z,w,h,depth,c,{glow:1.5});
+ const mass=(x,y,z,w,h,depth,c)=>{box(x,y,z,w,h,depth,c);kit.col?.(x,y,z,w,h,depth);};
+ const wedge=(x,y,z,w,h,depth,fx,fy,c)=>{
+   kit.wedge(x,y,z,w,h,depth,fx,fy,c,f);
+   for(let i=0;i<5;i++){const t=(i+1)/5;kit.col?.(x,y,z-depth/2+depth*(i+.5)/5,w*(fx+(1-fx)*t),h*(fy+(1-fy)*t),depth/5);}
+ };
+ const deckFront=-164, bodyFront=-110, bodyBack=58,span=bodyBack-bodyFront,bodyMid=(bodyFront+bodyBack)/2;
+ mass(0,-6,(deckFront+bodyBack)/2,91,7,bodyBack-deckFront,p.inset);
+ mass(0,33,(deckFront+bodyBack)/2,93,7,bodyBack-deckFront,p.hull);
+ wedge(0,12,(nose+deckFront)/2,90,36,deckFront-nose,.21,.3,p.armor);
+ // Continuous side cheeks provide the same reliable collision envelope
+ // around the actual physical hangar. No centreline obstacle aft of the bay.
+ mass(50.5,14,bodyMid,5,28,span,p.inset);mass(-50.5,14,bodyMid,5,28,span,p.inset);
+ for(const sign of [-1,1]){
+  const side=sign*50.5;
+  for(let z=-96;z<48;z+=28){
+   box(side+sign,14,z,1,17,24,p.hull);
+   box(side+sign*1.6,18,z,.3,1.2,20,p.trim);
+   light(side+sign*1.85,22,z,.12,.6,14,p.window);
+  }
+  const c=half-13,r=half-9;
+  // Distinct outboard profiles, all authored volumes outside shared rooms.
+  switch(d.style){
+   case 'ridge':
+    wedge(sign*c,10,-103,22,20,102,.12,.55,p.hull);
+    mass(sign*c,10,-14,22,20,76,p.armor);
+    for(let z=-52;z<38;z+=18)box(sign*c,21,z,20,3,7,p.trim);
+    break;
+   case 'ribbed':
+    mass(sign*c,14,-34,26,34,145,p.hull);
+    for(let z=-94;z<42;z+=25)mass(sign*c,14,z,30,42,7,p.armor);
+    wedge(sign*c,14,-125,26,34,42,.32,.5,p.trim);
+    break;
+   case 'arc':
+    for(let i=0;i<6;i++){
+     const z=-112+i*25,x=54+(c-54)*Math.sin(i/5*Math.PI);
+     mass(sign*x,13,z,10+i%2*2,18,24,p.hull);
+     box(sign*x,23,z,9,2.5,22,p.armor);
+    }
+    wedge(sign*c,5,-10,20,14,100,.4,.5,p.inset);
+    break;
+   case 'terrace':
+    for(let i=0;i<3;i++){
+     const z=-87+i*48,h=16+i*8;
+     mass(sign*c,8+h/2,z,26,h,45,p.hull);
+     mass(sign*c,10+h,z,29,4,43,p.armor);
+    }
+    wedge(sign*c,9,-130,26,24,40,.4,.4,p.inset);
+    break;
+   case 'prism':
+    wedge(sign*c,17,-92,26,32,102,.14,.45,p.armor);
+    mass(sign*c,17,-12,26,32,56,p.hull);
+    for(let z=-55;z<35;z+=23)kit.taper(sign*c,34,z,24,6,19,.34,.58,p.armor,f);
+    break;
+   case 'buttress':
+    mass(sign*c,12,-46,30,28,128,p.hull);
+    for(let z=-92;z<35;z+=38){
+     kit.taper(sign*c,29,z,30,17,23,.42,.65,p.armor,f);
+     box(sign*c,40,z,12,5,17,p.trim);
+    }
+    wedge(sign*c,12,-122,30,28,42,.5,.6,p.inset);
+    break;
+   case 'crescent':
+    for(let i=0;i<7;i++){
+     const z=-125+i*25,x=58+(c-58)*Math.sin(i/6*Math.PI/2);
+     mass(sign*x,15,z,16,25,26,p.hull);
+     box(sign*x,29,z,15,3,23,p.armor);
+    }
+    break;
+   case 'crown':
+    mass(sign*c,16,-29,30,36,149,p.hull);
+    for(let z=-90;z<38;z+=31){
+      kit.taper(sign*c,40,z,29,13,26,.58,.7,p.armor,f);
+      box(sign*c,48,z,13,3,18,p.trim);
+    }
+    wedge(sign*c,17,-126,30,35,46,.42,.68,p.inset);
+    break;
+  }
+  // Layered propulsion shells and sparse persistent navigation accents.
+  mass(sign*r,11,48,15,17,31,p.inset);
+  kit.cyl(sign*r,11,61.5,6,7,6,p.armor,{rx:Math.PI/2,seg:16,flat:true});
+  kit.cyl(sign*r,11,64.7,4.5,4.5,.8,p.engine,{rx:Math.PI/2,seg:16,glow:2});
+  light(sign*(half+.7),13,-25,1,1,1,sign<0?0xff3b30:0x39ff6a);
+  // A consistently authored outboard keel profile and visible seam detailing.
+  for(const z of [-102,-65,-28,9,39]){
+   kit.taper(sign*(half-8),-10,z,13,4,26,.72,.66,p.armor,f);
+   box(sign*(half-8),-12.1,z,8,.4,17,p.trim);
+  }
+ }
+ for(const [x,y,z] of d.mountPads){
+  box(x,(36+y-5)/2,z,9,y-5-36,10,p.hull);
+  kit.cyl(x,y-3.8,z,4.4,5.2,2,p.inset,{seg:12,flat:true});
+  kit.cyl(x,y-1.8,z,3.4,4.1,1.6,p.armor,{seg:12,flat:true});
+  light(x,y-.75,z,2,.2,2,p.window);
+ }
+ // Top bands and safe command collar are kept in Low; incremental
+ // quality adds only surface detailing, never collision or envelopes.
+ for(const z of [-130,-94,-58,-22,14,42]){
+  kit.taper(0,37,z,38,2,26,.82,.85,p.armor,f);
+  box(0,38.1,z,24,.3,16,p.inset);
+ }
+ light(0,34,58.5,.8,.8,.8,0xffffff);
+ for(let l=1;l<=q;l++)for(const sign of [-1,1])for(let z=-100;z<=24;z+=22){
+  box(sign*(18+5*l),36.75+l*.08,z,3,.14,11,p.trim);
+  box(sign*(18+5*l),36.97+l*.08,z+7,2.4,.15,1.5,p.inset);
  }
  return d;
 }

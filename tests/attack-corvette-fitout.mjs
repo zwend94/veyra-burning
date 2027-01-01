@@ -13,11 +13,18 @@ const {createCapitalInterior,propRows}=await imp('capital-interior.js');
 const {releaseMesh}=await imp('hull-stream.js');
 const {addProvider,groundAt,solid,moveBody}=await imp('world.js');
 const defs=Object.values(ATTACK_CORVETTE_DEFS);
-assert.equal(defs.length,2);
+assert.equal(defs.length,10);
+assert.deepEqual(defs.map(d=>d.id),['veyra','kharuun','elyndra','chandra','habes'].flatMap(planet=>['a','b'].map(suffix=>planet+'-attack-corvette-'+suffix)));
 assert.ok(defs[0].combat.speed>defs[1].combat.speed&&defs[0].combat.turn>defs[1].combat.turn);
 assert.ok(defs[0].combat.toughness<defs[1].combat.toughness&&defs[0].combat.shield<defs[1].combat.shield);
 assert.notEqual(defs[0].station,defs[1].station);
 assert.ok(defs.every(d=>Number.isSafeInteger(d.lockerSlots)&&d.lockerSlots>0));
+for(let i=0;i<defs.length;i+=2){
+ const [a,b]=defs.slice(i,i+2);
+ assert.ok(a.combat.speed>b.combat.speed&&a.combat.turn>b.combat.turn);
+ assert.ok(a.combat.toughness<b.combat.toughness&&a.combat.shield<b.combat.shield);
+ assert.notEqual(a.station,b.station);
+}
 const baseProfile=capitalProfile('sentinel');
 assert.strictEqual(applyAttackCorvetteRole('sentinel',baseProfile),baseProfile);
 assert.equal(baseProfile.speed,1);
@@ -132,5 +139,5 @@ for(const d of defs){
   console.log(d.id,q,JSON.stringify({draws,triangles,bytes,dims,boxes:m.boxes.length,exteriorTriangles:seen}));
  }
 }
-assert.equal(fingerprints.size,2);
+assert.equal(fingerprints.size,10);
 console.log('PASS differentiated attack corvette native fit-out and role definition; factory and role adapters validated');
