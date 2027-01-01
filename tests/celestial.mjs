@@ -199,4 +199,14 @@ for(let i=0;i<4;i++){
  view.suspend();view.suspend();assert.equal(maps,liveExpected.length);assert.equal(materials,liveExpected.length);assert.equal(retiredQuad,0);assert.equal(view.group.children.length,0);
 }
 G.quality=2;
+// Presentation may be disabled *before* load. The zone still returns its
+// first-load receipt, so callers using that result initialize facilities once.
+const hiddenParent=new THREE.Group(),builtTiers=[];let releasedHidden=0;
+const hiddenMount=mountOrbitGlobe(hiddenParent,q=>{builtTiers.push(q);const m=createLocalGlobe(30,V3(),kharuun.celestial,q);m.material.uniforms.uMap.value.addEventListener('dispose',()=>releasedHidden++);return m;});
+assert.equal(hiddenMount.setPresentation(false),true);assert.equal(hiddenMount.setPresentation(false),false);assert.equal(hiddenMount.load(),true,'first zone load receipt with no live globe');assert.equal(hiddenMount.load(),false);assert.equal(hiddenParent.children.length,0);assert.deepEqual(builtTiers,[]);
+G.quality=1;hiddenMount.updateQuality();assert.deepEqual(builtTiers,[]);assert.equal(hiddenMount.setPresentation(true),true);assert.deepEqual(builtTiers,[1]);assert.equal(hiddenMount.setPresentation(true),false);assert.equal(hiddenParent.children.length,1);
+assert.equal(hiddenMount.setPresentation(false),true);assert.equal(releasedHidden,1);assert.equal(hiddenMount.setPresentation(false),false);G.quality=3;hiddenMount.updateQuality();assert.deepEqual(builtTiers,[1]);
+assert.equal(hiddenMount.setPresentation(true),true);assert.deepEqual(builtTiers,[1,3]);hiddenMount.setPresentation(false);assert.equal(releasedHidden,2);hiddenMount.unload();hiddenMount.unload();assert.equal(releasedHidden,2);assert.equal(hiddenParent.children.length,0);
+assert.equal(hiddenMount.load(),true,'fresh public orbit entry defaults to live presentation');assert.deepEqual(builtTiers,[1,3,3]);hiddenMount.unload();assert.equal(releasedHidden,3);
+G.quality=2;
 console.log('celestial: ok (walking suspension retires maps/materials; live sightings and shared quad return)');

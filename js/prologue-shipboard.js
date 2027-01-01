@@ -9,7 +9,8 @@ import { createCapitalInterior } from './capital-interior.js';
 import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
 import { FLAGSHIP, VALECH } from './prologue-bridge.js';
 
-import { SHIPBOARD_STAGES, isShipboardStage, nextShipboardStage } from './prologue-state.js';
+import { SHIPBOARD_STAGES, SHIPBOARD_PRACTICE_STAGES, isShipboardPractice, isShipboardStage, nextShipboardStage } from './prologue-state.js';
+import { createDeckMap } from './capital-minimap.js';
 export { SHIPBOARD_STAGES, isShipboardStage, nextShipboardStage };
 export const HISTORICAL_BERTH = 'memory-measured-horizon';
 const lessons = Object.freeze({
@@ -17,6 +18,9 @@ const lessons = Object.freeze({
     lines:['Serrat, the escorts can hold the lane only while it remains open. The relief commission has asked for a count.','We know who left. We do not know who reached safety. Take the open passenger record to the dispatch console.'], choice:'Accept the evacuation order'},
   bridgeManifest: {spot:'briefCapitalHelm',label:'Passenger record',prompt:'Review the passenger record',next:'bridgeLift',
     lines:['The tally records departures, not arrivals. The blank reception column belongs to the receiving crew at Ashwater.','Mara Tesk has the duplicate aboard the relay shuttle. Leave the record open until she can confirm receipt.'],choice:'Confirm the unclosed record'},
+  bridgeInventory: {spot:'briefCapitalHelm',label:'Field kit review',prompt:'Review the field kit',instruction:'Open the real Inventory screen and select Gear or Consumables. Close when you have reviewed the filtered pack.'},
+  bridgeJournal: {spot:'briefCapitalHelm',label:'Dispatch journal',prompt:'Open the mission journal',instruction:'Open the mission journal and select Show on map for the evacuation dispatch.'},
+  bridgeChart: {spot:'briefCapitalHelm',label:'Historical deck plan',prompt:'Open the deck plan',instruction:'Set the marker on Lift (forward) in the real deck plan.'},
   bridgeLift: {spot:'briefCapitalTransitFore',label:'Aft deck lift',prompt:'Ride the lift aft',next:'bridgeDispatch'},
   bridgeDispatch: {spot:'briefCapitalHangar',label:'Relay shuttle dispatch',prompt:'Confirm the flight dispatch',next:'flight',
     lines:['Mara: Serrat, the families are aboard. I have the passenger list. Follow my shuttle through the departure rings; don’t let their names disappear between worlds.'],choice:'Launch the Finch'},
@@ -43,7 +47,7 @@ function removeActor(actor) {
 // stage()/advance() are owned by createPrologue; place() is the same runtime
 // relocation callback used by the existing capital transit lift.
 export function mountHistoricalShipboard({state=G,stage,advance,place,choose,root=zoneRoot('space'),
-  acquire,fitOut=createCapitalInterior,makeBerth=createCapitalBerth,renderActor=true}={}) {
+  practice,acquire,fitOut=createCapitalInterior,makeBerth=createCapitalBerth,renderActor=true}={}) {
   if(!state.prologueActive||state.zone!=='space'||!Array.isArray(state.places)||typeof stage!=='function'||typeof advance!=='function'||typeof place!=='function'||typeof choose!=='function')return null;
   // Reserved only for this memory, offset from the ordinary berth: never
   // publish to the campaign's orbital capital registry or assign ownership.
@@ -65,7 +69,7 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
     pl.blurb='A remembered civilian relief flagship above Veyra';
     root.add(cap.group);
     fit=fitOut({berth,quality:()=>state.quality,...(acquire?{acquire}:{})});
-    const points=Object.fromEntries(SHIPBOARD_STAGES.map(id=>[id,openFloor(berth,pl.spots[lessons[id].spot])]));
+    const points=Object.fromEntries([...SHIPBOARD_STAGES,...SHIPBOARD_PRACTICE_STAGES].map(id=>[id,openFloor(berth,pl.spots[lessons[id].spot])]));
     const liftEnd=openFloor(berth,pl.spots.briefCapitalTransitAft);
     const start=openFloor(berth,points.bridgeOrders?.clone().add(V3(-4,0,3)));
     if(!liftEnd||!start||Object.values(points).some(p=>!p)){dispose();return null;}
@@ -80,20 +84,23 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
         coat:0x20373b,coat2:0x7d8b79,trousers:0x263238,height:1.83,build:.94,scarf:0x857c62,sash:0xf0b87e});
       commander.position.copy(points.bridgeOrders);commander.rotation.y=Math.PI;root.add(commander);
     }
+    const map=createDeckMap({berth:()=>disposed?null:berth});
     const live=id=>!disposed&&state.prologueActive&&state.zone==='space'&&state.mode==='foot'&&stage()===id;
     const near=(id,p)=>points[id]&&p&&p.distanceTo(points[id])<=3.4;
     return {
-      berth,points,start,liftEnd,dispose,
+      berth,points,start,liftEnd,map,dispose,
       get ready(){return fit.ready;},
       spawn(id){return (id==='bridgeOrders'?start:id==='bridgeDispatch'?liftEnd:points[id])?.clone()||null;},
       marker(id){const p=points[id];return p?{pos:p,label:lessons[id].label}:null;},
-      objective(id){const l=lessons[id];return l?{text:l.prompt+'.',sub:id==='bridgeLift'?'Use the existing aft deck lift to reach the dispatch bay.':'Follow the marker across the ship and use the interaction control.'}:null;},
+      objective(id){const l=lessons[id];return l?{text:l.prompt+'.',sub:l.instruction|| (id==='bridgeLift'?'Use the existing aft deck lift to reach the dispatch bay.':'Follow the marker across the ship and use the interaction control.')}:null;},
       interaction(player){const id=stage(), l=lessons[id];if(!l||!live(id)||!near(id,player.pos))return null;
         return {t:l.prompt,f(){if(opened||!live(id)||!near(id,player.pos))return false;
+          if(isShipboardPractice(id))return typeof practice==='function'&&practice(id)!==false;
           if(id==='bridgeLift'){if(place(liftEnd.clone())===false)return false;advance(l.next);return true;}
           opened=true;
           choose({name:id==='bridgeOrders'?VALECH:id==='bridgeDispatch'?'Mara Tesk · Shuttle comms':'Measured Horizon · Manifest',sub:FLAGSHIP,text:l.lines,
-            opts:[{t:l.choice,f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance(l.next);}}}],onClose:()=>{opened=false;}});
+            opts:[{t:l.choice,f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance(l.next);}}},
+              ...(id==='bridgeManifest'&&typeof practice==='function'?[{t:'Review the field kit and route first',f:()=>{if(live(id)&&near(id,player.pos)){opened=false;advance('bridgeInventory');}}}]:[])],onClose:()=>{opened=false;}});
           return true;
         }};
       },

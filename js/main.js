@@ -16,10 +16,11 @@ import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
-import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
+import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, setVeyraGlobePresentation, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
 import { createCapitalWalkingView, walkingViewEligible } from './capital-walking-view.js';
+import { setOrbitVisualSuspended } from './orbit-visual-residency.js';
 import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveParkedShuttle, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
@@ -133,11 +134,12 @@ import { stowBlade } from './melee.js';
 
 registerOrbit({
   zone: 'space', name: 'Veyra orbit', clearHeat: true,
+  setGlobePresentation:setVeyraGlobePresentation,
   capitals: () => caps, landmarks: () => extra,
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load() { loadSpaceHulls(); veyraOperations.load(); }, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();zenithInteriorDressing?.clear();veyraOperations.unload();},
+  init: buildVeyraOrbit, load() { loadSpaceHulls(); veyraOperations.load(); }, unload: ()=>{setVeyraGlobePresentation(false);if(visualZone==='space'&&visualLive===false)releaseSpaceHulls();fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();zenithInteriorDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
@@ -275,9 +277,27 @@ const walkingViewContext=()=>({state:G,deck,berth:ownedCapital.berth,orbitRoot:r
 // Separate purely visual leases from orbital simulation. Entering a walking
 // deck suspends distant planet textures and exterior detail requests; the
 // first live helm/fly/cinematic render restores the normal presentation path.
-let walkingPresentation=false;
+let walkingPresentation=false, visualZone=null, visualLive=null, interiorArrivalZone=null, presentationFaultAt=-Infinity;
+// Generic orbit registry contract; no hardcoded planet-specific presentation.
+function setOrbitVisual(zone,enabled){
+  if(visualZone===zone&&visualLive===enabled)return;
+  // Zone session unloads the old orbit before invoking mount; clear its
+  // suspended flag only then, so an old requested visual owner cannot revive.
+  if(visualZone&&visualZone!==zone&&visualLive===false)setOrbitVisualSuspended(visualZone,false);
+  const orbit=orbitFor(zone);
+  orbit?.setGlobePresentation?.(enabled);
+  try{setOrbitVisualSuspended(zone,!enabled);}
+  catch(error){if(enabled)orbit?.setGlobePresentation?.(false);throw error;}
+  visualZone=zone;visualLive=enabled;
+}
+function enterWalkingZone(zone){
+  const previous=interiorArrivalZone;interiorArrivalZone=zone;
+  try{return zones.enter(zone);}finally{interiorArrivalZone=previous;}
+}
+
 function syncWalkingPresentation(context=walkingViewContext()) {
   const active=walkingViewEligible(context);
+  try{setOrbitVisual(G.zone,!active);}catch(error){if(performance.now()-presentationFaultAt>2000){presentationFaultAt=performance.now();window.VBTelemetry?.capture('orbit-presentation',error);}return active;}
   if(active!==walkingPresentation){
     walkingPresentation=active;
     if(active)celestialView.suspend();else celestialView.update(G.zone,G.skip);
@@ -289,6 +309,7 @@ function syncWalkingPresentation(context=walkingViewContext()) {
 const deckMap = createDeckMap({berth:()=>ownedCapital.berth,craft:()=>myShip()});
 const aboard = () => G.mode==='foot'&&!prologue.active&&!!ownedCapital.berth&&placeHere()?.id===CAPITAL_BERTH;
 function openDeckPlan() {
+  if(prologue.historicalDeck)return openHistoricalDeckPlan();
   if(!aboard()||ui.isOpen()||capitalHelm.active)return;
   releaseAll();document.exitPointerLock?.();
   ui.deck({name:deckMap.plan().name,frame:()=>deckMap.frame(onDeck(),heading()-(deck.depth?deck.heading:0)),destinations:deckMap.destinations,target:()=>deckMap.target,setTarget:deckMap.setTarget});
@@ -419,6 +440,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
     clearZone();
   },
   mount(z, zone) {
+    setOrbitVisual(z,interiorArrivalZone!==z); // before zone.load acquires presentation
     if (z !== 'space' && (G.quality === 0 || surfaceFor(z)?.orbit !== 'space')) releaseSpaceHulls();
     ownedCapital.sync(z);
     syncWrit(z);
@@ -455,14 +477,14 @@ function spawnAt(id, savedZone) {
   return zones.whenReady(pl.zone, () => settleAt(pl), { valid: () => G.flags === flags });
 }
 function settleAt(pl) {
-  G.resetPowers?.(); hardFoot(); zones.enter(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  G.resetPowers?.(); hardFoot(); if(pl.id===CAPITAL_BERTH)enterWalkingZone(pl.zone);else zones.enter(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const assignment = commissionedFighter(G, G.ship);
   if (assignment) {
     v.hull *= assignment.fighter.hp ?? 1;
     if (pl === ownedCapital.berth?.pl && recoverPilotSortie(G, G.ship, ownedCapital.berth.id, v.hull / v.hullMax))
       G.armada?.syncWings();
   }
-  const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
+  const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); if(pl.id===CAPITAL_BERTH&&ownedCapital.berth?.pl&&inside(ownedCapital.berth.pl,P.body.p))deck.aboard=true; G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 let preludeFilm = null;
 const reduceSceneMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -514,7 +536,7 @@ const prologue = createPrologue({
   },
   shipboard(config) {
     resetPreludePilot(); zones.enter('space');
-    const mount=mountHistoricalShipboard({...config,state:G,acquire:acquireAsset,place:q=>{G.api.placeAtPoint(q.x,q.y,q.z);return true;}});
+    const mount=mountHistoricalShipboard({...config,state:G,acquire:acquireAsset,practice:id=>openHistoricalPractice(id),place:q=>{G.api.placeAtPoint(q.x,q.y,q.z);return true;}});
     if(!mount)return null;
     const at=mount.spawn(config.stage());
     if(!at){mount.dispose();return null;}
@@ -642,6 +664,9 @@ function startCapitalHelm() {
   if(capitalHelm.active)return true;
   const why=!capitalReady()?'Board your own ship to take the helm.':missions.hot()?'Finish the urgent part of your assignment before moving the ship.':'';
   if(why){ui.toast(why,'info');return false;}
+  // A live helm must never deliberately keep the orbit suspended. If an
+  // exceptional visual builder fails, keep the player safely at the console.
+  try{setOrbitVisual(G.zone,true);celestialView.update(G.zone,G.skip);}catch(error){reportWorldLoad(G.zone,error);return false;}
   if(!capitalHelm.start())return false;
   releaseAll();P.body.v.set(0,0,0);
   seatCapitalPlayer(currentCaptainPose(), .1);prompted=null;ui.prompt(null);
@@ -720,11 +745,11 @@ async function travelOwnedCapital(target) {
     if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
     if(!await zones.prepare(target)||G.flags!==origin.flags||G.zone!==from||!P.alive)return false;
     if(!ownedCapital.relocate(target)){ui.toast('Private berth unavailable.','info');return false;}
-    relocated=true;zones.enter(target);
+    relocated=true;enterWalkingZone(target);
     const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.briefCapitalNav;
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
-    placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;
+    placePlayer(point.x,point.y,point.z,0);deck.aboard=true;G.last=CAPITAL_BERTH;G.lastZone=target;
     // Stores are spent on arrival, and the squadrons left behind have had time to replace a ship.
     spendSupply(G,stores);for(const z of CAPITAL_ZONES)if(z!==target)tollOrbit(G,z,-1);renewFleetWars(G,target);save();
     ui.banner(orbitFor(target).name,`Private ${tierLabel(old.cap.type).toLowerCase()} passage complete`);return true;
@@ -734,7 +759,7 @@ async function travelOwnedCapital(target) {
       // ownership ledger half-way through a passage. Save only after success.
       G.flags.capitalFleet=origin.ledger;
       if(origin.command===undefined)delete G.flags.capitalCommand;else G.flags.capitalCommand=origin.command;
-      const unchanged=G.zone===from;zones.enter(from);
+      const unchanged=G.zone===from;enterWalkingZone(from);
       if(unchanged)zoneFor(from)?.load?.();
       if(ownedCapital.berth?.pl.zone!==from)throw error;
       v.zone=from;v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
@@ -1016,8 +1041,41 @@ function missionPinsFor(at) {
   for (const m of model.available) pin(m, 'offer', m.busy ? 'Available after your current job' : 'Available');
   return out;
 }
-function openMissions() { ui.missions({ model: missionModel(), here: G.zone, isCollapsed: id => ui.missionCollapsed(id), onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
+// Historical practice is scoped to the local remembered ship: ordinary
+// Character, mission and galaxy map authorities stay unchanged. Each receipt
+// follows an actual existing screen action, never a synthetic progression write.
+function openHistoricalDeckPlan() {
+  const mount=prologue.historicalDeck, map=mount?.map;
+  if(!map||ui.isOpen()||G.mode!=='foot'||!P.alive)return false;
+  G.frozen=false;audio.pause(false);releaseAll();document.exitPointerLock?.();
+  ui.deck({name:map.plan().name,frame:()=>map.frame(P.pos,heading()),destinations:map.destinations,
+    target:()=>map.target,setTarget:key=>{if(prologue.historicalDeck!==mount)return false;const marked=map.setTarget(key);if(marked&&key==='briefCapitalTransitFore'&&prologue.practiceStage==='bridgeChart')prologue.practiceReceipt('deck-lift-marker');return marked;}});
+  return true;
+}
+function openHistoricalJournal() {
+  const mount=prologue.historicalDeck,p=mount?.points.bridgeLift;
+  if(!p||ui.isOpen()||!P.alive)return false;
+  G.frozen=true;audio.pause(true);releaseAll();document.exitPointerLock?.();
+  const back=()=>{G.frozen=false;audio.pause(false);lock();clearEdges();};
+  ui.missions({model:{active:[{id:'memory-dispatch',cls:'main',title:'The Uncounted Run',text:'Take the aft lift to the flight dispatch.',sub:'The passenger tally remains unclosed.',zone:'space',pos:p,place:'Measured Horizon'}],available:[],completed:[]},here:'space',
+    readOnlyTracking:true,onBack:back,onMap:id=>{if(prologue.historicalDeck!==mount||id!=='memory-dispatch')return;ui.close();G.frozen=false;audio.pause(false);clearEdges();if(prologue.practiceStage==='bridgeJournal'){mount.map.setTarget(null);prologue.practiceReceipt('journal-show-map');}openHistoricalDeckPlan();}});
+  return true;
+}
+function openHistoricalPractice(id) {
+  const mount=prologue.historicalDeck;
+  if(!mount||id!==prologue.practiceStage||ui.isOpen()||!P.alive)return false;
+  if(id==='bridgeInventory'){
+    G.frozen=true;audio.pause(true);releaseAll();document.exitPointerLock?.();
+    openCharacter(result=>{G.frozen=false;audio.pause(false);if(prologue.historicalDeck===mount&&result?.inventoryFiltered)prologue.practiceReceipt('inventory-filter');lock();clearEdges();},{tab:'inventory',historicalInventory:true});
+    return true;
+  }
+  if(id==='bridgeJournal')return openHistoricalJournal();
+  if(id==='bridgeChart')return openHistoricalDeckPlan();
+  return false;
+}
+function openMissions() { if(prologue.historicalDeck)return openHistoricalJournal();ui.missions({ model: missionModel(), here: G.zone, isCollapsed: id => ui.missionCollapsed(id), onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
 function openMap(viewId, focusPin) { // viewId: another registered planet to browse remotely; the player's own position is never changed
+  if(prologue.historicalDeck)return openHistoricalDeckPlan();
   const view = typeof viewId === 'string' ? remoteView(viewId) : null;
   coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = orbitalPlaceAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
@@ -1099,9 +1157,9 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); },
     onViewPlanet: id => openMap(id ?? undefined), planets: planetRegistry(G.zone), missionPins, focusPin, ...(view || {}) });
 }
-function openChar(opts) { if (prologue.active || ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
+function openChar(opts) { if(prologue.practiceStage==='bridgeInventory')return openHistoricalPractice('bridgeInventory');if (prologue.active || ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };
-  ui.pause({ onResume: back, onChar: prologue.active ? null : () => { G.frozen = false; openChar(); }, onSkipPrologue: prologue.active ? () => { back(); prologue.finish(); } : null, onRetryPrologue: prologue.active ? () => { back(); prologue.retry(); } : null, onPhoto: () => openPhoto({ camera: cam, canvas: cv, draw, relight: () => relight(0), clutter }, back), onMap: () => { G.frozen = false; openMap(); }, onMissions: prologue.active ? null : openMissions, onAbandon: missions.jobTitle() ? () => { missions.abandonJob(); back(); } : null, onQuit: () => { save(); location.reload(); }, onChange: saveSet }); }
+  ui.pause({ onResume: back, onChar: prologue.active&&prologue.practiceStage!=='bridgeInventory' ? null : () => { G.frozen = false; openChar(); }, onSkipPrologue: prologue.active ? () => { back(); prologue.finish(); } : null, onRetryPrologue: prologue.active ? () => { back(); prologue.retry(); } : null, onPhoto: () => openPhoto({ camera: cam, canvas: cv, draw, relight: () => relight(0), clutter }, back), onMap: () => { G.frozen = false; openMap(); }, onMissions: prologue.active ? prologue.historicalDeck ? () => { ui.close(); G.frozen=false; openHistoricalJournal(); } : null : openMissions, onAbandon: missions.jobTitle() ? () => { missions.abandonJob(); back(); } : null, onQuit: () => { save(); location.reload(); }, onChange: saveSet }); }
 
 // ------------------------------------------------------------ HUD feed
 const foot0 = () => G.mode === 'foot' && G.zone === 'city';
@@ -1223,7 +1281,7 @@ export function step(dt) {
   else {
     pollInput(dt, G.mode === 'fly', capitalHelm.active); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (prologue.active && G.crossing) clearEdges();
-    if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && aboard()) return openDeckPlan(); if (!prologue.active && !capitalHelm.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
+    if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && (aboard()||prologue.historicalDeck)) return openDeckPlan(); if (!prologue.active && !capitalHelm.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
     const localBerth=deck.berth?.pl;
     deck.aboard = !!localBerth&&localBerth.zone===G.zone&&(G.mode==='foot'?(capitalHelm.active||inside(localBerth,P.body.p)||inside(localBerth,P.pos)):G.mode==='auto'&&deck.riding);
@@ -1263,7 +1321,7 @@ function surroundings(dt, title) {
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();
-  updateWeather(cam, P.vel, dt); updateFx(dt); farTick();
+  updateWeather(cam,P.vel,dt,walkingPresentation?run=>walkingView.draw(walkingViewContext(),run):null); updateFx(dt); farTick();
   relight(title ? 0 : dt);
   for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, onDeck()); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title && !prologue.active) updateWork(dt, cam.position);
