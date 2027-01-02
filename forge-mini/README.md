@@ -46,8 +46,25 @@ node forge-mini/mcp-server.mjs --scope core,character-designer   # stdio MCP ser
 
 `generate` writes the package and a measurement report to `forge-mini/out/`
 (time, model calls, prompt and output tokens, share of context, JSON and tool
-reliability, validation failures, repairs). The MCP server lists only the tools
-of the scopes asked for, and its tools write nothing to disk.
+reliability, validation failures, repairs).
+
+The MCP server is registered for agents in the repository's `.mcp.json` as
+`veyra-forge`. It lists only the tools of the scopes asked for, and its tools
+write nothing to disk (a session lives as long as the server).
+
+| Tool | Scope | Does |
+|---|---|---|
+| `list_skills`, `list_commands` | core | What is loaded, with usage |
+| `asset_search` | core | Cast looks, wearable items and registered models |
+| `character_list`, `character_get` | core | Session characters; draft, shared definition, game look and build size |
+| `validate_character` | core | Schema, set and game-builder checks |
+| `import_package`, `export_package` | core | Load a package back in; produce the content module and worn items |
+| `character_create`, `character_wardrobe` | character-designer | Add or change one character |
+| `character_from_look` | character-designer | Copy a cast look under a new name |
+| `character_generate` | character-designer | One instruction to N checked characters with a local model; returns measurements |
+
+A skill adds its own tools through `activate(ctx, register, addTool)`; they carry
+the skill's scope.
 
 ## Files
 
@@ -93,7 +110,7 @@ and build as listed steps, because decoders do not enforce number ranges; at
 most two worn items as a short list, because a slot map led every person into
 the same full armour set; no `(?:` in schema patterns, which the llama.cpp
 grammar converter rejects; and story-only Hush items left out of the choices.
-Earlier runs on the same instruction made 7, 8, 5, 8 and 8 of 10.
+Earlier runs on the same instruction, before these changes, made between 0 and 9 of 10.
 
 The model's writing is plain: short single names, generic lines, and three
 people called just "pilot". A larger local model should do better with the

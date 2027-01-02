@@ -96,7 +96,19 @@ export async function generate(ctx, instruction, count, { seed = 1, signal, onPr
   };
 }
 
-export function activate(ctx, register) {
+export function activate(ctx, register, addTool = () => {}) {
+  addTool({ name: 'character_from_look', description: 'Copy an existing cast look (see asset_search kind look) into a new character with its own name. No model needed.',
+    inputSchema: { type: 'object', properties: { look: { type: 'string' }, name: { type: 'string' }, role: { type: 'string' } }, required: ['look', 'name'] },
+    run: async ({ look, name, role }) => { const d = ctx.catalog.preset(look); if (!d) return { ok: false, errors: [{ path: 'look', msg: `no cast look "${look}"` }] }; return ctx.callTool('character_create', { definition: { ...d, id: slug(name), name, role: role || d.role }, source: 'preset:' + look }); } });
+  addTool({ name: 'character_generate', description: 'Make characters from one plain instruction with a local model (Ollama, or an OpenAI-compatible local server). Every person is checked and built with the game code. Returns the ids made and the measurements. Takes about 20 seconds a person on a small CPU model.',
+    inputSchema: { type: 'object', properties: { instruction: { type: 'string' }, count: { type: 'integer', minimum: 1, maximum: 12 }, base: { type: 'string', description: 'model server, default http://127.0.0.1:11434' }, model: { type: 'string', description: 'default qwen2.5:1.5b' }, api: { type: 'string', enum: ['ollama', 'openai'] }, ctx: { type: 'integer' }, seed: { type: 'integer' } }, required: ['instruction'] },
+    run: async ({ instruction, count = 1, base, model, api, ctx: size, seed = 1 }) => {
+      const { createModelAdapter } = await import('../../js/adapter.js');
+      ctx.model = createModelAdapter({ ...(base && { base }), ...(model && { model }), ...(api && { api }), ...(size && { ctx: size }) });
+      const r = await generate(ctx, instruction, Math.min(12, Math.max(1, count)), { seed });
+      return { ok: r.metrics.valid === count, made: r.made, metrics: r.metrics, failures: r.failures };
+    } });
+
   register({ name: 'character create', summary: 'Make characters from one plain instruction with the local model, or copy a cast look with --from.',
     args: [{ name: 'instruction', type: 'text' }],
     flags: [{ name: 'count', type: 'int', default: 1 }, { name: 'from', type: 'string' }, { name: 'seed', type: 'int', default: 1 }],

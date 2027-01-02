@@ -55,6 +55,41 @@ export function createForge({ catalog, readText, log = () => {} }) {
 
   // A shared content module (npc and dialogue records) that validates against the base content,
   // plus what the shared character shape does not hold yet: worn items, and the built look for checking.
+  // Discovery and session tools, so another agent can see what is loaded and work with it.
+  tool({ name: 'list_skills', scope: 'core', description: 'Skills loaded in this session, with their commands and tools.',
+    inputSchema: { type: 'object', properties: {} },
+    run: () => [...skills.values()].map(({ manifest: m }) => ({ id: m.id, title: m.title, summary: m.summary, commands: m.commands, tools: m.provides || [] })) });
+  tool({ name: 'list_commands', scope: 'core', description: 'Every slash command with its usage and summary.',
+    inputSchema: { type: 'object', properties: {} },
+    run: () => registry.list().map(c => ({ name: c.name, usage: registry.usage(c.name), summary: c.summary, skill: c.skill || 'core' })) });
+  tool({ name: 'character_list', scope: 'core', description: 'Characters in this session: id, name, role, species, source and whether they pass.',
+    inputSchema: { type: 'object', properties: {} },
+    run: () => [...characters.values()].map(c => ({ id: c.def.id, name: c.def.name, role: c.def.role, species: c.def.look.species, source: c.source, ok: check(c.def).ok })) });
+  tool({ name: 'character_get', scope: 'core', description: 'One character: its draft, the shared character definition, the game look and its build measurements.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+    run: ({ id }) => { const c = characters.get(id); if (!c) return { ok: false, errors: [{ path: 'id', msg: `no character "${id}"` }] }; const r = check(c.def); return { ok: r.ok, errors: r.errors, draft: c.def, character: toCharacter(c.def), look: toLook(c.def), metrics: r.metrics, source: c.source }; } });
+  tool({ name: 'import_package', scope: 'core', description: 'Load the characters of an exported Forge Mini package into this session and check each one.',
+    inputSchema: { type: 'object', properties: { package: { type: 'object' } }, required: ['package'] },
+    run: ({ package: pkg }) => importPackage(pkg) });
+
+  // Rebuild drafts from a package: the module's npc and dialogue records plus its worn items.
+  function importPackage(pkg) {
+    if (pkg?.format !== PACKAGE_FORMAT || !pkg.module?.records) return { ok: false, errors: [{ path: 'package', msg: 'not a Forge Mini package' }] };
+    const lines = Object.fromEntries(pkg.module.records.filter(r => r.kind === 'dialogue').map(r => [r.parent, r.data?.lines]));
+    const results = pkg.module.records.filter(r => r.kind === 'npc').map(r => {
+      const d = r.data, w = d.wardrobe || {}, col = w.colors || {}, accent = ['scarf', 'sash', 'vest', 'apron', 'poncho'].find(a => col[a]) || 'none';
+      const def = { id: r.id, name: d.identity?.name, role: d.identity?.role || 'resident', faction: d.identity?.faction?.replace(/^faction:/, '') || 'none',
+        look: { species: d.body?.species || 'human', skin: d.face?.skin, hair: d.face?.hair, hairStyle: d.face?.hairStyle ?? 0, coat: col.coat, coat2: col.coat2, trousers: col.trousers, hat: w.hat || 'none',
+          ...(col.hatColor && { hatColor: col.hatColor }), accent, ...(accent !== 'none' && { accentColor: col[accent] }), height: d.body?.height ?? 1.8, build: d.body?.build ?? 1,
+          ...Object.fromEntries(['robe', 'tails', 'pouches'].filter(k => w.parts?.[k]).map(k => [k, true])), ...Object.fromEntries(['beard', 'stern'].filter(k => d.face?.[k]).map(k => [k, true])) },
+        wardrobe: { ...Object.fromEntries(APPAREL.map(s => [s, 'none'])), ...(pkg.worn?.[r.id] || {}) }, lines: lines['npc:' + r.id] || ['...'] };
+      const c = check(def); if (c.ok) characters.set(def.id, { def, source: pkg.engine?.[r.id]?.source || 'import', metrics: c.metrics });
+      return { id: r.id, ok: c.ok, errors: c.errors };
+    });
+    return { ok: results.every(r => r.ok), results };
+  }
+  ctx.importPackage = importPackage;
+
   function exportPackage(title, provenance = {}) {
     const list = [...characters.values()], results = list.map(c => ({ c, r: check(c.def) })), bad = results.filter(x => !x.r.ok);
     if (bad.length) return { ok: false, errors: bad.map(x => ({ path: x.c.def.id, msg: x.r.errors.map(e => `${e.path} ${e.msg}`).join('; ') })) };
@@ -106,7 +141,9 @@ export function createForge({ catalog, readText, log = () => {} }) {
     const allowed = manifest.tools || [];
     const scoped = { ...ctx, prompt, manifest, callTool: (n, i) => { if (!allowed.includes(n)) throw new Error(`skill ${manifest.id} may not use ${n}`); return callTool(n, i, scopes); }, toolsFor: () => toolsFor(scopes).filter(t => allowed.includes(t.name)) };
     const mod = await importer(dir + '/' + manifest.entry);
-    const unregister = mod.activate(scoped, c => registry.register({ ...c, skill: manifest.id }));
+    // A skill may add tools of its own; they carry the skill's scope, so only that scope lists them.
+    const addTool = t => { tool({ ...t, scope: manifest.id }); allowed.includes(t.name) || allowed.push(t.name); (manifest.provides ||= []).push(t.name); };
+    const unregister = mod.activate(scoped, c => registry.register({ ...c, skill: manifest.id }), addTool);
     skills.set(manifest.id, { manifest, unregister });
     return manifest;
   }

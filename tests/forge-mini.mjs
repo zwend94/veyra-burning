@@ -17,7 +17,7 @@ let threw = ''; try { f.registry.parse('/character create x --count two'); } cat
 
 const core = await openForge({ skill: false });
 ok(!(await core.run('/help')).text.includes('/character create'), 'without the skill, character commands are absent');
-ok(core.toolsFor(['core']).every(t => !t.name.startsWith('character_')), 'core scope lists no character tools');
+ok(core.toolsFor(['core']).every(t => !['character_create', 'character_wardrobe', 'character_from_look', 'character_generate'].includes(t.name)), 'core scope lists no tools that make or change characters');
 threw = ''; try { await core.callTool('character_create', { definition: {} }, ['core']); } catch (e) { threw = e.message; } ok(/outside this scope/.test(threw), 'a tool outside the scope is refused');
 
 ok((await f.run('/asset search goggles')).hits.length > 0, '/asset search finds existing goggles');
@@ -58,4 +58,12 @@ const { validateContent } = await import('../js/content-contracts.js');
 ok(validateContent([...f.catalog.content, e.result.package.module]).ok, 'the exported module validates with the shared base content');
 r = await f.callTool('character_create', { definition: { ...def, id: 'test-five', name: 'Test Five', faction: 'nobody', look: { ...def.look, species: 'automaton' } } });
 ok(!r.ok && r.errors.some(x => x.path === 'faction'), 'a faction the shared content lacks is refused');
+// Tools for other agents: discovery, a skill's own tools, and a package round trip.
+ok(['list_skills', 'list_commands', 'character_list', 'character_get', 'import_package'].every(n => f.toolsFor(['core']).some(t => t.name === n)), 'core scope lists the discovery and session tools');
+ok(f.toolsFor(['core', 'character-designer']).some(t => t.name === 'character_generate') && !f.toolsFor(['core']).some(t => t.name === 'character_generate'), 'skill tools appear only in the skill scope');
+r = await f.callTool('character_from_look', { look: 'mara', name: 'Dessa Korm' }, ['core', 'character-designer']); ok(r.ok, 'character_from_look copies a cast look');
+const again = await openForge(), imp = await again.callTool('import_package', { package: e.result.package });
+ok(imp.ok && imp.results.length === Object.keys(e.result.package.worn).length, 'an exported package imports back and passes');
+const ex = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../forge-mini/examples/squadron-ten.package.json', import.meta.url), 'utf8'));
+ok((await again.callTool('import_package', { package: ex })).results.filter(x => x.ok).length === 10, 'the ten generated squadron characters still pass');
 process.exit(bad ? 1 : 0);
