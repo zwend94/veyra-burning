@@ -252,8 +252,9 @@ for(const id of ['s_market_halden_9_4','s_market_halden_16_3','s_market_halden_2
   check(id+' same owned UID altered for exact quote',quote.ok&&alter.f()===true&&G.credits===cr-quote.cost&&G.cargo.scrap===qty-quote.scrap&&R.equippedItem(slot).uid===uid&&R.itemQuality(garment)===quote.quality);
   check(id+' duplicate alteration refused',alter.f()===false);
   const save=S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()});
-  check(id+' Format-2 retains exact fitted garment',disk.write(1,save));RPGUI.rpgFromSave(disk.read(1).rpgx);
-  check(id+' persists same garment quality and UID',R.equippedItem(slot).uid===uid&&R.itemQuality(R.equippedItem(slot))===quote.quality);
+  check(id+' Format-2 retains exact fitted garment',disk.write(1,save));
+  const restored=S.unstow(disk.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');RPGUI.rpgFromSave(restored.rpgx);
+  check(id+' persists same garment quality and UID',R.equippedItem(slot)?.uid===uid&&R.itemQuality(R.equippedItem(slot))===quote.quality);
 }
 check('fifteen service-labelled counters preserve handle count',G.handles.length===103);
 
