@@ -282,7 +282,11 @@ check('Original Meridian charge, escape, battle and core pay once and report an 
     // actual reactor checkpoint and leave every original remaining step intact.
     reset(6,{gensOpen:true,gensDead:true},2,true);G.zone='space';G.mode='foot';G.joined=true;here='meridian';me.copy(marker().pos);
     assert.equal(M.chapter(6),'Belly of the Beast');assert.equal(M.chapter(7),'Meridian Falls');
-    M.update(.1);assert.equal(foes.filter(e=>e.alive).length,6);M.update(.1);assert.match(M.objective().text,/Plant the charge/);
+    M.update(.1);assert.equal(foes.filter(e=>e.alive).length,10);assert.ok(foes.every(e=>e.faction==='dominion'));M.update(.1);assert.match(M.objective().text,/Plant the charge/);
+    const m=marker();assert.equal(m.label,'Plant charge');assert.equal(m.pos.z,site('reactor').pos.z+7.5,'legacy fallback lies outside the pedestal');
+    const model=buildCapital('dreadnought'), [x,y,z]=model.dock.spots.reactorCharge, [rx,ry,rz]=model.dock.spots.reactor;
+    assert.equal(y,ry);assert.equal(x,rx);assert.equal(z-rz,7.5);
+    assert.ok(!model.boxes.some(b=>x+.5>b.x0&&x-.5<b.x1&&y+.1<b.y1&&y+2>b.y0&&z+.5>b.z0&&z-.5<b.z1),'authored charge position must fit the player on the actual deck');
     act('Plant charge');M.update(.1);assert.match(M.objective().text,/2500 m/);assert.equal(G.credits,0);assert.ok(!G.flags.breached);
     G.mode='fly';G.veh={pos:me,vel:V3()};here=null;
     me.copy(site('meridian').pos).add(V3(0,0,2499));M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,0);

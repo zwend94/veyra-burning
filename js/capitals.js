@@ -243,7 +243,7 @@ function buildDock(S, fy, oz, P, kind) {
     S.col(0, fy + 7.3, oz - 95, 7.6, 11.4, 7.6);
     S.cyl(0, fy + 13.4, oz - 95, 5, 3.5, 1.2, P.c, { seg: 16 });
     for (const s of [-1, 1]) for (const z of [-108, -82]) { console_(s * 15, z, 4, 2); S.bar([s * 15, fy + 0.13, oz + z], [s * 4, fy + 0.13, oz - 95 + Math.sign(z + 95) * 4], 0.22, P.c); }
-    spot('reactor', 0, -95, 0); spot('guardAct1Apprentice', 9, -80, 0);
+    spot('reactor', 0, -95, 0); spot('reactorCharge', 0, -87.5, 0); spot('guardAct1Apprentice', 9, -80, 0);
     [[-12, 26], [12, 26], [-33, -6], [33, -6], [-9, -28], [9, -28], [0, -56], [-13, -88], [13, -88], [0, -108]].forEach(([x, z], i) => spot('guard' + (i + 1), x, z, z < -75 ? Math.atan2(-x, -95 - z) : 0));
   } else if (kind === 'patience') {
     // briefing table with a hologram of the city, quartermaster counter, bunks

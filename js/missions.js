@@ -367,7 +367,7 @@ const STORY = [
         }
         return G.api.playerPos().distanceTo(reactorPos()) < 14;
       } }),
-    interact('Plant the charge on the reactor', { hot: true, zone: 'space', label: 'Plant charge', r: 4, at: () => off(reactorPos(), 0, 0, 3) }),
+    interact('Plant the charge on the reactor', { hot: true, zone: 'space', label: 'Plant charge', r: 4, at: () => copy(G.api.spot?.('reactorCharge') || off(reactorPos(), 0, 0, 7.5)) }),
     escape('Get back to your ship and put 2500 m between you and the Meridian', 90,
       () => ({ zone: 'space', pos: off(posOf('meridian'), 0, 0, 2700), label: 'Safe distance' }),
       () => flying() && G.api.playerPos().distanceTo(posOf('meridian')) >= 2500,
