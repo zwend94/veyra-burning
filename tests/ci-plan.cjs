@@ -386,3 +386,9 @@ assert.equal(portalPlan.risk,'targeted');
 for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
 for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
 assert.equal(plan(['js/interiors.js']).risk,'broad');
+
+// Dormant content inventory uses the exact registration and existing native isolation.
+for(const path of ['js/content-contracts.js','js/content-character.js','content/index.json','tools/content/inventory.mjs','tests/content-contracts.mjs']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-content-contracts')&&p.deterministic.includes('node-galactic-expansions'),path);assert.equal(p.browser.length,0,path);}
+const dormantRegistration=source.split('\n').filter(l=>l.startsWith("LIST.push(['node-content-contracts'")||l.includes("selected.some(([name]) => name === 'node-content-contracts')"));
+assert.equal(dormantRegistration.length,2);assert.ok(registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')+'\n+// unrelated edit'));

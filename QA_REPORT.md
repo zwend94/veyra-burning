@@ -43,6 +43,10 @@ The actual browser results are software Chromium desktop/emulated touch, not har
 
 These are software-rendered local results. No physical-device, hardware-GPU, full natural courier journey or hosted exact-head claim is made.
 
+## Dormant modular content contracts #706/#711 — 2027-01-02
+
+Owner frozen `#706 9e43f0a8` + stacked `#711 4c1aa089` inventory: 275 references in eight source modules, exact source keys and IDs; 21 malformed path cases and four valid cases, generator check/no drift, owner-policy/access mode exclusivity, character look conversion, galactic/dormant import guard, and native save assertions independently reported by owner. Latest `#703` World Access owns player mode; no active content loader, no boot import, no save schema change or additional planet activation. Current exact combined mandatory native gate required. Incomplete inventory: scene-sourced NPCs, other regional towns, buildings/rooms, Convergence/Long Lane chapters, blade frames, vehicles and merchants. Do not interpret registry count as implemented gameplay.
+
 ## Halden living civilization — 2027-01-01
 
 Focused implementation `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b` reconciles the reusable runtime from #671, #674 and #675 without changing roads, interiors, missions or the save schema. It adds bounded occupational and passenger behavior through the existing crowd, animation, traffic, garage, interaction and save systems.
