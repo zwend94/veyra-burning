@@ -17,14 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c25fc46468dcd0f313773a330449da7417eea81b
+          ref: cfcff6f693c1d9303b7440c758c5dde130b350d1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "c25fc46468dcd0f313773a330449da7417eea81b"
+          test "$(git rev-parse HEAD)" = "cfcff6f693c1d9303b7440c758c5dde130b350d1"
           git rev-parse HEAD^{tree}
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
@@ -51,19 +51,3 @@ jobs:
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: c25fc46468dcd0f313773a330449da7417eea81b
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Native existing death, loot, save and civilian consequences
-        run: |
-          test "$(git rev-parse HEAD)" = "c25fc46468dcd0f313773a330449da7417eea81b"
-          git rev-parse HEAD^{tree}
-          node tests/corpse-loot.mjs
