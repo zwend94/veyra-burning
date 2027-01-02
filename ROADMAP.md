@@ -1,3 +1,5 @@
+**Development MCP candidate:** Local read-only stdio server and seeded crowd-station NPC workflow under `tools/development-mcp`, with an opt-in runtime adapter and separate preview; registry inspection uses the existing modular content contracts and default operations are L0, with an optional in-memory L1 bridge to the separately drafted Forge Mini factory. Rich appearance, persistent integration and visual acceptance remain open. See its README.
+
 ## Owner Policy — January 1, 2027
 
 The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. All agents must consult this directive before planning or implementation.
