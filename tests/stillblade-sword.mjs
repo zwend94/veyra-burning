@@ -17,6 +17,9 @@ assert.equal(model.parent,parent);assert.equal(model.userData.asset,FORGED_STILL
 assert.equal(reveal.tick(REVEAL_SECONDS*.5),false);assert.equal(reveal.ready,false);
 assert.equal(reveal.tick(REVEAL_SECONDS*.5),true);assert.equal(reveal.ready,true);
 const parts=g=>{const map=new Map();g.traverse(o=>{if(o.userData?.stillbladePart)map.set(o.userData.stillbladePart,o);});return map;};
+model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model);
+assert.ok(bounds.min.y>=2.83&&bounds.min.y<2.94&&bounds.max.y>3.35,'hilt seated on plinth and visible diagonal '+JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray()}));
+assert.ok(bounds.min.x>3.5&&bounds.max.x<6.5&&bounds.min.z>-10.9&&bounds.max.z<-9.1,'sword stays within actual plinth footprint');
 const plinth=parts(model);assert.equal(plinth.size,5);
 const blade=plinth.get('Beveled blade and fuller');assert.equal(blade.material.isMeshStandardMaterial,true);assert.ok(blade.material.metalness>.7&&blade.material.envMapIntensity>1);
 assert.equal(blade.material.roughnessMap.image.width,64);assert.equal(blade.material.roughnessMap.image.height,64);

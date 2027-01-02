@@ -18,10 +18,10 @@ export function finishEcho(flags,i){
 export function mountStillbladeReveal(parent,point){
   const model=makeForgedStillblade({color:0x39ff14});
   model.name='Hollow Stillblade reveal';model.position.copy(point);
-  // Display across the wide plinth, just in front of its cyan strip, with
-  // the broad steel face inclined toward the normal nave approach.
-  model.position.y+=.12;model.position.x-=.48;model.position.z+=.24;
-  model.rotation.set(0,Math.PI/2,Math.PI/2+.28,'YXZ');parent.add(model);
+  // Ceremonial diagonal: the hilt rests just above the wide plinth, the
+  // point rises visibly across it, and the broad steel faces the nave.
+  model.position.y+=.135;model.position.x-=.44;model.position.z+=.28;
+  model.rotation.set(-.57,Math.PI/2,Math.PI/2+.36,'YXZ');parent.add(model);
   let elapsed=0,removed=false;
   const render=()=>{
     const t=Math.min(1,elapsed/REVEAL_SECONDS),smooth=t*t*(3-2*t);
