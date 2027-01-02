@@ -1,0 +1,88 @@
+name: Review only - Matched Halden budget attribution
+on:
+  push:
+    branches: [dot/review-marsh-halden-attribution-708]
+permissions:
+  contents: read
+jobs:
+  profile:
+    name: Halden phone ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            ref: ecf5c9181999091a3889ac2506eacc62c2b3e57e
+          - label: marsh
+            ref: 43ee3340c0789b47338b773374f2620850d86ec6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then ./node_modules/.bin/playwright install-deps chromium; else ./node_modules/.bin/playwright install --with-deps chromium; fi
+      - name: Matched initial Halden profile
+        run: |
+          git log -1 --format='%H %T'
+          cat > tests/marsh-halden-budget-review.cjs <<'EOF'
+          // Exact initial Halden phone camera from tests/budget.cjs, with read-only draw attribution.
+          const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
+          process.env.VB_BUDGET_PROFILE='halden';
+          const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly, profile]) => {
+            const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') G.mode = 'foot';
+            await VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
+            const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned);
+            const eye = new V(o.x + off[0], o.y + off[1], o.z + off[2]), look = new V(o.x + at[0], o.y + at[1], o.z + at[2]);
+            if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
+            env.t = t; VB.step(1 / 60);
+            if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V(), .1); }
+            // Opt-in (VB_BUDGET_PROFILE=<place>): who the draws belong to. It counts the renderer's own increments for the same frame, changes nothing and relaxes nothing.
+            const direct = renderer.renderBufferDirect, owners = new Map();
+            if (profile) {
+              const tags = new Map(G.places.filter(q => q.group).map(q => [q.group, 'place:' + q.id]));
+              for (const [id, n] of Object.entries(G.npcs)) if (n.group) tags.set(n.group, 'npc:' + id);
+              renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+                const before = renderer.info.render.calls, r = direct.call(this, camera, scene, geometry, material, object, group), n = renderer.info.render.calls - before;
+                if (n > 0) { let owner = 'scene'; for (let q = object; q; q = q.parent) if (tags.has(q)) { owner = tags.get(q); break; } const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type].join(' | '); owners.set(k, (owners.get(k) || 0) + n); }
+                return r;
+              };
+            }
+            try { VB.draw(); } finally { renderer.renderBufferDirect = direct; }
+            const marsh=G.npcs.marsh, resources=(await import('/js/asset-library.js')).assetResources();
+            const actor=marsh?{visible:marsh.group.visible,active:marsh.group.userData.figure?.active??false,asset:marsh.group.userData.figure?.asset??null,distance:marsh.pos.distanceTo(cam.position),draws:[...owners].filter(([k])=>k.includes('npc:marsh'))}:null;
+            return { actor,resources, draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, ...(profile && { owners: [...owners].sort((a, b) => b[1] - a[1]).slice(0, 40) }) }; // null: this browser reports no heap
+          }, [place, t, off, at, fly, !!process.env.VB_BUDGET_PROFILE && process.env.VB_BUDGET_PROFILE === place]);
+          
+          
+          (async()=>{const results=[];for(let i=0;i<3;i++){
+           const [b,p]=await open({w:844,h:390,touch:true});
+           try {
+            await p.startHalden();await p.waitForTimeout(400);
+            assert.equal(await p.evaluate(()=>VB.G.quality),0);
+            const result=await view(p,'halden',.04,[40,5,45],[-20,6,-20],false);
+            results.push(result);console.log('HALDEN_SAMPLE '+JSON.stringify({i,...result}));
+           }finally{await b.close()}
+          }
+          const failures=results.filter(r=>r.draws>210||r.ktris>1460||r.geometries>550||r.textures>85||r.heapMB!==null&&r.heapMB>260);
+          console.log('HALDEN_SUMMARY '+JSON.stringify({draws:results.map(r=>r.draws),marsh:results.map(r=>r.actor),failures:failures.length}));
+          assert.equal(failures.length,0,'unchanged phone Halden budget');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          
+          EOF
+          node tests/marsh-halden-budget-review.cjs
+          git diff --exit-code -- tests/baseline.json
