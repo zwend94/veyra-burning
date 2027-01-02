@@ -33,12 +33,28 @@ require('./lib.cjs').run(async p => {
     let t = 0; while (t < 40 && foes.some(e => e.alive)) { const e = foes.find(e => e.alive); P.hp = 100; const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); B.mouse(2, true); B.mouse(0, er < .05); B.sim(.1); t += .1; await new Promise(r => setTimeout(r)); }
     B.mouse(0, false); B.mouse(2, false); const shot = foes.filter(e => !e.alive).length;
     const more = G.api.spawnTroops('thug', 'pirate', Array.from({ length: 40 }, (_, i) => ({ x: at.x + i % 8, y: at.y, z: at.z + (i / 8 | 0) })));
-    for (const e of more) { delete G.cargo.scrap; e.hit(9999, P); if (G.cargo.scrap) window.dropped = (window.dropped || 0) + 1; }
+    const C=await import('/js/corpse-loot.js'), originalChoose=VB.ui.choose, originalPos=P.pos.clone();
+    let dropped=0,autoGranted=0,dialog=null,claimed=0;
+    // Same 40 actual deaths, same material probability bound. Native option
+    // callback probe avoids forty duplicate UI animations; the dedicated corpse
+    // browser test separately uses ordinary desktop/touch controls.
+    VB.ui.choose=o=>{dialog=o;};
+    try{
+      for(const e of more){
+        delete G.cargo.scrap;e.hit(9999,P);if(G.cargo.scrap)autoGranted++;
+        const body=C.corpseBodies().find(b=>b.entity===e);
+        if(!body?.handle)continue;
+        P.pos.copy(body.handle.pos);dialog=null;body.handle.f();
+        const take=dialog?.opts.find(o=>o.t==='Take all');if(take){take.f();claimed++;}
+        if(G.cargo.scrap)dropped++;
+      }
+    }finally{VB.ui.choose=originalChoose;P.pos.copy(originalPos);}
     for (const e of foes) if (e.alive) e.hit(9999, P);
-    return { shot, dropped: window.dropped || 0, standing: G.rpg.standing.syndicate, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | ') };
+    return { shot, dropped, autoGranted, claimed, standing: G.rpg.standing.syndicate, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | ') };
   });
   p.ok(fight.shot > 0, `${fight.shot} of 3 thugs shot dead with the mouse`);
-  p.ok(fight.dropped > 0 && fight.dropped < 30, `${fight.dropped} of 40 thugs left scrap`);
+  p.ok(fight.autoGranted===0,'none of 40 actual ground deaths automatically added scrap');
+  p.ok(fight.claimed>0&&fight.dropped > 0 && fight.dropped < 30, `${fight.dropped} of 40 actual corpses yielded scrap through their interaction; ${fight.claimed} nonempty corpses searched`);
   p.ok(fight.standing < 0, 'killing thugs costs standing with the syndicate');
   const gear = await p.evaluate(() => { VB.G.cargo = {}; const n = VB.G.rpg.inventory.length; for (let i = 0; i < 80 && VB.G.rpg.inventory.length === n; i++) R.lootKill({ type: 'halberd', kind: 'ship' }); const got = VB.G.rpg.inventory.length > n; for (let i = 0; i < 400; i++) R.lootKill({ type: 'bulwark', kind: 'troop' }); return { got, hold: 12 - R.cargoRoom(), inv: VB.G.rpg.inventory.length }; });
   p.ok(gear.got, 'enemies can leave gear');
@@ -184,7 +200,7 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(stance.ok,'ordinary walk onto the authored safe listening stance '+JSON.stringify(stance));
   if(!stance.ok)throw new Error('Actual bowl stance could not be reached');
-  const pre=await p.evaluate(()=>({credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:VB.G.rpg.xp,chapterXp:R.XP.chapter}));
+  const pre=await p.evaluate(async()=>{const {startingCreditsPreference}=await import('/js/starting-credits.js');return {credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:VB.G.rpg.xp,chapterXp:R.XP.chapter,starting:startingCreditsPreference(VB.G.startingCredits),pending:VB.G.flags.startingCreditsGrant?.pending===true};});
   const push=await p.evaluate(async()=>{
    const {G,P}=VB,mk=B.mk();if(!mk||!G.flags.hush)return {ok:false,reason:'missing bowl marker or Hush'};
    for(let i=0;i<8;i++){const dx=mk.pos.x-P.pos.x,dz=mk.pos.z-P.pos.z,target=Math.atan2(-dx,-dz),yaw=Math.atan2(Math.sin(target-P.camYaw),Math.cos(target-P.camYaw));B.look(-yaw/(.0022*G.sens),0);B.sim(.1);if(Math.abs(yaw)<.13)break;}
@@ -199,13 +215,13 @@ require('./lib.cjs').run(async p => {
    if(near.length)return {ok:false,reason:'civilian still in actual Push cone',near};
    const harmBefore=G.rpg.stats['align.harm']||0;
    B.tap('KeyF');B.sim(.2);
-   return {harmBefore,harmAfter:G.rpg.stats['align.harm']||0,ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0};
+   return {harmBefore,harmAfter:G.rpg.stats['align.harm']||0,ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0,startingGrant:G.flags.startingCreditsGrant};
   });
   const earned=await state(),newGear=push.gear?.filter(id=>!pre.gear.includes(id))||[];
   p.ok(earned.standing.traders > a0.standing.traders && earned.inv.length > a0.inv.length, 'finishing chapter 1 moved standing and left gear');
-  p.ok(push.ok&&push.awake===1&&push.harmAfter===push.harmBefore&&push.traders===pre.traders+4&&push.credits===pre.credits+400&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical chapter payout, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
-  await p.evaluate(()=>B.sim(.5));const repeated=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid)}));
-  p.ok(repeated.story===1&&repeated.credits===push.credits&&repeated.traders===push.traders&&JSON.stringify(repeated.gear)===JSON.stringify(push.gear),'completed delivery is not paid again on later ticks');
+  p.ok(push.ok&&push.awake===1&&push.harmAfter===push.harmBefore&&push.traders===pre.traders+4&&pre.pending&&push.startingGrant?.amount===pre.starting&&push.startingGrant?.pending!==true&&push.credits===pre.credits+400+pre.starting&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical separate chapter payout and configured one-time starting credits, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
+  await p.evaluate(()=>B.sim(.5));const repeated=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),startingGrant:VB.G.flags.startingCreditsGrant}));
+  p.ok(repeated.story===1&&repeated.credits===push.credits&&repeated.traders===push.traders&&JSON.stringify(repeated.gear)===JSON.stringify(push.gear)&&repeated.startingGrant?.amount===push.startingGrant?.amount,'completed delivery is not paid again on later ticks');
 
   // ---- cruelty and kindness in the street
   const person = i => p.evaluate(i => { VB.missions.crowdTalk({ name: 'Tester ' + i, species: 'human', job: 'docker', place: 'halden' }); }, i);

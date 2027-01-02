@@ -9,7 +9,9 @@ import { roots, moveBody } from './world.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { bump, CODEX, unlock } from './journal.js';
-import { addXp } from './rpg.js';
+import { addXp, rollCorpseLoot } from './rpg.js';
+import { attachCorpse, savedCorpse, retireCorpse } from './corpse-loot.js';
+import { corpseKey } from './corpse-loot-state.js';
 import { updatePlanetaryWildlife } from './planetary-wildlife.js';
 
 // Where they live. The sealed interiors are `under` places too, so the list is explicit.
@@ -77,14 +79,20 @@ function makeHound(den, S) {
   const p = V3(den[0], den[1], den[2]);
   const e = { id: 'hound' + Math.random().toString(36).slice(2, 7), kind: 'beast', type: 'drainhound', faction: 'wild', angry: true, name: 'Drain-hound', pos: V3(p.x, p.y + .6, p.z), b: { p: p.clone(), v: V3(), w: .4, h: .9, ground: true }, vel: null, r: .8, hull: 55, hullMax: 55, shield: 0, alive: true, group: g, zone: 'city',
     den: p.clone(), yaw: Math.random() * 6.28, st: 'rest', t: 0, bites: 0, cd: 0, grow: 0, S };
-  e.vel = e.b.v; e.update = houndAI;
+  e.vel = e.b.v; e.update = houndAI; e.corpseKey=corpseKey('hound',S.pl.id,S.dens.indexOf(den));
   e.hit = (dmg, own) => {
     if (!e.alive || !(dmg > 0)) return; e.hull -= dmg; e.flash = .12; audio.sfx('hurt', { vol: .3, pitch: .6 });
     if (own === G.player && e.st !== 'flee') e.st = 'charge';
-    if (e.hull <= 0) { e.alive = false; if (own === G.player) { addXp(14, 'beast'); bump('beastKills'); ui.toast('Drain-hound down  +14 xp', 'good'); } }
+    if (e.hull <= 0) { e.alive = false; if (own === G.player) { addXp(14, 'beast'); bump('beastKills'); ui.toast('Drain-hound down  +14 xp', 'good'); const body=attachCorpse(e,()=>rollCorpseLoot(e),e.corpseKey);if(body?.key)G.api?.save?.(); } }
     else if (e.hull < e.hullMax * .3 && e.st !== 'flee') e.st = 'flee';
   };
-  g.position.copy(p); g.rotation.y = e.yaw; roots.city.add(g); G.ents.push(e); return e;
+  g.position.copy(p); g.rotation.y = e.yaw; roots.city.add(g); G.ents.push(e);
+  const prior=savedCorpse(e.corpseKey);
+  if(prior?.type==='drainhound'&&prior.zone==='city'&&!prior.unreachable&&prior.drops.length){
+    e.alive=false;e.b.ground=prior.grounded!==false;e.b.p.set(...prior.pos);e.pos.copy(e.b.p).add(V3(0,.6,0));g.position.copy(e.b.p);e.yaw=prior.yaw;g.rotation.y=e.yaw;
+    attachCorpse(e,()=>[],e.corpseKey,{restoring:true});
+  }
+  return e;
 }
 
 function face(e, x, z, rate, dt) { const want = Math.atan2(x - e.b.p.x, z - e.b.p.z); let d = want - e.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); e.yaw += clamp(d, -rate * dt, rate * dt); }
@@ -112,7 +120,7 @@ const hot = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xaa3
 
 function leave() { // hounds go with the place they guard: they are made fresh, with full health, each visit
   if (!cur) return; cur.group.visible = false;
-  for (const e of cur.hounds) { e.alive = false; e.group.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); }
+  for (const e of cur.hounds) { retireCorpse(e); e.alive = false; e.group.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); }
   cur.hounds = []; cur = null;
 }
 function enter(pl) {
