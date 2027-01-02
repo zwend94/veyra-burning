@@ -43,7 +43,9 @@ function read(scene) {
   tris.forEach((t, i) => { const a = panels[find(i)]; for (let k = 0; k < 3; k++) a[k] += t.rgb[k] * t.area; a[3] += t.area; });
   let sum = 0, count = 0;
   tris.forEach((t, i) => { const a = panels[find(i)]; if (a[3]) t.rgb = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; if (t.surf) { sum += t.rgb[0] + t.rgb[1] + t.rgb[2]; count += 3; } });
-  return { tris, mean: Math.max(.02, sum / count) };
+  const at = new Float32Array(tris.length * 9), rgb = new Float32Array(tris.length * 3), surf = new Uint8Array(tris.length);
+  tris.forEach((t, i) => { at.set(t.at, i * 9); rgb.set(t.rgb, i * 3); surf[i] = t.surf; });
+  return { at, rgb, surf, count: tris.length, mean: Math.max(.02, sum / count) };
 }
 
 // ------------------------------------------------------------ one copy on a wall
@@ -53,14 +55,18 @@ const tint = new THREE.Color(), out = new THREE.Color();
 // (u, y): middle of its foot on wall g. o: where its back stands. size: [width, height, depth], each kept when left out.
 // col: the district colour it is painted towards, by k. light: the colour of its lamp glass.
 function copy(lit, glow, model, g, u, y, { o = 0, size = [], lay = 'flat', col = 0x808080, k = .7, light = 0xffc890, surf } = {}) {
-  const turn = LAY[lay], pts = model.tris.map(t => [0, 3, 6].map(i => turn(t.at[i], t.at[i + 1], t.at[i + 2]))), lo = [0, 1, 2].map(i => Math.min(...pts.flat().map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.flat().map(p => p[i])));
+  const turn = LAY[lay], pts = Array.from({ length: model.count }, (_, t) => {
+    const at = t * 9;
+    return [0, 3, 6].map(i => turn(model.at[at + i], model.at[at + i + 1], model.at[at + i + 2]));
+  }), lo = [0, 1, 2].map(i => Math.min(...pts.flat().map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.flat().map(p => p[i])));
   const s = [0, 1, 2].map(i => size[i] ? size[i] / (hi[i] - lo[i]) : 1), mid = (lo[0] + hi[0]) / 2;
-  model.tris.forEach((t, i) => {
+  for (let i = 0; i < model.count; i++) {
     const face = pts[i].map(p => g.at(u + (p[0] - mid) * s[0], y + (p[1] - lo[1]) * s[1], o + (p[2] - lo[2]) * s[2]));
-    if (!t.surf) return glow.face(face, light, 0, 1.2);
-    const tone = Math.min(1.8, Math.max(.35, (t.rgb[0] + t.rgb[1] + t.rgb[2]) / 3 / model.mean)); tint.set(col).multiplyScalar(tone);
-    lit.face(face, out.setRGB(...t.rgb, THREE.LinearSRGBColorSpace).lerp(tint, k), surf || t.surf);
-  });
+    if (!model.surf[i]) { glow.face(face, light, 0, 1.2); continue; }
+    const r = i * 3, rgb = model.rgb;
+    const tone = Math.min(1.8, Math.max(.35, (rgb[r] + rgb[r + 1] + rgb[r + 2]) / 3 / model.mean)); tint.set(col).multiplyScalar(tone);
+    lit.face(face, out.setRGB(rgb[r], rgb[r + 1], rgb[r + 2], THREE.LinearSRGBColorSpace).lerp(tint, k), surf || model.surf[i]);
+  }
 }
 
 // ------------------------------------------------------------ where they go
@@ -129,6 +135,19 @@ const PLACES = {
     part('wall-aircon', wall(1), 1.6, 3.3, { size: [1.3, 1.36, .5], col: 0xd8d4c4, k: .6 }); if (fine) part('wall-cabinet', wall(3), -1.6, 0, { size: [1.2, 1.5], o: -.14, col: 0x2f8f8a });
   }, hangar(m, { part, wall, fine }) {
     const g = wall(1); part('wall-cabinet', g, -2.9, 0, { size: [1.2, 1.5], o: -.14, col: 0xd9861f }); if (fine) part('wall-lamp', g, -2.9, 3.1, { size: [.34, .54, .18], col: 0x5a666e, light: 0xffd9a0 });
+  } },
+
+  // Halden Terrace: warm port shutters, aircon units, utility cabinets and brass-hooded wall lamps
+  halden: { tower(m, { part, faces, R, fine }) {
+    const rust = 0x8a4a28, teal = 0x2b6e73, street = faces.filter(g => !g.upper), first = Math.floor(R() * 4), kind = R();
+    street.forEach((g, i) => {
+      const main = i === first, free = windows(g, R, m), wide = g.pitch * .45, side = R() < .5 ? -1 : 1, beside = R() < .5 ? -1 : 1;
+      if (fine || main) { const w = free.shift(); if (w) part('wall-shutter-small', g, w.u, w.y + .2, { size: [wide + .3, 2.05, .2], o: .09, col: i & 1 ? teal : rust }); }
+      if (main || fine && i === (first + 2) % 4) part('wall-shutter', g, g.door + side * 5, 1.2, { size: [3.3, 2.15, .2], o: .09, col: 0x5a4a40 });
+      if (!main || !fine && i & 1) return;
+      if (kind < .5) { const w = free.shift(); if (w) part('wall-aircon', g, w.u, w.y - 1.14, { size: [1.15, 1.12, .5], col: 0x9c8c78, k: .6 }); }
+      else part('wall-lamp', g, g.door + beside * 2.75, 2.35, { size: [.4, .62, .2], col: rust, light: 0xffb45e });
+    });
   } },
 
   // caged lamps down the yard side of the outer wall and on the ends of the cell blocks

@@ -6,6 +6,7 @@ import { zoneRoot, addProvider, solid, groundAt } from './world.js';
 import { addDisplay, updateLiveDisplays, clearLiveDisplays } from './live-displays.js';
 import { hangarPage, marketPage, jobsPage, noticesPage, shopPage, trafficPage, orbitPorts, waysPage } from './display-pages.js';
 import { merchants } from './merchants.js';
+import { signMesh } from './urban.js';
 
 let model = null, ship = () => null, open = null;
 const jobs = pl => jobsPage(model?.(), pl), shops = pl => merchants().filter(m => m.place === pl.id && (m.zone ?? 'city') === pl.zone && !m.hidden).slice(0, 2).map(m => shopPage(m.id));
@@ -29,7 +30,26 @@ function fixed() {
 // ---------------------------------------------------------------- the public board
 // Two posts, a hood and two glasses back to back. Only the one nearest the visitor is built.
 const NEAR = 95, W = 2.5, H = 1.34;
-function stand(tone = 0x3a434c) { const k = new Kit(), o = { flat: true }; for (const s of [-1, 1]) { k.box(s * 1.42, 1.35, 0, .14, 2.7, .2, tone, o); k.box(s * 1.42, .08, 0, .5, .16, .8, 0x23282e, o); } k.box(0, 1.72, 0, 2.7, 1.5, .16, 0x1c2127, o); k.box(0, 2.62, 0, 3.1, .12, .62, tone, o); k.box(0, .88, 0, 2.7, .1, .3, tone, o); k.box(0, 2.52, 0, 2.5, .05, .4, 0xfff0d0, { glow: 1.1 }); return k.build({ compact: true, cast: false }); }
+function stand(tone=0x3a434c) {
+  const k=new Kit(),o={flat:true};
+  for(const s of [-1,1]){
+    k.box(s*1.42,1.35,0,.14,2.7,.2,tone,o);
+    k.box(s*1.42,.08,0,.5,.16,.8,0x23282e,o);
+  }
+  k.box(0,1.72,0,2.7,1.5,.16,0x1c2127,o);
+  k.box(0,2.62,0,3.1,.12,.62,tone,o);
+  k.box(0,.88,0,2.7,.1,.3,tone,o);
+  k.box(0,2.52,0,2.5,.05,.4,0xfff0d0,{glow:1.1});
+  return k.build({compact:true,cast:false});
+}
+// A truthful static identifier on both faces, visible while atlas cells are
+// reserved for closer screens. The actual live page is fractionally forward
+// and covers the identifier when active; no fabricated prices or data bars.
+function haldenBoardStandby(group){
+  const text=signMesh({signs:[['HALDEN PUBLIC BOARD','#ffd27a']]},[1,-1].map(s=>({cell:0,w:2.5,h:.62,x:0,y:1.72,z:s*.086,yaw:s>0?0:Math.PI})));
+  text.name='Halden public board standby';group.add(text);
+  return ()=>{text.removeFromParent();text.geometry.dispose();text.material.map.dispose();text.material.dispose();};
+}
 export function boardSpot(pl, handles = G.handles || []) {
   const s = pl.spots?.spawn; if (!s || pl.floor && !pl.pads?.length) return null; const base = groundAt(s.x, s.y + 1.2, s.z); if (!Number.isFinite(base) || Math.abs(base - s.y) > 1.5) return null;
   for (let r = 7; r <= 20; r += 1.5) for (let k = 0, n = Math.ceil(r * 1.6); k < n; k++) {
@@ -42,14 +62,15 @@ export function boardSpot(pl, handles = G.handles || []) {
   return null;
 }
 const spots = new Map(); let up = null, probe = 0;
-function drop() { if (!up) return; for (const d of up.glass) d.remove(); up.handle.remove(); up.clear(); up.group.removeFromParent(); up.group.traverse(m => m.geometry?.dispose()); up = null; }
+function drop() { if (!up) return; for (const d of up.glass) d.remove(); up.handle.remove(); up.clear(); up.dropStandby?.(); up.group.removeFromParent(); up.group.traverse(m => m.geometry?.dispose()); up = null; }
 function raise(pl, at) {
   const group = stand(), face = s => V3(at.x + Math.sin(at.yaw) * .1 * s, at.y + 1.72, at.z + Math.cos(at.yaw) * .1 * s); group.position.set(at.x, at.y, at.z); group.rotation.y = at.yaw; group.name = 'public board'; zoneRoot(pl.zone).add(group);
+  const dropStandby = pl.id === 'halden' ? haldenBoardStandby(group) : null;
   const glass = [1, -1].map(s => addDisplay({ id: `board:${pl.zone}:${pl.id}:${s}`, zone: pl.zone, pos: face(s), yaw: at.yaw + (s < 0 ? Math.PI : 0), w: W, h: H, pages: () => { const p = publicPages(pl); return s > 0 ? p : [...p.slice(1), p[0]]; } }));
   const c = Math.abs(Math.cos(at.yaw)), q = Math.abs(Math.sin(at.yaw)), hx = 1.5 * c + .2 * q, hz = 1.5 * q + .2 * c, box = { x0: at.x - hx, x1: at.x + hx, y0: at.y, y1: at.y + 2.6, z0: at.z - hz, z1: at.z + hz, noland: true };
   const clear = addProvider(pl.zone, (x, z, r, out) => { if (Math.abs(x - at.x) < r + 2 && Math.abs(z - at.z) < r + 2) out.push(box); });
   const handle = G.api.interact({ zone: pl.zone, pos: V3(at.x, at.y + 1, at.z), r: 2.9, footOnly: true, kind: 'board', label: 'Read the public board', f: () => open?.() });
-  up = { pl, group, glass, clear, handle };
+  up = { pl, group, glass, clear, handle, dropStandby };
 }
 export function updateWorldScreens(dt, eye, { onFoot, quiet, aboard = null }) {
   const active = !quiet; updateLiveDisplays(dt, aboard ? aboard.eye : eye, aboard ? {active, zone:aboard.zone, parent:aboard.parent} : {active});

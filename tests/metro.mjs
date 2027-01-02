@@ -247,7 +247,11 @@ for(const id of ['metro-transit-platform','metro-sidewalk-service','metro-civic-
  const [rows,{assetResources}]=await Promise.all([imp('asset-library.js').then(m=>m.assetManifest()),imp('asset-library.js')]),cost=id=>rows.find(a=>a.id===id).triangles;
  const models=ids=>ids.reduce((n,id)=>n+cost(landmarkModel(id))*P.parts.filter(p=>p.slot===id&&p.at).length,0);
  const shrunk=()=>{let n=0;W.roots.city.getObjectByName('dominion-quarter').traverse(o=>{if(o.isInstancedMesh)for(let i=0;i<o.count;i++)if(o.instanceMatrix.array[i*16+5]===0)n++;});return n;};
- const settle=async(eye,q)=>{let was='';for(let i=0,same=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles]);same=key===was?same+1:0;was=key;}return M.metroStats();};
+ // A stable set of drawn slots alone is not settled: an asynchronous detail
+ // acquisition can have a live lease before its group is attached. Wait for
+ // real resource quiescence within the original bounded loop, as in the
+ // vendor-detail witness above. Every lease/triangle/eviction assertion stays.
+ const settle=async(eye,q)=>{let was='',same=0;for(let i=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),r=assetResources(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles,r.loading,r.queued,r.leases]);same=key===was&&r.loading===0&&r.queued===0?same+1:0;was=key;}assert.ok(same>=8,'metro detail loading and lease state settled within bound');return M.metroStats();};
  report.detail=[];
  for(const quality of [1,2])for(const p of P.parts.filter(p=>['metro-corner-storefront','transit-stop','cargo-crate'].includes(p.slot)&&p.at&&!(p.slot==='cargo-crate'&&P.parts.find(q=>q.slot===p.slot&&q.at)!==p))){
   const slot=p.slot,eye=V3(...p.at).add(V3(0,2,0)),away=eye.clone().add(V3(0,70,0)),cap=quality===1?45000:90000;

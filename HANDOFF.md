@@ -11,7 +11,7 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 
 Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
 
-Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transport routes but failed unchanged Halden draw budgets (236/210 phone, 242/225 desktop). Matched draw ownership identified the existing visible stall keeper; the narrow correction reuses #667 exact rigid color and shadow batching and correctly refreshes moving instance bounds. Native pose/shadow equality and release pass. See [QA evidence](QA_REPORT.md#halden-living-civilization--2027-01-01). Next: combined actual desktop/touch, unchanged budgets and exact required validation on the reconciled candidate; release coordination owns merge. No physical-device or production claim.
+Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transport routes but failed unchanged Halden draw budgets (236/210 phone, 242/225 desktop). Matched draw ownership identified the existing visible stall keeper; the narrow correction reuses #667 exact rigid color and shadow batching and correctly refreshes moving instance bounds. Native pose/shadow equality and release pass. Corrected 1f290cfa passed the unchanged Low phone budget (200/210 Halden), desktop/touch civilian, activity and commerce, and actual desktop Concord/metro route. Latest combined #693 visual is preserved; its required and affected actual checks remain pending. See [QA evidence](QA_REPORT.md#halden-living-civilization--2027-01-01). Next: combined actual desktop/touch, unchanged budgets and exact required validation on the reconciled candidate; release coordination owns merge. No physical-device or production claim.
 
 #688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
@@ -21,9 +21,13 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Halden Terrace visual work, 2027-01-01
+
+Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
-Not merged or deployed. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. Hosted Integration/Acceptance and physical-device checks remain open. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
+Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
 
 ## Moving banners and machinery, 2027-01-01
 
