@@ -80,7 +80,15 @@ const phone=process.argv[2]==='phone';
   await page.sim(.15);assert.doesNotMatch(await page.locator('.prompt').innerText(),/Talk to Nera/);
   if(phone){const use=page.locator('#touch [data-act="act"]');if(await use.isVisible())await use.tap();}else await page.keyboard.press('KeyE');
   await page.sim(.2);const ordinaryAfter=await page.evaluate(()=>({flags:JSON.stringify(VB.G.flags),credits:VB.G.credits,story:VB.G.story,open:VB.ui.isOpen()}));
-  assert.deepEqual(ordinaryAfter,{flags:near.flags,credits:near.credits,story:near.story,open:false},'ordinary action cannot touch visual-only station or create campaign state');
+  // The engine advances its ordinary economy timer on every simulation step.
+  // Prove exactly the expected 0.35s elapsed (not a dev interaction) and retain
+  // the strict equality of all other campaign/economy data.
+  const expectedFlags=JSON.parse(near.flags),actualFlags=JSON.parse(ordinaryAfter.flags);
+  assert.ok(Math.abs(actualFlags.econ.clock-expectedFlags.econ.clock-.35)<1e-8,'ordinary economy clock advances only elapsed simulation');
+  assert.ok(Math.abs(actualFlags.econ.next-expectedFlags.econ.next+.35)<1e-8,'ordinary economy countdown advances only elapsed simulation');
+  expectedFlags.econ.clock=actualFlags.econ.clock;expectedFlags.econ.next=actualFlags.econ.next;
+  assert.deepEqual(actualFlags,expectedFlags,'no other campaign/economy flags changed');
+  assert.deepEqual({credits:ordinaryAfter.credits,story:ordinaryAfter.story,open:ordinaryAfter.open},{credits:near.credits,story:near.story,open:false},'ordinary action cannot touch visual-only station or create campaign state');
   await page.evaluate(async()=>{await VB.spawnAt('glass','city');});await page.settleScene();
   const stale=await page.evaluate(async()=>{const c=await import('/js/crowd.js'),a=await import('/js/development-npc.js'),t=window.devTest;c.updateCrowd(VB.P.pos,0);VB.draw();let rejected=false;try{a.placeDevelopmentNpc(t.place,t.definition)}catch{rejected=true}return {active:t.handle.active,removed:!t.place.people.includes(t.handle.person),current:c.active?.id,own:t.place.id,rejected};});
   assert.equal(stale.active,false);assert.equal(stale.removed,true);assert.notEqual(stale.current,stale.own);assert.equal(stale.rejected,true);
