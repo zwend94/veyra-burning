@@ -390,6 +390,8 @@ function touchHud(foot, bladed, hush) {
   cls(document.body, 'memory-kit', memoryKit(G)); // the opening keeps Push and Pull out of More
   if (!o.tpow) return;
   txt(o.aimLabel, bladed ? 'Block' : 'Aim');
+  const gestureOn=!!(foot&&bladed&&!G.prologueActive&&G.player?.alive===true);
+  show(o.bladeGesture,gestureOn);cls(document.body,'blade-gesture-on',gestureOn);
   if(o.groundSlots&&o.groundSlotChoice!==G.player?.weapon){
     o.groundSlotChoice=G.player?.weapon;
     o.groundSlots.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===o.groundSlotChoice)));
@@ -1137,6 +1139,9 @@ function buildTouch() {
     const b=add('w'+(i+1),String(i+1));b.dataset.weaponSlot=String(i+1);
     b.setAttribute('aria-label',`Weapon slot ${i+1}: ${name}`);b.setAttribute('aria-pressed','false');return b;
   });
+  H.bladeGesture=$('button','tb blade-gesture',t);H.bladeGesture.type='button';H.bladeGesture.id='tl-blade-gesture';
+  H.bladeGesture.setAttribute('aria-label','Stillblade: swipe to strike, hold to block');
+  $('span','',H.bladeGesture,'Swipe strike');$('small','',H.bladeGesture,'Hold block');show(H.bladeGesture,false);
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
   // Existing desktop/gamepad charge action, exposed through the same touch
