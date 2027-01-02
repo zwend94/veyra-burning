@@ -27,11 +27,11 @@ const amount = zero ? 0 : custom ? 1234567 : 10000000;
   const start=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,grant:VB.G.flags.startingCreditsGrant,pref:VB.G.startingCredits}));
   assert.equal(start.story,0);assert.deepEqual(start.grant,{pending:true});assert.equal(start.pref,amount);assert.equal(start.credits,0,'no award before tutorial');console.log('PASS actual fresh campaign pre-award',JSON.stringify(start));
   for(const f of ['bot.js',...(phone?['touchbot.js']:[]),'pilot.js']){await p.addScriptTag({path:path.join(__dirname,f)});if(f==='bot.js')await p.waitForFunction(()=>window.B?.inp);}
-  const result=await p.evaluate(async()=>{const L=await PILOT;const r=await L.play(1,400000,1500);const {rpgState}=await import('/js/rpg.js');return {done:r.done,now:r.now,t:r.t,story:VB.G.story,credits:VB.G.credits,grant:VB.G.flags.startingCreditsGrant,first:VB.G.flags.convergence?.first,paid:rpgState().stats['cr.starting-credits']||0};});
-  console.log('TUTORIAL',JSON.stringify(result));assert.ok(result.done,JSON.stringify(result.now));assert.equal(result.story,1);assert.equal(result.first,true);assert.deepEqual(result.grant,{amount});assert.equal(result.paid,amount);assert.ok(result.credits>=amount+400,'ordinary chapter reward preserved');
+  const result=await p.evaluate(async()=>{const L=await PILOT;const r=await L.play(1,400000,1500);const {rpgState}=await import('/js/rpg.js');return {done:r.done,now:r.now,t:r.t,story:VB.G.story,credits:VB.G.credits,grant:VB.G.flags.startingCreditsGrant,first:VB.G.flags.convergence?.first,objective:VB.missions.objective(),paid:rpgState().stats['cr.starting-credits']||0};});
+  console.log('TUTORIAL',JSON.stringify(result));assert.ok(result.done,JSON.stringify(result.now));assert.equal(result.story,1);assert.notEqual(result.first,true);assert.match(result.objective?.text||'',/Brannik/);assert.deepEqual(result.grant,{amount});assert.equal(result.paid,amount);assert.ok(result.credits>=amount+400,'ordinary chapter reward preserved');
   await p.reload();await boot();input=await settings();await input.fill('99');await press('Apply');assert.equal(await stored(),99);await press('Back');await press('Continue');await p.waitForTimeout(350);await p.sim(.25);
-  const resumed=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,grant:VB.G.flags.startingCreditsGrant,pref:VB.G.startingCredits}));
-  assert.equal(resumed.story,1);assert.equal(resumed.credits,result.credits);assert.deepEqual(resumed.grant,{amount});assert.equal(resumed.pref,99);
+  const resumed=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,grant:VB.G.flags.startingCreditsGrant,pref:VB.G.startingCredits,first:VB.G.flags.convergence?.first,objective:VB.missions.objective()}));
+  assert.equal(resumed.story,1);assert.notEqual(resumed.first,true);assert.match(resumed.objective?.text||'',/Brannik/);assert.equal(resumed.credits,result.credits);assert.deepEqual(resumed.grant,{amount});assert.equal(resumed.pref,99);
   assert.equal(p.errs.length,0);
   console.log('PASS ordinary tutorial, amount',amount,'preference persisted, actual Continue and later setting no duplicate');
  }finally{await b.close();}

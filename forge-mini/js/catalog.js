@@ -18,7 +18,10 @@ export async function createCatalog(readJson) {
   const story = i => /hush|listener|first_/.test(i.id + ' ' + i.title.toLowerCase());
   const bySlot = Object.fromEntries(APPAREL.map(s => [s, items.filter(i => i.slot === s && !story(i)).map(i => i.id)]));
   const taken = new Set([...Object.keys(LOOKS), ...models.filter(m => m.family === 'cast').map(m => String(m.title).toLowerCase())].map(s => s.toLowerCase()));
-  const content = (await Promise.all(BASE_CONTENT.map(id => readJson(`content/base/${id}.json`).catch(() => null)))).filter(Boolean);
+  // content/index.json lists every module the shared registry loads; the base list is only a fallback.
+  const index = await readJson('content/index.json').catch(() => null);
+  const files = index?.modules || BASE_CONTENT.map(id => `base/${id}.json`);
+  const content = (await Promise.all(files.map(f => readJson('content/' + f).catch(() => null)))).filter(Boolean);
   const records = content.flatMap(m => m.records || []);
   const factions = records.filter(r => r.kind === 'faction').map(r => r.id);
   for (const r of records) if (r.kind === 'npc') { taken.add(String(r.name).toLowerCase()); taken.add(r.id); }

@@ -54,10 +54,18 @@ export const isRef = ref => parseRef(ref) != null;
 const isInt = n => Number.isSafeInteger(n);
 const isText = (s, max = 200) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
 const version = v => typeof v === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v);
+// A binding names a repository file for tools to read: plain relative segments only, inside js/, expansions/ or assets/.
+// No absolute path, no . or .. segment, no backslash, no percent-encoding, no empty segment and no control character.
+export function isSourcePath(p) {
+  if (typeof p !== 'string' || p.length > 160 || !/^(?:js|expansions|assets)\//.test(p)) return false;
+  if (/[\\%\u0000-\u001f\u007f]/.test(p)) return false;
+  return p.split('/').every(seg => seg.length > 0 && seg !== '.' && seg !== '..' && /^[A-Za-z0-9._-]+$/.test(seg));
+}
 const refList = list => list == null || (Array.isArray(list) && list.every(isRef) && new Set(list).size === list.length);
 
 // ---------------------------------------------------------------- progression gates
-// A gate is data. It is read only when the owner config says access: 'gated'; by default the game stays open.
+// A gate is data. It is read only when the player's World Access mode, which js/access.js and Settings own,
+// is Campaign Progression; Open World (the default) and Developer Override ignore content gates here.
 // Conditions: { complete: ref } | { story: n } | { flag: name, equals? } | { faction, minRank?, minStanding? } | { all: [...] } | { any: [...] }
 function gateProblems(gate, path, out) {
   if (!isRecord(gate)) return out.push(`${path}: gate must be an object`);
@@ -84,7 +92,7 @@ const gateRefs = (gate, out = []) => {
   for (const g of gate.all ?? gate.any ?? []) gateRefs(g, out);
   return out;
 };
-// `progress` is supplied by the caller: { state: { story, flags, rpg }, complete(ref) -> boolean }
+// `progress` is supplied by the caller: { mode, state: { story, flags, rpg }, complete(ref) -> boolean }
 function gateOpen(gate, progress) {
   if (gate.all) return gate.all.every(g => gateOpen(g, progress));
   if (gate.any) return gate.any.some(g => gateOpen(g, progress));
@@ -137,8 +145,8 @@ export function validateContent(modules) {
       if (rec.order != null && !isInt(rec.order)) errors.push(`${path}: order must be a whole number`);
       if (!refList(rec.requires)) errors.push(`${path}: requires must be unique content refs`);
       if (rec.tags != null && !(Array.isArray(rec.tags) && rec.tags.every(isGalacticId))) errors.push(`${path}: tags must be ids`);
-      if (rec.binding != null && !(isRecord(rec.binding) && isText(rec.binding.source, 160) && /^(js|expansions|assets)\//.test(rec.binding.source) &&
-        (rec.binding.key == null || isText(rec.binding.key, 160)))) errors.push(`${path}: binding needs a source under js/, expansions/ or assets/`);
+      if (rec.binding != null && !(isRecord(rec.binding) && isSourcePath(rec.binding.source) &&
+        (rec.binding.key == null || isText(rec.binding.key, 160)))) errors.push(`${path}: binding needs a plain relative source path under js/, expansions/ or assets/`);
       if (rec.parent != null && !isRef(rec.parent)) errors.push(`${path}: parent must be a content ref`);
       if (rec.gate != null) gateProblems(rec.gate, `${path}.gate`, errors);
       dataProblems(rec.kind, rec.data, path, errors);
@@ -189,9 +197,11 @@ function characterRefs(data) {
 }
 
 // ---------------------------------------------------------------- owner configuration
+// Content policy only: which eras and campaigns exist for play and in what order. The player's access mode is
+// not part of it; that stays with the World Access preference in Settings (js/access.js).
+export const PROGRESSION_MODE = 'campaign-progression';
 export const DEFAULT_OWNER_CONFIG = Object.freeze({
   format: OWNER_CONFIG_FORMAT,
-  access: 'open',      // 'gated' switches on progression gates; not switched on until the owner says so
   eras: {},            // era id -> 'locked' | 'unlocked'
   campaigns: {},       // campaign id -> 'active' | 'disabled'
   order: {},           // campaign or act ref -> list of its act/chapter refs, in the owner's order
@@ -200,9 +210,8 @@ export const DEFAULT_OWNER_CONFIG = Object.freeze({
 export function validateOwnerConfig(config, records) {
   const errors = [];
   if (!isRecord(config) || config.format !== OWNER_CONFIG_FORMAT) return [`owner config needs format ${OWNER_CONFIG_FORMAT}`];
-  const known = new Set(['format', 'access', 'eras', 'campaigns', 'order', 'note']);
+  const known = new Set(['format', 'eras', 'campaigns', 'order', 'note']);
   for (const k of Object.keys(config)) if (!known.has(k)) errors.push(`owner config: unknown field ${k}`);
-  if (!['open', 'gated'].includes(config.access)) errors.push(`owner config: access must be open or gated`);
   for (const [field, kind, values] of [['eras', 'era', ['locked', 'unlocked']], ['campaigns', 'campaign', ['active', 'disabled']]]) {
     const table = config[field] ?? {};
     if (!isRecord(table)) { errors.push(`owner config: ${field} must be an object`); continue; }
@@ -272,11 +281,12 @@ export function createContentRegistry(modules, owner = DEFAULT_OWNER_CONFIG) {
     ancestors,
     dependents: ref => declared.filter(r => (get(r).requires ?? []).includes(ref)),
     enabled: ref => offReason(ref) === '',
-    // Whether the player may enter now. In the default open mode only author and owner switches apply.
+    // Whether the player may enter now. Author and owner switches always apply; gates apply only when the
+    // caller passes the player's World Access mode as progress.mode and it is Campaign Progression.
     access(ref, progress = {}) {
       const why = offReason(ref);
       if (why) return { ok: false, why };
-      if (config.access !== 'gated') return { ok: true, why: '' };
+      if (progress.mode !== PROGRESSION_MODE) return { ok: true, why: '' };
       for (const r of [...ancestors(ref).reverse(), ref]) {
         const gate = get(r).gate;
         if (gate && !gateOpen(gate, progress)) return { ok: false, why: `${get(r).name} is not open yet.` };

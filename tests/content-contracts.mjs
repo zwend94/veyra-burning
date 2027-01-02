@@ -3,12 +3,20 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
+import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, PROGRESSION_MODE, isSourcePath, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
 import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content-character.js';
 
 const root = new URL('..', import.meta.url);
 const read = f => readFileSync(new URL(f, root), 'utf8');
 const base = readdirSync(new URL('content/base/', root)).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(read(`content/base/${f}`)));
+// content/index.json lists every module file under content/, and every listed module validates with the others
+{
+  const index = JSON.parse(read('content/index.json'));
+  const files = readdirSync(new URL('content/', root), { recursive: true }).filter(f => f.endsWith('.json') && f !== 'index.json').map(f => f.split('\\').join('/')).sort();
+  assert.deepEqual([...index.modules].sort(), files, 'content/index.json lists exactly the module files');
+  const all = index.modules.map(f => JSON.parse(read(`content/${f}`)));
+  assert.deepEqual(validateContent(all).errors, [], 'all listed modules validate together');
+}
 
 // ---------------------------------------------------------------- the base game as modules
 {
@@ -16,7 +24,11 @@ const base = readdirSync(new URL('content/base/', root)).filter(f => f.endsWith(
   assert.deepEqual(result.errors, [], 'base modules validate');
   const reg = createContentRegistry(base);
   for (const w of ['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']) assert.ok(reg.has(`planet:${w}`), `planet ${w}`);
-  assert.equal(reg.list('chapter').length, 8, 'Act I has its eight chapters');
+  assert.equal(reg.children('campaign:act-one').length, 8, 'Act I has its eight chapters');
+  assert.ok(reg.children('campaign:the-hush').length >= 2, 'the Hush calling has its chapters');
+  for (const w of ['kharuun', 'chandra', 'habes']) assert.ok(reg.children(`planet:${w}`).some(r => reg.get(r).kind === 'district'), `${w} has named places`);
+  assert.ok(reg.list('item').length > 50 && reg.list('weapon').length > 5, 'items and weapons listed');
+  for (const m of reg.list('mission').filter(r => r.tags?.includes('side-quest'))) assert.ok(m.requires?.every(r => reg.has(r)), `${m.ref} giver`);
   assert.deepEqual(reg.children('campaign:act-one').map(r => reg.get(r).binding.key), [0, 1, 2, 3, 4, 5, 6, 7].map(i => `STORY[${i}]`));
   assert.equal(reg.list('faction').length, 4);
   assert.ok(reg.list('npc').length >= 30, 'named NPCs listed');
@@ -66,6 +78,19 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.throws(() => createContentRegistry([mod([{ kind: 'act', id: 'x', name: 'x' }])]), /Invalid content/);
 }
 
+// ---------------------------------------------------------------- binding paths stay inside the repository folders
+{
+  const bad = ['js/../../outside.json', '../js/missions.js', '/js/missions.js', '/etc/passwd', 'js/./missions.js', 'js//missions.js', 'js/missions.js/',
+    'js\\missions.js', 'js/..\\..\\x', 'js/%2e%2e/x', 'js/%2E%2E%2Fx', 'js/mis\u0000sions.js', 'js/mis sions.js', 'tools/content/inventory.mjs',
+    'docs/HANDOFF.md', 'jsx/missions.js', 'js', 'js/', `js/${'a'.repeat(170)}`, 42, null];
+  for (const p of bad) assert.equal(isSourcePath(p), false, `rejects ${JSON.stringify(p)}`);
+  for (const p of ['js/missions.js', 'js/habes-data.js', 'expansions/contracts.js', 'assets/manifest-characters.json']) assert.equal(isSourcePath(p), true, p);
+  const one = source => validateContent([mod([{ kind: 'planet', id: 'x', name: 'X', binding: { source } }])]);
+  assert.ok(one('js/../../outside.json').errors.some(e => /plain relative source path/.test(e)));
+  assert.equal(one('js/missions.js').ok, true);
+  for (const rec of validateContent(base).records.values()) if (rec.binding) assert.ok(isSourcePath(rec.binding.source), `${rec.ref} keeps a legitimate binding`);
+}
+
 // ---------------------------------------------------------------- owner control: eras, campaigns, order, gates
 {
   const records = [
@@ -78,9 +103,10 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
     { kind: 'mission', id: 'patrol', name: 'Patrol', parent: 'campaign:opening', gate: { all: [{ story: 2 }, { faction: 'kindling', minRank: 1 }] } },
   ];
   const open = createContentRegistry([mod(records)]);
-  assert.equal(open.config.access, 'open');
   assert.deepEqual(open.children('campaign:opening'), ['act:one', 'act:two', 'mission:patrol'], 'authored order, then declaration order');
   assert.equal(open.access('act:two').ok, true, 'gates are inert while the game is open');
+  assert.equal(open.access('act:two', { mode: 'open-world', complete: () => false }).ok, true, 'Open World ignores gates');
+  assert.equal(open.access('act:two', { mode: 'developer-override', complete: () => false }).ok, true, 'Developer Override leaves gates to access.js');
   assert.equal(open.enabled('campaign:drafty'), false, 'authors disable with status');
   assert.deepEqual(open.dependents('campaign:opening'), ['campaign:sequel']);
 
@@ -90,10 +116,10 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.match(shut.access('chapter:c1').why, /opening is switched off/);
   assert.equal(shut.enabled('campaign:sequel'), false, 'a campaign that needs a switched-off one is off too');
 
-  const gated = createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'gated' });
-  assert.equal(gated.access('act:two', { complete: () => false }).ok, false);
-  assert.equal(gated.access('act:two', { complete: r => r === 'act:one' }).ok, true);
-  const state = (story, rank) => ({ state: { story, flags: { fac: { in: { kindling: rank } } }, rpg: { standing: {} } } });
+  const gated = open, mode = PROGRESSION_MODE;
+  assert.equal(gated.access('act:two', { mode, complete: () => false }).ok, false);
+  assert.equal(gated.access('act:two', { mode, complete: r => r === 'act:one' }).ok, true);
+  const state = (story, rank) => ({ mode, state: { story, flags: { fac: { in: { kindling: rank } } }, rpg: { standing: {} } } });
   assert.equal(gated.access('mission:patrol', state(1, 1)).ok, false);
   assert.equal(gated.access('mission:patrol', state(2, 0)).ok, false);
   assert.equal(gated.access('mission:patrol', state(2, 1)).ok, true);
@@ -103,7 +129,7 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, order: { 'act:one': ['chapter:c1'] } }, recs).some(e => /each of its acts and chapters once/.test(e)));
   assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, order: { 'era:old-days': [] } }, recs).some(e => /cannot be reordered/.test(e)));
   assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, surprise: 1 }, recs).some(e => /unknown field/.test(e)));
-  assert.throws(() => createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'sometimes' }), /access must be open or gated/);
+  assert.throws(() => createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'gated' }), /unknown field access/, 'the player mode is not owner content policy');
 }
 
 // ---------------------------------------------------------------- character definitions become people.js looks
@@ -111,10 +137,11 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   const LOOKS = { odessa: { ...LOOK_DEFAULTS, skin: 0x7a4a34, coat: 0x2b6e73, tails: true, height: 1.72 } };
   const outfits = { 'wardrobe:pilot': { colors: { coat: '#c4762f' }, hat: 'goggles' } };
   const def = {
-    identity: { name: 'Rell Arda', role: 'Pilot', faction: 'faction:kindling', home: 'district:halden' },
+    identity: { name: 'Rell Arda', role: 'Pilot', faction: 'faction:kindling', home: 'district:halden', detail: 'crowd' },
+    lines: ['Stay off my wing.'],
     body: { species: 'crested', height: 1.82, build: 1.05 },
     face: { skin: '#8d9478', hairStyle: -1, stern: true },
-    wardrobe: { outfit: 'wardrobe:pilot', colors: { trousers: '#2b2d36' }, parts: { pouches: true }, armor: 1 },
+    wardrobe: { outfit: 'wardrobe:pilot', colors: { trousers: '#2b2d36' }, parts: { pouches: true }, armor: 1, items: { boots: 'dock_boots' }, palette: 'veyra' },
     equipment: { gun: 'carbine' },
     incarnations: [{ id: 'dress', name: 'Dress uniform', wardrobe: { colors: { coat: '#23232b' }, parts: { tails: true } } }],
     relationships: [{ to: 'npc:odessa', kind: 'friend' }],
@@ -122,14 +149,15 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.deepEqual(validateCharacter(def), []);
   const look = characterToLook(def, { outfits });
   assert.equal(look.species, 'crested'); assert.equal(look.coat, 0xc4762f); assert.equal(look.trousers, 0x2b2d36);
+  assert.equal(look.grunt, true, 'a crowd character draws as a crowd figure');
   assert.equal(look.hat, 'goggles'); assert.equal(look.gun, 'carbine'); assert.equal(look.hairStyle, -1); assert.equal(look.coat2, LOOK_DEFAULTS.coat2);
   assert.equal(characterToLook(def, { outfits, incarnation: 'dress' }).coat, 0x23232b);
   const inherited = characterToLook({ identity: { name: 'Odessa' }, look: 'odessa', wardrobe: { colors: { scarf: '#c4562a' } } }, { looks: LOOKS });
   assert.equal(inherited.coat, 0x2b6e73); assert.equal(inherited.tails, true); assert.equal(inherited.scarf, 0xc4562a);
   assert.throws(() => characterToLook({ identity: { name: 'X' }, look: 'nobody' }, { looks: LOOKS }), /Unknown look/);
   assert.throws(() => characterToLook({ ...def, wardrobe: { outfit: 'wardrobe:missing' } }, { outfits }), /Unknown outfit/);
-  const problems = validateCharacter({ identity: { name: 'Y' }, face: { skin: 'red' }, wardrobe: { colors: { cape: '#000000' }, hat: 'crown' }, extra: 1 });
-  for (const w of ['extra is not a character field', 'face.skin must be #rrggbb', 'wardrobe.colors.cape is not a colour slot', 'wardrobe.hat must be one of']) {
+  const problems = validateCharacter({ identity: { name: 'Y' }, face: { skin: 'red' }, wardrobe: { colors: { cape: '#000000' }, hat: 'crown', items: { cape: 'x' } }, extra: 1 });
+  for (const w of ['extra is not a character field', 'face.skin must be #rrggbb', 'wardrobe.colors.cape is not a colour slot', 'wardrobe.hat must be one of', 'wardrobe.items.cape is not an apparel slot']) {
     assert.ok(problems.some(p => p.includes(w)), w);
   }
 }

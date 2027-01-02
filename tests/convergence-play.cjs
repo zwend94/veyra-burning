@@ -1,4 +1,4 @@
-// The Convergence played from a new game with ordinary input: the tutorial chapter, then all eight chapters, on one save.
+// The later Convergence campaign played by explicit ordinary selection after the new tutorial, then all eight chapters on one save.
 // node tests/convergence-play.cjs [phone] [b] [until=cv_kharuun] [ending=stewards] [from=save.json] [secs=900]
 // `b` makes the other choice at every fork. A bounded run exports its real save; `from` imports that file unchanged through Settings.
 const path = require('node:path'), fs = require('node:fs'), { open } = require('./lib.cjs');
@@ -25,18 +25,18 @@ if (arg('ending')) WANT.ending = arg('ending');
     if (!from) {
       const r = await p.evaluate(async () => { const L = await PILOT; const r = await L.play(1, 400000, 1500); return { done: r.done, t: r.t, now: r.now, first: VB.G.flags.convergence?.first, obj: VB.missions.objective() }; });
       ok(r.done, `the tutorial chapter by ordinary input, ${r.t}s`); if (!r.done) console.log(JSON.stringify(r.now));
-      ok(r.first === true && /Odessa/.test(r.obj?.text), `the Convergence is the first campaign afterwards: ${r.obj?.title}: ${r.obj?.text}`);
+      ok(r.first !== true && /Brannik/.test(r.obj?.text), `the ordinary opening now guides to Brannik: ${r.obj?.title}: ${r.obj?.text}`);
     }
     const r = await p.evaluate(async ([want, until, ms]) => (await CVPLAY).play(want, { until, ms }), [WANT, until, secs * 1000]);
     for (const l of r.log.filter(l => /said|DIED|STUCK/.test(l))) console.log(l);
-    ok(r.ok, `played to the end of ${until} in ${r.t}s of game time, ${r.deaths} deaths`); console.log(JSON.stringify({ ...r, log: undefined })); await p.shot(tag + '-' + until);
+    ok(r.ok, until==='selected' ? `explicit ordinary Odessa offer accepted in ${r.t}s of game time` : `played to the end of ${until} in ${r.t}s of game time, ${r.deaths} deaths`); console.log(JSON.stringify({ ...r, log: undefined })); await p.shot(tag + '-' + until);
     if (phone) { const u = await p.evaluate(() => ({ used: B.used, blocked: B.blocked })); console.log('THUMBS', JSON.stringify(u)); }
     if (r.ok && until === 'cv_lane') { ok(r.rec.resolution === WANT.ending, 'the ending chosen is the one recorded: ' + r.rec.resolution); const s = await p.evaluate(() => { VB.step(.1); return { story: VB.G.story, o: VB.missions.objective() }; }); ok(s.story === 1 && !!s.o && !/Convergence/.test(s.o.title), 'Veyra’s own campaign opens next: ' + s.o?.title + ': ' + s.o?.text); }
     // A real reload keeps it
-    await p.evaluate(() => VB.G.api.save()); const mine = await p.evaluate(() => VB.G.flags.convergence); await p.reload(); await boot(); await press('Settings');
+    await p.evaluate(() => VB.G.api.save()); const mine = await p.evaluate(() => ({ record:VB.G.flags.convergence, job:VB.missions.jobState() })); await p.reload(); await boot(); await press('Settings');
     const [dl] = await Promise.all([p.waitForEvent('download'), press('Export save')]); const file = path.join(__dirname, 'shots', `${tag}-${until}.json`); fs.copyFileSync(await dl.path(), file); console.log('SAVE', file);
-    await p.reload(); await boot(); await press('Continue'); await p.waitForTimeout(400); const again = await p.evaluate(() => VB.G.flags.convergence);
-    ok(JSON.stringify(mine) === JSON.stringify(again), 'Continue restores the same campaign record'); ok(!p.errs.length, 'no page errors');
+    await p.reload(); await boot(); await press('Continue'); await p.waitForTimeout(400); const again = await p.evaluate(() => ({ record:VB.G.flags.convergence, job:VB.missions.jobState() }));
+    ok(JSON.stringify(mine) === JSON.stringify(again), 'Continue restores the same campaign record and active checkpoint'); ok(!p.errs.length, 'no page errors');
   } finally { await browser.close(); }
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.log(e); process.exit(1); });
