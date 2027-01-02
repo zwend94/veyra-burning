@@ -1228,6 +1228,6401 @@
     "category": "signature",
     "slot": "charm"
    }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-ballast",
+   "name": "Frame, Ballast Slab",
+   "sourceId": "blade_frame_ballast",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "ballast",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-bolster",
+   "name": "Frame, Bracket Guard",
+   "sourceId": "blade_frame_bolster",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "bolster",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-cant",
+   "name": "Frame, Canting Reed",
+   "sourceId": "blade_frame_cant",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "cant",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-convergence",
+   "name": "Frame, Convergence Reed",
+   "sourceId": "blade_frame_convergence",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "convergence",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-counterpoise",
+   "name": "Frame, Counterpoise",
+   "sourceId": "blade_frame_counterpoise",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "counterpoise",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-duet",
+   "name": "Frame, Split Refrain",
+   "sourceId": "blade_frame_duet",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "duet",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-ember",
+   "name": "Frame, Hearth Ember",
+   "sourceId": "blade_frame_ember",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "ember",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-listener",
+   "name": "Frame, Listener’s Mast",
+   "sourceId": "blade_frame_listener",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "listener",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-standard",
+   "name": "Frame, Common Ribbon",
+   "sourceId": "blade_frame_standard",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "standard",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-tally",
+   "name": "Frame, Tallyman’s Edge",
+   "sourceId": "blade_frame_tally",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "tally",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-vigil",
+   "name": "Frame, Vigil Refrain",
+   "sourceId": "blade_frame_vigil",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "vigil",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-wardline",
+   "name": "Frame, Wardline Brackets",
+   "sourceId": "blade_frame_wardline",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "wardline",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-breakwater-t1",
+   "name": "Frame, Breakwater Slab I",
+   "sourceId": "blade_frame_workshop_breakwater_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_breakwater_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-breakwater-t2",
+   "name": "Frame, Breakwater Slab II",
+   "sourceId": "blade_frame_workshop_breakwater_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_breakwater_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-breakwater-t3",
+   "name": "Frame, Breakwater Slab III",
+   "sourceId": "blade_frame_workshop_breakwater_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_breakwater_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-breakwater-t4",
+   "name": "Frame, Breakwater Slab IV",
+   "sourceId": "blade_frame_workshop_breakwater_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_breakwater_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-countercurrent-t1",
+   "name": "Frame, Countercurrent Staff I",
+   "sourceId": "blade_frame_workshop_countercurrent_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_countercurrent_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-countercurrent-t2",
+   "name": "Frame, Countercurrent Staff II",
+   "sourceId": "blade_frame_workshop_countercurrent_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_countercurrent_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-countercurrent-t3",
+   "name": "Frame, Countercurrent Staff III",
+   "sourceId": "blade_frame_workshop_countercurrent_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_countercurrent_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-countercurrent-t4",
+   "name": "Frame, Countercurrent Staff IV",
+   "sourceId": "blade_frame_workshop_countercurrent_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_countercurrent_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-gateward-t1",
+   "name": "Frame, Gateward Brackets I",
+   "sourceId": "blade_frame_workshop_gateward_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_gateward_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-gateward-t2",
+   "name": "Frame, Gateward Brackets II",
+   "sourceId": "blade_frame_workshop_gateward_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_gateward_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-gateward-t3",
+   "name": "Frame, Gateward Brackets III",
+   "sourceId": "blade_frame_workshop_gateward_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_gateward_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-gateward-t4",
+   "name": "Frame, Gateward Brackets IV",
+   "sourceId": "blade_frame_workshop_gateward_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_gateward_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-horizon-t1",
+   "name": "Frame, Horizon Long Ribbon I",
+   "sourceId": "blade_frame_workshop_horizon_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_horizon_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-horizon-t2",
+   "name": "Frame, Horizon Long Ribbon II",
+   "sourceId": "blade_frame_workshop_horizon_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_horizon_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-horizon-t3",
+   "name": "Frame, Horizon Long Ribbon III",
+   "sourceId": "blade_frame_workshop_horizon_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_horizon_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-horizon-t4",
+   "name": "Frame, Horizon Long Ribbon IV",
+   "sourceId": "blade_frame_workshop_horizon_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_horizon_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-lantern-t1",
+   "name": "Frame, Lantern Short Ribbon I",
+   "sourceId": "blade_frame_workshop_lantern_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_lantern_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-lantern-t2",
+   "name": "Frame, Lantern Short Ribbon II",
+   "sourceId": "blade_frame_workshop_lantern_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_lantern_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-lantern-t3",
+   "name": "Frame, Lantern Short Ribbon III",
+   "sourceId": "blade_frame_workshop_lantern_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_lantern_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-lantern-t4",
+   "name": "Frame, Lantern Short Ribbon IV",
+   "sourceId": "blade_frame_workshop_lantern_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_lantern_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-reed-t1",
+   "name": "Frame, Reed Duellist I",
+   "sourceId": "blade_frame_workshop_reed_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_reed_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-reed-t2",
+   "name": "Frame, Reed Duellist II",
+   "sourceId": "blade_frame_workshop_reed_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_reed_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-reed-t3",
+   "name": "Frame, Reed Duellist III",
+   "sourceId": "blade_frame_workshop_reed_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_reed_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-reed-t4",
+   "name": "Frame, Reed Duellist IV",
+   "sourceId": "blade_frame_workshop_reed_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_reed_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-service-t1",
+   "name": "Frame, Service Ribbon I",
+   "sourceId": "blade_frame_workshop_service_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_service_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-service-t2",
+   "name": "Frame, Service Ribbon II",
+   "sourceId": "blade_frame_workshop_service_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_service_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-service-t3",
+   "name": "Frame, Service Ribbon III",
+   "sourceId": "blade_frame_workshop_service_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_service_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-service-t4",
+   "name": "Frame, Service Ribbon IV",
+   "sourceId": "blade_frame_workshop_service_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_service_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-twinwake-t1",
+   "name": "Frame, Twinwake Refrain I",
+   "sourceId": "blade_frame_workshop_twinwake_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_twinwake_t1",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-twinwake-t2",
+   "name": "Frame, Twinwake Refrain II",
+   "sourceId": "blade_frame_workshop_twinwake_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_twinwake_t2",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-twinwake-t3",
+   "name": "Frame, Twinwake Refrain III",
+   "sourceId": "blade_frame_workshop_twinwake_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_twinwake_t3",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-frame-workshop-twinwake-t4",
+   "name": "Frame, Twinwake Refrain IV",
+   "sourceId": "blade_frame_workshop_twinwake_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "frame",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "ALL_BLADE_FORMS",
+     "memberId": "workshop_twinwake_t4",
+     "mapper": "FRAME_ID"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-crystal-t1",
+   "name": "Relay Resonance",
+   "sourceId": "blade_workshop_crystal_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_crystal_t1"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-crystal-t2",
+   "name": "Lantern Resonance",
+   "sourceId": "blade_workshop_crystal_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_crystal_t2"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-crystal-t3",
+   "name": "Civic Resonance",
+   "sourceId": "blade_workshop_crystal_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_crystal_t3"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-crystal-t4",
+   "name": "Stillwater Resonance",
+   "sourceId": "blade_workshop_crystal_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_crystal_t4"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-hilt-t1",
+   "name": "Corded Relay Hilt",
+   "sourceId": "blade_workshop_hilt_t1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_hilt_t1"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-hilt-t2",
+   "name": "Ceramic Reed Hilt",
+   "sourceId": "blade_workshop_hilt_t2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_hilt_t2"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-hilt-t3",
+   "name": "Gatekeeper Hilt",
+   "sourceId": "blade_workshop_hilt_t3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_hilt_t3"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "blade-workshop-hilt-t4",
+   "name": "Tidebound Hilt",
+   "sourceId": "blade_workshop_hilt_t4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant or workshop",
+    "originBinding": {
+     "source": "js/stillblade-forms.js",
+     "key": "BLADE_COMPONENTS",
+     "memberId": "blade_workshop_hilt_t4"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-field-back",
+   "name": "Garden Field Pack",
+   "sourceId": "chandra_field_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_field_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-field-boots",
+   "name": "Garden Field Boots",
+   "sourceId": "chandra_field_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_field_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-field-coat",
+   "name": "Garden Field Jacket",
+   "sourceId": "chandra_field_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_field_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-field-hands",
+   "name": "Garden Field Gloves",
+   "sourceId": "chandra_field_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_field_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-field-head",
+   "name": "Garden Field Headpiece",
+   "sourceId": "chandra_field_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_field_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-field-legs",
+   "name": "Garden Field Trousers",
+   "sourceId": "chandra_field_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_field_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-fitting-0",
+   "name": "Votive Hull Weave",
+   "sourceId": "chandra_fitting_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_fitting_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-fitting-1",
+   "name": "Votive Transit Insulation",
+   "sourceId": "chandra_fitting_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_fitting_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-fitting-2",
+   "name": "Votive Survey Cargo Brace",
+   "sourceId": "chandra_fitting_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_fitting_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-fitting-3",
+   "name": "Votive Long Journey Coupling",
+   "sourceId": "chandra_fitting_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_fitting_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-formal-back",
+   "name": "Civic Formal Pack",
+   "sourceId": "chandra_formal_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_formal_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-formal-boots",
+   "name": "Civic Formal Boots",
+   "sourceId": "chandra_formal_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_formal_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-formal-coat",
+   "name": "Civic Formal Jacket",
+   "sourceId": "chandra_formal_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_formal_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-formal-hands",
+   "name": "Civic Formal Gloves",
+   "sourceId": "chandra_formal_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_formal_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-formal-head",
+   "name": "Civic Formal Headpiece",
+   "sourceId": "chandra_formal_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_formal_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-formal-legs",
+   "name": "Civic Formal Trousers",
+   "sourceId": "chandra_formal_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_formal_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-hush-beads",
+   "name": "Votive Quiet Beads",
+   "sourceId": "chandra_hush_beads",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_beads"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "chandra-hush-grip",
+   "name": "Votive Quiet Hilt",
+   "sourceId": "chandra_hush_grip",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_grip"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "chandra-hush-keystone",
+   "name": "Votive Resonant Keystone",
+   "sourceId": "chandra_hush_keystone",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_keystone"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-hush-loop",
+   "name": "Votive Meditation Loop",
+   "sourceId": "chandra_hush_loop",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_loop"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-hush-relic",
+   "name": "Votive Listening Seal",
+   "sourceId": "chandra_hush_relic",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_relic"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-hush-robe",
+   "name": "Votive Meditation Wrap",
+   "sourceId": "chandra_hush_robe",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_robe"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-hush-talisman",
+   "name": "Votive Still Talisman",
+   "sourceId": "chandra_hush_talisman",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_talisman"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-hush-veil",
+   "name": "Votive Reflection Veil",
+   "sourceId": "chandra_hush_veil",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_hush_veil"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-0",
+   "name": "Votive Service Scanner",
+   "sourceId": "chandra_local_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-1",
+   "name": "Votive Travel Ring",
+   "sourceId": "chandra_local_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-2",
+   "name": "Votive Field Pendant",
+   "sourceId": "chandra_local_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-3",
+   "name": "Votive Work Bracer",
+   "sourceId": "chandra_local_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-4",
+   "name": "Votive Survey Lens",
+   "sourceId": "chandra_local_4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "visor",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_4"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-5",
+   "name": "Votive Deep Survey Scanner",
+   "sourceId": "chandra_local_5",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_5"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-6",
+   "name": "Votive Craft Mark",
+   "sourceId": "chandra_local_6",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_6"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-7",
+   "name": "Votive Restoration Pendant",
+   "sourceId": "chandra_local_7",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_7"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-local-8",
+   "name": "Votive Transit Bracer",
+   "sourceId": "chandra_local_8",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_local_8"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-work-back",
+   "name": "Ceramic Work Pack",
+   "sourceId": "chandra_work_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_work_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-work-boots",
+   "name": "Ceramic Work Boots",
+   "sourceId": "chandra_work_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_work_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-work-coat",
+   "name": "Ceramic Work Jacket",
+   "sourceId": "chandra_work_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant or regional delivery reward",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_work_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-work-hands",
+   "name": "Ceramic Work Gloves",
+   "sourceId": "chandra_work_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_work_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-work-head",
+   "name": "Ceramic Work Headpiece",
+   "sourceId": "chandra_work_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_work_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "chandra-work-legs",
+   "name": "Ceramic Work Trousers",
+   "sourceId": "chandra_work_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "chandra_work_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-field-back",
+   "name": "Canopy Field Pack",
+   "sourceId": "elyndra_field_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_field_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-field-boots",
+   "name": "Canopy Field Boots",
+   "sourceId": "elyndra_field_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_field_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-field-coat",
+   "name": "Canopy Field Jacket",
+   "sourceId": "elyndra_field_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_field_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-field-hands",
+   "name": "Canopy Field Gloves",
+   "sourceId": "elyndra_field_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_field_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-field-head",
+   "name": "Canopy Field Headpiece",
+   "sourceId": "elyndra_field_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_field_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-field-legs",
+   "name": "Canopy Field Trousers",
+   "sourceId": "elyndra_field_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_field_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-fitting-0",
+   "name": "Crownwater Hull Weave",
+   "sourceId": "elyndra_fitting_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_fitting_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-fitting-1",
+   "name": "Crownwater Transit Insulation",
+   "sourceId": "elyndra_fitting_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_fitting_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-fitting-2",
+   "name": "Crownwater Survey Cargo Brace",
+   "sourceId": "elyndra_fitting_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_fitting_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-fitting-3",
+   "name": "Crownwater Long Journey Coupling",
+   "sourceId": "elyndra_fitting_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_fitting_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-formal-back",
+   "name": "Skyroot Formal Pack",
+   "sourceId": "elyndra_formal_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_formal_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-formal-boots",
+   "name": "Skyroot Formal Boots",
+   "sourceId": "elyndra_formal_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_formal_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-formal-coat",
+   "name": "Skyroot Formal Jacket",
+   "sourceId": "elyndra_formal_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_formal_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-formal-hands",
+   "name": "Skyroot Formal Gloves",
+   "sourceId": "elyndra_formal_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_formal_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-formal-head",
+   "name": "Skyroot Formal Headpiece",
+   "sourceId": "elyndra_formal_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_formal_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-formal-legs",
+   "name": "Skyroot Formal Trousers",
+   "sourceId": "elyndra_formal_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_formal_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-hush-beads",
+   "name": "Crownwater Quiet Beads",
+   "sourceId": "elyndra_hush_beads",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_beads"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "elyndra-hush-grip",
+   "name": "Crownwater Quiet Hilt",
+   "sourceId": "elyndra_hush_grip",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_grip"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "elyndra-hush-keystone",
+   "name": "Crownwater Resonant Keystone",
+   "sourceId": "elyndra_hush_keystone",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_keystone"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-hush-loop",
+   "name": "Crownwater Meditation Loop",
+   "sourceId": "elyndra_hush_loop",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_loop"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-hush-relic",
+   "name": "Crownwater Listening Seal",
+   "sourceId": "elyndra_hush_relic",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_relic"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-hush-robe",
+   "name": "Crownwater Meditation Wrap",
+   "sourceId": "elyndra_hush_robe",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_robe"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-hush-talisman",
+   "name": "Crownwater Still Talisman",
+   "sourceId": "elyndra_hush_talisman",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_talisman"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-hush-veil",
+   "name": "Crownwater Reflection Veil",
+   "sourceId": "elyndra_hush_veil",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_hush_veil"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-0",
+   "name": "Crownwater Service Scanner",
+   "sourceId": "elyndra_local_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-1",
+   "name": "Crownwater Travel Ring",
+   "sourceId": "elyndra_local_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-2",
+   "name": "Crownwater Field Pendant",
+   "sourceId": "elyndra_local_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-3",
+   "name": "Crownwater Work Bracer",
+   "sourceId": "elyndra_local_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-4",
+   "name": "Crownwater Survey Lens",
+   "sourceId": "elyndra_local_4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "visor",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_4"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-5",
+   "name": "Crownwater Deep Survey Scanner",
+   "sourceId": "elyndra_local_5",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_5"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-6",
+   "name": "Crownwater Craft Mark",
+   "sourceId": "elyndra_local_6",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_6"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-7",
+   "name": "Crownwater Restoration Pendant",
+   "sourceId": "elyndra_local_7",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_7"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-local-8",
+   "name": "Crownwater Transit Bracer",
+   "sourceId": "elyndra_local_8",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_local_8"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-work-back",
+   "name": "Reef Work Pack",
+   "sourceId": "elyndra_work_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_work_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-work-boots",
+   "name": "Reef Work Boots",
+   "sourceId": "elyndra_work_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_work_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-work-coat",
+   "name": "Reef Work Jacket",
+   "sourceId": "elyndra_work_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant or regional delivery reward",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_work_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-work-hands",
+   "name": "Reef Work Gloves",
+   "sourceId": "elyndra_work_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_work_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-work-head",
+   "name": "Reef Work Headpiece",
+   "sourceId": "elyndra_work_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_work_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "elyndra-work-legs",
+   "name": "Reef Work Trousers",
+   "sourceId": "elyndra_work_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "elyndra_work_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-ceramic-mark",
+   "name": "Votive kiln mark",
+   "sourceId": "ground_gear_ceramic_mark",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_ceramic_mark"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-civic-reader",
+   "name": "Votive civic reader",
+   "sourceId": "ground_gear_civic_reader",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_civic_reader"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-deck-gloves",
+   "name": "Halden deck gloves",
+   "sourceId": "ground_gear_deck_gloves",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_deck_gloves"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-field-hood",
+   "name": "Reach wind hood",
+   "sourceId": "ground_gear_field_hood",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_field_hood"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-foundry-lens",
+   "name": "Foundry survey visor",
+   "sourceId": "ground_gear_foundry_lens",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "visor",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_foundry_lens"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-garden-trousers",
+   "name": "Votive garden trousers",
+   "sourceId": "ground_gear_garden_trousers",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_garden_trousers"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-jade-satchel",
+   "name": "Jade relief satchel",
+   "sourceId": "ground_gear_jade_satchel",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_jade_satchel"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-quiet-chart",
+   "name": "Glassmere still chart",
+   "sourceId": "ground_gear_quiet_chart",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_quiet_chart"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-reef-scanner",
+   "name": "Crownwater route scanner",
+   "sourceId": "ground_gear_reef_scanner",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_reef_scanner"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-reef-treads",
+   "name": "Coral walk treads",
+   "sourceId": "ground_gear_reef_treads",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_reef_treads"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-relay-meter",
+   "name": "Veyra relay meter",
+   "sourceId": "ground_gear_relay_meter",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_relay_meter"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-rescue-harness",
+   "name": "Crownwater relief harness",
+   "sourceId": "ground_gear_rescue_harness",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_rescue_harness"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-salt-scanner",
+   "name": "Reach route scanner",
+   "sourceId": "ground_gear_salt_scanner",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_salt_scanner"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-still-seal",
+   "name": "Votive still seal",
+   "sourceId": "ground_gear_still_seal",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_still_seal"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-terrace-pendant",
+   "name": "Terrace keeper pendant",
+   "sourceId": "ground_gear_terrace_pendant",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_terrace_pendant"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-tide-scope",
+   "name": "Crownwater tide scope",
+   "sourceId": "ground_gear_tide_scope",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_tide_scope"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-tide-seal",
+   "name": "Glassmere tide seal",
+   "sourceId": "ground_gear_tide_seal",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_tide_seal"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-travel-charm",
+   "name": "Reach journey marker",
+   "sourceId": "ground_gear_travel_charm",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "charm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_travel_charm"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-water-bracer",
+   "name": "Coastal water bracer",
+   "sourceId": "ground_gear_water_bracer",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_water_bracer"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "ground-gear-work-guard",
+   "name": "Reach service guard",
+   "sourceId": "ground_gear_work_guard",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_gear_work_guard"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t1-balanced",
+   "name": "Quill Farline — Longbolt I",
+   "sourceId": "ground_longbolt_t1_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t1_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t1-specialist",
+   "name": "Jade Watchglass — Longbolt I",
+   "sourceId": "ground_longbolt_t1_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t1_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t2-balanced",
+   "name": "Canopy Horizon — Longbolt II",
+   "sourceId": "ground_longbolt_t2_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t2_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t2-specialist",
+   "name": "Votive Sundial — Longbolt II",
+   "sourceId": "ground_longbolt_t2_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t2_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t3-balanced",
+   "name": "Reach Starfield — Longbolt III",
+   "sourceId": "ground_longbolt_t3_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t3_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t3-specialist",
+   "name": "Glassmere Vesper — Longbolt III",
+   "sourceId": "ground_longbolt_t3_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t3_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t4-balanced",
+   "name": "Jade Farwatch — Longbolt IV",
+   "sourceId": "ground_longbolt_t4_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t4_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-longbolt-t4-specialist",
+   "name": "Reef Eventide — Longbolt IV",
+   "sourceId": "ground_longbolt_t4_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "longbolt",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_longbolt_t4_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t1-balanced",
+   "name": "Quill Streetlight — Pulse carbine I",
+   "sourceId": "ground_pulse_t1_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t1_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t1-specialist",
+   "name": "Ash Relay — Pulse carbine I",
+   "sourceId": "ground_pulse_t1_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t1_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t2-balanced",
+   "name": "Reef Lantern — Pulse carbine II",
+   "sourceId": "ground_pulse_t2_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t2_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t2-specialist",
+   "name": "Votive Watch — Pulse carbine II",
+   "sourceId": "ground_pulse_t2_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t2_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t3-balanced",
+   "name": "Jade Oath — Pulse carbine III",
+   "sourceId": "ground_pulse_t3_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t3_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t3-specialist",
+   "name": "Foundry Still — Pulse carbine III",
+   "sourceId": "ground_pulse_t3_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t3_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t4-balanced",
+   "name": "Crownwater Beacon — Pulse carbine IV",
+   "sourceId": "ground_pulse_t4_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t4_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-pulse-t4-specialist",
+   "name": "Habes Gloaming — Pulse carbine IV",
+   "sourceId": "ground_pulse_t4_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "primary",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_pulse_t4_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t1-balanced",
+   "name": "Quill Broadlight — Scattergun I",
+   "sourceId": "ground_scattergun_t1_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t1_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t1-specialist",
+   "name": "Reef Breaker — Scattergun I",
+   "sourceId": "ground_scattergun_t1_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t1_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t2-balanced",
+   "name": "Jade Courtyard — Scattergun II",
+   "sourceId": "ground_scattergun_t2_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t2_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t2-specialist",
+   "name": "Reach Cinderbell — Scattergun II",
+   "sourceId": "ground_scattergun_t2_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t2_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t3-balanced",
+   "name": "Ash Ward — Scattergun III",
+   "sourceId": "ground_scattergun_t3_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t3_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t3-specialist",
+   "name": "Votive Chorus — Scattergun III",
+   "sourceId": "ground_scattergun_t3_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t3_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t4-balanced",
+   "name": "Votive Bastion — Scattergun IV",
+   "sourceId": "ground_scattergun_t4_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t4_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-scattergun-t4-specialist",
+   "name": "Foundry Hearth — Scattergun IV",
+   "sourceId": "ground_scattergun_t4_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "scattergun",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_scattergun_t4_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t1-balanced",
+   "name": "Quill Candle — Sidearm I",
+   "sourceId": "ground_sidearm_t1_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t1_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t1-specialist",
+   "name": "Garden Wisp — Sidearm I",
+   "sourceId": "ground_sidearm_t1_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t1_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t2-balanced",
+   "name": "Ash Dispatch — Sidearm II",
+   "sourceId": "ground_sidearm_t2_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t2_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t2-specialist",
+   "name": "Harbour Dew — Sidearm II",
+   "sourceId": "ground_sidearm_t2_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t2_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t3-balanced",
+   "name": "Votive Promise — Sidearm III",
+   "sourceId": "ground_sidearm_t3_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t3_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t3-specialist",
+   "name": "Ivory Seal — Sidearm III",
+   "sourceId": "ground_sidearm_t3_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t3_specialist"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t4-balanced",
+   "name": "Glass District Oath — Sidearm IV",
+   "sourceId": "ground_sidearm_t4_balanced",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t4_balanced"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "ground-sidearm-t4-specialist",
+   "name": "Reach Waywatch — Sidearm IV",
+   "sourceId": "ground_sidearm_t4_specialist",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "sidearm",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "GROUND_GEAR",
+     "memberId": "ground_sidearm_t4_specialist"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-field-back",
+   "name": "Terrace Field Pack",
+   "sourceId": "habes_field_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_field_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-field-boots",
+   "name": "Terrace Field Boots",
+   "sourceId": "habes_field_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_field_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-field-coat",
+   "name": "Terrace Field Jacket",
+   "sourceId": "habes_field_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_field_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-field-hands",
+   "name": "Terrace Field Gloves",
+   "sourceId": "habes_field_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_field_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-field-head",
+   "name": "Terrace Field Headpiece",
+   "sourceId": "habes_field_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_field_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-field-legs",
+   "name": "Terrace Field Trousers",
+   "sourceId": "habes_field_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_field_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-fitting-0",
+   "name": "Glassmere Hull Weave",
+   "sourceId": "habes_fitting_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_fitting_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-fitting-1",
+   "name": "Glassmere Transit Insulation",
+   "sourceId": "habes_fitting_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_fitting_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-fitting-2",
+   "name": "Glassmere Survey Cargo Brace",
+   "sourceId": "habes_fitting_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_fitting_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-fitting-3",
+   "name": "Glassmere Long Journey Coupling",
+   "sourceId": "habes_fitting_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_fitting_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-formal-back",
+   "name": "Ivory Formal Pack",
+   "sourceId": "habes_formal_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_formal_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-formal-boots",
+   "name": "Ivory Formal Boots",
+   "sourceId": "habes_formal_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_formal_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-formal-coat",
+   "name": "Ivory Formal Jacket",
+   "sourceId": "habes_formal_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_formal_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-formal-hands",
+   "name": "Ivory Formal Gloves",
+   "sourceId": "habes_formal_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_formal_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-formal-head",
+   "name": "Ivory Formal Headpiece",
+   "sourceId": "habes_formal_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_formal_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-formal-legs",
+   "name": "Ivory Formal Trousers",
+   "sourceId": "habes_formal_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_formal_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-hush-beads",
+   "name": "Glassmere Quiet Beads",
+   "sourceId": "habes_hush_beads",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_beads"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "habes-hush-grip",
+   "name": "Glassmere Quiet Hilt",
+   "sourceId": "habes_hush_grip",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_grip"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "habes-hush-keystone",
+   "name": "Glassmere Resonant Keystone",
+   "sourceId": "habes_hush_keystone",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_keystone"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-hush-loop",
+   "name": "Glassmere Meditation Loop",
+   "sourceId": "habes_hush_loop",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_loop"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-hush-relic",
+   "name": "Glassmere Listening Seal",
+   "sourceId": "habes_hush_relic",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_relic"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-hush-robe",
+   "name": "Glassmere Meditation Wrap",
+   "sourceId": "habes_hush_robe",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_robe"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-hush-talisman",
+   "name": "Glassmere Still Talisman",
+   "sourceId": "habes_hush_talisman",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_talisman"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-hush-veil",
+   "name": "Glassmere Reflection Veil",
+   "sourceId": "habes_hush_veil",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_hush_veil"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-0",
+   "name": "Glassmere Service Scanner",
+   "sourceId": "habes_local_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-1",
+   "name": "Glassmere Travel Ring",
+   "sourceId": "habes_local_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-2",
+   "name": "Glassmere Field Pendant",
+   "sourceId": "habes_local_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-3",
+   "name": "Glassmere Work Bracer",
+   "sourceId": "habes_local_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-4",
+   "name": "Glassmere Survey Lens",
+   "sourceId": "habes_local_4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "visor",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_4"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-5",
+   "name": "Glassmere Deep Survey Scanner",
+   "sourceId": "habes_local_5",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_5"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-6",
+   "name": "Glassmere Craft Mark",
+   "sourceId": "habes_local_6",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_6"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-7",
+   "name": "Glassmere Restoration Pendant",
+   "sourceId": "habes_local_7",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_7"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-local-8",
+   "name": "Glassmere Transit Bracer",
+   "sourceId": "habes_local_8",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_local_8"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-work-back",
+   "name": "Jade Work Pack",
+   "sourceId": "habes_work_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_work_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-work-boots",
+   "name": "Jade Work Boots",
+   "sourceId": "habes_work_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_work_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-work-coat",
+   "name": "Jade Work Jacket",
+   "sourceId": "habes_work_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant or regional delivery reward",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_work_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-work-hands",
+   "name": "Jade Work Gloves",
+   "sourceId": "habes_work_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_work_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-work-head",
+   "name": "Jade Work Headpiece",
+   "sourceId": "habes_work_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_work_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "habes-work-legs",
+   "name": "Jade Work Trousers",
+   "sourceId": "habes_work_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "habes_work_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-field-back",
+   "name": "Ridge Field Pack",
+   "sourceId": "kharuun_field_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_field_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-field-boots",
+   "name": "Ridge Field Boots",
+   "sourceId": "kharuun_field_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_field_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-field-coat",
+   "name": "Ridge Field Jacket",
+   "sourceId": "kharuun_field_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_field_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-field-hands",
+   "name": "Ridge Field Gloves",
+   "sourceId": "kharuun_field_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_field_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-field-head",
+   "name": "Ridge Field Headpiece",
+   "sourceId": "kharuun_field_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_field_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-field-legs",
+   "name": "Ridge Field Trousers",
+   "sourceId": "kharuun_field_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_field_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-fitting-0",
+   "name": "Ashwater Hull Weave",
+   "sourceId": "kharuun_fitting_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_fitting_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-fitting-1",
+   "name": "Ashwater Transit Insulation",
+   "sourceId": "kharuun_fitting_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_fitting_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-fitting-2",
+   "name": "Ashwater Survey Cargo Brace",
+   "sourceId": "kharuun_fitting_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_fitting_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-fitting-3",
+   "name": "Ashwater Long Journey Coupling",
+   "sourceId": "kharuun_fitting_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_fitting_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-formal-back",
+   "name": "Survey Formal Pack",
+   "sourceId": "kharuun_formal_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_formal_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-formal-boots",
+   "name": "Survey Formal Boots",
+   "sourceId": "kharuun_formal_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_formal_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-formal-coat",
+   "name": "Survey Formal Jacket",
+   "sourceId": "kharuun_formal_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_formal_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-formal-hands",
+   "name": "Survey Formal Gloves",
+   "sourceId": "kharuun_formal_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_formal_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-formal-head",
+   "name": "Survey Formal Headpiece",
+   "sourceId": "kharuun_formal_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_formal_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-formal-legs",
+   "name": "Survey Formal Trousers",
+   "sourceId": "kharuun_formal_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_formal_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-hush-beads",
+   "name": "Ashwater Quiet Beads",
+   "sourceId": "kharuun_hush_beads",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_beads"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "kharuun-hush-grip",
+   "name": "Ashwater Quiet Hilt",
+   "sourceId": "kharuun_hush_grip",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_grip"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "kharuun-hush-keystone",
+   "name": "Ashwater Resonant Keystone",
+   "sourceId": "kharuun_hush_keystone",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_keystone"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-hush-loop",
+   "name": "Ashwater Meditation Loop",
+   "sourceId": "kharuun_hush_loop",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_loop"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-hush-relic",
+   "name": "Ashwater Listening Seal",
+   "sourceId": "kharuun_hush_relic",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_relic"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-hush-robe",
+   "name": "Ashwater Meditation Wrap",
+   "sourceId": "kharuun_hush_robe",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_robe"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-hush-talisman",
+   "name": "Ashwater Still Talisman",
+   "sourceId": "kharuun_hush_talisman",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_talisman"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-hush-veil",
+   "name": "Ashwater Reflection Veil",
+   "sourceId": "kharuun_hush_veil",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_hush_veil"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-0",
+   "name": "Ashwater Service Scanner",
+   "sourceId": "kharuun_local_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-1",
+   "name": "Ashwater Travel Ring",
+   "sourceId": "kharuun_local_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-2",
+   "name": "Ashwater Field Pendant",
+   "sourceId": "kharuun_local_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-3",
+   "name": "Ashwater Work Bracer",
+   "sourceId": "kharuun_local_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-4",
+   "name": "Ashwater Survey Lens",
+   "sourceId": "kharuun_local_4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "visor",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_4"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-5",
+   "name": "Ashwater Deep Survey Scanner",
+   "sourceId": "kharuun_local_5",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_5"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-6",
+   "name": "Ashwater Craft Mark",
+   "sourceId": "kharuun_local_6",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_6"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-7",
+   "name": "Ashwater Restoration Pendant",
+   "sourceId": "kharuun_local_7",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_7"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-local-8",
+   "name": "Ashwater Transit Bracer",
+   "sourceId": "kharuun_local_8",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_local_8"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-work-back",
+   "name": "Dust Work Pack",
+   "sourceId": "kharuun_work_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_work_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-work-boots",
+   "name": "Dust Work Boots",
+   "sourceId": "kharuun_work_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_work_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-work-coat",
+   "name": "Dust Work Jacket",
+   "sourceId": "kharuun_work_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant or regional delivery reward",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_work_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-work-hands",
+   "name": "Dust Work Gloves",
+   "sourceId": "kharuun_work_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_work_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-work-head",
+   "name": "Dust Work Headpiece",
+   "sourceId": "kharuun_work_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_work_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "kharuun-work-legs",
+   "name": "Dust Work Trousers",
+   "sourceId": "kharuun_work_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "kharuun_work_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "utility-gear-cargo-strap",
+   "name": "Halden cargo strap",
+   "sourceId": "utility_gear_cargo_strap",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/utility-progression-gear.js",
+     "key": "UTILITY_PROGRESSION_GEAR",
+     "memberId": "utility_gear_cargo_strap"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "utility-gear-lift-calibrator",
+   "name": "Crownwater lift calibrator",
+   "sourceId": "utility_gear_lift_calibrator",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/utility-progression-gear.js",
+     "key": "UTILITY_PROGRESSION_GEAR",
+     "memberId": "utility_gear_lift_calibrator"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "utility-gear-relief-kit",
+   "name": "Glassmere relief kit",
+   "sourceId": "utility_gear_relief_kit",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/utility-progression-gear.js",
+     "key": "UTILITY_PROGRESSION_GEAR",
+     "memberId": "utility_gear_relief_kit"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "utility-gear-sorting-tool",
+   "name": "Reach sorting tool",
+   "sourceId": "utility_gear_sorting_tool",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "mainhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/utility-progression-gear.js",
+     "key": "UTILITY_PROGRESSION_GEAR",
+     "memberId": "utility_gear_sorting_tool"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-field-back",
+   "name": "Transit Field Pack",
+   "sourceId": "veyra_field_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_field_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-field-boots",
+   "name": "Transit Field Boots",
+   "sourceId": "veyra_field_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_field_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-field-coat",
+   "name": "Transit Field Jacket",
+   "sourceId": "veyra_field_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_field_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-field-hands",
+   "name": "Transit Field Gloves",
+   "sourceId": "veyra_field_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_field_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-field-head",
+   "name": "Transit Field Headpiece",
+   "sourceId": "veyra_field_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_field_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-field-legs",
+   "name": "Transit Field Trousers",
+   "sourceId": "veyra_field_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_field_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-fitting-0",
+   "name": "Halden Hull Weave",
+   "sourceId": "veyra_fitting_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_fitting_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-fitting-1",
+   "name": "Halden Transit Insulation",
+   "sourceId": "veyra_fitting_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ship",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_fitting_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-fitting-2",
+   "name": "Halden Survey Cargo Brace",
+   "sourceId": "veyra_fitting_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_fitting_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-fitting-3",
+   "name": "Halden Long Journey Coupling",
+   "sourceId": "veyra_fitting_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "rig",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_fitting_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-formal-back",
+   "name": "Glasswork Formal Pack",
+   "sourceId": "veyra_formal_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_formal_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-formal-boots",
+   "name": "Glasswork Formal Boots",
+   "sourceId": "veyra_formal_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_formal_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-formal-coat",
+   "name": "Glasswork Formal Jacket",
+   "sourceId": "veyra_formal_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_formal_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-formal-hands",
+   "name": "Glasswork Formal Gloves",
+   "sourceId": "veyra_formal_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_formal_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-formal-head",
+   "name": "Glasswork Formal Headpiece",
+   "sourceId": "veyra_formal_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_formal_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-formal-legs",
+   "name": "Glasswork Formal Trousers",
+   "sourceId": "veyra_formal_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_formal_legs"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-hush-beads",
+   "name": "Halden Quiet Beads",
+   "sourceId": "veyra_hush_beads",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_beads"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "veyra-hush-grip",
+   "name": "Halden Quiet Hilt",
+   "sourceId": "veyra_hush_grip",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "grip",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_grip"
+    }
+   }
+  },
+  {
+   "kind": "weapon",
+   "id": "veyra-hush-keystone",
+   "name": "Halden Resonant Keystone",
+   "sourceId": "veyra_hush_keystone",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "blade",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_keystone"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-hush-loop",
+   "name": "Halden Meditation Loop",
+   "sourceId": "veyra_hush_loop",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_loop"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-hush-relic",
+   "name": "Halden Listening Seal",
+   "sourceId": "veyra_hush_relic",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "relic",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_relic"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-hush-robe",
+   "name": "Halden Meditation Wrap",
+   "sourceId": "veyra_hush_robe",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_robe"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-hush-talisman",
+   "name": "Halden Still Talisman",
+   "sourceId": "veyra_hush_talisman",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_talisman"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-hush-veil",
+   "name": "Halden Reflection Veil",
+   "sourceId": "veyra_hush_veil",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_hush_veil"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-0",
+   "name": "Halden Service Scanner",
+   "sourceId": "veyra_local_0",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_0"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-1",
+   "name": "Halden Travel Ring",
+   "sourceId": "veyra_local_1",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_1"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-2",
+   "name": "Halden Field Pendant",
+   "sourceId": "veyra_local_2",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_2"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-3",
+   "name": "Halden Work Bracer",
+   "sourceId": "veyra_local_3",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_3"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-4",
+   "name": "Halden Survey Lens",
+   "sourceId": "veyra_local_4",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "visor",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_4"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-5",
+   "name": "Halden Deep Survey Scanner",
+   "sourceId": "veyra_local_5",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "utility",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_5"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-6",
+   "name": "Halden Craft Mark",
+   "sourceId": "veyra_local_6",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "ring",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_6"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-7",
+   "name": "Halden Restoration Pendant",
+   "sourceId": "veyra_local_7",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "neck",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_7"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-local-8",
+   "name": "Halden Transit Bracer",
+   "sourceId": "veyra_local_8",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "offhand",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_local_8"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-work-back",
+   "name": "Dock Work Pack",
+   "sourceId": "veyra_work_back",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "back",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_work_back"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-work-boots",
+   "name": "Dock Work Boots",
+   "sourceId": "veyra_work_boots",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "boots",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_work_boots"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-work-coat",
+   "name": "Dock Work Jacket",
+   "sourceId": "veyra_work_coat",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "coat",
+    "acquisition": "merchant or regional delivery reward",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_work_coat"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-work-hands",
+   "name": "Dock Work Gloves",
+   "sourceId": "veyra_work_hands",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "hands",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_work_hands"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-work-head",
+   "name": "Dock Work Headpiece",
+   "sourceId": "veyra_work_head",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "head",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_work_head"
+    }
+   }
+  },
+  {
+   "kind": "item",
+   "id": "veyra-work-legs",
+   "name": "Dock Work Trousers",
+   "sourceId": "veyra_work_legs",
+   "binding": {
+    "source": "js/catalog.js",
+    "key": "GEAR",
+    "evidence": "exported-member"
+   },
+   "data": {
+    "category": "gear",
+    "slot": "legs",
+    "acquisition": "merchant",
+    "originBinding": {
+     "source": "js/item-families.js",
+     "key": "EXPANDED_GEAR",
+     "memberId": "veyra_work_legs"
+    }
+   }
   }
  ]
 }

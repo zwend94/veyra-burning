@@ -8,10 +8,10 @@ type Filter={id?:string;slot?:string;status?:Status;offset?:number};
 const statusList:Status[]=['exact_binding','metadata_mismatch','source_alias_review','ambiguous','slug_collision','missing'];
 const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 const short=(x:unknown)=>typeof x==='string'&&x.length<=160?x:null;
-const binding=(r:Row)=>r.binding as {source?:unknown;key?:unknown}|undefined;
+const binding=(r:Row)=>r.binding as {source?:unknown;key?:unknown;evidence?:unknown}|undefined;
 const metadata=(r:Row)=>r.data as {category?:unknown;slot?:unknown}|undefined;
 const brief=(r:Row)=>({ref:r.ref,name:short(r.name),module:short(r.module),sourceId:short(r.sourceId),
- bindingSource:short(binding(r)?.source),bindingKey:short(binding(r)?.key),category:short(metadata(r)?.category),slot:short(metadata(r)?.slot)});
+ bindingSource:short(binding(r)?.source),bindingKey:short(binding(r)?.key),bindingEvidence:short(binding(r)?.evidence),category:short(metadata(r)?.category),slot:short(metadata(r)?.slot)});
 const fieldPush=<T>(map:Map<string,T[]>,key:string,row:T)=>{const prior=map.get(key)??[];prior.push(row);map.set(key,prior);};
 export async function gearRegistryReconciliation(filter:Filter,n:number){
  const [catalogue,{registry:r}]=await Promise.all([gear(),registry()]);
@@ -20,7 +20,9 @@ export async function gearRegistryReconciliation(filter:Filter,n:number){
  for(const row of content){
   fieldPush(bySlug,row.id,row);
   const b=binding(row);
-  const key=b?.source==='js/catalog.js'&&typeof b.key==='string'?b.key.match(/^GEAR\.([A-Za-z0-9_-]+)$/)?.[1]:null;
+  const literal=b?.source==='js/catalog.js'&&typeof b.key==='string'?b.key.match(/^GEAR\.([A-Za-z0-9_-]+)$/)?.[1]:null;
+  const exported=b?.source==='js/catalog.js'&&b.key==='GEAR'&&b.evidence==='exported-member'&&typeof row.sourceId==='string'&&/^[a-z][a-z0-9_-]{0,99}$/.test(row.sourceId)?row.sourceId:null;
+  const key=literal??exported;
   if(key)fieldPush(exact,key,row);
   if(typeof row.sourceId==='string')fieldPush(aliases,row.sourceId,row);
  }
@@ -31,7 +33,7 @@ export async function gearRegistryReconciliation(filter:Filter,n:number){
   const others=slugMatches.filter(v=>!direct.includes(v)&&!alias.includes(v)),sameSlugRuntime=(runtimeSlugs.get(stableSlug)??[]).filter(id=>id!==item.id);
   let status:Status;
   if(direct.length>1||direct.length===1&&alias.length>0||alias.length>1)status='ambiguous';
-  else if(direct.length===1)status=direct[0].name===item.name&&metadata(direct[0])?.slot===item.slot&&metadata(direct[0])?.category==='gear'?'exact_binding':'metadata_mismatch';
+  else if(direct.length===1)status=direct[0].id===stableSlug&&direct[0].name===item.name&&metadata(direct[0])?.slot===item.slot&&metadata(direct[0])?.category==='gear'?'exact_binding':'metadata_mismatch';
   else if(alias.length===1)status='source_alias_review';
   else if(others.length||sameSlugRuntime.length||!stableSlug)status='slug_collision';
   else status='missing';
@@ -48,5 +50,5 @@ export async function gearRegistryReconciliation(filter:Filter,n:number){
  return {catalogSource:'js/catalog.js export GEAR',registrySource:'content/index.json and declared modules',registered:rows.length,counts,
   staleExactBindings:{total:stale.length,rows:stale.slice(0,n),truncated:stale.length>n},
   filtered:filtered.length,offset,rows:filtered.slice(offset,offset+n),nextOffset:offset+n<filtered.length?offset+n:null,
-  scope:'Exact legacy catalog binding and declared source aliases only; a slug is a collision candidate, never a verified ID mapping. Missing means absent from this declared registry, not unavailable in gameplay. RPG-local signatures and other inventories are not included.'};
+  scope:'Exact legacy catalog binding or declared export-member sourceId checked against actual GEAR, and separate source aliases; a slug is a collision candidate, never a verified ID mapping. Missing means absent from this declared registry, not unavailable in gameplay. RPG-local signatures and other inventories are not included.'};
 }

@@ -106,14 +106,22 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   assert.equal(legacyGear.filtered,1);assert.equal(legacyGear.rows[0].status,'exact_binding');
   assert.equal(legacyGear.rows[0].exactBindingMatches[0].bindingKey,'GEAR.dust_goggles');
   const items=JSON.parse(await readFile(new URL('../../../content/base/base-items.json',import.meta.url),'utf8')).records;
-  const directIds=new Set(items.filter(r=>r.binding?.source==='js/catalog.js'&&r.binding?.key?.startsWith('GEAR.')).map(r=>r.binding.key.slice(5)));
-  const runtimeMissing=GEAR.find(g=>!directIds.has(g.id));
-  if(runtimeMissing){
-   const missing=(await call('gear_registry_reconciliation',{id:runtimeMissing.id})).structuredContent.data;
-   assert.equal(missing.filtered,1);assert.equal(missing.rows[0].id,runtimeMissing.id);assert.equal(missing.rows[0].exactBindingCount,0);
-   assert.ok(['missing','source_alias_review','slug_collision','ambiguous'].includes(missing.rows[0].status),'do not manufacture an exact binding');
-   console.log('GEAR registry actual witness',JSON.stringify({registered:coverage.registered,counts:coverage.counts,missingExample:missing.rows[0].id,status:missing.rows[0].status}));
-  }else assert.equal(coverage.counts.missing+coverage.counts.source_alias_review+coverage.counts.slug_collision,0,'a future complete direct registry no longer reports missing IDs');
+  const literalIds=items.filter(r=>r.binding?.source==='js/catalog.js'&&r.binding?.key?.startsWith('GEAR.')).map(r=>r.binding.key.slice(5));
+  const exportIds=items.filter(r=>r.binding?.source==='js/catalog.js'&&r.binding?.key==='GEAR'&&r.binding.evidence==='exported-member').map(r=>r.sourceId);
+  const directIds=new Set([...literalIds,...exportIds]);
+  assert.equal(literalIds.length,41,'legacy exact bindings unchanged');
+  assert.deepEqual([...directIds].sort(),GEAR.map(g=>g.id).sort(),'actual full exported GEAR IDs are represented');
+  assert.equal(coverage.counts.exact_binding,GEAR.length);
+  for(const status of ['metadata_mismatch','source_alias_review','ambiguous','slug_collision','missing'])assert.equal(coverage.counts[status],0);
+  assert.equal(coverage.staleExactBindings.total,0);
+  for(const id of ['blade_frame_standard','utility_gear_cargo_strap']){
+   const v=(await call('gear_registry_reconciliation',{id})).structuredContent.data;
+   assert.equal(v.filtered,1);assert.equal(v.rows[0].status,'exact_binding');
+   assert.equal(v.rows[0].exactBindingMatches[0].bindingKey,'GEAR');
+   assert.equal(v.rows[0].exactBindingMatches[0].bindingEvidence,'exported-member');
+   assert.equal(v.rows[0].exactBindingMatches[0].sourceId,id);
+  }
+  console.log('GEAR registry complete actual witness',JSON.stringify({registered:coverage.registered,counts:coverage.counts,literal:literalIds.length,exportMembers:exportIds.length}));
   const pageOne=(await call('gear_registry_reconciliation',{limit:1})).structuredContent.data;
   assert.equal(pageOne.rows.length,1);assert.equal(pageOne.nextOffset,1);
   const pageTwo=(await call('gear_registry_reconciliation',{offset:1,limit:1})).structuredContent.data;
