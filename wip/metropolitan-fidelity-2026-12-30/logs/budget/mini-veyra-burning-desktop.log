@@ -1,8 +1,0 @@
-ok    desktop default quality 2, expected 2
-FAIL  desktop street:halden              draws  226  ktris  1323  geo  198  tex  37  heap 202.2MB  over: draws
-ok    desktop street:glass               draws  220  ktris  1261  geo  180  tex  37  heap 202.2MB
-ok    desktop street:anchorage           draws  224  ktris  1382  geo  195  tex  44  heap 202.2MB
-FAIL  desktop street:pier                draws  249  ktris  1237  geo  205  tex  44  heap 202.2MB  over: draws
-ok    desktop street:collegium           draws  147  ktris  1206  geo  198  tex  47  heap 202.2MB
-ok    desktop street:legation            draws  182  ktris  1214  geo  202  tex  47  heap 202.2MB
-ok    desktop no page errors

@@ -1,9 +1,0 @@
-THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
-{"cinematicMaxDraws":34,"cinematicMaxTriangles":46280}
-{"battleShot":"battle-open","draws":25,"triangles":33722,"nativeFittings":8}
-{"battleShot":"battle-cross","draws":22,"triangles":25870,"nativeFittings":8}
-{"battleShot":"battle-break","draws":22,"triangles":25870,"nativeFittings":8}
-{"catalogMaxDraws":29,"catalogMaxTriangles":48392}
-{"skinnedMaxDraws":27,"skinnedMaxTriangles":51662,"heroFallbackAndLateDisposal":true}
-ok    ordinary Kharuun arrival, physical landing, reboarding and return-ascent trigger via shared flight controller (zone/fade fixture)
-ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; registered Kharuun skip and descent trigger; crossing/UI fixtures only

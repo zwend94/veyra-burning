@@ -1,8 +1,0 @@
-partdown 3
-part "Compact station lights" {
-  material "ABS"
-  made by machine
-  sketch f10_plan on yz(-360 mm) { outline = polygon([[-206 mm, 20 mm], [-200 mm, 20 mm], [-200 mm, 40 mm], [-206 mm, 40 mm]]) }
-  f10 = extrude(f10_plan, 720 mm)
-  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
-}

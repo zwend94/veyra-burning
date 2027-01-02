@@ -1,2 +1,0 @@
-js/ground.js
-tests/rover.mjs
