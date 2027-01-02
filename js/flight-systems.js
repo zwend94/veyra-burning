@@ -1,13 +1,18 @@
 // The strip that shows and sets the flown craft's power, shield facing and flares, and warns of missiles.
 // Keys do the same things (1 to 4, T, G); the buttons are the touch and pointer route.
-let root, cells, warn, shown = '';
+let root, cells, warn, toggle, shown = '';
+function setOpen(open){if(!root)return;root.dataset.open=String(open);toggle.setAttribute('aria-expanded',String(open));}
+export function closeFlightSystems(){setOpen(false);}
 const NAMES = { eng: 'Engines', wpn: 'Weapons', shd: 'Shields' };
-// Touch screens get the short names, so the strip stays one row between the stick and the buttons.
+// Short labels fit the compact, explicitly opened touch panel; desktop retains the full strip.
 const SHORT = { eng: 'ENG', wpn: 'WPN', shd: 'SHD' };
 function build(act) {
   root = document.createElement('div'); root.id = 'flightsys'; root.hidden = true;
   warn = root.appendChild(document.createElement('p')); warn.setAttribute('role', 'alert'); warn.hidden = true;
-  const row = root.appendChild(document.createElement('div'));
+  toggle=root.appendChild(document.createElement('button'));toggle.id='flightsys-toggle';toggle.type='button';toggle.textContent='SYS';toggle.setAttribute('aria-label','Flight systems');toggle.setAttribute('aria-controls','flight-system-actions');setOpen(false);
+  toggle.addEventListener('pointerdown',e=>e.stopPropagation());
+  toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const open=root.dataset.open!=='true';if(open)document.dispatchEvent(new Event('flight-systems-open'));setOpen(open);});
+  const row = root.appendChild(document.createElement('div'));row.id='flight-system-actions';row.setAttribute('aria-label','Flight system controls');
   cells = {};
   for (const id of ['eng', 'wpn', 'shd', 'face', 'flare']) {
     const b = row.appendChild(document.createElement('button')); b.type = 'button'; b.dataset.sys = id; cells[id] = b;
@@ -21,7 +26,7 @@ function build(act) {
 }
 // state: null hides the strip. Otherwise { power, flares, missile: metres or null }.
 export function flightSystems(state, act) {
-  if (!state) { if (root && !root.hidden) root.hidden = true; return; }
+  if (!state) { if (root && !root.hidden) { root.hidden = true;closeFlightSystems(); } return; }
   if (!root) build(act);
   root.hidden = false;
   const { power, flares, missile } = state, near = missile == null ? null : Math.round(missile / 10) * 10;

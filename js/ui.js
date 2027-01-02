@@ -1,5 +1,6 @@
 import { GRAPHICS_LABELS } from './graphics-quality.js';
 import { cockpitRadarNeeded } from './cockpit-instruments.js';
+import { closeFlightSystems } from './flight-systems.js';
 // DOM interface: HUD, panels, menus and map. Conventions the engine relies on:
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
@@ -765,7 +766,7 @@ const CONTROLS = [
 const TOUCH_CONTROLS = [
   ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional actions, including Down for a dash and Pulse for a pulse charge']]],
   ['Aboard your capital ship', [['Deck', 'Deck plan and destination markers'], ['At the helm', 'Stick up or down sets the throttle, left or right turns']]],
-  ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Power strip', 'Tap ENG, WPN, SHD, the screen facing or Flares'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Open Roll, Flip and Vector. In Vector, stick sideways strafes and the center of the Speed slider brakes. Use the lower half for reverse.']]],
+  ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['SYS', 'Open Engines, Weapons, Shields, screen facing or Flares'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Open Roll, Flip and Vector. In Vector, stick sideways strafes and the center of the Speed slider brakes. Use the lower half for reverse.']]],
   ['Flagship combat', [['Target', 'Cycle hostiles'], ['Primary / Broadside', 'Fire mounted batteries'], ['Missiles / Ion beam / Proton torpedoes', 'Cycle the secondary weapon'], ['Fire secondary', 'Fire the selected weapon when its mount can bear'], ['Fleet', 'Orders and targeting priorities']]],
   ['Driving', [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]],
   ['Navigation and menus', [['Map', 'Open the chart, choose a local waypoint or available travel option'], ['Menu', 'Pause, open Controls, Settings or Character and pack when available'], ['Mission / Side objective', 'Tap to expand; Hide collapses the card'], ['More', 'Show or hide secondary on-screen actions']]],
@@ -1144,11 +1145,12 @@ function buildTouch() {
   { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }
   H.tnext = add('power', 'Next'); show(H.tnext, false);
   // Secondary controls stay discoverable without covering the viewport.
-  const more = button(t, 'More', 'tb touch-more', () => {
-    const open = document.body.dataset.secondary !== 'open';
-    document.body.dataset.secondary = open ? 'open' : 'closed'; fitToastLane();
-    more.textContent = open ? 'Less' : 'More'; more.setAttribute('aria-expanded', String(open));
-  });
+  const setMore=open=>{
+    document.body.dataset.secondary = open ? 'open' : 'closed';fitToastLane();
+    more.textContent=open?'Less':'More';more.setAttribute('aria-expanded',String(open));
+  };
+  const more = button(t,'More','tb touch-more',()=>{const open=document.body.dataset.secondary!=='open';if(open)closeFlightSystems();setMore(open);});
+  document.addEventListener('flight-systems-open',()=>setMore(false));
   more.setAttribute('aria-label','More touch controls'); more.setAttribute('aria-expanded','false');
   const missionsBtn = button(t, 'Missions', 'tb touch-missions', () => { H.mt.toggleAll(); paintMissionsBtn(); });
   const paintMissionsBtn = () => { const on = missionPrefs.visible(); missionsBtn.setAttribute('aria-pressed', String(on)); missionsBtn.classList.toggle('dim', !on); missionsBtn.setAttribute('aria-label', on ? 'Hide mission tracking' : 'Show mission tracking'); };
