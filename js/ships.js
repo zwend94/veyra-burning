@@ -7,6 +7,7 @@ import { mountStarfighters } from './starfighter-models.js';
 import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
 import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
 import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
+import {buildFreightModule,dressFreightSystems} from './vehicle-freighter-fidelity.js';
 import {mountPassengerFidelity} from './vehicle-passenger-fidelity.js';
 import {buildMuleBody} from './mule-model.js';
 import {createFigureBufferPool} from './figure-buffer-pool.js';
@@ -462,7 +463,7 @@ build.scrapper = (k) => {
   for (const [x, z] of [[-1.2, -2.2], [1.2, -2.2], [-1.2, 2.2], [1.2, 2.2]]) skid(k, x, -0.9, z, -2.1, 1.0);
 };
 
-build.freighter = (k) => {
+build.freighter = (k,_cols,_paint,q=1) => {
   const A = 0xaeb2b0, D = C.dark, M = C.steel, E = C.ember, r = rng(314);
   k.box(0, -0.5, 1, 3.2, 2.6, 30, D);
   for (let z = -11; z <= 13; z += 6) { k.box(0, -0.5, z, 4.2, 3.6, 0.6, M); k.box(0, 0.9, z, 11, 0.4, 0.5, M); }
@@ -471,10 +472,7 @@ build.freighter = (k) => {
   for (let i = 0; i < 4; i++) for (const s of [-1, 1]) for (let j = 0; j < 2; j++) {
     if (i === 2 && s === 1 && j === 1) continue;
     const x = s * 3.9, y = -1.9 + j * 4.3, z = -8 + i * 6, c = cols[(r() * cols.length) | 0];
-    k.box(x, y, z, 4.4, 4, 5.2, c);
-    for (let q = -2; q <= 2; q++) k.box(x + s * 2.22, y, z + q * 1.0, 0.1, 3.6, 0.25, c);
-    for (const d of [-2.62, 2.62]) k.box(x, y, z + d, 4.5, 4.1, 0.12, D);
-    k.box(x + s * 2.3, y + 1.1, z, 0.05, 0.5, 1.6, C.bone);
+    buildFreightModule(k,{hull,C},x,y,z,c,s,i,q);
   }
   // bridge section
   const head = [[-22.5, 1.6, 0.6, -2.0], [-19, 4.2, 2.6, -3.0], [-13.5, 4.2, 2.6, -3.0], [-12, 2.5, 1.6, -2.0]];
@@ -497,6 +495,7 @@ build.freighter = (k) => {
   rod(k, 0, 4, 20.5, 1.5, 1.8, M, { seg: 12 });
   greeble(k, 315, -3.5, 3.5, 3.2, 15.5, 19.5, 18, [D, M, A], 2.4); greeble(k, 316, -3, 3, 2.6, -18.5, -14.5, 8, [D, M], 1.6);
   greeble(k, 317, -0.9, 0.9, 0.8, -10, 12, 16, [M, E, A], 1.8);
+  dressFreightSystems(k,{hull,C},q);
 };
 
 build.barge = (k) => {
@@ -560,7 +559,7 @@ mountTierBuilders(build,{hull,nozzle,skid,GL,BK,LAMP,C});
 mountStarfighters(build, { hull, nozzle, skid, gun, C });
 mountLegacyFidelity(build,{hull,C});
 mountPassengerFidelity(build,{C});
-const DETAIL_TYPES = new Set(['mule','shuttle',...TIER_HULL_FIDELITY,...Object.keys(STARFIGHTERS),...LEGACY_SHIP_DETAIL_TYPES]);
+const DETAIL_TYPES = new Set(['mule','shuttle','freighter',...TIER_HULL_FIDELITY,...Object.keys(STARFIGHTERS),...LEGACY_SHIP_DETAIL_TYPES]);
 export const vehicleVisualQuality = q => Math.max(0,Math.min(2,(q ?? G.quality ?? 1)|0));
 
 // ---------------------------------------------------------------- build
