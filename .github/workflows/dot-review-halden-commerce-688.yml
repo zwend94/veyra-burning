@@ -1,25 +1,69 @@
-# Diagnostic evidence only. Never merge this workflow.
-name: Review only - pure gear inventory generation proof
+# Diagnostic evidence only. Never merge this branch or workflow.
+name: Review only - exact civilian casualty physical body
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
+  browser:
+    name: Civilian body ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c25fc46468dcd0f313773a330449da7417eea81b
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "c25fc46468dcd0f313773a330449da7417eea81b"
+          git rev-parse HEAD^{tree}
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        run: |
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
+          fi
+      - name: Actual browser acceptance
+        run: |
+          set -o pipefail
+          node tests/civilian-corpse-browser.cjs "${{ matrix.profile }}" 2>&1 | tee civil-body.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: civil-body-${{ matrix.profile }}
+          path: |
+            civil-body.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0777133967509da0a6cb34995b20b11cada00842
+          ref: c25fc46468dcd0f313773a330449da7417eea81b
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact actual pure gear inventory proof
+      - name: Native existing death, loot, save and civilian consequences
         run: |
-          test "$(git rev-parse HEAD)" = "0777133967509da0a6cb34995b20b11cada00842"
+          test "$(git rev-parse HEAD)" = "c25fc46468dcd0f313773a330449da7417eea81b"
           git rev-parse HEAD^{tree}
-          node tests/gear-inventory.mjs
-          git diff --exit-code
+          node tests/corpse-loot.mjs
