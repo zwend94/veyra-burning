@@ -3,6 +3,7 @@
 const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
+  access: ['world-access-'],
   galactic: [],
   content: [],
   territory: ['territory','liberation','saves'],
@@ -27,8 +28,9 @@ const areas = {
   assets: ['asset-production-visual-','cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop', 'render-fidelity-desktop', 'render-fidelity-phone', 'render-lifecycle-desktop', 'render-lifecycle-phone','render-lifecycle-static-city-desktop','render-lifecycle-static-city-phone','city-detail-browser-desktop','city-detail-browser-phone', 'fleet-residency-desktop', 'fleet-residency-phone', 'material-production-desktop', 'material-production-phone'],
 };
 const groups = {
-  content: /^(?:js\/content-(?:contracts|character)\.js|content\/|tools\/content\/|tests\/content-contracts\.mjs)/,
+  access: /^(?:js\/(?:access|ui|zenith|wayfarer-codex)\.js|tests\/world-access(?:-browser)?\.(?:mjs|cjs))$/,
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
+  content: /^(?:js\/content-(?:contracts|character)\.js|content\/|tools\/content\/|tests\/content-contracts\.mjs)/,
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
@@ -54,6 +56,7 @@ const groups = {
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
 // full Tier 1 plus all established browser smoke areas.
 const deterministic = {
+  access: ['node-world-access','node-zenith','node-wayfarer-codex','node-orbit-facilities','node-saves'],
   content: ['node-content-contracts', 'node-galactic-expansions'],
   galactic: ['node-galactic-world-packages','node-galactic-expansions', 'node-galactic-resources', 'node-galactic-preservation',
     'node-galactic-campaign-catalogue', 'node-five-worlds', 'node-saves', 'node-convergence'],
@@ -172,12 +175,12 @@ const galacticRegistrationPatch = Object.freeze([
   "+LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);",
   "+    if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);",
 ]);
+// Exact owner-approved hosted-browser scheduler partition; no assertions or fixture edits.
+const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 const contentRegistrationPatch = Object.freeze([
   "+LIST.push(['node-content-contracts','content-contracts.mjs']);",
   "+    if (selected.some(([name]) => name === 'node-content-contracts')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);",
 ]);
-// Exact owner-approved hosted-browser scheduler partition; no assertions or fixture edits.
-const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+storefrontRegistration||changed[0]==='+'+shopPortalRegistration||changed[0]==='+'+haldenServicesRegistration||changed[0]==='+'+qualityVariantRegistration))||

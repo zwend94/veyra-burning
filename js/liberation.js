@@ -5,6 +5,8 @@
 import { THREE, G, V3, Kit, rng, pick } from './core.js';
 import { roots, addProvider, solid, groundAt, lineClear } from './world.js';
 import { spawnTroops, removeEnts } from './combat.js';
+import { bindPostGuardShadows } from './crowd.js';
+import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import { P } from './player.js';
 import { reachable } from './finds.js';
 import { bump, note } from './journal.js';
@@ -71,6 +73,7 @@ function flatGround(x, y, z, hx, hz) {
 }
 export function initLiberation() {
   if (built) return; built = true;
+  bindPostGuardShadows(preparePostGuardShadows);
   TOWNS.forEach((town, ti) => {
     const pl = G.places.find(q => q.id === town); if (!pl) return;
     const r = rng(5200 + ti * 173), nodes = reachable(pl), mine = [], keep = [...Object.values(pl.spots || {}), ...(pl.npcs || [])];
@@ -106,6 +109,32 @@ function stations(p, n) {
   while (out.length < n) out.push({ x: p.node[0] + out.length * .6, y: p.node[1], z: p.node[2] });
   return out;
 }
+// Exact posed shadow batching for the measured Anchorage checkpoint only.
+// Keep the original body, equipment, animation, collision and combat state;
+// other post families retain their existing rendering until separately tested.
+const shadowedGuards = new Set(), visibleGuardShadows = new Set();
+const usesGuardShadow = p => p.town === 'anchorage' && p.kind === 0;
+function clearGuardShadows(p) {
+  if (!usesGuardShadow(p)) return;
+  for (const e of p.guards || []) if (e.group) {
+    clearRigShadow(e.group); shadowedGuards.delete(e.group);
+  }
+}
+export function preparePostGuardShadows() {
+  visibleGuardShadows.clear();
+  if (G.zone === 'city') for (const p of posts) if (usesGuardShadow(p)) {
+    for (const e of p.guards || []) if (e.zone === 'city' && e.group?.parent && e.group.visible) {
+      syncRigShadow(e.group);
+      if (e.group.getObjectByName('namedRigShadow')) visibleGuardShadows.add(e.group);
+    }
+  }
+  // Combat can remove an expired body independently of the post scheduler.
+  // Retire its owned shadow resource on the next render, idempotently.
+  for (const group of shadowedGuards) if (!visibleGuardShadows.has(group)) clearRigShadow(group);
+  shadowedGuards.clear();
+  for (const group of visibleGuardShadows) shadowedGuards.add(group);
+  visibleGuardShadows.clear();
+}
 function man(p) {
   const l = KIND[p.kind].guards, look = p.town === 'court' ? [...l, 'officer'] : l;
   p.guards = spawnTroops(look, 'dominion', stations(p, look.length), { alert: false }); for (const e of p.guards) { e.post = true; e.yaw = p.yaw; }
@@ -117,7 +146,7 @@ function dress(p) {
 // The Dominion takes one post back (js/territory.js). It stands again, and its guards muster on the next visit
 export function losePost(town, k) {
   if (!taken(town, k)) return false; flags()[town] &= ~(1 << k);
-  const p = posts.find(q => q.town === town && q.kind === k); if (p) { if (p.guards) removeEnts(p.guards.filter(e => e.alive)); p.guards = null; if (p.g) dress(p); }
+  const p = posts.find(q => q.town === town && q.kind === k); if (p) { if (p.guards) { clearGuardShadows(p); removeEnts(p.guards.filter(e => e.alive)); } p.guards = null; if (p.g) dress(p); }
   tick = 0; return true;
 }
 export function takePost(town, k) { if (taken(town, k)) return; const p = posts.find(q => q.town === town && q.kind === k); if (p) take(p); else { const f = flags(); f[town] = (f[town] | 0) | 1 << k; } }
@@ -130,7 +159,7 @@ function reopen(p) {
   if (news.length) { const text = `Trade: ${news.join('; ')}`; ui.toast(text, 'good'); note(text); }
 }
 function take(p) {
-  const K = KIND[p.kind], f = flags(); f[p.town] = (f[p.town] | 0) | 1 << p.kind; p.guards = null; dress(p);
+  const K = KIND[p.kind], f = flags(); f[p.town] = (f[p.town] | 0) | 1 << p.kind; clearGuardShadows(p); p.guards = null; dress(p);
   // taking back a post that fell pays nothing and counts nothing: the district was paid for once
   const lost = G.flags.turf?.lost;
   if (lost && lost[p.town] === p.kind) {
@@ -165,8 +194,8 @@ export function updateLiberation(dt) {
   for (const p of posts) {
     const d = city ? P.pos.distanceTo(p.pos) : 1e9, on = G.joined && d < SHOW; if (on) dress(p); if (p.g) p.g.visible = on;
     // guards that were removed rather than beaten (the hero died, left or flew off) are replaced on the next visit
-    if (p.guards && !beaten(p) && (d > FAR || p.guards.some(e => !e.alive && e.hull > 0))) { removeEnts(p.guards.filter(e => e.alive)); p.guards = null; }
-    if (p.guards && beaten(p) && d > FAR * 2) p.guards = null;
+    if (p.guards && !beaten(p) && (d > FAR || p.guards.some(e => !e.alive && e.hull > 0))) { clearGuardShadows(p); removeEnts(p.guards.filter(e => e.alive)); p.guards = null; }
+    if (p.guards && beaten(p) && d > FAR * 2) { clearGuardShadows(p); p.guards = null; }
     if (G.joined && !p.guards && d < NEAR && G.mode === 'foot' && P.alive && !hot && !taken(p.town, p.kind) && !locked(p.town)) man(p);
   }
   if (city) streetGuard(G.freeHere ? pl : null); else squad = [];

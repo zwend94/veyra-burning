@@ -56,10 +56,10 @@ require('./lib.cjs').run(async p => {
   await boot();
   const start = await p.evaluate(async () => {
     const { G, missions } = VB, o = {}; G.credits = 0; missions.talkTo('odessa'); await W.wait(100); await W.reveal(); o.early = /opposite of a delivery/.test(document.body.innerText); [...document.querySelectorAll('.talk header button')].at(-1)?.click(); await W.wait(120);
-    G.story = 1; missions.start(); W.run(14); o.call = !!G.flags.convergence?.heard; missions.talkTo('odessa'); await W.wait(100);
-    o.offer = await W.press('opposite of a delivery'); await W.talk(); W.run(.2); o.job = missions.jobTitle(); return o;
+    G.story = 1; missions.start(); W.run(14); o.call = !!G.flags.convergence?.heard; o.opening=missions.objective()?.text; missions.talkTo('odessa'); await W.wait(100);
+    o.offer = await W.press('opposite of a delivery'); await W.talk(); W.run(.2); o.job = missions.jobTitle(); o.selected=G.flags.convergence?.first; return o;
   });
-  p.ok(!start.early && start.call && start.offer && start.job === 'The Ship That Arrived', `closed during the tutorial, then Odessa calls and offers it ${JSON.stringify(start)}`);
+  p.ok(!start.early && !start.call && /Brannik/.test(start.opening) && start.offer && start.selected && start.job === 'The Ship That Arrived', `closed during the tutorial, then explicitly chosen from Odessa without replacing the opening ${JSON.stringify(start)}`);
   const play = async kind => {
     const r = await p.evaluate(async kind => { try { return await W.chapter(kind); } catch (e) { return { err: e.message, log: W.log }; } }, kind);
     p.ok(r.ok, `${kind} ${r.ok ? `${r.seen.length} steps, chose ${JSON.stringify(r.log)}` : JSON.stringify(r)}`);

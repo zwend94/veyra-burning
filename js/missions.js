@@ -264,8 +264,8 @@ const STORY = [
   ], done: () => opened() },
   { title: 'The Broken Compass', reward: 300, steps: () => [
     talk('brannik', 'Find Brannik at Halden’s Broken Compass cantina', [
-      ['Brannik', 'Tamsin asked for the pilot who took those seedlings up to the Canopy. She’s waiting in the back booth. Ordered water, paid in advance.', 'What does she want with me?'],
-      ['Brannik', 'Ask her. A landing permit costs more than some families eat in a week; she knows that better than most. If you decide to hear her out, keep it at the table.', 'I’ll listen first.']]),
+      ['Brannik', 'Tamsin asked for the pilot who took those seedlings up to the Canopy without losing a crate or a landing permit. She’s waiting in the back booth. Ordered water, paid in advance.', 'What does she want with me?'],
+      ['Brannik', 'Ask her. A landing permit costs more than some families eat in a week. She is bringing together pilots who know the city, and the people whose food never reaches it. If you decide to hear her out, keep it at the table.', 'I’ll listen first.']]),
     step('Speak to Tamsin in the back booth about the Kindling’s offer', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
     kill('Defend yourself at the cantina entrance when the Dominion patrol interrupts', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
       at: () => spot('cantinaOut', npcAt('brannik')),
@@ -428,17 +428,17 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.guides() ? 'Odessa at Halden has work with five worlds in it. Everything else is open too, in any order' : 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.guides() ? 'Continue your chosen Convergence chapter when ready.' : 'Brannik at the Broken Compass has a contact. Paid jobs and local shops are optional.'); }, 5200);
 }
 
 function pitch(s) {
   const ask = () => converse([
-    ['Tamsin', 'The Kindling began with dock workers and growers whose goods were impounded. We have pilots, a carrier and people who need a way off this world.', 'What would I actually be doing?'],
-    ['Tamsin', 'Start with a meeting aboard the Long Patience. Commander Varro will explain which flights need help. I can’t promise regular pay or a safe life, but you can walk away from an offer.', 'I want to decide for myself.']], menu);
+    ['Tamsin', 'The Kindling began with dock workers and growers whose goods were impounded. We have pilots, a carrier and a city of people whose lives hang on its supply routes. Before we can defend Veyra, we must keep those routes alive.', 'What would I actually be doing?'],
+    ['Tamsin', 'Start with Commander Varro aboard the Long Patience. We are assembling an independent flight group: people who can guide transports, find a way through a closed route and bring one another home. I can’t promise regular pay or a safe life, but you can walk away from an offer.', 'I want to decide for myself.']], menu);
   const trust = () => converse([
     ['Tamsin', 'Don’t take my word for it. You delivered food to the Canopy; you saw how the permit system works. Speak to the people who have been paying for it.', 'And if I disagree with you?'],
     ['Tamsin', 'Then disagree. Being heard is part of what we’re asking for. If you ever find we’ve stopped listening to the people on the ground, tell us.', 'I’ll remember that.']], menu);
-  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Kindling has people stranded across Veyra while the Dominion decides who is allowed to fly. We need pilots who know the city and its people. Will you hear out Commander Varro?`, [
+  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Kindling has people stranded across Veyra while the Dominion decides who is allowed to fly. We are assembling a resistance flight group, not asking you to pledge your life. We need pilots who know the city and its people. Will you hear out Commander Varro?`, [
     { t: 'I am in. I’ll speak to Varro.', f: later(() => { s.done = true; }) },
     { t: 'Tell me more.', f: later(ask) },
     { t: 'Why should I trust the Kindling?', f: later(trust) },
@@ -497,7 +497,7 @@ function advance(q, dt) {
   if (q === story) { if (parked) { parked = false; G.api.metricMission?.('start','veyra-main-2'); ui.banner(act1Label(1, q.title, G.flags), 'Chapter 2', 'mission-assigned'); } audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
   return null;
 }
-// Veyra's chapter 2 not yet begun while the Convergence leads: it can be started at any time, it only does not ask
+// A consciously chosen, unfinished Convergence chapter can still guide an existing player who has not started Veyra's Chapter 2.
 const untouched = () => G.story === 1 && !!story && story.i === 0 && cv.guides();
 function beginStory(at, announceStart = true) {
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
@@ -511,7 +511,7 @@ function finishStory() {
   G.api.metricMission?.('complete','veyra-main-'+(G.story+1));
   const previousStory = G.story; pay(q.reward); G.rep += 3;
   let starting = null;
-  if (++G.story === 1) { starting = awardStartingCredits(G, previousStory, commerce.earn); cv.lead(); }
+  if (++G.story === 1) starting = awardStartingCredits(G, previousStory, commerce.earn);
   ui.bundle(() => {
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
     if (starting !== null) ui.toast(`Starting credits: ${starting.toLocaleString('en-US')} cr`, 'good');
@@ -739,7 +739,7 @@ Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
 // Freed districts that the Dominion tries to take back (js/territory.js)
 const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
 Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
-// The Convergence, the first major campaign (js/convergence.js, docs/CONVERGENCE.md)
+// The Convergence, a later campaign (js/convergence.js, docs/CONVERGENCE.md)
 const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind, free: () => !story || untouched() });
 Object.assign(JOBS, cv.jobs); Object.assign(JOB_DEEDS, cv.deeds);
 // What follows it, book by book (js/saga.js, docs/GALACTIC_SAGA.md)
@@ -1120,7 +1120,7 @@ export const missions = {
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at,!saved);
     const t = G.flags.trip; if (t && !t.done) { job = run(makeJob('journey'), t.at); job.free = freeAtResume(t); }
-    if (saved) { resumeJob(saved.job); if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
+    if (saved) { resumeJob(saved.job); if (untouched()) parked = true; if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
   },
   // Index of the checkpoint the story would rewind to now; this is what a save records
   step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },
