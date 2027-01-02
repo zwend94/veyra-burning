@@ -24,7 +24,7 @@ export function mountStillbladeReveal(parent,point){
   // The nave opens from +Z and the final ordinary echo approaches from
   // +X/+Z. Orient the blade's broad face toward both, rather than showing
   // its edge across the plinth. The hilt is grounded on the upper stone.
-  model.position.y+=.18;model.position.x-=.32;model.position.z+=.35;
+  model.position.y+=.215;model.position.x-=.32;model.position.z+=.35;
   const broad=new THREE.Vector3(1,0,1).normalize(),axis=new THREE.Vector3(.55,.63,-.55).normalize();
   const width=new THREE.Vector3().crossVectors(axis,broad).normalize();
   model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(broad,width,axis));parent.add(model);
