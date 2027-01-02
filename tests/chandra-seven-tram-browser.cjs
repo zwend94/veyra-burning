@@ -15,7 +15,7 @@ const phone=process.argv.includes('phone'),tag='seven-tram-'+(phone?'phone':'des
   // lazy runtime after Continue before stepping the stopped RAF harness.
   if(zone==='chandra'){await p.waitForTimeout(900);await p.sim(.5);}else await p.sim(.35);
   console.log('Continue after established loader ordering',JSON.stringify(await continueState()));
-  try{await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.G.crossing);await p.settleScene();}
+  try{await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.G.crossing,null,{polling:50});await p.settleScene();}
   catch(error){console.log('Continue timeout state',JSON.stringify(await continueState()));throw error;}
   const state=await continueState();console.log('actual Continue',JSON.stringify(state));assert.equal(state.zone,zone);
  };
@@ -41,7 +41,7 @@ const phone=process.argv.includes('phone'),tag='seven-tram-'+(phone?'phone':'des
    await VB.spawnAt('chandra-sevenbridge','chandra');return {zone:G.zone,mode:G.mode,last:G.last,credits:G.credits};
   });
   console.log('actual Chandra travel and registered local arrival',JSON.stringify(travel));assert.deepEqual(travel,{zone:'chandra',mode:'foot',last:'chandra-sevenbridge',credits:100});await p.settleScene();
-  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);
+  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
   const walk=async label=>p.evaluate(async({label,phone})=>{
    const {G,P,step}=VB,{height}=await import('/js/chandra-data.js'),{solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');
    const h=G.handles.filter(q=>q.label===label&&q.zone===G.zone).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
