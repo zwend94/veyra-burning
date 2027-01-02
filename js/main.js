@@ -108,7 +108,7 @@ import './worlds.js';
 import { waterline } from './kharuun-operation.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
-import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
+import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitDecision, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
 import { zenithDirections } from './zenith-navigation.js';
 import { createZenithFurnishingDressing, ZENITH_LANDMARKS } from './zenith-furnishings.js';
@@ -121,6 +121,7 @@ import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExh
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
 import { startingCreditsPreference, prepareStartingCredits } from './starting-credits.js';
+import { worldAccessPreference } from './access.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, ITEMS, TREES, DEFS, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
@@ -162,6 +163,7 @@ const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } 
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
 G.quality = graphicsLevel(G.quality); setMaterialTier(G.quality);
 G.startingCredits = startingCreditsPreference(G.startingCredits);
+G.worldAccess = worldAccessPreference(G.worldAccess);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, registered:!!zoneFor(G.zone), quality:G.quality, mode:G.mode}));
@@ -444,7 +446,7 @@ function openWayfarer(q) {
   ui.wayfarer({location:q.label,context:wayfarerContext,resolve:resolveWayfarer,setWaypoint:entry=>{const w=resolveWayfarer(entry);if(!w)return false;G.waypoint=w;ui.toast('Waypoint: '+w.label,'info');return true;},onClose:()=>{G.frozen=false;audio.pause(false);clearEdges();lock();}});
 }
 const showTitle = () => ui.title({ wayfarerTitle: WAYFARER_TITLE_ACCESS ? ()=>ui.wayfarer({context:()=>({touch:inp.touch})}) : null, canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true, startingCredits: startingCreditsPreference(G.startingCredits) }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true, startingCredits: startingCreditsPreference(G.startingCredits), worldAccess: worldAccessPreference(G.worldAccess) }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
@@ -891,8 +893,8 @@ function initZenith() {
   if(!near) return;
   const lower=V3(...near);base.spots.zenith=lower;
   const travel=(dest,zone,at)=>{
-    if(!zenithTransitAllowed({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit},dest))
-      return ui.toast('Spindle cabin unavailable during pursuit, active jobs or before your first orbital flight','info');
+    const access=zenithTransitDecision({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit,worldAccess:G.worldAccess},dest);
+    if(!access.ok) return ui.toast(access.why,'info');
     const v=myShip(), damage=v&&[v.hull,v.shield,v.missiles];
     spawnAt(dest,zone);
     if(damage){const ship=myShip();if(ship){ship.hull=Math.min(ship.hullMax,damage[0]);ship.shield=Math.min(ship.shieldMax,damage[1]);ship.missiles=Math.min(ship.missiles,damage[2]);}}
