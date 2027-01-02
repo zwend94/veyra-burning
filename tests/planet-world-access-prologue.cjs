@@ -24,6 +24,9 @@ const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
   await p.waitForFunction(()=>VB.G.zone==='space'&&VB.G.mode==='fly'&&VB.prologue.stage==='chart'&&!VB.ui.isOpen(),null,{polling:50,timeout:30000});
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:15000});
   if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+  // The test server deliberately stops RAF. Continue restores state before
+  // the first live HUD frame, so draw/update the actual controls now.
+  await p.settleScene();await p.sim(.3);
   await p.evaluate(()=>{window.historicalCraft=VB.G.veh;});
   const actual=await p.evaluate(async()=>{const U=await import('/js/universe.js'),A=await import('/js/access.js'),k=U.surfaceFor('kharuun');return {ordinary:A.planetEntryDecision(VB.G.worldAccess,VB.G.zone,k).ok,historical:VB.G.api.planetEntry(k).ok,offstage:A.planetEntryDecision(VB.G.worldAccess,VB.G.zone,k,{historical:true,historicalStage:'battle'}).ok};});assert.deepEqual(actual,{ordinary:false,historical:true,offstage:false});
   if(phone)await p.locator('.tb[data-act="map"]').tap();else await p.keyboard.press('KeyM');await p.sim(.13);await p.waitForTimeout(300);

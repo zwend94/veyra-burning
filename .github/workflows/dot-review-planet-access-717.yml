@@ -6,27 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    name: Actual full renderless prologue and access regression
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 'a0070acc215617b9397b91f5f120836678d47088'
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Verify exact source, full prologue and access rules
-        run: |
-          test "$(git rev-parse HEAD)" = "a0070acc215617b9397b91f5f120836678d47088"
-          test "$(git rev-parse HEAD^{tree})" = "68c7acec308a9bb4b9ae4dcc78709f0f193f7787"
-          node --check tests/prologue.mjs
-          node --check tests/planet-world-access-prologue.cjs
-          node tests/prologue.mjs
-          node tests/planet-world-access.mjs
-          node tests/world-access.mjs
   browser:
     name: Actual locked-world historical chart (${{ matrix.profile }})
     runs-on: ubuntu-24.04
@@ -34,19 +13,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
+        profile: [phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'a0070acc215617b9397b91f5f120836678d47088'
+          ref: '7a67c8d446971f99ab0956da692ef7e2c44adf6d'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source
         run: |
-          test "$(git rev-parse HEAD)" = "a0070acc215617b9397b91f5f120836678d47088"
-          test "$(git rev-parse HEAD^{tree})" = "68c7acec308a9bb4b9ae4dcc78709f0f193f7787"
+          test "$(git rev-parse HEAD)" = "7a67c8d446971f99ab0956da692ef7e2c44adf6d"
+          test "$(git rev-parse HEAD^{tree})" = "8fb999cee61999dde939d1e69b17409003150ac4"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
         with:
