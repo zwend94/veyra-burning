@@ -1,3 +1,5 @@
+**Development MCP candidate:** Local read-only stdio server and NPC proposal scaffold under `tools/development-mcp`; actual generated appearances, runtime integration and visual acceptance remain open. See its README.
+
 ## Owner Policy — January 1, 2027
 
 All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.

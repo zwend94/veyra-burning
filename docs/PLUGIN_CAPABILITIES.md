@@ -29,6 +29,8 @@ For each future relevant call, append a dated entry with: UTC, task/branch/sourc
 - No metered generation, paid tier, infrastructure, subscription or deployment is authorized by discovery alone.
 - Preserve provider failures and do not silently substitute inferior quality.
 
+- 2027-01-02 00:55 UTC, `codex/development-mcp`: GitHub `get_repo` for `zwend94/veyra-burning` returned repository metadata and push permission. Cost not reported. Repository read verified; no generation, deployment or visual acceptance implied. Local Git/`gh` used for checkout and PR discovery.
+
 ## Historical evidence
 
 Prior provider and tooling audits remain in Git history and the immutable [prior capability ledger](https://github.com/zwend94/veyra-burning/blob/4221716448c17f148e049c10d73aaeb015beead0/docs/PLUGIN_CAPABILITIES.md). They do not establish current availability or a project route. Actual source, live Git/host evidence and `QA_REPORT.md` decide current status.

@@ -1,3 +1,7 @@
+## Development MCP candidate
+
+`tools/development-mcp` provides read-only asset discovery and NPC proposals using existing manifests. The proposal is not a playable NPC or a generated visual. Complete runtime integration and visual/performance acceptance before claiming Phase I complete. See its README and QA record.
+
 ## Consolidated engineering-policy and tooling change — 2027-01-01 (#699)
 
 The current `origin/main` owner supersession and all existing implementation/evidence remain authoritative. Shared workflow policies are synchronized between AGENTS and CLAUDE; project-native tools and registered free resources take priority, with explicit ownership, bounded tests, no duplicate CI, and lead-only integration. Vercel Basic Speed Insights activation remains deferred: project tier/path/billing and absence of duplicate instrumentation were not verified. Existing fail-closed source and all offline telemetry tests are unchanged. The original proposed auto-activation remains recoverable in this PR's commit history; do not infer authorization to activate or spend. See [CI/CD](docs/CI_CD.md#optional-free-basic-speed-insights).

@@ -1,0 +1,4 @@
+import { z } from 'zod';
+export const npcRequest=z.object({id:z.string().regex(/^[a-z][a-z0-9-]{0,39}$/),name:z.string().min(1).max(80),kind:z.enum(['military','civilian','named']),seed:z.number().int().min(0).max(4294967295),occupation:z.string().min(1).max(80),faction:z.string().max(80).default(''),location:z.string().min(1).max(80),assetId:z.string().regex(/^[a-z0-9-]+$/).optional(),biography:z.string().max(500).default('')}).strict();
+export const npcDefinition=z.object({version:z.literal(1),request:npcRequest,asset:z.object({id:z.string(),path:z.string(),creator:z.string(),license:z.string(),sha256:z.string()}).strict(),integration:z.object({mode:z.literal('proposal'),target:z.string(),instructions:z.string()}).strict(),preview:z.object({viewer:z.literal('asset-showroom.html'),assetId:z.string()}).strict()}).strict();
+export const resultSchema={ok:z.boolean(),data:z.record(z.unknown()),warnings:z.array(z.string())};

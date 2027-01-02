@@ -1,3 +1,7 @@
+## Development MCP candidate
+
+`npm test --prefix tools/development-mcp` passes the SDK stdio discovery and invocation test, including asset discovery, three proposal kinds, deterministic repetition, schema failures and provenance tampering. `node tests/asset-library.mjs` also passes. No game placement, rendered preview, device performance or CI verification is claimed.
+
 # Market Rise Tariff Freight — focused candidate (2027-01-01)
 
 `feat/market-rise-tariff-dispatch` adds the first non-Halden settlement dispatch portal at the existing Tariff House forecourt. The sign, handle and portal metadata use the existing metropolitan sign batch and transit room; the room is created only on entry and no persistent merchant, asset lease, job authority or save field is introduced.
