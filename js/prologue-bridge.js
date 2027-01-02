@@ -40,7 +40,8 @@ const stinger = Object.freeze([
   { shot: 'late', who: 'Mara Tesk · Private line', line: 'Ashwater answered. They confirmed the people they received. The missing names are still open. Do I attach this to the earlier reports?', action: 'Look at the returns' },
   { shot: 'reports', who: VALECH, line: 'Record only the confirmed evacuees. The earlier Veyran return bears a lift crew’s mark; Ashwater’s came from a well keeper’s slate. Two different sets of hands.', action: 'Inspect the earlier records' },
   { shot: 'last', who: VALECH, line: 'The same nine seconds are missing, both received before the pilot launched. It could be the recorders, the copying, or something we have not measured. Do not file an answer yet.', action: 'Watch the relief convoy arrive' },
-  { shot: 'arrival', who: 'Measured Horizon · Private log', line: 'Kharuun orbit. Valech had marked both omissions by hand before today. The private copies stay open. Years later, another pilot will begin on Halden Terrace.', action: 'Continue to Halden Terrace' },
+  { shot: 'arrival', who: 'Measured Horizon · Private log', line: 'Kharuun orbit. Valech had marked both omissions by hand before today. The private copies stay open. Years later, another pilot will begin on Halden Terrace.', action: 'Years later · See Veyra' },
+  { shot: 'reveal', era: 'present', who: 'Veyra · Years later · Halden Terrace', line: 'Ivo carried Mara’s manifest. Valech left the missing names open. Years later, people on Veyra still need safe passage and a voice in their own city. Odessa has work for a new pilot.', action: 'Continue to Halden Terrace' },
 ].map(Object.freeze));
 export const bridgeScript = phase => phase === 'briefing' ? both : phase === 'debrief' ? stinger : null;
 
@@ -51,6 +52,8 @@ const CAM = {
   'battle-cross':{space:true,kharuun:true,travel:4.4,fov:45,from:[-133,55,-149],to:[-90,40,-135],at:[0,3,0]},
   'battle-break':{space:true,kharuun:true,travel:5.5,fov:44,from:[-48,64,-174],to:[34,48,-155],at:[22,4,0],endAt:[45,4,-12]},
   reveal: { space: true, travel: 5.8, fov: 43, from: [280, 98, -222], to: [132, 54, -204], at: [-5, 5, 14], endAt: [-6, 6, -5] },
+  // Same film-owned globe, now framed on its own rather than the historical convoy.
+  'present-veyra': { space: true, travel: 5.2, fov: 58, from: [230, 105, -650], to: [135, 70, -470], at: [-330, -440, 1100] },
   wide: { travel: 4.5, fov: 47, from: [.75, 2.32, 5.2], to: [-.22, 2.06, 3.76], at: [-.15, 1.63, -1.8] },
   desk: { travel: 3.5, fov: 38, from: [.53, 2.12, .83], to: [-.09, 2.44, .46], at: [-.25, 1.10, -.81] },
   vale: { travel: 6.5, fov: 28, from: [-.26, 1.64, -.50], to: [-.45, 1.62, -.86], at: [-.815, 1.50, -2.27] },
@@ -411,17 +414,18 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     get scene() { return scene(); },
     cue(page) {
       if (disposed || !CAM[page.shot]) return;
+      const presentVeyra = page.shot === 'reveal' && page.era === 'present';
       const battleShot = BATTLE_SCRIPT.some(q=>q.shot===page.shot);
       if(battleShot){if(!battle)battle=mountOpeningBattle({loadExterior});if(!battle.group.parent)outside.add(battle.group);battle.cut();}
       if(!battleShot && battle){battle.dispose();battle=null;}
-      fleet.visible=!battleShot;
+      fleet.visible=!battleShot&&!presentVeyra;
       privateScene = battleShot || ['approach', 'late', 'reports', 'last', 'arrival'].includes(page.shot);
-      if (exteriorShot(page.shot) && exteriorLease && !exteriorMounted) {
+      if (exteriorShot(page.shot) && !presentVeyra && exteriorLease && !exteriorMounted) {
         hull.visible = false; exteriorLease.scene.name = 'measured-horizon-catalog'; fleet.add(exteriorLease.scene); exteriorMounted = true;
       }
-      if (exteriorShot(page.shot))mountEscorts();
+      if (exteriorShot(page.shot) && !presentVeyra)mountEscorts();
       if (!exteriorShot(page.shot)) { mountInterior(); mountCaptain(); }
-      shot = page.shot; speaker = page.who;
+      shot = presentVeyra ? 'present-veyra' : page.shot; speaker = page.who;
       stopCues(); timeline.cut(OPENING_CUES[shot] ?? []);
       acting?.reset(); cutter.visible = shot === 'launch';
       indicator.visible = shot === 'desk' || shot === 'late';
