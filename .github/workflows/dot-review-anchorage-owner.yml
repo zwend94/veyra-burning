@@ -1,18 +1,22 @@
-name: Review only - Anchorage exact draw ownership
+name: Review only - Combined Anchorage corrective acceptance
 on:
   push:
     branches: [dot/review-anchorage-draw-owner]
 permissions:
   contents: read
 jobs:
-  exact-owner:
-    name: Exact Anchorage roof actor attribution (desktop)
+  exact-route:
+    name: Exact Anchorage ordinary route and guard cleanup (${{ matrix.profile }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 029cfc6192da47d9b4adafac944b79ca12e402d0
+          ref: 5482e90c7ce1f533861d0deafddbf067534ccc66
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -32,21 +36,35 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Exact main ordinary route, matched draw-only diagnostic
+      - name: Exact combined candidate ordinary route
         run: |
           git log -1 --format='%H %T'
-          node - <<'NODE'
-          const fs=require('node:fs'),p='tests/anchorage-tower.cjs';
-          let s=fs.readFileSync(p,'utf8'),anchor="    const q=await p.go(()=>{VB.draw();";
-          if(!s.includes(anchor))throw Error('diagnostic anchor missing');
-          s=s.replace(anchor,"    if(name==='roof'){\n      const evidence=await p.go(async()=>{\n        const {roots}=await import('/js/world.js'),{syncRigShadow,clearRigShadow}=await import('/js/rig-shadow.js'),{stallList}=await import('/js/storefronts.js'),root=roots.city,renderer=VB.renderer,rows=new Map();\n        const ents=VB.G.ents||[],npcs=Object.values(VB.G.npcs||{}),stalls=stallList(),old=renderer.renderBufferDirect;\n        const draw=()=>{rows.clear();renderer.renderBufferDirect=function(camera,scene,geometry,material,o,group){\n          let q=o,child=o;while(q&&q!==root&&q!==VB.scene){child=q;q=q.parent;}\n          if(q===root){const count=rows.get(child)||{all:0,depth:0};count.all++;count.depth+=material.isMeshDepthMaterial?1:0;rows.set(child,count);}\n          return old.call(this,camera,scene,geometry,material,o,group);\n        };try{VB.draw();return {calls:renderer.info.render.calls,rows:[...rows.entries()].map(([group,counts])=>{\n          const e=ents.find(x=>x.group===group),n=npcs.find(x=>x.group===group),stall=stalls.find(x=>Math.hypot(x.x-group.position.x,x.z-group.position.z)<3);\n          return {group,index:root.children.indexOf(group),name:group.name,pos:group.position.toArray(),keys:Object.keys(group.userData),kids:group.children.map(k=>({name:k.name,type:k.type,keys:Object.keys(k.userData)})),entity:e?{id:e.id,type:e.type,kind:e.kind,faction:e.faction,alive:e.alive,post:!!e.post,zone:e.zone}:null,npc:n?{id:n.id,place:n.place}:null,stall:stall||null,...counts};\n        }).sort((a,b)=>b.depth-a.depth)};}finally{renderer.renderBufferDirect=old;}};\n        const base=draw(),eligible=base.rows.filter(x=>x.depth>=6&&x.entity?.post&&x.entity.zone==='city'&&x.entity.alive),active=[];\n        for(const row of eligible){const group=row.group,casts=[];group.traverse(m=>{if(m.isMesh)casts.push([m,m.castShadow]);});syncRigShadow(group);if(group.getObjectByName('namedRigShadow'))active.push({group,casts,row});}\n        const withProxy=draw();\n        const paired=active.map(({group,row,casts})=>{clearRigShadow(group);return {index:row.index,entity:row.entity,restored:casts.every(([m,c])=>m.castShadow===c),proxyRemoved:!group.getObjectByName('namedRigShadow')};});\n        const restored=draw();\n        const compact=x=>({calls:x.calls,rows:x.rows.filter(r=>r.depth>=2||r.entity||r.npc||r.stall).map(({group,...v})=>v)});\n        return {base:compact(base),withProxy:compact(withProxy),restored:compact(restored),paired};\n      });\n      console.log('ANCHORAGE_EXACT_OWNER_DIAG',JSON.stringify(evidence));\n    }\n"+"\n"+anchor);
-          fs.writeFileSync(p,s);
-          NODE
-          node tests/anchorage-tower.cjs desktop
+          node tests/anchorage-tower.cjs ${{ matrix.profile }}
+          git diff --exit-code -- tests/baseline.json tests/anchorage-tower.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: roof-owner-desktop
+          name: anchorage-corrective-${{ matrix.profile }}
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
+  exact-native:
+    name: Exact corrective native guard, territory, Rows and corpus
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5482e90c7ce1f533861d0deafddbf067534ccc66
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Focused corrective native tests
+        run: |
+          git log -1 --format='%H %T'
+          node tests/halden-rig-batch.mjs
+          node tests/territory.mjs
+          node tests/concord-rows.mjs
+          node tests/native-figure-buffers.mjs
+          git diff --exit-code
