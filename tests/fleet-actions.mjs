@@ -1,6 +1,6 @@
 // Every fleet action can be played to an end, and every tier of flagship has a fight of its own size.
 import assert from 'node:assert/strict';
-import { rig, done, C, theatres } from './fleet-rig.mjs';
+import { G, rig, done, C, theatres } from './fleet-rig.mjs';
 const { fleetActions, defendedOrbits } = theatres, seen = [], tally = { won: 0, lost: 0 };
 const wing = n => Array.from({ length: n }, (_, i) => ({ id: i + 1, k: ['superiority', 'bomber', 'interceptor'][i % 3] }));
 function play(hull, escorts, zone, id, limit = 620) {
@@ -15,6 +15,8 @@ function play(hull, escorts, zone, id, limit = 620) {
     if (def.goal === 'seize' && f.boardable() && !f.report().party) f.board(); return r.gains.some(g => g.kind === 'won' || g.kind === 'lost') || r.tows.length; });
   const how = r.gains.find(g => g.kind === 'won' || g.kind === 'lost')?.kind || (r.tows.length ? 'lost' : null);
   assert.ok(over && how, `${id} with ${hull} comes to an end`); assert.equal(r.gains.filter(g => g.kind === 'won' || g.kind === 'lost').length, 1, id + ' is settled once');
+  const told=f.debrief;assert.ok(told&&told.def.id===id&&told.report.won===(how==='won'),id+' is debriefed');
+  assert.ok(told.report.rows.every(p=>p.lost?!G.flags.squadron[p.id]:G.flags.squadron[p.id].sorties>0),id+' records its pilots');
   tally[how]++; seen.push(`${id}/${hull}:${how}`); done(r);
 }
 const only = process.argv[2];
