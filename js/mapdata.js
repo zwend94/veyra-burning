@@ -20,9 +20,10 @@ export function planetChartRow(zone, d) {
   const jump = orbitJump(zone, d), at = (jump && d.celestial?.position) || d.point;
   return { id: d.id, name: d.name, x: at.x, z: at.z, y: at.y, layer: 'orbit', blurb: [d.blurb, VISITOR_NOTICES[d.id]].filter(Boolean).join(' '), kind: 'place', p: at, skipRadius: d.skipRadius, heading: jump?.heading ?? d.heading, arrival: jump?.arrival, transferPlanet: jump ? d : undefined, remote: !!jump };
 }
-export const chartTravel = (q, far, space, restricted = false) => far && (!restricted || q.id === 'kharuun') && !q.noTaxi && (q.remote || q.dist > (space ? 2600 : 200));
+export const chartTravel = (q, far, space, restricted = false) => far && (!restricted || q.id === 'kharuun') && !q.noTaxi && !q.accessWhy && (q.remote || q.dist > (space ? 2600 : 200));
 export function chartDirections(q) {
   if (!q.remote) return null;
+  if(q.accessWhy)return {steps:[q.accessWhy,'You can still leave your current world or visit its local stations.'],legs:[]};
   return { steps: [q.travel ? 'Use the skip drive to enter this world’s orbit.' : 'Passage is not available in your current state. Open the chart while flying a space-capable craft when travel is permitted.', 'On arrival, open the local chart for stations and services, or fly toward the planet to descend.'], legs: [] };
 }
 

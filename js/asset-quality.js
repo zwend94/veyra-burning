@@ -62,6 +62,7 @@ export const ASSET_QUALITY=Object.freeze({
   'sable':Object.freeze({range:18,medium:'sable-medium',high:'sable-high',ultra:'sable-ultra'}),
   'varro':Object.freeze({range:18,medium:'varro-medium',high:'varro-high',ultra:'varro-ultra'}),
   'mara':Object.freeze({range:18,medium:'mara-medium',high:'mara-high',ultra:'mara-ultra'}),
+  'marsh':Object.freeze({range:18,medium:'marsh-medium',high:'marsh-high',ultra:'marsh-ultra'}),
   'listener-gate':Object.freeze({range:48,medium:'listener-gate-medium',high:'listener-gate-high'}),
   'listener-hall':Object.freeze({range:34,medium:'listener-hall-medium',high:'listener-hall-high'}),
   'zenith-crown-spire':Object.freeze({range:650,medium:'zenith-crown-spire-medium',high:'zenith-crown-spire-high'}),

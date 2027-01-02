@@ -24,6 +24,14 @@ export function layout(rows) {
     return { id, at: [x, y, z], turn, contract, boxes: worldBoxes(contract.boxes, [x, y, z], turn) };
   });
 }
+// Where people stand: every room that is placed brings its own. A world hands each
+// to the crowd as a fixed post (js/crowd.js addStation); yaw 0 faces +Z.
+export function residents(rows) {
+  return layout(rows).flatMap(({ id, at: [x, y, z], turn, contract }) => {
+    const c = Math.round(Math.cos(turn * QUARTER)), s = Math.round(Math.sin(turn * QUARTER));
+    return (contract.posts ?? []).map(([px, py, pz, yaw, job]) => ({ job, at: id, x: x + px * c + pz * s, y: y + py, z: z - px * s + pz * c, yaw: yaw + turn * QUARTER }));
+  });
+}
 export const modelsOf = rows => [...new Set(rows.map(([id]) => id))];
 // The list a pack manifest declares: each model with its tiers.
 export const assetsOf = rows => modelsOf(rows).flatMap(id => CONTRACTS[id].tiers);
@@ -119,7 +127,7 @@ export function environmentWorld(environment) {
     const kit = await placeKit({ rows: environment.rows, acquire, signal, name: environment.id });
     surface.add(kit.group);
     return {
-      value: { surface, boxes: kit.boxes, spots: environment.spots, bounds: environment.bounds, update: kit.update, usage: kit.usage },
+      value: { surface, boxes: kit.boxes, spots: environment.spots, people: residents(environment.rows), bounds: environment.bounds, update: kit.update, usage: kit.usage },
       dispose() { kit.dispose(); surface.removeFromParent(); surface.clear(); },
     };
   };

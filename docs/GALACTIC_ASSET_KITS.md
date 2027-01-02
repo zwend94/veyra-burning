@@ -37,6 +37,9 @@ a world: only the owner does that, and Dot integrates.
 | `yard` | Slipways, foundries, worker rows, an orbital dock arm | Built, 8 models |
 | `loom` | Woven cities, border towers, a command ring | Built, 7 models |
 | `lull` | Grown places, and our things sorted by something else | Built, 8 models |
+| `berth` | Orbital docks: concourse, crossing, gate, hangar, station ring | Built, 9 models |
+| `convoy` | Nine large ships, one look for each people | Built, 9 models |
+| `roost` | Towers people live in: stacking floors with stairs and a lift, four outside walls, eight furnished rooms, bridges, a hanging square | Built, 19 models |
 
 Settings, with what they cost the renderer at each quality from their arrival
 point (software Chromium, shadows not counted):
@@ -55,6 +58,9 @@ point (software Chromium, shadows not counted):
 | `ship-yard` | Tamsel Yards, Anvil Deep | 20 / 6,934 | 25 / 14,569 | 158 KiB |
 | `loom-command` | High Loom, Fourth Gate; Houses of the High Loom | 20 / 8,430 | 28 / 11,318 | 155 KiB |
 | `sorted-shore` | Sedge Current, The Tidied Place; A Different Medium | 16 / 14,504 | 21 / 27,228 | 163 KiB |
+| `long-berth` | Commonlock, Aldritch; A Treaty of Borrowed Boats | 43 / 14,692 | 52 / 31,314 | 383 KiB |
+| `moored-city` | Dovetail, Wrack; The Passengers of Dovetail | 35 / 13,919 | 48 / 32,193 | 382 KiB |
+| `lived-in-towers` | Verrin Stair, Gild, Cadence, Commonlock; The Partition of Commons, Use of an Ordinary Key | 47 / 72,962 | 47 / 72,962 | 658 KiB |
 
 Pictures, Low beside High for each model, then two views of each setting:
 [watch](asset-fidelity/expansion/watch-kit.jpg), [base](asset-fidelity/expansion/night-watch-base.jpg),
@@ -68,7 +74,10 @@ Pictures, Low beside High for each model, then two views of each setting:
 [gallery](asset-fidelity/expansion/gallery-kit.jpg), [house](asset-fidelity/expansion/great-house.jpg),
 [yard](asset-fidelity/expansion/yard-kit.jpg), [ship yard](asset-fidelity/expansion/ship-yard.jpg),
 [loom](asset-fidelity/expansion/loom-kit.jpg), [command hall](asset-fidelity/expansion/loom-command.jpg),
-[lull](asset-fidelity/expansion/lull-kit.jpg), [sorted shore](asset-fidelity/expansion/sorted-shore.jpg).
+[lull](asset-fidelity/expansion/lull-kit.jpg), [sorted shore](asset-fidelity/expansion/sorted-shore.jpg),
+[berth](asset-fidelity/expansion/berth-kit.jpg), [long berth](asset-fidelity/expansion/long-berth.jpg),
+[convoy](asset-fidelity/expansion/convoy-kit.jpg), [moored city](asset-fidelity/expansion/moored-city.jpg),
+[roost](asset-fidelity/expansion/roost-kit.jpg), [lived-in towers](asset-fidelity/expansion/lived-in-towers.jpg).
 
 ## Use one
 
@@ -83,7 +92,19 @@ kit.dispose(); // gives back every lease and buffer
 ```
 
 A row is `[id, x, z, quarter turns, y]`. A world package imports an environment's
-`loadWorld` instead, through `createExpansionWorldPackages`. To move one model to a
+`loadWorld` instead, through `createExpansionWorldPackages`. `long-berth` and
+`moored-city` say `ground: false`: they hang in space, only their decks can be stood
+on, and the world that uses them brings its own sky and decides what a fall does.
+
+Towers stack: `roost-base`, then a `roost-level` every 4 m with a `roost-skin-*` and up
+to four rooms 0.3 m above it (one in each corner, by quarter turn), then `roost-roof`.
+`lived-in-towers.js` has a `tower()` that does it. Each room says where its people
+stand: a loaded world's `people` is a list of `{ job, at, x, y, z, yaw }`, ready for
+`addStation` in `js/crowd.js`, so the game's own townspeople fill it with no extra
+draw. The towers are the heaviest setting, up to 2.76 MB of model buffers at full
+detail and 0.67 MB at Low.
+
+To move one model to a
 live world, register it in the main manifest with its own id and placement, as
 [asset integration](ASSET_INTEGRATION.md) says. Do not import this folder from `js/`.
 
@@ -117,6 +138,6 @@ approval to activate anything.
 - Original names, shapes and marks only. A family takes a world's climate, work and
   customs from the [reference matrix](GALACTIC_REFERENCE_MATRIX.md), never a film's look.
 - Colours follow the [art bible](ART_BIBLE.md): violet stays with the Dominion, warm amber means home or safe.
-- Models carry no flight, mission or save data. The two ships are scenery.
+- Models carry no flight, mission or save data. The ships are scenery.
 - Everything here is made in this repository under Apache-2.0. A third-party source
   goes through [intake](../tools/intake/README.md) with its licence first.
