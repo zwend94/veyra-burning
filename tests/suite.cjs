@@ -199,6 +199,7 @@ LIST.push(['node-pod-race','pod-race.mjs'],...['desktop','phone'].map(n=>['pod-r
 LIST.push(['node-pod-race-fidelity','pod-race-fidelity.mjs']);
 LIST.push(['node-chandra-towns','chandra-towns.mjs'],['chandra-towns-browser','chandra-towns-browser.cjs','','300'],['chandra-towns-browser-touch','chandra-towns-browser.cjs','touch','300'],['chandra-parcel-cancel-desktop','chandra-parcel-cancel-browser.cjs','desktop'],['chandra-parcel-cancel-touch','chandra-parcel-cancel-browser.cjs','touch']);
 LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildlife-desktop','planetary-wildlife-browser.cjs','desktop','300'],['planetary-wildlife-phone','planetary-wildlife-browser.cjs','phone','300']);
+LIST.push(['node-corpse-loot','corpse-loot.mjs'],['corpse-loot-desktop','corpse-loot-browser.cjs','desktop','300'],['corpse-loot-phone','corpse-loot-browser.cjs','phone','300']);
 LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 LIST.push(['node-halden-services','halden-services.mjs']);
