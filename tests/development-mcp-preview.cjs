@@ -15,10 +15,11 @@ const root=path.resolve(__dirname,'..');
   assert.deepEqual(def.integration.station,{name:'Nera',job:'guard',seed:42,x:1,y:2,z:3,yaw:0});
   const page=await browser.newPage({viewport:{width:1200,height:720}}), errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/tools/development-mcp/preview.html`);
+  await page.waitForTimeout(500);const empty=await page.locator('canvas').screenshot();
   async function show(value){await page.locator('#definition').fill(JSON.stringify(value));await page.locator('#show').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('"ready": true'),null,{timeout:30000});return JSON.parse(await page.locator('#status').textContent());}
   const first=await show(def),second=await show(def);assert.deepEqual(first,second);assert.equal(first.name,'Nera');assert.ok(first.modules.includes('face'));
   await page.screenshot({path:path.join(root,'tests/shots/development-mcp-preview.png')});
-  const tampered=structuredClone(def);tampered.integration.station.seed=43;await page.locator('#definition').fill(JSON.stringify(tampered));await page.locator('#show').click();assert.match(await page.locator('#status').textContent(),/Expected a matching/);assert.deepEqual(errors,[]);
+  const tampered=structuredClone(def);tampered.integration.station.seed=43;await page.locator('#definition').fill(JSON.stringify(tampered));await page.locator('#show').click();assert.match(await page.locator('#status').textContent(),/Expected a matching/);await page.waitForTimeout(100);assert.deepEqual(await page.locator('canvas').screenshot(),empty,'invalid input clears the previous figure');assert.deepEqual(errors,[]);
   console.log('ok MCP generated station renders using the existing crowd renderer; repeat and tamper checks pass');
  }finally{await browser.close();server.close();await client.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

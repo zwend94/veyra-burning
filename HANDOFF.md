@@ -1,6 +1,6 @@
 ## Development MCP candidate
 
-`tools/development-mcp` provides read-only asset discovery and seeded crowd-station definitions using existing manifests. A separate stage renders the generated individual; `js/development-npc.js` explicitly adds a reviewed station through the existing crowd API. No NPC is automatically placed or saved. Complete persistent integration and visual/performance acceptance before claiming Phase I complete. See its README and QA record.
+`tools/development-mcp` provides read-only asset discovery and seeded crowd-station definitions using existing manifests. A separate stage renders the generated individual; `js/development-npc.js` explicitly adds a reviewed station through the existing crowd API. The server also exposes the current dormant content registry and validates candidate modules against its existing dependency contracts. Only L0 operations are enabled; the NPC station workflow composes proposal and validation but requires manual preview and acceptance. No NPC is automatically placed or saved. Complete persistent integration, higher permission levels and visual/performance acceptance before claiming Phase I complete. See its README and QA record.
 
 ## Contemporary Veyra cinematic handoff (#709) — 2027-01-02
 

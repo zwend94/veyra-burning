@@ -9,8 +9,9 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/index.js')]}));
  try {
   const listed=await client.listTools();
-  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content'].sort());
+  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station'].sort());
   const call=(name,args={})=>client.callTool({name,arguments:args});
+  const capability=await call('veyra_platform_capabilities');assert.equal(capability.structuredContent.data.maximumPermission,0);assert.equal(capability.structuredContent.data.writes,false);
   const project=await call('inspect_project'); assert.equal(project.structuredContent.ok,true);
   const found=await call('list_assets',{query:'townsfolk'}); assert.ok(found.structuredContent.data.assets.some(a=>a.id==='townsfolk'));
   assert.ok((await call('find_reusable_components',{query:'crowd'})).structuredContent.data.components.length);
@@ -19,6 +20,8 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   const first=await call('generate_npc',base), second=await call('generate_npc',base);
   assert.equal(first.structuredContent.ok,true); assert.deepEqual(first.structuredContent,second.structuredContent);
   const definition=first.structuredContent.data.definition;
+  const workflow=await call('veyra_workflow_npc_station',base);assert.equal(workflow.structuredContent.data.status,'review_required');assert.deepEqual(workflow.structuredContent.data.definition,definition);assert.equal(workflow.structuredContent.data.validation.manifest,true);
+  assert.equal((await call('veyra_workflow_npc_station',{...base,kind:'named',assetId:'mara'})).isError,true);
   assert.equal(definition.asset.id,'townsfolk'); assert.equal((await call('validate_content',{definition})).structuredContent.data.valid,true);
   assert.deepEqual((await call('preview_changes',{definition})).structuredContent.data.filesChanged,[]);
   const tampered=structuredClone(definition); tampered.asset.sha256='false';
@@ -29,6 +32,22 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   assert.equal((await call('generate_npc',{...base,kind:'named'})).isError,true);
   const civilian=await call('generate_npc',{...base,id:'mechanic-1',kind:'civilian',occupation:'mechanic'}); assert.equal(civilian.structuredContent.ok,true);
   const named=await call('generate_npc',{...base,id:'mara',name:'Mara Tesk',kind:'named',assetId:'mara'}); assert.equal(named.structuredContent.data.definition.asset.id,'mara');
+  const list=await call('veyra_registry_list',{kind:'npc',query:'odessa'});assert.ok(list.structuredContent.data.records.some(x=>x.ref==='npc:odessa'));
+  const item=await call('veyra_registry_inspect',{ref:'npc:odessa'});assert.equal(item.structuredContent.data.record.ref,'npc:odessa');
+  assert.equal((await call('veyra_registry_inspect',{ref:'npc:absent'})).isError,true);
+  const mod={format:1,id:'mcp-test',version:'1.0.0',title:'MCP test',records:[{kind:'building',id:'mcp-test',name:'Test building',parent:'district:halden',requires:['npc:odessa']}]};
+  const valid=await call('veyra_registry_validate',{module:mod});assert.equal(valid.structuredContent.data.valid,true);
+  mod.records[0].requires=['npc:missing'];const invalid=await call('veyra_registry_validate',{module:mod});assert.equal(invalid.structuredContent.data.valid,false);assert.ok(invalid.structuredContent.data.errorCount>0);
+  const oversized={...mod,records:Array.from({length:101},()=>mod.records[0])};assert.equal((await call('veyra_registry_validate',{module:oversized})).isError,true);
+  let deep={complete:'npc:odessa'};for(let i=0;i<30;i++)deep={all:[deep]};const nested=structuredClone(mod);nested.records[0].gate=deep;assert.equal((await call('veyra_registry_validate',{module:nested})).isError,true);
+  const prompts=await client.listPrompts();assert.ok(prompts.prompts.some(p=>p.name==='veyra_npc_station_workflow'));
+  const prompt=await client.getPrompt({name:'veyra_npc_station_workflow',arguments:{name:'Nera',location:'halden'}});assert.match(prompt.messages[0].content.text,/veyra_workflow_npc_station/);
   const resources=await client.listResources(); assert.equal(resources.resources[0].uri,'veyra://workflows/npc');
  } finally {await client.close();}
+});
+
+test('permission policy fails closed for higher levels', async () => {
+ const {requirePermission}=await import('../dist/permissions.js');
+ assert.doesNotThrow(()=>requirePermission(0));
+ for (const level of [1,2,3,4,5,-1]) assert.throws(()=>requirePermission(level),/Permission denied/);
 });

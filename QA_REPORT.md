@@ -1,5 +1,7 @@
 ## Development MCP candidate
 
+On the refreshed main base, the SDK stdio test additionally discovers the content registry tools, executes the station workflow, validates a valid candidate and rejects missing dependencies and over-limit inputs; the L0 permission policy rejects higher levels. `node tests/content-contracts.mjs` and `node tools/content/inventory.mjs --check` pass. The preview check confirms invalid input clears the prior figure. Higher permission levels and automated rendering or acceptance in the workflow are not implemented.
+
 `npm test --prefix tools/development-mcp` passes the SDK stdio discovery and invocation test, including asset discovery, three proposal kinds, deterministic repetition, schema failures and provenance tampering. `node tests/asset-library.mjs`, `crowd-outfits.mjs`, `character-lifetime.mjs`, `asset-shard.mjs` and `ci-plan.cjs` pass. Targeted software Chromium tests render a seeded station in the separate preview and add a generated station to the live Halden crowd; these do not establish permanent placement, physical-device performance, independent visual acceptance or CI results.
 
 # Market Rise Tariff Freight — focused candidate (2027-01-01)
