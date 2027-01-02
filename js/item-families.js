@@ -87,8 +87,91 @@ for(const [origin,place,manufacturer,vendor,food,hush,names] of WORLDS){
     ['focusleaf','Focus Leaves',{focus:30,buff:{secs:60,fx:{focusRegen:1}}},'medical',78]
   ].entries())EXPANDED_CONSUMABLES.push(supplies(origin+'_'+suffix,sub,i===3?1:0,value,place+' '+name,fx,{origin,manufacturer,quality:'standard',vendor:i===3?hush:food,acquisition:'merchant',tags:[sub==='medical'?'medical':'food'],...(i===3?{req:{flag:'hush'}}:{}),desc:'Locally made '+name.toLowerCase()+'.'}));
 }
+// Physical ground equipment takes dedicated slots; the legacy gun modifier and
+// mainhand accessory keep their meanings. Tier describes a weapon's selected
+// gameplay profile, not a gear rarity or manufacturing quality. All damage,
+// cadence and other fictional combat effects come from the canonical resolver,
+// never from arbitrary item-authored engine numbers.
+const GUN_FAMILIES = [
+  ['pulse','primary','Pulse carbine',
+    [['Quill Streetlight','veyra','Balanced service pulse for the occupied city.','Ash Relay','kharuun','A sustained pulse role tuned for cooler, lower-impact play.'],
+     ['Reef Lantern','elyndra','Versatile carbine used with coastal relief crews.','Votive Watch','chandra','A sustained pulse role for long civic patrols.'],
+     ['Jade Oath','habes','Precision-built consortium service carbine.','Foundry Still','veyra','A sustained pulse role for repeated defensive encounters.'],
+     ['Crownwater Beacon','elyndra','Expedition-grade balanced pulse profile.','Habes Gloaming','habes','A high-tier sustained pulse role with a lower impact trade-off.']]],
+  ['sidearm','sidearm','Sidearm',
+    [['Quill Candle','veyra','Compact balanced sidearm for new resistance recruits.','Garden Wisp','chandra','An economical, slower-tempo sidearm role.'],
+     ['Ash Dispatch','kharuun','Field-pattern sidearm for long frontier routes.','Harbour Dew','elyndra','An economical coastal sidearm role trading tempo for resource use.'],
+     ['Votive Promise','chandra','Civic service pattern balanced for repeated field work.','Ivory Seal','habes','A deliberate sidearm role with economical fictional heat use.'],
+     ['Glass District Oath','veyra','Senior resistance-pattern balanced sidearm.','Reach Waywatch','kharuun','A high-tier economical sidearm role for deliberate encounters.']]],
+  ['scattergun','scattergun','Scattergun',
+    [['Quill Broadlight','veyra','Balanced close-range scatter role for city work.','Reef Breaker','elyndra','Wider pulse spread trades extra game heat for coverage.'],
+     ['Jade Courtyard','habes','Balanced close-range role from consortium workshops.','Reach Cinderbell','kharuun','Wide spread role for frontier defensive encounters.'],
+     ['Ash Ward','kharuun','Balanced field scatter pattern.','Votive Chorus','chandra','Wider pulse spread trades extra game heat for coverage.'],
+     ['Votive Bastion','chandra','Senior civic-pattern balanced scatter role.','Foundry Hearth','veyra','A high-tier broad pulse role with a resource-use trade-off.']]],
+  ['longbolt','longbolt','Longbolt',
+    [['Quill Farline','veyra','Balanced single-bolt role for new recruits.','Jade Watchglass','habes','Higher single impact trades slower, warmer game cadence.'],
+     ['Canopy Horizon','elyndra','Coastal longbolt balanced for precise play.','Votive Sundial','chandra','Deliberate stronger-impact role with slower game cadence.'],
+     ['Reach Starfield','kharuun','Balanced expedition longbolt role.','Glassmere Vesper','habes','Higher single impact trades slower, warmer game cadence.'],
+     ['Jade Farwatch','habes','Senior consortium-pattern balanced longbolt role.','Reef Eventide','elyndra','A high-tier stronger-impact role with a slower, warmer trade-off.']]],
+];
+const roman = ['I','II','III','IV'];
+const VENDORS = Object.fromEntries(WORLDS.map(([origin,place,manufacturer,vendor])=>[origin,{place,manufacturer,vendor}]));
+const WEAPON_LEVELS=[1,5,10,16], WEAPON_VALUES=[160,490,1150,2650];
+const GEAR_MARKS=['standard','professional','advanced','masterwork'];
+export const GROUND_GEAR = [];
+for (const [family,slot,label,levels] of GUN_FAMILIES) {
+  for (const [i,row] of levels.entries()) {
+    for (const [j,variant] of ['balanced','specialist'].entries()) {
+      const tier=i+1,[name,origin,desc]=row.slice(j*3,j*3+3);
+      const {manufacturer,vendor}=VENDORS[origin];
+      // Some regional specialist patterns cost more, but rarity and manufacturing
+      // quality deliberately vary within a tier and never select the combat profile.
+      const quality=GEAR_MARKS[Math.min(3,i+(variant==='specialist'&&i<2?1:0))];
+      const rarity=variant==='specialist'?[1,1,3,4][i]:[0,1,2,3][i];
+      const req={level:WEAPON_LEVELS[i]+(variant==='specialist'&&i>0?1:0)};
+      if(tier===4&&variant==='specialist')req.faction=['traders',8];
+      GROUND_GEAR.push(gear('ground_'+family+'_t'+tier+'_'+variant,slot,rarity,WEAPON_VALUES[i]+j*[55,100,200,400][i],name+' — '+label+' '+roman[i],{},{
+        origin,manufacturer,quality,vendor,acquisition:'merchant',weapon:{family,tier,variant},req,tags:['outfitter'],
+        desc:desc+' '+label+' tier '+roman[i]+'. '+(variant==='balanced'?'Balanced profile.':'Specialist profile with a deliberate trade-off.')
+      }));
+    }
+  }
+}
+// Fill meaningful gaps rather than making another copy of every regional suit.
+// These are ordinary apparel/accessory pieces using existing real stat effects.
+// A hand-held nonweapon tool remains in mainhand; it can coexist with the four
+// weapon slots. Hush relics remain hidden before their established revelation.
+const FIELD_EQUIPMENT = [
+  ['relay_meter','mainhand','Veyra relay meter','veyra','standard',0,110,1,{scanRange:18},'Hand-held survey aid for concealed ordinary cargo. Does not expose protected discoveries.'],
+  ['tide_scope','mainhand','Crownwater tide scope','elyndra','professional',1,280,5,{scanRange:32,dashCooldown:.035},'More survey reach, at the cost of slower recovery between dashes.'],
+  ['civic_reader','mainhand','Votive civic reader','chandra','advanced',2,620,10,{scanRange:48,focusMax:3,dashCooldown:.05},'Longer ordinary cargo surveys and a little reserve focus; cumbersome on the move.'],
+  ['quiet_chart','mainhand','Glassmere still chart','habes','masterwork',3,1480,16,{scanRange:60,focusRegen:.6,dashCooldown:.07},'A masterwork survey instrument, useful on a deliberate expedition rather than a hurried retreat.'],
+  ['field_hood','head','Reach wind hood','kharuun','masterwork',3,1290,13,{hpMax:9,gunSpread:-.07,focusRegen:-.2},'Weatherproof field hood with a small health and steadiness benefit; heavy around the ears.'],
+  ['deck_gloves','hands','Halden deck gloves','veyra','advanced',3,1190,12,{hpMax:7,heatCool:.045,focusMax:-2},'Protective work gloves give up a little focus for practical comfort.'],
+  ['reef_treads','boots','Coral walk treads','elyndra','masterwork',3,1320,14,{packClimb:.8,packTime:.1,dashCooldown:.04},'Better boost-pack traversal, but heavier on foot.'],
+  ['garden_trousers','legs','Votive garden trousers','chandra','masterwork',3,1180,12,{dmgTaken:-.045,packTime:.065,hpMax:-2},'Reinforced clothing for uneven paths with a modest traversal benefit.'],
+  ['jade_satchel','back','Jade relief satchel','habes','masterwork',3,1420,14,{hpRegen:2,focusMax:4,dashCooldown:.05},'Relief equipment helps recovery, but the padded pack slows repeated dashes.'],
+  ['work_guard','offhand','Reach service guard','kharuun','standard',0,92,1,{dmgTaken:-.015},'Simple practical bracer for new travelers.'],
+  ['water_bracer','offhand','Coastal water bracer','elyndra','masterwork',3,1350,13,{dmgTaken:-.06,focusCost:.04},'A protective coastal bracer that makes sustained focus a little more demanding.'],
+  ['foundry_lens','visor','Foundry survey visor','veyra','masterwork',3,1370,13,{scanRange:27,gunSpread:-.08,focusRegen:-.2},'Survey visibility and steadiness, with a small focus-recovery cost.'],
+  ['terrace_pendant','neck','Terrace keeper pendant','habes','masterwork',3,1400,14,{hpRegen:2.6,focusMax:3},'A restorative travel ornament from the terraces.'],
+  ['ceramic_mark','ring','Votive kiln mark','chandra','masterwork',3,1220,13,{focusMax:7,hpMax:4},'A finely finished civic craft mark carried by traveling artisans.'],
+  ['salt_scanner','utility','Reach route scanner','kharuun','professional',1,310,5,{scanRange:56},'An intermediate survey scanner for ordinary cargo.'],
+  ['reef_scanner','utility','Crownwater route scanner','elyndra','masterwork',3,1500,16,{scanRange:82,dashCooldown:.045},'A long-range ordinary cargo scanner; cannot reveal protected discoveries.'],
+  ['still_seal','relic','Votive still seal','chandra','advanced',2,680,9,{focusRegen:.7,senseRange:5,hpMax:-2},'A contemporary object of reflection; reveals no ancient secrets.','hush'],
+  ['tide_seal','relic','Glassmere tide seal','habes','masterwork',3,1590,15,{focusRegen:.9,senseRange:7,hpMax:-4},'A masterwork contemporary reflection piece, with no claim about suppressed history.','hush'],
+  ['travel_charm','charm','Reach journey marker','kharuun','professional',1,320,5,{lootMul:.07,hpMax:4},'A small memento for long salvage journeys.'],
+  ['rescue_harness','rig','Crownwater relief harness','elyndra','masterwork',3,1480,14,{holdCap:4,boostTime:-.06},'Extra ship hold space for relief cargo, at a small boost-duration cost.'],
+];
+for(const [id,slot,name,origin,quality,rarity,value,level,fx,desc,flag] of FIELD_EQUIPMENT){
+  const {manufacturer,vendor}=VENDORS[origin];
+  GROUND_GEAR.push(gear('ground_gear_'+id,slot,rarity,value,name,fx,{
+    origin,manufacturer,quality,visual:{origin,variant:rarity%3},vendor,acquisition:'merchant',req:{level,...(flag&&{flag})},
+    tags:[slot==='relic'?'artifact':'outfitter'],desc
+  }));
+}
 export const REGIONAL_STOCK = new Map();
-for(const it of [...EXPANDED_GEAR,...EXPANDED_CONSUMABLES]){
+for(const it of [...EXPANDED_GEAR,...EXPANDED_CONSUMABLES,...GROUND_GEAR]){
   if(!REGIONAL_STOCK.has(it.vendor))REGIONAL_STOCK.set(it.vendor,[]);
-  REGIONAL_STOCK.get(it.vendor).push([it.id,it.slot?1:4,...(it.req?[it.req]:[])]);
+  REGIONAL_STOCK.get(it.vendor).push([it.id,it.slot?1:4,...(it.req?[it.weapon&&it.req.faction?{...it.req,rep:it.req.faction}:it.req]:[])]);
 }
