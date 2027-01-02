@@ -248,12 +248,16 @@ export function updateCrowd(p, dt) {
   for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); clearNamedCivilian(q.group); q.haldenShadowBatch=false; q.haldenRigBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, lookYaw: near ? angDelta(q.group.rotation.y, ty) : 0, stagger: q.hurt > 0 }, dt);
     // Deep named actors are frequently close together in the sun's shadow map;
     // batch their exact posed shadow triangles without changing color geometry.
-    // Central Halden has the same articulated rigid rigs as the deep city;
-    // one exact posed shadow buffer replaces each rig's redundant joint
-    // submissions. Only nearby Halden actors use it, with hysteresis for
-    // the bounded allocation. Color geometry, animation and visibility stay.
-    q.haldenShadowBatch=q.zone==='city'&&q.place==='halden'&&d<(q.haldenShadowBatch?125:100);
-    q.haldenRigBatch=q.zone==='city'&&q.place==='halden'&&d<(q.haldenRigBatch?125:100);
+    // Central Halden's compatible rigid rigs share one exact posed shadow
+    // buffer and one animated body batch. The two Listening Court actors
+    // remain visible from the cantina beyond the ordinary 100m entry radius;
+    // retain their exact existing body/shadow batching across that visible
+    // approach, with a bounded two-actor 155/160m hysteresis. All other rigs,
+    // visibility, animation and dialogue keep their original eligibility.
+    const courtWide=id==='halden-listener-neret'||id==='halden-listener-sivi',halden=q.zone==='city'&&q.place==='halden';
+    const enter=courtWide?155:100,stay=courtWide?160:125;
+    q.haldenShadowBatch=halden&&d<(q.haldenShadowBatch?stay:enter);
+    q.haldenRigBatch=halden&&d<(q.haldenRigBatch?stay:enter);
     if (q.zone==='city'&&q.pos.y < -250) syncRigShadow(q.group);
     else if(!q.haldenShadowBatch) clearRigShadow(q.group);
     if(q.haldenRigBatch) syncNamedCivilian(q.group);
