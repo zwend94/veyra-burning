@@ -4,7 +4,7 @@ import { relative, resolve, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assets, root, type Asset } from './project.js';
 
-type Gear={id:string;name:string;slot:string;rarity?:number;quality?:string;weapon?:unknown};
+export type Gear={id:string;name:string;slot:string;rarity?:number;quality?:string;weapon?:unknown};
 type WeaponContract={GROUND_WEAPON_SLOTS:readonly string[];groundWeaponMetadata(base:unknown):unknown};
 type Candidate={id:string;name:string;slot:string;weapon:{family:string;tier:number;variant:string};assetId?:string};
 const fixedCatalog='js/catalog.js',fixedWeapon='js/ground-weapon-profiles.js';
@@ -18,7 +18,7 @@ async function dataModule<T>(path:string,optional=false):Promise<T|null>{
  return import(pathToFileURL(file).href) as Promise<T>;
 }
 let catalogue:Promise<Gear[]>|undefined;
-function gear():Promise<Gear[]> {
+export function gear():Promise<Gear[]> {
  return catalogue??=dataModule<{GEAR:unknown}>(fixedCatalog).then(api=>{
   const items=api?.GEAR;
   if(!Array.isArray(items)||items.length>10000||items.some(x=>!x||typeof x.id!=='string'||typeof x.name!=='string'||typeof x.slot!=='string')||new Set(items.map(x=>x.id)).size!==items.length)throw new Error('Invalid or oversized source gear catalogue');
