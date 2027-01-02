@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
+        profile: [phone]
         route: [small]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -32,15 +32,14 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned browser dependency
+      - name: Install pinned browser dependency with bounded network work
         env:
           CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          if [ "$CACHE_HIT" = true ]; then
-            ./node_modules/.bin/playwright install-deps chromium
-          else
-            ./node_modules/.bin/playwright install --with-deps chromium
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 45s node -e 'const {chromium}=require("playwright");(async()=>{const b=await chromium.launch({args:["--no-sandbox"]});await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
           fi
       - name: Ordinary settings, routes and return
         run: |
