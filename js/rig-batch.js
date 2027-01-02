@@ -2,6 +2,7 @@
 // shares. Safe to load at boot: it owns no planet content.
 import { THREE } from './core.js';
 import { figureMat } from './people.js';
+import { retireGpuResource } from './gpu.js';
 
 export const BODY_JOINTS=['hips','torso','head','armL','armR','foreL','foreR','legL','legR','shinL','shinR','footL','footR'];
 
@@ -40,7 +41,9 @@ export function compactRigidParts(group,parts,name,radius) {
   let disposed=false;
   return () => {
     if(disposed)return; disposed=true;
-    mesh.removeFromParent(); geometry.dispose(); skeleton.dispose();
+    // This owned mesh has left the scene permanently; forget its prior GPU
+    // sweep bookkeeping before disposal, so the next sweep cannot retire it again.
+    mesh.removeFromParent(); retireGpuResource(geometry); skeleton.dispose();
     parts.forEach((m,i)=>{bones[i].removeFromParent();m.visible=true;});
   };
 }
