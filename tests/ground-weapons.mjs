@@ -26,6 +26,22 @@ for(const slot of GROUND_WEAPON_SLOTS){
  assert.equal(groundWeaponMetadata({slot,weapon:{family,tier:5}}),null);
  assert.equal(groundWeaponMetadata({slot,weapon:{family:'fake',tier:1}}),null);
 }
+// Bought entry gear is now useful beyond appearance. The free loaner/fallback
+// and every other tier/variant retain its exact prior canonical impact curve.
+const familyNames=['sidearm','scattergun','longbolt','', 'pulse'];
+const oldImpact=[1,1.12,1.25,1.4],oldTempo=[1,.98,.95,.92],oldHeat=[1,.98,.96,.94];
+const oldSpecial={pulse:[.9,.9,.8],sidearm:[1,1.12,.78],scattergun:[1.05,1,1.16],longbolt:[1.22,1.18,1.12]};
+for(const index of [0,1,2,4]){
+ const base=WEAPONS[index],family=familyNames[index];
+ if(index<3)assert.equal(groundWeaponProfile(index),base,'free fallback object remains exact');
+ for(let tier=1;tier<=4;tier++)for(const variant of ['balanced','specialist']){
+  const w=groundWeaponProfile(index,{family,tier,variant,qualityScale:1}),spec=variant==='specialist'?oldSpecial[family]:[1,1,1];
+  const entry=index<3&&tier===1&&variant==='balanced'?1.05:1;
+  assert.ok(Math.abs(w.dmg-base.dmg*oldImpact[tier-1]*entry*spec[0])<1e-9);
+  assert.equal(w.cd,base.cd*oldTempo[tier-1]*spec[1]);assert.equal(w.heat,base.heat*oldHeat[tier-1]*spec[2]);
+  assert.equal(w.n,base.n);assert.equal(w.life,base.life);
+ }
+}
 Object.assign(G,{flags:{blade:true,hush:true},cargo:{},credits:10000,story:1,mode:'foot',prologueActive:false});
 R.rpgLoad(undefined);R.rpgState().bag=[];R.addXp(R.xpFor(30),'fixture');
 for(const f of R.FACTIONS)R.rpgState().standing[f]=100;

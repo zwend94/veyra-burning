@@ -181,6 +181,7 @@ LIST.push(['node-zenith-exterior','zenith-exterior.mjs'],['zenith-exterior-deskt
 LIST.push(['node-natural-assets','natural-assets.mjs'],['node-ground-cover','ground-cover.mjs']);
 LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-systems','rpg-systems.mjs'],['node-rpg-acquisition','rpg-acquisition.mjs'],['node-rpg-survey','rpg-survey.mjs'],['rpg-systems-desktop','rpg-systems-browser.cjs','desktop'],['rpg-systems-phone','rpg-systems-browser.cjs','phone']);
 LIST.push(['node-ground-weapons','ground-weapons.mjs'],['node-ground-gear-catalogue','ground-gear-catalogue.mjs'],['node-hero-gun-appearance','hero-gun-appearance.mjs'],['ground-weapons-desktop','ground-weapons.cjs','desktop','300'],['ground-weapons-phone','ground-weapons.cjs','phone','300']);
+LIST.push(['ground-weapons-tier1-desktop','ground-weapons.cjs','desktop','300','tier1'],['ground-weapons-tier1-phone','ground-weapons.cjs','phone','300','tier1']);
 LIST.push(['node-utility-progression-gear','utility-progression-gear.mjs']);
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);

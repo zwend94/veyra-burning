@@ -8,6 +8,7 @@ Object.assign(globalThis,{document:any(),matchMedia:()=>({matches:false}),addEve
 const {G}=await import('../js/core.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js');
 const {merchant,merchants}=await import('../js/merchants.js'),{stow,unstow,upgrade}=await import('../js/saves.js');
 const {GROUND_GEAR,EXPANDED_GEAR,EXPANDED_CONSUMABLES,REGIONAL_STOCK,QUALITIES}=await import('../js/item-families.js');
+const {groundWeaponProfile,WEAPON_SLOT_BY_INDEX}=await import('../js/ground-weapon-profiles.js');
 await import('../js/veyra.js');await import('../js/kharuun.js');await import('../js/elyndra.js');await import('../js/chandra.js');await import('../js/habes.js');
 const weapons=GROUND_GEAR.filter(d=>d.weapon),gear=GROUND_GEAR.filter(d=>!d.weapon);
 const slots={pulse:'primary',sidearm:'sidearm',scattergun:'scattergun',longbolt:'longbolt'};
@@ -75,7 +76,15 @@ for(const d of GROUND_GEAR){
   const restore=unstow(upgrade(JSON.parse(JSON.stringify(stow(save))),{kestrel:1}),R.CAP);
   G.flags=restore.flags;R.rpgLoad(restore.rpgx.rpg);
   assert.equal(R.equippedItem(slot)?.id,id);assert.equal(R.equippedItem(slot)?.uid,it.uid);assert.equal(R.itemQuality(R.equippedItem(slot)),d.quality);
-  if(weapon)assert.deepEqual(R.ITEMS[R.equippedItem(slot).id].weapon,weapon);
+  if(weapon){
+    assert.deepEqual(R.ITEMS[R.equippedItem(slot).id].weapon,weapon);
+    if(weapon.tier===1&&weapon.variant==='balanced'&&slot!=='primary'){
+      const index=WEAPON_SLOT_BY_INDEX.indexOf(slot),w=groundWeaponProfile(index,R.equippedGroundWeapon(index));
+      const expected={sidearm:25.2,scattergun:11.55,longbolt:99.75}[slot];
+      assert.ok(Math.abs(w.dmg-expected)<1e-9,id+' purchased equipped entry improvement survives actual Continue');
+      assert.ok(w.dmg>groundWeaponProfile(index).dmg);
+    }
+  }
   reports.push({id,vendor,slot,price:listing.price});
 }
 reset('veyra');
