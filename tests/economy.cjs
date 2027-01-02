@@ -33,12 +33,28 @@ require('./lib.cjs').run(async p => {
     let t = 0; while (t < 40 && foes.some(e => e.alive)) { const e = foes.find(e => e.alive); P.hp = 100; const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); B.mouse(2, true); B.mouse(0, er < .05); B.sim(.1); t += .1; await new Promise(r => setTimeout(r)); }
     B.mouse(0, false); B.mouse(2, false); const shot = foes.filter(e => !e.alive).length;
     const more = G.api.spawnTroops('thug', 'pirate', Array.from({ length: 40 }, (_, i) => ({ x: at.x + i % 8, y: at.y, z: at.z + (i / 8 | 0) })));
-    for (const e of more) { delete G.cargo.scrap; e.hit(9999, P); if (G.cargo.scrap) window.dropped = (window.dropped || 0) + 1; }
+    const C=await import('/js/corpse-loot.js'), originalChoose=VB.ui.choose, originalPos=P.pos.clone();
+    let dropped=0,autoGranted=0,dialog=null,claimed=0;
+    // Same 40 actual deaths, same material probability bound. Native option
+    // callback probe avoids forty duplicate UI animations; the dedicated corpse
+    // browser test separately uses ordinary desktop/touch controls.
+    VB.ui.choose=o=>{dialog=o;};
+    try{
+      for(const e of more){
+        delete G.cargo.scrap;e.hit(9999,P);if(G.cargo.scrap)autoGranted++;
+        const body=C.corpseBodies().find(b=>b.entity===e);
+        if(!body?.handle)continue;
+        P.pos.copy(body.handle.pos);dialog=null;body.handle.f();
+        const take=dialog?.opts.find(o=>o.t==='Take all');if(take){take.f();claimed++;}
+        if(G.cargo.scrap)dropped++;
+      }
+    }finally{VB.ui.choose=originalChoose;P.pos.copy(originalPos);}
     for (const e of foes) if (e.alive) e.hit(9999, P);
-    return { shot, dropped: window.dropped || 0, standing: G.rpg.standing.syndicate, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | ') };
+    return { shot, dropped, autoGranted, claimed, standing: G.rpg.standing.syndicate, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | ') };
   });
   p.ok(fight.shot > 0, `${fight.shot} of 3 thugs shot dead with the mouse`);
-  p.ok(fight.dropped > 0 && fight.dropped < 30, `${fight.dropped} of 40 thugs left scrap`);
+  p.ok(fight.autoGranted===0,'none of 40 actual ground deaths automatically added scrap');
+  p.ok(fight.claimed>0&&fight.dropped > 0 && fight.dropped < 30, `${fight.dropped} of 40 actual corpses yielded scrap through their interaction; ${fight.claimed} nonempty corpses searched`);
   p.ok(fight.standing < 0, 'killing thugs costs standing with the syndicate');
   const gear = await p.evaluate(() => { VB.G.cargo = {}; const n = VB.G.rpg.inventory.length; for (let i = 0; i < 80 && VB.G.rpg.inventory.length === n; i++) R.lootKill({ type: 'halberd', kind: 'ship' }); const got = VB.G.rpg.inventory.length > n; for (let i = 0; i < 400; i++) R.lootKill({ type: 'bulwark', kind: 'troop' }); return { got, hold: 12 - R.cargoRoom(), inv: VB.G.rpg.inventory.length }; });
   p.ok(gear.got, 'enemies can leave gear');
