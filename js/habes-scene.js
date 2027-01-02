@@ -6,6 +6,7 @@ import {createMeadow,pavedMask,boxLookup} from './ground-cover.js';
 import {height,roadDistance,carve,EDGE,DISTRICTS,POINTS,ROADS,DIRECT_ROADS,HABES_MODELS} from './habes-data.js';
 import {roadPlan,roadMeshBuffers} from './road.js';
 import {dressSilverfallWater} from './habes-waterfall.js';
+import {dressAulrenGardenBoard,dressAulrenGreenhouseRoof} from './habes-aulren-art.js';
 import {habesKit} from './habes-kit.js';
 import {buildGlassmere} from './habes-palace.js';
 import {buildRegions} from './habes-regions.js';
@@ -143,8 +144,9 @@ export function buildHabesScene(){
      // provisions desk and aisle. Same garden rules as the Quiet Isle venue.
      box(hx+4,.85,hz+2,3,.22,2.5,C.trim);
      for(const sx of [-.95,.95])box(hx+4+sx,.42,hz+2,.35,.84,1.6,C.stone);
-     for(let j=0;j<4;j++)for(let i=0;i<4;i++)box(hx+3.1+i*.6,1.01,hz+1.1+j*.6,.52,.06,.52,(i+j)%2?C.jade:C.stone,false);
+     dressAulrenGardenBoard(K,hx,hz);
      box(hx,5.3,hz,23,.6,21,C.trim);K.taper(hx,6.4,hz,22,1.6,20,.72,.8,C.roof,o);
+     dressAulrenGreenhouseRoof(K,hx,hz);
      for(const zz of [hz+16,hz+25])for(const s of [-1,1]){
        const xx=hx+s*6;box(xx,.35,zz,8,.7,6,C.stone);box(xx,.76,zz,6,.12,5,C.grass,false);
        for(let j=0;j<3;j++)grown.push(j%2?['shrub','topiary',xx-2+j*2,.82,zz,.55]:['plant','rosebed',xx-2+j*2,.82,zz,1.1]);
