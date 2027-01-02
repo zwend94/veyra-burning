@@ -14,12 +14,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Verify review baseline and exact triggering head
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = '5b1d908edc3d0c3f7943c19cdd2dd3438cebb595'
-          test "$(git rev-parse HEAD^1^{tree})" = 'af09940d18de3d9a85a61745bf9d53baed1fffb4'
+          test "$(git rev-parse HEAD^)" = '52c4457303d27c61df0ebf958bdc75e97297efb8'
+          test "$(git rev-parse HEAD^^)" = '5b1d908edc3d0c3f7943c19cdd2dd3438cebb595'
+          test "$(git rev-parse HEAD^^^{tree})" = 'af09940d18de3d9a85a61745bf9d53baed1fffb4'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -56,6 +57,7 @@ jobs:
           name: moth-ordinary-flight-evidence
           path: |
             moth-ordinary-review.log
+            moth-ordinary-completion.json
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
