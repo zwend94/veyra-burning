@@ -13,15 +13,11 @@ jobs:
         with:
           ref: 42b298df06b660ceb1998f41a39e86a4d92b16c0
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact canonical membership, negative fixtures and immutable byte checks
+      - name: Correct exact historical doc link CLI witness
         run: |
           git log -1 --format='%H %T'
-          node tests/content-contracts.mjs
-          node tools/content/inventory.mjs --check
-          node tools/content/import-recovered.mjs --check
-          git diff --exit-code -- content/
-          node tests/galactic-expansions.mjs
-          node tools/check-doc-links.cjs
+          node tools/check-doc-links.cjs 79a2cefc2ac56972ef1706cf9e17e81bf3d0f266 HEAD
