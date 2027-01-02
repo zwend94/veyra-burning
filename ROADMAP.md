@@ -1,4 +1,4 @@
-**Development MCP candidate:** Local read-only stdio server and seeded crowd-station NPC workflow under `tools/development-mcp`, with an opt-in runtime adapter and separate preview; registry inspection uses the existing modular content contracts and operations are L0 only. Rich appearance, persistent integration and visual acceptance remain open. See its README.
+**Development MCP candidate:** Local read-only stdio server and seeded crowd-station NPC workflow under `tools/development-mcp`, with an opt-in runtime adapter and separate preview; registry inspection uses the existing modular content contracts and default operations are L0, with an optional in-memory L1 bridge to the separately drafted Forge Mini factory. Rich appearance, persistent integration and visual acceptance remain open. See its README.
 
 ## Owner Policy — January 1, 2027
 
