@@ -6,10 +6,12 @@ const QUESTS = {
   escort: { at: 'glass', giver: 'ngozi', ask: 'long face', want: 'hungry', prices: [['moth', 'saltroot', .8], ['vessa', 'saltroot', .8]] },
   rivalry: { at: 'canopy', giver: 'jinx', ask: 'best runs', want: 'partner', prices: [['cobb', 'lumen', .85]] },
 };
-const name = process.argv[2] || 'heist', Q = QUESTS[name];
+const name = process.argv[2] || 'heist', covered = process.argv.includes('--covered'), phone = process.argv.includes('--phone');
+const Q = covered && name==='investigation' ? {...QUESTS.investigation,want:'covered',prices:[['ngozi','medgel',1.15]]} : QUESTS[name];
 if (!Q) { console.log('which quest? ' + Object.keys(QUESTS).join(' | ')); process.exit(1); }
 
 require('./lib.cjs').run(async p => {
+  if(phone) await p.addScriptTag({path:require('path').join(__dirname,'touchbot.js')});
   await p.addScriptTag({ path: require('path').join(__dirname, 'pilot.js') });
   await p.evaluate(async at => {
     const { G, P } = VB, pilot = await PILOT; pilot.T.careful = true; const { lineClear } = await import('/js/world.js'), V = P.pos.constructor;
@@ -74,6 +76,7 @@ require('./lib.cjs').run(async p => {
 
   const title = await p.go(({ giver, ask }) => H.job(giver, new RegExp(ask, 'i')), Q);
   p.ok(title && !/^no/.test(title), `${Q.giver} offers the job and it is taken (${title})`);
+  const investigationPay=name==='investigation'?await p.go(async covered=>{const {G}=VB,F=await import('/js/factions.js'),reward=Math.round((320+1400*.08)*(1+Math.min(G.rep,60)/100)/5)*5;return {before:G.credits,due:reward+(covered?Math.round(reward*.6):0)+(!F.members().length?F.jobBonus(reward):0)+(G.flags.tip?Math.round(reward*.05):0)}} ,covered):null;
 
   const PLAY = {
     heist: async () => {
@@ -89,12 +92,12 @@ require('./lib.cjs').run(async p => {
       const told = await H.go(/Report to Ferrin/); await H.talkOut();
       return { rap, chalk, chose, hauled, told };
     },
-    investigation: async () => {
+    investigation: async covered => {
       const asked = [];
       for (let i = 0; i < 3; i++) { asked.push(await H.go(/Question/)); await H.talkOut(); H.run(.3); }
       const crate = await H.go(/crate/); await H.talkOut();
       const named = await H.go(/Name the culprit/) && await H.click(/It was Anse/); await H.talkOut();
-      const fate = await H.go(/fate/), chose = await H.click(/Tell the whole ward/); await H.talkOut();
+      const fate = await H.go(/fate/), chose = await H.click(covered?/Cover it up, for a fee/:/Tell the whole ward/); await H.talkOut();
       return { asked, crate, named, fate, chose };
     },
     escort: async () => {
@@ -110,7 +113,7 @@ require('./lib.cjs').run(async p => {
       return { boarded, tagged, beaten, landed, where, met, chose };
     },
   };
-  const played = await p.go(PLAY[name]);
+  const played = await p.go(PLAY[name],name==='investigation'?covered:undefined);
   if (name === 'rivalry') p.ok(played.where === 'glass', `Vantry is met where the player was told to set down (${played.where})`);
   if (name === 'escort' || name === 'rivalry') await p.go(() => ({ obj: VB.missions.jobObjective(), mode: VB.G.mode, hull: VB.G.veh?.hull }));
 
@@ -140,5 +143,17 @@ require('./lib.cjs').run(async p => {
   p.ok(again.talked && !again.offered && again.outcome && !again.running && again.unchanged, 'the giver remembers the outcome and does not offer or pay it again');
   if(name==='heist') p.ok(!!again.recap,'earned assessor story scene remains available without replaying the quest');
   p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through it without a health refill');
-  await p.shot('quest-' + name);
-}).catch(e => { console.log(e); process.exit(1); });
+  if(name==='investigation'){
+    const completed=await p.go(()=>({credits:VB.G.credits,used:B.used??null,blocked:B.blocked??null}));
+    p.ok(completed.credits-investigationPay.before===investigationPay.due,'exact existing investigation reward and applicable bonus paid once: '+JSON.stringify({actual:completed.credits-investigationPay.before,...investigationPay}));
+    if(phone)p.ok(completed.used?.stick>0&&completed.used?.act>0,'coarse touch stick and Use were exercised: '+JSON.stringify(completed.used));
+    await p.shot('quest-investigation-'+Q.want+(phone?'-touch':'-desktop'));
+    await p.evaluate(()=>VB.G.api.save());await p.reload();
+    await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+    await p.getByRole('button',{name:'Continue',exact:true}).waitFor({timeout:15000});
+    if(phone)await p.getByRole('button',{name:'Continue',exact:true}).tap();else await p.getByRole('button',{name:'Continue',exact:true}).click();
+    await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(.4);
+    const restored=await p.go(async()=>{const R=await import('/js/rpg.js'),j=VB.missions.journal();return {credits:VB.G.credits,flag:VB.G.flags.quests?.investigation,prices:JSON.stringify(VB.G.flags.econ?.lasting||{}),gift:R.itemCount('saint_coil')+R.rpgState().inventory.filter(i=>i.id==='saint_coil').length,offered:j.available.some(x=>x.id==='offer:quest_investigation'),completed:j.completed.some(x=>x.id==='done:quest_investigation'),running:VB.missions.jobKind()}});
+    p.ok(restored.credits===completed.credits&&restored.flag===Q.want&&restored.prices===end.prices&&restored.gift===1&&!restored.offered&&restored.completed&&!restored.running,'ordinary Continue preserves exact reward, one keepsake, selected outcome and market consequences; job remains finished');
+  }else await p.shot('quest-' + name);
+},{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e => { console.log(e); process.exit(1); });
