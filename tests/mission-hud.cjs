@@ -82,4 +82,18 @@ require('./lib.cjs').run(async p => {
   console.log(JSON.stringify(jr));
   p.ok(jr.first[0].startsWith('Active') && jr.none[0].startsWith('Available'), 'journal opens on Active, or on Available when no mission is active');
   p.ok(jr.sideRows.length > 0 && jr.sideRows.every(c => c === 'side'), 'Side Missions filter admits only side entries');
+  // Staged prior-story records only; use the existing real journal renderer
+  // and ordinary desktop/touch buttons. Native runner proves the actual
+  // completion/reward and Format-2 transition separately.
+  for (const revised of [true,false]) {
+    await p.evaluate(revised=>{VB.ui.close();const {G,missions,ui}=VB;G.story=2;G.joined=true;delete G.flags.convergence;if(revised)G.flags.act1={route:1};else delete G.flags.act1;missions.start(0,{step:0});ui.missions({model:missions.journal(),here:G.zone});},revised);
+    const titles=()=>p.locator('.journal-entry[data-mission="main"] .ph b').allTextContents();
+    const active=revised?'The Mentor · Break Atmosphere':'Break Atmosphere';
+    p.ok((await titles()).includes(active),'staged '+(revised?'revised':'legacy')+' active rendered chapter: '+active);
+    const completed=p.getByRole('button',{name:/^Completed \(/});await completed.waitFor();await p.waitForTimeout(220);if(size.touch)await completed.tap();else await completed.click();
+    const expected=revised?['Awakening · Grease and Gravity','The First Blade · The Broken Compass']:['Grease and Gravity','The Broken Compass'];
+    const actual=await titles();
+    p.ok(JSON.stringify(actual)===JSON.stringify(expected),'staged '+(revised?'revised':'legacy')+' completed rendered chapter titles in exact order '+JSON.stringify(actual));
+  }
+
 }, size);
