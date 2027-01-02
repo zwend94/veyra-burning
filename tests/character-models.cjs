@@ -1,6 +1,6 @@
 // The streamed hero figures on the ordinary rig: every tier, tier changes,
 // expressions, projection, failed loads and repeated mounting without growth.
-// One figure per run: node tests/character-models.cjs [lord-malek|carnivorous|odessa|tamsin|brannik|sable|varro|mara]
+// One figure per run: node tests/character-models.cjs [lord-malek|carnivorous|odessa|tamsin|brannik|sable|varro|mara|marsh]
 const WHO = process.argv[2] || 'lord-malek';
 const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
 (async () => {
@@ -11,7 +11,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       const People = await import('/js/people.js'), Library = await import('/js/asset-library.js'), Act = await import('/js/act1-canon.js'), Projection = await import('/js/act1-projection.js'), Quality = await import('/js/asset-quality.js');
       const { P, G, cam } = VB, V = P.pos.constructor, sleep = ms => new Promise(r => setTimeout(r, ms));
       window.T = {
-        ...People, ...Library, ...Projection, Quality, V, sleep, looks: { 'lord-malek': Act.MALEK_LOOK, carnivorous: People.heroLook({ blade: true }), odessa: People.LOOKS.odessa, tamsin: People.LOOKS.tamsin, brannik: People.LOOKS.brannik, sable: People.LOOKS.sable, varro: People.LOOKS.varro, mara: People.LOOKS.mara },
+        ...People, ...Library, ...Projection, Quality, V, sleep, looks: { 'lord-malek': Act.MALEK_LOOK, carnivorous: People.heroLook({ blade: true }), odessa: People.LOOKS.odessa, tamsin: People.LOOKS.tamsin, brannik: People.LOOKS.brannik, sable: People.LOOKS.sable, varro: People.LOOKS.varro, mara: People.LOOKS.mara, marsh: People.LOOKS.marsh },
         near(rig) { rig.position.copy(P.rig.position).add(new V(1.5, 0, 0)); P.rig.parent.add(rig); cam.position.copy(rig.position).add(new V(0, 1.6, 3)); cam.lookAt(rig.position.clone().add(new V(0, 1.2, 0))); cam.updateMatrixWorld(); return rig; },
         async until(rig, done, state = {}, ms = 15000) { const end = performance.now() + ms; while (performance.now() < end) { People.animatePerson(rig, state, 1 / 30); if (done(rig.userData.figure)) return true; await sleep(20); } return false; },
         parts(rig) { const out = []; for (const [k, o] of Object.entries(rig.userData.j)) if (!/gun|blade/.test(k)) out.push(...o.children.filter(c => c.isMesh)); return out; },
