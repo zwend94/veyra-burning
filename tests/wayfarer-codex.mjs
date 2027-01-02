@@ -34,6 +34,15 @@ for(const d of Object.values(FIELD_STUDIES))assert.ok(ids.has('study:'+d.zone));
 for(const id of Object.keys(skills))assert.ok(ids.has('skill:'+id));
 const get=(id,c=base)=>wayfarerCodexEntry(id,c),search=(query,c=base,category='all')=>queryWayfarerCodex({query,category,context:c});
 assert.equal(get('guide:convergence').status,'locked');assert.equal(get('guide:convergence',{...base,story:1}).status,'available');
+assert.match(get('guide:start').summary,/Liberation of Veyra is the recommended opening campaign/);
+assert.match(get('guide:legacy-story').title,/Liberation of Veyra/);assert.match(get('guide:legacy-story').summary,/Broken Compass.*Tamsin.*Long Patience.*Varro.*Deke.*First Blood/);
+assert.deepEqual(get('guide:legacy-story').waypoint,{zone:'city',id:'halden',label:'Halden Terrace'});
+assert.match(get('guide:convergence',{...base,story:1}).summary,/separate later campaign.*deliberately chosen/);
+assert.ok(search('Liberation of Veyra').some(r=>r.id==='guide:legacy-story'));
+const {WORLD_ACCESS_TARGETS}=await imp('access.js');
+for(const worldAccess of [undefined,{mode:'campaign-progression'},{mode:'developer-override',overrides:{'feature:spindle-transit':'locked'}}]){
+ const c={...base,story:1,worldAccess},guide=get('guide:world-access',c);assert.equal(guide.status,'available');assert.equal(guide.waypoint,null);assert.match(guide.summary,/Open World is the default for new and existing saves.*Campaign Progression.*Developer Override/);for(const t of WORLD_ACCESS_TARGETS)assert.ok(guide.summary.includes(t.label));assert.equal(get('guide:convergence',c).status,'available');
+}
 for(const [worldAccess,reason] of [[undefined,/narrative setting permits/],[{mode:'campaign-progression'},/first orbital flight/],[{mode:'developer-override',overrides:{'feature:spindle-transit':'locked'}},/locked in World Access/]]){
  const guide=get('guide:zenith',{...base,worldAccess});assert.equal(guide.status,'available','public station article is not the cabin gate');
  assert.match(guide.prerequisites.join(' '),reason);

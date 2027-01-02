@@ -14,7 +14,7 @@ export const WAYFARER_TOPICS=Object.freeze([
  topic('galactic-lore','Galactic Lore',[['people','People'],['factions','Factions'],['records','Discovered places and records'],['vessels','Vessel records'],['hush-records','Hush records'],['creatures','Creature records']]),
 ]);
 const guideMap=Object.freeze({
- start:'getting-started/first-journey',codex:'getting-started/first-journey',save:'getting-started/saving',movement:'getting-started/controls','inventory-controls':'character-progression/equipment',
+ start:'getting-started/first-journey',codex:'getting-started/first-journey','world-access':'getting-started/first-journey',save:'getting-started/saving',movement:'getting-started/controls','inventory-controls':'character-progression/equipment',
  flight:'starships-vehicles/flight',orbit:'planetary-exploration/world-travel','orbit-docking':'starships-vehicles/flight',zenith:'planetary-exploration/world-travel','city-rides':'planetary-exploration/world-travel',
  'surface-vehicles':'starships-vehicles/surface','ship-purchase':'starships-vehicles/spacecraft','ship-fitting':'starships-vehicles/fittings',
  'small-combat':'combat/space','foot-combat':'combat/foot',wanted:'combat/foot',
@@ -57,12 +57,12 @@ export function readWayfarerPreference(source){
 // Navigation targets are stable registry IDs. Never expose an undiscovered
 // article's name/content or follow an ID that is absent from the live catalogue.
 const pointers=Object.freeze({
- 'getting-started':['guide:start','guide:codex','guide:movement','guide:save'],
+ 'getting-started':['guide:start','guide:world-access','guide:codex','guide:movement','guide:save'],
  'planetary-exploration':['guide:orbit','guide:city-rides','guide:wildlife','guide:zenith'],
  'starships-vehicles':['guide:flight','guide:orbit-docking','guide:ship-purchase','guide:surface-vehicles','guide:ship-fitting'],
  'fleet-command':['guide:capital-buy','guide:capital-helm','guide:capital-wings','guide:capital-escorts','guide:capital-service','guide:capital-combat'],
  combat:['guide:foot-combat','guide:small-combat','guide:capital-combat','guide:hush','guide:stillblade'],
- 'missions-campaigns':['guide:quest-journal','guide:start','guide:convergence','guide:jobs'],
+ 'missions-campaigns':['guide:legacy-story','guide:quest-journal','guide:start','guide:convergence','guide:jobs'],
  economy:['guide:trade','guide:repair','guide:craft','guide:starting-credits'],
  'character-progression':['guide:progression','guide:gear','guide:standing','guide:companions','guide:owned-homes'],
  'galactic-lore':['guide:codex','guide:standing','guide:wildlife'],
