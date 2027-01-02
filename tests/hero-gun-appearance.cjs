@@ -35,12 +35,14 @@ const phone=process.argv.includes('phone'),tag='hero-gun-art-'+(phone?'phone':'d
     if(profile)assert.ok(m.drawn&&m.art.family===profile.family&&m.art.tier===profile.tier&&m.art.variant===profile.variant,'actual rendered selected art attachment '+name);
     await p.screenshot({path:'tests/shots/'+tag+'-'+name+'.png'});return m;
   };
+  await capture(null,'warming-up');await p.waitForTimeout(1700);await capture(null,'warm-rig');await p.waitForTimeout(300);
   const baseline=await capture(null,'legacy'),rows=[];
   for(const family of ['sidearm','scattergun','longbolt','pulse'])rows.push(await capture({family,tier:4,variant:'specialist'},family+'-IV'));
   rows.push(await capture({family:'pulse',tier:1,variant:'balanced'},'pulse-I'));
   const restored=await capture(null,'restored');
   console.log(JSON.stringify({baseline,rows,restored,scope:'same isolated actual hero rig and camera; whole-scene budgets remain separate'}));
   assert.ok(rows.every(m=>m.draws<=baseline.draws+2&&m.tris<=baseline.tris+800&&m.tex<=baseline.tex+1),'same fixed-view draw/triangle/texture ceilings');
+  assert.equal(restored.draws,baseline.draws,'matched fully loaded hero rig draw count');assert.equal(restored.tris,baseline.tris,'matched fully loaded hero rig triangles');assert.equal(restored.tex,baseline.tex,'matched fully loaded hero rig textures');
   assert.ok(rows.every(m=>m.geo<=baseline.geo+2)&&restored.geo<=baseline.geo,'private geometry releases with each replacement and restoration');
   assert.deepEqual(p.errs??[],[]);
   console.log(JSON.stringify({baseline,rows,restored,scope:'staged actual rig exterior only, no ordinary selection claim'}));
