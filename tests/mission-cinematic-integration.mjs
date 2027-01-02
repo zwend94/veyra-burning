@@ -44,3 +44,15 @@ for(const choice of ['open','separate']){
 }
 const reloaded=upgrade({v:2,story:0,flags:state.flags},{kestrel:{}});assert.deepEqual(reloaded.flags.cinematicSeen,state.flags.cinematicSeen);
 console.log('ok actual director plays and skips earned branch-specific cues, retains source state, persists only presentation history, and cancels on zone change');
+
+{
+  const id='veyra.act1.02.patience-briefing';
+  Object.assign(state,{zone:'space',mode:'foot',story:2,joined:true,credits:200,flags:{v:1}});
+  state.api={cinematic:cinema,playerPos:()=>V3(2,0,0),npcPos:()=>V3(),busy:()=>false,dockedAt:()=>'patience'};
+  const before=structuredClone(state.flags),n=saved;
+  missionCueOption('varro',state,id)[0].f();await Promise.resolve();
+  assert.equal(cinema.activeId,id);assert.equal(shown.script.length,3);assert.equal(frozen,true);
+  assert.ok(cinema.update(.1,1.6));shown.onCue(shown.script[1]);assert.ok(cinema.update(.1,.46));
+  shown.onEnd('skipped');assert.equal(frozen,false);assert.equal(cinema.active,false);assert.equal(state.story,2);assert.equal(state.joined,true);assert.equal(state.credits,200);assert.deepEqual(state.flags,{...before,cinematicSeen:[id]});assert.equal(saved,n+1);
+  assert.deepEqual(missionCueOption('varro',state,id),[]);const reload=upgrade({v:2,story:2,flags:state.flags},{kestrel:{}});assert.deepEqual(reload.flags.cinematicSeen,[id]);
+}

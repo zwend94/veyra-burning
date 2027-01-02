@@ -173,26 +173,26 @@ export function createQuests(H) {
         reach('Tell Ferrin they are both out', () => npcOf('ferrin'), 'Report to Ferrin', 'Ferrin', ok => { ok(); converse([['Dob Ferrin', `Both of them. ${first || 'Hetty'} says you came to them first and will not let it drop.`, 'It was on the way.']]); })];
     }),
     // Investigation: three statements, one crate, one accusation
-    quest_investigation: () => quest('investigation', 320, 1400, 'Thin medicine', 'The clinic\'s medgel has been watered down. Three people handle it. One of them is lying about the seals.', () => {
+    quest_investigation: () => quest('investigation', 320, 1400, 'Thin medicine', 'The occupation makes every clinic shipment a scarce supply. Trace the watered medgel through three witnesses and its sealed crate before deciding who to hold accountable.', () => {
       const [tamber, anse, crate] = around('canopy', npcOf('marsh'), 3, [npcOf('ngozi')]);
       const say = (who, a, b) => ok => { ok(); converse([[who, a, 'Go on.'], [who, b, 'Noted.']]); };
       const notes = 'Ngozi: sells it sealed. Tamber: seals whole, white wax. Anse: often broken on arrival, never opens early.';
       return [
         visit('Question the three who handle the medgel', 'Witness', [
-          { at: () => npcOf('ngozi'), label: 'Question Ngozi', use: say('Ngozi', 'I sell it as it comes. Tamber carries it, Anse signs for it and locks it in the cold store.', 'Water it? I sell water. It has a much better margin labelled as water.') },
-          { at: () => tamber, label: 'Question Bo Tamber at the crate lift', use: say('Bo Tamber', 'Six crates at dawn, seals whole. White wax, all six. I count because I get fined.', 'Never seen inside the cold store. No key. No coat either, and it is freezing.') },
-          { at: () => anse, label: 'Question Anse at the dispensary hatch', use: say('Teodor Anse', 'Tamber drops them. Half the seals arrive broken. I sign anyway, I am soft.', 'And I never open a crate until a patient needs it. Never. Ask anyone.') },
+          { at: () => npcOf('ngozi'), label: 'Question Ngozi', use: say('Ngozi', 'I receive it sealed at the licensed counter. Tamber carries it to the clinic; Anse signs it into the cold store. A Dominion inspector checks my tally, not the strength of the medicine.', 'I sell water too, but I label it water. Ask the carrier about the original seals before you accuse anyone.') },
+          { at: () => tamber, label: 'Question Bo Tamber at the crate lift', use: say('Bo Tamber', 'Six crates at dawn. White wax, seals whole. I count because a missing crate costs my whole shift and the next family its treatment.', 'I unload at this lift. No cold-store key. When the permit officer leaves, the medicine is already in someone else’s custody.') },
+          { at: () => anse, label: 'Question Anse at the dispensary hatch', use: say('Teodor Anse', 'Tamber drops them. Half the seals arrive broken. I sign anyway because refusing a shipment puts another day between a patient and a bandage.', 'I never open a crate early. Only when a patient needs it. You can put that on the record.') },
         ]),
         reach('Look at a crate still waiting in the cold store', () => crate, 'Examine the sealed crate', 'Cold store', ok => { ok(); converse([
-          ['Carnivorous', 'Nobody has asked for this crate yet. The white seal is there, cut through, under a fresh green one.', 'Hm.'],
-          ['Marsh', 'Green is the clinic\'s wax. It never leaves the dispensary.', 'So somebody opened it early.']]); }),
+          ['Carnivorous', 'This crate has not been issued. The white transport seal has been cut, then covered by fresh green wax. Someone reopened the shipment after delivery.', 'Hm.'],
+          ['Marsh', 'Green is the clinic\'s wax; it never leaves the dispensary. The permit ledger says nothing about that second seal. Now we have evidence, not a suspicion.', 'So somebody opened it early.']]); }),
         reach('Tell Marsh who did it', () => npcOf('marsh'), 'Name the culprit', 'Marsh', (ok, s) => {
           const wrong = who => ({ t: `It was ${who}`, f: () => { s.failed = `It was not ${who}. ${who} is now not speaking to you. Think again and ask Marsh.`; } });
-          choose('Marsh', 'Who watered it?', notes, [wrong('Ngozi'), wrong('Bo Tamber'), { t: 'It was Anse', f: () => { ok(); converse([['Teodor Anse', 'Half strength for twice the patients. And some I sold. My sister owes Prale.', 'Both?'], ['Marsh', 'Both. Now what do we do with him?', 'Let me think.']]); } }, { t: 'Not yet', f: () => { } }]);
+          choose('Marsh', 'Who watered it?', `${notes} The white seal is cut beneath clinic-green wax. Name the person whose access and statement conflict with that evidence.`, [wrong('Ngozi'), wrong('Bo Tamber'), { t: 'It was Anse', f: () => { ok(); converse([['Teodor Anse', 'I cut it to stretch the supply. Twice the beds, half the medicine. Then I sold some of the concentrate. My sister owes Assessor Prale.', 'The shortage does not excuse the sale.'], ['Marsh', 'The wards need the truth, and they need someone on the next shift. The choice is yours, but the result will show up at a counter, not just in this room.', 'Let me think.']]); } }, { t: 'Not yet', f: () => { } }]);
         }),
-        reach('Decide what happens to Anse', () => anse, 'Decide Anse\'s fate', 'Dispensary', decide('Teodor Anse', 'He has stopped lying, mostly', 'Tell the ward and he loses his post. Keep quiet and he keeps it, and pays you to.', [
-          ['exposed', 'Tell the whole ward', 'Medgel gets cheaper', [['Teodor Anse', 'Yes. All right. I will hand Marsh the key.', 'Today.']]],
-          ['covered', 'Cover it up, for a fee', 'Fury. Medgel stays dear', [['Teodor Anse', 'Here. It was for the next instalment. Do not tell me you needed it for lunch.', 'I needed it for lunch.']]],
+        reach('Decide what happens to Anse', () => anse, 'Decide Anse\'s fate', 'Dispensary', decide('Teodor Anse', 'An occupation ledger cannot tell which patient got a full dose', 'Expose the dilution and Ngozi can sell tested medicine for less, but Anse loses his post. Conceal it and he pays you a fee; the clinic and its patients never receive a truthful supply account.', [
+          ['exposed', 'Tell the whole ward', 'Ngozi medgel −20%. Traders standing +6.', [['Teodor Anse', 'Tell them what I diluted and what I sold. I will hand Marsh the cold-store key. The next orderly deserves clean stock, not my account of it.', 'Today.']]],
+          ['covered', 'Cover it up, for a fee', 'Extra pay +60%. Ngozi medgel +15%. Syndicate +4, Traders −3.', [['Teodor Anse', 'Here is the fee. The next delivery will still be signed in my name; nobody at the ward will know what those signatures mean.', 'That is the choice I made.']]],
         ]))];
     }),
     // Escort: a slow barge, two small waves of scrappers, and then who gets the grain
