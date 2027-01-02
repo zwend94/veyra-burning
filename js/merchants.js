@@ -1,5 +1,6 @@
 // Every merchant, as data. commerce.js is the only thing that trades with them; a new world is more entries here, with
 // its items and markets. Ids in economy.js GOODS are never stock: merchants with goods: true trade them as commodities.
+import { WORKSHOP_BLADE_FORMS, BLADE_COMPONENTS, FRAME_ID } from './stillblade-forms.js';
 import { REGIONAL_STOCK } from './item-families.js';
 import * as R from './rpg.js';
 import { GOODS } from './economy.js';
@@ -44,7 +45,7 @@ export function registerMerchant(def) {
 
 for (const d of ZENITH_ALL_SHOPS) {
   const m = zenithMerchant(d);
-  if (d.id === 's_zenith_outfitter') m.stock = [...m.stock, ...['standard', 'duet', 'counterpoise', 'bolster', 'cant', 'ballast', 'ember', 'tally', 'wardline', 'listener', 'convergence', 'vigil'].map(id => ['blade_frame_' + id, 1, { flag: 'blade' }])];
+  if (d.id === 's_zenith_outfitter') m.stock = [...m.stock, ...['standard', 'duet', 'counterpoise', 'bolster', 'cant', 'ballast', 'ember', 'tally', 'wardline', 'listener', 'convergence', 'vigil'].map(id => ['blade_frame_' + id, 1, { flag: 'blade' }]), ...WORKSHOP_BLADE_FORMS.map(f=>[FRAME_ID(f),1,{flag:'blade'}]), ...BLADE_COMPONENTS.map(d=>[d.id,1,{flag:d.req.flag}])];
   registerMerchant(m);
 }
 

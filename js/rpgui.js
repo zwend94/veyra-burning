@@ -17,7 +17,7 @@ import { SHIPBOARD_FIELD_KIT } from './prologue-state.js';
 import { icon } from './icons.js';
 import {surveyFinds} from './finds.js';
 import { createEquipmentPreview } from './equipment-preview.js';
-import { BLADE_FORMS, FRAME_ID, tierName, tierRoman } from './stillblade-forms.js';
+import { BLADE_FORMS, WORKSHOP_BLADE_FORMS, BLADE_ARCHETYPES, FRAME_ID, tierName, tierRoman } from './stillblade-forms.js';
 
 export const rpgToSave = () => ({ rpg: R.rpgSave(), journal: J.journalSave() });
 export function rpgFromSave(o) { R.rpgLoad(o?.rpg); J.journalLoad(o?.journal); resetGrowth(); }
@@ -338,6 +338,20 @@ function stillbladeWorkshop(body, redraw) {
     b.setAttribute('aria-pressed', on); b.setAttribute('aria-disabled', !own);
     b.title = own ? tierName(f.rarity) + (on ? ', equipped' : '') : `Not owned: Tier ${tierRoman(f.rarity)}, level ${f.level}. Odessa's bench, a Stillblade parts merchant or the Zenith outfitter.`;
   }
+  $('h3','',panel,'Workshop frame designs');
+  $('small','',panel,'Eight construction families each have four tiers. Assemble a frame at Odessa’s physical bench or buy it at the Zenith outfitter; existing frames remain usable.');
+  for(const a of BLADE_ARCHETYPES){
+    const group=$('details','card',panel);group.dataset.bladeArchetype=a.id;
+    if(form.archetype===a.id)group.open=true;
+    $('summary','',group,a.name);$('p','',group,a.desc);
+    const choices=$('div','tabs',group);
+    for(const f of WORKSHOP_BLADE_FORMS.filter(f=>f.archetype===a.id)){
+      const own=inv.find(i=>i.id===FRAME_ID(f)),selected=form.id===f.id&&!!R.equippedItem('frame');
+      const why=own?R.unmet(R.ITEMS[own.id]?.req):'Not owned: level '+f.level+'; Odessa’s bench or Zenith outfitter.';
+      const b=button(choices,'Tier '+tierRoman(f.rarity),'btn small','blade-design-'+f.id,()=>{if(own&&!R.unmet(R.ITEMS[own.id]?.req)&&R.equip(own.uid)){audio.sfx('ui');G.api.save?.();redraw();}});
+      b.setAttribute('aria-pressed',selected);b.setAttribute('aria-disabled',!!why);b.title=why||f.desc;
+    }
+  }
   $('h3', '', panel, 'Blade hue');
   const paints = $('div', 'tabs', panel);
   for (const paint of R.bladePalette()) {
@@ -346,7 +360,8 @@ function stillbladeWorkshop(body, redraw) {
     b.style.borderColor = '#' + paint.color.toString(16).padStart(6, '0');
     if (!paint.owned) b.title = hueSource(paint);
   }
-  $('small', '', panel, 'Hue is cosmetic and independent of frame tier. Locked hues: see the tooltip for where to earn or buy them.');
+  $('small', '', panel, 'Hue is cosmetic and independent of frame tier and functional resonance crystal. Locked hues: see the tooltip for where to earn or buy them.');
+  $('small','',panel,'Crystal (keystone): '+(R.equippedItem('blade')?.name||'None')+' · Hilt: '+(R.equippedItem('grip')?.name||'None')+'. Craft at Odessa’s bench, equip using Gear, improve owned pieces at Equipment workshop.');
 }
 const hueSource = c => c.src === 'bench' ? `Bench: ${c.at} tunes it for ${c.cost} cr, level ${c.level}${c.hush ? ', after hearing the Hush' : ''}`
   : c.src === 'reserved' ? 'Associated with the Silencers. No ordinary source yet' : c.src === 'mastery' ? 'Reward: reach mastery rank 3 with any frame' : "Tollo's first-ribbon lesson";
