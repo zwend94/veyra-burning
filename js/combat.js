@@ -554,6 +554,6 @@ export function updateCombat(real) {
     if (e.crew) { e.crew.tick(e, dt); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 7000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.kind === 'beast') e.update(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
-  updateCorpseBodies(); updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
+  updateCorpseBodies(dt); updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
 }
 export { reviveCap };
