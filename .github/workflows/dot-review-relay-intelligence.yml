@@ -1,27 +1,45 @@
-name: Review only - Relay and Court recap parity
+name: Review only - Ordinary Court heat and Moth route
 on:
   push:
     branches: [dot/review-relay-intelligence]
 permissions:
   contents: read
 jobs:
-  cue-native:
+  chapter6:
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 36e889a25bc65873e304a1d52a5b99d3c8a6dbde
+          ref: 47555716dbd4e2294af21459731c00fdce6d1efa
           persist-credentials: false
-          fetch-depth: 3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact earned recap cue and original director regression
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Original ordinary Court heat and Moth route, unchanged limit
         run: |
           git log -1 --format='%H %T'
-          git diff --stat eb017bfb111c8e6fcca380ff2cf45ab33f58b3f2 HEAD
-          node tests/mission-cues.mjs
-          node tests/mission-cinematic-integration.mjs
-          node tests/campaign-cinematics.mjs
-          node --check js/mission-cues.js
+          node tests/campaign.cjs 6 300
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: liberation-court-heat
+          path: tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
