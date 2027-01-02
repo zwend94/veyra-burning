@@ -9,12 +9,17 @@ require('./lib.cjs').run(async p=>{
   const stage=async story=>p.evaluate(story=>{VB.G.story=story;VB.missions.start();},story);
   const snapshot=()=>p.evaluate(()=>structuredClone({story:VB.G.story,step:VB.missions.step(),credits:VB.G.credits,flags:VB.G.flags}));
   const equal=(actual,expected,label)=>{assert.deepEqual(actual,expected,label);p.ok(true,label);};
+  const resumeSeconds=.3,resumeDt=1/60;
   const resumed=(actual,saved)=>{
-    const a=structuredClone(actual),b=structuredClone(saved);
-    // The ordinary economy ticks with VB.step; only its elapsed clock may advance.
-    if(Object.hasOwn(b.flags.econ||{},'clock')){assert.ok(a.flags.econ?.clock>=b.flags.econ.clock,'ordinary economy time cannot move backwards');a.flags.econ.clock=b.flags.econ.clock;}
-    console.log('Continue campaign expected',JSON.stringify(b),'observed',JSON.stringify(a));
-    equal(a,b,'ordinary Continue retains campaign/credits/flags');
+    const expected=structuredClone(saved),econ=expected.flags.econ;
+    // tests/lib.cjs sim(s,dt) runs Math.round(s/dt) steps. economy.js tick
+    // advances both the clock and pending market-event countdown by exactly dt.
+    // This fixture has no active event and cannot reach its next event in 0.3s;
+    // all other fields, including paid grant, balance and event list, stay exact.
+    assert.ok(econ?.next>resumeSeconds&&econ.events.length===0,'no market event can start during the resume interval');
+    for(let i=0,n=Math.round(resumeSeconds/resumeDt);i<n;i++){econ.clock+=resumeDt;econ.next=Math.max(0,econ.next-resumeDt);}
+    console.log('Continue campaign expected',JSON.stringify(expected),'observed',JSON.stringify(actual));
+    equal(actual,expected,'ordinary Continue retains campaign/credits/flags');
   };
   const go=async()=>{const result=await p.evaluate(async()=>{
     const W=await import('/js/odessa-workshop.js'), world=await import('/js/world.js'), player=await import('/js/player.js');
@@ -57,7 +62,7 @@ require('./lib.cjs').run(async p=>{
   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
   await p.getByRole('button',{name:'Continue',exact:true}).waitFor({timeout:15000});
   if(touch)await p.getByRole('button',{name:'Continue',exact:true}).tap();else await p.getByRole('button',{name:'Continue',exact:true}).click();
-  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(.3);
+  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(resumeSeconds,resumeDt);
   resumed(await snapshot(),saved);
   await open();const afterReload=await snapshot();await select();equal(await way(),{...await route(),precision:3},'same terminal retargets current real route after Continue');
   equal(await snapshot(),afterReload,'revisited terminal does not create progress or repeat payouts');
