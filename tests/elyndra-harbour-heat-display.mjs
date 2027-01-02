@@ -1,0 +1,48 @@
+// Emberstrand heat chart: current-day observation contract, native placement and ownership.
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const noop=()=>{};
+const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
+globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
+import {readFileSync} from 'node:fs';
+const {THREE,G,V3}=await import('../js/core.js');
+const {harbourHeatPage,HARBOUR_HEAT_DISPLAY}=await import('../js/elyndra-harbour-display.js');
+const {harbourAct,ventReadings}=await import('../js/elyndra-harbour-state.js');
+const {buildHarbour}=await import('../js/elyndra-harbour-scene.js');
+const {liveDisplayStats,updateLiveDisplays,clearLiveDisplays}=await import('../js/live-displays.js');
+const {HARBOUR,ROOMS}=await import('../js/elyndra-harbour-data.js');
+const day=20400, readings=ventReadings(day), wrap=harbour=>({elyndra:{harbour}});
+const expect=(flags,mask,done=false,d=day)=>{
+ const before=JSON.stringify(flags),p=harbourHeatPage(flags,d);
+ assert.equal(p.sub,done?'FILED · 3/3':`${[0,1,2].filter(i=>mask&1<<i).length}/3 SAMPLES · TODAY`);
+ assert.deepEqual(p.rows,ventReadings(d).map((r,i)=>[r.name,mask&1<<i?`${r.heat.toFixed(1)} °C · ${r.sulphur} ppm`:'Awaiting sample',mask&1<<i?'':'dim']));
+ assert.equal(JSON.stringify(flags),before,'display does not mutate authoritative flags');
+};
+expect(undefined,0);expect(wrap({vents:{day,mask:99,done:true}}),0);
+let record={};const hot=readings.find(r=>r.hot);
+assert.equal(harbourAct(record,'classify',hot.id,day),null);
+for(let i=0;i<3;i++){record=harbourAct(record,'sample',readings[i].id,day);expect(wrap(record),(1<<(i+1))-1);}
+record=harbourAct(record,'classify',hot.id,day);expect(wrap(record),7,true);expect(wrap(record),0,false,day+1);expect(wrap(record),0,false,day-1);
+const file=new URL('../js/elyndra-harbour-scene.js',import.meta.url);
+const current=readFileSync(file,'utf8'),oldChart="  k.box(x,Y+3,z-6.42,9,2.3,.12,C.dark,F);\n  for(let i=0;i<14;i++){const ht=.25+((i*5)%7)*.2;k.box(x-3.9+i*.6,Y+2.05+ht/2,z-6.33,.32,ht,.05,i===9?C.amber:C.glass,{glow:i===9?1:.4});}\n",newChart="  // Preserve the actual wall chassis; replace fabricated bars with a fitted\n  // brass/copper frame and shared, read-only atlas showing real observations.\n  k.box(x,Y+3,z-6.42,9,2.3,.12,C.dark,F);\n  for(const a of [-1,1]){\n   k.box(x+a*4.38,Y+3,z-6.34,.15,2.18,.06,C.copper,F);\n   k.box(x,Y+3+a*1.06,z-6.34,8.92,.13,.06,C.brass,F);\n  }\n  const heat=addDisplay({id:HARBOUR_HEAT_DISPLAY,zone:'elyndra',pos:new THREE.Vector3(x,Y+3,z-6.30),yaw:0,w:8.58,h:1.94,wide:true,reach:18,pages:()=>[harbourHeatPage(G.flags)]});\n  owned.add({dispose:()=>heat.remove()});\n";
+assert.ok(current.includes(newChart));
+const prior=current.replace(newChart,()=>oldChart).replace(/^.*quad\(SIGNS.indexOf\('VENT SURVEY · READINGS AT BENCH'\).*\n/m,'').replace(/from\s+['"]\.\/([^'"]+)['"]/g,(_,p)=>'from '+JSON.stringify(new URL(p,file).href));
+const baseline=await import('data:text/javascript,'+encodeURIComponent(prior));
+const mat=new THREE.MeshStandardMaterial(),boxes=[],owned=new Set(),oldBoxes=[],oldOwned=new Set();
+const before=liveDisplayStats().registered;
+const oldScene=baseline.buildHarbour(mat,oldBoxes,oldOwned),scene=buildHarbour(mat,boxes,owned);
+assert.equal(liveDisplayStats().registered,before+1,'one owned screen only');assert.deepEqual(boxes,oldBoxes,'exact authored collision');
+const count=g=>{let meshes=0,tris=0;g.traverse(o=>{if(o.isMesh){meshes++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});return {meshes,tris};};
+const a=count(oldScene.group),b=count(scene.group);assert.ok(b.meshes<=a.meshes,'no extra static batch');assert.equal(a.tris-b.tris,118,'only old bars removed, frame and standby inserted');
+const eye=V3(ROOMS.station.x,HARBOUR.y+2.8,ROOMS.station.z+4);
+const actualDay=Math.floor(Date.now()/86400000),saved=G.flags;G.flags=wrap({});
+for(let i=0;i<8;i++)updateLiveDisplays(.3,eye,{zone:'elyndra'});
+let s=liveDisplayStats();assert.ok(s.showing.includes(HARBOUR_HEAT_DISPLAY));assert.ok(s.pages.some(p=>p?.title==='TIDE & EMBER · VENT SURVEY'&&p.rows.every(r=>r[1]==='Awaiting sample')));assert.equal(s.draws,1);
+G.flags=wrap(harbourAct({},'sample',ventReadings(actualDay)[0].id,actualDay));
+for(let i=0;i<8;i++)updateLiveDisplays(.3,eye,{zone:'elyndra'});
+s=liveDisplayStats();assert.ok(s.pages.some(p=>p?.title==='TIDE & EMBER · VENT SURVEY'&&p.rows[0][1].includes('ppm')&&p.rows[1][1]==='Awaiting sample'));
+for(const r of owned)r.dispose();assert.equal(liveDisplayStats().registered,before,'owner removes screen');clearLiveDisplays();assert.equal(liveDisplayStats().atlas,0);
+for(const r of oldOwned)r.dispose();G.flags=saved;
+for(const g of [oldScene.group,scene.group])g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});mat.dispose();
+console.log('Emberstrand native chart verified',JSON.stringify({old:a,new:b,collision:boxes.length}));
