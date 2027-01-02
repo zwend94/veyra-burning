@@ -74,12 +74,13 @@ require('./lib.cjs').run(async p=>{
    });
    if(phone){for(let i=0;i<7&&await p.evaluate(()=>VB.P.weapon)!==3;i++){await p.tap('[data-act="missile"]');await p.sim(.18);}}
    else await p.keyboard.press('Digit4');
-   await p.evaluate(()=>pinStep(.55));assert.equal(await p.evaluate(()=>VB.P.weapon),3);
+   await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen()&&!VB.G.safe);await p.evaluate(()=>pinStep(.55));assert.equal(await p.evaluate(()=>VB.P.weapon),3);
  };
  const strike=async id=>{
    await prepareArena();
    if(phone){await p.tap('[data-act="fire"]');await p.evaluate(()=>pinStep(.95));}
-   else{await p.mouse.move(480,270);await p.mouse.down();await p.evaluate(()=>pinStep(.05));await p.mouse.up();await p.evaluate(()=>pinStep(.9));}
+   else{ // Ctrl is the existing desktop fire binding; the initial mouse click after an overlay may only reacquire pointer lock.
+     await p.keyboard.down('ControlLeft');await p.evaluate(()=>pinStep(.08));await p.keyboard.up('ControlLeft');await p.evaluate(()=>pinStep(.9));}
    const w=await p.evaluate(()=>({id:R.currentBladeForm().id,form:VB.P.rig.userData.bladeForm,drawn:VB.P.bladeK,extra:!!VB.P.rig.userData.j.bladeOff,front:1000-hitFixtures[0].e.hull,rear:1000-hitFixtures[1].e.hull,practice:R.bladeMastery(),hue:R.currentBladeColor().id}));
    assert.equal(w.id,id);assert.ok(w.drawn>.9&&w.front>0&&w.practice>=1,JSON.stringify(w));assert.equal(w.hue,'azure');
    await p.shot('stillblade-workshop-'+id+'-'+tag);return w;
