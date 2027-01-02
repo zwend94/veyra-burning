@@ -13,7 +13,7 @@ export function chartArchivePage(flags,journal,zone,archiveId){
  const earned=PUBLIC_ARCHIVE_RECORDS.map(r=>operationStage(flags,zone,r.id)===4),count=earned.filter(Boolean).length;
  const filed=count===earned.length&&Array.isArray(journal?.codex)&&journal.codex.includes(archiveId);
  return {title:'SURVEY ARCHIVE',sub:filed?'FILED · 2/2':`${count}/2 RECEIVED`,tint:'#d8c8ff',
- // Status first, compact labels immediately beside it: this original wall
+ // Status first, compact labels beside it; the original foreground rings stay.
  rows:[...['Cloud','Reef'].map((label,i)=>[`${earned[i]?'Received':'Pending'} · ${label}`,'',earned[i]?'good':'dim']),
  [`${filed?'Filed':count===2?'Ready':'Pending'} · Compare`,'',filed?'good':count===2?'accent':'dim']]};
 }
