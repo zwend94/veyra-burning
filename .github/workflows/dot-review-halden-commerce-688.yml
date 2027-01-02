@@ -1,60 +1,75 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - exact squadron pilot record and matched broadside
+name: Review only - exact deterministic fleet recall parity
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  candidate-phone:
-    name: Exact candidate ordinary phone recall witness
+  parity:
+    name: Matched real fleet-rig ${{ matrix.label }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            ref: 486d98ef65ec15fbcd0feb07ce776350c7dd5568
+            tree: 85509a84c7bf65b2f41457265944c940d8777060
+          - label: candidate
+            ref: a287942814517e57db752822bd12bb68402a12e8
+            tree: ea66481ea8797ff904cfbaba82c3105b9909e5f7
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: a287942814517e57db752822bd12bb68402a12e8
+          ref: ${{ matrix.ref }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact candidate
+      - name: Verify exact source and run matched authored deterministic witness
         run: |
-          test "$(git rev-parse HEAD)" = "a287942814517e57db752822bd12bb68402a12e8"
-          test "$(git rev-parse HEAD^{tree})" = "ea66481ea8797ff904cfbaba82c3105b9909e5f7"
-          test "$(git rev-parse HEAD:tests/fleet-battle.cjs)" = "1152b25c537bf576c99d4a98a0f0f451daf14317"
-      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned browser test dependency
-        run: |
-          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          timeout 180s ./node_modules/.bin/playwright install chromium
-          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
-            timeout 180s ./node_modules/.bin/playwright install-deps chromium
-            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
-          fi
-      - name: Original phone battle/recall assertions and diagnostic witness
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('tests/fleet-battle.cjs')
-          s=p.read_text()
-          old='s = await state(); if (i > 1 && !s.up) break;'
-          new='s = await state(); console.log("recall witness", await p.evaluate(()=>{const f=VB.G.armada; return [...f.wings.up].map(([e,x])=>{ const mouth=f.wings.mouthOf(x.v,e.pos.clone());return {id:x.rec.id,mouthDistance:e.pos.distanceTo(mouth),pos:e.pos.toArray(),mouth:mouth.toArray(),dest:e.dest?.toArray(),speed:e.vel.length(),carrierSpeed:x.v.vel.length(),block:e.ai.block,homing:e.homing,mode:VB.G.mode,hot:f.hot,slow:VB.G.slow};})})); if (i > 1 && !s.up) break;'
-          assert s.count(old)==1
-          p.write_text(s.replace(old,new))
-          PY
-          git diff -- tests/fleet-battle.cjs
+          test "$(git rev-parse HEAD)" = "${{ matrix.ref }}"
+          test "$(git rev-parse HEAD^{tree})" = "${{ matrix.tree }}"
+          cat >tests/review-recall-parity.mjs <<'JS'
+          import assert from 'node:assert/strict';
+          // Fixed test-only RNG before runtime imports, authored starting vectors shared exactly.
+          let seed=721;
+          Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+          const {rig,done,G,C,V3}=await import('./fleet-rig.mjs');
+          const flightIds=[1,2,3,4,5], kinds=['superiority','bomber','interceptor','superiority','bomber'];
+          const r=rig('horizon',{quality:0,command:{hulls:{horizon:{mods:['hangar','batteries'],wing:flightIds.map((id,i)=>({id,k:kinds[i]}))}},next:20}});
+          r.sim(3); const f=r.fleet,v=f.flag;
+          for(const id of flightIds) assert.ok(f.launchFighter('horizon',id),'real launch '+id);
+          assert.equal(f.wings.count,5);
+          const approach=[[540,60,0],[-816,30,0],[366,0,0],[0,90,853],[0,-80,-1067]];
+          const tangents=[[0,0,153],[0,0,-153],[0,0,153],[153,0,0],[-153,0,0]];
+          const mouth=f.wings.mouthOf(v,V3());
+          for(const [e,x] of f.wings.up){
+            e.pos.copy(mouth).add(V3(...approach[x.rec.id-1]).applyQuaternion(v.q));
+            e.vel.copy(V3(...tangents[x.rec.id-1]).applyQuaternion(v.q));
+          }
+          f.setWing('recall');
+          for(let tick=0;tick<1080;tick++){
+            r.step(1/15);
+            if((tick+1)%90===0){
+              const rows=[...f.wings.up].map(([e,x])=>({id:x.rec.id,mouth:Math.round(e.pos.distanceTo(f.wings.mouthOf(x.v,V3()))),speed:Math.round(e.vel.length()),block:e.ai.block,homing:e.homing}));
+              console.log(JSON.stringify({seconds:(tick+1)/15,rows,carrier:Math.round(v.vel.length())}));
+            }
+          }
+          assert.equal(f.wings.count,0,'all actual launched fighters return within original 72s');
+          f.keep();const saved=C.capitalCommand(G).hulls.horizon.wing;
+          assert.equal(saved.length,5,'no silently lost fighter');
+          assert.deepEqual(saved.map(x=>x.id),flightIds);
+          assert.ok(saved.every(x=>!x.out),'saved-out assertion retained');
+          done(r);console.log('matched deterministic actual fleet-rig return and ledger PASS');
+          JS
           set -o pipefail
-          node tests/fleet-battle.cjs phone veyra-cordon 2>&1 | tee recall-candidate.log
+          node tests/review-recall-parity.mjs 2>&1 | tee review-recall.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: squadron-recall-exact-candidate
-          path: |
-            recall-candidate.log
-            tests/shots/
+          name: exact-recall-${{ matrix.label }}
+          path: review-recall.log
           retention-days: 7
-          if-no-files-found: ignore
