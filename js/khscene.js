@@ -4,6 +4,7 @@ import {graphicsLevel} from './graphics-quality.js';
 import {createNaturalSet, fillPatch} from './natural-scatter.js';
 import {createMeadow, pavedMask, boxLookup} from './ground-cover.js';
 import {buildGreen} from './khgreen-geometry.js';
+import {dressLastLadle} from './kharuun-ladle-art.js';
 import { buildFrontier } from './khfrontier-geometry.js';
 // Kharuun's look: chunked terrain, rock and scrub, Ashwater and the landmarks, the sky and the dust. Everything made here is
 // owned here and freed by dispose(), so leaving the planet gives the memory back.
@@ -270,6 +271,7 @@ function town(sets, boxes, lamps, rr) {
     opening(x - len / 2, 1.3, z, [-1, 0], 1.8, 2.5, true); for (const s of [-1, 1]) opening(x - len / 2, 2.4, z + s * 3, [-1, 0], .9, .9);
     block(x, z, len, r * 2, 5.4);
     const s = sign('THE LAST LADLE', 6, '#ffd79a', { ratio: 5, bg: '#3a2016' }); s.material.color.setScalar(.9); s.position.set(x - len / 2 - .08, 3.9, z); s.rotation.y = -Math.PI / 2; sets.signs.push(s);
+    dressLastLadle(sets,W);
   }
   // the town cistern and its hand pump, in the square
   { const x = SITES.well.x, z = SITES.well.z;
