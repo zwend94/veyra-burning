@@ -3,7 +3,7 @@
 // and Format-2 G.flags persistence without modifying saves.js or adding fake wares.
 import { G, V3 } from './core.js';
 import * as R from './rpg.js';
-import { spend, earn } from './commerce.js';
+import { spend, earn, listing, buy } from './commerce.js';
 import { applyStats } from './player.js';
 import { env } from './city.js';
 import { audio } from './audio.js';
@@ -374,4 +374,28 @@ export function makeSteamWashPortal(site, id, variant, choose, near) {
   };
 }
 
-Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerCabinetCellCharge:available=>offerCellCharge('Cell charger','Halden public charging cabinet',available,o=>ui.choose(o),1,true), offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
+// Public food dispensers are stocked by the existing Pim's Noodles counter.
+// They use its actual shared stock, faction access, prices and item capacity,
+// not a second merchant registry or an unlimited parallel vending stock.
+const VENDING_SUPPLIER='pim', VENDING_FOOD=Object.freeze(['noodle_bowl','black_fizz']);
+export function offerVendingFood(available,choose){
+  if(!available())return false;
+  const session=G.flags,state=G.rpg,quotes=listing(VENDING_SUPPLIER).filter(q=>VENDING_FOOD.includes(q.id)&&q.key===q.id);
+  let used=false;
+  const opts=VENDING_FOOD.map(id=>{
+    const q=quotes.find(row=>row.id===id);
+    if(!q)return {t:R.def(id)?.name||'Unavailable',note:'Not stocked here',off:true};
+    return {t:`Buy ${q.name} (${q.price} cr)`,note:q.ok?`${q.left} available · Shared stock with Pim’s Noodles`:q.why,off:!q.ok,
+      f(){
+        if(used||G.flags!==session||G.rpg!==state||!available())return false;
+        const now=listing(VENDING_SUPPLIER).find(row=>row.key===q.key);
+        if(!now?.ok||now.price!==q.price||now.left!==q.left)return false;
+        const result=buy(VENDING_SUPPLIER,q.key,1);
+        if(!result.ok)return false;
+        used=true;audio.sfx('buy');G.api?.save?.();ui.toast(`${q.name} dispensed. −${result.total} cr`,'good');return true;
+      }};
+  });
+  choose({name:'Food dispenser',sub:'Supplied by Pim’s Noodles',text:'Fresh noodle bowls and sealed Black Fizz. The dispenser shares stock and pricing with the original counter.',opts:[...opts,{t:'Not now',f:()=>{used=true;}}]});
+  return true;
+}
+Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerCabinetCellCharge:available=>offerCellCharge('Cell charger','Halden public charging cabinet',available,o=>ui.choose(o),1,true), offerVendingFood:available=>offerVendingFood(available,o=>ui.choose(o)), offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
