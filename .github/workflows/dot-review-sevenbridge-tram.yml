@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.source == 'candidate' && '7400758c6b8052a2b26b5717575f97a420da922e' || 'b3c60e61abcc5e2ed2b40411dd681c30815c1895' }}
+          ref: ${{ matrix.source == 'candidate' && 'fbfc1de5101822f43878de5f75026b3e67d206ab' || 'b3c60e61abcc5e2ed2b40411dd681c30815c1895' }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
