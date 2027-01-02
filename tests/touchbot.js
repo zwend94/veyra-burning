@@ -11,14 +11,35 @@
     const [x, y] = mid(el), top = document.elementFromPoint(x, y); if (!el.offsetParent || !el.contains(top)) { o.blocked[act] = (o.blocked[act] || 0) + 1; return; }
     held['b' + act] = [x, y]; o.used[act] = (o.used[act] || 0) + 1; send(el, 'touchstart', x, y, 30);
   }
-  let st = null; // the left thumb: walks on foot, steers in flight
+  // Real touch ownership is cancelled by game modal/boarding releaseAll.
+  // A simulated thumb must begin a fresh contact when that ownership ends,
+  // and must actually hit the drawn ring rather than an overlapping slider.
+  let st = null, flightTouchId = 1000;
+  const reached = (el,x,y)=>el.contains(document.elementFromPoint(x,y));
   function stick(x, y) {
-    const el = id('tl-stick'), b = el.getBoundingClientRect(), L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
-    if (L < .02) { if (st) { send(el, 'touchend', ...st, 9); st = null; } return; } if (!st) { st = [b.left + b.width * .4, b.bottom - 95]; o.used.stick = 1; send(el, 'touchstart', ...st, 9); }
-    send(el, 'touchmove', st[0] + x * 46, st[1] + y * 46, 9);
+    const el = id('tl-stick'), L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+    if(st&&!el.classList.contains('on')){o.used.reacquireStick=(o.used.reacquireStick||0)+1;st=null;}
+    if (L < .02) { if (st) { send(el, 'touchend', ...st); st = null; } return; }
+    if (!st) {
+      const ring=el.querySelector('i'),b=ring.getBoundingClientRect(),rx=b.left+b.width/2,ry=b.top+b.height/2;
+      const points=[[rx,ry],...[.25,.5,.75].flatMap(a=>[.25,.5,.75].map(c=>[b.left+b.width*a,b.top+b.height*c]))];
+      const p=points.find(([px,py])=>el.offsetParent&&reached(el,px,py));
+      if(!p){o.blocked.stick=(o.blocked.stick||0)+1;return;}
+      st=[...p,++flightTouchId];o.used.stick=1;send(el,'touchstart',...st);
+    }
+    send(el, 'touchmove', st[0] + x * 46, st[1] + y * 46, st[2]);
   }
-  function lever(u) { const el = id('tl-thr'), b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.bottom - 14 - u * (b.height - 28); if (!held.thr) { const top = document.elementFromPoint(x, b.top + b.height / 2); if (!el.contains(top)) { o.blocked.thr = (o.blocked.thr || 0) + 1; return; } o.used.thr = 1; send(el, 'touchstart', x, y, 5); held.thr = [x, y]; } else send(el, 'touchmove', x, y, 5); }
-  const letGo = () => { if (held.thr) { send(id('tl-thr'), 'touchend', ...held.thr, 5); held.thr = null; } };
+  function lever(u) {
+    const el=id('tl-thr'),b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.bottom-14-u*(b.height-28);
+    if(held.thr&&!el.classList.contains('on')){o.used.reacquireThrottle=(o.used.reacquireThrottle||0)+1;held.thr=null;}
+    if(!held.thr) {
+      if(!el.offsetParent||!reached(el,x,y)){o.blocked.thr=(o.blocked.thr||0)+1;return;}
+      o.used.thr=1;held.thr=[x,y,++flightTouchId];send(el,'touchstart',...held.thr);
+    }else send(el,'touchmove',x,y,held.thr[2]);
+  }
+  const letGo = () => { if (held.thr) { send(id('tl-thr'), 'touchend', ...held.thr); held.thr = null; } };
+  // Regression fixtures can lift both actual drawn flight-control thumbs.
+  o.releaseFlightTouch=()=>{stick(0,0);letGo();};
   const air = () => VB.G.mode !== 'foot';
   o.key = (c, on) => {
     if ((c === 'KeyF' || c === 'KeyR') && !air()) return press(c === 'KeyF' ? 'push' : 'pull', on); // on foot these keys are the two Hush buttons
