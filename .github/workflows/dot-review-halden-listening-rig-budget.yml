@@ -5,6 +5,21 @@ on:
 permissions:
   contents: read
 jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3bce674a2a17692e34a9e0841042b839693c7997
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          git log -1 --format='%H %T'
+          node --check js/rig-batch.js
+          node tests/halden-rig-batch.mjs
+          node tests/kharuun-waterline-render.mjs
+          node tests/kharuun-frontier.mjs
   actual:
     strategy:
       fail-fast: false
@@ -20,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3c1e58a3303700ab07dff259535a2a32a8e7d833
+          ref: 3bce674a2a17692e34a9e0841042b839693c7997
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24

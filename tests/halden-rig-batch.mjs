@@ -15,6 +15,7 @@ const {G,THREE,V3}=await import('../js/core.js');
 const {makePerson,animatePerson,LOOKS,figureMat}=await import('../js/people.js');
 const {syncNamedCivilian,clearNamedCivilian}=await import('../js/rig-batch.js');
 const {syncRigShadow,clearRigShadow}=await import('../js/rig-shadow.js');
+const {sweepGpu}=await import('../js/gpu.js');
 
 const shadowOf=g=>{
   syncRigShadow(g);
@@ -85,7 +86,24 @@ for(const key of ['cloth','figure']){
   assert.deepEqual(visibleMeshes(g),before,'ineligible original body stays visible');
   delete g.userData[key];g.removeFromParent();
 }
-console.log('PASS Halden named rigs: 13-to-1 guarded body batching, repeat-safe activation, gear preserved, once-only cleanup');
+// The real global visibility sweep tracks visible geometry even if it is
+// permanently detached by its owner. Release must also retire its tracking
+// record, otherwise a later sweep emits a second dispose event.
+{
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,1000),rig=makePerson({...LOOKS.ilse});
+  scene.add(rig);cam.position.set(0,1.5,5);cam.lookAt(0,1,0);cam.updateMatrixWorld(true);
+  assert.ok(syncNamedCivilian(rig));scene.updateMatrixWorld(true);
+  const body=rig.children.find(q=>q.userData.colorBatch),geometry=body.geometry;
+  let disposed=0;geometry.addEventListener('dispose',()=>disposed++);
+  sweepGpu(scene,cam,1); // register this actual visible, owned body buffer
+  clearNamedCivilian(rig);clearNamedCivilian(rig);
+  assert.equal(disposed,1,'owner disposes its detached body exactly once');assert.equal(body.parent,null);
+  for(let i=0;i<4;i++)sweepGpu(scene,cam,1);
+  assert.equal(disposed,1,'subsequent actual global GPU sweeps never dispose permanently retired geometry again');
+  assert.equal(visibleMeshes(rig).filter(m=>m.material===figureMat).length,13,'original rigid body restored after tracked cleanup');
+  scene.remove(rig);
+}
+console.log('PASS Halden named rigs: 13-to-1 guarded body batching, repeat-safe activation, gear preserved, once-only tracked GPU cleanup');
 
 
 // Actual standard armed Dominion guard kits (including the scaled shield
