@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 import * as R from './rpg.js';
 import * as C from './commerce.js';
 import { resolveQuickSlots } from './inventory-quick-slots.js';
+import { WEAPON_SLOT_BY_INDEX, groundWeaponProfile } from './ground-weapon-profiles.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
@@ -19,12 +20,30 @@ const FILTERS = { all: 'All', worn: 'Equipped', gear: 'Gear', use: 'Consumables'
 const SORTS = { kind: 'Kind', name: 'Name', rarity: 'Rarity', value: 'Value' };
 export const SLOT = { blade: 'keystone', grip: 'grip', frame: 'blade form', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module',head:'helmet',neck:'neck',hands:'gauntlets',legs:'leggings',back:'backpack',mainhand:'main hand',offhand:'off hand',ring:'ring',relic:'relic',utility:'utility',primary:'primary weapon',sidearm:'sidearm',scattergun:'scattergun',longbolt:'longbolt' };
 const LOW = new Set(['dmgTaken', 'heavyCharge', 'focusCost', 'gunSpread', 'pulseRecharge', 'dashCooldown', 'rollCooldown', 'skipCharge', 'lockTime', 'shipHeat']);
+// The game uses this same canonical fitted ground profile for each selected
+// weapon; tone/quality/tier are resolved by RPG, not inferred from rarity.
+function compareGroundWeapon(box,it,own,now){
+  const meta=R.weaponItemInfo(it);if(!meta)return;
+  const index=WEAPON_SLOT_BY_INDEX.indexOf(meta.slot),profile=groundWeaponProfile(index,meta);if(!profile)return;
+  const old=own?null:groundWeaponProfile(index,R.weaponItemInfo(now));
+  const section=$('section','weapon-profile',box);$('small','',section,'Fitted game profile (before character bonuses)');
+  if(!own)$('small','weapon-baseline',section,now?'Compared with '+now.name:old?'Compared with standard '+old.name:'No standard weapon in this optional slot');
+  const stats=[['impact','Impact per projectile',profile.dmg,old?.dmg,v=>v.toFixed(1),false],
+    ['cadence','Cooldown per trigger',profile.cd,old?.cd,v=>v.toFixed(2)+' s',true],
+    ['heat','Heat per trigger',profile.heat,old?.heat,v=>(v*100).toFixed(1)+'%',true]];
+  for(const [key,label,value,prior,format,lower] of stats){
+    const line=$('p','',section,label+': '+format(value));line.dataset.weaponStat=key;
+    if(Number.isFinite(prior)){const delta=value-prior;if(Math.abs(delta)>1e-6)$('span',(lower?delta<0:delta>0)?'up':'down',line,' · was '+format(prior));else $('span','',line,' · same as comparison');}
+  }
+  if(profile.n>1)$('p','',section,`Projectiles per trigger: ${profile.n}`);
+}
 // Lines for a piece of gear, against what is worn in its slot now
 export function compare(box, it, effect, own, target) {
   const selectedBay = it.slot === 'ship' && ['ship1', 'ship2'].includes(target);
   const slot = it.slot === 'ship' ? (selectedBay ? target : 'ship1') : it.slot, now = own ? null : R.equippedItem(slot);
   if (selectedBay) $('small', '', box, `Bay ${slot === 'ship1' ? 1 : 2}: ${own ? 'equipped here' : now ? 'against your ' + now.name : 'empty'}`);
   else if (!own) $('small', '', box, now ? `Against your ${now.name}` : 'Nothing worn in that slot');
+  compareGroundWeapon(box,it,own,now);
   for (const k of new Set([...Object.keys(it.fx), ...Object.keys(now?.fx || {})])) {
     const a = it.fx[k] || 0, was = now?.fx[k] || 0, d = a - was, line = $('p', '', box, a ? effect(k, a) : `Loses ${effect(k, was)}`);
     if (now && a && Math.abs(d) > 1e-6) { const good = LOW.has(k) ? d < 0 : d > 0; $('span', good ? 'up' : 'down', line, good ? '  better' : '  worse'); }
