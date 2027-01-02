@@ -34,9 +34,11 @@ export function cleanConvergence(raw) {
 }
 export const readConvergence = flags => cleanConvergence(flags?.convergence) || fresh();
 export const openKinds = (flags, story) => { const { done } = readConvergence(flags); return story >= 1 ? KINDS.filter(k => !done.includes(k) && NEEDS[k].every(n => done.includes(n))) : []; };
-// `first` is set once, when a player finishes the tutorial: the campaign then leads the objectives until it is over.
-// It guides and never locks. Every other campaign, job and world stays open, and older saves never carry the flag.
-export const guides = flags => { const s = readConvergence(flags); return !!s.first && !s.done.includes('cv_lane'); };
+// The legacy `first` and `heard` flags were written automatically at tutorial
+// completion and by the unsolicited call. Neither proves a player chose this
+// later campaign. Preserve them in Format-2, but require actual engagement.
+export const hasProgress = (flags, running) => { const s = readConvergence(flags); return KINDS.includes(running) || !!(s.done.length || Object.keys(s.picks).length || Object.keys(s.aside || {}).length || s.reliefGift || s.tableClosed); };
+export const guides = (flags, running) => { const s = readConvergence(flags); return !!s.first && !s.done.includes('cv_lane') && hasProgress(flags, running); };
 export function convergenceStatus(flags, story) {
   const s = readConvergence(flags);
   if (s.done.includes('cv_lane')) return 'complete';

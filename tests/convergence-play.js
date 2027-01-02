@@ -6,8 +6,11 @@ window.CVPLAY = (async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), rec = () => C.readConvergence(G.flags);
   const seen = e => e && e.offsetParent && !e.disabled, log = [], picksSeen = {};
   const cv = () => { const j = missions.jobState?.(); return j && C.KINDS.includes(j.kind) ? j : null; };
-  const obj = () => (cv() ? missions.jobObjective() : missions.objective());
-  const target = () => missions.markers().find(m => m.kind === (cv() ? 'job' : 'story'));
+  // This test explicitly chooses the later campaign at Odessa, using its
+  // existing journal offer and ordinary travel/dialogue. It never writes a flag.
+  const selectedOffer = () => !cv() && !rec().done.length && missions.journal().available.find(o=>o.id==='offer:cv_arrivals');
+  const obj = () => (cv() ? missions.jobObjective() : selectedOffer() ? { title:'The Convergence (explicit offer)', text:'Ask Odessa about the opposite of a delivery' } : missions.objective());
+  const target = () => { const o=selectedOffer(); return o ? { zone:o.zone,pos:o.pos,label:'Odessa' } : missions.markers().find(m => m.kind === (cv() ? 'job' : 'story')); };
   // The words on the button for each wanted answer
   const words = want => { const o = []; for (const [k, l] of [['witness', S.ARRIVALS.witness], ['route', S.ARRIVALS.route], ['kharuun', S.KHARUUN.choice], ['elyndra', S.ELYNDRA.choice], ['chandra', S.CHANDRA.choice], ['varrow', S.HABES.spare], ['habes', S.HABES.choice], ['rescue', S.MARGIN.choice]]) for (const r of l[2]) if (r[0] === want[k]) o.push(r[1]);
     for (const [k, , , l] of S.TABLE.clauses) for (const r of l) if (r[0] === want[k]) o.push(r[1]); o.push(S.LANE.endings[want.ending][0]); return o; };
@@ -82,7 +85,7 @@ window.CVPLAY = (async () => {
   }
   const planetZone = () => G.zone.replace('-orbit', '');
   return { log, async play(want, { ms = 5e5, until = 'cv_lane', simMax = 5000 } = {}) {
-    const end = performance.now() + ms, t0 = T.t, d0 = T.deaths; let step = '', since = T.t; const over = () => rec().done.includes(until) && !cv();
+    const end = performance.now() + ms, t0 = T.t, d0 = T.deaths; let step = '', since = T.t; const over = () => until==='selected' ? !!cv() : rec().done.includes(until) && !cv();
     while (performance.now() < end && T.t - t0 < simMax && !over()) {
       const o = obj(), s = (o ? o.title + ': ' + o.text : '-') + ' @' + G.zone + '/' + G.mode;
       if (s !== step) { const l = `${Math.round(T.t - t0)}s ${s}  hp ${Math.round(P.hp)}${G.veh ? ' hull ' + Math.round(G.veh.hull) : ''}`; log.push(l); console.log('CV ' + l); step = s; since = T.t; }
