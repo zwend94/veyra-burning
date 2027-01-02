@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {G,V3}=await imp('core.js'),R=await imp('rpg.js'),C=await imp('combat.js'),L=await imp('corpse-loot.js'),W=await imp('wildlife.js'),J=await imp('journal.js');
-const {ui}=await imp('ui.js'),{roots,setFloor}=await imp('world.js'),{upgrade}=await imp('saves.js'),{corpseKey,cleanCorpseLoot}=await imp('corpse-loot-state.js');
+const {ui}=await imp('ui.js'),{roots,setFloor}=await imp('world.js'),{upgrade,stow,unstow}=await imp('saves.js'),{corpseKey,cleanCorpseLoot}=await imp('corpse-loot-state.js');
 let dialog=null,saves=0,place=null;
 ui.choose=d=>{dialog=d;};ui.toast=()=>{};ui.radio=()=>{};
 const player={alive:true,pos:V3(0,1,0),vel:V3(),faction:'player',kind:'troop',hp:100,maxHp:100};
@@ -54,6 +54,16 @@ place=null;W.updateWildlife(.6);assert.equal(oldGroup.parent,null);
 place={id:'footings',seed:7,nodes,links,spots:{},pads:[],lamps:[]};W.updateWildlife(.6);
 hb=L.corpseBodies().find(x=>x.key===hkey);assert.ok(hb&&!hb.entity.alive,'unclaimed actual den body restored on revisit');
 R.rpgState().inventory.pop();open(hb);choose('Take all');assert.equal(R.itemCount('drainhound_hide'),1);assert.deepEqual(hb.record.drops,[]);
+// Actual Format-2 stow/upgrade/unstow moves this newly registered PARTS row
+// once and restores the exact pack item alongside the claimed den tombstone.
+const stored=stow({v:2,story:G.story,flags:G.flags,rpgx:{rpg:R.rpgSave()}});
+assert.equal(stored.flags.ext.bag.filter(x=>x.id==='drainhound_hide').reduce((n,x)=>n+x.n,0),1);
+assert.ok(!stored.rpgx.rpg.bag.some(x=>x.id==='drainhound_hide'));
+const restoredSave=upgrade(JSON.parse(JSON.stringify(stored)),{});
+unstow(restoredSave,R.CAP,e=>R.def(e?.id)?.kind!=='quest');
+G.flags=restoredSave.flags;R.rpgLoad(restoredSave.rpgx.rpg);
+assert.equal(R.itemCount('drainhound_hide'),1);assert.deepEqual(G.flags.corpseLoot[hkey].drops,[]);
+
 place=null;W.updateWildlife(.6);place={id:'footings',seed:7,nodes,links,spots:{},pads:[],lamps:[]};W.updateWildlife(.6);
 h=W.hounds().find(q=>q.corpseKey===hkey);assert.ok(h,'claimed den still has normal living respawn');kill(h);assert.deepEqual(body(h).record.drops,[]);assert.equal(R.itemCount('drainhound_hide'),1);
 place=null;W.updateWildlife(.6);C.clearZone();
