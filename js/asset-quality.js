@@ -44,6 +44,7 @@ export const ASSET_QUALITY=Object.freeze({
   'chandra-garden-arcade':Object.freeze({range:30,medium:'chandra-garden-arcade-medium',high:'chandra-garden-arcade-high'}),
   'table-set':Object.freeze({range:12,medium:'table-set-medium',high:'table-set-high',ultra:'table-set-ultra'}),
   'kharuun-windpump':Object.freeze({range:48,medium:'kharuun-windpump-medium',high:'kharuun-windpump-high'}),
+  'kharuun-cistern':Object.freeze({range:48,medium:'kharuun-cistern-medium',high:'kharuun-cistern-high'}),
   'market-arcade':Object.freeze({range:25,medium:'market-arcade-medium',high:'market-arcade-high'}),
   'elyndra-field-canopy':Object.freeze({range:30,medium:'elyndra-field-canopy-medium',high:'elyndra-field-canopy-high'}),
   'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high',ultra:'kharuun-hab-ultra'}),
