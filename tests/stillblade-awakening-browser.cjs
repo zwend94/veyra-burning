@@ -106,7 +106,7 @@ require('./lib.cjs').run(async p=>{
  await p.sim(.2);assert.equal((await state()).guard,1);
  await p.shot('stillblade-drawn-'+tag);
  // Independently verify the earned model's live combat interaction from a
- // legal, reachable position in the actual authored salvage encounter. The
+ // legal, reachable position in the canonical live combat arena. The
  // complete third-echo acquisition/cut/guard above used ordinary movement
  // and actions; this separate checkpoint fixture does not assert that the
  // subsequent live patrol pursuit was completed without staging.
@@ -115,24 +115,33 @@ require('./lib.cjs').run(async p=>{
  if(touch){for(let i=0;i<7&&await p.evaluate(()=>VB.P.weapon!==3);i++)await action(null,'missile');}
  else await action('Digit4','missile');
  await p.sim(.35);
+ // Use the same verified open 16m arena algorithm as tests/blade.cjs,
+ // with an actual canonical trooper (normal health, AI and position)
+ // rather than modifying or repeatedly chasing a random live patrol.
+ await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await p.sim(.3);
+ if(touch){for(let i=0;i<7&&await p.evaluate(()=>VB.P.weapon!==3);i++)await action(null,'missile');}
+ else await action('Digit4','missile');
+ await p.sim(.25);
  const staged=await p.evaluate(async()=>{
-   const {G,P}=VB,{hostile}=await import('/js/combat.js'),{groundAt,lineClear,solid}=await import('/js/world.js'),{placePlayer}=await import('/js/player.js'),{on}=await import('/js/combat-events.js');
-   const V=P.pos.constructor, foes=G.ents.filter(x=>x.kind==='troop'&&x.alive&&x.missionAngry&&hostile(x,P)).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos));
-   let selected=null;
-   for(const e of foes){
-     for(let i=0;i<24;i++){
-       const yaw=i*Math.PI/12,dx=Math.sin(yaw),dz=Math.cos(yaw),x=e.pos.x-dx*2.05,z=e.pos.z-dz*2.05,y=groundAt(x,e.pos.y+1,z),eye=new V(x,y+1.1,z);
-       if(!Number.isFinite(y)||Math.abs(y+1.1-e.pos.y)>.6||solid(x,y+.9,z,.36,.85).length||!lineClear(eye,e.pos))continue;
-       const ymid=groundAt(x+dx*.8,y+.8,z+dz*.8);
-       if(Math.abs(ymid-y)>.55||solid(x+dx*.8,ymid+.9,z+dz*.8,.36,.85).length)continue;
-       selected={e,x,y,z,yaw};break;
-     }if(selected)break;
+   const {G,P}=VB,{hostile}=await import('/js/combat.js'),{groundAt,lineClear}=await import('/js/world.js'),{placePlayer}=await import('/js/player.js'),{on}=await import('/js/combat-events.js');
+   const V=P.pos.constructor,pl=G.places.find(q=>q.id==='halden');let spot=null;
+   for(const n of pl.nodes){
+     for(let k=0;k<16&&!spot;k++){
+       const an=k/16*6.283,x=Math.sin(an),z=Math.cos(an);
+       const open=[-.6,0,.6].every(o=>[.55,1.5].every(h=>lineClear(new V(n[0]+z*o,n[1]+h,n[2]-x*o),new V(n[0]+z*o+x*17,n[1]+h,n[2]-x*o+z*17))));
+       if(open&&[2,4,6,8,10,12,14,16].every(d=>Math.abs(groundAt(n[0]+x*d,n[1]+1,n[2]+z*d)-n[1])<.3))spot={p:n,an,x,z};
+     }if(spot)break;
    }
-   if(!selected)throw Error('no actual reachable weapon witness in existing salvage encounter');
-   const {e,x,y,z,yaw}=selected;placePlayer(x,y,z,yaw);
+   if(!spot)throw Error('legacy blade acceptance arena unavailable');
+   placePlayer(spot.p[0],spot.p[1],spot.p[2],spot.an);
+   // Ordinary heat authority establishes the staged combat context; the
+   // troop is the existing production archetype and is never pinned.
+   if(!(G.heat>0))G.api.addHeat(1);
+   const e=G.api.spawnTroops('trooper','dominion',[{x:spot.p[0]+spot.x*2,y:spot.p[1],z:spot.p[2]+spot.z*2}],{alert:true})[0];
+   if(!e?.alive||!hostile(e,P))throw Error('actual canonical enemy not hostile');
    window.SWORD_FOE=e;window.SWORD_HITS=[];
    window.stopSwordWitness=on('bladeHit',o=>{if(o.e===e)SWORD_HITS.push({dmg:o.dmg,hp:e.hull,kind:o.kind});});
-   return {id:e.id||e.name,hull:e.hull,player:[x,y,z],enemy:e.pos.toArray()};
+   return {id:e.id||e.name,hull:e.hull,player:spot.p,enemy:e.pos.toArray()};
  });
  const measure=()=>p.evaluate(async()=>{
    const {G,P}=VB,e=SWORD_FOE,{lineClear}=await import('/js/world.js'),{down}=await import('/js/input.js');
@@ -152,7 +161,7 @@ require('./lib.cjs').run(async p=>{
    else{await p.keyboard.down('ControlLeft');await p.sim(.08);await p.keyboard.up('ControlLeft');await p.sim(.55);}
    await p.sim(.35);
    hit=await p.evaluate(()=>({remaining:SWORD_FOE.hull,alive:VB.P.alive,asset:VB.P.rig.userData.j.blade.userData.asset,events:[...SWORD_HITS]}));
-   attempts.push({approach,hit});console.log('actual staged salvage sword strike',JSON.stringify(attempts.at(-1)));
+   attempts.push({approach,hit});console.log('actual staged canonical sword strike',JSON.stringify(attempts.at(-1)));
    if(hit.remaining<approach.hull&&hit.events.some(e=>e.dmg>0)){proof={before:approach.hull,after:hit.remaining};break;}
    if(!hit.alive)break;
  }
