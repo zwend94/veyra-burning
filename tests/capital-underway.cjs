@@ -31,7 +31,7 @@ require('./lib.cjs').run(async p => {
       await wheel(100);p.ok((await throttle())===start,'capital wheel decreases throttle in '+mode);
       await p.keyboard.press('KeyX');await run(.1);
     }
-    p.ok((await p.locator('.helm-keys').innerText()).includes('Controls: Steer'),'all original helm axes restored');
+    p.ok((await p.locator('.helm-panel .helm-keys').innerText()).includes('Controls: Steer'),'all original helm axes restored');
   }
   if (touch) {
     const box = await p.locator('#tl-stick').boundingBox(), x = box.x + box.width * .5, y = box.y + box.height * .55, cdp = await p.context().newCDPSession(p);

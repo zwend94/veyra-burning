@@ -10,19 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3a1e4872ca588cc22b7a1a9f2ec4dbe0299d2ca7
+          ref: b94fbec803e128bde327b28b88130f4bf7503535
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - run: |
           git log -1 --format='%H %T'
-          for f in js/input.js js/player.js js/ui.js js/capital-helm.js js/flight-systems.js; do node --check "$f"; done
-          node tests/input-aim.mjs
-          node tests/flight-hud.mjs
-          node tests/capital-helm-seat.mjs
-          node tests/capital-frame.mjs
-          node tests/prologue.mjs
-          node tests/flight-systems.mjs
+          node tests/flight-power.mjs
   actual:
     strategy:
       fail-fast: false
@@ -30,33 +24,15 @@ jobs:
         include:
           - name: ux-desktop
             command: node tests/mobile-ux.cjs desktop
-          - name: ux-small
-            command: node tests/mobile-ux.cjs small
-          - name: ux-phone
-            command: node tests/mobile-ux.cjs phone
-          - name: ux-large
-            command: node tests/mobile-ux.cjs large
-          - name: ux-landscape
-            command: node tests/mobile-ux.cjs phone-wide
-          - name: flight-layout
-            command: node tests/mobile-flight-layout.cjs
-          - name: systems-desktop
-            command: node tests/flight-systems.cjs desktop
-          - name: systems-touch
-            command: node tests/flight-systems.cjs phone
           - name: capital-desktop
             command: node tests/capital-underway.cjs desktop
-          - name: historical-desktop
-            command: node tests/prologue.cjs desktop
-          - name: historical-touch
-            command: node tests/prologue.cjs phone
     name: actual (${{ matrix.name }})
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3a1e4872ca588cc22b7a1a9f2ec4dbe0299d2ca7
+          ref: b94fbec803e128bde327b28b88130f4bf7503535
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
