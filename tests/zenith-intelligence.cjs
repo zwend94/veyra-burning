@@ -29,7 +29,25 @@ require('./lib.cjs').run(async p=>{
   assert.ok(moved>.25,'ordinary actual input moved player');
   if(re){console.log('physical prompt',JSON.stringify({phone,expected:re.source,text:await prompt(),moved,pos:await p.evaluate(()=>VB.P.pos.toArray()),point}));assert.match(await prompt(),re);}
  };
- const walk=async(point,re)=>p.evaluate(async ([at,re])=>{const q=await PILOT,v=VB.P.pos.clone().fromArray(at);const ok=await q.walk(()=>v,()=>Math.hypot(VB.P.pos.x-v.x,VB.P.pos.z-v.z)<(re?2.8:1.8)&&(!re||new RegExp(re).test(B.prompt())),150);B.key('KeyW',false);B.key('ShiftLeft',false);return ok;},[point,re||'']);
+ const walk=async(point,re)=>{
+  if(!phone)return p.evaluate(async ([at,re])=>{const q=await PILOT,v=VB.P.pos.clone().fromArray(at);const ok=await q.walk(()=>v,()=>Math.hypot(VB.P.pos.x-v.x,VB.P.pos.z-v.z)<(re?2.8:1.8)&&(!re||new RegExp(re).test(B.prompt())),150);B.key('KeyW',false);B.key('ShiftLeft',false);return ok;},[point,re||'']);
+  // Ordinary directional joystick input (no key fallback on touch). Existing
+  // authored aisle points are waypoints, not player relocation.
+  const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,cdp=await p.context().newCDPSession(p);
+  try{
+   let still=0,best=Infinity;
+   for(let i=0;i<65;i++){
+    const q=await p.evaluate(at=>{const P=VB.P,dx=at[0]-P.pos.x,dz=at[2]-P.pos.z,d=Math.hypot(dx,dz),c=Math.cos(P.camYaw),s=Math.sin(P.camYaw);return{d,x:(c*dx-s*dz)/(d||1),y:(-s*dx-c*dz)/(d||1),point:P.pos.toArray()};},point);
+    if(q.d<(re?2.6:1.6)&&(!re||new RegExp(re).test(await prompt())))return true;
+    if(q.d<best-.1){best=q.d;still=0;}else if(++still>8){console.log('touch walk stalled',JSON.stringify({point,q,re}));return false;}
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+q.x*48,y:y-q.y*48}]});
+    try{await p.sim(Math.max(.13,Math.min(.65,(q.d-1)/5)));}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    await p.sim(.1);
+   }
+   return false;
+  }finally{await cdp.detach();}
+ };
  const stageMoth=async()=>{await p.evaluate(async()=>{await VB.spawnAt('sump','city');const q=VB.G.npcs.moth.pos,yaw=VB.G.npcs.moth.yaw||0;VB.G.api.placeAtPoint(q.x+Math.sin(yaw)*3.8,q.y+.1,q.z+Math.cos(yaw)*3.8);});await p.settleScene();await p.sim(.2);
   const pt=await p.evaluate(()=>VB.G.npcs.moth.pos.toArray());await stepTo(pt,/Talk to moth/i,.55);await act();};
  const atPoint=id=>p.evaluate(id=>Z.zenithPoint(id).toArray(),id);
@@ -49,7 +67,7 @@ require('./lib.cjs').run(async p=>{
  assert.ok(await p.evaluate(()=>Math.abs(VB.P.pos.y-Z.zenithPoint('hub-meridian-front').y-1.1)<.8),'actual lift reaches Meridian');
  assert.ok(await walk(await atPoint('hub-records-approach')),'ordinary Meridian aisle reaches record desk');
  const rec=await local('records');assert.ok(await walk(rec,/Read the Meridian freight clearance/),'actual record prompt reachable');await act();
- assert.match(await p.locator('.talk').textContent(),/Z-17/);await option('Copy clearance Z-17');
+ assert.match(await p.locator('.talk').textContent(),/Z-17/);await p.shot('zenith-intelligence-'+(phone?'phone':'desktop')+'-meridian-record');await option('Copy clearance Z-17');
  assert.match(await objective(),/Grand Concourse navigation register/);const partial=await snapshot();assert.equal(partial.job.i,1);
  await reload();assert.equal((await snapshot()).job.i,1);assert.match(await objective(),/Grand Concourse navigation register/);
  // Continue preserves job checkpoint; public station save can resume at hangar.
@@ -57,10 +75,10 @@ require('./lib.cjs').run(async p=>{
  await stepTo(await atPoint('hub-meridian-front'),/[Ee]xpress lift/,.8,true);await lift('The Grand Concourse');
  assert.ok(await p.evaluate(()=>Math.abs(VB.P.pos.y-Z.zenithPoint('hub-grand-front').y-1.1)<.8),'actual lift reaches Grand floor');
  assert.ok(await walk(await atPoint('hub-observatory-approach')),'ordinary Grand aisle reaches observatory');
- assert.ok(await walk(await local('observatory'),/Compare the Grand navigation register/));await act();await option('Z-71: recipient signed');
+ assert.ok(await walk(await local('observatory'),/Compare the Grand navigation register/));await act();await p.shot('zenith-intelligence-'+(phone?'phone':'desktop')+'-grand-record');await option('Z-71: recipient signed');
  assert.match(await objective(),/Grand Concourse/);await act();await option('Z-17: authorised, departure denied');assert.match(await objective(),/back to Moth/);
- const prior=await snapshot();await stageMoth();await option('Z-17 never departed.');await option('Keep the record intact.');await p.sim(.5);
- const paid=await snapshot();assert.equal(paid.story,prior.story);assert.equal(paid.receipt,1);assert.equal(paid.job,null);assert.ok(paid.credits>=prior.credits+240);
+ const prior=await snapshot(),expectedPayout=await p.evaluate(async()=>{const j=VB.missions.jobState(),F=await import('/js/factions.js');return j.reward+(j.free?F.jobBonus(j.reward):0)+(VB.G.flags.tip?Math.round(j.reward*.05):0);});await stageMoth();await option('Z-17 never departed.');await option('Keep the record intact.');await p.sim(.5);
+ const paid=await snapshot();assert.equal(paid.story,prior.story);assert.equal(paid.receipt,1);assert.equal(paid.job,null);assert.equal(paid.credits,prior.credits+expectedPayout,'exact ordinary job quote plus existing eligibility/tip, no duplicate payout');
  await reload();assert.deepEqual(await snapshot(),paid);await stageMoth();const opts=await p.locator('.talk .opt').allTextContents();assert.ok(!opts.some(s=>s.includes('Ask about the Zenith clearance'))&&opts.some(s=>s.includes('What happened to the Zenith copy')));
  await option('What happened to the Zenith copy?');await option('Understood.');assert.deepEqual(await snapshot(),paid);
  console.log('zenith intelligence actual PASS',JSON.stringify({phone,started,partial,paid,travel:'city/space staged; real local input, lift, evidence, Continue and completion'}));
