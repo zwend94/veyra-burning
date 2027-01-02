@@ -9,13 +9,50 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/index.js')]}));
  try {
   const listed=await client.listTools();
-  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station'].sort());
+  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata'].sort());
   const call=(name,args={})=>client.callTool({name,arguments:args});
   const capability=await call('veyra_platform_capabilities');assert.equal(capability.structuredContent.data.maximumPermission,0);assert.equal(capability.structuredContent.data.writes,false);
   const project=await call('inspect_project'); assert.equal(project.structuredContent.ok,true);
   const found=await call('list_assets',{query:'townsfolk'}); assert.ok(found.structuredContent.data.assets.some(a=>a.id==='townsfolk'));
   assert.ok((await call('find_reusable_components',{query:'crowd'})).structuredContent.data.components.length);
   assert.equal((await call('inspect_registry',{assetId:'townsfolk'})).structuredContent.data.asset.id,'townsfolk');
+  // Read-only coverage uses actual catalogue/manifest definitions, never a generated inventory.
+  const {GEAR}=await import('../../../js/catalog.js');
+  const gear=await call('gear_slot_coverage',{limit:100});
+  assert.equal(gear.structuredContent.data.registered,GEAR.length);
+  assert.ok(gear.structuredContent.data.rows.length>0);
+  const gun=await call('gear_slot_coverage',{slot:'gun'});
+  assert.equal(gun.structuredContent.data.rows[0].registered,GEAR.filter(x=>x.slot==='gun').length);
+  assert.equal((await call('gear_slot_coverage',{slot:'no-such-slot'})).structuredContent.data.total,0);
+  const boundedGear=await call('gear_slot_coverage',{limit:1});
+  assert.equal(boundedGear.structuredContent.data.rows.length,1);
+  assert.equal(boundedGear.structuredContent.data.truncated,true);
+  assert.equal((await call('gear_slot_coverage',{limit:101})).isError,true);
+  const manifest=await import('../dist/project.js');const registered=await manifest.assets();
+  const geometry=await call('asset_geometry_coverage',{groupBy:'format',limit:100});
+  assert.equal(geometry.structuredContent.data.registered,registered.length);
+  assert.equal(geometry.structuredContent.data.bytes.total,registered.filter(x=>Number.isSafeInteger(x.bytes)&&x.bytes>=0).reduce((sum,x)=>sum+x.bytes,0));
+  assert.equal(geometry.structuredContent.data.triangles.declared,registered.filter(x=>Number.isSafeInteger(x.triangles)&&x.triangles>=0).length);
+  assert.ok(geometry.structuredContent.data.rows.some(x=>x.value==='glb'&&x.registered>0));
+  const boundedAssets=await call('asset_geometry_coverage',{groupBy:'category',limit:1});
+  assert.equal(boundedAssets.structuredContent.data.rows.length,1);
+  assert.equal((await call('asset_geometry_coverage',{groupBy:'../../bad'})).isError,true);
+  const proposal={id:'mcp_candidate_not_registered',name:'MCP proposal',slot:'primary',weapon:{family:'pulse',tier:1,variant:'balanced'}};
+  const checkedWeapon=await call('validate_ground_weapon_metadata',proposal);
+  if(!gear.structuredContent.data.weaponContract){
+   assert.equal(checkedWeapon.structuredContent.data.valid,false);
+   assert.equal(checkedWeapon.structuredContent.data.status,'contract_unavailable');
+  }else{
+   const {groundWeaponMetadata}=await import('../../../js/ground-weapon-profiles.js');
+   assert.ok(groundWeaponMetadata(proposal),'fixture agrees with actual pure contract');
+   assert.equal(checkedWeapon.structuredContent.data.valid,true);
+   assert.equal(checkedWeapon.structuredContent.data.status,'metadata_only');
+   for(const invalid of [{...proposal,slot:'coat'},{...proposal,weapon:{...proposal.weapon,tier:99}},{...proposal,id:GEAR[0].id},{...proposal,assetId:'absent-mcp-asset'}]){
+    assert.equal((await call('validate_ground_weapon_metadata',invalid)).structuredContent.data.valid,false);
+   }
+  }
+  assert.equal((await call('validate_ground_weapon_metadata',{...proposal,id:'../../bad'})).isError,true);
+  assert.equal((await call('validate_ground_weapon_metadata',{...proposal,weapon:{...proposal.weapon,tier:'1'}})).isError,true);
   const base={id:'guard-1',name:'Nera',kind:'military',seed:42,occupation:'guard',location:'Halden'};
   const first=await call('generate_npc',base), second=await call('generate_npc',base);
   assert.equal(first.structuredContent.ok,true); assert.deepEqual(first.structuredContent,second.structuredContent);
