@@ -1,3 +1,7 @@
+## Consolidated engineering-policy and tooling change — 2027-01-01 (#699)
+
+The current `origin/main` owner supersession and all existing implementation/evidence remain authoritative. Shared workflow policies are synchronized between AGENTS and CLAUDE; project-native tools and registered free resources take priority, with explicit ownership, bounded tests, no duplicate CI, and lead-only integration. Vercel Basic Speed Insights activation remains deferred: project tier/path/billing and absence of duplicate instrumentation were not verified. Existing fail-closed source and all offline telemetry tests are unchanged. The original proposed auto-activation remains recoverable in this PR's commit history; do not infer authorization to activate or spend. See [CI/CD](docs/CI_CD.md#optional-free-basic-speed-insights).
+
 # Market Rise Tariff Freight candidate (2027-01-01)
 
 Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The existing Tariff House forecourt gains one real, non-Halden courier-dispatch entrance. It uses the current transient dispatch room, `missions.offerCourier`, Format-2 job save and existing fade/return lifecycle. No new asset, permanent room, merchant, vehicle, save field, crowd, visual-overhaul file or active Halden PR file is touched.

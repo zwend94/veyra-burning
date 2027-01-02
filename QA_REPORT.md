@@ -2659,3 +2659,7 @@ Corrected touch [53218883204 / job 164804559343](https://github.com/zwend94/veyr
 - `budget.cjs phone` fails heap (260 MiB) in views that differ between runs, on both current main and this branch (up to 280 MB); no heap pass is claimed.
 - Software screenshots: yard [before](docs/evidence/vehicle-berths/before-yard.png) / [after](docs/evidence/vehicle-berths/after-yard.png); taxi [before](docs/evidence/vehicle-berths/before-taxi.png) / [after](docs/evidence/vehicle-berths/after-taxi.png).
 - Not verified: physical devices, by-hand purchase, boarding passengers visible in captures, independent visual review.
+
+## Engineering policy consolidation and telemetry hold — 2027-01-01 (#699)
+
+Documentation-only reconciliation preserves the latest owner supersession, current roadmap, QA and handoff evidence, and existing telemetry source and full test fixture unchanged. The earlier auto-enable experiment remains in #699's history and is not accepted for release: connected project evidence does not verify Basic/free tier, project path, billing or duplicate instrumentation. No provider change, telemetry enablement, browser/gameplay or physical-device claim. Required exact-head documentation checks and offline Speed Insights fixture are separate.
