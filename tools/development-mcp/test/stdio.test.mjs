@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 test('stdio discovery, NPC proposals, validation and safe failures', async () => {
  const client=new Client({name:'veyra-test',version:'1.0.0'});
  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/index.js')]}));
  try {
   const listed=await client.listTools();
-  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata'].sort());
+  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup'].sort());
   const call=(name,args={})=>client.callTool({name,arguments:args});
   const capability=await call('veyra_platform_capabilities');assert.equal(capability.structuredContent.data.maximumPermission,0);assert.equal(capability.structuredContent.data.writes,false);
   const project=await call('inspect_project'); assert.equal(project.structuredContent.ok,true);
@@ -37,6 +38,23 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   const boundedAssets=await call('asset_geometry_coverage',{groupBy:'category',limit:1});
   assert.equal(boundedAssets.structuredContent.data.rows.length,1);
   assert.equal((await call('asset_geometry_coverage',{groupBy:'../../bad'})).isError,true);
+  const usage=await call('asset_placement_lookup',{assetId:'ruin-wall',limit:100});
+  assert.equal(usage.structuredContent.ok,true);
+  const ud=usage.structuredContent.data, ledger=JSON.parse(await readFile(new URL('../../../js/asset-utilization.json',import.meta.url),'utf8'));
+  assert.equal(ud.ledger.entry.status,ledger['ruin-wall'].status);
+  assert.equal(ud.ledger.entry.locations,ledger['ruin-wall'].locations);
+  assert.equal(ud.runtimePlacementVerified,false);
+  assert.equal(ud.asset.path,registered.find(a=>a.id==='ruin-wall').path);
+  const literal=ud.literalReferences.rows.find(r=>r.source==='js/khdressing.js');
+  const actual=(await readFile(new URL('../../../js/khdressing.js',import.meta.url),'utf8')).split('\n').flatMap((l,i)=>l.includes("'ruin-wall'")?[i+1]:[]);
+  assert.ok(actual.length>0);assert.deepEqual(literal.firstLines,actual.slice(0,5));
+  const holo=await call('asset_placement_lookup',{assetId:'holo-table',limit:100});
+  assert.ok(holo.structuredContent.data.sourceBoundLocationCandidates.rows.some(r=>r.ref==='planet:chandra'&&r.source==='js/chandra-data.js'));
+  const limited=await call('asset_placement_lookup',{assetId:'ruin-wall',limit:1});
+  assert.ok(limited.structuredContent.data.literalReferences.rows.length<=1);
+  assert.equal((await call('asset_placement_lookup',{assetId:'absent-mcp-asset'})).isError,true);
+  assert.equal((await call('asset_placement_lookup',{assetId:'../js/catalog.js'})).isError,true);
+  assert.equal((await call('asset_placement_lookup',{assetId:'ruin'})).isError,true);
   const proposal={id:'mcp_candidate_not_registered',name:'MCP proposal',slot:'primary',weapon:{family:'pulse',tier:1,variant:'balanced'}};
   const checkedWeapon=await call('validate_ground_weapon_metadata',proposal);
   if(!gear.structuredContent.data.weaponContract){
