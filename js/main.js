@@ -1164,7 +1164,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
   const view = typeof viewId === 'string' ? remoteView(viewId) : null;
   coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = orbitalPlaceAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
-  const destinations = sp ? chartedPlanetsFrom(G.zone) : [], chart = orbit?.chart?.(), op = !prologue.active && orbit?.operations?.marker();
+  const destinations = sp ? chartedPlanetsFrom(G.zone).filter(d => !prologue.active || planetNavigationAccess(d,G.zone).ok) : [], chart = orbit?.chart?.(), op = !prologue.active && orbit?.operations?.marker();
   const ps = surfaceChart ? surfaceChart.places
     : sp ? [...(chart?.places ?? []), ...destinations.map(d => {
       const q=planetChartRow(G.zone,d);
