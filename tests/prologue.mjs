@@ -28,6 +28,7 @@ const { initInput, pollInput, inp, releaseAll, hit } = await import('../js/input
 const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
 const { registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump, descentTarget } = await import('../js/universe.js');
+const { planetEntryDecision, setWorldAccessMode, setWorldAccessOverride } = await import('../js/access.js');
 const { height } = await import('../js/khland.js');
 const { buildScene } = await import('../js/khscene.js');
 const { createSaves, upgrade } = await import('../js/saves.js');
@@ -125,7 +126,10 @@ G.api = {
   placeAt: () => null, recoveryPlace: () => null, radio: (speaker, line) => { if (speaker === 'Mara Tesk' && /Move closer to the Landing flats marker/.test(line)) landingAdvice++; },
   ringSet(pts) { ring = { pts, next: 0, done: false, remove() { ring = null; } }; return ring; },
   spawnShips, spawnTroops, removeEnts,
-  arriveOrbit(v, p) { const route = orbitJump(G.zone, p); if (!route || !prelude.active) return false; v.zone = G.zone = route.zone; return true; },
+  // Renderless G.api mirrors main's actual centralized entry decision. It
+  // uses the live prelude stage (not fabricated progress) at plot and arrival.
+  planetEntry(p,from=G.zone){return planetEntryDecision(G.worldAccess,from,p,{historical:!!G.prologueActive||prelude.active,historicalStage:prelude.stage});},
+  arriveOrbit(v, p) { const route = orbitJump(G.zone, p); if (!route || !prelude.active || !G.api.planetEntry(p).ok) return false; v.zone = G.zone = route.zone; return true; },
   descend(p) { arrivedPlanet = p; },
   save() { disk.write(1, make({ prologue: G.flags.prologue })); },
 };
@@ -587,6 +591,11 @@ const resetAt = G.veh.pos.clone();
 P.pos.add(V3(4300, 0, 0)); prelude.update(.03);
 assert.ok(P.pos.distanceTo(resetAt) < 2000, 'chart cannot wander away along Veyra orbit');
 const jump = orbitJump('space', planet);
+const beforeWorldAccess=G.worldAccess;
+G.worldAccess=setWorldAccessOverride(setWorldAccessMode(G.worldAccess,'developer-override'),'planet:kharuun','locked');
+assert.equal(planetEntryDecision(G.worldAccess,'space',planet).ok,false,'ordinary developer lock remains effective');
+assert.equal(planetEntryDecision(G.worldAccess,'space',planet,{historical:true,historicalStage:'battle'}).ok,false,'historical exemption does not permit an earlier stage');
+assert.equal(G.api.planetEntry(planet,'space').ok,true,'only actual chart stage may finish historical Kharuun passage');
 skipTo(planet.point, planet.skipRadius, planet.name, jump.heading, jump.arrival, planet);
 const jumpingObjective=prelude.objective();
 until(() => G.zone === destinationOrbit && !G.skip, noop, 7);
@@ -596,6 +605,8 @@ assert.doesNotMatch(prelude.objective().hint.keys[0][0],/Skip drive/);
 inp.touch=true; assert.match(prelude.objective().hint.keys[0][0],/Speed slider/); inp.touch=false;
 assert.match(jumpingObjective.text,/Skip drive to Kharuun in progress/); assert.equal(jumpingObjective.hint,null);
 assert.ok(P.pos.distanceTo(destination) < planet.entryRadius + 3500, 'registered Kharuun skip moves the leash to the descent envelope');
+assert.equal(G.worldAccess.overrides['planet:kharuun'],'locked','historical travel never changes development preference');
+G.worldAccess=beforeWorldAccess;
 assert.equal(descentTarget('space', destination), null);
 until(() => arrivedPlanet === planet, () => follow(destination, .85), 35);
 // Actual skipTick, registry identity, and descent trigger proven. The main.js

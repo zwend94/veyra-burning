@@ -1,6 +1,7 @@
 // Position fixtures only. Act and all answers are browser key, click or touch events.
-// Run node tests/first-watch.cjs [touch] from the project root.
-const touch = process.argv[2] === 'touch';
+// Run node tests/first-watch.cjs [touch] [early] [private] from the project root.
+const touch = process.argv.includes('touch'), early = process.argv.includes('early'), privateCopy = process.argv.includes('private');
+const story = early ? 1 : 99, amount=privateCopy?260:120, publicCopy=!privateCopy;
 const assert = require('node:assert/strict');
 require('./lib.cjs').run(async p => {
   p.setDefaultTimeout(10000);
@@ -49,7 +50,7 @@ require('./lib.cjs').run(async p => {
     assert.ok(prompt.visible&&prompt.text.includes(expected),'actual named visible prompt '+id+': '+JSON.stringify(prompt));
     await act();
   };
-  await p.evaluate(async()=>{const {G}=VB;G.story=99;VB.missions.start();await VB.spawnAt('halden');});
+  await p.evaluate(async story=>{const {G}=VB;G.story=story;VB.missions.start();await VB.spawnAt('halden');},story);
   await at('slip'); p.ok(/Each boarding entry records 100 people aboard, not just bunks available/.test(await readLine()),'fountain identifies actual boarding entries'); await reply('rubbing');
   p.ok(await p.evaluate(()=>VB.G.flags.watchSlip===true),'collected fountain rubbing');
   await at('directory'); await p.getByText(/Add the three recorded boarding entries/).waitFor({state:'visible'});p.ok(true,'directory asks for departure total, not capacity'); await tap('[data-k="count-100"]');
@@ -58,7 +59,29 @@ require('./lib.cjs').run(async p => {
   p.ok(await p.evaluate(()=>VB.G.flags.watchChart===true),'filed the chart');
   await tap('[data-k="close"]'); await p.sim(.2);
   const money = await p.evaluate(()=>VB.G.credits);
-  await at('bar'); await reply('Ask about Lift Nine'); const line=await readLine();p.ok(/convoy has already flown/.test(line)&&/Neither choice tells us who arrived/.test(line),'Sallow explains actual late-settlement terms without certifying arrivals'); await reply('Post the count');
-  p.ok(await p.evaluate(cr=>VB.G.flags.watchPublic===true && VB.G.credits===cr+120 && VB.G.story===99,money),'Sallow paid relief fee');
-  await at('slip'); const settled=await readLine();p.ok(/public count of 300 departures/.test(settled)&&/not an arrival receipt/.test(settled),'return slip remembers public settlement');await reply('Read the address again');p.ok(await p.evaluate(cr=>VB.G.credits===cr+120,money),'return does not pay again');
+  await at('bar'); await reply('Ask about Lift Nine'); const line=await readLine();
+  p.ok((early?/fourth available when it forms/:/convoy has already flown/).test(line)&&/Neither choice tells us who arrived/.test(line),'Sallow explains actual settlement timing without certifying arrivals');
+  await reply(privateCopy?'Give the record to the families.':'Post the count');
+  p.ok(await p.evaluate(({cr,amount,publicCopy,story})=>VB.G.flags.watchPublic===publicCopy&&VB.G.credits===cr+amount&&VB.G.story===story,{cr:money,amount,publicCopy,story}),'Sallow paid the original settlement amount and did not advance the story');
+  const state=async()=>p.evaluate(async()=>{const R=await import('/js/rpg.js'),{G}=VB;return{credits:G.credits,choice:G.flags.watchPublic,grant:G.flags.granted?.watchManifest,story:G.story,standing:R.rpgState().standing.kindling}});
+  const paid=await state();
+  p.ok(paid.standing===(publicCopy&&!early?4:0),'original early/late/private standing consequence');
+  await at('bar');
+  const menu=await p.locator('.talk .opt').allTextContents();p.ok(menu.some(t=>t.includes('Review Lift Nine record'))&&!menu.some(t=>t.includes('Ask about Lift Nine')),'settlement never offered again; existing bar provides only read-only follow-up');
+  await reply('Review Lift Nine record');const debrief=await readLine();
+  p.ok((privateCopy?/no extra Finch pledge.*not an arrival receipt/:early?/fourth Finch is pledged when the wing forms.*not proof of launch or arrival/:/Once the convoy had flown.*support the Kindling instead.*does not tell us whether an escort actually flew/).test(debrief),'actual visible debrief distinguishes public/private timing without asserting arrival');
+  await reply('Leave');p.ok(JSON.stringify(await state())===JSON.stringify(paid),'bar debrief pays nothing and mutates no choice or standing');
+  await p.shot('first-watch-'+(early?'early':'late')+'-'+(privateCopy?'private':'public')+'-'+(touch?'touch':'desktop'));
+  await at('slip'); const settled=await readLine();p.ok((publicCopy?/public count of 300 departures/:/only departure record went to the families/).test(settled)&&/not an arrival receipt/.test(settled),'return slip remembers the original settlement');
+  await reply('Read the address again');p.ok(JSON.stringify(await state())===JSON.stringify(paid),'return does not pay again');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();
+  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  await p.getByRole('button',{name:'Continue',exact:true}).waitFor({timeout:15000});
+  if(touch)await p.getByRole('button',{name:'Continue',exact:true}).tap();else await p.getByRole('button',{name:'Continue',exact:true}).click();
+  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(.3);
+  p.ok(JSON.stringify(await state())===JSON.stringify(paid),'ordinary Continue preserves original settlement, story, standing and exact payment');
+  await p.addScriptTag({path:require('node:path').join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50});
+  await at('bar');await reply('Review Lift Nine record');const restored=await readLine();
+  p.ok(restored===debrief,'same read-only debrief is available after Continue');await reply('Leave');
+  p.ok(JSON.stringify(await state())===JSON.stringify(paid),'reloaded debrief cannot pay again');
 },touch?{w:390,h:844,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exit(1);});
