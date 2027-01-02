@@ -5,13 +5,18 @@ const assert=require('node:assert/strict'),path=require('path'),{open}=require('
 const phone=process.argv.includes('phone'),tag='seven-tram-'+(phone?'phone':'desktop');
 (async()=>{
  const [b,p]=await open({w:phone?844:960,h:phone?390:540,touch:phone,tap:phone,freePointer:true,init:[()=>{
-  const key='veyra-burning-2-slot1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({v:2,story:99,step:0,credits:100,ship:'kestrel',owned:['kestrel'],last:'chandra-sevenbridge',lastZone:'chandra',flags:{orbit:1,flown:1}}));
+  const key='veyra-burning-2-slot1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({v:2,story:99,step:0,credits:100,ship:'kestrel',owned:['kestrel'],last:'halden',lastZone:'city',flags:{orbit:1,flown:1}}));
  }]});
  const use=async el=>{await el.scrollIntoViewIfNeeded();await p.waitForTimeout(220);return phone?el.tap():el.click();};
- const continueSave=async()=>{await use(p.getByRole('button',{name:'Continue',exact:true}));await p.waitForFunction(()=>VB.G.zone==='chandra'&&VB.G.mode==='foot');await p.settleScene();};
+ const continueSave=async zone=>{await use(p.getByRole('button',{name:'Continue',exact:true}));await p.sim(.35);await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.G.crossing);await p.settleScene();const state=await p.evaluate(()=>({zone:VB.G.zone,mode:VB.G.mode,last:VB.G.last,credits:VB.G.credits}));console.log('actual Continue',JSON.stringify(state));assert.equal(state.zone,zone);};
  const act=async()=>{if(phone)await use(p.locator('#touch [data-act="act"]'));else await p.keyboard.press('KeyE');await p.sim(.22);};
  try{
-  await continueSave();assert.equal(await p.evaluate(()=>VB.G.credits),100);
+  await continueSave('city');assert.equal(await p.evaluate(()=>VB.G.credits),100);
+  // Existing registered regional arrival after the lazy Chandra package
+  // is prepared by spawnAt; all local route/input and fare assertions
+  // below remain ordinary and are not seeded.
+  await p.evaluate(async()=>{await VB.spawnAt('chandra-sevenbridge','chandra');});
+  await p.waitForFunction(()=>VB.G.zone==='chandra'&&VB.G.last==='chandra-sevenbridge'&&VB.G.mode==='foot');await p.settleScene();
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);
   const walk=async label=>p.evaluate(async({label,phone})=>{
    const {G,P,step}=VB,{height}=await import('/js/chandra-data.js'),{solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');
@@ -41,7 +46,7 @@ const phone=process.argv.includes('phone'),tag='seven-tram-'+(phone?'phone':'des
   const back=await walk('Take the tram to Sevenbridge');console.log('ordinary return approach',JSON.stringify(back));assert.ok(back.ok);await act();await choose('Ride to Sevenbridge (12 cr)');
   const home=await p.evaluate(async()=>{const {spotXZ}=await import('/js/chandra-seven-data.js');return {credits:VB.G.credits,p:VB.P.pos.toArray(),goal:spotXZ('tram'),saved:JSON.parse(localStorage.getItem('veyra-burning-2-slot1')).credits};});
   assert.equal(home.credits,76);assert.equal(home.saved,76);assert.ok(Math.hypot(home.p[0]-home.goal[0],home.p[2]-home.goal[1])<2.0);await p.shot(tag+'-return');
-  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:150});await continueSave();assert.equal(await p.evaluate(()=>VB.G.credits),76);assert.equal(p.errs.length,0);
+  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:150});await continueSave('chandra');assert.equal(await p.evaluate(()=>VB.G.credits),76);assert.equal(p.errs.length,0);
   console.log('ordinary desktop/touch paid round trip, exact two fares and Continue persistence PASS',JSON.stringify({outward,home}));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
