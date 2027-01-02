@@ -1030,5 +1030,8 @@ export const LOOKS = {
 };
 // People with a streamed figure. The model belongs to the person, not to the look:
 // many townsfolk borrow these looks in other colours and stay as they are.
-const FIGURES = new Map([[LOOKS.odessa, 'odessa'], [LOOKS.tamsin, 'tamsin'], [LOOKS.brannik, 'brannik'], [LOOKS.sable, 'sable'], [LOOKS.varro, 'varro'], [LOOKS.mara, 'mara'], [LOOKS.marsh, 'marsh']]);
+const FIGURES = new Map([[LOOKS.odessa, 'odessa'], [LOOKS.tamsin, 'tamsin'], [LOOKS.brannik, 'brannik'], [LOOKS.sable, 'sable'], [LOOKS.varro, 'varro'], [LOOKS.mara, 'mara']]);
+// The generic Marsh workwear is also used by anonymous stalls and other
+// civilians. Only the registered named actor may acquire his streamed face.
+export const namedLook = id => id === 'marsh' ? {...LOOKS.marsh, model: 'marsh'} : LOOKS[id] || LOOKS.rebel;
 export const heroLook = change => ({ ...LOOKS.hero, ...change, model: 'carnivorous' });
