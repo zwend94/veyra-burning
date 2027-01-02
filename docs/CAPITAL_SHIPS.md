@@ -231,4 +231,3 @@ Exact combined #645/#649 current-P0 bridge witness `6e9faea9f42f9219aed22a1d0a2d
 `js/squadron.js` names the pilot of each berthed fighter from its ledger row id and keeps sorties, wins and experience in the optional `flags.squadron`. Choosing an action shows a briefing (objective, advice, enemy line, whether ships are held back, your ships, the squadron). When it ends, **Debriefing** and **Squadron roster** appear in Fleet command. It works for every registered action. A lost craft takes its pilot's record with it.
 
 Not built: a tactical map, loadout changes from the briefing, pilot personalities and relationships, in-flight pilot calls, narrative consequences.
-
