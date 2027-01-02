@@ -181,6 +181,47 @@ check('First Blood uses the same bounded convoy, recurring Finch actors, wave ta
     }
   }finally{api.spawnShips=originalShip;api.radio=originalRadio;if(originalVehicle===undefined)delete api.vehicle;else api.vehicle=originalVehicle;G.veh=originalVeh;}
 });
+check('Relay intelligence handoff follows all three original objectives and the existing Court code/heat/Moth route, with checkpoints and rewards intact',()=>{
+  const originalCapital=api.capital, originalUnlock=api.unlockCapital, originalSpawn=api.spawnShips, originalHeat=api.addHeat, originalVehicle=api.vehicle, originalVeh=G.veh;
+  const opened=[], shields=[], flightCalls=[], spawned=[];
+  // Match the actual relay builder's single native dish subsystem per relay.
+  const relays=Object.fromEntries([1,2,3].map(n=>{const id='relay'+n;return [id,{pos:site(id).pos,subs:[{type:'dish',name:'Relay dish',alive:true}],setShield:value=>shields.push([id,value])}];}));
+  api.capital=id=>relays[id]||null;api.unlockCapital=id=>opened.push(id);
+  api.spawnShips=(type,faction,n,at,o)=>{flightCalls.push({type,faction,n,at,o});const made=Array.from({length:n},()=>({kind:'ship',type,faction,zone:G.zone,alive:true,pos:at.clone()}));spawned.push(...made);return made;};
+  api.addHeat=n=>{G.heat+=n;};api.vehicle=()=>G.veh;
+  const pages=()=>{const seen=[];for(let i=0;pending&&i<12;i++){const d=pending;pending=null;seen.push(d.text);assert.ok(d.opts[0]);d.opts[0].f?.();}return seen.join(' ');};
+  try{
+    reset(4,{},0,true);G.zone='space';G.mode='foot';G.joined=true;here='patience';
+    assert.equal(M.chapter(4),'Put Out Its Eyes');assert.equal(M.chapter(5),'Black Cargo');
+    M.talkTo('varro');const brief=pages();assert.match(brief,/Deke is checking the berth reports/);assert.match(brief,/Finch Flight is staying with the relief crews/);
+    M.update(.1);assert.equal(M.step(),1);assert.equal(G.credits,0);
+    G.mode='fly';G.veh={pos:me,vel:V3()};here=null;
+    for(let n=1;n<=3;n++){
+      const id='relay'+n;assert.match(M.objective().text,new RegExp('relay '+n+' of 3'));
+      me.copy(relays[id].pos);M.update(.1);
+      assert.equal(opened.at(-1),id);assert.deepEqual(shields.at(-1),[id,false]);
+      assert.equal(flightCalls.at(-1).type,'lancet');assert.equal(flightCalls.at(-1).faction,'dominion');assert.equal(flightCalls.at(-1).n,1+n);
+      // The native target subsystem, not simply defeating escort ships, is what advances.
+      spawned.filter(s=>s.alive).forEach(s=>s.alive=false);M.update(.1);assert.match(M.objective().text,new RegExp('relay '+n+' of 3'));
+      relays[id].subs[0].alive=false;M.update(.1);assert.equal(G.credits,0);
+      if(n===1){assert.equal(M.step(),2);reload();assert.equal(M.step(),2);assert.match(M.objective().text,/relay 2 of 3/);assert.equal(G.credits,0);}
+    }
+    assert.deepEqual(opened,['relay1','relay2','relay3']);assert.deepEqual(flightCalls.map(c=>c.n),[2,3,4]);assert.match(M.objective().text,/Report to Varro/);assert.equal(G.story,4);
+    G.mode='foot';G.veh=null;here='patience';M.talkTo('varro');const report=pages();assert.match(report,/All three relays are down/);assert.match(report,/Court terminal has the ship’s access record/);
+    M.update(.1);assert.equal(G.story,5);assert.equal(G.credits,1200);assert.match(M.objective().text,/Court terminal/);
+    G.zone='city';G.mode='foot';here=null;me.copy(site('terminal').pos);M.update(.1);assert.equal(foes.filter(e=>e.alive).length,4);
+    // Real original interaction callback produces heat and cannot skip the native heat gate.
+    act('Copy the access codes');assert.equal(G.heat,3);M.update(.1);assert.match(M.objective().text,/Lose the heat/);assert.equal(G.credits,1200);M.update(.1);assert.match(M.objective().text,/Lose the heat/);
+    G.heat=0;M.update(.1);assert.match(M.objective().text,/Take the codes to Moth/);assert.equal(M.step(),2);reload();assert.equal(M.step(),2);assert.match(M.objective().text,/Take the codes to Moth/);
+    M.talkTo('moth');const moth=pages();assert.match(moth,/Dominion access keys/);assert.match(moth,/not witness testimony/);
+    M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,2600);reload();assert.equal(G.story,6);assert.equal(G.credits,2600);
+  }finally{
+    api.capital=originalCapital;api.spawnShips=originalSpawn;
+    if(originalUnlock===undefined)delete api.unlockCapital;else api.unlockCapital=originalUnlock;
+    if(originalHeat===undefined)delete api.addHeat;else api.addHeat=originalHeat;
+    if(originalVehicle===undefined)delete api.vehicle;else api.vehicle=originalVehicle;G.veh=originalVeh;
+  }
+});
 check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts and archive choice',()=>{
   reset(4,{act1:{route:1,hunter:1,mentor:'listen'},hush:1,blade:1},4,true);G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);
   assert.match(M.objective().text,/Ilse/);G.zone='city';here=null;M.talkTo('ilse');assert.match(pending.text,/chose to wait for an answer/);talk();M.update(.1);

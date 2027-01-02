@@ -7542,5 +7542,3514 @@ export const CONTRACTS = Object.freeze({
    "lull-tether-bridge-medium",
    "lull-tether-bridge-high"
   ]
+ },
+ "berth-concourse": {
+  "family": "berth",
+  "category": "building",
+  "title": "Concourse bay",
+  "use": "Deck with shutters one side and the harbour window the other; chain along Z every 6 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6,
+    0,
+    -3
+   ],
+   [
+    6,
+    5.9,
+    3
+   ]
+  ],
+  "boxes": [
+   [
+    -6,
+    0,
+    -3,
+    6,
+    0.3,
+    3
+   ],
+   [
+    -6,
+    0.3,
+    -3,
+    -4.85,
+    5,
+    3
+   ],
+   [
+    5.05,
+    0.3,
+    -3,
+    6,
+    5,
+    3
+   ],
+   [
+    2.6,
+    0.3,
+    -1.4,
+    3.4,
+    1.25,
+    1.4
+   ],
+   [
+    -6,
+    5,
+    -3,
+    5.4,
+    5.9,
+    3
+   ]
+  ],
+  "range": 34,
+  "tile": {
+   "z": 6
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -4,
+     2.5
+    ],
+    "height": 4.6
+   }
+  ],
+  "sockets": {
+   "shutter": [
+    -3.9,
+    0.3,
+    -1.5
+   ],
+   "seat": [
+    3,
+    0.75,
+    0
+   ],
+   "window": [
+    4.4,
+    0.3,
+    0
+   ]
+  },
+  "tiers": [
+   "berth-concourse",
+   "berth-concourse-medium",
+   "berth-concourse-high"
+  ]
+ },
+ "berth-junction": {
+  "family": "berth",
+  "category": "building",
+  "title": "Junction",
+  "use": "Twelve-metre crossing open four ways, departures board in the middle.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6,
+    0,
+    -6
+   ],
+   [
+    6,
+    7,
+    6
+   ]
+  ],
+  "boxes": [
+   [
+    -6,
+    0,
+    -6,
+    6,
+    0.3,
+    6
+   ],
+   [
+    -6,
+    0.3,
+    -6,
+    -3.3,
+    5,
+    -3.3
+   ],
+   [
+    -6,
+    0.3,
+    3.3,
+    -3.3,
+    5,
+    6
+   ],
+   [
+    3.3,
+    0.3,
+    -6,
+    6,
+    5,
+    -3.3
+   ],
+   [
+    3.3,
+    0.3,
+    3.3,
+    6,
+    5,
+    6
+   ],
+   [
+    -0.85,
+    0.3,
+    -0.85,
+    0.85,
+    3.4,
+    0.85
+   ],
+   [
+    -6,
+    5,
+    -6,
+    6,
+    5.5,
+    -3
+   ],
+   [
+    -6,
+    5,
+    3,
+    6,
+    5.5,
+    6
+   ],
+   [
+    -6,
+    5,
+    -3,
+    -3,
+    5.5,
+    3
+   ],
+   [
+    3,
+    5,
+    -3,
+    6,
+    5.5,
+    3
+   ]
+  ],
+  "range": 42,
+  "tile": {
+   "x": 12,
+   "z": 12
+  },
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     1,
+     3.2
+    ],
+    "height": 4
+   },
+   {
+    "along": "x",
+    "z": [
+     1,
+     3.2
+    ],
+    "height": 4
+   }
+  ],
+  "sockets": {
+   "board": [
+    0,
+    0.3,
+    2
+   ]
+  },
+  "tiers": [
+   "berth-junction",
+   "berth-junction-medium",
+   "berth-junction-high"
+  ]
+ },
+ "berth-gate": {
+  "family": "berth",
+  "category": "building",
+  "title": "Docking gate",
+  "use": "Corridor to a docking collar, with the bulkhead that closes a concourse; the ship lies at -Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6,
+    0,
+    -4.6
+   ],
+   [
+    6,
+    5.95,
+    4.105
+   ]
+  ],
+  "boxes": [
+   [
+    -3,
+    0,
+    -4.6,
+    3,
+    0.3,
+    4
+   ],
+   [
+    -3,
+    0.3,
+    -3.3,
+    -2,
+    4,
+    4
+   ],
+   [
+    2,
+    0.3,
+    -3.3,
+    3,
+    4,
+    4
+   ],
+   [
+    -2.7,
+    0.3,
+    -4.6,
+    -1.2000000000000002,
+    4.3,
+    -3.1
+   ],
+   [
+    1.2,
+    0.3,
+    -4.6,
+    2.7,
+    4.3,
+    -3.1
+   ],
+   [
+    -3,
+    3.6,
+    -3.3,
+    3,
+    4,
+    4
+   ],
+   [
+    -6,
+    0,
+    3.55,
+    -2.4,
+    4,
+    4
+   ],
+   [
+    2.4,
+    0,
+    3.55,
+    6,
+    4,
+    4
+   ],
+   [
+    -6,
+    4,
+    3.55,
+    6,
+    5.95,
+    4
+   ]
+  ],
+  "range": 34,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.15,
+     1.15
+    ],
+    "height": 3
+   }
+  ],
+  "sockets": {
+   "ship": [
+    0,
+    0.3,
+    -4.6
+   ],
+   "waiting": [
+    0,
+    0.3,
+    2
+   ]
+  },
+  "tiers": [
+   "berth-gate",
+   "berth-gate-medium",
+   "berth-gate-high"
+  ]
+ },
+ "berth-hangar": {
+  "family": "berth",
+  "category": "building",
+  "title": "Hangar bay",
+  "use": "Two pads, open to space on +Z, one way in through the back wall.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -12.2,
+    0,
+    -8
+   ],
+   [
+    12.2,
+    9.3,
+    8.36
+   ]
+  ],
+  "boxes": [
+   [
+    -12,
+    0,
+    -8,
+    12,
+    0.3,
+    8
+   ],
+   [
+    -12,
+    0.3,
+    -8,
+    -1.25,
+    9,
+    -6.8
+   ],
+   [
+    1.25,
+    0.3,
+    -8,
+    12,
+    9,
+    -6.8
+   ],
+   [
+    -1.25,
+    3.4,
+    -8,
+    1.25,
+    9,
+    -6.8
+   ],
+   [
+    -12.1,
+    0.3,
+    -7,
+    -10.4,
+    9,
+    8.2
+   ],
+   [
+    10.4,
+    0.3,
+    -7,
+    12.1,
+    9,
+    8.2
+   ],
+   [
+    -12,
+    7.5,
+    -7,
+    12,
+    9,
+    8.2
+   ]
+  ],
+  "range": 60,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.15,
+     1.15
+    ],
+    "height": 3.3
+   }
+  ],
+  "sockets": {
+   "padA": [
+    -6,
+    0.3,
+    0
+   ],
+   "padB": [
+    6,
+    0.3,
+    0
+   ],
+   "door": [
+    0,
+    0.3,
+    -6
+   ]
+  },
+  "tiers": [
+   "berth-hangar",
+   "berth-hangar-medium",
+   "berth-hangar-high"
+  ]
+ },
+ "berth-ring": {
+  "family": "berth",
+  "category": "building",
+  "title": "Station ring, a quarter",
+  "use": "Habitation ring, 44 m radius about its origin; four quarter turns close it.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -7.309,
+    0,
+    -7.309
+   ],
+   [
+    48.015,
+    8,
+    48.015
+   ]
+  ],
+  "boxes": [
+   [
+    37.62357390044766,
+    0,
+    0,
+    47.72357390044766,
+    8,
+    9.843152457682269
+   ],
+   [
+    34.650699430496616,
+    0,
+    10.83807102406395,
+    44.75069943049662,
+    8,
+    20.93807102406395
+   ],
+   [
+    28.907546972814345,
+    0,
+    20.78550287638371,
+    39.007546972814346,
+    8,
+    30.88550287638371
+   ],
+   [
+    20.78550287638371,
+    0,
+    28.907546972814345,
+    30.88550287638371,
+    8,
+    39.007546972814346
+   ],
+   [
+    10.838071024063954,
+    0,
+    34.650699430496616,
+    20.93807102406395,
+    8,
+    44.75069943049662
+   ],
+   [
+    0,
+    0,
+    37.62357390044766,
+    9.843152457682276,
+    8,
+    47.72357390044766
+   ],
+   [
+    0,
+    0,
+    0,
+    7.4,
+    8,
+    7.4
+   ]
+  ],
+  "range": 130,
+  "tiers": [
+   "berth-ring",
+   "berth-ring-medium",
+   "berth-ring-high"
+  ]
+ },
+ "berth-spire": {
+  "family": "berth",
+  "category": "building",
+  "title": "Traffic spire",
+  "use": "Control tower, 33 m; stands on a hull or hangs free.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -5.457,
+    0,
+    -5.334
+   ],
+   [
+    5.457,
+    33.5,
+    5.334
+   ]
+  ],
+  "boxes": [
+   [
+    -4.5,
+    0,
+    -4.5,
+    4.5,
+    1.2,
+    4.5
+   ],
+   [
+    -2.7,
+    1.2,
+    -2.7,
+    2.7,
+    18,
+    2.7
+   ],
+   [
+    -5.3,
+    18,
+    -5.3,
+    5.3,
+    25,
+    5.3
+   ]
+  ],
+  "range": 75,
+  "tiers": [
+   "berth-spire",
+   "berth-spire-medium",
+   "berth-spire-high"
+  ]
+ },
+ "berth-tanks": {
+  "family": "berth",
+  "category": "building",
+  "title": "Fuel rack",
+  "use": "Four tanks in a frame.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -4.72,
+    0,
+    -4.72
+   ],
+   [
+    4.72,
+    12.4,
+    4.72
+   ]
+  ],
+  "boxes": [
+   [
+    -4.72,
+    0,
+    -4.72,
+    4.72,
+    11,
+    4.72
+   ]
+  ],
+  "range": 50,
+  "sockets": {
+   "valve": [
+    0,
+    0,
+    5.4
+   ]
+  },
+  "tiers": [
+   "berth-tanks",
+   "berth-tanks-medium",
+   "berth-tanks-high"
+  ]
+ },
+ "berth-array": {
+  "family": "berth",
+  "category": "building",
+  "title": "Sun wings",
+  "use": "Panel wings 30 m across on a mast.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -15,
+    0,
+    -4
+   ],
+   [
+    15,
+    7.8,
+    4
+   ]
+  ],
+  "boxes": [
+   [
+    -0.9,
+    0,
+    -0.9,
+    0.9,
+    6.2,
+    0.9
+   ],
+   [
+    -15,
+    6.2,
+    -4,
+    15,
+    7.8,
+    4
+   ]
+  ],
+  "range": 60,
+  "tiers": [
+   "berth-array",
+   "berth-array-medium",
+   "berth-array-high"
+  ]
+ },
+ "berth-customs": {
+  "family": "berth",
+  "category": "interior",
+  "title": "Customs arch and desk",
+  "use": "Walk-through arch, desk and bench; faces +Z.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -2.174,
+    0,
+    -2.2
+   ],
+   [
+    5.274,
+    2.95,
+    1.774
+   ]
+  ],
+  "boxes": [
+   [
+    -1.6,
+    0,
+    -0.45,
+    -1.1,
+    2.5,
+    0.45
+   ],
+   [
+    1.1,
+    0,
+    -0.45,
+    1.6,
+    2.5,
+    0.45
+   ],
+   [
+    -1.6,
+    2.5,
+    -0.45,
+    1.6,
+    2.95,
+    0.45
+   ],
+   [
+    2.1,
+    0,
+    -0.6,
+    4.9,
+    1.1,
+    0.5
+   ],
+   [
+    2.3,
+    0,
+    -2.2,
+    4.7,
+    1.1,
+    -1.6
+   ]
+  ],
+  "range": 20,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.05,
+     1.05
+    ],
+    "height": 2.45
+   }
+  ],
+  "sockets": {
+   "officer": [
+    3.4,
+    0,
+    -1.1
+   ],
+   "traveller": [
+    3.4,
+    0,
+    1.2
+   ]
+  },
+  "tiers": [
+   "berth-customs",
+   "berth-customs-medium",
+   "berth-customs-high"
+  ]
+ },
+ "convoy-state-liner": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "State liner",
+  "use": "Stacked decks and a lit dome, from the vertical capitals. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -7.55,
+    0,
+    -24
+   ],
+   [
+    7.55,
+    18,
+    22.845
+   ]
+  ],
+  "boxes": [
+   [
+    -4.7,
+    0,
+    -19,
+    4.7,
+    7.4,
+    22
+   ],
+   [
+    -3.6,
+    7,
+    -9.2,
+    3.6,
+    13.6,
+    13.2
+   ],
+   [
+    -7.4,
+    0.8,
+    -4,
+    7.4,
+    4.3,
+    18.4
+   ]
+  ],
+  "range": 60,
+  "tiers": [
+   "convoy-state-liner",
+   "convoy-state-liner-medium",
+   "convoy-state-liner-high"
+  ]
+ },
+ "convoy-dust-freighter": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Dust freighter",
+  "use": "A sea hull with two patched light-sails, from the dry sea floors. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -9.636,
+    0,
+    -14
+   ],
+   [
+    9.636,
+    10.5,
+    13.425
+   ]
+  ],
+  "boxes": [
+   [
+    -3.1,
+    0,
+    -14,
+    3.1,
+    6.9,
+    13.4
+   ],
+   [
+    -9.6,
+    3.2,
+    1.2,
+    9.6,
+    10,
+    6
+   ]
+  ],
+  "range": 45,
+  "tiers": [
+   "convoy-dust-freighter",
+   "convoy-dust-freighter-medium",
+   "convoy-dust-freighter-high"
+  ]
+ },
+ "convoy-seed-glider": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Seed glider",
+  "use": "One long veined vane, from the listening forests. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -8.023,
+    0,
+    -5.5
+   ],
+   [
+    13.975,
+    6.247,
+    13.049
+   ]
+  ],
+  "boxes": [
+   [
+    -2.3,
+    0,
+    -5.5,
+    2.3,
+    4,
+    7
+   ],
+   [
+    2,
+    2.3,
+    -5.4,
+    14,
+    6,
+    13
+   ]
+  ],
+  "range": 45,
+  "tiers": [
+   "convoy-seed-glider",
+   "convoy-seed-glider-medium",
+   "convoy-seed-glider-high"
+  ]
+ },
+ "convoy-pilgrim-boat": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Pilgrim boat",
+  "use": "Shingled roof and a stern bell, from the old schools. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -2.979,
+    0,
+    -10
+   ],
+   [
+    2.979,
+    9.4,
+    8.97
+   ]
+  ],
+  "boxes": [
+   [
+    -2.5,
+    0,
+    -9,
+    2.5,
+    7,
+    9
+   ]
+  ],
+  "range": 35,
+  "tiers": [
+   "convoy-pilgrim-boat",
+   "convoy-pilgrim-boat-medium",
+   "convoy-pilgrim-boat-high"
+  ]
+ },
+ "convoy-sealed-barge": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Sealed barge",
+  "use": "Stone-clad, banded and shut, from the quarry tombs. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -4.32,
+    0,
+    -17
+   ],
+   [
+    4.32,
+    9.273,
+    16.78
+   ]
+  ],
+  "boxes": [
+   [
+    -4.2,
+    0,
+    -17,
+    4.2,
+    9,
+    16.7
+   ]
+  ],
+  "range": 50,
+  "tiers": [
+   "convoy-sealed-barge",
+   "convoy-sealed-barge-medium",
+   "convoy-sealed-barge-high"
+  ]
+ },
+ "convoy-house-cruiser": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "House cruiser",
+  "use": "A long needle carrying two gilt fans, from the great houses. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -10.302,
+    0,
+    -30
+   ],
+   [
+    10.302,
+    16.43,
+    23.605
+   ]
+  ],
+  "boxes": [
+   [
+    -3.4,
+    3,
+    -24,
+    3.4,
+    10.5,
+    23.5
+   ],
+   [
+    -10,
+    5,
+    12,
+    10,
+    16,
+    20.5
+   ]
+  ],
+  "range": 65,
+  "tiers": [
+   "convoy-house-cruiser",
+   "convoy-house-cruiser-medium",
+   "convoy-house-cruiser-high"
+  ]
+ },
+ "convoy-border-frigate": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Border frigate",
+  "use": "Twin hulls strung with cable, from the woven cities. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -7.7,
+    0,
+    -26
+   ],
+   [
+    7.7,
+    15.009,
+    26.8
+   ]
+  ],
+  "boxes": [
+   [
+    -7.7,
+    2.4,
+    -20,
+    -2.6000000000000005,
+    8.3,
+    20
+   ],
+   [
+    2.6,
+    2.4,
+    -20,
+    7.699999999999999,
+    8.3,
+    20
+   ],
+   [
+    -2.8,
+    4,
+    -26,
+    2.8,
+    6,
+    26.6
+   ],
+   [
+    -1.9,
+    0,
+    -8,
+    1.9,
+    10.6,
+    9
+   ]
+  ],
+  "range": 65,
+  "tiers": [
+   "convoy-border-frigate",
+   "convoy-border-frigate-medium",
+   "convoy-border-frigate-high"
+  ]
+ },
+ "convoy-mercy-ship": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Mercy ship",
+  "use": "Ward modules on a spine, from the Kindest Fleet. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -6.951,
+    0,
+    -22
+   ],
+   [
+    6.951,
+    12.5,
+    20.18
+   ]
+  ],
+  "boxes": [
+   [
+    -6.9,
+    2,
+    -15.5,
+    6.9,
+    6.8,
+    15.5
+   ],
+   [
+    -2.6,
+    0,
+    -22,
+    2.6,
+    8.2,
+    20.2
+   ]
+  ],
+  "range": 55,
+  "tiers": [
+   "convoy-mercy-ship",
+   "convoy-mercy-ship-medium",
+   "convoy-mercy-ship-high"
+  ]
+ },
+ "convoy-deck-carrier": {
+  "family": "convoy",
+  "category": "spacecraft",
+  "title": "Deck carrier",
+  "use": "Patchwork flight deck and island, from the breaking yards. Scenery, no flight data.",
+  "facing": "-Z",
+  "bounds": [
+   [
+    -7.9,
+    0,
+    -30.02
+   ],
+   [
+    8.81,
+    20.013,
+    30.67
+   ]
+  ],
+  "boxes": [
+   [
+    -7.7,
+    0,
+    -30,
+    7.7,
+    7.4,
+    30.5
+   ],
+   [
+    -6.4,
+    7.4,
+    -27,
+    5.4,
+    8,
+    26
+   ],
+   [
+    5.2,
+    7.2,
+    0.4,
+    8.8,
+    15,
+    10
+   ]
+  ],
+  "range": 70,
+  "tiers": [
+   "convoy-deck-carrier",
+   "convoy-deck-carrier-medium",
+   "convoy-deck-carrier-high"
+  ]
+ },
+ "roost-base": {
+  "family": "roost",
+  "category": "building",
+  "title": "Street level",
+  "use": "Ground floor with arcades, lift and stair; levels stack on it every 4 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -9.4,
+    0,
+    -9.4
+   ],
+   [
+    9.4,
+    4.312,
+    9.4
+   ]
+  ],
+  "boxes": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    0.3,
+    8
+   ],
+   [
+    -1.8,
+    0.3,
+    1.5,
+    -0.08,
+    0.7,
+    2
+   ],
+   [
+    -1.8,
+    0.7,
+    1,
+    -0.08,
+    1.1,
+    1.5
+   ],
+   [
+    -1.8,
+    1.1,
+    0.5,
+    -0.08,
+    1.5000000000000002,
+    1
+   ],
+   [
+    -1.8,
+    1.5000000000000002,
+    0,
+    -0.08,
+    1.9000000000000001,
+    0.5
+   ],
+   [
+    -1.8,
+    1.9000000000000001,
+    -0.5,
+    -0.08,
+    2.3,
+    0
+   ],
+   [
+    0.08,
+    2.3,
+    -0.5,
+    1.8,
+    2.7,
+    0
+   ],
+   [
+    0.08,
+    2.7,
+    0,
+    1.8,
+    3.1,
+    0.5
+   ],
+   [
+    0.08,
+    3.1,
+    0.5,
+    1.8,
+    3.5,
+    1
+   ],
+   [
+    0.08,
+    3.5,
+    1,
+    1.8,
+    3.9,
+    1.5
+   ],
+   [
+    0.08,
+    3.9,
+    1.5,
+    1.8,
+    4.3,
+    2
+   ],
+   [
+    -1.8,
+    1.9,
+    -2,
+    1.8,
+    2.3,
+    -0.5
+   ],
+   [
+    -0.08,
+    0.3,
+    -0.5,
+    0.08,
+    4,
+    2
+   ],
+   [
+    -1.9000000000000001,
+    0.3,
+    -4.2,
+    1.9000000000000001,
+    4,
+    -2
+   ],
+   [
+    -1.9000000000000001,
+    0.3,
+    -2,
+    -1.8,
+    4,
+    2
+   ],
+   [
+    1.8,
+    0.3,
+    -2,
+    1.9000000000000001,
+    4,
+    2
+   ],
+   [
+    3,
+    0.3,
+    3,
+    3.35,
+    4,
+    3.35
+   ],
+   [
+    -3.35,
+    0.3,
+    3,
+    -3,
+    4,
+    3.35
+   ],
+   [
+    -3.35,
+    0.3,
+    -3.35,
+    -3,
+    4,
+    -3
+   ],
+   [
+    3,
+    0.3,
+    -3.35,
+    3.35,
+    4,
+    -3
+   ],
+   [
+    2,
+    0.3,
+    7.55,
+    8,
+    4,
+    8
+   ],
+   [
+    -8,
+    0.3,
+    7.55,
+    -2,
+    4,
+    8
+   ],
+   [
+    7.55,
+    0.3,
+    -8,
+    8,
+    4,
+    -2
+   ],
+   [
+    7.55,
+    0.3,
+    2,
+    8,
+    4,
+    8
+   ],
+   [
+    -8,
+    0.3,
+    -8,
+    -2,
+    4,
+    -7.55
+   ],
+   [
+    2,
+    0.3,
+    -8,
+    8,
+    4,
+    -7.55
+   ],
+   [
+    -8,
+    0.3,
+    2,
+    -7.55,
+    4,
+    8
+   ],
+   [
+    -8,
+    0.3,
+    -8,
+    -7.55,
+    4,
+    -2
+   ],
+   [
+    -8,
+    3.1,
+    7.6,
+    8,
+    4,
+    8
+   ],
+   [
+    -8,
+    3.1,
+    -8,
+    8,
+    4,
+    -7.6
+   ],
+   [
+    -8,
+    3.1,
+    -8,
+    -7.6,
+    4,
+    8
+   ],
+   [
+    7.6,
+    3.1,
+    -8,
+    8,
+    4,
+    8
+   ]
+  ],
+  "range": 15,
+  "tile": {
+   "y": 4
+  },
+  "sockets": {
+   "lift": [
+    0,
+    0.3,
+    -5
+   ],
+   "stair": [
+    -1,
+    0.3,
+    2.6
+   ]
+  },
+  "tiers": [
+   "roost-base",
+   "roost-base-medium",
+   "roost-base-high"
+  ]
+ },
+ "roost-level": {
+  "family": "roost",
+  "category": "building",
+  "title": "Tower level",
+  "use": "Floor, posts, lift and a stair up to the next; stacks every 4 m.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -8.06,
+    0,
+    -8.06
+   ],
+   [
+    8.06,
+    4.312,
+    8.06
+   ]
+  ],
+  "boxes": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    0.3,
+    -2
+   ],
+   [
+    -8,
+    0,
+    2,
+    8,
+    0.3,
+    8
+   ],
+   [
+    -8,
+    0,
+    -2,
+    -1.8,
+    0.3,
+    2
+   ],
+   [
+    1.8,
+    0,
+    -2,
+    8,
+    0.3,
+    2
+   ],
+   [
+    -1.8,
+    0.3,
+    1.5,
+    -0.08,
+    0.7,
+    2
+   ],
+   [
+    -1.8,
+    0.7,
+    1,
+    -0.08,
+    1.1,
+    1.5
+   ],
+   [
+    -1.8,
+    1.1,
+    0.5,
+    -0.08,
+    1.5000000000000002,
+    1
+   ],
+   [
+    -1.8,
+    1.5000000000000002,
+    0,
+    -0.08,
+    1.9000000000000001,
+    0.5
+   ],
+   [
+    -1.8,
+    1.9000000000000001,
+    -0.5,
+    -0.08,
+    2.3,
+    0
+   ],
+   [
+    0.08,
+    2.3,
+    -0.5,
+    1.8,
+    2.7,
+    0
+   ],
+   [
+    0.08,
+    2.7,
+    0,
+    1.8,
+    3.1,
+    0.5
+   ],
+   [
+    0.08,
+    3.1,
+    0.5,
+    1.8,
+    3.5,
+    1
+   ],
+   [
+    0.08,
+    3.5,
+    1,
+    1.8,
+    3.9,
+    1.5
+   ],
+   [
+    0.08,
+    3.9,
+    1.5,
+    1.8,
+    4.3,
+    2
+   ],
+   [
+    -1.8,
+    1.9,
+    -2,
+    1.8,
+    2.3,
+    -0.5
+   ],
+   [
+    -0.08,
+    0.3,
+    -0.5,
+    0.08,
+    4,
+    2
+   ],
+   [
+    -1.9000000000000001,
+    0.3,
+    -4.2,
+    1.9000000000000001,
+    4,
+    -2
+   ],
+   [
+    -1.9000000000000001,
+    0.3,
+    -2,
+    -1.8,
+    4,
+    2
+   ],
+   [
+    1.8,
+    0.3,
+    -2,
+    1.9000000000000001,
+    4,
+    2
+   ],
+   [
+    3,
+    0.3,
+    3,
+    3.35,
+    4,
+    3.35
+   ],
+   [
+    -3.35,
+    0.3,
+    3,
+    -3,
+    4,
+    3.35
+   ],
+   [
+    -3.35,
+    0.3,
+    -3.35,
+    -3,
+    4,
+    -3
+   ],
+   [
+    3,
+    0.3,
+    -3.35,
+    3.35,
+    4,
+    -3
+   ]
+  ],
+  "range": 13,
+  "tile": {
+   "y": 4
+  },
+  "sockets": {
+   "lift": [
+    0,
+    0.3,
+    -5
+   ],
+   "stair": [
+    -1,
+    0.3,
+    2.6
+   ]
+  },
+  "tiers": [
+   "roost-level",
+   "roost-level-medium",
+   "roost-level-high"
+  ]
+ },
+ "roost-skin-city": {
+  "family": "roost",
+  "category": "building",
+  "title": "City wall",
+  "use": "Long windows, blinds and a light strip. Ring of four walls for one level, set 0.3 m up; a 3 m way through on every side.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -8.32,
+    0,
+    -8.32
+   ],
+   [
+    8.32,
+    3.7,
+    8.32
+   ]
+  ],
+  "boxes": [
+   [
+    1.6,
+    0,
+    7.55,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    7.55,
+    -1.6,
+    3.7,
+    8
+   ],
+   [
+    7.55,
+    0,
+    -8,
+    8,
+    3.7,
+    -1.6
+   ],
+   [
+    7.55,
+    0,
+    1.6,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -1.6,
+    3.7,
+    -7.55
+   ],
+   [
+    1.6,
+    0,
+    -8,
+    8,
+    3.7,
+    -7.55
+   ],
+   [
+    -8,
+    0,
+    1.6,
+    -7.55,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -7.55,
+    3.7,
+    -1.6
+   ]
+  ],
+  "range": 15,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   },
+   {
+    "along": "x",
+    "z": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   }
+  ],
+  "tiers": [
+   "roost-skin-city",
+   "roost-skin-city-medium",
+   "roost-skin-city-high"
+  ]
+ },
+ "roost-skin-yard": {
+  "family": "roost",
+  "category": "building",
+  "title": "Yard wall",
+  "use": "Patched plate and outside pipes. Ring of four walls for one level, set 0.3 m up; a 3 m way through on every side.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -8.24,
+    0,
+    -8.24
+   ],
+   [
+    8.24,
+    3.7,
+    8.24
+   ]
+  ],
+  "boxes": [
+   [
+    1.6,
+    0,
+    7.55,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    7.55,
+    -1.6,
+    3.7,
+    8
+   ],
+   [
+    7.55,
+    0,
+    -8,
+    8,
+    3.7,
+    -1.6
+   ],
+   [
+    7.55,
+    0,
+    1.6,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -1.6,
+    3.7,
+    -7.55
+   ],
+   [
+    1.6,
+    0,
+    -8,
+    8,
+    3.7,
+    -7.55
+   ],
+   [
+    -8,
+    0,
+    1.6,
+    -7.55,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -7.55,
+    3.7,
+    -1.6
+   ]
+  ],
+  "range": 15,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   },
+   {
+    "along": "x",
+    "z": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   }
+  ],
+  "tiers": [
+   "roost-skin-yard",
+   "roost-skin-yard-medium",
+   "roost-skin-yard-high"
+  ]
+ },
+ "roost-skin-grove": {
+  "family": "roost",
+  "category": "building",
+  "title": "Grove wall",
+  "use": "Lattice, lanterns and growing things. Ring of four walls for one level, set 0.3 m up; a 3 m way through on every side.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -8.284,
+    0,
+    -8.243
+   ],
+   [
+    8.276,
+    3.721,
+    8.222
+   ]
+  ],
+  "boxes": [
+   [
+    1.6,
+    0,
+    7.55,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    7.55,
+    -1.6,
+    3.7,
+    8
+   ],
+   [
+    7.55,
+    0,
+    -8,
+    8,
+    3.7,
+    -1.6
+   ],
+   [
+    7.55,
+    0,
+    1.6,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -1.6,
+    3.7,
+    -7.55
+   ],
+   [
+    1.6,
+    0,
+    -8,
+    8,
+    3.7,
+    -7.55
+   ],
+   [
+    -8,
+    0,
+    1.6,
+    -7.55,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -7.55,
+    3.7,
+    -1.6
+   ]
+  ],
+  "range": 15,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   },
+   {
+    "along": "x",
+    "z": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   }
+  ],
+  "tiers": [
+   "roost-skin-grove",
+   "roost-skin-grove-medium",
+   "roost-skin-grove-high"
+  ]
+ },
+ "roost-skin-clay": {
+  "family": "roost",
+  "category": "building",
+  "title": "Clay wall",
+  "use": "Thick wall with small shaded windows. Ring of four walls for one level, set 0.3 m up; a 3 m way through on every side.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -8.6,
+    0,
+    -8.6
+   ],
+   [
+    8.6,
+    3.7,
+    8.6
+   ]
+  ],
+  "boxes": [
+   [
+    1.6,
+    0,
+    7.55,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    7.55,
+    -1.6,
+    3.7,
+    8
+   ],
+   [
+    7.55,
+    0,
+    -8,
+    8,
+    3.7,
+    -1.6
+   ],
+   [
+    7.55,
+    0,
+    1.6,
+    8,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -1.6,
+    3.7,
+    -7.55
+   ],
+   [
+    1.6,
+    0,
+    -8,
+    8,
+    3.7,
+    -7.55
+   ],
+   [
+    -8,
+    0,
+    1.6,
+    -7.55,
+    3.7,
+    8
+   ],
+   [
+    -8,
+    0,
+    -8,
+    -7.55,
+    3.7,
+    -1.6
+   ]
+  ],
+  "range": 15,
+  "openings": [
+   {
+    "along": "z",
+    "x": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   },
+   {
+    "along": "x",
+    "z": [
+     -1.5,
+     1.5
+    ],
+    "height": 2.85
+   }
+  ],
+  "tiers": [
+   "roost-skin-clay",
+   "roost-skin-clay-medium",
+   "roost-skin-clay-high"
+  ]
+ },
+ "roost-balcony": {
+  "family": "roost",
+  "category": "building",
+  "title": "Balcony",
+  "use": "Closes a way through that nothing is joined to; faces +Z from the tower’s middle.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -1.7,
+    0,
+    8
+   ],
+   [
+    1.7,
+    2.61,
+    9.606
+   ]
+  ],
+  "boxes": [
+   [
+    -1.7,
+    0,
+    8,
+    1.7,
+    0.3,
+    9.6
+   ],
+   [
+    -1.7,
+    0.3,
+    9.45,
+    1.7,
+    1.38,
+    9.6
+   ],
+   [
+    -1.7,
+    0.3,
+    8,
+    -1.58,
+    1.38,
+    9.5
+   ],
+   [
+    1.58,
+    0.3,
+    8,
+    1.7,
+    1.38,
+    9.5
+   ],
+   [
+    -1.5,
+    0.3,
+    9.1,
+    -0.5,
+    1.2,
+    9.5
+   ]
+  ],
+  "range": 14,
+  "tiers": [
+   "roost-balcony",
+   "roost-balcony-medium",
+   "roost-balcony-high"
+  ]
+ },
+ "roost-bridge": {
+  "family": "roost",
+  "category": "building",
+  "title": "Tower bridge",
+  "use": "Twelve metres between two towers, along Z; its floor is 0.9 m above its foot.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -1.95,
+    0,
+    -6
+   ],
+   [
+    1.95,
+    3.9,
+    6
+   ]
+  ],
+  "boxes": [
+   [
+    -1.8,
+    0,
+    -6,
+    1.8,
+    0.9,
+    6
+   ],
+   [
+    -1.84,
+    0.9,
+    -6,
+    -1.64,
+    2.03,
+    6
+   ],
+   [
+    1.64,
+    0.9,
+    -6,
+    1.84,
+    2.03,
+    6
+   ],
+   [
+    1.2,
+    0.9,
+    -1.5,
+    1.64,
+    1.33,
+    0.2
+   ],
+   [
+    -1.64,
+    0.9,
+    0.2,
+    -1.2,
+    1.33,
+    1.9
+   ],
+   [
+    1.2,
+    0.9,
+    3,
+    1.64,
+    1.7,
+    4.6
+   ],
+   [
+    -1.64,
+    0.9,
+    -4.7,
+    -1.2,
+    1.7,
+    -3.1
+   ],
+   [
+    -1.9,
+    3.2,
+    -6,
+    1.9,
+    3.9,
+    6
+   ]
+  ],
+  "range": 13,
+  "tile": {
+   "z": 12
+  },
+  "tiers": [
+   "roost-bridge",
+   "roost-bridge-medium",
+   "roost-bridge-high"
+  ]
+ },
+ "roost-square": {
+  "family": "roost",
+  "category": "building",
+  "title": "Hanging square",
+  "use": "Twelve-metre deck between two towers, along X; its floor is 1.1 m above its foot.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -6.011,
+    0.001,
+    -6.01
+   ],
+   [
+    6.011,
+    5.486,
+    6.01
+   ]
+  ],
+  "boxes": [
+   [
+    -6,
+    0.1,
+    -6,
+    6,
+    1.1,
+    6
+   ],
+   [
+    -6,
+    1.1,
+    -6,
+    6,
+    2.18,
+    -5.8
+   ],
+   [
+    -6,
+    1.1,
+    5.8,
+    6,
+    2.18,
+    6
+   ],
+   [
+    -1.3,
+    1.1,
+    -1.7,
+    1.3,
+    1.6,
+    1.7
+   ],
+   [
+    -1.7,
+    1.1,
+    -1.3,
+    1.7,
+    1.6,
+    1.3
+   ],
+   [
+    -0.3,
+    1.6,
+    -0.3,
+    0.3,
+    3.4,
+    0.3
+   ],
+   [
+    -5.1,
+    1.1,
+    -3.82,
+    -2.9,
+    1.6,
+    -3.38
+   ],
+   [
+    2.9,
+    1.1,
+    3.38,
+    5.1,
+    1.6,
+    3.82
+   ],
+   [
+    -4.5,
+    1.1,
+    3.1,
+    -3.5,
+    1.9,
+    4.1
+   ],
+   [
+    3.5,
+    1.1,
+    -4.1,
+    4.5,
+    1.9,
+    -3.1
+   ]
+  ],
+  "range": 14,
+  "tile": {
+   "x": 12
+  },
+  "sockets": {
+   "tree": [
+    0,
+    1.1,
+    2.4
+   ]
+  },
+  "posts": [
+   [
+    -4,
+    1.1,
+    -3,
+    3.14,
+    "neighbour"
+   ],
+   [
+    2.4,
+    1.1,
+    0.6,
+    -1.8,
+    "gardener"
+   ],
+   [
+    3.2,
+    1.1,
+    -2.8,
+    0.8,
+    "courier"
+   ],
+   [
+    -1.4,
+    1.1,
+    2.6,
+    2.6,
+    "tea seller"
+   ]
+  ],
+  "tiers": [
+   "roost-square",
+   "roost-square-medium",
+   "roost-square-high"
+  ]
+ },
+ "roost-roof": {
+  "family": "roost",
+  "category": "building",
+  "title": "Roof garden",
+  "use": "Top of any tower: stair head, water tank, beds and a table.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -8.05,
+    0,
+    -8.05
+   ],
+   [
+    8.05,
+    7.75,
+    8.05
+   ]
+  ],
+  "boxes": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    0.3,
+    -2
+   ],
+   [
+    -8,
+    0,
+    2,
+    8,
+    0.3,
+    8
+   ],
+   [
+    -8,
+    0,
+    -2,
+    -1.8,
+    0.3,
+    2
+   ],
+   [
+    1.8,
+    0,
+    -2,
+    8,
+    0.3,
+    2
+   ],
+   [
+    -8,
+    0.3,
+    -8,
+    8,
+    1.36,
+    -7.6
+   ],
+   [
+    -8,
+    0.3,
+    -8,
+    -7.6,
+    1.36,
+    8
+   ],
+   [
+    -8,
+    0.3,
+    7.6,
+    8,
+    1.36,
+    8
+   ],
+   [
+    7.6,
+    0.3,
+    -8,
+    8,
+    1.36,
+    8
+   ],
+   [
+    -1.9,
+    0.3,
+    -4.2,
+    1.9,
+    3.6,
+    -2
+   ],
+   [
+    -1.9,
+    0.3,
+    -2,
+    -1.8,
+    2.9,
+    2
+   ],
+   [
+    1.8,
+    0.3,
+    -2,
+    1.9,
+    2.9,
+    2
+   ],
+   [
+    -2.1,
+    2.9,
+    -2,
+    2.1,
+    3.05,
+    2.5
+   ],
+   [
+    -1.8,
+    0.3,
+    1.86,
+    0,
+    1.38,
+    2.04
+   ],
+   [
+    3.8000000000000003,
+    0.3,
+    -6.7,
+    7,
+    1.1,
+    -5.7
+   ],
+   [
+    3.8000000000000003,
+    0.3,
+    -4.7,
+    7,
+    1.1,
+    -3.7
+   ],
+   [
+    -7,
+    0.3,
+    -6.7,
+    -3.8000000000000003,
+    1.1,
+    -5.7
+   ],
+   [
+    -6.9,
+    0.3,
+    4.4,
+    -2.7,
+    2.5,
+    4.6
+   ],
+   [
+    4.2,
+    0.3,
+    4,
+    5.8,
+    1.12,
+    5.6
+   ]
+  ],
+  "range": 14,
+  "posts": [
+   [
+    3.2,
+    0.3,
+    -5.2,
+    1.6,
+    "gardener"
+   ],
+   [
+    5,
+    0.3,
+    6.6,
+    3.14,
+    "neighbour"
+   ],
+   [
+    -4.6,
+    0.3,
+    5.6,
+    3.14,
+    "neighbour"
+   ]
+  ],
+  "tiers": [
+   "roost-roof",
+   "roost-roof-medium",
+   "roost-roof-high"
+  ]
+ },
+ "roost-far": {
+  "family": "roost",
+  "category": "building",
+  "title": "Far towers",
+  "use": "Five joined towers for the horizon; not walkable.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    -23.5,
+    0,
+    -21
+   ],
+   [
+    23,
+    77,
+    22.5
+   ]
+  ],
+  "boxes": [
+   [
+    -7,
+    0,
+    -7,
+    7,
+    69,
+    7
+   ],
+   [
+    -23,
+    0,
+    -2,
+    -11,
+    51,
+    10
+   ],
+   [
+    9.5,
+    0,
+    -12.5,
+    22.5,
+    57,
+    0.5
+   ],
+   [
+    1,
+    0,
+    12,
+    11,
+    39,
+    22
+   ],
+   [
+    -15.5,
+    0,
+    -20.5,
+    -4.5,
+    45,
+    -9.5
+   ]
+  ],
+  "range": 45,
+  "tiers": [
+   "roost-far",
+   "roost-far-medium",
+   "roost-far-high"
+  ]
+ },
+ "roost-home": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Home",
+  "use": "Bunk, kitchen and a table for two. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.97,
+    0,
+    2.955
+   ],
+   [
+    7.5,
+    3.5,
+    7.5
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.12,
+    3.5,
+    4.4
+   ],
+   [
+    3,
+    0,
+    6,
+    3.12,
+    3.5,
+    7.5
+   ],
+   [
+    3,
+    2.5,
+    4.4,
+    3.12,
+    3.5,
+    6
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.5,
+    3.5,
+    3.12
+   ],
+   [
+    5.36,
+    0,
+    6.3,
+    7.45,
+    2.5,
+    7.45
+   ],
+   [
+    6.84,
+    0,
+    3.25,
+    7.47,
+    0.94,
+    5.65
+   ],
+   [
+    4.45,
+    0,
+    4.1,
+    5.55,
+    0.76,
+    4.9
+   ],
+   [
+    3.3,
+    0,
+    7.15,
+    4.7,
+    1.9,
+    7.45
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    6.35,
+    0,
+    4.9,
+    1.57,
+    "cook"
+   ]
+  ],
+  "tiers": [
+   "roost-home",
+   "roost-home-medium",
+   "roost-home-high"
+  ]
+ },
+ "roost-market": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Market corner",
+  "use": "Counter on two aisles, shelves behind. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    3,
+    0,
+    2.75
+   ],
+   [
+    7.45,
+    3.48,
+    7.45
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.75,
+    0.96,
+    6.05
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.45,
+    0.96,
+    3.75
+   ],
+   [
+    3.6,
+    0,
+    7.05,
+    7.3,
+    2.2,
+    7.45
+   ],
+   [
+    6.6,
+    0,
+    4.4,
+    7.4,
+    1.1,
+    6.2
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    4.6,
+    0,
+    4.5,
+    3.14,
+    "market vendor"
+   ],
+   [
+    4.4,
+    0,
+    5.6,
+    -1.57,
+    "fruit seller"
+   ]
+  ],
+  "tiers": [
+   "roost-market",
+   "roost-market-medium",
+   "roost-market-high"
+  ]
+ },
+ "roost-canteen": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Canteen",
+  "use": "Counter with stools, range and hood. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.967,
+    0,
+    2.947
+   ],
+   [
+    7.45,
+    3.5,
+    7.47
+   ]
+  ],
+  "boxes": [
+   [
+    3.38,
+    0,
+    3.38,
+    4.1,
+    1.07,
+    6.25
+   ],
+   [
+    4.05,
+    0,
+    3.38,
+    7.45,
+    1.07,
+    4.1
+   ],
+   [
+    4.15,
+    0,
+    6.7,
+    7.25,
+    1.3,
+    7.47
+   ],
+   [
+    4.1,
+    2.2,
+    6.55,
+    7.3,
+    2.9,
+    7.45
+   ],
+   [
+    6.9,
+    0,
+    4.5,
+    7.42,
+    1.95,
+    5.9
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    5.2,
+    0,
+    5.4,
+    3.14,
+    "noodle cook"
+   ]
+  ],
+  "tiers": [
+   "roost-canteen",
+   "roost-canteen-medium",
+   "roost-canteen-high"
+  ]
+ },
+ "roost-workshop": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Workshop",
+  "use": "Bench, tools and an engine on a stand. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.97,
+    0,
+    3
+   ],
+   [
+    7.5,
+    3.5,
+    7.5
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.12,
+    3.5,
+    4.4
+   ],
+   [
+    3,
+    0,
+    6,
+    3.12,
+    3.5,
+    7.5
+   ],
+   [
+    3,
+    2.5,
+    4.4,
+    3.12,
+    3.5,
+    6
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.5,
+    3.5,
+    3.12
+   ],
+   [
+    3.8,
+    0,
+    6.67,
+    7.4,
+    1.25,
+    7.43
+   ],
+   [
+    5,
+    0,
+    4.3,
+    6.6,
+    1.6,
+    5.5
+   ],
+   [
+    7.08,
+    0,
+    3.4,
+    7.45,
+    2,
+    6.4
+   ],
+   [
+    3.3,
+    0,
+    6.9,
+    4,
+    0.8,
+    7.4
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    4.5,
+    0,
+    5.1,
+    1.57,
+    "mechanic"
+   ]
+  ],
+  "tiers": [
+   "roost-workshop",
+   "roost-workshop-medium",
+   "roost-workshop-high"
+  ]
+ },
+ "roost-clinic": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Clinic",
+  "use": "Two cots, a curtain and a dispensary. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.97,
+    0,
+    3
+   ],
+   [
+    7.5,
+    3.5,
+    7.5
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.12,
+    3.5,
+    4.4
+   ],
+   [
+    3,
+    0,
+    6,
+    3.12,
+    3.5,
+    7.5
+   ],
+   [
+    3,
+    2.5,
+    4.4,
+    3.12,
+    3.5,
+    6
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.5,
+    3.5,
+    3.12
+   ],
+   [
+    4.15,
+    0,
+    5.5,
+    5.05,
+    1.05,
+    7.42
+   ],
+   [
+    6.15,
+    0,
+    5.5,
+    7.05,
+    1.05,
+    7.42
+   ],
+   [
+    6.85,
+    0,
+    3.25,
+    7.47,
+    0.95,
+    5.05
+   ],
+   [
+    4.45,
+    0,
+    3.68,
+    5.55,
+    0.76,
+    4.32
+   ],
+   [
+    5.55,
+    0.4,
+    5.4,
+    5.65,
+    2.35,
+    7.3
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    6.2,
+    0,
+    4.4,
+    1.57,
+    "medic"
+   ]
+  ],
+  "tiers": [
+   "roost-clinic",
+   "roost-clinic-medium",
+   "roost-clinic-high"
+  ]
+ },
+ "roost-classroom": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Classroom",
+  "use": "Six desks and a board. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.97,
+    0,
+    3
+   ],
+   [
+    7.5,
+    3.5,
+    7.5
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.12,
+    3.5,
+    4.4
+   ],
+   [
+    3,
+    0,
+    6,
+    3.12,
+    3.5,
+    7.5
+   ],
+   [
+    3,
+    2.5,
+    4.4,
+    3.12,
+    3.5,
+    6
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.5,
+    3.5,
+    3.12
+   ],
+   [
+    3.88,
+    0,
+    5.04,
+    4.72,
+    0.69,
+    5.56
+   ],
+   [
+    5.029999999999999,
+    0,
+    5.04,
+    5.869999999999999,
+    0.69,
+    5.56
+   ],
+   [
+    6.18,
+    0,
+    5.04,
+    7.02,
+    0.69,
+    5.56
+   ],
+   [
+    3.88,
+    0,
+    6.1899999999999995,
+    4.72,
+    0.69,
+    6.709999999999999
+   ],
+   [
+    5.029999999999999,
+    0,
+    6.1899999999999995,
+    5.869999999999999,
+    0.69,
+    6.709999999999999
+   ],
+   [
+    6.18,
+    0,
+    6.1899999999999995,
+    7.02,
+    0.69,
+    6.709999999999999
+   ],
+   [
+    7.1,
+    0,
+    3.3,
+    7.45,
+    1.1,
+    5
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    5.2,
+    0,
+    4.1,
+    0,
+    "instructor"
+   ],
+   [
+    6.45,
+    0,
+    7.2,
+    3.14,
+    "map maker"
+   ]
+  ],
+  "tiers": [
+   "roost-classroom",
+   "roost-classroom-medium",
+   "roost-classroom-high"
+  ]
+ },
+ "roost-farm": {
+  "family": "roost",
+  "category": "interior",
+  "title": "Growing room",
+  "use": "Three racks under lights and a tank. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.97,
+    0,
+    3
+   ],
+   [
+    7.5,
+    3.5,
+    7.5
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.12,
+    3.5,
+    4.4
+   ],
+   [
+    3,
+    0,
+    6,
+    3.12,
+    3.5,
+    7.5
+   ],
+   [
+    3,
+    2.5,
+    4.4,
+    3.12,
+    3.5,
+    6
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.5,
+    3.5,
+    3.12
+   ],
+   [
+    4.46,
+    0,
+    3.71,
+    7.34,
+    2.5,
+    4.39
+   ],
+   [
+    4.46,
+    0,
+    5.21,
+    7.34,
+    2.5,
+    5.89
+   ],
+   [
+    4.46,
+    0,
+    6.71,
+    7.34,
+    2.5,
+    7.39
+   ],
+   [
+    3.39,
+    0,
+    6.64,
+    4.11,
+    1.5,
+    7.36
+   ],
+   [
+    3.3,
+    0,
+    3.4,
+    3.8,
+    0.6,
+    4.1
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    4,
+    0,
+    4.8,
+    1.57,
+    "gardener"
+   ]
+  ],
+  "tiers": [
+   "roost-farm",
+   "roost-farm-medium",
+   "roost-farm-high"
+  ]
+ },
+ "roost-office": {
+  "family": "roost",
+  "category": "interior",
+  "title": "House office",
+  "use": "Two desks, a wall map and the files. One corner of a level, set 0.3 m up; quarter turns give the other three.",
+  "facing": "+Z",
+  "bounds": [
+   [
+    2.97,
+    0,
+    2.955
+   ],
+   [
+    7.5,
+    3.5,
+    7.5
+   ]
+  ],
+  "boxes": [
+   [
+    3,
+    0,
+    3.35,
+    3.12,
+    3.5,
+    4.4
+   ],
+   [
+    3,
+    0,
+    6,
+    3.12,
+    3.5,
+    7.5
+   ],
+   [
+    3,
+    2.5,
+    4.4,
+    3.12,
+    3.5,
+    6
+   ],
+   [
+    3.35,
+    0,
+    3,
+    7.5,
+    3.5,
+    3.12
+   ],
+   [
+    4.3,
+    0,
+    4.12,
+    5.9,
+    0.9,
+    4.88
+   ],
+   [
+    4.3,
+    0,
+    5.72,
+    5.9,
+    0.9,
+    6.48
+   ],
+   [
+    7.05,
+    0,
+    3.3,
+    7.45,
+    2.1,
+    7
+   ],
+   [
+    3.26,
+    0,
+    6.86,
+    3.74,
+    1.1,
+    7.34
+   ]
+  ],
+  "range": 11,
+  "posts": [
+   [
+    5.1,
+    0,
+    3.75,
+    0,
+    "clerk"
+   ],
+   [
+    6.4,
+    0,
+    6.6,
+    -2.4,
+    "broker"
+   ]
+  ],
+  "tiers": [
+   "roost-office",
+   "roost-office-medium",
+   "roost-office-high"
+  ]
  }
 });

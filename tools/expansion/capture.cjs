@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const root = path.join(__dirname, '..', '..'), [mode, what, out, ...cams] = process.argv.slice(2);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 (async () => {
-  const { LOOKS, VIEWS } = await import('./views.mjs');
+  const { LOOKS, VIEWS } = await import('./views.mjs'), { residents } = await import('../../expansions/place.js');
   const srv = await new Promise(done => { const s = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(e ? '' : d); })).listen(0, '127.0.0.1', () => done(s)); });
   const b = await chromium.launch({ executablePath: process.env.VB_CHROMIUM_EXECUTABLE || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
   const fail = m => { console.error(m); process.exitCode = 1; }, p = await b.newPage({ viewport: { width: 960, height: 600 } });
@@ -24,10 +24,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     }
   } else {
     W = 1200; H = 675; await p.setViewportSize({ width: W, height: H });
-    const { environment } = await import(`../../expansions/environments/${what}.js`), views = cams.length ? cams.map(v => v.split(',').map(Number)) : VIEWS[what]; columns = views.length > 1 ? 2 : 1;
-    const family = environment.rows[0][0].split('-')[0];
-    for (const quality of [0, 1, 2]) console.log(what, 'quality', quality, JSON.stringify(await p.evaluate(o => window.place(o), { rows: environment.rows, quality, eye: views[0], look: LOOKS[family] })));
-    for (const v of views) { await p.evaluate(o => window.place(o), { rows: environment.rows, quality: 2, eye: v.slice(0, 3), look: LOOKS[family] }); console.log('view', v.join(','), JSON.stringify(await shot({ eye: v.slice(0, 3), target: v.slice(3) }))); }
+    const { environment } = await import(`../../expansions/environments/${what}.js`), views = cams.length ? cams.map(v => v.split(',').map(Number)) : VIEWS[what]; columns = views.length > 1 ? 2 : 1; const peopled = residents(environment.rows).length > 0;
+    const look = environment.ground === false ? LOOKS.orbit : LOOKS[environment.rows[0][0].split('-')[0]];
+    for (const quality of [0, 1, 2]) console.log(what, 'quality', quality, JSON.stringify(await p.evaluate(o => window.place(o), { rows: environment.rows, quality, eye: views[0], look })));
+    for (const v of views) { await p.evaluate(o => window.place(o), { rows: environment.rows, quality: 2, eye: v.slice(0, 3), look }); if (peopled) { await p.evaluate(rows => window.people(rows), environment.rows); await shot({ eye: v.slice(0, 3), target: v.slice(3) }); cells.pop(); console.log('residents', JSON.stringify(await p.evaluate(() => window.crowdAt()))); } console.log('view', v.join(','), JSON.stringify(await shot({ eye: v.slice(0, 3), target: v.slice(3) }))); }
   }
   // Closing the kit must give everything back.
   await p.evaluate(() => window.close_()); const left = await p.evaluate(() => window.held());

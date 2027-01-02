@@ -15,7 +15,7 @@ import { audio } from './audio.js';
 import { createImmersionPresentation } from './immersion-presentation.js';
 import { wayfarerScreen } from './wayfarer-ui.js';
 import { DEFAULT_STARTING_CREDITS, MAX_STARTING_CREDITS, parseStartingCredits, startingCreditsPreference } from './starting-credits.js';
-import { WORLD_ACCESS_MODES, WORLD_ACCESS_TARGETS, worldAccessPreference, setWorldAccessMode, setWorldAccessOverride } from './access.js';
+import { WORLD_ACCESS_MODES, worldAccessTargets, worldAccessPreference, setWorldAccessMode, setWorldAccessOverride } from './access.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
@@ -846,8 +846,8 @@ function settings(arg) {
   })]);
   const accessStatus=$('p','note',body); accessStatus.setAttribute('aria-live','polite');
   const overridePanel=$('div','world-access-overrides',body);
-  $('p','note',overridePanel,'Only wired, implemented access rules appear here. Overrides never modify campaign progress or bypass safety checks.');
-  const accessOverrideButtons=WORLD_ACCESS_TARGETS.map(row=>{
+  $('p','note',overridePanel,'Only wired access rules appear here. Planet locks affect new interplanetary arrivals, not local descent, departure or saved returns. Overrides never modify progress or bypass safety checks.');
+  const accessOverrideButtons=worldAccessTargets().map(row=>{
     const line=$('div','row',overridePanel); $('span','',line,row.label);
     const group=$('div','segs',line); group.style.flexWrap='wrap';
     const buttons=[[null,'Default'],['locked','Lock'],['unlocked','Unlock']].map(([choice,label])=>{

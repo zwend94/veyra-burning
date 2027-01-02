@@ -116,3 +116,16 @@ console.log('revised Act I memories: gated, exclusive and no legacy inference');
   state.story=3;assert(!ids('varro').includes(id));assert(ids('varro').includes('veyra.act1.02.patience'));
   console.log('ok optional Varro briefing: real carrier/nearby caller gate, stale dock and approach refusal, original recap remains distinct, no reward or progression mutation');
 }
+
+// Optional Liberation recaps use only completed chapter evidence; preserve
+// the original cue identities, eligible speakers, scenes and saved state.
+{
+ const state={zone:'space',mode:'foot',story:4,flags:{}}, relay='veyra.act1.04.relays', cargo='veyra.act1.05.cargo';
+ const cue=(npc,id)=>availableMissionCues(npc,state).find(q=>q.id===id);
+ assert.equal(cue('varro',relay),undefined);state.story=5;
+ const afterRelay=cue('varro',relay);assert(afterRelay?.scenic);assert.match(afterRelay.lines[0].line,/Three relay dishes/);assert.match(afterRelay.lines[1].line,/Deke is still counting the people.*Court terminal/);assert.equal(cue('deke',relay),undefined);
+ state.zone='city';assert.equal(cue('moth',cargo),undefined);state.story=6;
+ const afterCargo=cue('moth',cargo);assert(afterCargo&&!afterCargo.scenic);assert.match(afterCargo.lines[0].line,/Court access codes.*Moth/);assert.match(afterCargo.lines[1].line,/A key is not testimony/);assert.equal(cue('varro',relay),undefined);assert.deepEqual(state.flags,{});
+ state.prologueActive=true;assert.equal(cue('moth',cargo),undefined);
+ console.log('PASS Liberation relay and Court intelligence recaps: earned gates, original speakers, scene shape, unchanged save flags');
+}

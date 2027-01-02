@@ -39,6 +39,10 @@ Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transpo
 
 #688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
+## World Access: registered planetary remote arrivals (#717)
+
+Second bounded migration derives five developer override targets from active planetary registry. Open World default remains unrestricted; Campaign mode invents no lock. Developer locks block only new remote orbital arrivals through ordinary chart, small craft and owned capital departure/arrival recheck; local docking/descent, saved recovery and departure remain possible. Exact runtime c39ff4dc, latest aa982a0b test-only approach refinement. Native 20 routes and both ordinary small/paid-capital desktop/touch pass, historical native/actual direct chart fixtures corrected and verified: [QA](QA_REPORT.md#world-access-registered-planetary-remote-arrivals--2027-01-02-717); current mandatory gate separate; physical device unverified.
+
 ## World Access: first live Spindle migration (#703) — 2027-01-02
 
 Settings → Gameplay → World Access now provides default Open World, opt-in Campaign Progression and Developer Override. The first real consumer is the Anchorage–Zenith Spindle passenger cabin; map status and the Wayfarer guide use the same predicate. Existing/new preferences normalize and persist; saved mode switches preserve known-target overrides. Open World waives only the old first-flight narrative prerequisite, Campaign retains it, Developer can lock/unlock the cabin, and safe return never strands a player. Physical/technical, foot, busy, heat, route and historical-prologue constraints remain mandatory; independent docking is unchanged. No Format-2, quest flag, reward, inventory, faction or world activation change. This is **one migrated consumer**, not universal gating.
@@ -76,6 +80,24 @@ Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one
 ## Moving banners and machinery, 2027-01-01
 
 Branch `feat/ambient-banners-machinery`, not merged or deployed. `js/ambient-motion.js` draws data rows from `js/ambient-sites.js`: one draw per site, motion in the vertex shader, dropped beyond range, no shadows. Placed on Halden's arrival gate (`js/districts.js`) and two Ashwater sites (`js/kharuun-runtime.js`, with collision boxes). No gameplay or save change. Hosted checks and physical devices remain open. [Evidence](QA_REPORT.md#moving-banners-and-machinery--2027-01-01).
+
+## Stage 6 relay intelligence and Court withdrawal (#725)
+
+Canonical #725 also preserves the independent #715 Sallow read-only debrief and all exact earlier actual/native witnesses; combined only to serialize shared registration/docs, without changing either runtime.
+
+Original Acts 4–5, relay/Moth gates, two existing earned recaps, mission/checkpoint/save/reward IDs remain unchanged. Corrected existing actual input pilot waits through native heat decay only while hidden/no visible hostile; no game-state injection. Native and actual staged chapter5/6 desktop/touch all pass, zero deaths/errors. [QA](QA_REPORT.md#stage-6-relay-intelligence-and-court-withdrawal-725--2027-01-02); current mandatory and physical-device/full fresh campaign acceptance separate.
+
+## First Watch Lift Nine debrief (#715)
+
+Existing Sallow one-time settlement, early public fourth Finch pledge/private family copy, late Kindling support and original 120/260 grants unchanged. New paid menu is a read-only record only; never invents flight/arrival, no new flags or repeat grant. All six staged ordinary desktop/touch profile witnesses passed across exact unchanged runtime [prior](https://github.com/zwend94/veyra-burning/actions/runs/53230050363) and [corrected](https://github.com/zwend94/veyra-burning/actions/runs/53230708886); current mandatory gate separate. Physical device and fresh complete campaign unverified.
+
+## Recent verified integration outcomes
+
+#724 merged d69fdb9f (five actual owned apparel alteration sites, exact UID/resources/Continue and native; software desktop/touch). #719 merged 805105fe (dynamic Wayfarer World Access now five planetary rows plus Spindle, 1,155 entries; both profiles). #726 merged d8aea8de (existing repeatable Footings water pump, actual assisted desktop, original reward preserved). #727 merged 3e3f0777 incl #712, dormant 128 models/384 files/15 settings, old geometry and guard preserved; 140 exact blobs, no activation. #725 merged486d98ef incl #715, original relay/Court/Sallow actual profiles and exact source; current production READY. Earlier candidate notes remain historical; these releases supersede their pending statuses.
+
+## Quiet Works intelligence (#730)
+
+Original Ug5/Ug6 City Beneath route keeps stable missions, actual ingress/evidence/heat choice, Venn journal/reward and save authority, adds original testimony keyed to actual saved evidence. Native three existing full routes and both actual staged desktop/touch choices passed. No new access, mission or payout. [QA](QA_REPORT.md#quiet-works-intelligence-730--2027-01-02); current mandatory and full natural campaign/hardware remain separate.
 
 ## Working hands at Halden, 2027-01-01
 
@@ -277,6 +299,10 @@ Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged d
 ## Elyndra: Emberstrand review fixes, merged PR #558, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Exact hosted and combined native acceptance passed; merged at 112dcd8f and production READY.
+
+## Odessa contact dispatch (#720)
+
+Optional current story1 console reads existing primary journal Brannik/Tamsin and applies the actual shared waypoint, no new mission, save, funding or geometry. Prior fixture failures retained; final exact desktop/touch both passed actual context/stale refusal, initial grant and whole-campaign Continue with modeled ordinary elapsed ticks, original workshop services and lifecycle. [QA](QA_REPORT.md#odessa-contact-dispatch-720--2027-01-02); current mandatory gate and fresh full campaign/hardware remain separate.
 
 ## Odessa's workshop interior, merged PR #556, 2026-12-30
 
@@ -491,6 +517,10 @@ Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over
 ## Thin Medicine (#710)
 
 Existing optional four-step quest is now aligned with occupied Veyra civilian medicine without new mission, gate, state, reward or merchant. Corrected exact 17c705f5 [ordinary staged desktop/touch both decisions](https://github.com/zwend94/veyra-burning/actions/runs/53228593214) passed exact decision payout, two actual taxi fares, persistent price/keepsake/journal, Continue and duplicate rejection. The original failed net ledger fixture is retained in QA; new gate and physical-device remain separate.
+
+## Halden CELLS CHARGED service (#722, merged)
+
+Merged f719a344: five existing service sites now use actual existing RPG `cells` recipe (one lumen, one coolant and rounded 60-credit merchant multiplier) in addition to unchanged merchandise. Native all five, ordinary staged shutter and market desktop/touch recipe, missing-material rejection and Continue pass [53234184730](https://github.com/zwend94/veyra-burning/actions/runs/53234184730); exact required 53234093372 passed, all six source files matched main and automatic production was READY. No new save, asset, merchant or fake service. Physical device remains unverified.
 
 ## Shared desktop commerce pointer handoff
 

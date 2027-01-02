@@ -119,6 +119,36 @@ export function offerCellCharge(keeper, name, available, choose, mul = 1) {
   return true;
 }
 
+// Alter real clothing already worn by the player; never fabricate a durability
+// state, gear ID, price, or quality system. Revalidate the exact fitting quote.
+export function offerApparelAlteration(keeper, name, available, choose) {
+  if (!available()) return false;
+  const session = G.flags, state = R.rpgState();
+  let used = false;
+  const opts = ['coat', 'boots'].map(slot => {
+    const item = R.equippedItem(slot);
+    if (!item || R.def(item.id)?.sub !== 'apparel') return {t:slot==='coat'?'No coat fitted':'No boots fitted',note:'Equip an owned garment first.',off:true};
+    const uid = item.uid, quality = R.itemQuality(item), quote = R.equipmentQuote(uid, 'upgrade');
+    return {t:`Alter ${item.name}${quote.ok?' ('+quote.cost+' cr)':''}`,
+      note:quote.ok?`Improve ${quality} to ${quote.quality}; ${quote.scrap} scrap required.`:quote.why,off:!quote.ok,
+      f(){
+        if (used || !quote.ok || G.flags !== session || G.rpg !== state || !available() || R.equippedItem(slot)?.uid !== uid || R.itemQuality(R.equippedItem(slot)) !== quality) return false;
+        const live = R.equipmentQuote(uid, 'upgrade');
+        if (!live.ok || live.quality !== quote.quality || live.cost !== quote.cost || live.scrap !== quote.scrap) return false;
+        const result = R.equipmentWorkshop(uid, 'upgrade');
+        if (!result.ok) return false;
+        used = true;
+        applyStats();
+        audio.sfx('buy');
+        G.api?.save?.();
+        ui.toast(`${item.name} altered to ${result.quality}. −${result.cost} cr / ${result.scrap} scrap`, 'good');
+        return true;
+      }};
+  });
+  choose({ name:keeper, sub:name, text:'We can improve the quality of your worn coat or boots with scrap and a fitting fee. Keep the same garment, with a finer cut and stronger stitching.', opts:[...opts,{t:'Not now'}] });
+  return true;
+}
+
 export function openKeysCutService(keeper, name, available, choose, pointName = 'counter') {
   if (!available()) return false;
   const st = haldenServiceStatus();
@@ -344,4 +374,4 @@ export function makeSteamWashPortal(site, id, variant, choose, near) {
   };
 }
 
-Object.assign(haldenServiceApi, { offerCellCharge, offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
+Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
