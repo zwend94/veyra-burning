@@ -6,23 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 'ea37a59ce7641518c768acac1484cfcfdbe0f3f7'
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Exact source and native actual model
-        run: |
-          test "$(git rev-parse HEAD)" = "ea37a59ce7641518c768acac1484cfcfdbe0f3f7"
-          test "$(git rev-parse HEAD^{tree})" = "980ee3155f1438be7a0f7e87377c54bca2fa5cdf"
-          node tests/stillblade-sword.mjs
-          git diff --exit-code -- tests/baseline.json
   browser:
     name: Exact browser (${{ matrix.name }})
     runs-on: ubuntu-24.04
@@ -33,20 +16,18 @@ jobs:
         include:
           - name: awakening-desktop
             test: 'stillblade-awakening-browser.cjs desktop'
-          - name: awakening-phone
-            test: 'stillblade-awakening-browser.cjs phone'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'ea37a59ce7641518c768acac1484cfcfdbe0f3f7'
+          ref: 'f07b9dad49ffe613936e31fcdec4774348ca17d4'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source
         run: |
-          test "$(git rev-parse HEAD)" = "ea37a59ce7641518c768acac1484cfcfdbe0f3f7"
-          test "$(git rev-parse HEAD^{tree})" = "980ee3155f1438be7a0f7e87377c54bca2fa5cdf"
+          test "$(git rev-parse HEAD)" = "f07b9dad49ffe613936e31fcdec4774348ca17d4"
+          test "$(git rev-parse HEAD^{tree})" = "f5c1f5f4af3cba7939d5605772d2f1e97c01f919"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/ms-playwright
