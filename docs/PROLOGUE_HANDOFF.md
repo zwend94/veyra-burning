@@ -1,5 +1,11 @@
 # Cinematic prologue handoff
 
+## Contemporary Veyra reveal after the historical prologue (#709) — 2027-01-02
+
+The original Kharuun arrival scene and nine-second mystery remain intact. A single player-paced, original present-day Veyra shot ties Ivo, Mara and Valech's civilian manifest to Halden and Odessa, without rendering the historical fleet in that later frame. Reuses the existing film-owned globe and bounded camera rail; prior cue stops, no added score, new assets, mission step or save field. Same debrief checkpoint, Continue, Skip, historical inventory cleanup, original Halden arrival and reduced-motion/geometry ceilings. This is one cinematic slice, not comprehensive prologue or Liberation completion.
+
+Exact original candidate `acc2b9d5` / tree `692604ea` preserves the runtime and ordinary browser fixture from d62999d6. [Corrected native 53226533233](https://github.com/zwend94/veyra-burning/actions/runs/53226533233) retained the historical view and added separate contemporary camera assertions; procedural 36 draws/48,883 tris, catalog 33/51,888. [Ordinary desktop/touch 53226366627](https://github.com/zwend94/veyra-burning/actions/runs/53226366627) passed existing natural historical route, checkpoint/skip, contemporary subtitle and final protected Halden handoff; independent screenshots show both pages and readable controls. Existing bright globe daylight glare and whole-film historical header are documented limitations; lead accepted glare as nonblocking for this slice. Exact prior mandatory run 53226515867 Plan/Integration/Acceptance passed; current-main combined validation remains the release gate. Physical-device/complete tutorial acceptance remains open.
+
 **Disposition:** #60 and #80 are merged, preserving the easier tutorial and premium staging. Milestone 9's independent contextual onboarding checkpoint (#104) is merged; Kharuun-dependent first-hour natural acceptance remains open. Owner-reported landing continuity and enemy-marker issues are being investigated on independent #124. [QA](../QA_REPORT.md) owns actual results.
 
 

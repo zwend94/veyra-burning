@@ -1,3 +1,7 @@
+## Contemporary Veyra cinematic handoff (#709) — 2027-01-02
+
+The existing player-paced historical Kharuun arrival now has a single later Veyra reveal connecting the civilian manifest to present-day Halden/Odessa, without displaying the historical fleet. Same cue lifetime, checkpoint, Skip, Continue, historical equipment isolation, original Halden handoff and unchanged rendering ceilings; no new music, world gate, mission schema or assets. Native/ordinary desktop-touch and required predecessor acc2b9d5 verification passed; all four reviewed source/test blobs retained during current-base reconciliation. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#contemporary-veyra-reveal-after-the-historical-prologue-709--2027-01-02) · [QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709). Inherited high-glare globe lighting remains a documented nonblocking visual follow-up. Current exact required validation remains release gate; no physical-device or comprehensive prologue/Liberation acceptance claimed.
+
 ## Post-release Anchorage regression handoff — 2027-01-02 (#701)
 
 Exact corrective candidate `5482e90c7ce1f533861d0deafddbf067534ccc66` / tree `ae8694af29e1b7855d342661455456825bfaeea4` on `029cfc6192da47d9b4adafac944b79ca12e402d0`. Main's validation failed three native witnesses (Rows, native city detail and native figure buffers); prior actual rooftop desktop 226/225 was explicitly unresolved. The Rows fixture now rejects the obstructed monument origin and tests all 15 routes from the supported east pad, preserving actual navigation. Independent full-scene attribution proves only the existing Anchorage roof antenna/dome relocation changed the exact corpus by -44 packed bytes, with all other 34 places, 48 named actors, triangles and interning savings unchanged. No runtime route/layout changes nor acceptance ceiling changes.
@@ -18,6 +22,10 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Native `tests/shop-portal.mjs` exercises all six dispatch offices, including the full Tariff courier pickup/delivery/payout path and stale-callback refusal.
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
+
+## Halden civic board (#713)
+
+The existing two-sided public board now rotates one state-derived, spoiler-safe local bulletin; no new flags, completion writes, placement, collision, atlas or journal changes. Original `efbccd84` [actual desktop and touch](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) passed ordinary approach, both faces, five staged variants, existing pages and offworld atlas cleanup. Current-head required CI pending; no physical-device claim.
 
 # Halden living-civilization integration candidate (#692)
 

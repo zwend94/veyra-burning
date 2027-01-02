@@ -1,3 +1,9 @@
+## Historical-to-contemporary Veyra cinematic bridge — 2027-01-02 (#709)
+
+Exact predecessor `acc2b9d552fd3a426ace89531381b6a9cbdcb6c8` / tree `692604eab576b1a4541e611b49fc0c14951a3194`; original runtime/browser fixtures byte-identical to d62999d6. The earlier native test used the outdated last-page assumption for Kharuun; corrected only that witness, retaining the original historical camera assertions and adding a separate contemporary Veyra camera rail test. [Corrected native 53226533233](https://github.com/zwend94/veyra-burning/actions/runs/53226533233), job 164829376338, PASS prologue, shipboard/syntax, unchanged four-aspect/reduced-motion and globe disposal; measured procedural maximum 36 draws/48,883 tris, loaded catalog 33/51,888. No new asset, music or permanent historical equipment.
+
+[Actual ordinary route 53226366627](https://github.com/zwend94/veyra-burning/actions/runs/53226366627), desktop 164828857805 and landscape touch 164828857687 PASS, including original historical route, same debrief checkpoint/skip, actual contemporary caption, clean final Halden handoff. Independent [desktop screenshot artifact](https://github.com/zwend94/veyra-burning/actions/runs/53226366627/artifacts/18437000805) and [touch artifact](https://github.com/zwend94/veyra-burning/actions/runs/53226366627/artifacts/18434799698) confirm both arrivals, no historical fleet in the contemporary frame, readable captions/controls. Existing globe daylight glare and whole-film historical header are recorded limitations; lead accepted inherited glare as nonblocking. Original native failure in initial actual run is not relabeled as passing; corrected native proof is separate above. Prior exact mandatory validation [53226515867](https://github.com/zwend94/veyra-burning/actions/runs/53226515867) passed Plan/Integration/Acceptance; current-base combined gates remain required. Software Chromium only, no physical-device or comprehensive tutorial/campaign claim.
+
 ## Post-release Anchorage and native regression correction — 2027-01-02 (#701)
 
 **Candidate only:** `5482e90c7ce1f533861d0deafddbf067534ccc66`, tree `ae8694af29e1b7855d342661455456825bfaeea4`, reconciled against main `029cfc6192da47d9b4adafac944b79ca12e402d0`. Main's [validation 53222892551](https://github.com/zwend94/veyra-burning/actions/runs/53222892551) selected 244 native checks: 241 passed, three failed on both attempts (`node-concord-rows`, `node-native-city-detail`, `node-native-figure-buffers`); Acceptance failed accordingly. Separate actual Anchorage rooftop evidence measured 226/225 desktop draws, a one-draw exception, not a new ceiling.
@@ -25,6 +31,10 @@ The actual browser results are software Chromium desktop/emulated touch, not har
 - `node tests/ci-plan.cjs`: PASS, including registration and risk routing.
 
 These are software-rendered local results. No physical-device, hardware-GPU, full natural courier journey or hosted exact-head claim is made.
+
+## Halden civic board #713 — 2027-01-01
+
+Exact original `efbccd84` native all eight local post masks, early membership, legitimate arrangements, threat/loss, malformed/old flags and independent global ending; live display native unchanged. [Software-rendered ordinary desktop/touch 53227989831](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) approached 9.03/7.70m; five staged local labels on both faces, one atlas/one display draw, unchanged jobs/trade/notices/ways and journal. Total scene 196/163 desktop, 189/145 touch; Cinder cleared Halden board; no page errors or ledger writes. Images independently reviewed for readable correctly oriented rows. Physical device and exact current-base gate remain open.
 
 ## Halden living civilization — 2027-01-01
 

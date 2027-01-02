@@ -6,6 +6,8 @@ The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls
 
 **Market Rise Tariff Freight (candidate; not merged):** the existing Anchorage forecourt now has one playable courier-dispatch destination using the shared transient settlement-room and mission/save contract. It advances Connected World milestones 3/4 and provides the first non-Halden reuse point for future planetary settlement services without adding assets, a permanent room or a save schema. Scoped native, ordinary desktop/touch and unchanged city budget evidence is in [QA](QA_REPORT.md#market-rise-tariff-freight--focused-candidate-2027-01-01); physical-device and full route acceptance remain open.
 
+**Bounded contemporary prologue handoff (#709):** the original historical Kharuun arrival leads into one present-day Veyra cinematic linking the civilian manifest to Halden/Odessa, preserving the existing checkpoint, Skip and protected permanent-game handoff. This advances cinematic continuity only, not comprehensive interactive tutorial or full Liberation completion. [Scoped QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709).
+
 **Current opening directive (January 1):** Develop the modular **Liberation of Veyra** campaign first, with original Rogue/Wraith Squadron-inspired content; preserve The Convergence for later *The Last of the Jedi*-inspired development. New/existing saves default to Open World; progression gates are optional design work, not mandatory release locks. Historical #254 first-offer evidence remains valid for its original implementation, not the future ordering.
 
 **Zenith exterior (#643):** five-deck exterior and safe low approach source verified (native and software desktop/touch); exact combined P0 software desktop/touch passed; required CI and final release reconciliation pending. See [QA evidence](docs/asset-fidelity/zenith-exterior/hosted-qa.md). Existing interior, commerce, story and ship access goals remain unchanged.
@@ -172,6 +174,8 @@ Owner P0 capital interior rendering separation (#655): source/native/actual desk
 Historical Ashwater optional defensive footwork: real dash displacement and sustained borrowed Stillblade guard teach control without premature Hush revelation, preserving mandatory defense, Retry/Continue/Skip and ordinary campaign isolation. Both staged actual desktop/touch hosted routes passed; guard stance is not hit-blocking and complete all-mechanic coverage remains open.
 
 Combined prologue-footwork desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
+
+**Halden civic bulletin (#713, candidate):** local occupation and liberation state now drives one existing public-board page without changing progression, collision or journal. Native and actual desktop/touch render and cleanup passed; [QA](QA_REPORT.md#halden-civic-board-713--2027-01-01), current-head mandatory acceptance pending.
 
 Live public displays (milestones 1/8, #645): actual native journal interaction, truthful local price/stock/contract screens, and bounded one-atlas lifecycle pass isolated native/software desktop/touch. Existing collision and packed geometry restored. Combined current-P0 native and scoped actual desktop/touch acceptance passed; final required sequential integration, physical device and broader placement/performance remain open. [QA](QA_REPORT.md#visual-overhaul-live-public-displays-pr-645-2027-01-01).
 

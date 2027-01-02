@@ -5,6 +5,7 @@ const { appendFileSync } = require('node:fs');
 const areas = {
   galactic: [],
   territory: ['territory','liberation','saves'],
+  civicBulletin: ['halden-public-bulletin-'],
   wildlife: ['wildlife','planetary-wildlife-','wildlife-studies-','planet-travel'],
   ambient: ['npc-ambient-desktop','npc-ambient-phone'],
   ui: ['cockpit-', 'live-displays-', 'faction-work-journal-', 'touch-pulse-charge', 'wayfarer-terminal-', 'wayfarer-hierarchy-', 'wayfarer-services-save-', 'wayfarer-capital-exercises-', 'wayfarer-travel-exercises-', 'wayfarer-fleet-exercises-', 'player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'flight-vector-', 'onboarding-phone', 'onboarding-phone-wide'],
@@ -28,6 +29,7 @@ const areas = {
 const groups = {
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
+  civicBulletin: /^(?:js\/(?:halden-public-bulletin|world-screens|liberation|territory)\.js|tests\/(?:halden-public-bulletin\.mjs|live-displays-browser\.cjs))$/,
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(cockpit|live-displays|display-pages|world-screens|wayfarer-|tutorial-exercises|contacts|ui|input|map|readability|destination-search|flight-hud|flight-vector|objective-tracker)|tests\/(cockpit|live-displays|wayfarer-|tutorial-exercise|mobile|touch|map|input|flight-vector|objective-tracker))/,
@@ -58,6 +60,7 @@ const deterministic = {
   ambient: ['node-npc-ambient'],
   ui: ['node-cockpit-instruments','node-live-displays','node-faction-work-journal', 'node-wayfarer-', 'node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   territory: ['node-territory','node-commerce','node-saves','node-factions'],
+  civicBulletin: ['node-halden-public-bulletin','node-live-displays','node-territory'],
   travel: ['node-natural-assets','node-ground-cover','node-building','node-planet-package','node-world-lifecycle','node-zone-session','node-render-service','node-orbit-stream','node-orbit-visual-residency','node-orbit-interiors','node-orbit-packages','node-freed-buffers','node-orbital-service-rooms','node-galactic-world-packages','node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-zenith-exterior','node-vehicle-state','node-kharuun-','node-kharuun-irongrave-exteriors','node-chandra','node-chandra-votive-exteriors','node-chandra-seven','node-chandra-towns','node-elyndra-harbour','node-elyndra','node-habes','node-corrowmere','node-saves'],
   city: ['node-ordinary-route-diagnostic','node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover','node-vehicle-berths'],
   portal: ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'],
@@ -164,6 +167,7 @@ const wildlifeRhythmRegistration = "LIST.push(['node-wildlife-rhythms','wildlife
 const shopPortalRegistration = "LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));";
 const storefrontRegistration = "LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','phone'].map(n=>['shop-accessibility-'+n,'shop-accessibility-browser.cjs',n,'300']));";
 const haldenServicesRegistration = "LIST.push(['node-halden-services','halden-services.mjs']);";
+const civicBulletinRegistration = "LIST.push(['node-halden-public-bulletin','halden-public-bulletin.mjs'],['halden-public-bulletin-desktop','live-displays-browser.cjs','bulletin','240'],['halden-public-bulletin-phone','live-displays-browser.cjs','phone','bulletin','240']);";
 const ambientRegistrationPatch = Object.freeze(["+LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);","-    if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');","+    if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');"]);
 const galacticRegistrationPatch = Object.freeze([
   "+LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);",
@@ -173,7 +177,7 @@ const galacticRegistrationPatch = Object.freeze([
 const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
-  return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+storefrontRegistration||changed[0]==='+'+shopPortalRegistration||changed[0]==='+'+haldenServicesRegistration||changed[0]==='+'+qualityVariantRegistration))||
+  return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+storefrontRegistration||changed[0]==='+'+shopPortalRegistration||changed[0]==='+'+haldenServicesRegistration||changed[0]==='+'+civicBulletinRegistration||changed[0]==='+'+qualityVariantRegistration))||
     (changed.length===graphicsSliceRegistration.length&&changed.every((line,i)=>line===graphicsSliceRegistration[i]))||
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===galacticRegistrationPatch.length&&changed.every((line,i)=>line===galacticRegistrationPatch[i]))||
