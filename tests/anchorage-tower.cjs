@@ -105,4 +105,39 @@ require('./lib.cjs').run(async p=>{
   r=await state();p.ok(r.mode==='fly'&&r.floors===0,'ordinary roof boarding enters actual spacecraft and leaves transient tower released');
   if(phone)p.ok(await p.evaluate(()=>B.used.stick>0),'ordinary coarse touch used visible joystick');
   await measure('roof');
+  // The ordinary roof route creates the actual Anchorage checkpoint actors.
+  // Exercise the scoped render teardown on those exact actors after all
+  // unmodified gameplay and budget assertions, without advancing simulation.
+  const guardWitness=await p.go(async()=>{
+    const L=await import('/js/liberation.js'),g=VB.G;
+    const post=L.postList().find(q=>q.town==='anchorage'&&q.kind==='checkpoint');
+    const guards=post?.guards||[], zone=g.zone;
+    const snapshot=()=>JSON.stringify(guards.map(e=>[e.id,e.type,e.alive,e.hull,e.guard,e.faction,e.alert,e.post,e.group.position.toArray()]));
+    const inspect=()=>guards.map(e=>{
+      let casters=0,proxies=0;
+      e.group.traverseVisible(m=>{if(m.isMesh&&m.castShadow)casters++;});
+      e.group.traverse(m=>{if(m.name==='namedRigShadow')proxies++;});
+      return {id:e.id,type:e.type,casters,proxies,alive:e.alive};
+    });
+    const before=snapshot(),active=inspect();
+    let retired,returned,hiddenRemoved=false,hiddenRestored=false;
+    try{
+      g.zone='space';L.preparePostGuardShadows();retired=inspect();
+    }finally{g.zone=zone;L.preparePostGuardShadows();}
+    returned=inspect();
+    const first=guards[0];
+    if(first){const visible=first.group.visible;
+      try{first.group.visible=false;L.preparePostGuardShadows();hiddenRemoved=!first.group.getObjectByName('namedRigShadow');}
+      finally{first.group.visible=visible;L.preparePostGuardShadows();}
+      hiddenRestored=!!first.group.getObjectByName('namedRigShadow');
+    }
+    return {active,retired,returned,after:inspect(),hiddenRemoved,hiddenRestored,unchanged:before===snapshot()};
+  });
+  console.log('ANCHORAGE_GUARD_SHADOW_LIFECYCLE',JSON.stringify(guardWitness));
+  const one=a=>a.length===3&&a.every(x=>x.alive&&x.casters===1&&x.proxies===1);
+  p.ok(one(guardWitness.active)&&one(guardWitness.returned)&&one(guardWitness.after)
+    &&guardWitness.retired.length===3&&guardWitness.retired.every(x=>x.proxies===0&&x.casters>2)
+    &&guardWitness.hiddenRemoved&&guardWitness.hiddenRestored&&guardWitness.unchanged,
+    'exact ordinary Anchorage guards retain original identities and combat state; one posed caster per guard and repeat-safe render-only teardown');
+
 },{w:phone?844:1280,h:phone?390:720,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1;});
