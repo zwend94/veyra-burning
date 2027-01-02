@@ -1,39 +1,35 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - First Watch debrief acceptance
+name: Review only - Workshop contact dispatch
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  first-watch:
-    name: First Watch (${{ matrix.profile }}, ${{ matrix.choice }})
+  dispatch:
+    name: Workshop dispatch and existing services (${{ matrix.profile }})
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {profile: desktop, choice: late-public}
-          - {profile: desktop, choice: early-public}
-          - {profile: desktop, choice: early-private}
-          - {profile: touch, choice: early-private}
+        profile: [desktop, touch]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ef2d9fa0b4721f4a22f6442ae617a02f952028a5
+          ref: 3a46a09f9a8cbf75c1e0a3a8c657decdb79819b4
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "ef2d9fa0b4721f4a22f6442ae617a02f952028a5"
-          test "$(git rev-parse HEAD^{tree})" = "35f42c98d7c5d4ea2dd8fa2b68db5ca6cbb65df0"
-          test "$(git rev-parse HEAD:js/first-watch.js)" = "e0a91c9f4bb64bfcc3ee8ad25093f952c8ac3dbd"
-          test "$(git rev-parse HEAD:tests/first-watch.mjs)" = "8694b94fa42bd77b32cebf891f636e400a81d657"
-          test "$(git rev-parse HEAD:tests/first-watch.cjs)" = "53476db62874b240fa5dda743647b63fb3625127"
-          node tests/first-watch.mjs
+          test "$(git rev-parse HEAD)" = "3a46a09f9a8cbf75c1e0a3a8c657decdb79819b4"
+          test "$(git rev-parse HEAD^{tree})" = "a8343e89394fbef90144decf6b28ea03f19f81b6"
+          test "$(git rev-parse HEAD:js/odessa-workshop.js)" = "ab849fa2c5114031e5f6e735563840b5bd6cdbac"
+          test "$(git rev-parse HEAD:tests/odessa-dispatch.cjs)" = "04083f0379d46dfd4873823b127602e7263e97fb"
+          node --experimental-default-type=module --check js/odessa-workshop.js
+          node --check tests/odessa-dispatch.cjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
         with:
@@ -49,21 +45,27 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Verify actual First Watch visible choices and Continue
+      - name: Verify ordinary visible dispatch and Continue
         run: |
           set -o pipefail
           flags=()
           if [ '${{ matrix.profile }}' = touch ]; then flags+=(touch); fi
-          if [[ '${{ matrix.choice }}' == early-* ]]; then flags+=(early); fi
-          if [ '${{ matrix.choice }}' = early-private ]; then flags+=(private); fi
-          node tests/first-watch.cjs "${flags[@]}" 2>&1 | tee first-watch.log
+          node tests/odessa-dispatch.cjs "${flags[@]}" 2>&1 | tee odessa-dispatch.log
           git diff --exit-code -- tests/baseline.json
+      - name: Existing workshop services and lifecycle
+        if: always()
+        run: |
+          set -o pipefail
+          flags=()
+          if [ '${{ matrix.profile }}' = touch ]; then flags+=(phone); fi
+          node tests/odessa-workshop.cjs "${flags[@]}" 2>&1 | tee odessa-workshop.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: first-watch-${{ matrix.profile }}-${{ matrix.choice }}
+          name: workshop-dispatch-${{ matrix.profile }}
           path: |
-            first-watch.log
+            odessa-dispatch.log
+            odessa-workshop.log
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
