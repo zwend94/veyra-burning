@@ -29,6 +29,7 @@ export function createRegistry() {
     // Commands that start with what has been typed, for the suggestion list.
     complete(input) { const s = input.replace(/^\//, '').toLowerCase(); return this.list().filter(c => c.name.startsWith(s) || s.startsWith(c.name + ' ')).map(c => ({ name: c.name, usage: usage(c), summary: c.summary })); },
     parse(input) {
+      if(typeof input!=='string'||input.length>4096)throw new Error('Command exceeds text limit');
       const line = input.trim().replace(/^\//, ''), words = line.split(/\s+/);
       const name = commands.has(words.slice(0, 2).join(' ')) ? words.slice(0, 2).join(' ') : words[0];
       const cmd = commands.get(name); if (!cmd) throw new Error(`No /${words[0]} command. Type /help to see them.`);

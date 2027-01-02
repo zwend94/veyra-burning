@@ -5,6 +5,7 @@ import { createRegistry } from './registry.js';
 import { validateContent } from '../../js/content-contracts.js';
 import { FORMAT, VERSION, APPAREL, validateDefinition, validateSet, definitionSchema, toLook, toCharacter } from './schema.js';
 import { assemblyCheck, triangleCeiling } from './assemble.js';
+import { boundedJSON, toolInput, plain, MAX_CHARACTERS, MAX_PACKAGE_RECORDS } from './bounds.js';
 
 export const PACKAGE_FORMAT = 'veyra-forge-content';
 
@@ -14,10 +15,13 @@ export function createForge({ catalog, readText, log = () => {} }) {
   const ctx = { catalog, characters, registry, log, limit };
 
   // Full check of one person: fields, the set as a whole, and a real build with the game's code.
-  function check(def) {
+  function check(def, pool=characters) {
     const a = validateDefinition(def, { items: catalog.itemMap, taken: catalog.taken, factions: catalog.factions });
     if (!a.ok) return { ok: false, errors: a.errors, stage: 'fields' };
-    const others = [...characters.values()].filter(c => c.def.id !== def.id).map(c => c.def);
+    if(catalog.taken.has(def.id))return {ok:false,errors:[{path:'id',msg:'Already belongs to base content'}],stage:'fields'};
+    const protectedWear=Object.entries(def.wardrobe).filter(([slot,id])=>id&&id!=='none'&&!catalog.bySlot[slot]?.includes(id));
+    if(protectedWear.length)return {ok:false,errors:protectedWear.map(([slot])=>({path:'wardrobe.'+slot,msg:'Not approved background apparel'})),stage:'fields'};
+    const others = [...pool.values()].filter(c => c.def.id !== def.id).map(c => c.def);
     const s = validateSet([...others, def]);
     const mine = s.errors.filter(e => e.path.startsWith(`[${others.length}]`)).map(e => ({ ...e, path: e.path.replace(/^\[\d+\]\./, '') }));
     if (mine.length) return { ok: false, errors: mine, stage: 'set' };
@@ -31,9 +35,11 @@ export function createForge({ catalog, readText, log = () => {} }) {
   tool({ name: 'asset_search', scope: 'core', description: 'Search the game\'s cast looks, wearable items and registered models.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, kind: { type: 'string', enum: ['look', 'item', 'model'] }, slot: { type: 'string', enum: APPAREL }, limit: { type: 'integer', minimum: 1, maximum: 40 } }, required: ['query'] },
     run: ({ query, kind, slot, limit }) => catalog.search(query, { kind, slot, limit }) });
-  tool({ name: 'character_create', scope: 'character-designer', description: 'Add or replace one character definition. It is checked and built with the game\'s own character code.',
-    inputSchema: { type: 'object', properties: { definition: definitionSchema(catalog.bySlot, catalog.factions), source: { type: 'string' } }, required: ['definition'] },
-    run: ({ definition, source = 'manual' }) => { const r = check(definition); if (r.ok) characters.set(definition.id, { def: definition, source, metrics: r.metrics }); return { id: definition?.id, ...r }; } });
+  tool({ name: 'character_create', scope: 'character-designer', description: 'Add one original character proposal, never replace an existing ID. It is checked and built with the game\'s own character code.',
+    inputSchema: { type: 'object', properties: { definition: {type:'object', description:'Manual draft; existing game definition/wardrobe validation applies. Named or hex colours.'}, source: { type: 'string',maxLength:128 } }, required: ['definition'] },
+    run: ({ definition, source = 'manual' }) => {
+      if(characters.size>=MAX_CHARACTERS||characters.has(definition?.id))return {ok:false,stage:'fields',errors:[{path:'id',msg:'Session full or existing ID; export/restart or use wardrobe tool'}]};
+      const r = check(definition); if (r.ok) characters.set(definition.id, { def: structuredClone(definition), source, metrics: r.metrics }); return { id: definition?.id, ...r }; } });
   tool({ name: 'character_wardrobe', scope: 'character-designer', description: 'Change the worn items of a character already made. Use "none" to clear a slot.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, wardrobe: { type: 'object', properties: Object.fromEntries(APPAREL.map(s => [s, { type: 'string' }])) } }, required: ['id', 'wardrobe'] },
     run: ({ id, wardrobe }) => {
@@ -74,19 +80,30 @@ export function createForge({ catalog, readText, log = () => {} }) {
 
   // Rebuild drafts from a package: the module's npc and dialogue records plus its worn items.
   function importPackage(pkg) {
-    if (pkg?.format !== PACKAGE_FORMAT || !pkg.module?.records) return { ok: false, errors: [{ path: 'package', msg: 'not a Forge Mini package' }] };
-    const lines = Object.fromEntries(pkg.module.records.filter(r => r.kind === 'dialogue').map(r => [r.parent, r.data?.lines]));
-    const results = pkg.module.records.filter(r => r.kind === 'npc').map(r => {
+    const fail=msg=>({ok:false,results:[],errors:[{path:'package',msg}]});
+    try{boundedJSON(pkg);}catch(e){return fail(e.message);}
+    if(!plain(pkg)||pkg.format!==PACKAGE_FORMAT||pkg.version!==2||!plain(pkg.module)||!Array.isArray(pkg.module.records)||pkg.module.records.length>MAX_PACKAGE_RECORDS)return fail('not a bounded Forge Mini package');
+    const records=pkg.module.records,npcs=records.filter(r=>r?.kind==='npc'),dialogues=records.filter(r=>r?.kind==='dialogue');
+    if(!npcs.length||records.length!==2*npcs.length||dialogues.length!==npcs.length||characters.size+npcs.length>MAX_CHARACTERS)return fail('package must contain matching NPC and dialogue pairs within session limits');
+    if(npcs.some(r=>!plain(r.data)||characters.has(r.id)||catalog.taken.has(r.id))||new Set(npcs.map(r=>r.id)).size!==npcs.length)return fail('existing or duplicate NPC ID');
+    if(dialogues.some(r=>!npcs.some(n=>'npc:'+n.id===r.parent)||!Array.isArray(r.data?.lines))||new Set(dialogues.map(r=>r.parent)).size!==npcs.length)return fail('missing or duplicate ambient dialogue');
+    if([pkg.worn,pkg.engine].some(x=>x!==undefined&&(!plain(x)||Object.keys(x).some(id=>!npcs.some(r=>r.id===id)))))return fail('orphan package metadata');
+    let valid;try{valid=validateContent([...catalog.content,pkg.module]);}catch(e){return fail('invalid content module: '+e.message);}
+    if(!valid.ok)return fail(valid.errors.slice(0,5).join('; '));
+    const lines = Object.fromEntries(dialogues.map(r => [r.parent, r.data?.lines]));
+    const staged=new Map(characters);
+    const results = npcs.map(r => {
       const d = r.data, w = d.wardrobe || {}, col = w.colors || {}, accent = ['scarf', 'sash', 'vest', 'apron', 'poncho'].find(a => col[a]) || 'none';
       const def = { id: r.id, name: d.identity?.name, role: d.identity?.role || 'resident', faction: d.identity?.faction?.replace(/^faction:/, '') || 'none',
         look: { species: d.body?.species || 'human', skin: d.face?.skin, hair: d.face?.hair, hairStyle: d.face?.hairStyle ?? 0, coat: col.coat, coat2: col.coat2, trousers: col.trousers, hat: w.hat || 'none',
           ...(col.hatColor && { hatColor: col.hatColor }), accent, ...(accent !== 'none' && { accentColor: col[accent] }), height: d.body?.height ?? 1.8, build: d.body?.build ?? 1,
           ...Object.fromEntries(['robe', 'tails', 'pouches'].filter(k => w.parts?.[k]).map(k => [k, true])), ...Object.fromEntries(['beard', 'stern'].filter(k => d.face?.[k]).map(k => [k, true])) },
         wardrobe: { ...Object.fromEntries(APPAREL.map(s => [s, 'none'])), ...(pkg.worn?.[r.id] || {}) }, lines: lines['npc:' + r.id] || ['...'] };
-      const c = check(def); if (c.ok) characters.set(def.id, { def, source: pkg.engine?.[r.id]?.source || 'import', metrics: c.metrics });
+      const c = check(def,staged); if (c.ok) staged.set(def.id, { def, source: String(pkg.engine?.[r.id]?.source || 'import').slice(0,128), metrics: c.metrics });
       return { id: r.id, ok: c.ok, errors: c.errors };
     });
-    return { ok: results.every(r => r.ok), results };
+    const ok=results.every(r=>r.ok);if(ok)for(const [id,value] of staged)if(!characters.has(id))characters.set(id,value);
+    return {ok,results};
   }
   ctx.importPackage = importPackage;
 
@@ -106,12 +123,13 @@ export function createForge({ catalog, readText, log = () => {} }) {
   }
   ctx.exportPackage = exportPackage;
 
-  const callTool = async (name, input, scopes) => {
+  const callTool = async (name, input, scopes, request={}) => {
     const t = tools.get(name); if (!t) throw new Error(`no tool ${name}`);
     if (scopes && !scopes.includes(t.scope)) throw new Error(`tool ${name} is outside this scope`);
-    return t.run(input || {});
+    if(request.signal?.aborted)throw new DOMException('Tool cancelled','AbortError');
+    return t.run(toolInput(t.inputSchema,input??{}),request);
   };
-  const toolsFor = scopes => [...tools.values()].filter(t => !scopes || scopes.includes(t.scope)).map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
+  const toolsFor = scopes => [...tools.values()].filter(t => !scopes || scopes.includes(t.scope)).map(({ name, description, inputSchema }) => ({ name, description, inputSchema:{...inputSchema,additionalProperties:false} }));
   Object.assign(ctx, { callTool, toolsFor });
 
   // ---------------------------------------------------------------- core commands

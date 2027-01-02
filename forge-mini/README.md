@@ -115,3 +115,9 @@ Earlier runs on the same instruction, before these changes, made between 0 and 9
 The model's writing is plain: short single names, generic lines, and three
 people called just "pilot". A larger local model should do better with the
 same tool.
+
+### Local-only safety and lifecycle
+
+Serve the repository on a loopback bind (e.g. `python3 -m http.server 8000 --bind 127.0.0.1`). The page and model endpoint accept loopback HTTP(S) origins only, with no credentials, redirects, arbitrary paths, provider keys or automatic downloads. Chat and model discovery have explicit timeouts/cancellation and body limits; a generation is capped at twelve proposals, 39 calls and ten minutes. Export and restart after 64 in-memory characters or 128 distinct procedural looks. Existing IDs are never overwritten; wardrobe changes retain the original proposal ID. Package imports validate the full content module and all matching NPC/dialogue pairs before committing any proposal. The stdio tool server enforces bounded JSON framing, scopes, argument types and one active request, with cancellation.
+
+Forge exports are local proposals, not live game actors or automatically installed content. Browser preview replacement releases only rig-owned cloth, equipment, blade and figure leases, retaining shared immutable templates. The historical ten-person local-model run and its package/image/report are preserved unchanged; automated tests use a scripted double or ordinary local UI, not a claim of a fresh model run or physical-device test.

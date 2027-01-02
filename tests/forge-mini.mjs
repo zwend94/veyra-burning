@@ -66,4 +66,64 @@ const again = await openForge(), imp = await again.callTool('import_package', { 
 ok(imp.ok && imp.results.length === Object.keys(e.result.package.worn).length, 'an exported package imports back and passes');
 const ex = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../forge-mini/examples/squadron-ten.package.json', import.meta.url), 'utf8'));
 ok((await again.callTool('import_package', { package: ex })).results.filter(x => x.ok).length === 10, 'the ten generated squadron characters still pass');
+
+// Local endpoint fail-closed, redirect/credentials/response limits, both
+// chat and model discovery timeouts/cancellation using injected test transport.
+for(const base of ['https://example.invalid','http://127.0.0.1.example.invalid','http://user:pw@localhost:11434','http://localhost:11434/v1','http://localhost:11434/?q=1','file:///tmp/model']){
+  let rejected=false;try{createModelAdapter({base});}catch{rejected=true;}ok(rejected,'refuses non-local/ambiguous endpoint '+base);
+}
+let requestOptions;
+const redirect=createModelAdapter({fetchImpl:async(u,o)=>{requestOptions=o;return {ok:true,redirected:true,url:'https://example.invalid',json:async()=>({})};}});
+threw='';try{await redirect.chat([{role:'user',content:'hello'}]);}catch(e){threw=e.message;}ok(/redirect/i.test(threw)&&requestOptions.redirect==='error'&&requestOptions.credentials==='omit','redirect and credentials refused');
+const tooBig=createModelAdapter({fetchImpl:async()=>({ok:true,json:async()=>({message:{content:'x'.repeat(600000)}})})});
+threw='';try{await tooBig.chat([{role:'user',content:'hello'}]);}catch(e){threw=e.message;}ok(/byte limit/.test(threw),'oversized response rejected');
+let neverCalls=0;const slow=createModelAdapter({timeoutMs:20,fetchImpl:async()=>{neverCalls++;return new Promise(()=>{});}});
+threw='';try{await slow.chat([{role:'user',content:'hello'}]);}catch(e){threw=e.name;}ok(threw==='AbortError'&&(await slow.models()).length===0&&neverCalls===2,'chat and GET model discovery both time out even if test transport ignores signal');
+const aborted=new AbortController();aborted.abort();try{await slow.chat([{role:'user',content:'hello'}],{signal:aborted.signal});}catch{}ok(neverCalls===2,'pre-cancelled model request sends nothing');
+
+// No overwrite or partial import. The canonical content module and authored
+// example remain unchanged; malformed package leaves no partially made NPCs.
+const savedCount=f.characters.size,oldDef=JSON.stringify(f.characters.get(def.id).def);
+r=await f.callTool('character_create',{definition:{...def,name:'Replacement'}});ok(!r.ok&&f.characters.size===savedCount&&JSON.stringify(f.characters.get(def.id).def)===oldDef,'existing session ID cannot be overwritten');
+r=await f.callTool('character_create',{definition:{...def,id:'mara',name:'Fresh Original'}});ok(!r.ok&&f.characters.size===savedCount,'base content ID cannot be overwritten');
+const atomic=await openForge(),broken=structuredClone(e.result.package),ids=broken.module.records.filter(r=>r.kind==='npc').map(r=>r.id);
+broken.worn[ids[1]]={head:coat};
+r=await atomic.callTool('import_package',{package:broken});ok(!r.ok&&atomic.characters.size===0,'failed later wardrobe validation leaves no earlier NPC imports');
+r=await atomic.callTool('import_package',{package:e.result.package});ok(r.ok&&atomic.characters.size===ids.length,'valid package atomically imports every NPC');
+r=await atomic.callTool('import_package',{package:e.result.package});ok(!r.ok&&atomic.characters.size===ids.length,'re-import refuses duplicate IDs without partial mutation');
+for(const input of [{query:'x',limit:41},{query:'x',extra:true},{query:7},{query:'x'.repeat(5000)}]){
+ threw='';try{await f.callTool('asset_search',input);}catch(e){threw=e.message;}ok(!!threw,'MCP tool argument type/key/size/range bound');
+}
+
+// Owned-body cleanup, shared geometry remains live and exact triangle metrics
+// stable across repeated previews/replacements. No broad geometry disposal.
+const {assemble,measure,disposeForgeRig}=await import('../forge-mini/js/assemble.js');
+const clothed={...def,look:{...def.look,robe:true}},a=assemble(clothed,items),b=assemble(clothed,items),metrics=measure(a);
+let shared=0,owned=0;const sharedGeo=a.userData.j.head.children[0].geometry,hip=a.userData.j.hips.children[0].geometry;
+sharedGeo.addEventListener('dispose',()=>shared++);hip.addEventListener('dispose',()=>owned++);
+ok(!!a.userData.cloth&&a.userData.j.head.children[0].geometry===b.userData.j.head.children[0].geometry&&hip!==b.userData.j.hips.children[0].geometry,'shared immutable head and isolated moving cloth');
+disposeForgeRig(a);disposeForgeRig(a);ok(shared===0&&owned===1&&!a.userData.equipment&&JSON.stringify(measure(b))===JSON.stringify(metrics),'idempotent release frees owned cloth/equipment only, shared rig unchanged');
+for(let i=0;i<12;i++){const g=assemble(clothed,items);ok(JSON.stringify(measure(g))===JSON.stringify(metrics),'repeat preview stable geometry '+i);disposeForgeRig(g);}
+disposeForgeRig(b);
+
+// Actual stdio JSON-RPC server boundary, not a mocked tool dispatcher.
+const {spawn}=await import('node:child_process'),{createInterface}=await import('node:readline'),{createServer}=await import('node:http');
+const child=spawn(process.execPath,['forge-mini/mcp-server.mjs','--scope','core,character-designer'],{stdio:['pipe','pipe','pipe']});
+const pending=[],buffer=[];let stderr='';child.stderr.on('data',s=>stderr+=s);createInterface({input:child.stdout}).on('line',line=>{const q=JSON.parse(line),i=pending.findIndex(w=>w.id===q.id);if(i<0)buffer.push(q);else{const w=pending.splice(i,1)[0];clearTimeout(w.t);w.resolve(q);}});
+const wait=id=>new Promise((resolve,reject)=>{const i=buffer.findIndex(q=>q.id===id);if(i>=0)return resolve(buffer.splice(i,1)[0]);const w={id,resolve};w.t=setTimeout(()=>reject(new Error('stdio request timed out '+id+' '+stderr)),15000);pending.push(w);});
+const send=(id,method,params={})=>{child.stdin.write(JSON.stringify({jsonrpc:'2.0',...(id!==undefined&&{id}),method,params})+'\n');return id===undefined?Promise.resolve():wait(id);};
+let server;
+try{
+ ok((await send(1,'initialize',{protocolVersion:'2025-06-18'})).result.serverInfo.name==='forge-mini','actual stdio initialization');
+ ok((await send(2,'tools/list')).result.tools.some(t=>t.name==='character_generate'&&t.inputSchema.additionalProperties===false),'actual stdio lists scoped bounded tools');
+ ok((await send(3,'tools/call',{name:'asset_search',arguments:{query:'x',limit:1000}})).error.code===-32602,'actual stdio refuses malformed tool input');
+ child.stdin.write('x'.repeat(300000)+'\n');ok((await wait(null)).error.code===-32700&&!!(await send(4,'ping')).result,'oversized actual line discarded; framing recovers');
+ ok((await send(5,'tools/call',{name:'character_generate',arguments:{instruction:'one porter',base:'https://example.invalid'}})).error.code===-32602,'actual stdio refuses external model URL');
+ let called;const received=new Promise(r=>called=r);server=createServer((req,res)=>{req.resume();called();});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ const work=send(6,'tools/call',{name:'character_generate',arguments:{instruction:'one porter',base}});
+ await Promise.race([received,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Local fixture request missing')),5000))]);
+ ok((await send(7,'tools/call',{name:'character_list'})).error.code===-32000,'actual stdio rejects overlapping tool request');
+ await send(undefined,'notifications/cancelled',{requestId:6});ok((await work).error.code===-32800&&!!(await send(8,'ping')).result,'actual stdio cancels in-flight local request then remains responsive');
+}finally{server?.closeAllConnections();server?.close();child.stdin.end();child.kill();}
 process.exit(bad ? 1 : 0);
