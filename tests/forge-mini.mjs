@@ -38,10 +38,12 @@ r = await f.callTool('character_create', { definition: { ...def, id: 'test-three
 ok(!r.ok && r.stage === 'set', 'a second person who reads as the same figure is refused');
 r = await f.callTool('character_create', { definition: { ...def, id: 'test-four', name: 'Fourth', wardrobe: { ...def.wardrobe, head: coat } } });
 ok(!r.ok && /worn on coat/.test(r.errors[0].msg), 'an item in the wrong slot is refused');
+r = await f.callTool('character_create', { definition: { ...def, id: 'test-named', name: 'Test Named', look: { ...def.look, species: 'horned', skin: 'deep', hair: 'silver', coat: 'oxblood', coat2: 'bone', trousers: 'charcoal', hatColor: 'rust', accentColor: 'teal' } } });
+ok(r.ok && toLook(f.characters.get('test-named').def).skin === 0x7d5648 && toLook(f.characters.get('test-named').def).coat === 0x6b1f24, 'named colours resolve to the cast palette');
 r = await f.run('/character wardrobe test-vell-aramo head=none'); ok(f.characters.get('test-vell-aramo').def.wardrobe.head === 'none', '/character wardrobe clears a slot');
 
 // Skill loop with a scripted test double speaking Ollama's /api/chat.
-const people = [0, 1, 2].map(i => ({ name: 'Test Person ' + 'ABC'[i], role: 'porter', concept: 'a porter' }));
+const people = [0, 1, 2].map(i => ({ name: 'Test Person ' + 'ABC'[i], role: 'porter', concept: 'a porter', species: ['human', 'horned', 'crested'][i], hat: 'cap', accent: 'scarf', coat: 'teal' }));
 let n = 0; const replies = [{ people }, ...people.map((p, i) => ({ ...def, id: 'test-person-' + 'abc'[i], name: p.name, look: { ...def.look, species: ['human', 'horned', 'crested'][i], coat: ['#aa2222', '#22aa22', '#2222aa'][i] } }))];
 replies.splice(2, 0, { ...replies[2], lines: [] }); // person B first fails validation, then is repaired
 const fakeFetch = async (url, o) => { const body = JSON.parse(o.body); ok(url.endsWith('/api/chat') && body.format && body.options.num_ctx === 4096, 'adapter sends a schema and context size to /api/chat') || 0; return { ok: true, json: async () => ({ message: { content: JSON.stringify(replies[n++]) }, prompt_eval_count: 900, eval_count: 200 }) }; };

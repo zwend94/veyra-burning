@@ -1,14 +1,27 @@
 // Character Designer skill. Loaded on its own by Forge Mini: it adds
 // /character create and /character wardrobe and uses only the tools named in
 // skill.json. The model writes definitions; the game's code checks and builds them.
-import { definitionSchema } from '../../js/schema.js';
+import { definitionSchema, SPECIES, HATS, ACCENTS, CLOTH, APPAREL, colorOf, colorDistance } from '../../js/schema.js';
 
+// One first try and up to two repairs per person.
+export const ATTEMPTS = 3;
 const stripJson = t => { const s = String(t).replace(/^```(?:json)?\s*|\s*```$/g, '').trim(); return JSON.parse(s); };
 const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'person';
 
+const planAsk = (instruction, count) => `Instruction: ${instruction}\nList exactly ${count} different people for this. Give each a new original name, a role, a one-line concept, and a silhouette: species, hat, accent and coat colour. No two people may share the same species, hat and accent.`;
+
 export function planSchema(count) {
   return { type: 'object', additionalProperties: false, required: ['people'], properties: { people: { type: 'array', minItems: count, maxItems: count,
-    items: { type: 'object', additionalProperties: false, required: ['name', 'role', 'concept'], properties: { name: { type: 'string', minLength: 2, maxLength: 40 }, role: { type: 'string', minLength: 2, maxLength: 40 }, concept: { type: 'string', minLength: 4, maxLength: 160 } } } } } };
+    items: { type: 'object', additionalProperties: false, required: ['name', 'role', 'concept', 'species', 'hat', 'accent', 'coat'], properties: { name: { type: 'string', minLength: 2, maxLength: 40 }, role: { type: 'string', minLength: 2, maxLength: 40 }, concept: { type: 'string', minLength: 4, maxLength: 160 },
+      species: { type: 'string', enum: SPECIES }, hat: { type: 'string', enum: HATS }, accent: { type: 'string', enum: ACCENTS }, coat: { type: 'string', enum: Object.keys(CLOTH) } } } } } };
+}
+
+// People in a plan who would be built as the same figure: same species, hat and accent, and the same coat.
+export function planClashes(people, taken = new Set()) {
+  const out = [];
+  people.forEach(p => { if (taken.has(String(p.name).trim().toLowerCase())) out.push(`${p.name} is already a game character's name`); });
+  people.forEach((p, i) => { for (let j = 0; j < i; j++) { const q = people[j]; if (slug(p.name) === slug(q.name)) out.push(`${p.name} has the same name as person ${j + 1}`); else if (p.species === q.species && p.hat === q.hat && (p.accent === q.accent || colorDistance(colorOf('coat', p.coat) || '#000000', colorOf('coat', q.coat) || '#000000') < 40)) out.push(`${p.name} matches ${q.name} (${q.species}, hat ${q.hat}, accent ${q.accent}, coat ${q.coat})`); } });
+  return out;
 }
 
 // One instruction -> count checked characters. Records every model call.
@@ -22,24 +35,48 @@ export async function generate(ctx, instruction, count, { seed = 1, signal, onPr
     try { const v = stripJson(r.text); call.parsed = true; return v; } catch { call.error = 'reply was not JSON'; return null; }
   };
   onProgress({ step: 'plan' });
-  const plan = await ask('plan', [system, { role: 'user', content: `Instruction: ${instruction}\nList exactly ${count} different people for this. Give each a new original name, a role and a one-line concept.` }], planSchema(count), 0);
-  const people = Array.isArray(plan?.people) ? plan.people.slice(0, count) : [];
+  const plan = await ask('plan', [system, { role: 'user', content: planAsk(instruction, count) }], planSchema(count), 0);
+  let people = Array.isArray(plan?.people) ? plan.people.slice(0, count) : [], planMsgs = [system, { role: 'user', content: planAsk(instruction, count) }];
+  // The model sets each person's silhouette in the plan, where it can see all of them at once; clashes go back to it twice at most.
+  for (let k = 0, clashes = planClashes(people, ctx.catalog.taken); clashes.length && k < 2; k++, clashes = planClashes(people, ctx.catalog.taken)) {
+    failures.push({ stage: 'plan-set', msg: clashes.join('; ') });
+    onProgress({ step: 'plan', attempt: k + 1 });
+    planMsgs = [...planMsgs, { role: 'assistant', content: JSON.stringify({ people }) }, { role: 'user', content: 'Some people would look the same:\n' + clashes.join('\n') + '\nGive every person a different species, hat, accent or coat, and send the whole list again.' }];
+    const again = await ask('plan-repair', planMsgs, planSchema(count), 100 + k);
+    if (Array.isArray(again?.people) && again.people.length >= people.length) people = again.people.slice(0, count);
+  }
   if (people.length < count) failures.push({ stage: 'plan', msg: `plan gave ${people.length} of ${count} people` });
   const schema = definitionSchema(ctx.catalog.bySlot, ctx.catalog.factions), brief = ctx.catalog.wardrobeBrief(6);
   for (let i = 0; i < people.length; i++) {
-    const p = people[i], before = made.map(d => `${d.name} (${d.look.species}, coat ${d.look.coat}, ${d.look.hat}, ${d.look.accent})`).join('; ') || 'none yet';
-    const user = `Instruction: ${instruction}\nPerson ${i + 1} of ${people.length}: ${p.name}, ${p.role}. ${p.concept}\nAlready made: ${before}\nWardrobe ids by slot:\n${brief}\nWrite this person's definition. Use id "${slug(p.name)}".`;
+    const p = people[i], before = made.map(d => `${d.name} (${d.look.species}, coats ${d.look.coat} and ${d.look.coat2}, hat ${d.look.hat}, accent ${d.look.accent})`).join('; ') || 'none yet';
+    // An id already in the session gets a number, so a repeated name is caught as a repeat, not saved over the first person.
+    const repeat = made.some(d => slug(d.name) === slug(p.name)) || ctx.catalog.taken.has(String(p.name).trim().toLowerCase()), used = made.map(d => d.name).join(', ');
+    let id = slug(p.name); if (ctx.characters.has(id)) id = `${id}-${i + 1}`;
+    const user = `Instruction: ${instruction}\nPerson ${i + 1} of ${people.length}: ${p.name}, ${p.role}. ${p.concept} Silhouette: ${p.species}, hat ${p.hat}, accent ${p.accent}, coat ${p.coat}.\nAlready made: ${before}\nWorn items you may pick, up to two, by slot:\n${brief}\n${repeat ? `The name ${p.name} is already used. Invent a new original name for this person${used ? `, not ${used}` : ''}.\n` : ''}Write this person's definition. Use id "${id}".`;
+    // The silhouette the plan chose is fixed for this person's definition.
+    const own = structuredClone(schema), L = own.properties.look.properties;
+    // A short list of worn items instead of every slot: the grammar then holds a small model to two.
+    delete own.properties.wardrobe; own.required = own.required.map(k => k === 'wardrobe' ? 'worn' : k);
+    own.properties.worn = { type: 'array', maxItems: 2, items: { type: 'string', enum: Object.values(ctx.catalog.bySlot).flat() } };
+    // When the checks say this person looks like someone else, the repair may change the silhouette too.
+    const loose = structuredClone(own); Object.assign(loose.properties.look.properties, Object.fromEntries(['species', 'hat', 'accent', 'coat'].map(k => [k, schema.properties.look.properties[k]])));
+    for (const k of ['species', 'hat', 'accent', 'coat']) if (L[k].enum.includes(p[k])) L[k] = { type: 'string', enum: [p[k]] };
     let msgs = [system, { role: 'user', content: user }], result = null;
-    for (let attempt = 0; attempt < 2 && !result?.ok; attempt++) {
+    for (let attempt = 0; attempt < ATTEMPTS && !result?.ok; attempt++) {
       onProgress({ step: 'person', index: i + 1, of: people.length, attempt });
-      const def = await ask(attempt ? 'repair' : 'person', msgs, schema, 1 + i * 2 + attempt);
+      const def = await ask(attempt ? 'repair' : 'person', msgs, result?.stage === 'set' ? loose : own, 1 + i * 3 + attempt);
       const call = calls[calls.length - 1];
       if (!def) { failures.push({ stage: 'parse', person: p.name, attempt, msg: call.error }); continue; }
+      if (def.id !== id && ctx.characters.has(def.id)) def.id = id; // never save over someone already made
+      if (Array.isArray(def.worn)) { const w = Object.fromEntries(APPAREL.map(s => [s, 'none'])); for (const it of def.worn) { const slot = ctx.catalog.itemMap[it]?.slot; if (slot && w[slot] === 'none') w[slot] = it; } delete def.worn; def.wardrobe = w; }
       result = await ctx.callTool('character_create', { definition: def, source: `model:${model.info.model}` });
       call.tool = { name: 'character_create', ok: result.ok, stage: result.stage };
       if (!result.ok) {
         failures.push({ stage: result.stage, person: p.name, attempt, errors: result.errors });
-        msgs = [...msgs, { role: 'assistant', content: JSON.stringify(def) }, { role: 'user', content: 'That did not pass the game checks:\n' + result.errors.map(e => `${e.path}: ${e.msg}`).join('\n') + '\nSend the corrected definition.' }];
+        const clash = result.errors.map(e => e.clash && ctx.characters.get(e.clash)?.def).find(Boolean);
+        const names = result.errors.some(e => e.path === 'name') ? `\nInvent a new original name, not one of: ${made.map(d => d.name).join(', ')}.` : '';
+        const hint = names + (clash ? `\nChange the species, hat or accent so this person does not match ${clash.name} (${clash.look.species}, hat ${clash.look.hat}, accent ${clash.look.accent}), or use coat and coat2 colours far from ${clash.look.coat} and ${clash.look.coat2}.` : '');
+        msgs = [...msgs, { role: 'assistant', content: JSON.stringify(def) }, { role: 'user', content: 'That did not pass the game checks:\n' + result.errors.map(e => `${e.path}: ${e.msg}`).join('\n') + hint + '\nSend the corrected definition.' }];
       } else made.push(def);
     }
   }
@@ -51,7 +88,7 @@ export async function generate(ctx, instruction, count, { seed = 1, signal, onPr
       promptTokens: sum('promptTokens'), outputTokens: sum('outputTokens'), largestPrompt: Math.max(0, ...calls.map(c => c.promptTokens || 0)),
       contextShare: model.info.ctx ? +(Math.max(0, ...calls.map(c => (c.promptTokens || 0) + (c.outputTokens || 0))) / model.info.ctx).toFixed(3) : null,
       jsonReplies: `${calls.filter(c => c.parsed).length}/${calls.length}`,
-      toolCallsFirstTry: `${calls.filter(c => c.kind === 'person' && c.tool?.ok).length}/${calls.filter(c => c.kind === 'person').length}`,
+      toolCallsFirstTry: `${calls.filter(c => c.kind === 'person' && c.tool?.ok).length}/${calls.filter(c => c.kind === 'person').length}`, planRepairs: calls.filter(c => c.kind === 'plan-repair').length,
       toolCallsOk: `${toolCalls.filter(c => c.tool.ok).length}/${toolCalls.length}`,
       validationFailures: failures.filter(f => ['fields', 'set', 'build'].includes(f.stage)).length,
       repairs: calls.filter(c => c.kind === 'repair').length, valid: made.length,

@@ -14,7 +14,9 @@ export async function createCatalog(readJson) {
     .map(a => ({ kind: 'model', id: a.id, title: a.title || a.id, family: a.family || '', license: a.license || '', text: [a.id, a.title, a.family, a.use].join(' ').toLowerCase() }));
   const looks = Object.entries(LOOKS).filter(([id, l]) => !l.hero).map(([id, l]) => ({ kind: 'look', id, title: id, species: l.species || 'human', text: [id, l.species || 'human', l.officer && 'officer', l.trooper && 'trooper', l.robe && 'robe', l.hat, l.grunt && 'crowd'].filter(Boolean).join(' ') }));
   const items = Object.values(ITEMS).filter(i => APPAREL.includes(i.slot)).map(i => ({ kind: 'item', id: i.id, title: i.name, slot: i.slot, rarity: i.rarity, text: [i.id, i.name, i.slot, i.desc].join(' ').toLowerCase() }));
-  const bySlot = Object.fromEntries(APPAREL.map(s => [s, items.filter(i => i.slot === s).map(i => i.id)]));
+// Hush pieces belong to the story and its reveal, so background people do not wear them.
+  const story = i => /hush|listener|first_/.test(i.id + ' ' + i.title.toLowerCase());
+  const bySlot = Object.fromEntries(APPAREL.map(s => [s, items.filter(i => i.slot === s && !story(i)).map(i => i.id)]));
   const taken = new Set([...Object.keys(LOOKS), ...models.filter(m => m.family === 'cast').map(m => String(m.title).toLowerCase())].map(s => s.toLowerCase()));
   const content = (await Promise.all(BASE_CONTENT.map(id => readJson(`content/base/${id}.json`).catch(() => null)))).filter(Boolean);
   const records = content.flatMap(m => m.records || []);
@@ -33,6 +35,6 @@ export async function createCatalog(readJson) {
     },
     preset(id) { const l = LOOKS[id]; return l && !l.hero ? fromLook('cast-' + id, l, { name: id, role: 'cast look' }) : null; },
     // Compact wardrobe list for a prompt: "slot: id (name), ..." so a small model sees real choices.
-    wardrobeBrief(perSlot = 6) { return APPAREL.map(s => `${s}: ${items.filter(i => i.slot === s).slice(0, perSlot).map(i => i.id).join(', ')}`).join('\n'); },
+    wardrobeBrief(perSlot = 6) { return APPAREL.map(s => `${s}: ${bySlot[s].slice(0, perSlot).join(', ')}`).join('\n'); },
   };
 }

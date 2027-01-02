@@ -63,3 +63,38 @@ The model writes a flat draft (`js/schema.js`), which is turned into the shared
 character definition of `js/content-character.js` and drawn through its
 `characterToLook`. Worn items have no field in the shared definition yet, so the
 package carries them beside the module under `worn`.
+
+## Measured run (Jan 2, 2027)
+
+One instruction, ten people, on a 4-core cloud computer with no GPU:
+Qwen2.5 1.5B Instruct (Apache 2.0, Q4_K_M GGUF, SHA-256
+`6a1a2eb6…9407e`) served by llama.cpp's Python server with `--api openai`
+and a 4,096-token context. Output is in `examples/` as the package, the report
+and a picture of all ten built with the game code.
+
+> Ten original starfighter squadron people for Veyra: a veteran wing
+> commander, a cocky ex-security pilot, a quiet pilot under suspicion, a
+> nonhuman marksman, a mechanic, an intelligence officer and four more pilots,
+> each different in look and voice
+
+| Measure | Result |
+|---|---|
+| Characters that passed every check | 10 of 10 |
+| Time | 326 s (14 model calls, about 18 s per person) |
+| Tokens | 12,756 prompt, 3,511 output; largest call used 57% of the context |
+| Replies that were valid JSON | 14 of 14 (grammar-constrained) |
+| Tool calls accepted on the first try | 9 of 10; 10 of 11 overall |
+| Validation failures | 1 (a look-alike, fixed by one repair); the plan was sent back twice for repeated silhouettes |
+
+What made the small model reliable, each found by a failed run: named
+colours from the cast palette instead of hex codes; silhouettes (species, hat,
+accent, coat) chosen in the plan, where the model sees all ten at once; height
+and build as listed steps, because decoders do not enforce number ranges; at
+most two worn items as a short list, because a slot map led every person into
+the same full armour set; no `(?:` in schema patterns, which the llama.cpp
+grammar converter rejects; and story-only Hush items left out of the choices.
+Earlier runs on the same instruction made 7, 8, 5, 8 and 8 of 10.
+
+The model's writing is plain: short single names, generic lines, and three
+people called just "pilot". A larger local model should do better with the
+same tool.
