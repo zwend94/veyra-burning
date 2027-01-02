@@ -397,6 +397,7 @@ const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-p
 assert.equal(portalPlan.risk,'targeted');
 for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
 for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
+for(const path of ['js/odessa-workshop.js','tests/odessa-workshop.cjs','tests/odessa-dispatch.cjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves existing conservative workshop acceptance');assert.ok(p.browser.includes('odessa-workshop')&&p.browser.includes('odessa-dispatch-'),path);}
 assert.equal(plan(['js/interiors.js']).risk,'broad');
 for(const path of ['js/quests.js','js/quest-lines.js','tests/quests.cjs','tests/quest-feedback.mjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' retains conservative shared quest scope');assert.ok(p.deterministic.includes('node-')&&p.browser.includes('quest-investigation'),path);}
 

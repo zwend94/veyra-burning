@@ -282,6 +282,10 @@ Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged d
 
 Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Exact hosted and combined native acceptance passed; merged at 112dcd8f and production READY.
 
+## Odessa contact dispatch (#720)
+
+Optional current story1 console reads existing primary journal Brannik/Tamsin and applies the actual shared waypoint, no new mission, save, funding or geometry. Prior fixture failures retained; final exact desktop/touch both passed actual context/stale refusal, initial grant and whole-campaign Continue with modeled ordinary elapsed ticks, original workshop services and lifecycle. [QA](QA_REPORT.md#odessa-contact-dispatch-720--2027-01-02); current mandatory gate and fresh full campaign/hardware remain separate.
+
 ## Odessa's workshop interior, merged PR #556, 2026-12-30
 
 Branch `feature/odessa-workshop-fidelity`. The open repair bay on Halden Terrace (district frame `g`) is rebuilt: brick and steel shell, roof trusses and lamps, a skimmer on a lift, engine stand and hoist, machine wall, long bench and tool wall, parts racks, her corner, holograms, and five counters that open existing services or say a line. `js/odessa-workshop.js` builds it within 110 m and drops it past 150 m; `js/workshop-kit.js` holds parts other places can reuse (`js/workshop.js` is the unrelated customization service). Colliders are data in `js/odessa-bay-data.js`: the ten old footprints are unchanged, fifteen are added against walls. No new GLB, save field or control. Merged at 60d9feca; production READY, actual independent city departure eviction and one remount passed. Physical-device check open. Evidence in [QA](QA_REPORT.md#odessas-workshop-interior--pr-556).

@@ -198,6 +198,7 @@ LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','ph
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
 LIST.push(...['desktop','phone'].map(n=>['market-rise-dispatch-'+n,'market-rise-dispatch.cjs',n,'300']));
 LIST.push(['node-odessa-bay', 'odessa-bay.mjs'], ['odessa-workshop', 'odessa-workshop.cjs'], ['odessa-workshop-phone', 'odessa-workshop.cjs', 'phone']);
+LIST.push(['odessa-dispatch-desktop','odessa-dispatch.cjs','desktop','300'],['odessa-dispatch-touch','odessa-dispatch.cjs','touch','300']);
 LIST.push(['touch-pulse-charge','touch-pulse-charge.cjs']);
 LIST.push(['node-halden-rig-batch','halden-rig-batch.mjs']);
 const softwareRelease=args.includes('--software-release');
