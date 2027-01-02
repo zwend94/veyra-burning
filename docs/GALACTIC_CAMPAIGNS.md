@@ -1,4 +1,4 @@
-**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](CONVERGENCE.md).
+**Current owner directive (January 1):** Liberation of Veyra is the Veyra-centered opening campaign. The Convergence is a separate later campaign. Default Open World preserves released-content access; optional progression sequencing is not a compulsory lock. The earlier five-world design-only/local prerequisites and December 28 first-offer routing are historical. See [owner supersession](OWNER_SUPERSESSION_2027-01-01.md).
 
 # Galactic campaign architecture and implementation briefs
 
@@ -6,10 +6,10 @@
 
 The 2026-12-29 owner directive authorizes dormant conversion of every major existing storyline, with all compatible content preserved. The [conversion ledger](MISSION_CONVERSION_LEDGER.md) owns the machine-readable and human-readable preservation decisions. This document retains the five-world brief and consequence design. See the [expansion architecture](GALACTIC_EXPANSIONS.md) for the new catalogue and release model.
 
-**Current snapshot pointer:** #94 and #91 have merged since the independent audit table below. Their changes add Chandra civic/orbital content, optional decisions and local-to-local callbacks while preserving independent campaigns. Milestones 8 and 9 have merged implementation checkpoints (#103 and #104), with natural gameplay and unfamiliar-player acceptance remaining. The Convergence later shipped as the first offered major campaign, as described above. See [current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
+**Current snapshot pointer:** #94 and #91 have merged since the independent audit table below. Their changes add Chandra civic/orbital content, optional decisions and local-to-local callbacks while preserving independent campaigns. Milestones 8 and 9 have merged implementation checkpoints (#103 and #104), with natural gameplay and unfamiliar-player acceptance remaining. The Convergence later shipped with first-offer guidance under the historical December 28 decision; the current owner policy supersedes that opening order. See [current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
 
 
-**Owner-approved scope, proposed design.** The five-world [decision record](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) permits parallel development and this design now, not production release or Convergence implementation. Existing missions, title strings, branch choices, saved flags, canon and approved reveal rules win over provisional additions. [Galactic worldbook](lore/GALACTIC.md) supplies the institutions, trade relationships and cultural context. [STORY](lore/STORY.md) and [SECRETS](lore/SECRETS.md) govern revelation. No player is required to know another campaign or swear to a faction to play an independent world. Every act must have a public alternative to expensive property, ship or rank gates. The overriding thematic approach is sweeping original space opera with political institutions, intimate recurring characters, layered history and unresolved ancient mysteries. Do not reproduce protected plots, names, designs, dialogue or sound from thematic references.
+**Owner-approved scope, proposed design.** The five-world [decision record](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) permitted parallel development and the original design snapshot, not production release. Later shipped Convergence implementation is documented separately. Existing missions, title strings, branch choices, saved flags, canon and approved reveal rules win over provisional additions. [Galactic worldbook](lore/GALACTIC.md) supplies the institutions, trade relationships and cultural context. [STORY](lore/STORY.md) and [SECRETS](lore/SECRETS.md) govern revelation. No player is required to know another campaign or swear to a faction to play an independent world. Every act must have a public alternative to expensive property, ship or rank gates. The overriding thematic approach is sweeping original space opera with political institutions, intimate recurring characters, layered history and unresolved ancient mysteries. Do not reproduce protected plots, names, designs, dialogue or sound from thematic references.
 
 ## Snapshot and responsibility
 
@@ -23,7 +23,7 @@ Initial design reference: main `efb7078`, updated after #79–82 at `f9e8b50`. T
 | Chandra | #86 merged Votive Capital, Lakecrest, Orchard Rise, nine-stage civic campaign and Parallax Station | #94 proposes site, civic campaign and orbital expansion on its separate draft | Local invitation/access, civic actions and non-member path, all branches and transit/budgets |
 | Habes | #85 merged Glassmere and its four outlying districts, three local charter endings and two orbital docks | Deeper court and regional services, with additional content proposed in #91 | Public access vs noble privileges, local neutral path, all outcomes, transit/budgets |
 | Shared | Format 2, registry for planets/orbits, fleet, commerce, vehicles, save/relationships, bounded asset loader, existing factions; some services remain limited | Consolidate only demonstrated interface gaps, independent planet content, safe access defaults, test all zone lifecycles; coordinate asset pipeline, Zenith and metropolitan workers | No regression to previously approved releases, crossworld save imports/round trips, browser and device evidence |
-| Convergence | This proposed narrative and consequence contract only | **No implementation now**. Revisit after all five planetary stories substantially complete, verified consequence adapters, stable shared systems, owner instruction | Read-only crossworld inputs, distinct durable resolutions, meaningful post-campaign play and full compatibility |
+| Convergence | Existing implemented campaign and historical consequence-contract design | Separate later campaign under current owner order; preserve existing content and verify any revised consequence adapters, travel, and save lifecycle | Read-only crossworld inputs, distinct durable resolutions, meaningful post-campaign play and full compatibility |
 
 ## Campaign 1: Veyra — who gets counted?
 
@@ -100,7 +100,9 @@ Initial design reference: main `efb7078`, updated after #79–82 at `f9e8b50`. T
 
 ## Campaign 6 — The Convergence (design only)
 
-**Gate:** five local stories substantially complete and independent, integrated local adapters demonstrated, stable registered travel and save lifecycle, commercial/core prerequisite work completed to the required acceptance level, and explicit owner authorization to implement. This is a multi-act political campaign, not an engine rewrite, mandatory allegiance system, new Hush cosmology or global invasion scenario. The title is reserved for this sixth overarching campaign; Veyra underground Act III remains **The Gathering**.
+The heading anchor is retained for existing documentation; the original design below is historical, with current shipped implementation and route evidence in [The Convergence](CONVERGENCE.md).
+
+**Historical proposed gate (superseded):** the original design awaited five local stories, adapters, travel/save acceptance and explicit authorization. This is not a current narrative access requirement. Default Open World permits released content; later integration must preserve technical and release acceptance. This is a multi-act political campaign, not an engine rewrite, mandatory allegiance system or new Hush cosmology. Underground Act III remains **The Gathering**.
 
 ### Premise and playable structure
 
