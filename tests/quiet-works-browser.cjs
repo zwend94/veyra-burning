@@ -14,7 +14,7 @@ const evidence=phone?'subjects':'schedule',ingress=phone?'service':'papers';
  const [b,p]=await open({w:phone?844:1280,h:phone?390:720,touch:phone,tap:phone,freePointer:true,init:[init]});
  const wait=()=>p.waitForTimeout(240);
  const press=async loc=>{await loc.waitFor({state:'visible'});await wait();if(phone)await loc.tap();else await loc.click();await p.sim(.2);};
- const boot=async()=>{await press(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();await p.emulateMedia({reducedMotion:'reduce'});await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);};
+ const boot=async()=>{await press(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();await p.emulateMedia({reducedMotion:'reduce'});await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:30000});};
  const act=async()=>{if(phone)await press(p.locator('#touch [data-act="act"]'));else {await p.keyboard.press('KeyE');await p.sim(.2);}await wait();};
  const options=p.locator('.talk button.opt');
  const reveal=async()=>{await p.locator('.talk').waitFor({state:'visible'});for(let i=0;i<8&&!await options.first().isVisible();i++){if(await p.locator('.talk button.next').isVisible())await press(p.locator('.talk button.next:visible'));else await wait();}await options.first().waitFor({state:'visible'});};
