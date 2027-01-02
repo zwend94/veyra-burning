@@ -82,4 +82,11 @@ for(const faction of ['civil','kindling']){const protectedActor=C.spawnTroops('t
 G.prologueActive=true;const historical=C.spawnTroops('trooper','dominion',[{x:0,y:0,z:0}])[0];historical.prologue=true;kill(historical);assert.equal(body(historical),undefined);G.prologueActive=false;C.clearZone();
 for(let i=0;i<30;i++){const q=C.spawnTroops('thug','pirate',[{x:i,y:0,z:0}])[0];const old=Math.random;Math.random=()=>.999;try{q.hit(1e6,player);}finally{Math.random=old;}}
 assert.equal(L.corpseBodies().length,L.MAX_CORPSE_BODIES);assert.equal(G.handles.length,L.MAX_CORPSE_BODIES);C.clearZone();assert.equal(G.handles.length,0);assert.equal(L.corpseBodies().length,0);
+const K=await imp('merchants.js'),Commerce=await imp('commerce.js'),hide=R.def('drainhound_hide');
+assert.equal(hide.acquisition,'corpse loot');assert.equal(hide.value,24);assert.deepEqual(hide.tags,[]);
+assert.equal(K.stockedSomewhere('drainhound_hide'),false);
+const beforeSale=G.credits,receipt=Commerce.sell('grist',{item:'drainhound_hide'},1);
+assert.ok(receipt.ok&&receipt.total>0&&receipt.total<=Math.floor(hide.value*1.15),'normal merchant buys the recovered hide');
+assert.equal(G.credits,beforeSale+receipt.total);assert.equal(R.itemCount('drainhound_hide'),0);
+assert.deepEqual(G.flags.corpseLoot[hkey].drops,[],'ordinary sale never reopens the claimed den');
 console.log('corpse native PASS: actual person/beast death, no auto transfer, full hold/pack, stale action, mission cleanup, stored partial/claimed, native den reentry and no duplicate');
