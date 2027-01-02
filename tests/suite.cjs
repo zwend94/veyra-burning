@@ -150,6 +150,7 @@ LIST.push(['node-starfighter-catalog', 'starfighter-catalog.mjs'], ['starfighter
 LIST.push(...['desktop','phone'].map(profile => ['starfighter-fidelity-' + profile, 'vehicle-visual-fidelity.cjs', profile, '--starfighters', '240']));
 LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehicle-tier-ground-fidelity','vehicle-ground-fidelity.mjs']);
 LIST.push(['node-passenger-shuttle-fidelity','passenger-shuttle-fidelity.mjs'],['passenger-shuttle-desktop','passenger-shuttle-fidelity.cjs','desktop','300'],['passenger-shuttle-phone','passenger-shuttle-fidelity.cjs','phone','300']);
+LIST.push(['node-civil-freighter-fidelity','civil-freighter-fidelity.mjs'],['civil-freighter-desktop','civil-freighter-fidelity.cjs','desktop','300'],['civil-freighter-phone','civil-freighter-fidelity.cjs','phone','300']);
 // Each fixture owns the required preceding class, then buys and boards the named hull.
 const capitalBoardingHulls = [
   'pathfinder', 'aegis', 'ascendant', 'imperium', 'sanctuary', 'ark',
