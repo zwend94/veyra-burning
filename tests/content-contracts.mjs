@@ -24,7 +24,11 @@ const base = readdirSync(new URL('content/base/', root)).filter(f => f.endsWith(
   assert.deepEqual(result.errors, [], 'base modules validate');
   const reg = createContentRegistry(base);
   for (const w of ['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']) assert.ok(reg.has(`planet:${w}`), `planet ${w}`);
-  assert.equal(reg.list('chapter').length, 8, 'Act I has its eight chapters');
+  assert.equal(reg.children('campaign:act-one').length, 8, 'Act I has its eight chapters');
+  assert.ok(reg.children('campaign:the-hush').length >= 2, 'the Hush calling has its chapters');
+  for (const w of ['kharuun', 'chandra', 'habes']) assert.ok(reg.children(`planet:${w}`).some(r => reg.get(r).kind === 'district'), `${w} has named places`);
+  assert.ok(reg.list('item').length > 50 && reg.list('weapon').length > 5, 'items and weapons listed');
+  for (const m of reg.list('mission').filter(r => r.tags?.includes('side-quest'))) assert.ok(m.requires?.every(r => reg.has(r)), `${m.ref} giver`);
   assert.deepEqual(reg.children('campaign:act-one').map(r => reg.get(r).binding.key), [0, 1, 2, 3, 4, 5, 6, 7].map(i => `STORY[${i}]`));
   assert.equal(reg.list('faction').length, 4);
   assert.ok(reg.list('npc').length >= 30, 'named NPCs listed');

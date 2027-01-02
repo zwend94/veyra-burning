@@ -63,16 +63,20 @@ Forge Mini's provisional definition maps onto this one field by field: `name`/`r
 
 ## Base inventory (`content/base/`)
 
-`node tools/content/inventory.mjs` writes four modules from the live source; `--check` exits 1 when they no longer match it. Do not edit them by hand; add authored content in your own module and list it in `content/index.json`.
+`node tools/content/inventory.mjs` writes the base modules from the live source (reading code as text, and importing only the pure data tables named in `DATA_IMPORTS`); `--check` exits 1 when they no longer match it. Do not edit them by hand; add authored content in your own module and list it in `content/index.json`.
 
 | Module | Records |
 |---|---|
 | base-chronology | 1 era, 8 campaigns, Act I's 8 chapters |
+| base-quests | The Hush calling and its 2 chapters, 5 side quests tied to their givers |
 | base-worlds | 5 planets, 5 orbits, 8 Veyra districts, 1 station, 2 sites, 2 capital ships |
+| base-worlds-2 | Habes' 5 districts and 4 Corrowmere places with 3 landmarks, Chandra's 4 Sevenbridge places, Elyndra's 4 sites, Kharuun's 4 work towns |
 | base-factions | 4 factions, 16 ranks |
 | base-people | 36 named NPCs from `missions.js` (each with its look), 7 unworn looks as wardrobe presets |
+| base-people-2 | 40 more: side quest givers, lower Veyra (Footings, Deeps, Silt, Tether Spire) and Chandra's archive and hearing people |
+| base-items | 77 items (consumables, parts, valuables, trade goods, gear), 11 weapons, 12 outfits |
 
-Not yet inventoried: other planets' people and places, buildings and rooms, the Convergence's and the Long Lane's chapters, side quests, items, vehicles and merchants. Each is a new module with its own bindings, added one system at a time.
+Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in scene code, not in a table), Chandra's other towns (their tables hold coordinates without names), buildings and rooms, the Convergence's and the Long Lane's chapters, blade frames (generated from `BLADE_FORMS`), vehicles, ships beyond the two capitals, and merchants. Each is a new module with its own bindings, added one system at a time.
 
 ## Owner panel
 

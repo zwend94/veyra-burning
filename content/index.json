@@ -4,7 +4,11 @@
  "modules": [
   "base/base-chronology.json",
   "base/base-worlds.json",
+  "base/base-worlds-2.json",
   "base/base-factions.json",
-  "base/base-people.json"
+  "base/base-people.json",
+  "base/base-people-2.json",
+  "base/base-items.json",
+  "base/base-quests.json"
  ]
 }
