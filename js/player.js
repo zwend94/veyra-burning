@@ -10,10 +10,11 @@ import { apparentPoint } from './celestial.js';
 import { dockDecision, orbitalFootDeck } from './orbit-facilities.js';
 import { makePerson, animatePerson, disposeHeroBlade, heroLook } from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
-import { createCycler } from './targeting.js';
+import { createCycler, leadTime } from './targeting.js';
+import { FLARES, FLARE_GAP, FLARE_REACH, balanced, cleanPower, feed, nextFace, ratings, faceScale } from './flight-power.js';
 import { inp, down, hit } from './input.js';
 import { VECTOR_REVERSE, VECTOR_FORWARD, vectorLever } from './flight-vector.js';
-import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
+import { bolt, explode, sparks, particle, shake, updateStreaks, streaks, incoming, decoy } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
 import { scare, personOnRay, eachPerson } from './crowd.js';
 import { audio } from './audio.js';
@@ -35,6 +36,7 @@ import { deck } from './capital-frame.js';
 import { commissionedFighter, recoverPilotSortie, startPilotSortie } from './capital-command.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
+const impactForward=V3(); // keep collision direction independent of shared a/b scratch
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
 export const WEAPONS = [
@@ -60,9 +62,12 @@ export function dressHero(look = {}) {
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
   if (G.mode === 'foot') { dmg = soak(stat('dmgTaken', dmg)); if (dmg <= 0) return; }
+  // Collision callers can pass a or b itself. Determine world-space facing
+  // before the camera-space damage indicator mutates either scratch vector.
+  const fromAhead=dir&&G.mode==='fly'&&G.veh?impactForward.copy(F).applyQuaternion(G.veh.q).dot(dir)<0:null;
   if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
   ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
-  if (G.mode === 'fly') { const v = G.veh, hullHit = v.D.resist ?? 1; if (v.shield > 0) { v.shield -= dmg * (v.D.screen ?? 1); audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield / (v.D.screen ?? 1) * hullHit; v.shield = 0; } } else { v.hull -= dmg * hullHit; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
+  if (G.mode === 'fly') { const v = G.veh, hullHit = v.D.resist ?? 1; if (v.shield > 0) { const screen = (v.D.screen ?? 1) * (hasSystems(v) ? faceScale(flightPower().face, fromAhead) : 1); v.shield -= dmg * screen; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield / screen * hullHit; v.shield = 0; } } else { v.hull -= dmg * hullHit; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
   else {
     // The historical duel ends in a witnessed defeat, not a death/retry.
     // Only the authored Malek actor can impose this floor; falls, pirates,
@@ -91,7 +96,7 @@ const own = (v, key, base) => v.owned ? stat(key, base) : base;
 const rack = v => own(v, 'missileCount', v.D.missiles + (v.owned ? G.upgrades.missile * 3 : 0));
 function fitShip(v, fill) {
   for (const [k, key] of [['hull', 'shipHull'], ['shield', 'shipShield']]) { const m = stat(key, 1); if (m !== v.fit[k]) { const f = m / v.fit[k]; v[k] *= f; v[k + 'Max'] *= f; v.fit[k] = m; } }
-  const max = rack(v); if (fill) v.missiles = max; else if (max < v.fit.rack) v.missiles = Math.min(v.missiles, max); v.fit.rack = max;
+  const max = rack(v); if (fill) { v.missiles = max; v.flares = FLARES; } else if (max < v.fit.rack) v.missiles = Math.min(v.missiles, max); v.fit.rack = max;
 }
 let seenLv = 1, watchT = 0;
 export function resetGrowth() { seenLv = rpgState().level; watchT = 0; applyStats(true); }
@@ -121,6 +126,26 @@ function die(ship) {
 }
 // ------------------------------------------------------------ vehicles
 const GUN0 = spec({ guns: [] }).gun;
+// ------------------------------------------------------------ power, shield facing and flares
+const NEUTRAL = ratings(balanced());
+const hasSystems = v => !!v && !v.car && !!v.D.space && v.shieldMax > 0 && !G.prologueActive;
+export const flightPower = () => cleanPower(G.flags.flightPower);
+export function flightSystem(id) {
+  const v = G.veh; if (G.mode !== 'fly' || !hasSystems(v) || !P.alive) return;
+  if (id === 'flare') return flare(v);
+  const now = flightPower();
+  G.flags.flightPower = id === 'balance' ? { ...balanced(), face: now.face } : id === 'face' ? { ...now, face: nextFace(now.face) } : feed(now, id);
+  audio.sfx('ui');
+}
+function flare(v) {
+  if (v.flares <= 0 || G.time < (v.flareAt ?? 0)) return audio.sfx('empty');
+  v.flares--; v.flareAt = G.time + FLARE_GAP;
+  const broke = decoy(P, FLARE_REACH);
+  a.copy(F).applyQuaternion(v.q).multiplyScalar(-v.D.r).add(v.pos); // thrown out astern, clear of the pilot's view
+  for (let i = 0; i < 16; i++) particle(a.x, a.y, a.z, rand(-30, 30), rand(-30, 30), rand(-30, 30), 0xffd27a, .8, .9); audio.sfx('missile', { vol: .35, pitch: 1.6 });
+  if (broke) ui.toast('Missile lock broken', 'good');
+}
+export const flightState = () => G.mode === 'fly' && P.alive && hasSystems(G.veh) ? { power: flightPower(), flares: G.veh.flares, missile: incoming(P) } : null;
 // custom: { spec, model } lets a registered transport model fly on an existing hull's handling (transport-runtime.js)
 export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, custom = null) {
   const fitted = owned && !car && fitOf(G, type), base = car ? carSpec(car.model) : spec(VEH[type], fitted), D = { ...TUNING, ...base, ...custom?.spec }, u = G.upgrades, g = new THREE.Group();
@@ -128,7 +153,7 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, cus
   const inner=car?buildCar(car.model,car.color):custom?custom.model:buildShip(type,visualLook);g.add(inner);
   if (fitted) setHoldBonus(D.hold);
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
-  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, visualLook, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
+  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, visualLook, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, flares: FLARES, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
   for (const e of D.engines) { const f = new THREE.Mesh(plumeGeometry, plumeFor(plumeColor(type, fitted?.mods?.engine))); f.onBeforeRender = tickPlume; f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
   if (owned && !car && !custom && D.space) { v.lights = beacons(anchors(inner.userData.lit.geometry)); inner.add(v.lights); }
@@ -202,7 +227,7 @@ export function setShip(type) {
   const o = myShip(); G.ship = type; grantShip(G, type, VEH); if (!o) return;
   const flying = G.veh === o, yaw = new THREE.Euler().setFromQuaternion(o.q, 'YXZ').y, p = o.pos.clone(); if (o.parked) p.y += VEH[type].rest - o.D.rest; const n = makeVehicle(type, o.zone, p, yaw, true); n.vel.copy(o.vel); n.thr = o.thr; n.parked = o.parked; removeVehicle(o); if (flying) { G.veh = n; }
 }
-export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.shield = v.shieldMax; v.missiles = rack(v); } }
+export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.shield = v.shieldMax; v.missiles = rack(v); v.flares = FLARES; } }
 
 let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
@@ -289,7 +314,7 @@ export function updateCockpit(dt, s) {
 function setCockpit(on) { cockpitOn = on; if (on && G.veh) dash.userData.fit(G.veh.type); dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight
 export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y * .16, -1).normalize().applyQuaternion(G.veh.q); }
-export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }
+export function leadPoint(t, out) { const v = G.veh; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, leadTime(a.copy(t.pos).sub(v.pos), t.vel, (v.D.gun || GUN0).speed)); return out; }
 function fly(dt) {
   // on touch the slider sets the throttle and it stays there; until the slider is used, steering eases the throttle to cruise
   const v = G.veh, D = v.D, space = !!orbitFor(G.zone), k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
@@ -305,15 +330,20 @@ function fly(dt) {
   if (inp.touch && inp.y) v.hand = 1;
   if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = vector ? vectorLever(inp.thr) : inp.thr; }
   else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); }
+  const fitted = hasSystems(v);
+  if (fitted) {
+    for (const [key, id] of [['w1', 'eng'], ['w2', 'wpn'], ['w3', 'shd'], ['w4', 'balance'], ['face', 'face'], ['charge', 'flare']]) if (hit(key)) flightSystem(id);
+  }
+  const m = fitted ? ratings(flightPower()) : NEUTRAL;
   const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy && !vector;
   if (boosting) {
     v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5);
     if (v.boost <= 0) v.bl = 2;
   } else {
-    v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / D.charge);
+    v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / D.charge * m.charge);
   }
   if (boosting && v.thr < .5 && !v.hand) v.thr = .5;
-  const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
+  const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin * m.speed, target = (boosting ? D.boost : D.max * v.thr) * em;
   const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space && !vector ? inp.x : 0;
   const touchVector = vector && inp.touch, yawIn = touchVector ? clamp(inp.lx / Math.max(.016, dt * 1.9), -1, 1)
     : clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
@@ -337,9 +367,9 @@ function fly(dt) {
   a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target);
   a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
   if (vector) a.addScaledVector(b.copy(X).applyQuaternion(v.q), (touchVector ? inp.tx : inp.x) * D.max * em * .34);
-  v.vel.lerp(a, 1 - Math.exp(-D.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
+  v.vel.lerp(a, 1 - Math.exp(-D.accel * m.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
   const h = pushOut(v.pos, D.r * .55) || deck.pushOut(v.pos, D.r * .55) || (space && G.armada?.pushOut(v.pos, D.r * .55));
-  if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = Math.min(42, (into - 12) * .42) * D.ram; if (!(G.time - (P.lastBump ?? -9) < .8)) { P.lastBump = G.time; P.hit(dm, null, a.copy(h.n).negate()); } sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
+  if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = Math.min(42, (into - 12) * .42) * D.ram; if (!(G.time - (P.lastBump ?? -9) < .8)) { P.lastBump = G.time; P.hit(dm, null, a.copy(h.n)); } sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
   if (!P.alive) return;
@@ -349,15 +379,15 @@ function fly(dt) {
   if (!space && G.zone === 'city' && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
   // traffic knocks
   const car = !space && G.zone === 'city' && carAt(v.pos, D.r * .5);
-  if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a).negate()); audio.sfx('hit'); if (!P.alive) return; }
+  if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a)); audio.sfx('hit'); if (!P.alive) return; }
   v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank - (v.roll > 0 ? v.rs * 6.2832 * (1 - v.roll * v.roll * (3 - 2 * v.roll)) : 0)); sync(v);
   if (v.lights) v.lights.visible = !cockpitOn;
   const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
   audio.engine(true, clamp(sp / D.boost, .08, 1), v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (P.since > 9 && v.hull < v.hullMax * (D.patch || .5)) v.hull = Math.min(v.hullMax * (D.patch || .5), v.hull + D.mend * dt); // field patch, up to half
-  if (P.since > D.delay) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * own(v, 'shipRegen', D.regen || .11) * dt);
+  if (P.since > D.delay) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * own(v, 'shipRegen', D.regen || .11) * m.regen * dt);
   // guns
-  v.cd -= dt; v.mr += dt; if (v.mr > D.reload && v.missiles < rack(v)) { v.missiles++; v.mr = 0; } v.heat = Math.max(0, v.heat - dt * D.cool); if (v.over && v.heat < .35) v.over = false;
+  v.cd -= dt; v.mr += dt; if (v.mr > D.reload && v.missiles < rack(v)) { v.missiles++; v.mr = 0; } v.heat = Math.max(0, v.heat - dt * D.cool * m.cool); if (v.over && v.heat < .35) v.over = false;
   if (down('fire') && D.guns.length && v.cd <= 0 && !v.over && !busy) {
     const g = D.gun || GUN0; v.cd = g.cd; v.heat += own(v, 'shipHeat', g.heat * D.heatMul); if (v.heat >= 1) { v.over = true; audio.sfx('empty'); } const n = g.n; aimDir(d); const t = G.target; if (t?.alive && hostile(t, P)) { leadPoint(t, c).sub(v.pos).normalize(); if (c.dot(d) > .988) d.copy(c); }
     for (let i = 0; i < n; i++) { const gp = D.guns[v.gi++ % D.guns.length]; a.set(...gp).applyQuaternion(v.q).add(v.pos); b.copy(v.pos).addScaledVector(d, 700).sub(a).normalize(); if (g.spread) { b.x += rand(-g.spread, g.spread); b.y += rand(-g.spread, g.spread); b.z += rand(-g.spread, g.spread); b.normalize(); } bolt(a, b, g.speed, { dmg: own(v, 'shipLaserDmg', 11 * (1 + .3 * u.laser) * g.dmg * D.power), own: P, fac: 'player', col: g.col || COL.player, w: g.w, len: g.len, life: g.life }); } audio.sfx('laser', { vol: .55, pitch: g.pitch });

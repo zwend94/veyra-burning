@@ -90,6 +90,11 @@ Sense, Long Second, Mind Sway, Quiet Shell, Mend, Pacify, Crush and Chain Arc ar
 | R or Tab | Target |
 | V | Cockpit view |
 | X | Flip |
+| 1, 2, 3 | Move a power pip to engines, weapons or shields (spacecraft) |
+| 4 | Even power |
+| T | Turn the shield screen forward, aft or even |
+| G | Flares, to break a missile lock |
+| Power strip (touch) | Tap ENG, WPN, SHD, the screen facing or Flares |
 | E | Land, dock or exit |
 | J | Skip drive (in orbit) |
 

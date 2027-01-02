@@ -18,7 +18,7 @@ const chapter = [
   ['The Long Drain', 310, 'Read the Hand and Choir ledgers in your chosen order and trace the scrip.'],
   ['Ledger of the Low', 320, 'Walk the pump survey and decide whether Sprat comes along.'],
   ['A Seat at the Table', 350, 'Bring the claims to Lusk and make one workable agreement.'],
-  ['The Quiet Works', 470, 'Infiltrate the Annex by its service wing, by papers or by force.'],
+  ['The Quiet Works', 470, 'Investigate the Quiet Works Annex by its service aisle, signed papers or the guarded intake; choose one record to take to Archivist Venn.'],
   ['Archivist Venn', 410, 'Find out what Venn calls consent, then choose her fate.'],
   ['Hear the Door', 490, 'Reach the real Listener echo and learn what Hessel can translate.'],
   ['Ground Truth', 540, 'Break the cordon around the Footings pillar and decide who keeps it.'],
@@ -118,13 +118,13 @@ export function createVeyraUnderground(H) {
         slots: ['guard1', 'guard2', 'guard3'], skip: () => U().ingress !== 'fight', complete: () => G.api.clearHeat(),
       }),
       use('Hear Dannet’s intake recording from the files', ann('files'), 'Play the intake slip', s => {
-        converse([['Dannet Rove', 'They asked what I heard, not what I knew. The room went on listening after they had gone. I heard more than one person breathe.', 'They’re alive.']], () => { s.done = true; });
+        converse([['Dannet Rove', 'They asked what I heard, not what I knew. The room went on listening after they had gone. I heard more than one person breathe, but I could not see who else was there.', 'We need a record that can answer that.']], () => { s.done = true; });
       }),
       decide('Choose which evidence leaves the Annex', ann('files'), 'Quiet Works files',
-        'There are three files that would matter. There is time and room to take one while the lamps are on this cycle.', U, 'evidence', () => [
-          choice('schedule', 'Take the damper schedule', 'Shows when it runs', [['kindling', 4]], 0, null, 'Quiet Works: retain the damper schedule as evidence of its operation.'),
-          choice('subjects', 'Take the subjects’ list', 'Names, to be kept safe', [['traders', 4]], 3, null, 'Quiet Works: retain the list privately; its presence is evidence, not consent to publish.'),
-          choice('staff', 'Take the staff roster', 'Leverage with the office', [['syndicate', 4]], -3, null, 'Quiet Works: retain the signed staff roster; responsibility still needs testimony.'),
+        'Three records are open on the intake shelf; there is time to copy only one during this lamp cycle. The schedule is a clock, the subject list names people, and the staff roster records offices and signatures. Each answers a different question. None proves who consented or who returned home.', U, 'evidence', () => [
+          choice('schedule', 'Take the damper schedule', 'Operating times; no occupant identities', [['kindling', 4]], 0, null, 'Quiet Works: retain the damper schedule as evidence of its operation.'),
+          choice('subjects', 'Take the subjects’ list', 'Private names; not consent to disclose', [['traders', 4]], 3, null, 'Quiet Works: retain the list privately; its presence is evidence, not consent to publish.'),
+          choice('staff', 'Take the staff roster', 'Signed offices; testimony still required', [['syndicate', 4]], -3, null, 'Quiet Works: retain the signed staff roster; responsibility still needs testimony.'),
         ]),
     ],
     6: () => [
@@ -132,7 +132,7 @@ export function createVeyraUnderground(H) {
       use('Hear the archivist’s account in the reading room', ann('venn'), 'Speak to Maren Venn', s => {
         converse([
           ['Maren Venn', say('venn-evidence'), 'What if the choice was a room or the street?'],
-          ['Maren Venn', 'Then I should have recorded that choice. I recorded the signature. The reports do not have a field for the street.', 'They will now.'],
+          ['Maren Venn', say('venn-followup'), 'The record must leave room for a witness.'],
         ], () => { s.done = true; });
       }),
       decide('Decide whether Venn leaves the Annex', ann('venn'), 'Maren Venn',
