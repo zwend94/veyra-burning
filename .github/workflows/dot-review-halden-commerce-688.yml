@@ -28,7 +28,7 @@ jobs:
           test "$(git rev-parse HEAD^{tree})" = "a8343e89394fbef90144decf6b28ea03f19f81b6"
           test "$(git rev-parse HEAD:js/odessa-workshop.js)" = "ab849fa2c5114031e5f6e735563840b5bd6cdbac"
           test "$(git rev-parse HEAD:tests/odessa-dispatch.cjs)" = "04083f0379d46dfd4873823b127602e7263e97fb"
-          node --experimental-default-type=module --check js/odessa-workshop.js
+          node --check js/odessa-workshop.js
           node --check tests/odessa-dispatch.cjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
@@ -36,14 +36,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
       - name: Install pinned browser test dependency
+        id: install
         env:
           CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          if [ "$CACHE_HIT" = true ]; then
-            ./node_modules/.bin/playwright install-deps chromium
-          else
-            ./node_modules/.bin/playwright install --with-deps chromium
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
           fi
       - name: Verify ordinary visible dispatch and Continue
         run: |
@@ -53,7 +54,7 @@ jobs:
           node tests/odessa-dispatch.cjs "${flags[@]}" 2>&1 | tee odessa-dispatch.log
           git diff --exit-code -- tests/baseline.json
       - name: Existing workshop services and lifecycle
-        if: always()
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           set -o pipefail
           flags=()
