@@ -1,0 +1,38 @@
+name: Review authentic story2 to first Deke objective
+on:
+  push:
+    branches: [dot/review-natural-story3]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b9b87938c493b72a3a2d1fd6bd13637c41ba0fcc
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: git log -1 --format='%H %T' && node --check tests/act1-full.cjs
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: natural-liberation-continuation
+          path: /tmp/authentic-story2
+          run-id: 53254057948
+          github-token: ${{ github.token }}
+      - run: echo '94a1fab7a7e90302ec6bb329502dd74cce3b0e124b4e355e3d78790ca382a568  /tmp/authentic-story2/act1-continuation.json' | sha256sum -c -
+      - run: node tests/act1-full.cjs 600
+        env:
+          VB_ACT1_STOP: '3'
+          VB_ACT1_RESUME: /tmp/authentic-story2/act1-continuation.json
+          VB_LIBERATION_NEXT: '1'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: natural-story3-desktop
+          path: tests/shots/
