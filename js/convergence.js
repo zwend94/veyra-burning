@@ -1,4 +1,4 @@
-// The Convergence: the first major campaign, eight chapters across five worlds (docs/CONVERGENCE.md).
+// The Convergence: the later campaign, eight chapters across five worlds (docs/CONVERGENCE.md).
 // Chapters are ordinary roaming jobs. What anybody says is in convergence-script.js, the record in convergence-state.js.
 import * as THREE from 'three';
 import { G, V3 } from './core.js';
@@ -307,15 +307,23 @@ export function createConvergence(H) {
   })]));
 
   // ---------------------------------------------------------------- offers
-  const open = () => C.openKinds(G.flags, G.story), begin = kind => startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
+  const open = () => C.openKinds(G.flags, G.story);
+  const begin = kind => {
+    if (!open().includes(kind)) return false;
+    const started = startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
+    // Only an accepted ordinary offer starts guidance; save after the marker
+    // so an accepted chapter's exact checkpoint survives Continue.
+    if (started && C.lead(G.flags)) save();
+    return started;
+  };
   const where = k => (WORLD[k] ? `${WORLD[k]}. ${T.TITLE[k][2]}` : T.TITLE[k][2]);
   const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? `${l.length > 2 ? 'Three' : 'Two'} worlds left to investigate before the rescue. Choose any order; local campaigns remain open.` : T.TITLE[l[0]][2], [
     ...l.map(k => ({ t: T.TITLE[k][0], note: where(k), f: later(() => begin(k)) })), { t: 'Later. Odessa keeps the file', f: later() }]); };
   const showLeads = () => speak(C.leads(G.flags).map(l => [l.who, l.line, l.reply]));
   let calm = 0, asked = '';
-  // Between chapters the campaign still says where it is waiting, for a player it came first for
+  // Between chapters, continue guidance for a player who actually chose it.
   const waiting = () => {
-    if (!H.free() || !C.guides(G.flags) || G.prologueActive || C.KINDS.includes(running())) return null;
+    if (!H.free() || !C.guides(G.flags, running()) || G.prologueActive || C.KINDS.includes(running())) return null;
     const l = open(); if (!l.length) return null;
     const n = C.readConvergence(G.flags).done.length;
     return { title: 'The Convergence', text: !n ? 'Talk to Odessa at her Halden workshop' : l.length > 1 ? 'Choose the next world with Odessa' : `Ask Odessa about “${T.TITLE[l[0]][0]}”`, sub: running() ? 'After your current job' : route('city') || (n ? undefined : 'Or see Brannik at the Broken Compass, or go anywhere you like'), marker: () => way('city', npcMark('odessa').pos, 'Odessa') };
@@ -324,7 +332,7 @@ export function createConvergence(H) {
     // Chapters Odessa would offer now, and those finished: read-only, for the journal and the map
     offers: () => (G.prologueActive ? [] : open().filter(k => k !== running()).map(k => ({ kind: k, title: T.TITLE[k][0], act: T.TITLE[k][1], hint: T.TITLE[k][2] }))),
     finished: () => C.readConvergence(G.flags).done.filter(k => T.TITLE[k]).map(k => ({ kind: k, title: T.TITLE[k][0], act: T.TITLE[k][1] })),
-    guides: () => C.guides(G.flags), unheard: () => C.guides(G.flags) && !C.readConvergence(G.flags).heard,
+    guides: () => C.guides(G.flags, running()), unheard: () => C.guides(G.flags, running()) && !C.readConvergence(G.flags).heard,
     // Dropped at the job board, a chapter keeps its place
     setAside(kind, i) { asked = C.readConvergence(G.flags).done.length; return C.setAside(G.flags, kind, i); },
     lead: () => C.lead(G.flags), waiting, spent: kind => C.KINDS.includes(kind) && !open().includes(kind),
@@ -339,7 +347,7 @@ export function createConvergence(H) {
     // Odessa's one call, and after each chapter one question about where to go next, on whatever world the player is
     update(dt, quiet) {
       const s = C.readConvergence(G.flags), n = s.done.length;
-      if (quiet || running() || uiOpen() || G.prologueActive || !G.player?.alive || !open().length) { calm = 0; return; }
+      if (quiet || running() || uiOpen() || G.prologueActive || !G.player?.alive || !open().length || !C.hasProgress(G.flags, running())) { calm = 0; return; }
       if ((calm += dt) < (n ? 4 : 9)) return;
       calm = 0;
       if (!n) { if (!s.heard && G.zone === 'city' && G.mode === 'foot') { C.hear(G.flags); ui.banner('The Convergence', 'Odessa has a harder one', 'narrative'); G.api.radio(...T.CALL); save(); } return; }
