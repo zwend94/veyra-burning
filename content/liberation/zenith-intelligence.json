@@ -1,0 +1,29 @@
+{
+ "format": 1,
+ "id": "liberation-zenith-intelligence",
+ "version": "1.0.0",
+ "title": "Liberation Zenith intelligence",
+ "records": [
+  {
+   "kind": "mission",
+   "id": "road-zenith-clearance",
+   "sourceId": "road_zenith_clearance",
+   "name": "A Clearance That Never Was",
+   "binding": {
+    "source": "js/zenith-intelligence.js",
+    "key": "ZENITH_INTEL_KIND"
+   },
+   "requires": [
+    "npc:moth"
+   ],
+   "tags": [
+    "side-quest",
+    "liberation-act-two"
+   ],
+   "data": {
+    "campaignRole": "liberation-act-two",
+    "optional": true
+   }
+  }
+ ]
+}

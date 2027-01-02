@@ -18,7 +18,7 @@ const pick = re => { const o = menu.find(q => re.test(q.t)); assert.ok(o, `optio
 
 for (const bad of [undefined, null, 5, [], 'x', { way: 'magic', kept: {}, end: 7 }]) { G.flags = { road: bad }; assert.deepEqual(O.road(), { heard: false, way: null, got: false, kept: null, end: null }); }
 fresh(); assert.ok(O.open()); G.joined = false; assert.ok(!O.open()); G.joined = true; G.story = 1; assert.ok(!O.open());
-fresh(); assert.equal(arc.services('ngozi', false).length, 1); assert.equal(arc.services('moth', false).length, 0);
+fresh(); assert.equal(arc.services('ngozi', false).length, 1); assert.deepEqual(arc.services('moth', false).map(o=>o.t),['Ask about the Zenith clearance'],'only the newly registered intelligence option; Water Under Seal still begins with Ngozi');
 
 assert.equal(O.ambush({ way: 'papers', kept: 'room' }), 0); assert.ok(O.ambush({ way: 'papers', kept: 'aboard' }) > 0, 'a crate left on the pad draws a crowd even with good papers');
 assert.ok(O.ambush({ way: 'fee', kept: 'aboard' }) > O.ambush({ way: 'fee', kept: 'grist' }));

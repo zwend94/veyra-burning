@@ -93,12 +93,21 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
     merchant: new Set(inventory.nativeMerchants.map(r => r.id)),
   };
   assert.equal(recovered.length, 347, 'all prior recovery records remain represented');
-  assert.equal(all.size, 623, 'the explicitly added hide is the one new base registry ref');
-  assert.equal([...all.keys()].filter(ref=>ref!=='item:drainhound-hide').length,622,'all prior base and recovery refs remain represented');
+  assert.equal(all.size, 624, 'the explicitly declared clearance and hide are the two new registry refs');
+  assert.equal([...all.keys()].filter(ref=>ref!=='item:drainhound-hide'&&ref!=='mission:road-zenith-clearance').length,622,'all prior base and recovery refs remain represented');
   const hide=all.get('item:drainhound-hide');
   assert.ok(hide,'the corpse-only item is registered');
   assert.deepEqual(hide.binding,{source:'js/catalog.js',key:'PARTS.drainhound_hide'});
   assert.deepEqual(hide.data,{category:'part',acquisition:'corpse loot'});
+  const clearance=all.get('mission:road-zenith-clearance');
+  assert.ok(clearance,'the actual optional Zenith clearance provider is registered');
+  assert.equal(clearance.sourceId,'road_zenith_clearance');
+  assert.equal(clearance.name,'A Clearance That Never Was');
+  assert.deepEqual(clearance.binding,{source:'js/zenith-intelligence.js',key:'ZENITH_INTEL_KIND'});
+  assert.deepEqual(clearance.requires,['npc:moth']);assert.equal(all.get('npc:moth').name,'Moth');
+  assert.equal(clearance.gate,undefined,'declarative mission has no runtime progression gate');
+  assert.deepEqual(clearance.data,{campaignRole:'liberation-act-two',optional:true});
+  assert.ok(read(clearance.binding.source).includes("ZENITH_INTEL_KIND='road_zenith_clearance'"));
   for (const r of recovered) {
     assert.ok(r.binding, `${r.ref} has source-reference evidence`);
     assert.ok(members[r.kind].has(r.sourceId), `${r.ref} exact source id is a member of the canonical historical registry`);
