@@ -1,5 +1,5 @@
 # Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - exact asset quality MCP SDK
+name: Review only - exact mission source MCP SDK
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -12,14 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4b5a1ced8a41a08fc2c77540990133c0b5bed748
+          ref: 2152751e55a19986a801ee00963bbd99ff2c82d3
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Exact local SDK check
         run: |
-          test "$(git rev-parse HEAD)" = "4b5a1ced8a41a08fc2c77540990133c0b5bed748"
+          test "$(git rev-parse HEAD)" = "2152751e55a19986a801ee00963bbd99ff2c82d3"
           git rev-parse HEAD^{tree}
           cd tools/development-mcp
           timeout 180s npm ci --ignore-scripts
