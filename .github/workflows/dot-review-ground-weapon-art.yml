@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5b481c8266e91b985ca4db6ed9d0f71978394f1b
+          ref: 419b7768ff50e80e03e2389eaf54620b0c76d64c
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5b481c8266e91b985ca4db6ed9d0f71978394f1b
+          ref: 419b7768ff50e80e03e2389eaf54620b0c76d64c
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
