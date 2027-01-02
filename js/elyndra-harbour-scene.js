@@ -2,14 +2,16 @@
 // walls, arcaded loggias facing one promenade, copper-green vaults and a
 // lantern dome that can be steered for from the water. Original forms built
 // from the shared Kit; the walls that are drawn are the walls that collide.
-import {THREE,Kit} from './core.js';
+import {THREE,Kit,G} from './core.js';
+import {addDisplay} from './live-displays.js';
+import {HARBOUR_HEAT_DISPLAY,harbourHeatPage} from './elyndra-harbour-display.js';
 import {HARBOUR,QUAY,ROOMS,PROMENADE_Z,BEACONS,VENTS,REEF_FRAMES,CARGO,doorOf} from './elyndra-harbour-data.js';
 import {groundHeight} from './elyndra-data.js';
 const C={lime:0xddd3bd,shade:0xb9ad97,basalt:0x6f6367,dark:0x454049,copper:0x4f8a79,verdigris:0x6fae97,rust:0x9c5a3c,amber:0xf4b267,wood:0x80603f,cloth:0xb4533f,linen:0xe7dcc2,glass:0x86b9b6,sky:0xbfe0dc,floor:0xc9bda3,slate:0x8d8a8c,plank:0x9c7a54,green:0x5d8a5c,paper:0xefe6cc,brass:0xc7a15e};
 const F={flat:true};
 
 // One canvas holds every sign, so the harbour's lettering costs one draw.
-const SIGNS=[...Object.values(ROOMS).map(r=>r.sign),'PUBLIC FERRY','EMBERSTRAND HARBOUR','REEF NURSERY'];
+const SIGNS=[...Object.values(ROOMS).map(r=>r.sign),'PUBLIC FERRY','EMBERSTRAND HARBOUR','REEF NURSERY','VENT SURVEY · READINGS AT BENCH'];
 function signAtlas(){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*SIGNS.length;
  const c=canvas.getContext('2d');
@@ -27,9 +29,12 @@ function signMesh(owned){
  };
  // Signboards hang under each loggia lintel, clear of heads and the canopy.
  Object.values(ROOMS).forEach((r,i)=>{const [x,z]=doorOf(r);quad(i,x,HARBOUR.y+3.04,z+r.face*2.6,4.8,.6,0,r.face);});
- quad(n-2,QUAY.x0+.52,HARBOUR.y+4.45,PROMENADE_Z-3,8,1,-1,0);quad(n-2,QUAY.x0+.88,HARBOUR.y+4.45,PROMENADE_Z-3,8,1,1,0);
- for(const s of [-1,1])quad(n-3,QUAY.x1-.25+s*.2,HARBOUR.y+3.05,PROMENADE_Z,4.6,.55,s,0);
- quad(n-1,REEF_FRAMES[1].at[0]+2.08,HARBOUR.y+2.05,REEF_FRAMES[1].at[2]-2.6,2.6,.45,-1,0);
+ quad(SIGNS.indexOf('EMBERSTRAND HARBOUR'),QUAY.x0+.52,HARBOUR.y+4.45,PROMENADE_Z-3,8,1,-1,0);quad(SIGNS.indexOf('EMBERSTRAND HARBOUR'),QUAY.x0+.88,HARBOUR.y+4.45,PROMENADE_Z-3,8,1,1,0);
+ for(const s of [-1,1])quad(SIGNS.indexOf('PUBLIC FERRY'),QUAY.x1-.25+s*.2,HARBOUR.y+3.05,PROMENADE_Z,4.6,.55,s,0);
+ quad(SIGNS.indexOf('REEF NURSERY'),REEF_FRAMES[1].at[0]+2.08,HARBOUR.y+2.05,REEF_FRAMES[1].at[2]-2.6,2.6,.45,-1,0);
+ // Truthful standby label shares this existing sign atlas and is covered only
+ // by the slightly-forward live screen when its shared atlas cell is active.
+ quad(SIGNS.indexOf('VENT SURVEY · READINGS AT BENCH'),ROOMS.station.x,HARBOUR.y+3,ROOMS.station.z-6.345,8.2,.72,0,1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeBoundingSphere();
  const m=new THREE.Mesh(g,mat);m.name='Emberstrand painted signs';return m;
 }
@@ -176,8 +181,15 @@ export function buildHarbour(mineral,boxes,owned){
   box(x,Y+.52,z-4.9,8,1.04,1.3,C.basalt);k.box(x,Y+1.1,z-4.9,8.2,.12,1.5,C.lime,F);
   panels(x,z-4.23,8,7);
   for(let i=0;i<9;i++){const vx=x-3.4+i*.85;k.cyl(vx,Y+1.4+(i%3)*.06,z-4.9,.12,.17,.5+(i%3)*.12,i%2?C.glass:C.verdigris,{seg:7,flat:true});k.cyl(vx,Y+1.72+(i%3)*.12,z-4.9,.06,.06,.14,C.brass,{seg:6,flat:true});}
+  // Preserve the actual wall chassis; replace fabricated bars with a fitted
+  // brass/copper frame and shared, read-only atlas showing real observations.
   k.box(x,Y+3,z-6.42,9,2.3,.12,C.dark,F);
-  for(let i=0;i<14;i++){const ht=.25+((i*5)%7)*.2;k.box(x-3.9+i*.6,Y+2.05+ht/2,z-6.33,.32,ht,.05,i===9?C.amber:C.glass,{glow:i===9?1:.4});}
+  for(const a of [-1,1]){
+   k.box(x+a*4.38,Y+3,z-6.34,.15,2.18,.06,C.copper,F);
+   k.box(x,Y+3+a*1.06,z-6.34,8.92,.13,.06,C.brass,F);
+  }
+  const heat=addDisplay({id:HARBOUR_HEAT_DISPLAY,zone:'elyndra',pos:new THREE.Vector3(x,Y+3,z-6.30),yaw:0,w:8.58,h:1.94,wide:true,reach:18,pages:()=>[harbourHeatPage(G.flags)]});
+  owned.add({dispose:()=>heat.remove()});
   for(const s of [-1,1]){const cx0=x+s*(w/2-1.8);solid(cx0,Y+.5,z-.5,2,1,5.6);k.box(cx0,Y+.95,z-.5,2.1,.1,5.7,C.lime,F);
    for(const e of [-2.7,-.9,.9,2.7])k.box(cx0,Y+.46,z-.5+e,1.9,.9,.14,C.wood,F);
    for(const e of [-1.8,0,1.8]){k.box(cx0+s*.1,Y+.55,z-.5+e,1.6,.66,1.66,C.plank,F);k.box(cx0-s*.72,Y+.7,z-.5+e,.06,.08,.6,C.brass,F);k.box(cx0-s*.72,Y+.4,z-.5+e,.06,.08,.6,C.brass,F);}
