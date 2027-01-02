@@ -1,5 +1,6 @@
 import { EXPANDED_GEAR, EXPANDED_CONSUMABLES, GROUND_GEAR } from './item-families.js';
-import { BLADE_FORMS, FRAME_ID } from './stillblade-forms.js';
+import { ALL_BLADE_FORMS as BLADE_FORMS, BLADE_COMPONENTS, FRAME_ID } from './stillblade-forms.js';
+import { UTILITY_PROGRESSION_GEAR } from './utility-progression-gear.js';
 // Item content beyond the first set: data only, no imports. inventory.js registers the pack items, trade goods and
 // outfits, rpg.js the gear, and commerce.js decides who sells what from the tags. Effects use rpg.js STATS keys only.
 
@@ -34,12 +35,13 @@ export const CONSUMABLES = [
 ];
 
 // ---------------------------------------------------------------- crafting components: stacks in the pack
-const P = (id, rarity, value, name, desc, tags) => ({ id, kind: 'part', sub: 'component', rarity, stack: 20, value, name, desc, tags });
+const P = (id, rarity, value, name, desc, tags, acquisition) => ({ id, kind: 'part', sub: 'component', rarity, stack: 20, value, name, desc, tags, ...(acquisition && { acquisition }) });
 export const PARTS = [
   P('weave_fibre', 0, 18, 'Weave fibre', 'Sail offcuts, good for coats and straps.', ['workshop', 'general']),
   P('dock_resin', 0, 22, 'Dock resin', 'Sets hard, smells for a week.', ['workshop', 'salvage']),
   P('circuit', 0, 32, 'Salvaged circuit', 'Scorched on one side, honest on the other.', ['salvage', 'workshop']),
   P('botanicals', 0, 26, 'Canopy botanicals', 'Leaves that medics pretend to understand.', ['medical']),
+  P('drainhound_hide', 0, 24, 'Drain-hound hide', 'Tough pale hide recovered from a fallen underworld hunter; traders can use it for straps.', [], 'corpse loot'),
   P('gun_coil', 1, 48, 'Gun coil', 'Wound copper with a licence number filed off.', ['outfitter', 'workshop']),
   P('key_blank', 2, 170, 'Keystone blank', 'Uncut stone that already wants to hum.', ['blade']),
   P('old_alloy', 2, 230, 'Listener alloy', 'Metal from before the Dominion. It does not rust and will not say why.', ['artifact']),
@@ -64,7 +66,8 @@ export const VALUABLES = [
 const G_ = (id, slot, rarity, value, name, fx, desc, tags, req) => ({ id, slot, rarity, value, name, fx, desc, tags, drop: false, ...(req && { req }) });
 const FRAME_STAT = { standard: { focusRegen: .15 }, duet: { chainDmg: .04 }, counterpoise: { heavyCharge: .05 }, bolster: { deflectWindow: .02 }, cant: { riposteDmg: .05 }, ballast: { bladeDmg: .025 }, ember: { focusRegen: .2 }, tally: { riposteDmg: .03 }, listener: { heavyCharge: .06, chainDmg: .02 }, wardline: { deflectWindow: .03, bladeDmg: .01 }, convergence: { riposteDmg: .07, bladeDmg: .03 }, vigil: { chainDmg: .08, focusRegen: .15 } };
 export const GEAR = [
-  ...BLADE_FORMS.map(f => G_(FRAME_ID(f), 'frame', f.rarity, f.value, f.item, FRAME_STAT[f.id], f.desc, ['blade'], { flag: 'blade', level: f.level })),
+  ...BLADE_FORMS.map(f => ({...G_(FRAME_ID(f), 'frame', f.rarity, f.value, f.item, FRAME_STAT[f.id] ?? f.bonus, f.desc, ['blade'], { flag: 'blade', level: f.level }), ...(f.tier&&{quality:f.quality,tier:f.tier,archetype:f.archetype,acquisition:'merchant or workshop'})})),
+  ...BLADE_COMPONENTS,
   G_('dust_goggles', 'visor', 0, 70, 'Dust goggles', { gunSpread: -.1 }, 'Keeps the grit out and the sights where you left them.', ['outfitter', 'general']),
   G_('pilot_visor', 'visor', 1, 210, 'Lock-on visor', { lockTime: -.2, missileDmg: .08 }, 'Paints a box round whatever you are annoyed with.', ['outfitter', 'orbital']),
   G_('marks_lens', 'visor', 2, 560, 'Marksman lens', { longboltDmg: .2, gunSpread: -.15 }, 'Ground for someone who only fires once.', ['outfitter'], { level: 5 }),
@@ -144,3 +147,4 @@ export const OUTFITS = [
 
 CONSUMABLES.push(...EXPANDED_CONSUMABLES);
 GEAR.push(...EXPANDED_GEAR, ...GROUND_GEAR);
+GEAR.push(...UTILITY_PROGRESSION_GEAR);

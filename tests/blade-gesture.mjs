@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createBladeGesture,SWIPE_DISTANCE,HOLD_SECONDS} from '../js/blade-gesture.js';
+let enabled=true,events=[],g=createBladeGesture({enabled:()=>enabled,strike:()=>events.push('strike'),guard:on=>events.push(on?'guard':'release')});
+assert.ok(g.start(1,20,20));assert.equal(g.start(2,20,20),false);assert.equal(g.move(2,80,20),false);
+assert.equal(g.move(1,20+SWIPE_DISTANCE-1,20),false);assert.equal(g.move(1,20+SWIPE_DISTANCE,20),true);
+assert.equal(g.move(1,100,100),false);g.step(.1);g.step(.1);assert.deepEqual(events,['strike']);assert.equal(g.end(2),false);assert.equal(g.end(1),true);
+assert.ok(g.start(3,20,20));g.step(.1);assert.equal(g.phase,'waiting');g.step(HOLD_SECONDS-.1+.001);assert.equal(g.phase,'guard');assert.deepEqual(events,['strike','guard']);
+assert.equal(g.end(2),false);assert.equal(g.move(3,70,20),true);assert.deepEqual(events,['strike','guard','release','strike']);g.end(3);
+assert.ok(g.start(4,0,0));g.step(.1);g.step(.1);enabled=false;g.step(.03);assert.equal(g.phase,'idle');assert.deepEqual(events.slice(-2),['guard','release']);assert.equal(g.start(5,0,0),false);
+enabled=true;assert.ok(g.start(5,0,0));g.end(5);assert.equal(events.at(-1),'release','a short stationary tap does nothing');
+assert.ok(g.start(6,0,0));g.step(.1);g.step(.1);g.cancel();g.cancel();assert.deepEqual(events.slice(-2),['guard','release']);assert.equal(g.end(6),false);
+console.log('Stillblade gesture: ownership, single swipe, timed guard, stale end, cancellation, short tap and state transition passed');

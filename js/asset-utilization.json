@@ -109,7 +109,7 @@
   },
   "kharuun-cistern": {
     "status": "Mounted",
-    "locations": "khdressing.js (source consumer; rendered verification outstanding)"
+    "locations": "Native Ashwater khdressing.js canonical placement, unchanged Low geometry/collision; matched close desktop/touch quality swaps and offworld cleanup verified."
   },
   "redscar-spire": {
     "status": "Mounted",
@@ -734,6 +734,14 @@
   "kharuun-windpump-high": {
     "status": "Mounted",
     "locations": "Native 48m near-field High visual, 1,784 triangles and 3 draws; decorative lattice/trim geometry with exact Turn clip and unchanged collision."
+  },
+  "kharuun-cistern-medium": {
+    "status": "Mounted",
+    "locations": "Native Ashwater near-field Medium variant; 882 triangles / 3 draws, same canonical placement and collision. Matched close software browser quality swaps."
+  },
+  "kharuun-cistern-high": {
+    "status": "Mounted",
+    "locations": "Native Ashwater near-field High variant; 1,610 triangles / 3 draws, ribbed steel and meter detail, exact canonical bounds and offworld cleanup. Matched close software browser quality swaps."
   },
   "market-arcade-medium": {
     "status": "Mounted",

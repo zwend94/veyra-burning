@@ -25,7 +25,10 @@ export function groundWeaponProfile(index, item = null) {
   const expected=WEAPON_SLOT_BY_INDEX[index],meta=groundWeaponMetadata({slot:expected,weapon:item});
   if(!meta)return index===4?null:base;
   const tier=meta.tier-1,spec=meta.variant==='specialist'?SPECIAL[meta.family]:{},q=Number.isFinite(item.qualityScale)?Math.max(.9,Math.min(1.22,item.qualityScale)):1;
-  return {...base,...meta,id:item.id,name:item.name||base.name,dmg:base.dmg*IMPACT[tier]*q*(spec.dmg??1),cd:base.cd*TEMPO[tier]*(spec.cd??1),heat:base.heat*HEAT[tier]*(spec.heat??1),spread:base.spread*(spec.spread??1)};
+  // The three free fallback families remain identical for old/historical kit.
+  // A purchased balanced entry item provides a small, real selected benefit.
+  const entryImpact=tier===0&&meta.variant==='balanced'&&index<3?1.05:1;
+  return {...base,...meta,id:item.id,name:item.name||base.name,dmg:base.dmg*IMPACT[tier]*entryImpact*q*(spec.dmg??1),cd:base.cd*TEMPO[tier]*(spec.cd??1),heat:base.heat*HEAT[tier]*(spec.heat??1),spread:base.spread*(spec.spread??1)};
 }
 export function groundWeaponIndices(blade, primary) { return [0,1,2,...(blade?[3]:[]),...(primary?[4]:[])]; }
 export function cycleGroundWeapon(current, indices, memory=false) {

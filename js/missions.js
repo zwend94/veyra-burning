@@ -13,6 +13,8 @@ import { createActivities } from './activities.js';
 import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
 import { BLADE_SLOT, swingPose } from './melee.js';
+import { zoneRoot } from './world.js';
+import { ECHO_ALL, echoCount, echoMask, heardEcho, finishEcho, mountStillbladeReveal } from './stillblade-awakening.js';
 import { createFoot } from './footlife.js';
 import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
@@ -270,7 +272,7 @@ const STORY = [
     step('Speak to Tamsin in the back booth about the Kindling’s offer', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
     kill('Defend yourself at the cantina entrance when the Dominion patrol interrupts', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
       at: () => spot('cantinaOut', npcAt('brannik')),
-      spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5)); } }),
+      spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5), {corpseKey:'broken-compass-patrol'}); } }),
     talk('tamsin', 'Return to Tamsin at the booth for the Long Patience route', [
       ['Tamsin', 'That is what a conversation costs here. Brannik will have to put his door back together; the people at the next table did not ask for any of this. Are you all right?', 'I wish it hadn’t come to that.', 'cantina'],
       ['Tamsin', 'When you’re ready, return to your ship and climb into orbit. Dock at the carrier Long Patience and speak to Commander Varro on her flight deck. Her crews can keep the supply routes open, but she needs someone who knows these streets.', 'How will Varro know you sent me?'],
@@ -984,38 +986,71 @@ const tollo = (text, pages) => reach(text, { cp: true, at: sumpEdge, label: 'Spe
 // Leaving the zone removes the targets; that must not count as beating them
 function stay(k, zone) { const t = k.tick; k.tick = dt => { if (G.zone !== zone) k.d.foes = null; return t(dt); }; return k; }
 
-// The three memories, heard in any order
+// The three memories, heard in any order. Only a completed dialogue records
+// an echo. The small optional mask preserves partial progress across Continue;
+// the existing calling step remains the authority for legacy hstep4 saves.
 function echoStep() {
   const at = i => spotIn('hollow', 'echo' + (i + 1));
   const s = step('Walk the nave and listen at the three echoes', {
     cp: true,
+    start: s => { s.d.live=true;s.hits=echoCount(G.flags); },
     tick: (s, b) => {
+      if(G.flags.blade)return !ui.isOpen();
       for (let i = 0; i < 3; i++) {
-        if (s.d[i] || G.zone !== 'city' || G.api.playerPos().distanceTo(at(i)) >= 30) continue;
-        const h = (s.d[i] = b.interact({ zone: 'city', pos: at(i), label: 'Listen', r: 3.5, f: () => {
+        if (heardEcho(G.flags,i)||s.d[i]||G.zone !== 'city' || G.api.playerPos().distanceTo(at(i)) >= 30) continue;
+        const owner=s.d;
+        const h = (s.d[i] = b.interact({ zone: 'city', pos: at(i), label: 'Listen', r: 3.5, footOnly:true, f: () => {
+          if (!owner.live||s.d!==owner||heardEcho(G.flags,i)||G.prologueActive||G.player?.alive===false||ui.isOpen())return;
           if (!G.api.onFoot()) return toast('Set down first.');
-          h.remove(); h.heard = true; s.hits++; audio.sfx('pickup'); document.exitPointerLock?.(); converse(HUSH_LINES.echoes[i]);
+          audio.sfx('pickup'); document.exitPointerLock?.();
+          converse(HUSH_LINES.echoes[i],()=>{
+            if(!owner.live||s.d!==owner||G.prologueActive||G.zone!=='city'||G.player?.alive===false||G.flags.blade||!finishEcho(G.flags,i))return;
+            h.remove();s.hits=echoCount(G.flags);G.api.save();
+          });
         } }));
       }
-      return s.hits >= 3 && !ui.isOpen();
+      return echoMask(G.flags)===ECHO_ALL && !ui.isOpen();
     },
     sub: s => `${s.hits} of 3`,
   });
-  s.marker = () => { const i = [0, 1, 2].find(k => !s.d?.[k]?.heard); return i === undefined ? null : { zone: 'city', pos: at(i), label: 'Echo' }; };
+  s.marker = () => { const i = [0, 1, 2].find(k => !heardEcho(G.flags,k)); return i === undefined ? null : { zone: 'city', pos: at(i), label: 'Echo' }; };
+  const end=s.end;s.end=()=>{if(s.d)s.d.live=false;end();};
   return s;
 }
 function takeBlade() {
-  return reach('Take what is on the plinth', { cp: true, at: () => spotIn('hollow', 'keystone'), label: 'Take the stillblade', mark: 'The plinth', r: 3.5, use: s => {
-    G.flags.blade = 1; G.flags.hush = 1;
-    if(revisedAct1(G.flags) && !G.flags.act1.commonFrame){
-      const old=R.rpgState().inventory.find(i=>i.id==='blade_frame_standard'),frame=old||R.give('blade_frame_standard');
-      if(frame){if(!R.equippedItem('frame'))R.equip(frame.uid);G.flags.act1.commonFrame=1;}
-      else toast('Your pack is full. The Common Ribbon frame is available at the Sump outfitter.','info');
+  const at=()=>spotIn('hollow','keystone');
+  const s=step('Take what is on the plinth',{
+    cp:true,marker:()=>({zone:'city',pos:at(),label:'The plinth'}),
+    start:s=>{s.d.live=true;},
+    tick:(s,b,dt)=>{
+      // Ownership and the original saved calling-step are the authority.
+      // Resuming after pickup advances without respawning or granting twice.
+      if(G.flags.blade)return true;
+      if(G.prologueActive||G.zone!=='city')return false;
+      if(!s.d.reveal){s.d.reveal=b.mount(mountStillbladeReveal(zoneRoot('city'),at()));audio.sfx('bladeOn');}
+      if(!s.d.reveal.tick(dt))return false;
+      if(!s.d.h&&G.api.playerPos().distanceTo(at())<30){
+        const owner=s.d;
+        s.d.h=b.interact({zone:'city',pos:at(),label:'Take the stillblade',r:3.5,footOnly:true,f:()=>{
+          if(!owner.live||s.d!==owner||G.prologueActive||G.zone!=='city'||G.player?.alive===false||G.flags.blade||!owner.reveal.ready)return;
+          if(!G.api.onFoot())return toast('Set down first.');
+          G.flags.blade=1;G.flags.hush=1;
+          owner.h.remove();owner.reveal.remove();
+          if(revisedAct1(G.flags) && !G.flags.act1.commonFrame){
+            const old=R.rpgState().inventory.find(i=>i.id==='blade_frame_standard'),frame=old||R.give('blade_frame_standard');
+            if(frame){if(!R.equippedItem('frame'))R.equip(frame.uid);G.flags.act1.commonFrame=1;}
+            else toast('Your pack is full. The Common Ribbon frame is available at the Sump outfitter.','info');
+          }
+          audio.sfx('win');ui.banner('The stillblade','A forged edge, awakened');
+          for(const t of G.api.touch()?HUSH_LINES.bladeTouch:HUSH_LINES.bladeToasts)toast(t);
+          s.done=true;G.api.save();
+        }});
+      }
+      return false;
     }
-    audio.sfx('win'); ui.banner('The stillblade', 'A ribbon of light, strung taut');
-    for (const t of G.api.touch() ? HUSH_LINES.bladeTouch : HUSH_LINES.bladeToasts) toast(t);
-    s.done = true;
-  } });
+  });
+  const end=s.end;s.end=()=>{if(s.d)s.d.live=false;end();};
+  return s;
 }
 // New games receive a real draw/cut/guard lesson on the same Hollow
 // checkpoint. No extra travel, artificial dummy enemy or forced equipment UI.

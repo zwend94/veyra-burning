@@ -84,9 +84,15 @@ assert.deepEqual(anchorage.boxes.filter(b=>b.y0===71.6),[
  {x0:-1126.85,y0:71.6,z0:-1222.85,x1:-1125.95,y1:83.3,z1:-1221.95},
  {x0:-1115.6,y0:71.6,z0:-1211.6,x1:-1111.2,y1:75.6,z1:-1207.2}
 ],'both relocated physical roof fittings retain their exact collision boxes');
-const authoredCityTriangles=71948+37464,authoredCityBytes=4475302+1242416-44;
+// Broken Compass exterior: independently rebuilt all twelve districts with only
+// the new Halden facade disabled. Other districts and all exact layout hashes
+// match, while Halden adds 568 authored triangles and 29,928 packed bytes,
+// without adding batches. Independent real boot interning-on/off both give
+// 1,169,501 triangles, 1006 geometries and exact original 8,980,020-byte saving.
+// No actor, collision, archive or performance assertion is weakened.
+const authoredCityTriangles=71948+37464+568,authoredCityBytes=4475302+1242416-44+29928;
 assert.equal(city.uniqueGeo,1006);assert.equal(city.triangles,1060417+116-1012+authoredCityTriangles);
-assert.equal(city.sha,'7d3a5357aa8d2faf28b1f4859ea0203d84e73fcd4efd95b23e2f7ad91d96a810');
+assert.equal(city.sha,'b13781259bb4647b7f6bc1624a3242b970e7db47068520cf379f3ae858d5b0e0');
 if(baseline){
  assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568-45284+authoredCityBytes);
 }else{

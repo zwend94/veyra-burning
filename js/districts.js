@@ -29,6 +29,7 @@ import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
+import {dressBrokenCompass} from './halden-compass-fidelity.js';
 import { haldenPad, haldenLampPost, haldenBench, haldenTree, buildHaldenTrees, haldenVending, haldenKiosk, haldenStall, haldenPlanter, haldenParkBush, haldenDoorPots, haldenCentre, haldenOverheadSpan } from './halden-kit.js';
 
 // Recovered from f63e42ed's industrial wayfinding sketch. The original
@@ -451,6 +452,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const PLACE = {
     a(F) { // cantina
       hall(F, 'THE BROKEN COMPASS', '#ffb45e', { wall: 0x8a4232, inner: 0x6f4a3c, light: 0xffa860 });
+      if(id==='halden')dressBrokenCompass(F);
       counter(F, -7, -6, 12); F.npc('brannik', -7, -6.5, 'bartender');
       shelves(F, -7, -11.8, 12, true, [0xd9a441, 0x4fb0a0, 0xc4562a, 0x9a6ad0, 0xe8dcc0]);
       for (let x = -12; x <= -2; x += 1.8) if (Math.abs(x + 7) > 1.6) { F.cyl(x, 0.4, -4.4, 0.34, 0.2, 0.8, 0x5a3a30); F.col(x, -4.4, 0.6, 0.6, 0, 0.8); }

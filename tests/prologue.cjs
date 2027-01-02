@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
 const {shipboard}=require('./prologue-shipboard-browser.cjs');
-const device = process.argv[2] || 'desktop', touch = device !== 'desktop';
+const device = process.argv[2] || 'desktop', touch = device !== 'desktop', liberationCheckpoint = process.argv.includes('liberation-checkpoint');
 const sizes = { desktop: [1280, 800], phone: [390, 844], 'phone-wide': [844, 390], tablet: [820, 1180] };
 if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: ${device}`);
 
@@ -405,6 +405,53 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await reload(); await click(btn('Continue'));
     assert.equal(await stage(), null);
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
+
+    // Opt-in extended continuity witness: the same naturally completed
+    // historical slot, without Skip, test flags, direct movement or new save.
+    if (liberationCheckpoint) {
+      const state = () => p.evaluate(async () => {
+        const {rpgState}=await import('/js/rpg.js'), {journalState}=await import('/js/journal.js'), {G}=VB;
+        return {story:G.story,credits:G.credits,access:G.worldAccess.mode,preference:G.startingCredits,
+          grant:G.flags.startingCreditsGrant,paid:rpgState().stats['cr.starting-credits']||0,
+          chapters:journalState().stats.chapters||0,earned:journalState().stats.earned||0,
+          joined:G.joined,first:G.flags.convergence?.first,objective:VB.missions.objective()?.text,
+          zone:G.zone,mode:G.mode};
+      });
+      const begin = await state();
+      assert.equal(begin.story,0); assert.equal(begin.credits,0);
+      assert.equal(begin.access,'open-world'); assert.equal(begin.preference,10000000);
+      assert.deepEqual(begin.grant,{pending:true}); assert.equal(begin.paid,0);
+      await bot(); await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+      const play = async (until,ms) => p.evaluate(async ([n,ms]) => {
+        const L=await PILOT; L.T.careful=true;
+        return L.play(n,ms,2200);
+      },[until,ms]);
+      const tutorial = await play(1,400000);
+      const rewarded = await state();
+      console.log('NATURAL CONTEMPORARY TUTORIAL',JSON.stringify({rewarded,result:tutorial}));
+      assert.ok(tutorial.done,JSON.stringify(tutorial.now)); assert.equal(rewarded.story,1);
+      assert.equal(rewarded.access,'open-world'); assert.notEqual(rewarded.first,true);
+      assert.deepEqual(rewarded.grant,{amount:10000000}); assert.equal(rewarded.paid,10000000);
+      assert.ok(rewarded.credits>=10000400);
+      assert.equal(rewarded.chapters,begin.chapters+1); assert.equal(rewarded.earned,begin.earned+400);
+      assert.match(rewarded.objective,/Brannik/);
+      await shot('liberation-brannik-objective');
+      await reload(); await click(btn('Continue')); await p.sim(.3);
+      assert.deepEqual(await state(),rewarded,'actual Continue restores tutorial and exact one-time funding, not prologue replay');
+      // Export the same naturally earned Format-2 slot through the actual
+      // player-facing title Settings, never synthesize a continuation save.
+      await reload(); await click(btn('Settings')); await p.waitForTimeout(220);
+      const [download]=await Promise.all([p.waitForEvent('download'),click(btn('Export save'))]);
+      const raw=fs.readFileSync(await download.path(),'utf8'), exported=JSON.parse(raw);
+      assert.equal(exported.v,2); assert.equal(exported.story,1);
+      assert.equal(exported.credits,rewarded.credits);
+      assert.deepEqual(exported.flags.startingCreditsGrant,rewarded.grant);
+      fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});
+      fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-story1.json'),raw);
+      fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-witness.json'),JSON.stringify(rewarded));
+      console.log('PASS full natural continuity checkpoint',JSON.stringify({story:exported.story,credits:exported.credits,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')}));
+      assert.deepEqual(p.errs,[]); return;
+    }
 
     if (touch) {
       for (const k of ['thr', 'stick', 'fire', 'target', 'map']) assert.ok(dogfight.used?.[k] || landed.used?.[k] || drones.used?.[k], k + ' used by touch');

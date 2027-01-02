@@ -1,6 +1,8 @@
 // Original stillblade forms are fictional flat, resonant ribbons, not rods.
 // Shared game profiles: the default intentionally preserves the legacy blade.
 // Animation family: a variant reuses an existing hilt and pose set.
+import { BLADE_ARCHETYPES, BLADE_EXPANSION, BLADE_COMPONENTS } from './stillblade-expansion.js';
+export { BLADE_ARCHETYPES, BLADE_COMPONENTS };
 const POSE = { listener: 'counterpoise', wardline: 'bolster', tally: 'cant', convergence: 'cant', vigil: 'duet' };
 const form = (id, name, item, desc, rarity, value, level, shape, p) => Object.freeze({
   id, pose: POSE[id] || id, name, item, desc, rarity, value, level, shape: Object.freeze(shape),
@@ -33,9 +35,13 @@ export const BLADE_FORMS = Object.freeze([
   form('vigil', 'Vigil Refrain', 'Frame, Vigil Refrain', 'Twin ribbons in an unbroken refrain. The longest combo of any frame and the lowest cost per cut.', 4, 6800, 18,
     { type: 'dual', len: .92, width: .95, skin: { m: 0xd7cfe0, wrap: 0x2f2a3c } }, { lightTime: .72, lightDmg: .96, heavyTime: .85, heavyDmg: 1.05, reach: .9, arc: 1.2, charge: .85, lunge: .85, deflect: .95, guardArc: .46, chain: 5 }),
 ]);
-export const FORM_BY_ID = Object.freeze(Object.fromEntries(BLADE_FORMS.map(f => [f.id, f])));
+// Legacy frames remain a stable exported list for old fixtures and authored IDs.
+// All actual inventory/recipe/UI consumers that opt into the workshop use this union.
+export const WORKSHOP_BLADE_FORMS = Object.freeze(BLADE_EXPANSION.map(f => Object.freeze({...form(f.id,f.name,f.item,f.desc,f.rarity,f.value,f.level,f.shape,f.profile),pose:f.pose,tier:f.tier,archetype:f.archetype,archetypeName:f.archetypeName,quality:f.quality,bonus:f.bonus})));
+export const ALL_BLADE_FORMS = Object.freeze([...BLADE_FORMS, ...WORKSHOP_BLADE_FORMS]);
+export const FORM_BY_ID = Object.freeze(Object.fromEntries(ALL_BLADE_FORMS.map(f => [f.id, f])));
 export const FRAME_ID = f => 'blade_frame_' + f.id;
-export const FORM_BY_FRAME = Object.freeze(Object.fromEntries(BLADE_FORMS.map(f => [FRAME_ID(f), f])));
+export const FORM_BY_FRAME = Object.freeze(Object.fromEntries(ALL_BLADE_FORMS.map(f => [FRAME_ID(f), f])));
 export const bladeForm = frameId => FORM_BY_FRAME[frameId] || FORM_BY_ID.standard;
 
 // Distinct not purely cosmetic: damage/recovery/reach profiles, rear sweep,

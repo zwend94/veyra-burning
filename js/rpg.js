@@ -8,7 +8,7 @@ import { GROUND_WEAPON_SLOTS, WEAPON_SLOT_BY_INDEX, groundWeaponMetadata } from 
 export { QUALITIES, QUALITY };
 import { GEAR } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
-import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
+import { ALL_BLADE_FORMS as BLADE_FORMS, BLADE_COMPONENTS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
 export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
@@ -587,6 +587,7 @@ export const RECIPES = Object.fromEntries([
   R('gun_roll', 'Tinker a gun part', 'quill', { ore: 4, plating: 2, coolant: 1 }, 400, { roll: ['gun', 2] }, 'Quill will not promise which part.'),
   R('key_roll', 'Cut a keystone', 'odessa', { lumen: 4, ore: 3 }, 600, { roll: ['blade', 2] }, 'Cut it once. Listen. Cut it again.'),
   ...BLADE_FORMS.filter(f => f.id !== 'standard').map(f => ({ ...R('form_' + f.id, 'Assemble ' + f.name, 'odessa', { scrap: 2 + f.rarity, lumen: f.rarity + 1, ore: f.rarity + 1 }, Math.ceil(f.value * .65), { item: FRAME_ID(f) }, f.desc), req: { flag: 'blade', level: f.level } })),
+  ...BLADE_COMPONENTS.map(d=>({ ...R('tune_'+d.id, 'Assemble '+d.name, d.recipe.at, d.recipe.needs, d.recipe.cost, {item:d.id}, d.desc),req:d.req })),
   ...BLADE_COLORS.filter(c => c.src === 'bench').map(c => ({ ...R('tone_' + c.id, 'Tune ' + c.name + ' lens', c.at, { lumen: 2 + (c.level > 5) }, c.cost, { tone: c.id }, 'A blade tone for any frame you own. Colour never changes the frame\u2019s tier or statistics.'), req: { flag: 'blade', level: c.level } })),
   R('module_roll', 'Rebuild a module', 'odessa', { plating: 4, coolant: 2, scrap: 4 }, 500, { roll: ['ship', 2] }, 'Salvage with ambitions.'),
   { ...R('sig_tolling', 'Tune a tolling stone', 'odessa', { lumen: 6, ore: 2 }, 700, { item: 'tolling_key' }, 'Odessa strikes it, waits, and strikes it again.'), req: { level: 8 } },
@@ -713,10 +714,13 @@ function collect(mats, slot, tier, random, context=null) {
   return got.filter(Boolean).join(', ');
 }
 // One pack item from a FINDS row, drawn after everything else so the earlier rolls are unchanged
-function find1(row, random, mul = 1) {
+function rollFind(row, random, mul = 1) {
   if (!row || random() >= row[0] * mul) return '';
-  const id = row[1][Math.floor(random() * row[1].length)];
-  return addItem(id, 1) ? B.DEFS[id].name : full('Pack full');
+  return row[1][Math.floor(random() * row[1].length)];
+}
+function find1(row, random, mul = 1) {
+  const id=rollFind(row,random,mul);
+  return id ? addItem(id, 1) ? B.DEFS[id].name : full('Pack full') : '';
 }
 const join = (...l) => l.filter(Boolean).join(', ');
 // ---------------------------------------------------------------- signature pieces
@@ -732,22 +736,42 @@ export const ownsGear = id => rpgState().inventory.some(i => i.id === id) || [G.
 const SIG_KILL = { silencer: .35, officer: .05, bulwark: .03, marksman: .03, baton: .03 };
 const SIG_JOB = kind => (kind.startsWith('el_') ? .25 : kind.startsWith('hz_') ? .1 : 0);
 // A second stream, seeded from a saved count, so the game's own rolls come out as they always did
-function grantSignature(chance) {
+function rollSignature(chance) {
   if (!(chance > 0)) return '';
   const o = signatureState(), r = rng((Math.imul(++o.n, 0x9E3779B1) ^ (rpgState().xp | 0) ^ 0x5169) >>> 0);
   if (r() >= chance) return '';
-  const left = SIGNATURE_ITEMS.filter(i => !ownsGear(i.id)); if (!left.length) return '';
-  return give(left[Math.floor(r() * left.length)].id)?.name || '';
+  const reserved=G.corpseReservedSignatures?.();
+  const left = SIGNATURE_ITEMS.filter(i => !ownsGear(i.id)&&!reserved?.has(i.id)); if (!left.length) return '';
+  return left[Math.floor(r() * left.length)].id;
+}
+function grantSignature(chance) {
+  const id=rollSignature(chance);
+  return id ? give(id)?.name || '' : '';
 }
 
-// Salvage from an enemy the hero destroyed. Returns a short list of what was picked up, or ''.
-export function lootKill(e, random = Math.random) {
-  const d = DROPS[e.kind === 'sub' ? 'sub' : e.type]; if (!d) return '';
+// Shared existing drop table and roll order for immediate salvage and physical bodies.
+function rollKill(e,random){
+  const d = DROPS[e.kind === 'sub' ? 'sub' : e.type]; if (!d) return null;
   const [chance, many, kinds, gear, tier] = d, mul = stat('lootMul', 1), expect = chance * mul;
   const n = (Math.floor(expect) + (random() < expect % 1)) * many, mats = n ? { [kinds[Math.floor(random() * kinds.length)]]: n } : {};
   let slot = null;
   if (random() < gear * mul) { const s = gearSlots(); slot = e.kind === 'sub' || SHIPS.includes(e.type) ? 'ship' : s[Math.floor(random() * s.length)]; }
-  return join(collect(mats, slot, tier, random), find1(FINDS[e.kind === 'sub' ? 'sub' : e.type], random, stat('lootMul', 1)), grantSignature(SIG_KILL[e.type]));
+  return {mats,slot,tier};
+}
+// Salvage from supported non-body enemies retains existing immediate behavior.
+export function lootKill(e, random = Math.random) {
+  const roll=rollKill(e,random);if(!roll)return '';
+  return join(collect(roll.mats, roll.slot, roll.tier, random), find1(FINDS[e.kind === 'sub' ? 'sub' : e.type], random, stat('lootMul', 1)), grantSignature(SIG_KILL[e.type]));
+}
+// The same contextual goods and exact rolled gear are prepared once, not given.
+export function rollCorpseLoot(e,random=Math.random){
+  if(e.type==='drainhound')return [{kind:'item',id:'drainhound_hide',n:1}];
+  const roll=rollKill(e,random);if(!roll)return [];
+  const drops=Object.entries(roll.mats).map(([id,n])=>({kind:'material',id,n}));
+  if(roll.slot){const gear=rollItem(roll.slot,Math.floor(random()*1e9),tierFor(roll.tier));if(gear)drops.push({kind:'gear',gear});}
+  const id=rollFind(FINDS[e.type],random,stat('lootMul',1));if(id)drops.push({kind:'item',id,n:1});
+  const signature=rollSignature(SIG_KILL[e.type]);if(signature)drops.push({kind:'signature',id:signature});
+  return drops;
 }
 // Pay in kind for a finished job or chapter. Chapters always bring a piece of gear.
 export function lootJob(kind, random = Math.random) {
