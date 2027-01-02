@@ -6,6 +6,9 @@ Scope: preserve original story job/step IDs, rewards, starting credits, save com
 
 Current-main reconciliation preserves all ten original source/test blob identities, incorporates #701 checkpoint rendering/fixture fixes and #702 owner-directive documentation, with no overlapping runtime changes. Exact combined mandatory validation remains the release criterion; do not interpret prior evidence as a combined CI pass.
 
+**Combined gate correction:** [required validation 53226942312](https://github.com/zwend94/veyra-burning/actions/runs/53226942312) on 5874934f passed 243/244 native checks; only `node-mission-cues` failed twice because its legacy automatic first/heard-only fixture still expected Odessa's optional scene to appear as an opening cue. Test-only correction explicitly asserts that legacy cue is absent, then records a genuine witness choice before all original optional playback/flag assertions. No runtime/other test blob changed. Isolated exact child 04896173/tree4e203955 [focused hosted 53228338163](https://github.com/zwend94/veyra-burning/actions/runs/53228338163) passed mission-cues (81 original cue IDs), mission-cinematic-integration, convergence and onboarding. The failed full run remains failed; corrected exact combined mandatory validation is required.
+
+
 ## Post-release Anchorage and native regression correction — 2027-01-02 (#701)
 
 **Candidate only:** `5482e90c7ce1f533861d0deafddbf067534ccc66`, tree `ae8694af29e1b7855d342661455456825bfaeea4`, reconciled against main `029cfc6192da47d9b4adafac944b79ca12e402d0`. Main's [validation 53222892551](https://github.com/zwend94/veyra-burning/actions/runs/53222892551) selected 244 native checks: 241 passed, three failed on both attempts (`node-concord-rows`, `node-native-city-detail`, `node-native-figure-buffers`); Acceptance failed accordingly. Separate actual Anchorage rooftop evidence measured 226/225 desktop draws, a one-draw exception, not a new ceiling.
