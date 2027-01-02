@@ -80,7 +80,7 @@ Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in sc
 
 ## Recovered modules (`content/recovered/`)
 
-`node tools/content/import-recovered.mjs <inventory.json>` reads the distributed recovery inventory from PR #705 (`docs/data/liberation-recovery-distributed-2027-01-01.json`, source baseline `029cfc6`) and writes three modules. The inventory is an input, not a second registry: a row becomes a record only when its ref is new to `content/`, and only when its id is found in a source file (the listed file first, because inventory line numbers drift, then any `js/` file). The inventory's dispositions and destinations are kept as `data.proposed` and gate nothing.
+`node tools/content/import-recovered.mjs docs/data/liberation-recovery-distributed-2027-01-01.json` reads the distributed recovery inventory (from #705, source baseline `029cfc6`) and writes three modules. The inventory is an input, not a second registry: a row becomes a record only when its ref is new to `content/`, and only when its id is found in a source file (the listed file first, because inventory line numbers drift, then any `js/` file). The inventory's dispositions and destinations are kept as `data.proposed` and gate nothing.
 
 | Module | Records |
 |---|---|
