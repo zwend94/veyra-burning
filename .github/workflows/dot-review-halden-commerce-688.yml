@@ -1,75 +1,29 @@
-# Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - exact deterministic fleet recall parity
+# Diagnostic evidence only. Never merge this branch or workflow.
+name: Review only - read-only MCP catalogue SDK
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  parity:
-    name: Matched real fleet-rig ${{ matrix.label }}
+  sdk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: baseline
-            ref: 486d98ef65ec15fbcd0feb07ce776350c7dd5568
-            tree: 85509a84c7bf65b2f41457265944c940d8777060
-          - label: candidate
-            ref: a287942814517e57db752822bd12bb68402a12e8
-            tree: ea66481ea8797ff904cfbaba82c3105b9909e5f7
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ matrix.ref }}
+          ref: ca97c45c125a8de6f1a4af3156affa4c71c34235
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact source and run matched authored deterministic witness
+      - name: Verify exact current candidate and run actual pinned SDK checks
         run: |
-          test "$(git rev-parse HEAD)" = "${{ matrix.ref }}"
-          test "$(git rev-parse HEAD^{tree})" = "${{ matrix.tree }}"
-          cat >tests/review-recall-parity.mjs <<'JS'
-          import assert from 'node:assert/strict';
-          // Fixed test-only RNG before runtime imports, authored starting vectors shared exactly.
-          let seed=721;
-          Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-          const {rig,done,G,C,V3}=await import('./fleet-rig.mjs');
-          const flightIds=[1,2,3,4,5], kinds=['superiority','bomber','interceptor','superiority','bomber'];
-          const r=rig('horizon',{quality:0,command:{hulls:{horizon:{mods:['hangar','batteries'],wing:flightIds.map((id,i)=>({id,k:kinds[i]}))}},next:20}});
-          r.sim(3); const f=r.fleet,v=f.flag;
-          for(const id of flightIds) assert.ok(f.launchFighter('horizon',id),'real launch '+id);
-          assert.equal(f.wings.count,5);
-          const approach=[[540,60,0],[-816,30,0],[366,0,0],[0,90,853],[0,-80,-1067]];
-          const tangents=[[0,0,153],[0,0,-153],[0,0,153],[153,0,0],[-153,0,0]];
-          const mouth=f.wings.mouthOf(v,V3());
-          for(const [e,x] of f.wings.up){
-            e.pos.copy(mouth).add(V3(...approach[x.rec.id-1]).applyQuaternion(v.q));
-            e.vel.copy(V3(...tangents[x.rec.id-1]).applyQuaternion(v.q));
-          }
-          f.setWing('recall');
-          for(let tick=0;tick<1080;tick++){
-            r.step(1/15);
-            if((tick+1)%90===0){
-              const rows=[...f.wings.up].map(([e,x])=>({id:x.rec.id,mouth:Math.round(e.pos.distanceTo(f.wings.mouthOf(x.v,V3()))),speed:Math.round(e.vel.length()),block:e.ai.block,homing:e.homing}));
-              console.log(JSON.stringify({seconds:(tick+1)/15,rows,carrier:Math.round(v.vel.length())}));
-            }
-          }
-          assert.equal(f.wings.count,0,'all actual launched fighters return within original 72s');
-          f.keep();const saved=C.capitalCommand(G).hulls.horizon.wing;
-          assert.equal(saved.length,5,'no silently lost fighter');
-          assert.deepEqual(saved.map(x=>x.id),flightIds);
-          assert.ok(saved.every(x=>!x.out),'saved-out assertion retained');
-          done(r);console.log('matched deterministic actual fleet-rig return and ledger PASS');
-          JS
-          set -o pipefail
-          node tests/review-recall-parity.mjs 2>&1 | tee review-recall.log
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: exact-recall-${{ matrix.label }}
-          path: review-recall.log
-          retention-days: 7
+          test "$(git rev-parse HEAD)" = "ca97c45c125a8de6f1a4af3156affa4c71c34235"
+          git rev-parse HEAD^{tree}
+          test "$(git rev-parse HEAD:tools/development-mcp/src/coverage.ts)" = "8c2dd9187913fbf2e75cdab4e56042b24c27679a"
+          test "$(git rev-parse HEAD:tools/development-mcp/src/server.ts)" = "7c90c87f96bed2b82a019c95fc8a259cc97c1dbf"
+          test "$(git rev-parse HEAD:tools/development-mcp/test/stdio.test.mjs)" = "29b58e244ab473d3bd139e4328f154b5ccb17ab7"
+          cd tools/development-mcp
+          timeout 180s npm ci --ignore-scripts
+          npm test
