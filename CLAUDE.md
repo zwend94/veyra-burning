@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Owner Policy — January 1, 2027
 
-All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
+The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. All agents must consult this directive before planning or implementation.
 
 Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, vendored dependencies, no runtime bundler. Read [HANDOFF.md](HANDOFF.md) first for exact current status; [documentation index](docs/DOCUMENTATION_INDEX.md) routes you to only relevant specifications. Source and verified Git/host evidence override stale status descriptions; canon/owner decisions and acceptance requirements remain binding.
 
@@ -17,7 +17,7 @@ Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, 
 - Resources: choose assets, libraries, tools and services by the free-resource-first priority in [AGENTS.md](AGENTS.md#free-resource-first-development-policy): reuse, then free sources and free tools, then adaptation, then original creation. Paid resources need explicit owner authorization.
 - Asset files only in `assets/`, [credits](assets/CREDITS.md), registry, original/licensed provenance and bounded leases. Each new production asset needs meaningful native use or a bounded Zenith exhibit or documented exception; [asset placement ledger](docs/ASSET_UTILIZATION.md).
 - Every gameplay PR assesses [Zenith coverage](docs/ZENITH_EXCHANGE.md#permanent-gameplay-integration-hub): live shared API, isolated explicit-state fixture, or reasoned native/canon exception. No sandbox writes to normal saves, progression or economy.
-- Read the [master sequence](ROADMAP.md#master-development-sequence) and relevant detailed requirements. The five starting planets and existing [Convergence routing](docs/CONVERGENCE.md) describe the base game. For future expansion scope and dormant campaign restructuring, follow the [2026-12-29 owner supersession](docs/GALACTIC_EXPANSIONS.md).
+- Read the [master sequence](ROADMAP.md#master-development-sequence) and relevant detailed requirements. The five starting planets and existing [Convergence implementation](docs/CONVERGENCE.md) remain compatible base-game content, not the prescribed opening order. For expansion scope and dormant restructuring, follow [expansion architecture](docs/GALACTIC_EXPANSIONS.md) subject to the current owner directive.
 - No unasked extras, console logging, unapproved purchases or franchise imitation (one narrow owner exception: `CONTRACT.md`). Commit/push small independently verified checkpoints; maintain compact task handoff, actual commands/results and next action.
 
 ## Permanent synchronized non-blocking CI policy
@@ -28,7 +28,7 @@ This policy is permanent and applies equally to every AI agent, coordinator, aut
 - Continue independent, authorized, productive work while checks run.
 - Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
 - Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
-- Resolve documentation-only conflicts before runtime conflicts.
+- Route routine documentation-only conflicts to the integration lead. Do not hold otherwise verified implementation solely for shared status/evidence text; preserve all evidence, reconcile it under the documentation synchronization policy and keep every applicable technical gate.
 - Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
 - Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
 - End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
@@ -44,7 +44,7 @@ This policy is synchronized with [AGENTS.md](AGENTS.md); neither file makes the 
 - **Parallel execution:** parallelize only independent, non-overlapping work. Do not run competing browser suites or duplicate CI; routine browser regression stays in GitHub Actions. Continue authorized productive work while checks run.
 - **Historical recovery:** start with live `HEAD`, the handoff and the active PR; use session recovery and Git history for missing context; treat archives as evidence, not current instructions. Before retrying, establish what changed and which result is valid.
 - **CI handling:** inspect running checks no more than every 15 minutes, continue independent work, preserve every failure classification and retry/failure distinction, and escalate exact owner-action links for approval-only gates.
-- **Integration:** merge eligible changes sequentially only after applicable mandatory checks pass, then run the risk-based targeted regressions, reconcile documentation and QA, and update the handoff. Main and production merges/deployments require owner authorization.
+- **Integration:** merge eligible changes sequentially only after applicable mandatory checks pass, then run risk-based targeted regressions. The integration lead owns canonical documentation/QA reconciliation and the handoff under Documentation synchronization; missing routine worker status edits do not create another release gate. Main and production merges/deployments require owner authorization.
 
 ## Delegation
 
@@ -60,8 +60,9 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 
 ## Documentation synchronization
 
-- Every PR merging to main updates the documentation its change affects in the same PR. Deferring documentation to a follow-up is not allowed.
-- Documentation impact is a required completion criterion: name the affected documents (for example ROADMAP.md milestone status, HANDOFF.md current state, QA_REPORT.md verification evidence, README.md controls, or a relevant specification), or state in one sentence why no update is necessary.
+- **Implementation worker:** report documentation impact in the PR body, with exact tested SHA/tree, changed behavior, actual commands/results, evidence links, unverified paths and handoff. Name affected authoritative documents (e.g. ROADMAP.md, HANDOFF.md, QA_REPORT.md, README.md or relevant specification), or explain why none needs updating. Do not edit integration-owned shared status documents unless explicitly assigned ownership.
+- **Integration lead:** own the canonical documentation and QA reconciliation. Update affected authoritative records at integration where practical; when a routine status, handoff or evidence update is missing or conflicts, preserve its exact PR evidence and reconcile promptly in the next controlled documentation-only checkpoint rather than holding otherwise verified implementation. Deduplicate competing shared-document edits.
+- Missing routine documentation edits or mechanical documentation-only conflicts are not independent release blockers. This does not waive required CI, owner authorization, genuine unresolved defects, licensing/provenance, safety, save/access or performance requirements, or any documentation essential to a changed contract or an applicable acceptance gate. Existing documentation checks still run on changed documentation. Mark implementation ready for review when its scoped work and required evidence are ready; routine shared-document reconciliation does not require draft status. Pending applicable mandatory checks still block merging.
 - Reconcile implementation, roadmap, verification and deployment statuses with actual source, CI and production evidence. Do not mark a milestone implemented, integrated, verified or deployed beyond what that evidence shows.
 - Update the authoritative document in place, keep the change minimal, and do not duplicate content across documents. Historical records stay in `docs/archive/` or Git history.
 - Do not record the current main SHA in a document. A commit cannot name its own hash, so a recorded SHA is behind as soon as it merges. Name main by reference and cite only the merge commits a change itself introduces.

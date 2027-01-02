@@ -3,13 +3,15 @@
 // Arguments: desktop | phone, then the action (veyra-cordon | habes-lanterns).
 const touch = process.argv[2] === 'phone', id = process.argv[3] || 'veyra-cordon', habes = id.startsWith('habes'), zone = habes ? 'habes-orbit' : 'space', tag = `fleet-${habes ? 'habes' : 'veyra'}-${touch ? 'phone' : 'desktop'}`;
 const title = { 'veyra-cordon': 'Break the Cordon', 'habes-lanterns': 'The Lantern Road' }[id];
+const assert=require('node:assert/strict');
 require('./lib.cjs').run(async p => {
+  await p.emulateMedia({reducedMotion:'reduce'});
   const run = (s, dt = 1 / 24) => p.sim(s, dt), pause = ms => p.waitForTimeout(ms);
   const press = async (code, act) => { if (touch) await p.tap(`#touch [data-act="${act}"]`); else await p.keyboard.press(code); await run(.15); await pause(100); };
   // A desktop pilot's mouse is captured, so every button at the wheel also has a key.
-  const KEY = { Leave: 'KeyE', Navigation: 'KeyM',  View: 'KeyV', Fleet: 'Digit9', Target: 'KeyR', Launch: 'KeyG', Broadside: 'ControlLeft' };
+  const KEY = { Leave: 'KeyE', Navigation: 'KeyM',  View: 'KeyV', Fleet: 'Digit9', Target: 'KeyR', Launch: 'KeyG', Broadside: 'Digit2' };
   const button = async re => { if (!touch) { await p.keyboard.press(KEY[re.source]); await run(.15); return pause(100); } const b = p.locator('.fleet-panel button:visible, .helm-panel button:visible').filter({ hasText: re }).first(); if (touch) await b.tap(); else await b.click(); await run(.15); };
-  const pick = async re => { await p.locator('.panel').first().waitFor({ timeout: 8000 }); const next = p.locator('.panel .btn.next:visible'); for (let i = 0; i < 6 && await next.count(); i++) { await next.click(); await pause(60); } const b = p.locator('.panel .opt').filter({ hasText: re }).first(); await b.waitFor({ timeout: 5000 }); if (touch) await b.tap(); else await b.click(); await pause(120); await run(.1); };
+  const pick = async re => { await p.locator('.panel').first().waitFor({ timeout: 8000 }); await pause(240); const next = p.locator('.panel .btn.next:visible'); for (let i = 0; i < 6 && await next.count(); i++) { await next.click(); await pause(60); } const b = p.locator('.panel .opt').filter({ hasText: re }).first(); await b.waitFor({ timeout: 5000 }); if (touch) await b.tap(); else await b.click(); await pause(120); await run(.1); };
   const state = () => p.evaluate(async () => {
     const { deck } = await import('/js/capital-frame.js'), G = VB.G, f = G.armada, r = f.report(), v = G.vehicles.find(q => q.owned), i = VB.renderer.info;
     return { mode: G.mode, aboard: deck.aboard, at: deck.at.toArray(), hot: f.hot, phase: f.action?.phase, result: f.action?.result || null, ids: f.battle.vessels.map(q => q.id), names: f.battle.vessels.map(q => q.name + ':' + q.faction), own: f.own.length, mark: f.mark?.name, up: r.wings.up, all: r.wings.all, order: f.order,
@@ -30,7 +32,13 @@ require('./lib.cjs').run(async p => {
   await p.shot(tag + '-windows');
   await press('KeyE', 'act'); p.ok(await p.evaluate(() => document.body.classList.contains('helming')), 'at the wheel');
   await button(/View/); await run(.5); await p.shot(tag + '-formation'); await button(/View/); await button(/View/);
-  await button(/Fleet/); await pick(/Actions in this orbit/); await pick(new RegExp(title)); await p.shot(tag + '-brief'); await pick(/Begin/); await pause(200); await run(1);
+  await button(/Fleet/); await pick(/Squadron roster/); await pause(240);
+  p.ok(await p.locator('.talk .say span:not(.ghost)').innerText().then(t=>/Kite.*Ada Renn.*Horizon/.test(t)),'actual visible squadron roster identifies the berthed pilot and ship');
+  await pick(/Back/);
+  await pick(/Actions in this orbit/); await pick(new RegExp(title)); await pause(240); await p.shot(tag + '-brief');
+  const briefNext=p.locator('.panel .btn.next:visible'); if(await briefNext.count()){if(touch)await briefNext.tap();else await briefNext.click();await pause(80);}
+  p.ok(await p.locator('.talk .say span:not(.ghost)').innerText().then(t=>/Objective:.*Advice:/s.test(t)),'actual visible action briefing includes objective and advice');
+  await pick(/Begin/); await pause(200); await run(1);
   for (let i = 0; i < 45 && !(s = await state()).hot; i++) await run(2, 1 / 12);
   p.ok(s.hot && s.phase, 'closed with the enemy: ' + s.names.join(', ')); await run(3);
   await button(/Target/); s = await state(); p.ok(!!s.mark, 'marked ' + s.mark);
@@ -63,12 +71,22 @@ require('./lib.cjs').run(async p => {
   // Losing the flagship ends it too: she is under tow and no action is left.
   p.ok(!!s.result || !s.phase, 'the action ends: ' + (s.result || 'lost, under tow') + ', flagship ' + Math.round((s.hull ?? 0) * 100) + '%, ' + s.own + ' ships left'); await p.shot(tag + '-end');
   for (let i = 0; i < 12; i++) { await run(6, 1 / 15); s = await state(); if (i > 1 && !s.up) break; } p.ok(!s.up, 'the fighters are home' + (s.up ? ' ' + await p.evaluate(() => { const f = VB.G.armada; return JSON.stringify([f.battle.hot, f.own.map(v => [v.name, v.wingOrder, v.sortie, v.hangar, Math.round(v.vel.length()), v.wing.map(x => [x.id, !!x.up, !!x.out])]), [...f.wings.up].map(([e, x]) => [x.v.name, x.rec.id, e.homing, e.alive, VB.G.ents.includes(e), e.pos.distanceTo(x.v.at) | 0, e.vel.length() | 0, e.zone, e.ai.st, e.ai.brk])]); }) : ''));
-  // back at the wheel for the debriefing and the roster
-  if (await p.evaluate(() => !!VB.G.armada.debrief)) {
-    const told = await p.evaluate(() => { const d = VB.G.armada.debrief.report; return { won: d.won, flew: d.rows.length, saved: Object.keys(VB.G.flags.squadron || {}).length }; });
-    p.ok(told.flew > 0 && told.saved > 0, 'the debriefing holds the squadron ' + JSON.stringify(told));
-  }
+  const told=await p.evaluate(()=>{const d=VB.G.armada.debrief,table=VB.G.flags.squadron||{};return d&&{id:d.def.id,report:d.report,table,saved:Object.keys(table).filter(k=>/^\d+$/.test(k)).length};});
+  p.ok(told?.id===id&&told.report.rows.length>0&&told.saved>0&&told.report.rows.every(r=>r.lost?!told.table[r.id]:told.table[r.id]?.sorties===r.sorties),'debrief records each actual sortie, including lost craft, without duplicate pilots');
   await p.evaluate(() => VB.G.api.save()); const kept = await p.evaluate(() => { const C = VB.G.flags.capitalCommand; const r = VB.G.armada.report(); return { afloat: r.own.filter(v => v.alive).length - 1 + r.queue, c: C, dmg: VB.G.armada.battle.shares(VB.G.armada.flag) }; });
   p.ok(JSON.stringify(kept.c.hulls?.horizon?.dmg || {}) === JSON.stringify(kept.dmg) && (kept.c.escorts || []).length === kept.afloat && !(kept.c.hulls?.horizon?.wing || []).some(f => f.out), 'the save holds damage, losses and every surviving fighter ' + JSON.stringify(kept) + s.own);
+  const savedSquadron=await p.evaluate(()=>structuredClone(VB.G.flags.squadron));
+  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  const resume=p.getByRole('button',{name:'Continue',exact:true});await resume.waitFor({timeout:15000});if(touch)await resume.tap();else await resume.click();
+  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:30000});await run(.5);
+  const restored=await p.evaluate(()=>({table:VB.G.flags.squadron,report:VB.G.armada.debrief?.report}));
+  assert.deepEqual(restored.table,savedSquadron,'ordinary Continue preserves all exact pilot records and last debrief');
+  assert.deepEqual(restored.report,told.report,'actual fleet command reload exposes the same exact debrief');
+  p.ok(true,'ordinary Continue restores identical pilot records and debrief without additional payout');
+  await p.evaluate(()=>{const G=VB.G,h=G.places.find(q=>q.id==='owned-capital-berth')?.spots.briefCapitalHelm;if(!h)throw Error('owned helm unavailable after Continue');G.api.placeAtPoint(h.x,h.y,h.z+1);VB.P.camYaw=0;});
+  await run(.4);await press('KeyE','act');p.ok(await p.evaluate(()=>document.body.classList.contains('helming')),'actual restored helm available after Continue');
+  await button(/Fleet/);await pick(/Debriefing/);await pause(240);
+  p.ok(await p.locator('.talk .say span:not(.ghost)').innerText().then(t=>/Result: objective (met|failed)/.test(t)),'actual restored debrief displays the recorded result');
+  await p.shot(tag+'-debrief-continue');
   console.log('  scene: peace ' + idle.calls + ' draws ' + idle.tris + ' tris ' + idle.geo + ' geometries; battle ' + before.calls + ' draws ' + before.tris + ' tris ' + before.geo + ' geometries; after ' + s.geo + ' geometries');
 }, touch ? { w: 844, h: 390, touch: true, tap: true } : { w: 1100, h: 620 }).then(() => process.exit());

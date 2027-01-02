@@ -28,6 +28,7 @@ const { initInput, pollInput, inp, releaseAll, hit } = await import('../js/input
 const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
 const { registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump, descentTarget } = await import('../js/universe.js');
+const { planetEntryDecision, setWorldAccessMode, setWorldAccessOverride } = await import('../js/access.js');
 const { height } = await import('../js/khland.js');
 const { buildScene } = await import('../js/khscene.js');
 const { createSaves, upgrade } = await import('../js/saves.js');
@@ -125,7 +126,10 @@ G.api = {
   placeAt: () => null, recoveryPlace: () => null, radio: (speaker, line) => { if (speaker === 'Mara Tesk' && /Move closer to the Landing flats marker/.test(line)) landingAdvice++; },
   ringSet(pts) { ring = { pts, next: 0, done: false, remove() { ring = null; } }; return ring; },
   spawnShips, spawnTroops, removeEnts,
-  arriveOrbit(v, p) { const route = orbitJump(G.zone, p); if (!route || !prelude.active) return false; v.zone = G.zone = route.zone; return true; },
+  // Renderless G.api mirrors main's actual centralized entry decision. It
+  // uses the live prelude stage (not fabricated progress) at plot and arrival.
+  planetEntry(p,from=G.zone){return planetEntryDecision(G.worldAccess,from,p,{historical:!!G.prologueActive||prelude.active,historicalStage:prelude.stage});},
+  arriveOrbit(v, p) { const route = orbitJump(G.zone, p); if (!route || !prelude.active || !G.api.planetEntry(p).ok) return false; v.zone = G.zone = route.zone; return true; },
   descend(p) { arrivedPlanet = p; },
   save() { disk.write(1, make({ prologue: G.flags.prologue })); },
 };
@@ -193,7 +197,10 @@ assert.equal(Object.keys(BRIDGE_ASSETS).length, 6);
 assert.ok(bridge.every(p => p.line && p.action));
 assert.equal(bridge.at(-1).action, 'Launch the cutter');
 assert.equal(bridge[0].shot, 'reveal');
-assert.equal(stinger.at(-1).shot, 'arrival');
+assert.equal(stinger.at(-2).shot, 'arrival','the original Kharuun arrival is preserved');
+assert.equal(stinger.at(-1).shot, 'reveal');assert.equal(stinger.at(-1).era,'present');
+assert.match(stinger.at(-1).who,/Veyra.*Years later.*Halden Terrace/);assert.equal(stinger.at(-1).action,'Continue to Halden Terrace');
+assert.match(stinger.at(-1).line,/Ivo.*Mara.*Valech.*Odessa/);
 assert.match(stinger.find(p => p.shot === 'last').line, /both received before the pilot launched/);
 assert.match(stinger.find(p => p.shot === 'last').line, /could be the recorders/);
 assert.match(bridge[0].line,/refugee evacuation convoy.*Dominion rule/);
@@ -228,7 +235,15 @@ for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
     assert.equal(render.scene.getObjectByName('relief-convoy').visible,false);
     assert.ok(render.scene.getObjectByName('exterior-kharuun').visible);
   }
-  if (['reveal','launch','approach','arrival'].includes(page.shot)) inFrame('measured-horizon-fallback', .55, .55);
+  if (['reveal','launch','approach','arrival'].includes(page.shot) && page.era!=='present') inFrame('measured-horizon-fallback', .55, .55);
+  if(page.era==='present'){
+    assert.equal(render.shot,'present-veyra');inFrame('exterior-veyra',.55,.55);
+    const globe=render.scene.getObjectByName('exterior-veyra');
+    assert.equal(globe.visible,true);assert.equal(render.scene.getObjectByName('exterior-kharuun').visible,false);
+    assert.equal(render.scene.getObjectByName('relief-convoy').visible,false,'historical fleet cannot appear in the later Veyra scene');
+    assert.equal(render.scene.getObjectByName('launch-finch').visible,false);
+    assert.deepEqual(globe.children.map(m=>m.geometry),ownedFilmGeos,'present-day reveal uses the exact existing film-owned globe pair');
+  }
   if (page.shot === 'dispatch') inFrame('dispatch-evidence');
   if (page.shot === 'reports') { inFrame('veyra-return'); inFrame('kharuun-return'); }
   if (['vale','last'].includes(page.shot)) {
@@ -239,7 +254,8 @@ for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
   let draw = 0, triangles = 0;
   render.scene.traverseVisible(o => { if (o.isMesh) { draw++; triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count)/3; } });
   maxDraws = Math.max(maxDraws, draw); maxTriangles = Math.max(maxTriangles, triangles);
-  assert.ok(draw >= 4 && draw < 49, 'each shot retains the compact draw limit: ' + page.shot + ' ' + draw);
+  if(page.era==='present')assert.ok(draw>=2&&draw<49,'the quiet contemporary globe shot keeps the existing draw ceiling: '+draw);
+  else assert.ok(draw >= 4 && draw < 49, 'each historical shot retains the compact draw limit: ' + page.shot + ' ' + draw);
   assert.ok(triangles < 58_000, 'each shot retains the cinematic geometry budget: ' + page.shot + ' ' + triangles);
 }
 assert.equal(scenes.size, 2, 'bridge and exterior use separate bounded sets');
@@ -256,11 +272,13 @@ assert.equal(render.scene.getObjectByName('kharuun-return').visible, false, 'pri
 render.cue(stinger.find(p => p.shot === 'reports')); render.update(2, .48);
 assert.ok(render.scene.getObjectByName('veyra-return').visible && render.scene.getObjectByName('kharuun-return').visible);
 assert.equal(render.scene.getObjectByName('dispatch-evidence').visible, false);
-render.cue(stinger.at(-1)); render.update(0, 1.6);
+render.cue(stinger.at(-2)); render.update(0, 1.6);
 assert.ok(render.scene.getObjectByName('exterior-kharuun').visible);
 assert.equal(render.scene.getObjectByName('exterior-veyra').visible, false);
 const endStart = render.camera.position.clone(); render.update(4, 1.6);
 assert.ok(render.camera.position.distanceTo(endStart) > 20, 'the finale tracks the arriving relief flagship');
+render.cue(stinger.at(-1));render.update(0,1.6);const returnStart=render.camera.position.clone();render.update(4,1.6);
+assert.ok(render.camera.position.distanceTo(returnStart)>20,'the contemporary return also advances its own camera rail');
 console.log(JSON.stringify({cinematicMaxDraws:maxDraws, cinematicMaxTriangles:maxTriangles}));
 render.dispose(); render.dispose();
 assert.ok([...filmDisposals.values()].every(n=>n===1),'each exclusive film geometry and material disposed exactly once');
@@ -573,6 +591,11 @@ const resetAt = G.veh.pos.clone();
 P.pos.add(V3(4300, 0, 0)); prelude.update(.03);
 assert.ok(P.pos.distanceTo(resetAt) < 2000, 'chart cannot wander away along Veyra orbit');
 const jump = orbitJump('space', planet);
+const beforeWorldAccess=G.worldAccess;
+G.worldAccess=setWorldAccessOverride(setWorldAccessMode(G.worldAccess,'developer-override'),'planet:kharuun','locked');
+assert.equal(planetEntryDecision(G.worldAccess,'space',planet).ok,false,'ordinary developer lock remains effective');
+assert.equal(planetEntryDecision(G.worldAccess,'space',planet,{historical:true,historicalStage:'battle'}).ok,false,'historical exemption does not permit an earlier stage');
+assert.equal(G.api.planetEntry(planet,'space').ok,true,'only actual chart stage may finish historical Kharuun passage');
 skipTo(planet.point, planet.skipRadius, planet.name, jump.heading, jump.arrival, planet);
 const jumpingObjective=prelude.objective();
 until(() => G.zone === destinationOrbit && !G.skip, noop, 7);
@@ -582,6 +605,8 @@ assert.doesNotMatch(prelude.objective().hint.keys[0][0],/Skip drive/);
 inp.touch=true; assert.match(prelude.objective().hint.keys[0][0],/Speed slider/); inp.touch=false;
 assert.match(jumpingObjective.text,/Skip drive to Kharuun in progress/); assert.equal(jumpingObjective.hint,null);
 assert.ok(P.pos.distanceTo(destination) < planet.entryRadius + 3500, 'registered Kharuun skip moves the leash to the descent envelope');
+assert.equal(G.worldAccess.overrides['planet:kharuun'],'locked','historical travel never changes development preference');
+G.worldAccess=beforeWorldAccess;
 assert.equal(descentTarget('space', destination), null);
 until(() => arrivedPlanet === planet, () => follow(destination, .85), 35);
 // Actual skipTick, registry identity, and descent trigger proven. The main.js
@@ -960,6 +985,8 @@ assert.equal(film.skipLabel, 'Skip closing scene');
 assert.equal(roots.kharuun.children.length, 0, 'film begins after unloading its last tutorial actor');
 prelude.start(prologueCheckpoint(disk.read(1)));
 assert.equal(film.script[0].shot, 'battle-open', 'Continue resumes the closing beat, not the fight');
+assert.equal(film.script.at(-1).era,'present','same debrief checkpoint contains the optional present-day return page');
+assert.equal(film.script.at(-1).action,'Continue to Halden Terrace');
 film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);

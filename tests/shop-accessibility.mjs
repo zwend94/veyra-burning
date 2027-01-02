@@ -50,7 +50,7 @@ await import('../js/storefronts.js');
 const {haldenServiceApi}=await import('../js/halden-service-api.js');
 for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
 let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
-check('production storefront import initializes all four service callbacks',['offerNightBunkRest','offerCourier','openKeysCutService','openSteamWashService'].every(key=>typeof haldenServiceApi[key]==='function'));
+check('production storefront import initializes all six service callbacks',['offerApparelAlteration','offerCellCharge','offerNightBunkRest','offerCourier','openKeysCutService','openSteamWashService'].every(key=>typeof haldenServiceApi[key]==='function'));
 G.places=[];G.handles=[];G.zone='city';G.mode='foot';G.player={pos:V3(),alive:true};G.credits=20000;G.flags={};G.cargo={};G.mods=[];G.story=0;G.ship='kestrel';G.fleet={};R.rpgLoad(undefined);
 for(const d of DISTRICTS.filter(d=>['halden','glass','canopy','sump','pier','anchorage','collegium','keelside'].includes(d.id))){
   const b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});
@@ -220,6 +220,43 @@ for(const [id,kind,optLabel] of serviceCounters){
   G.heat=1;dialogue=null;svcOpt.f();check(id+' wanted player refused service',!dialogue);G.heat=0;
 }
 check('all nine service-labelled Halden market counters tested without adding duplicate handles',G.handles.length===103&&savesCount>=7);
+
+// Both additional real charging counters preserve their original retail records.
+for(const id of ['s_market_halden_2_0','s_market_halden_10_2']){
+  const row=shops.find(q=>q.id===id),m=M.merchant(id);
+  P.P.body.p.copy(row.front);P.P.pos.copy(row.front);G.mode='foot';G.zone='city';
+  G.cargo.lumen=1;G.cargo.coolant=1;
+  const cr=G.credits,prior=R.itemCount('shield_cell'),cost=R.craftCost('cells',m.mul);
+  dialogue=null;row.handle.f();const opt=dialogue.opts.find(o=>o.t==='Cell charging service');
+  check(id+' advertises actual cell charging alongside wares',dialogue.opts[0].t==='Browse wares'&&!!opt);
+  opt.f();const charge=dialogue.opts[0];G.heat=1;
+  check(id+' stale quote refuses while wanted',charge.f()===false&&G.credits===cr);
+  G.heat=0;check(id+' actual recipe payment and output',charge.f()===true&&G.credits===cr-cost&&!G.cargo.lumen&&!G.cargo.coolant&&R.itemCount('shield_cell')===prior+1);
+  check(id+' duplicate quote refusal',charge.f()===false&&G.credits===cr-cost);
+  const save=S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()});
+  check(id+' Format-2 records paid cell',disk.write(1,save));
+  RPGUI.rpgFromSave(disk.read(1).rpgx);check(id+' cell persists after read',R.itemCount('shield_cell')===prior+1);
+}
+check('eleven service-labelled counters keep original handle count',G.handles.length===103);
+
+for(const id of ['s_market_halden_9_4','s_market_halden_16_3','s_market_halden_23_1','s_market_halden_23_2']){
+  const row=shops.find(q=>q.id===id);P.P.body.p.copy(row.front);P.P.pos.copy(row.front);G.mode='foot';G.zone='city';
+  const slot=id==='s_market_halden_23_2'?'boots':'coat',garment=R.give(slot==='boots'?'work_boots':'work_coat'),uid=garment.uid;R.equip(uid,slot);G.cargo.scrap=30;
+  const cr=G.credits,qty=G.cargo.scrap,quote=R.equipmentQuote(uid,'upgrade');
+  dialogue=null;row.handle.f();const opt=dialogue.opts.find(o=>o.t==='Coat and boots alterations');
+  check(id+' alteration alongside original wares',dialogue.opts[0].t==='Browse wares'&&!!opt);
+  opt.f();const alter=dialogue.opts[slot==='boots'?1:0];R.unequip(slot);
+  check(id+' refuses stale quote after removing garment',alter.f()===false&&G.credits===cr);
+  R.equip(uid,slot);G.heat=1;check(id+' refuses wanted player',alter.f()===false&&G.credits===cr);G.heat=0;
+  G.cargo.scrap=0;check(id+' rejects missing scrap without payment',alter.f()===false&&G.credits===cr);G.cargo.scrap=qty;
+  check(id+' same owned UID altered for exact quote',quote.ok&&alter.f()===true&&G.credits===cr-quote.cost&&G.cargo.scrap===qty-quote.scrap&&R.equippedItem(slot).uid===uid&&R.itemQuality(garment)===quote.quality);
+  check(id+' duplicate alteration refused',alter.f()===false);
+  const save=S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()});
+  check(id+' Format-2 retains exact fitted garment',disk.write(1,save));
+  const restored=S.unstow(disk.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');RPGUI.rpgFromSave(restored.rpgx);
+  check(id+' persists same garment quality and UID',R.equippedItem(slot)?.uid===uid&&R.itemQuality(R.equippedItem(slot))===quote.quality);
+}
+check('fifteen service-labelled counters preserve handle count',G.handles.length===103);
 
 chBoxes();chFloor();chScene.dispose();
 removeBoxes();removeFloor();scene.dispose();

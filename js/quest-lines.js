@@ -17,8 +17,8 @@ export const AFTER = {
     den: ['How is the crew?', 'Dry. Hetty sends a pie. Lusk sends the bill for her cellar, to me, in red.', 'Keep the pie coming.'],
     seed: ['How is the crew?', 'Dry. The seed racks are not. Saltroot will be dear and Pardew says he is sorry about it.', 'He is worth a few roots.'] }],
   investigation: ['marsh', 'Marsh', {
-    exposed: ['How is the medgel?', 'Full strength. Ngozi checks every seal now and charges less to prove she is not the one.', 'Good.'],
-    covered: ['How is the medgel?', 'Still thin. Still dear. I plant more aloe and do not ask you anything.', 'Wise.'] }],
+    exposed: ['How is the medgel?', 'Full strength. Ngozi checks the transport wax and the clinic seal separately now, and charges less. The patients do not have to trust a permit ledger to know what they are buying.', 'Good.'],
+    covered: ['How is the medgel?', 'Still thin. Still dear. The inspector sees a signed receipt, not a patient waiting for a full dose. You took the fee; I am growing what I can.', 'Wise.'] }],
   escort: ['ngozi', 'Ngozi', {
     market: ['How did the grain sell?', 'Briskly. Cobb and I dropped our saltroot prices, and my margin survived. A rare double.', 'Save me a loaf.'],
     hungry: ['About that grain', 'Gave it away. Gave! The Sump has soup, and Moth and Vessa have dropped their saltroot prices. I need to sit down.', 'You are sitting down.'] }],
@@ -30,7 +30,7 @@ export const AFTER = {
 export const OFFER = {
   quest_heist: ['lusk', 'Anything of the assessor\'s you fancy?', 'His ledgers. Everything he\'s seized, and everyone who owes him. Bring them back and we\'ll talk.'],
   quest_rescue: ['ferrin', 'You look worried. More than usual.', 'My crew are behind the bulkheads, and the water\'s coming in. Hurry. Politely, but hurry.'],
-  quest_investigation: ['marsh', 'Something wrong with the clinic?', 'Someone\'s watering down the medgel. I can smell it. Find out who, and be sure.'],
+  quest_investigation: ['marsh', 'Something wrong with the clinic?', 'The clinic receives fewer supplies under the Dominion permits, and someone is watering down the medgel that does arrive. Speak to the seller, the carrier and the orderly; inspect the seal before you name anyone. The people in those beds need more than a rumour.'],
   quest_escort: ['ngozi', 'Why the long face?', 'One barge of grain, scrappers on the road to Halden, and a hungry week for the Halden stalls and the Sump kitchens. See it home; decide where it goes with the unloaders.'],
   quest_rivalry: ['jinx', 'Who keeps taking your best runs?', 'Rilla Vantry. Fast, rude, insured. Somebody should settle it, and I\'m only a marshal.'],
 };

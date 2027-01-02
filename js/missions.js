@@ -47,6 +47,7 @@ import { createCompanions } from './companions.js';
 import { createSpires } from './spires.js';
 import { createOrbitBattles } from './orbit-battles.js';
 import { createConvergence } from './convergence.js';
+import { launchFinchEscort, assignFinchWave, finchSortieStatus } from './resistance-flight-group.js';
 import { createSaga } from './saga.js';
 import { classifyJob, classifyStory } from './mission-presentation.js';
 const { addXp, XP } = R;
@@ -264,8 +265,8 @@ const STORY = [
   ], done: () => opened() },
   { title: 'The Broken Compass', reward: 300, steps: () => [
     talk('brannik', 'Find Brannik at Halden’s Broken Compass cantina', [
-      ['Brannik', 'Tamsin asked for the pilot who took those seedlings up to the Canopy. She’s waiting in the back booth. Ordered water, paid in advance.', 'What does she want with me?'],
-      ['Brannik', 'Ask her. A landing permit costs more than some families eat in a week; she knows that better than most. If you decide to hear her out, keep it at the table.', 'I’ll listen first.']]),
+      ['Brannik', 'Tamsin asked for the pilot who took those seedlings up to the Canopy without losing a crate or a landing permit. She’s waiting in the back booth. Ordered water, paid in advance.', 'What does she want with me?'],
+      ['Brannik', 'Ask her. A landing permit costs more than some families eat in a week. She is bringing together pilots who know the city, and the people whose food never reaches it. If you decide to hear her out, keep it at the table.', 'I’ll listen first.']]),
     step('Speak to Tamsin in the back booth about the Kindling’s offer', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
     kill('Defend yourself at the cantina entrance when the Dominion patrol interrupts', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
       at: () => spot('cantinaOut', npcAt('brannik')),
@@ -282,8 +283,8 @@ const STORY = [
   ] },
   { title: 'First Blood', reward: 900, steps: () => [
     talk('deke', 'Join Deke on the flight deck', [
-      ['Deke', 'Three civilian haulers are coming up from the Sump lift. Families have been waiting for a chance to leave the lower city; Varro has cleared sleeping space on this deck for them.', 'What happens when they arrive?'],
-      ['Deke', 'Our berth crews will receive them. When you are ready, launch from the Long Patience and follow the convoy marker. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
+      ['Deke', 'Three civilian haulers are coming up from the Sump lift. Finch Two, Three and Four have volunteered as their escort. Families have been waiting to leave the lower city; Varro has cleared sleeping space on this deck for them.', 'What happens when they arrive?'],
+      ['Deke', 'Our berth crews will receive them. When you are ready, launch from the Long Patience and follow the convoy marker. I’ll call the flight from here; keep an eye on the haulers and the Finch count. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
     step('Launch and keep the refugee convoy alive', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: off(posOf('patience'), 0, 40, -700), label: 'Convoy' }),
       tick: (s, b, dt) => {
@@ -291,36 +292,45 @@ const STORY = [
         if (!d.convoy) {
           if (G.zone !== 'space' || !flying()) return false;
           d.convoy = b.ships('freighter', 'civil', 3, at, { spread: 90, name: 'Refugee hauler' });
-          b.ships('finch', 'kindling', G.flags.watchPublic === true ? 4 : 3, off(at, 40, 20, 60), { spread: 40, name: 'Finch' }); // Sallow's pledged pilot (first-watch.js)
+          d.wing = launchFinchEscort(b, off(at, 40, 20, 60), G.flags.watchPublic === true); // existing Sallow relief pledge
           d.wave = 0; d.foes = []; d.gap = 6;
-          G.api.radio('Deke', G.flags.watchPublic === true ? 'Sallow’s relief pilot just checked in. There’s a bar tab I’ll happily pay.' : 'Haulers in sight. Stay close and stay rude.');
+          G.api.radio('Deke', G.flags.watchPublic === true ? 'Finch Two, Three and Four, Relief Finch has checked in from Sallow’s pledge. Three haulers in sight.' : 'Finch Two, Three and Four are on the channel. Three haulers in sight. Stay close.');
           return false;
         }
         if (gone(d.convoy)) { s.failed = 'The convoy was lost.'; return false; }
         if (!gone(d.foes)) { d.gap = 4; return false; }
-        if (d.wave === 2) return true;
+        if (d.wave === 2) {
+          const {haulers,haulersTotal,escorts,escortsTotal}=finchSortieStatus(d.convoy,d.wing);
+          G.api.radio('Deke', `Both waves are clear. ${haulers} of ${haulersTotal} haulers and ${escorts} of ${escortsTotal} Finch escorts remain on our instruments. Return to the carrier; the berth crew will verify arrivals.`);
+          return true;
+        }
         if ((d.gap -= dt) > 0) return false;
         d.wave++;
         d.foes = b.ships('lancet', 'dominion', d.wave === 1 ? 4 : 6, off(at, d.wave === 1 ? 900 : -900, 100, -500), { spread: 120, target: d.convoy.find(e => e.alive) });
+        assignFinchWave(d.wing,d.foes);
         G.api.radio('Deke', d.wave === 1 ? 'Violet lights, high and ugly. Here they come.' : 'Second wave. Of course there is a second wave.');
         return false;
       },
-      sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
+      sub: s => {
+      if (!s.d.convoy) return '';
+      const {haulers,haulersTotal,escorts,escortsTotal}=finchSortieStatus(s.d.convoy,s.d.wing);
+      return `Wave ${s.d.wave} of 2. Haulers ${haulers}/${haulersTotal}. Finch escorts ${escorts}/${escortsTotal}`;
+    } }),
     talk('deke', 'Return to the Long Patience and talk to Deke', [
       ['Deke', 'The people who made it are settling in the hangar. The berth crew is taking names and finding places to sleep. We won’t claim a safe arrival for anyone we haven’t accounted for.', 'How can I help the arrivals?', 'haulers'],
       ['Deke', 'One of the passengers left a jar of pickles for you. The gift is theirs, not the Kindling’s. I only tested one. Or two.', 'Tell them they’re welcome.']]),
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
     talk('varro', 'Get your orders from Varro', [
-      ['Varro', 'Three relay masts. They are how the Meridian sees. Break the dishes and the Dominion squints.', 'And the guards?'],
-      ['Varro', 'They will object. Object back.', 'My specialty.']]),
+      ['Varro', 'Deke is checking the berth reports from the convoy; Finch Flight is staying with the relief crews. Three relay masts are how the Meridian sees Veyra’s sky. Your next assignment is the relay line; take the three marked dishes offline.', 'And the guards?'],
+      ['Varro', 'They will object. Our report is about those three dishes, not the people below them. Bring me a true account of what happened, and leave the rest to the crews tending the arrivals.', 'I’ll report what I see.']]),
     ...[1, 2, 3].map(n => kill(`Destroy the dishes of relay ${n} of 3`, { cp: true, zone: 'space', range: 1400, label: `Relay ${n}`,
       at: () => posOf('relay' + n),
       spawn: b => { open('relay' + n); b.ships('lancet', 'dominion', 1 + n, off(posOf('relay' + n), 0, 120, 0), { spread: 150 }); return subs('relay' + n, 'dish'); } })),
     talk('varro', 'Report to Varro', [
-      ['Varro', 'The Meridian is half blind. She is furious. Good.', 'Ships can be furious?'],
-      ['Varro', 'Hers can. Eat something. You have the look.', 'What look?'],
-      ['Varro', 'The one that precedes insubordination.', 'Fair.', 'relays']]),
+      ['Varro', 'All three relays are down. That is a flight report, not a victory declaration. Deke is still checking which people reached the carrier, and the Meridian is still there.', 'What comes next?'],
+      ['Varro', 'The Court terminal has the ship’s access record. Moth asked for its codes; he can tell us what the record actually means. Finch Flight will remain with the relief crews.', 'Where can I find him?'],
+      ['Varro', 'In the Sump. Bring him the copied access codes, not a list of the people we mean to protect. We have learned what a careless record can cost.', 'I’ll take the record to Moth.', 'relays']]),
   ] },
   { title: 'Black Cargo', reward: 1400, steps: () => [
     step('Break the Meridian codes out of the Court terminal', { cp: true, hot: true,
@@ -335,10 +345,10 @@ const STORY = [
       } }),
     loseHeat('Lose the heat'),
     talk('moth', 'Take the codes to Moth in the Sump', [
-      ['Moth', 'Dominion access keys, still warm. You could have knocked first.', 'They were not receiving.'],
-      ['Moth', 'These open the little locks. The shield generators you must break the old way, from outside.', 'And then?'],
-      ['Moth', 'Then you dock in the belly of the thing and do something I will deny suggesting.', 'Does it have a canteen?'],
-      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.', 'codes']], { cp: true }),
+      ['Moth', 'Dominion access keys, still warm. Varro’s report says three relay dishes are silent. That tells us something about the network, not what is hidden aboard the Meridian.', 'What do these keys tell you?'],
+      ['Moth', 'These open the little locks. The shield generators are a separate system. The access record cannot lower them, and it cannot tell us who built the ship’s secrets.', 'And then?'],
+      ['Moth', 'Then there is a dock inside the Meridian. Deke and Finch Flight have their own work with the relief crews; they are counting passengers, not certifying our guesses.', 'And the record you have?'],
+      ['Moth', 'The access keys are useful. They are not witness testimony. Keep the two things separate; there are people here who depend on that distinction.', 'Understood. I’ll keep the distinction.', 'codes']], { cp: true }),
   ] },
   { title: 'Belly of the Beast', reward: 2500, steps: () => [
     kill('Destroy the four shield generators on the Iron Meridian', { cp: true, hot: true, zone: 'space', range: 2200, label: 'Generators',
@@ -428,17 +438,17 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.guides() ? 'Odessa at Halden has work with five worlds in it. Everything else is open too, in any order' : 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.guides() ? 'Continue your chosen Convergence chapter when ready.' : 'Brannik at the Broken Compass has a contact. Paid jobs and local shops are optional.'); }, 5200);
 }
 
 function pitch(s) {
   const ask = () => converse([
-    ['Tamsin', 'The Kindling began with dock workers and growers whose goods were impounded. We have pilots, a carrier and people who need a way off this world.', 'What would I actually be doing?'],
-    ['Tamsin', 'Start with a meeting aboard the Long Patience. Commander Varro will explain which flights need help. I can’t promise regular pay or a safe life, but you can walk away from an offer.', 'I want to decide for myself.']], menu);
+    ['Tamsin', 'The Kindling began with dock workers and growers whose goods were impounded. We have pilots, a carrier and a city of people whose lives hang on its supply routes. Before we can defend Veyra, we must keep those routes alive.', 'What would I actually be doing?'],
+    ['Tamsin', 'Start with Commander Varro aboard the Long Patience. We are assembling an independent flight group: people who can guide transports, find a way through a closed route and bring one another home. I can’t promise regular pay or a safe life, but you can walk away from an offer.', 'I want to decide for myself.']], menu);
   const trust = () => converse([
     ['Tamsin', 'Don’t take my word for it. You delivered food to the Canopy; you saw how the permit system works. Speak to the people who have been paying for it.', 'And if I disagree with you?'],
     ['Tamsin', 'Then disagree. Being heard is part of what we’re asking for. If you ever find we’ve stopped listening to the people on the ground, tell us.', 'I’ll remember that.']], menu);
-  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Kindling has people stranded across Veyra while the Dominion decides who is allowed to fly. We need pilots who know the city and its people. Will you hear out Commander Varro?`, [
+  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Kindling has people stranded across Veyra while the Dominion decides who is allowed to fly. We are assembling a resistance flight group, not asking you to pledge your life. We need pilots who know the city and its people. Will you hear out Commander Varro?`, [
     { t: 'I am in. I’ll speak to Varro.', f: later(() => { s.done = true; }) },
     { t: 'Tell me more.', f: later(ask) },
     { t: 'Why should I trust the Kindling?', f: later(trust) },
@@ -456,8 +466,9 @@ function reportVarro(s) {
   const ask = pages => later(() => { if (live()) converse(pages, menu); });
   const menu = () => {
     if (!live()) return;
-    choose('Commander Varro', 'Long Patience · Flight deck', 'The water was good? Then Tamsin sent you. This carrier has become a place for people with nowhere safe to go. Deke is arranging the next refugee arrivals; he needs pilots who know Veyra.', [
+    choose('Commander Varro', 'Long Patience · Flight deck', 'The water was good? Then Tamsin sent you. This carrier has become a place for people with nowhere safe to go. Deke is arranging the next refugee arrivals with Finch Two, Three and Four; their next flight needs a pilot who knows Veyra.', [
       { t: 'I’ll speak to Deke.', f: later(() => { if (!live()) return; closed = true; s.done = true; }) },
+      ...missionCueOption('varro',G,'veyra.act1.02.patience-briefing'),
       { t: 'Who needs the Long Patience?', f: ask([
         ['Varro', 'People from the lower city. A family can have its papers in order and still find a berth closed. We try to keep a place ready even when it costs us.', 'What can a pilot do for them?'],
         ['Varro', 'Ask Deke about the incoming haulers. The people aboard have names, not just a number on a dispatch.', 'I understand.']]) },
@@ -497,7 +508,7 @@ function advance(q, dt) {
   if (q === story) { if (parked) { parked = false; G.api.metricMission?.('start','veyra-main-2'); ui.banner(act1Label(1, q.title, G.flags), 'Chapter 2', 'mission-assigned'); } audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
   return null;
 }
-// Veyra's chapter 2 not yet begun while the Convergence leads: it can be started at any time, it only does not ask
+// A consciously chosen, unfinished Convergence chapter can still guide an existing player who has not started Veyra's Chapter 2.
 const untouched = () => G.story === 1 && !!story && story.i === 0 && cv.guides();
 function beginStory(at, announceStart = true) {
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
@@ -511,7 +522,7 @@ function finishStory() {
   G.api.metricMission?.('complete','veyra-main-'+(G.story+1));
   const previousStory = G.story; pay(q.reward); G.rep += 3;
   let starting = null;
-  if (++G.story === 1) { starting = awardStartingCredits(G, previousStory, commerce.earn); cv.lead(); }
+  if (++G.story === 1) starting = awardStartingCredits(G, previousStory, commerce.earn);
   ui.bundle(() => {
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
     if (starting !== null) ui.toast(`Starting credits: ${starting.toLocaleString('en-US')} cr`, 'good');
@@ -739,7 +750,7 @@ Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
 // Freed districts that the Dominion tries to take back (js/territory.js)
 const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
 Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
-// The Convergence, the first major campaign (js/convergence.js, docs/CONVERGENCE.md)
+// The Convergence, a later campaign (js/convergence.js, docs/CONVERGENCE.md)
 const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind, free: () => !story || untouched() });
 Object.assign(JOBS, cv.jobs); Object.assign(JOB_DEEDS, cv.deeds);
 // What follows it, book by book (js/saga.js, docs/GALACTIC_SAGA.md)
@@ -1120,7 +1131,7 @@ export const missions = {
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at,!saved);
     const t = G.flags.trip; if (t && !t.done) { job = run(makeJob('journey'), t.at); job.free = freeAtResume(t); }
-    if (saved) { resumeJob(saved.job); if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
+    if (saved) { resumeJob(saved.job); if (untouched()) parked = true; if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
   },
   // Index of the checkpoint the story would rewind to now; this is what a save records
   step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },

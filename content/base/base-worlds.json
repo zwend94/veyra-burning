@@ -1,0 +1,255 @@
+{
+ "format": 1,
+ "version": "1.0.0",
+ "generated": "tools/content/inventory.mjs",
+ "id": "base-worlds",
+ "title": "Base game worlds, orbits and Veyra places",
+ "records": [
+  {
+   "kind": "orbit",
+   "id": "veyra-orbit",
+   "name": "Veyra orbit",
+   "binding": {
+    "source": "js/main.js",
+    "key": "space"
+   }
+  },
+  {
+   "kind": "planet",
+   "id": "veyra",
+   "name": "Veyra",
+   "binding": {
+    "source": "js/veyra.js",
+    "key": "city"
+   },
+   "data": {
+    "zone": "city",
+    "orbit": "orbit:veyra-orbit"
+   }
+  },
+  {
+   "kind": "orbit",
+   "id": "kharuun-orbit",
+   "name": "Kharuun orbit",
+   "binding": {
+    "source": "js/kharuun-orbit.js",
+    "key": "kharuun-orbit"
+   }
+  },
+  {
+   "kind": "planet",
+   "id": "kharuun",
+   "name": "Kharuun",
+   "binding": {
+    "source": "js/kharuun.js",
+    "key": "kharuun"
+   },
+   "data": {
+    "zone": "kharuun",
+    "orbit": "orbit:kharuun-orbit"
+   }
+  },
+  {
+   "kind": "orbit",
+   "id": "elyndra-orbit",
+   "name": "Elyndra orbit",
+   "binding": {
+    "source": "js/elyndra-data.js",
+    "key": "elyndra-orbit"
+   }
+  },
+  {
+   "kind": "planet",
+   "id": "elyndra",
+   "name": "Elyndra",
+   "binding": {
+    "source": "js/elyndra-data.js",
+    "key": "elyndra"
+   },
+   "data": {
+    "zone": "elyndra",
+    "orbit": "orbit:elyndra-orbit"
+   }
+  },
+  {
+   "kind": "orbit",
+   "id": "chandra-orbit",
+   "name": "Chandra orbit",
+   "binding": {
+    "source": "js/chandra-data.js",
+    "key": "chandra-orbit"
+   }
+  },
+  {
+   "kind": "planet",
+   "id": "chandra",
+   "name": "Chandra",
+   "binding": {
+    "source": "js/chandra-data.js",
+    "key": "chandra"
+   },
+   "data": {
+    "zone": "chandra",
+    "orbit": "orbit:chandra-orbit"
+   }
+  },
+  {
+   "kind": "orbit",
+   "id": "habes-orbit",
+   "name": "Habes orbit",
+   "binding": {
+    "source": "js/habes-data.js",
+    "key": "habes-orbit"
+   }
+  },
+  {
+   "kind": "planet",
+   "id": "habes",
+   "name": "Habes",
+   "binding": {
+    "source": "js/habes-data.js",
+    "key": "habes"
+   },
+   "data": {
+    "zone": "habes",
+    "orbit": "orbit:habes-orbit"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "collegium",
+   "name": "The Collegium",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.collegium"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "ward",
+   "name": "The Ward",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.ward"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "keelside",
+   "name": "Keelside",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.keelside"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "halden",
+   "name": "Halden",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.halden"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "glass",
+   "name": "The Glass Quarter",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.glass"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "court",
+   "name": "The Court",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.court"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "canopy",
+   "name": "The Canopy",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.canopy"
+   }
+  },
+  {
+   "kind": "district",
+   "id": "sump",
+   "name": "The Sump",
+   "parent": "planet:veyra",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.sump"
+   }
+  },
+  {
+   "kind": "station",
+   "id": "cinder",
+   "name": "Cinder Dock",
+   "parent": "orbit:veyra-orbit",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.cinder"
+   }
+  },
+  {
+   "kind": "ship",
+   "id": "patience",
+   "name": "The Long Patience",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.patience"
+   },
+   "data": {
+    "faction": "faction:kindling",
+    "capital": true
+   }
+  },
+  {
+   "kind": "ship",
+   "id": "meridian",
+   "name": "The Iron Meridian",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.meridian"
+   },
+   "data": {
+    "faction": "faction:dominion",
+    "capital": true
+   }
+  },
+  {
+   "kind": "site",
+   "id": "belt",
+   "name": "The Karrow Belt",
+   "parent": "orbit:veyra-orbit",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.belt"
+   }
+  },
+  {
+   "kind": "site",
+   "id": "sorrow",
+   "name": "Old Sorrow",
+   "parent": "orbit:veyra-orbit",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "PNAME.sorrow"
+   }
+  }
+ ]
+}

@@ -5,7 +5,7 @@ import { observeCapitalPractice } from './tutorial-exercises.js';
 import { FLEET_FORMATIONS, FLEET_ORDERS, FLEET_FOCUS, FIGHTER_ORDERS, FIGHTER_ROLES, capitalSupply, warRecord } from './capital-command.js';
 import { FLEET_TEMPLATES, defenceFor } from './fleet-theatres.js';
 import { warLine } from './fleet-war.js';
-import { cleanSquadron, debriefing, pilotOf, rankOfPilot, recordOf } from './squadron.js';
+import { debriefing, pilotOf, rankOfPilot, recordOf, ROSTER_PAGE_SIZE } from './squadron.js';
 import { helmDistance as km } from './capital-helm-ui.js';
 import { className } from './fleet-panel.js';
 import { deck } from './capital-frame.js';
@@ -39,8 +39,9 @@ export function createFleetOrders({ fleet, helm, facility, ui, release = () => {
       { t: 'Escort orders', note: `${r.own.length - 1} sailing`, off: r.own.length < 2, f: go(escorts) }, { t: 'Formation', note: FLEET_FORMATIONS[r.form], off: r.own.length < 2, f: go(forms) },
       { t: 'Fighter orders', note: r.wings.all ? `${r.wings.up} of ${r.wings.all} flying` : 'No fighters', off: !r.wings.all, f: go(fighters) },
       { t: 'Flagship, while nobody steers', note: FLAG_ORDERS[r.order] || FLEET_ORDERS[r.order] || '', f: go(flagship) });
-    if (fleet.debrief) opts.push({ t: 'Debriefing', note: fleet.debrief.def.title, f: go(debrief) });
-    if (r.wings.all) opts.push({ t: 'Squadron roster', note: `${r.wings.all} pilot${r.wings.all > 1 ? 's' : ''}`, f: go(squadron) });
+    const result=fleet.debrief, total=fleet.roster().total;
+    if (result) opts.push({ t:'Debriefing', note:result.def.title, f:go(debrief) });
+    if (total) opts.push({ t:'Squadron roster', note:`${total} pilot${total===1?'':'s'}`, f:go(squadron) });
     if (a && !a.result) opts.push({ t: 'Break off the action', note: 'Counts as a loss', f: () => fleet.abandon() });
     say('Fleet command', r.flag.name, `${className(r.flag)}, hull ${Math.round((r.flag.hullShare ?? 1) * 100)}%. Stores ${Math.round(s.now)} of ${s.room}.`, opts, null);
   }
@@ -51,16 +52,24 @@ export function createFleetOrders({ fleet, helm, facility, ui, release = () => {
       fleet.offers().map(({ def, won, why }) => ({ t: def.title, note: `${FLEET_TEMPLATES[def.kind].name}${won ? ` · won ${won}` : ''}${why ? ' · ' + why : ''}`, off: !!why, f: go(() => brief(def, won)) })));
   }
   function brief(def, won) {
-    const [story, ...pages] = fleet.brief(def);
-    say(def.title, FLEET_TEMPLATES[def.kind].name, [won ? `${def.done} ${story}` : story, ...pages], [{ t: 'Begin', note: 'Your escorts sail with you', f: () => { const b = fleet.begin(def.id); if (!b.ok) return told(false, b.why); if (G.mode !== 'fly') setTimeout(sail, 0); } }], actions);
+    const [story,...pages]=fleet.brief(def);
+    say(def.title, FLEET_TEMPLATES[def.kind].name, [won?`${def.done} ${story}`:story,...pages], [{ t: 'Begin', note: 'Your escorts sail with you', f: () => { const b = fleet.begin(def.id); if (!b.ok) return told(false, b.why); if (G.mode !== 'fly') setTimeout(sail, 0); } }], actions);
   }
-  function debrief() { const d = fleet.debrief; if (d) say(d.def.title, 'Debriefing', debriefing(d.def, d.report), []); }
-  function squadron() {
-    const records = cleanSquadron(G.flags.squadron), rows = fleet.roster();
-    say('Squadron roster', 'Flight deck', rows.map(p => {
-      const who = pilotOf(p.id), r = recordOf(records, p.id);
-      return `${who.callsign}, ${rankOfPilot(r.xp)} ${who.name}: ${p.role}, ${r.sorties} sortie${r.sorties === 1 ? '' : 's'}, ${r.wins} won`;
-    }).join('\n'), []);
+  const pageOptions = (page,pages,openPage) => [
+    ...(page > 0 ? [{t:'Previous page',f:go(()=>openPage(page-1))}] : []),
+    ...(page+1 < pages ? [{t:'Next page',f:go(()=>openPage(page+1))}] : [])
+  ];
+  function debrief(page=0) {
+    const d=fleet.debrief;if(!d)return;
+    const pages=Math.max(1,Math.ceil(d.report.rows.length/ROSTER_PAGE_SIZE)),i=Math.min(pages-1,Math.max(0,page));
+    say(d.def.title,'Debriefing',debriefing(d.def,d.report,i),pageOptions(i,pages,debrief));
+  }
+  function squadron(page=0) {
+    const records=G.flags.squadron || {},list=fleet.roster(page);
+    say('Squadron roster',`Page ${list.page+1} of ${list.pages} · ${list.total} pilots`,list.rows.map(p=>{
+      const who=pilotOf(p.id),r=recordOf(records,p.id);
+      return `${who.callsign}, ${rankOfPilot(r.xp)} ${who.name}: ${p.role} · ${p.ship}${p.stored?' (stored)':''}, ${r.sorties} sortie${r.sorties===1?'':'s'}, ${r.wins} won`;
+    }).join('\n'),pageOptions(list.page,list.pages,squadron));
   }
   const targets = () => say('Mark a target', 'Fleet command', 'Marking is not firing. Ships on attack orders shoot at what you mark.', fleet.contacts().slice(0, 8).map(v => ({ t: v.name, note: `${className(v)} · ${km(v.at.distanceTo(fleet.flag.at))}${v === fleet.mark ? ' · marked' : ''}`, f: () => { fleet.setMark(v); if (!fleet.enemies().includes(v)) setTimeout(() => ask(v), 0); } })));
   const ask = v => say(v.name, className(v), 'She has done nothing to you. Firing on her brings the whole squadron down on us.', [{ t: 'Open fire', f: () => { fleet.engage(); fleet.setOrder('attack'); } }, { t: 'Only watch her' }], null);

@@ -15,6 +15,7 @@ import { audio } from './audio.js';
 import { createImmersionPresentation } from './immersion-presentation.js';
 import { wayfarerScreen } from './wayfarer-ui.js';
 import { DEFAULT_STARTING_CREDITS, MAX_STARTING_CREDITS, parseStartingCredits, startingCreditsPreference } from './starting-credits.js';
+import { WORLD_ACCESS_MODES, worldAccessTargets, worldAccessPreference, setWorldAccessMode, setWorldAccessOverride } from './access.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
@@ -836,6 +837,33 @@ function settings(arg) {
     }
   }
   $('h3', '', body, 'Gameplay');
+  $('h4', '', body, 'World Access');
+  const accessModes = $('div','segs world-access-modes',body);
+  accessModes.style.flexWrap='wrap';
+  accessModes.setAttribute('role','group'); accessModes.setAttribute('aria-label','World Access');
+  const accessModeButtons = WORLD_ACCESS_MODES.map(row => [row.id,button(accessModes,row.label,'btn seg',()=>{
+    set('worldAccess',setWorldAccessMode(G.worldAccess,row.id)); paintAccess();
+  })]);
+  const accessStatus=$('p','note',body); accessStatus.setAttribute('aria-live','polite');
+  const overridePanel=$('div','world-access-overrides',body);
+  $('p','note',overridePanel,'Only wired access rules appear here. Planet locks affect new interplanetary arrivals, not local descent, departure or saved returns. Overrides never modify progress or bypass safety checks.');
+  const accessOverrideButtons=worldAccessTargets().map(row=>{
+    const line=$('div','row',overridePanel); $('span','',line,row.label);
+    const group=$('div','segs',line); group.style.flexWrap='wrap';
+    const buttons=[[null,'Default'],['locked','Lock'],['unlocked','Unlock']].map(([choice,label])=>{
+      const b=button(group,label,'btn seg',()=>{set('worldAccess',setWorldAccessOverride(G.worldAccess,row.key,choice));paintAccess();});
+      b.setAttribute('aria-label',label+' '+row.label); return [choice,b];
+    });
+    return [row.key,buttons];
+  });
+  function paintAccess(){
+    const config=worldAccessPreference(G.worldAccess);
+    for(const [id,b] of accessModeButtons)b.setAttribute('aria-pressed',String(config.mode===id));
+    overridePanel.hidden=config.mode!=='developer-override';
+    for(const [key,buttons] of accessOverrideButtons)for(const [choice,b] of buttons)b.setAttribute('aria-pressed',String((config.overrides[key]??null)===choice));
+    accessStatus.textContent=config.mode==='campaign-progression'?'Authored prerequisites apply to migrated access rules. Existing progress and safe return routes are preserved.':config.mode==='developer-override'?'Choose independent locks or unlocks for migrated features. Unspecified rules remain open.':'Open by default. Migrated narrative access gates are disabled; ownership, technical safety and mission state remain intact.';
+  }
+  paintAccess();
   const cr = $('div', 'row starting-credits-row', body), crLabel = $('label', '', cr, 'Starting Credits');
   const crInput = $('input', 'starting-credits', crLabel);
   crInput.type = 'text'; crInput.inputMode = 'numeric'; crInput.pattern = '[0-9]+'; crInput.autocomplete = 'off';

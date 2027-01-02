@@ -11,7 +11,7 @@ export const FADE = .45, FADES = { idle: .9, shift: .9, work: .9, civicIdle: .8,
 export const RANGE = [14, 24, 40, 60];
 // Talk and idle styles for the recurring port cast. The wider street still uses the Halden set.
 export const PERFORMERS = {
-  odessa: 'named', brannik: 'host', tamsin: 'watch', deke: 'watch', ilse: 'watch',
+  odessa: 'named', marsh: 'named', brannik: 'host', tamsin: 'watch', deke: 'watch', ilse: 'watch',
   oriel: 'host', quellan: 'host', wenna: 'host',
 };
 export const CROWD_PLACES = { halden: 'civic' };

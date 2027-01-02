@@ -20,7 +20,7 @@ Look things up in the [creative direction](GALACTIC_CREATIVE_DIRECTION.md) and t
 
 - **Branch and PR:** `claude/wizardly-euler-kfgxyx`, draft [#371](https://github.com/zwend94/veyra-burning/pull/371). Not merged. The PR body and the [checkpoint log](GALACTIC_CLOSEOUT_PROGRESS.md) carry the verified SHAs.
 - **READY packages: 0. CONDITIONAL: 4** — two dialogue passes on shipped campaigns, Lantern Section, and the isolated entry it needs.
-- **Order that still holds:** finishing and stabilising the five-world base game comes first. The Convergence stays the first major campaign after the tutorial. Expansion worlds stay dormant.
+- **Current order:** finishing and stabilising the five-world base remains essential. The [current owner directive](OWNER_SUPERSESSION_2027-01-01.md) sets Liberation of Veyra as the first major campaign after the tutorial; The Convergence is separate later content. Default Open World preserves released-content access, with optional narrative modes. Expansion worlds stay dormant.
 
 ## Who owns what
 

@@ -15,9 +15,8 @@ function play(hull, escorts, zone, id, limit = 620) {
     if (def.goal === 'seize' && f.boardable() && !f.report().party) f.board(); return r.gains.some(g => g.kind === 'won' || g.kind === 'lost') || r.tows.length; });
   const how = r.gains.find(g => g.kind === 'won' || g.kind === 'lost')?.kind || (r.tows.length ? 'lost' : null);
   assert.ok(over && how, `${id} with ${hull} comes to an end`); assert.equal(r.gains.filter(g => g.kind === 'won' || g.kind === 'lost').length, 1, id + ' is settled once');
-  // the debriefing says how it went, and every pilot who flew has a line or a record
-  const told = f.debrief; assert.ok(told && told.def.id === id && told.report.won === (how === 'won'), id + ' is debriefed');
-  assert.ok(told.report.rows.every(p => p.lost ? !G.flags.squadron[p.id] : G.flags.squadron[p.id].sorties > 0), id + ' records its pilots');
+  const told=f.debrief;assert.ok(told&&told.def.id===id&&told.report.won===(how==='won'),id+' is debriefed');
+  assert.ok(told.report.rows.every(p=>p.lost?!G.flags.squadron[p.id]:G.flags.squadron[p.id].sorties>0),id+' records its pilots');
   tally[how]++; seen.push(`${id}/${hull}:${how}`); done(r);
 }
 const only = process.argv[2];

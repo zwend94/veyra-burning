@@ -9,6 +9,7 @@ import { pavilionGeometry, ZENITH_PUBLIC_SHOPS } from './zenith-pavilions.js';
 import { zenithArchitecture, ZENITH_DECK_STYLE, zenithDeckMaterial } from './zenith-visuals.js';
 import { zenithInteriorBoxes } from './zenith-interiors.js';
 import { SHELL } from './zenith-exterior.js';
+import { SPINDLE_ACCESS_KEY, worldAccessDecision } from './access.js';
 export const ZENITH_ID = 'zenith';
 export const ZENITH_POS = [SPINDLE.x + 150, SPINDLE.y, SPINDLE.z];
 export const ZENITH = {
@@ -128,9 +129,18 @@ export function chooseZenithSurfaceNode(base,nodes,occupied,blocked){
     return d>=10&&d<=75&&!blocked(p)&&occupied.every(q=>p.distanceTo(q)>5)&&base.pads.every(q=>p.distanceTo(q)>16);
   }).sort((n,m)=>V3(...n).distanceTo(a)-V3(...m).distanceTo(a))[0]||null;
 }
-export function zenithTransitAllowed({zone,mode,heat,busy,prologue,orbitUnlocked},dest) {
-  return mode==='foot' && !prologue && !busy && !(heat>=1) && orbitUnlocked && ((zone==='city'&&dest==='zenith')||(zone==='space'&&dest==='anchorage'));
+export function zenithTransitDecision({zone,mode,heat,busy,prologue,orbitUnlocked,worldAccess},dest) {
+  const descending=zone==='space'&&dest==='anchorage';
+  const validLeg=descending||(zone==='city'&&dest===ZENITH_ID);
+  return worldAccessDecision(worldAccess,SPINDLE_ACCESS_KEY,{
+    technical: mode==='foot'&&!prologue&&!busy&&!(heat>=1)&&validLeg,
+    technicalWhy:'Spindle cabin unavailable during pursuit, active jobs, the historical tutorial or from this location.',
+    progression:!!orbitUnlocked,
+    progressionWhy:'Complete your first orbital flight to use the Spindle cabin in Campaign Progression.',
+    continuation:descending,
+  });
 }
+export const zenithTransitAllowed = (state,dest) => zenithTransitDecision(state,dest).ok;
 
 // Zenith's original mouth faces the Spindle market row. The registered
 // autopilot climbs above its 26m canopy before crossing it, with unchanged

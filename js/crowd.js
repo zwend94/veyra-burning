@@ -1,7 +1,7 @@
 // Townsfolk: hundreds of instanced, individually walking people per place, plus the named cast as full rigs.
 import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
 import { roots, solid } from './world.js';
-import { makePerson, animatePerson, LOOKS } from './people.js';
+import { makePerson, animatePerson, namedLook } from './people.js';
 import { createCrowdFigures, WEAR } from './crowd-figure.js';
 import { PERFORMERS, createPerformer, crowdPerform } from './anim-player.js';
 import { NAMES, JOBS, LINES } from './lines.js';
@@ -74,7 +74,7 @@ export function addStation(pl, { name, job, x, y, z, yaw = 0, seed = 1, coat }) 
   arm(a); (pl.people ||= []).push(a); return a;
 }
 export function addNamed(pl) {
-  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id], (Math.abs(n.x) + Math.abs(n.z)) % 29); }
+  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(namedLook(n.id)); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id], (Math.abs(n.x) + Math.abs(n.z)) % 29); }
 }
 let scareT = 0; const sp = V3();
 export function scare(p) { sp.copy(p); scareT = 7; }
@@ -234,13 +234,15 @@ export function updateCrowd(p, dt) {
 }
 // Current pose is needed once per actually rendered scene, not per catch-up
 // simulation tick. Keep the exact existing idle/dialogue animation state.
-let prepareStreetStallShadows = () => {};
+let prepareStreetStallShadows = () => {}, preparePostGuardShadows = () => {};
 // Registered by storefront initialization to avoid eagerly importing commerce
 // interiors back through the crowd's boot dependency graph.
 export function bindStreetStallShadows(prepare) { prepareStreetStallShadows = prepare; }
+export function bindPostGuardShadows(prepare) { preparePostGuardShadows = prepare; }
 export function prepareHaldenShadows() {
   prepareHallShopShadows();
   prepareStreetStallShadows();
+  preparePostGuardShadows();
   if(G.zone!=='city')return;
   for(const id in G.npcs) {
     const q=G.npcs[id];

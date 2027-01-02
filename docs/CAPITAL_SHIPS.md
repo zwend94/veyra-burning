@@ -228,6 +228,8 @@ Exact combined #645/#649 current-P0 bridge witness `6e9faea9f42f9219aed22a1d0a2d
 
 ## Squadron pilots, briefing and debriefing
 
-`js/squadron.js` names the pilot of each berthed fighter from its ledger row id and keeps sorties, wins and experience in the optional `flags.squadron`. Choosing an action shows a briefing (objective, advice, enemy line, whether ships are held back, your ships, the squadron). When it ends, **Debriefing** and **Squadron roster** appear in Fleet command. It works for every registered action. A lost craft takes its pilot's record with it.
+`js/squadron.js` derives each commissioned pilot's name and unique callsign from the same ledger ID (valid serial range 1–1,000,000,000). Optional Format-2 `flags.squadron` keeps service records without an arbitrary roster count cap, actual per-linked-action sortie/loss witness and latest completed debrief. A lost craft's pilot leaves the service roster. Existing saves with no witness keep their previous progress; resumed legacy encounters explicitly label unavailable earlier sortie/hull results rather than inventing them.
 
-Not built: a tactical map, loadout changes from the briefing, pilot personalities and relationships, in-flight pilot calls, narrative consequences.
+Fleet command shows the existing action's objective, advice, enemy and friendly line and bounded active squadron summary. The roster pages 12 pilot records at a time across the actual owned capital command kits, including stored vessels; completed debrief is also paged and survives ordinary Continue. These are metadata and presentation, not new spawned fighters, changes in combat figures, new missions or activation of dormant content. Temporary scene-owned narrative actors remain separate.
+
+Not built: a tactical map, loadout changes from the briefing, pilot personalities and relationships, in-flight pilot calls, new mission types or narrative consequences.

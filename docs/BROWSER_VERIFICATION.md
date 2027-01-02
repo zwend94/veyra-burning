@@ -101,7 +101,7 @@ Use `open({ w, h, touch: true, tap: true })` from `tests/lib.cjs` and `tests/tou
 
 ## 7. When done
 
-Record the tested revision, scope, result and unverified paths in [QA_REPORT.md](../QA_REPORT.md). Update [HANDOFF.md](../HANDOFF.md) with the next action and push the checkpoint to the active PR.
+Workers record the exact tested revision, scope, actual results, evidence links, unverified paths and next action in the active PR. The integration lead reconciles [QA_REPORT.md](../QA_REPORT.md) and [HANDOFF.md](../HANDOFF.md) under [Documentation synchronization](../AGENTS.md#documentation-synchronization), at integration where practical or in the next controlled documentation-only checkpoint. Routine status reconciliation is not an independent release blocker; applicable checks, actual defect review, owner authorization and evidence requirements are unchanged.
 
 ## 8. Major first-time player experience overhaul
 
