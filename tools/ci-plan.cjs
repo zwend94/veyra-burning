@@ -6,6 +6,7 @@ const areas = {
   access: ['world-access-','planet-world-access-'],
   galactic: [],
   content: [],
+  forge: [],
   territory: ['territory','liberation','saves'],
   civicBulletin: ['halden-public-bulletin-'],
   wildlife: ['wildlife','planetary-wildlife-','wildlife-studies-','planet-travel'],
@@ -32,6 +33,7 @@ const groups = {
   access: /^(?:js\/(?:access|ui|zenith|wayfarer-codex|mapdata)\.js|tests\/(?:planet-)?world-access(?:-browser|-prologue)?\.(?:mjs|cjs))$/,
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
   content: /^(?:js\/content-(?:contracts|character)\.js|content\/|tools\/content\/|tests\/content-contracts\.mjs)/,
+  forge: /^(?:forge-mini\/|tests\/forge-mini(?:-browser)?\.(?:mjs|cjs)$|\.mcp\.json$)/,
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
   civicBulletin: /^(?:js\/(?:halden-public-bulletin|world-screens|liberation|territory)\.js|tests\/(?:halden-public-bulletin\.mjs|live-displays-browser\.cjs))$/,
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
@@ -60,6 +62,7 @@ const groups = {
 const deterministic = {
   access: ['node-planet-world-access','node-prologue','node-world-access','node-zenith','node-wayfarer-codex','node-orbit-facilities','node-saves'],
   content: ['node-content-contracts', 'node-galactic-expansions'],
+  forge: ['node-forge-mini', 'node-content-contracts'],
   galactic: ['node-galactic-world-packages','node-galactic-expansions', 'node-galactic-resources', 'node-galactic-preservation',
     'node-galactic-campaign-catalogue', 'node-five-worlds', 'node-saves', 'node-convergence'],
   wildlife: ['node-planetary-wildlife','node-wildlife-studies','node-wildlife-rhythms','node-asset-library','node-asset-index','node-saves','node-universe'],
@@ -185,6 +188,10 @@ const contentRegistrationPatch = Object.freeze([
   "+LIST.push(['node-content-contracts','content-contracts.mjs']);",
   "+    if (selected.some(([name]) => name === 'node-content-contracts')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);",
 ]);
+const forgeRegistrationPatch = Object.freeze([
+  "+LIST.push(['node-forge-mini', 'forge-mini.mjs']);",
+  "+    if (selected.some(([name]) => name === 'node-forge-mini')) for (const d of ['forge-mini', 'assets', 'content']) if (!files.includes(d)) files.push(d);",
+]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+storefrontRegistration||changed[0]==='+'+shopPortalRegistration||changed[0]==='+'+haldenServicesRegistration||changed[0]==='+'+civicBulletinRegistration||changed[0]==='+'+qualityVariantRegistration))||
@@ -192,6 +199,7 @@ function registrationOnly(diff) {
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===galacticRegistrationPatch.length&&changed.every((line,i)=>line===galacticRegistrationPatch[i]))||
     (changed.length===contentRegistrationPatch.length&&changed.every((line,i)=>line===contentRegistrationPatch[i]))||
+    (changed.length===forgeRegistrationPatch.length&&changed.every((line,i)=>line===forgeRegistrationPatch[i]))||
     (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }
 // One bounded observability/deployment checkpoint. For this exact scoped

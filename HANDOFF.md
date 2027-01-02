@@ -55,6 +55,10 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Local Forge Mini character authoring (#723)
+
+Dormant developer-only tool; existing game makePerson/equipment/registry reused, original measured ten-person package retained, no native actor activation. Corrected exact source bounds localhost endpoints/redirect/credentials/time/response, atomic schema/scoped stdio/owned rig lifecycle. Native actual stdio and standalone software browser repeated preview passed; explicit local `veyra-forge` config only, forge-mini deployment excluded, no external model/download/payment or automatic game writes. [QA](QA_REPORT.md#local-forge-mini-character-authoring-723--2027-01-02), current required gate separate. #707 bridge dependent and off by default; no duplicate factory.
+
 ## Dormant recovered content inventory (#718)
 
 The existing #705 source-only inventory feeds the same #706 registry, not a second registry: 347 recovered records (91 people,157 jobs,99 merchants) within622 total; every exact original sourceId retained, 17 unbound templates pending. Literal reference and generated historical canonical membership are explicit evidence classes, not live declaration or activation. Nonwriting --check and forged prefix rejection, native 50-world/Format2/isolation passed; current mandatory gate separate. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).

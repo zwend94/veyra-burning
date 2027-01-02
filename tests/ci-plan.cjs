@@ -408,6 +408,10 @@ for(const path of ['js/quests.js','js/quest-lines.js','tests/quests.cjs','tests/
 
 // Dormant content inventory uses the exact registration and existing native isolation.
 for(const path of ['js/content-contracts.js','js/content-character.js','content/index.json','tools/content/inventory.mjs','tests/content-contracts.mjs']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-content-contracts')&&p.deterministic.includes('node-galactic-expansions'),path);assert.equal(p.browser.length,0,path);}
+for(const path of ['forge-mini/js/adapter.js','forge-mini/mcp-server.mjs','tests/forge-mini.mjs','tests/forge-mini-browser.cjs','.mcp.json']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-forge-mini')&&p.deterministic.includes('node-content-contracts'),path);assert.equal(p.browser.length,0,path);}
+const forgeRegistration=source.split('\n').filter(l=>l.startsWith("LIST.push(['node-forge-mini'")||l.includes("selected.some(([name]) => name === 'node-forge-mini')"));
+assert.equal(forgeRegistration.length,2);assert.ok(registrationOnly('+++ b/tests/suite.cjs\n'+forgeRegistration.map(l=>'+'+l).join('\n')));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n'+forgeRegistration.map(l=>'+'+l).join('\n')+'\n+// unrelated edit'));
 const dormantRegistration=source.split('\n').filter(l=>l.startsWith("LIST.push(['node-content-contracts'")||l.includes("selected.some(([name]) => name === 'node-content-contracts')"));
 assert.equal(dormantRegistration.length,2);assert.ok(registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')+'\n+// unrelated edit'));
