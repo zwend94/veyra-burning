@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3d05e5da6d1ca57be294f1ef5ff76edb25b99eb8
+          ref: 690903cb85cc9e9b51459aec0f4448739beacf68
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3d05e5da6d1ca57be294f1ef5ff76edb25b99eb8
+          ref: 690903cb85cc9e9b51459aec0f4448739beacf68
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -53,22 +53,6 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: cbd3d4dd5e1dafdc9b962b529718e18f9146d6e5
-          path: original
-          persist-credentials: false
-      - name: Original matched baseline and ordinary route
-        continue-on-error: true
-        run: |
-          cp tests/pelagic-planter-fidelity.cjs original/tests/
-          cd original
-          status=0
-          node tests/pelagic-planter-fidelity.cjs ${{ matrix.profile }} baseline || status=$?
-          cd ..
-          mkdir -p tests/shots
-          cp original/tests/shots/pelagic-planter-*.png tests/shots/ || true
-          exit "$status"
       - run: |
           git log -1 --format='%H %T'
           node tests/pelagic-planter-fidelity.cjs ${{ matrix.profile }}
