@@ -14,7 +14,7 @@ const position=e=>e.b?.p||e.group.position;
 const current=b=>b.active&&b.flags===G.flags&&b.zone===G.zone&&b.e.group?.parent;
 function retire(b){
  if(!b?.active)return;
- b.active=false;b.handle?.remove();b.e.group?.removeFromParent();bodies.delete(b.e);
+ b.active=false;b.menuToken++;b.handle?.remove();b.e.group?.removeFromParent();bodies.delete(b.e);
 }
 export function retireCorpse(e){retire(bodies.get(e));}
 export function clearCorpseBodies(){for(const b of [...bodies.values()])retire(b);session=G.flags;restoreAt=-Infinity;}
@@ -64,14 +64,14 @@ function transfer(b,d){
 const reachable=b=>current(b)&&b.e.b?.ground!==false&&!G.prologueActive&&G.mode==='foot'&&G.player?.alive&&position(b.e).distanceTo(G.player.pos)<4;
 function inspect(b,feedback=''){
  if(!reachable(b))return;
- const rows=b.record.drops.slice(),take=entries=>{
-  if(!reachable(b))return;
+ const token=++b.menuToken,rows=b.record.drops.slice(),close=()=>{if(b.menuToken===token)b.menuToken++;},take=entries=>{
+  if(!reachable(b)||b.menuToken!==token)return;
   const got=entries.map(d=>transfer(b,d)).filter(Boolean);
   if(got.length){b.handle.label=b.record.drops.length?'Search '+b.record.name:'Inspect looted '+b.record.name;G.api?.save?.();}
   inspect(b,got.length?'Taken: '+got.join(', ')+(b.record.drops.length?' · Remainder left on body.':''):'Pack or hold full, or contents unavailable; nothing removed.');
  };
  ui.choose({name:b.record.name,sub:'Body contents',text:(feedback?feedback+'\n':'')+(rows.length?'Choose what to take. Items left behind remain here while this body is retained.':'This body has no remaining contents.'),
-  opts:[...(rows.length?[{t:'Take all',f:()=>take(rows)},...rows.map(d=>({t:'Take '+label(d),f:()=>take([d])}))]:[]),{t:'Leave'}]});
+  onClose:close,opts:[...(rows.length?[{t:'Take all',f:()=>take(rows)},...rows.map(d=>({t:'Take '+label(d),f:()=>take([d])}))]:[]),{t:'Leave',f:close}]});
 }
 function ensureHandle(b){
  if(b.handle||b.e.b?.ground===false||!G.api?.interact)return;
@@ -96,7 +96,7 @@ export function attachCorpse(e,generate,key=null,{restoring=false}={}){
  }
  if(!restoring){record.zone=G.zone;record.pos=[p.x,p.y,p.z];record.yaw=e.yaw||0;record.grounded=e.b?.ground!==false;delete record.unreachable;}
  if(!makeRoom())return null;
- const b={e,key,record,zone:G.zone,flags:G.flags,active:true,handle:null};bodies.set(e,b);
+ const b={e,key,record,zone:G.zone,flags:G.flags,active:true,handle:null,menuToken:0};bodies.set(e,b);
  if(e.kind==='beast')poseBody(e);
  ensureHandle(b);return b;
 }
