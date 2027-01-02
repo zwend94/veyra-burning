@@ -95,12 +95,12 @@ if (!bonusRegistered) {
 
 // The actual existing RPG recipe is the sole authority for cost, capacity,
 // materials and output. There is no empty-cell inventory/durability simulation.
-export function offerCellCharge(keeper, name, available, choose, mul = 1) {
+export function offerCellCharge(keeper, name, available, choose, mul = 1, cabinet = false) {
   if (!available()) return false;
   const recipe = 'cells', session = G.flags;
   const cost = R.craftCost(recipe, mul), quote = R.canCraft(recipe, mul), state = G.rpg;
   let used = false;
-  choose({name:keeper, sub:name, text:'The charging bench makes a ready-to-use shield cell from one lumen and one coolant. Bring both materials, or buy sealed supplies at the counter.', opts:[
+  choose({name:keeper, sub:name, text:cabinet?'This cabinet charges one shield cell from one lumen and one coolant. Bring materials from any supply counter.':'The charging bench makes a ready-to-use shield cell from one lumen and one coolant. Bring both materials, or buy sealed supplies at the counter.', opts:[
     {t:`Charge a shield cell (${cost} cr)`,
       note:quote.ok?'Uses 1 lumen + 1 coolant; grants 1 shield cell.':quote.why,
       off:!quote.ok,
@@ -374,4 +374,4 @@ export function makeSteamWashPortal(site, id, variant, choose, near) {
   };
 }
 
-Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
+Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerCabinetCellCharge:available=>offerCellCharge('Cell charger','Halden public charging cabinet',available,o=>ui.choose(o),1,true), offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
