@@ -1,10 +1,11 @@
 // Original unarmed civil cargo freighter exterior. Module locations, seeded
 // colours, missing upper stack, existing frame, bridge and drive anchors are
 // untouched. All detail appends to the original shared lit/glow Kit batches.
+const section=(z,w,b,t)=>[z,w,t,b];
 const FLAT={flat:true},STEEL=0x78848b,SEAL=0x30373a,CREAM=0xddd3b8;
 export const FREIGHT_MODULE_ART=Object.freeze(['sealed','pressure','plant','sealed']);
 export function buildFreightModule(k,{hull,C},x,y,z,c,s,index,q){
- const kind=FREIGHT_MODULE_ART[index],end=(dz)=>hull(k,x,[[z+dz-.06,2.25,y-2.05,y+2.05],[z+dz+.06,2.25,y-2.05,y+2.05]],C.dark,FLAT);
+ const kind=FREIGHT_MODULE_ART[index],end=(dz)=>hull(k,x,[section(z+dz-.06,2.25,y-2.05,y+2.05),section(z+dz+.06,2.25,y-2.05,y+2.05)],C.dark,FLAT);
  // Contoured end frames keep the exact original envelope; each cargo
  // family uses its real distinct sealed/round/vented exterior silhouette.
  if(kind==='pressure'){
@@ -14,7 +15,7 @@ export function buildFreightModule(k,{hull,C},x,y,z,c,s,index,q){
   k.taper(x+s*1.97,y+.13,z,.52,.98,1.9,.84,.82,c,FLAT);
  }else{
   const nose=kind==='plant'?1.78:1.94,cut=kind==='plant'?.34:.22;
-  hull(k,x,[[z-2.6,nose,y-2+cut,y+2-cut],[z-2.27,2.2,y-2,y+2],[z+2.27,2.2,y-2,y+2],[z+2.6,nose,y-2+cut,y+2-cut]],c,FLAT);
+  hull(k,x,[section(z-2.6,nose,y-2+cut,y+2-cut),section(z-2.27,2.2,y-2,y+2),section(z+2.27,2.2,y-2,y+2),section(z+2.6,nose,y-2+cut,y+2-cut)],c,FLAT);
   k.box(x+s*2.14,y,z,.18,2.65,3.96,kind==='plant'?SEAL:c,FLAT);
  }
  for(const d of [-2.62,2.62])end(d);
@@ -43,11 +44,11 @@ export function dressFreightSystems(k,{hull,C},q){
  for(const s of [-1,1]){
   // Distinct lower cradle belts: continuous contoured keeper underneath
   // the original two cargo lanes, without filling the omitted upper slot.
-  hull(k,s*3.9,[[-10.5,1.85,-3.9,-3.48],[-9.9,2.02,-3.95,-3.20],[10.9,2.02,-3.95,-3.20],[12.5,1.85,-3.9,-3.48]],STEEL,FLAT);
+  hull(k,s*3.9,[section(-10.5,1.85,-3.9,-3.48),section(-9.9,2.02,-3.95,-3.20),section(10.9,2.02,-3.95,-3.20),section(12.5,1.85,-3.9,-3.48)],STEEL,FLAT);
   for(let i=0;i<4;i++)k.taper(s*5.75,-3.32,-8+i*6,.56,.94,1.04,.64,.76,SEAL,FLAT);
   // Molded engine shoulders and heat-exchanger casing around the existing
   // aft louver row, keeping actual nozzle, navigation light and hull anchor.
-  hull(k,s*5.38,[[15.8,.63,.3,1.8],[16.5,.91,.18,2.38],[19.2,.91,.18,2.38],[20.3,.65,.3,1.98]],A,FLAT);
+  hull(k,s*5.38,[section(15.8,.63,.3,1.8),section(16.5,.91,.18,2.38),section(19.2,.91,.18,2.38),section(20.3,.65,.3,1.98)],A,FLAT);
   k.box(s*6.28,.72,17.7,.10,1.78,3.15,SEAL,FLAT);
   for(let n=0;n<5;n++)k.box(s*6.34,.72,16.5+n*.60,.075,1.55,.16,STEEL,FLAT);
   // Cabin side glazing surround and small luggage/service recess.
