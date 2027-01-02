@@ -4,10 +4,11 @@ import * as B from './inventory.js';
 import { CAP, unmet } from './inventory.js';
 import * as W from './workshop.js';
 import { QUALITIES, QUALITY } from './item-families.js';
+import { GROUND_WEAPON_SLOTS, WEAPON_SLOT_BY_INDEX, groundWeaponMetadata } from './ground-weapon-profiles.js';
 export { QUALITIES, QUALITY };
 import { GEAR } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
-import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
+import { ALL_BLADE_FORMS as BLADE_FORMS, BLADE_COMPONENTS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
 export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
@@ -186,7 +187,7 @@ export const TIER_LEVEL = { hz: 6, el: 12 };
 export const UNLOCKS = [[6, 'Hazard work on the job board; faction rank three'], [12, 'Elite work on the job board; faction rank four']];
 
 // ---------------------------------------------------------------- gear
-export const SLOTS = ['blade', 'grip', 'frame', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2', 'head', 'neck', 'hands', 'legs', 'back', 'mainhand', 'offhand', 'ring', 'relic', 'utility'];
+export const SLOTS = ['blade', 'grip', 'frame', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2', 'head', 'neck', 'hands', 'legs', 'back', 'mainhand', 'offhand', 'ring', 'relic', 'utility', ...GROUND_WEAPON_SLOTS];
 let equipRev=0;
 export const equipmentRevision=()=>equipRev;
 const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
@@ -281,8 +282,10 @@ export function cleanGear(it) {
   if (!it || typeof it !== 'object' || !KIND_OF.has(it.slot)) return null;
   const base = Object.hasOwn(ITEMS, it.id) ? ITEMS[it.id] : {}, fx = {};
   if(base.slot&&base.slot!==it.slot)return null;
-  for (const [k, v] of Object.entries(obj(it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
-  return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: base.rarity === 4 ? 4 : clamp(num(it.rarity) | 0, 0, 4), fx, desc: String(it.desc || base.desc || ''), ...((it.quality || base.quality) && {quality:itemQuality(it)}) };
+  const physical=GROUND_WEAPON_SLOTS.includes(it.slot);
+  if(physical&&!groundWeaponMetadata(base))return null;
+  for (const [k, v] of Object.entries(obj(physical?base.fx:it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
+  return { id: String(it.id), slot: it.slot, name: String(physical ? base.name : it.name || base.name || it.id), rarity: base.rarity === 4 ? 4 : clamp(num(it.rarity) | 0, 0, 4), fx, desc: String(physical ? base.desc : it.desc || base.desc || ''), ...((it.quality || base.quality) && {quality:itemQuality(it)}) };
 }
 export function rpgLoad(saved) {
   const o = obj(saved), s = fresh();
@@ -393,6 +396,18 @@ export function priceMul(faction) {
 // ---------------------------------------------------------------- inventory
 const find = uid => rpgState().inventory.find(i => i.uid === uid);
 export function equippedItem(slot) { const u = rpgState().equipped[slot]; return u == null ? null : find(u) || null; }
+// Physical weapon identities are authoritative catalog definitions, not saved stats or an item's claimed slot.
+export function weaponItemInfo(itemOrId) {
+  const item=typeof itemOrId==='object'&&itemOrId!==null?itemOrId:null,id=item?.id??itemOrId;
+  if(typeof id!=='string'||!Object.hasOwn(ITEMS,id))return null;
+  const base=ITEMS[id],meta=groundWeaponMetadata(base);
+  if(!meta||(item&&item.slot!==base.slot))return null;
+  const quality=itemQuality(item||base);
+  return {...meta,id,name:base.name,slot:base.slot,quality,qualityScale:QUALITY[quality].improvement};
+}
+export function equippedGroundWeapon(index) {
+  const slot=WEAPON_SLOT_BY_INDEX[index];return !slot||G.prologueActive?null:weaponItemInfo(equippedItem(slot));
+}
 export function currentBladeForm() { return bladeForm(equippedItem('frame')?.id); }
 export function bladeMastery(form = currentBladeForm()) { return masteryProgress(rpgState().stats['blade.form.' + form.id]); }
 export function bladeMasteryRank(form = currentBladeForm()) { return masteryRank(bladeMastery(form)); }
@@ -432,12 +447,12 @@ export function selectBladeColor(which) {
 export const hueQuote = (id, mul = 1, cost) => W.quote(HUES, bladeState(), id, { wallet: G, target: FRAME_TARGET, ctx: { level: rpgState().level, flags: G.flags }, cost });
 
 export function give(item) {
-  const s = rpgState(), it = typeof item === 'string' ? cleanGear(Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : item;
+  const s = rpgState(), it = typeof item === 'string' ? cleanGear(Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : GROUND_WEAPON_SLOTS.includes(item?.slot) ? cleanGear(item) : item;
   if (!it || B.used(s) >= CAP) return false;
   const e = { ...it, fx: { ...it.fx }, uid: s.uid++ }; s.inventory.push(e); return e;
 }
 export function equip(uid, where) {
-  const s = rpgState(), it = find(uid); if (!it || unmet(ITEMS[it.id]?.req)) return false;
+  const s = rpgState(), it = find(uid); if (!it || unmet(ITEMS[it.id]?.req) || (GROUND_WEAPON_SLOTS.includes(it.slot)&&!weaponItemInfo(it))) return false;
   let slot = it.slot;
   if (slot === 'ship') {
     const now = ['ship1', 'ship2'].find(k => s.equipped[k] === uid);
@@ -464,7 +479,7 @@ export function applyLoadout(name){
   if(!v)return {ok:false,why:'No such loadout'};
   const uids=new Set(),next={};
   for(const k of SLOTS){const uid=v.equipped[k];if(uid==null){next[k]=null;continue;}
-    const it=find(uid);if(!it||it.slot!==kind(k)||uids.has(uid)||unmet(ITEMS[it.id]?.req))return {ok:false,why:'Missing or unavailable '+k+' equipment'};
+    const it=find(uid);if(!it||it.slot!==kind(k)||uids.has(uid)||unmet(ITEMS[it.id]?.req)||(GROUND_WEAPON_SLOTS.includes(k)&&!weaponItemInfo(it)))return {ok:false,why:'Missing or unavailable '+k+' equipment'};
     uids.add(uid);next[k]=uid;
   }
   s.equipped=next;equipRev++;return {ok:true};
@@ -502,8 +517,8 @@ export function sell(uid, mul = 1) {
   const it = remove(uid); if (!it) return 0;
   const v = sellPrice(it, mul); G.credits += v; return v;
 }
-const SUB = { blade: 'stillblade', grip: 'stillblade', frame: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship' };
-for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, ...Object.fromEntries(['quality','origin','family','manufacturer','visual','acquisition','vendor','contextDrop','attune'].filter(k=>it[k]!==undefined).map(k=>[k,it[k]])), tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
+const SUB = { blade: 'stillblade', grip: 'stillblade', frame: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship', ...Object.fromEntries(GROUND_WEAPON_SLOTS.map(s=>[s,'weapon'])) };
+for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, ...Object.fromEntries(['quality','origin','family','manufacturer','visual','acquisition','vendor','contextDrop','attune','weapon'].filter(k=>it[k]!==undefined).map(k=>[k,it[k]])), tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
 
 // Workshop transactions operate on an owned individual piece and existing hold materials.
 // Quotes do not mutate; upgrade and dismantle revalidate immediately before the transaction.
@@ -572,6 +587,7 @@ export const RECIPES = Object.fromEntries([
   R('gun_roll', 'Tinker a gun part', 'quill', { ore: 4, plating: 2, coolant: 1 }, 400, { roll: ['gun', 2] }, 'Quill will not promise which part.'),
   R('key_roll', 'Cut a keystone', 'odessa', { lumen: 4, ore: 3 }, 600, { roll: ['blade', 2] }, 'Cut it once. Listen. Cut it again.'),
   ...BLADE_FORMS.filter(f => f.id !== 'standard').map(f => ({ ...R('form_' + f.id, 'Assemble ' + f.name, 'odessa', { scrap: 2 + f.rarity, lumen: f.rarity + 1, ore: f.rarity + 1 }, Math.ceil(f.value * .65), { item: FRAME_ID(f) }, f.desc), req: { flag: 'blade', level: f.level } })),
+  ...BLADE_COMPONENTS.map(d=>({ ...R('tune_'+d.id, 'Assemble '+d.name, d.recipe.at, d.recipe.needs, d.recipe.cost, {item:d.id}, d.desc),req:d.req })),
   ...BLADE_COLORS.filter(c => c.src === 'bench').map(c => ({ ...R('tone_' + c.id, 'Tune ' + c.name + ' lens', c.at, { lumen: 2 + (c.level > 5) }, c.cost, { tone: c.id }, 'A blade tone for any frame you own. Colour never changes the frame\u2019s tier or statistics.'), req: { flag: 'blade', level: c.level } })),
   R('module_roll', 'Rebuild a module', 'odessa', { plating: 4, coolant: 2, scrap: 4 }, 500, { roll: ['ship', 2] }, 'Salvage with ambitions.'),
   { ...R('sig_tolling', 'Tune a tolling stone', 'odessa', { lumen: 6, ore: 2 }, 700, { item: 'tolling_key' }, 'Odessa strikes it, waits, and strikes it again.'), req: { level: 8 } },
