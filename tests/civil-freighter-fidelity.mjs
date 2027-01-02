@@ -29,4 +29,13 @@ assert.deepEqual(inspect(buildShip('shuttle')),inspect(old.buildShip('shuttle'))
 const {FREIGHT_MODULE_ART}=await import('../js/vehicle-freighter-fidelity.js');
 assert.deepEqual(FREIGHT_MODULE_ART,['sealed','pressure','plant','sealed']);
 const src=readFileSync(new URL('ships.js',root),'utf8');assert.ok(src.includes('if (i === 2 && s === 1 && j === 1) continue;'));assert.ok(src.includes('const x = s * 3.9, y = -1.9 + j * 4.3, z = -8 + i * 6, c = cols[(r() * cols.length) | 0];'));
-console.log(JSON.stringify({baseline,rows,stableGeometry:true,actualNativeFactory:true}));
+// The exact same previously verified full craft tiers must survive the
+// panorama specialization, with one independent bounded shared coarse key.
+assert.deepEqual(rows.map(r=>r.tris),[6976,8292,8832,8832]);
+assert.deepEqual(rows.map(r=>r.hash),['548fe7f0e3369bf10a653a18b4d23950e49ab18b80db63f0b3706f4b3dca698b','1b6631e2e66ca38c79aae2b483ff535c5a7db79728ddbce2d45f1be84963268e','f1399b6cdb00fd64c0c4df822f077e847f274156cba42916aa6fb3c42874f79c','f1399b6cdb00fd64c0c4df822f077e847f274156cba42916aa6fb3c42874f79c']);
+const pan0=buildShip('freighter',{panorama:true,quality:0}),pan2=buildShip('freighter',{panorama:true,quality:2}),panorama=inspect(pan0);
+console.log(JSON.stringify({baseline,panorama,rows,stableGeometry:true,actualNativeFactory:true}));
+assert.equal(panorama.draws,baseline.draws);assert.deepEqual(panorama.bounds,baseline.bounds);assert.ok(panorama.tris<=baseline.tris&&panorama.bytes<=baseline.bytes);
+assert.notEqual(panorama.hash,baseline.hash);assert.deepEqual(inspect(pan2),panorama);assert.equal(pan0.userData.lit.geometry,pan2.userData.lit.geometry);assert.notEqual(pan0.userData.lit.geometry,first.userData.lit.geometry);
+assert.equal(pan0.userData.panorama,true);assert.equal(pan0.userData.quality,undefined);assert.equal(updateVehicleVisual(pan0,'freighter',{},null,2),false);
+
