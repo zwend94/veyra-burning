@@ -4,12 +4,12 @@ const assert=require('node:assert/strict');
 require('./lib.cjs').run(async p=>{
  await p.evaluate(async()=>{VB.G.story=99;VB.missions.start();VB.G.flags.flown=1;VB.G.credits=500;await VB.spawnAt('halden');});await p.settleScene();
  await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js'),at=VB.G.api.spot('cantinaOut');placePlayer(at.x,at.y,at.z,0);for(let i=0;i<30;i++)VB.step(1/30);});
- const result=await p.evaluate(()=>{
+ const result=await p.evaluate(async()=>{
  const {G,P,cam,renderer}=VB,at=G.api.spot('cantinaOut');B.face(160,2.5,112,1);for(let i=0;i<30;i++)VB.step(1/30);
  const direct=renderer.renderBufferDirect,owners=new Map(),tags=new Map(G.places.filter(q=>q.group).map(q=>[q.group,'place:'+q.id]));
  for(const [id,n]of Object.entries(G.npcs))if(n.group)tags.set(n.group,'npc:'+id);
  for(const e of G.ents||[])if(e.group)tags.set(e.group,'ent:'+e.type);
- for(const p of G.places||[])for(const c of p.folk||[])if(c.group)tags.set(c.group,'folk:'+c.name);
+ tags.set((await import('/js/crowd.js')).crowdRoot,'crowd-batch');
  const rootNames=o=>{const names=[];for(let q=o;q;q=q.parent){if(q.name)names.push(q.name);if(tags.has(q))return [...names,tags.get(q)].join('/');}return names.join('/')||'scene';};
  renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
    const before=renderer.info.render.calls,r=direct.call(this,camera,scene,geometry,material,object,group),delta=renderer.info.render.calls-before;
