@@ -24,3 +24,28 @@ export function initHaldenCargoKiosks() {
   }
   return out;
 }
+
+// Only the existing variant-1 cell charger/comms cabinet has this genuine
+// service. Drinks/noodles and transit terminals retain their distinct
+// authored identities; neither is presented as a charger or new merchant.
+export function initHaldenCellCabinets() {
+  const pl=G.places.find(p=>p.id==='halden'&&p.zone==='city');
+  if(!pl)return [];
+  const out=[];
+  for(const site of (pl.nativeVending||[]).filter(s=>s.variant===1)){
+    const old=G.handles.find(h=>h.cellCabinet===site.id);
+    if(old){out.push(old);continue;}
+    const pos=V3(site.front.x,site.front.y,site.front.z),r=1.75;
+    const h={cellCabinet:site.id,get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos,r,label:'Use cell charger',
+      f(){
+        const session=G.flags;
+        const nearby=()=>G.flags===session&&G.handles.includes(h)&&G.zone==='city'&&G.mode==='foot'&&G.player?.alive!==false&&!!G.player?.pos&&!G.prologueActive&&!G.crossing&&!(G.heat>=1)&&Math.abs((G.player.body?.p?.y??G.player.pos.y)-pos.y)<=3.2&&Math.hypot(G.player.pos.x-pos.x,G.player.pos.z-pos.z)<=r;
+        if(!nearby())return false;
+        return haldenServiceApi.offerCabinetCellCharge?.(nearby)??false;
+      },
+      remove(){const i=G.handles.indexOf(h);if(i>=0)G.handles.splice(i,1);}
+    };
+    G.handles.push(h);out.push(h);
+  }
+  return out;
+}
