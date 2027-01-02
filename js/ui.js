@@ -1020,7 +1020,7 @@ function models(category,onBack) {
   back.focus({ preventScroll: true });
 }
 
-function pause({ onResume, onMap, onMissions, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
+function pause({ onResume, onMap, onMissions, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onRetryOpeningFlight, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -1037,6 +1037,7 @@ function pause({ onResume, onMap, onMissions, onControls, onSettings, onAbandon,
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
   if (onRetryPrologue) button(box, 'Restart prologue checkpoint', 'btn', then(onRetryPrologue));
+  if (onRetryOpeningFlight) button(box, 'Restart flight checkpoint', 'btn', then(onRetryOpeningFlight));
   if (onSkipPrologue) button(box, 'Skip to Halden Terrace', 'btn', then(onSkipPrologue));
   if (onQuit) {
     const quit = button(box, 'Quit to title', 'btn', then(onQuit));
