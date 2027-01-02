@@ -1,24 +1,23 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - Halden commerce #688
+name: Review only - Fresh Halden onboarding
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  evidence:
-    name: Halden commerce ${{ matrix.route }} (${{ matrix.profile }})
+  onboarding:
+    name: Fresh Halden onboarding (${{ matrix.profile }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
-        route: [portal, counters, budget]
+        profile: [desktop, phone, phone-wide]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: a4eed155a8f67f346f6d0c5212a4ffb3f7fc655f
+          ref: 5a86631e2e99a0b9f0eef3b305e8509714076e8d
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -28,7 +27,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned test dependency
+      - name: Install pinned browser test dependency
         env:
           CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
         run: |
@@ -38,24 +37,24 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Run exact candidate ordinary controls and unchanged budgets
+      - name: Run unchanged fresh onboarding and touch pad route
         run: |
           set -o pipefail
           git log -1 --format='%H %T'
-          test "$(git rev-parse HEAD)" = "a4eed155a8f67f346f6d0c5212a4ffb3f7fc655f"
-          test "$(git rev-parse HEAD^{tree})" = "8bb1e7d7007ed9c36a200c26283fd0aebb0d1223"
-          case '${{ matrix.route }}' in
-            portal) node tests/shop-portal-browser.cjs ${{ matrix.profile }} 2>&1 | tee halden-688.log ;;
-            counters) node tests/shop-accessibility-browser.cjs ${{ matrix.profile }} 2>&1 | tee halden-688.log ;;
-            budget) node tests/budget.cjs ${{ matrix.profile }} 2>&1 | tee halden-688.log ;;
-          esac
+          test "$(git rev-parse HEAD)" = "5a86631e2e99a0b9f0eef3b305e8509714076e8d"
+          test "$(git rev-parse HEAD^{tree})" = "f7aef775a298442d521831597f32d1c2c52f4ceb"
+          VB_ONBOARDING_SHOTS=1 node tests/onboarding.cjs ${{ matrix.profile }} 2>&1 | tee onboarding.log
+          if [ '${{ matrix.profile }}' = phone-wide ]; then
+            node tests/halden-navigation.cjs phone 2>&1 | tee touch-pad.log
+          fi
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: halden-688-${{ matrix.route }}-${{ matrix.profile }}
+          name: fresh-halden-${{ matrix.profile }}
           path: |
-            halden-688.log
+            onboarding.log
+            touch-pad.log
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
