@@ -1,7 +1,7 @@
 # AGENTS.md
 ## Owner Policy — January 1, 2027
 
-The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. All agents must consult this directive before planning or implementation.
+The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. The owner explicitly approves the Star Wars Legends literary references and creative overhaul described there; apply that direction rather than older editorial prohibitions. All agents must consult this directive before planning or implementation.
 
 Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short current rules). Fetch actual main and the task's existing PR; never infer release status from an old document.
 
@@ -97,7 +97,7 @@ When you verify a useful free resource, add it to the matching registry in the s
 
 A free resource must pass the same standards as an original asset. Nothing is relaxed because it is free, and nothing is raised for it either.
 
-- **Licence and provenance.** Read the licence on the creator's or source's own page, and for each asset rather than each repository. Repository-level or mirror claims, search snippets and listings are not clearance. Record creator, pack, pinned URL or commit, licence evidence and SHA-256. Reject non-commercial, unclear or incompatible licences. Use only the licences that [assets/CREDITS.md](assets/CREDITS.md) allows. Bulk imports, bulk clones and automatic adoption of mirrors are not permitted. No protected franchise designs, names, dialogue or music ([CONTRACT.md](CONTRACT.md), [Art Bible](docs/ART_BIBLE.md) §1 and §15).
+- **Licence and provenance.** Read the licence on the creator's or source's own page, and for each asset rather than each repository. Repository-level or mirror claims, search snippets and listings are not clearance. Record creator, pack, pinned URL or commit, licence evidence and SHA-256. Reject non-commercial, unclear or incompatible licences. Use only the licences that [assets/CREDITS.md](assets/CREDITS.md) allows. Bulk imports, bulk clones and automatic adoption of mirrors are not permitted. Creative direction follows the [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md); third-party assets still require the asset-specific rights and provenance above.
 - **Fidelity.** The [Low minimum fidelity](docs/VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) nine items and the [validation rules](docs/VISUAL_STANDARDS.md#validation-for-asset-and-visual-changes) apply in full, with matched captures and independent review. A free asset that fails them is fixed or rejected, as an original would be.
 - **Performance.** The mandatory ceilings in `tests/budget.cjs`, `tests/gfx.cjs` and the registry limits in [asset integration](docs/ASSET_INTEGRATION.md) apply unchanged. Do not raise a limit to fit a resource.
 - **Compatibility.** Metres, Y up, the existing scale and facing rules, collision through registered providers, lease and disposal lifecycle, procedural fallback on failure, and no change to the save format.

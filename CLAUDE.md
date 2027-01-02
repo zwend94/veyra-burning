@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Owner Policy — January 1, 2027
 
-The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. All agents must consult this directive before planning or implementation.
+The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. The owner explicitly approves the Star Wars Legends literary references and creative overhaul described there; apply that direction rather than older editorial prohibitions. All agents must consult this directive before planning or implementation.
 
 Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, vendored dependencies, no runtime bundler. Read [HANDOFF.md](HANDOFF.md) first for exact current status; [documentation index](docs/DOCUMENTATION_INDEX.md) routes you to only relevant specifications. Source and verified Git/host evidence override stale status descriptions; canon/owner decisions and acceptance requirements remain binding.
 
@@ -12,13 +12,13 @@ Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, 
 
 - Resume the existing branch/PR, or start a scoped branch from latest main. Check active work and ownership; no competing implementation, force-push, or deletion of unverified/recovery branches.
 - Keep changes modular, use shared registries and existing APIs. Preserve Format-2 saves (optional scoped fields only), controls, mobile budgets, campaign progression, cancellation and asset lifecycle. No speculative engine, duplicate gameplay systems, new build system without measured owner-approved need, or unrelated changes.
-- Maintain entirely original IP, Hush revelation boundaries and approved canon. Read [canon index](docs/lore/CANON.md) before new lore and [Art Bible](docs/ART_BIBLE.md) before visual work.
+- Implement the approved creative direction in the current owner supersession; preserve Hush revelation boundaries and approved canon. Read [canon index](docs/lore/CANON.md) before new lore and [Art Bible](docs/ART_BIBLE.md) before visual work.
 - Follow the mandatory task-specific plugin preflight and routing in [AGENTS.md](AGENTS.md#mandatory-plugin-first-workflow) before implementation in every session and worker. Check [validated plugin capabilities](docs/PLUGIN_CAPABILITIES.md); no unapproved spend or unverified engine output.
 - Resources: choose assets, libraries, tools and services by the free-resource-first priority in [AGENTS.md](AGENTS.md#free-resource-first-development-policy): reuse, then free sources and free tools, then adaptation, then original creation. Paid resources need explicit owner authorization.
 - Asset files only in `assets/`, [credits](assets/CREDITS.md), registry, original/licensed provenance and bounded leases. Each new production asset needs meaningful native use or a bounded Zenith exhibit or documented exception; [asset placement ledger](docs/ASSET_UTILIZATION.md).
 - Every gameplay PR assesses [Zenith coverage](docs/ZENITH_EXCHANGE.md#permanent-gameplay-integration-hub): live shared API, isolated explicit-state fixture, or reasoned native/canon exception. No sandbox writes to normal saves, progression or economy.
 - Read the [master sequence](ROADMAP.md#master-development-sequence) and relevant detailed requirements. The five starting planets and existing [Convergence implementation](docs/CONVERGENCE.md) remain compatible base-game content, not the prescribed opening order. For expansion scope and dormant restructuring, follow [expansion architecture](docs/GALACTIC_EXPANSIONS.md) subject to the current owner directive.
-- No unasked extras, console logging, unapproved purchases or franchise imitation (one narrow owner exception: `CONTRACT.md`). Commit/push small independently verified checkpoints; maintain compact task handoff, actual commands/results and next action.
+- No unasked extras, console logging, unapproved purchases or unlicensed asset acquisition. Commit/push small independently verified checkpoints; maintain compact task handoff, actual commands/results and next action.
 
 ## Permanent synchronized non-blocking CI policy
 
