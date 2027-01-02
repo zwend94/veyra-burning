@@ -360,6 +360,8 @@ assert.equal(plan([...galacticPlan.files, 'js/main.js'], false, { registryOnly: 
 const qualityRow="LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow.replace('300','30')));
+for(const path of ['js/mission-cues.js']){const p=plan([path]);assert.ok(p.deterministic.includes('node-resistance-flight-group')&&p.browser.includes('resistance-flight-group-')&&p.browser.includes('patience-briefing-'),path+' retains Stage5 actual witnesses');}
+for(const path of ['js/missions.js','js/resistance-flight-group.js','tests/pilot.js','tests/resistance-flight-group.mjs','tests/resistance-flight-group.cjs','tests/patience-briefing.cjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves conservative fallback');assert.ok(p.browser.includes('resistance-flight-group-')&&p.browser.includes('patience-briefing-'),path);}
 const qualityPlan=plan(['js/asset-quality.js','js/asset-places.js','tools/build-cast-assets.mjs','tools/build-cinder-cast.mjs','tools/build-kit-assets.mjs','tools/registry/quality-variants.mjs','tools/update-asset-manifest.mjs','tests/asset-quality-visual.cjs','tests/suite.cjs'],false,{registryOnly:true});
 assert.ok(qualityPlan.browser.includes('asset-quality-visual-')&&qualityPlan.browser.includes('budget-phone')&&qualityPlan.deterministic.includes('node-asset-library'));
 assert.notEqual(qualityPlan.risk,'broad');
@@ -393,6 +395,7 @@ assert.equal(portalPlan.risk,'targeted');
 for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
 for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
 assert.equal(plan(['js/interiors.js']).risk,'broad');
+for(const path of ['js/quests.js','js/quest-lines.js','tests/quests.cjs','tests/quest-feedback.mjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' retains conservative shared quest scope');assert.ok(p.deterministic.includes('node-')&&p.browser.includes('quest-investigation'),path);}
 
 // Dormant content inventory uses the exact registration and existing native isolation.
 for(const path of ['js/content-contracts.js','js/content-character.js','content/index.json','tools/content/inventory.mjs','tests/content-contracts.mjs']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-content-contracts')&&p.deterministic.includes('node-galactic-expansions'),path);assert.equal(p.browser.length,0,path);}

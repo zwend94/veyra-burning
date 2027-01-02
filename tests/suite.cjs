@@ -79,6 +79,7 @@ LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
 // Living Galaxy work (docs/LIVING_GALAXY.md)
 LIST.push(['node-territory','territory.mjs'],['territory','territory.cjs','300'],['territory-input-desktop','territory-input.cjs','desktop','300'],['territory-input-phone','territory-input.cjs','phone','300']);
+LIST.push(['node-quest-feedback','quest-feedback.mjs'],['quest-investigation-covered','quests.cjs','investigation','--covered','300'],['quest-investigation-phone','quests.cjs','investigation','--phone','300'],['quest-investigation-phone-covered','quests.cjs','investigation','--phone','--covered','300']);
 LIST.push(['node-capital-displays','capital-displays.mjs']);
 LIST.push(['node-live-displays','live-displays.mjs'],['live-displays-desktop','live-displays-browser.cjs'],['live-displays-phone','live-displays-browser.cjs','phone']);
 LIST.push(['node-halden-public-bulletin','halden-public-bulletin.mjs'],['halden-public-bulletin-desktop','live-displays-browser.cjs','bulletin','240'],['halden-public-bulletin-phone','live-displays-browser.cjs','phone','bulletin','240']);
@@ -96,6 +97,7 @@ LIST.push(['node-rock-collision','rock-collision.mjs']);
 LIST.push(['node-targeting','targeting.mjs']);
 LIST.push(['node-hull-boxes','hull-boxes.mjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
+LIST.push(['node-resistance-flight-group','resistance-flight-group.mjs'],['resistance-flight-group-desktop','resistance-flight-group.cjs','desktop','300'],['resistance-flight-group-phone','resistance-flight-group.cjs','phone','relief','300'],['patience-briefing-desktop','patience-briefing.cjs','desktop','300'],['patience-briefing-phone','patience-briefing.cjs','phone','300']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-presentation','immersion-presentation.mjs']);
 for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-footwork-'+device,'prologue-footwork.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }

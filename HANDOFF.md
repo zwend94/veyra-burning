@@ -55,6 +55,12 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
 
+## Stage 5 original resistance group / Long Patience briefing (#716)
+
+Canonical #716 additionally preserves the already verified independent #710 Thin Medicine source, tests and evidence below; shared test registration and documentation are combined without changing either implementation. The current mandatory predecessor's only 247/248 failure was the dormant kit metadata false positive; [targeted complete native correction](https://github.com/zwend94/veyra-burning/actions/runs/53233688525) preserves and strengthens the actual loader/deployment guard. Final exact combined mandatory gate pending.
+
+The original First Blood convoy keeps all three haulers, three named Finch escorts and a fourth only from the existing Sallow public-copy pledge; both original Dominion waves, 900-credit completion, mission and save IDs retained. Earned Varro briefing is a presentation-only optional cue; actual report remains separate 500-credit choice. [Exact corrected four-job evidence](https://github.com/zwend94/veyra-burning/actions/runs/53229814535) and prior exact desktop conviction route pass, native lifecycle and existing defenses preserved; no whole fresh campaign or physical device claim. Current exact required validation remains release gate.
+
 ## Halden Terrace visual work, 2027-01-01
 
 Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
@@ -481,6 +487,10 @@ Isolated restoration from historical `f63e42ed` of a single industrial aisle mot
 ## Touch memory margin at Sevenbridge, 2026-12-30
 
 Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over and over, so the touch peak passes its unchanged ceiling in 6 of 6 hosted runs. This closes the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
+
+## Thin Medicine (#710)
+
+Existing optional four-step quest is now aligned with occupied Veyra civilian medicine without new mission, gate, state, reward or merchant. Corrected exact 17c705f5 [ordinary staged desktop/touch both decisions](https://github.com/zwend94/veyra-burning/actions/runs/53228593214) passed exact decision payout, two actual taxi fares, persistent price/keepsake/journal, Continue and duplicate rejection. The original failed net ledger fixture is retained in QA; new gate and physical-device remain separate.
 
 ## Shared desktop commerce pointer handoff
 
