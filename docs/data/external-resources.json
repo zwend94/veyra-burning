@@ -3805,6 +3805,46 @@
       "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
     },
     {
+      "assetId": "marsh",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Canopy Gardens grower, owner-approved existing source scope; original design fitted to CC0-1.0 base only.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "marsh-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Canopy Gardens grower, owner-approved existing source scope; original design fitted to CC0-1.0 base only.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "marsh-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Canopy Gardens grower, owner-approved existing source scope; original design fitted to CC0-1.0 base only.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "marsh-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Canopy Gardens grower, owner-approved existing source scope; original design fitted to CC0-1.0 base only.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
       "assetId": "folk-kharuun",
       "resourceId": "makehuman-mpfb-data",
       "kind": "mixed-legacy",

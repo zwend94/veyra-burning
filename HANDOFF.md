@@ -55,6 +55,10 @@ The original owner-frozen two-PR stack is consolidated in one candidate, preserv
 
 Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
 
+## Named Marsh cast family (#708)
+
+Original four-tier named Marsh in Canopy retained existing actor identity/dialogue/services and procedural fallback; anonymous LOOKS.marsh consumers do not gain named markers. Native exact city and 48-actor corpus, generic 13→1 batching and model lease lifecycles unchanged. Corrected `6d6de8a1` [actual staged desktop/touch and complete budgets](https://github.com/zwend94/veyra-burning/actions/runs/53228744027) pass; final visuals independently inspected. Current-head CI and physical-device verification separate; no wider cast or world claim.
+
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
 Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
