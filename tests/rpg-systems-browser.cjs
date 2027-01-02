@@ -14,6 +14,21 @@ require('./lib.cjs').run(async p=>{
  // Explicit controlled owned-gear fixture: locked until the existing Hush gate,
  // and two distinct actual bay fittings. All subsequent interaction is real input.
  const extra=await p.evaluate(()=>{const relic=R.give('veyra_hush_relic'),plate=R.give('plate_mod'),screen=R.give('screen_mod'),jet=R.give('jet_mod');R.equip(plate.uid,'ship1');R.equip(screen.uid,'ship2');VB.G.flags.hush=0;return {relic:relic.uid,plate:plate.uid,screen:screen.uid,jet:jet.uid,plateName:plate.name,screenName:screen.name};});
+ // Every registered slot is reachable and exposes ALL compatible owned pieces
+ // immediately, even when the list is empty or the item fails requirements.
+ const coverage=await p.evaluate(()=>R.SLOTS.map(k=>({k,uids:R.rpgState().inventory.filter(it=>it.slot===k||(it.slot==='ship'&&['ship1','ship2'].includes(k))).map(it=>String(it.uid)).sort(),eligible:R.rpgState().inventory.filter(it=>(it.slot===k||(it.slot==='ship'&&['ship1','ship2'].includes(k)))&&!R.unmet(R.ITEMS[it.id]?.req)).length})));
+ p.ok(await p.locator('.slot-select').count()===coverage.length,'one native button per registered slot with no duplicates');
+ for(const {k,uids,eligible} of coverage){
+   await key('slot-'+k);
+   const panel=p.locator('#gear-matches');
+   const seen=await panel.locator('[data-gear-uid]').evaluateAll(rows=>rows.map(row=>row.dataset.gearUid).sort());
+   p.ok(JSON.stringify(seen)===JSON.stringify(uids),'exact owned items for '+k+': '+seen.join(','));
+   const copy=await panel.innerText();p.ok(copy.includes(uids.length+' owned · '+eligible+' meet requirements'),'owned and eligible count '+k);
+   if(!uids.length)p.ok(copy.includes('No compatible owned items'),'empty slot feedback '+k);
+   p.ok(await p.evaluate(()=>{const h=document.querySelector('[data-k="gear-match-heading"]'),b=document.querySelector('.char .body');if(!h||!b)return false;const a=h.getBoundingClientRect(),r=b.getBoundingClientRect();return a.top>=r.top-2&&a.bottom<=r.bottom+2&&document.activeElement===h;}),'selected list brought into view and focused '+k);
+   p.ok(await p.locator('[data-k="slot-'+k+'"]').getAttribute('aria-pressed')==='true','selected slot indicator '+k);
+ }
+ await key('clear-slot');p.ok(await p.locator('#gear-matches').count()===0,'show all clears selected-slot list');
  await key('slot-relic');
  const locked=p.locator('[data-k="item-'+extra.relic+'"]'),lockedCard=locked.locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," card ")][1]');
  p.ok(await locked.getAttribute('aria-disabled')==='true'&&(await lockedCard.innerText()).includes('The Hush has not found you yet'),'paper doll gives the exact existing Hush requirement before equipping');
@@ -30,8 +45,11 @@ require('./lib.cjs').run(async p=>{
  await key('slot-ship2');
  const fit=p.locator('[data-k="item-'+extra.jet+'-ship2"]'),shipCard=fit.locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," card ")][1]');
  const comparison=await shipCard.innerText();
+ p.ok((await p.locator('#gear-matches').innerText()).includes('Equipped: '+extra.screenName),'selected bay identifies its exact equipped item');
+ p.ok((await p.locator('#gear-matches [data-gear-uid="'+extra.plate+'"]').innerText()).includes('equipped in Ship bay 1'),'other-bay item has distinct source marker');
  p.ok(comparison.includes('Bay 2: against your '+extra.screenName)&&!comparison.includes(extra.plateName)&&await shipCard.locator('[data-k="item-'+extra.jet+'-ship1"]').count()===0,'selected bay 2 compares only the actual displaced module and action');
  await key('item-'+extra.jet+'-ship2');
+ p.ok((await p.locator('#gear-matches [data-gear-uid="'+extra.jet+'"]').innerText()).includes('equipped here'),'fitted selected item immediately marked current');
  p.ok(await p.evaluate(({plate,jet})=>R.equippedItem('ship1')?.uid===plate&&R.equippedItem('ship2')?.uid===jet,extra),'ordinary selected-bay fit leaves the other bay untouched');
 
  // Inventory exposes both actual target bays, including the occupied source

@@ -17,7 +17,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 const FILTERS = { all: 'All', worn: 'Equipped', gear: 'Gear', use: 'Consumables', part: 'Components', valuable: 'Valuables', quest: 'Quest', hold: 'Hold', locker: 'Ship locker' };
 const SORTS = { kind: 'Kind', name: 'Name', rarity: 'Rarity', value: 'Value' };
-export const SLOT = { blade: 'keystone', grip: 'grip', frame: 'blade form', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module',head:'helmet',neck:'neck',hands:'gauntlets',legs:'leggings',back:'backpack',mainhand:'main hand',offhand:'off hand',ring:'ring',relic:'relic',utility:'utility' };
+export const SLOT = { blade: 'keystone', grip: 'grip', frame: 'blade form', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module',head:'helmet',neck:'neck',hands:'gauntlets',legs:'leggings',back:'backpack',mainhand:'main hand',offhand:'off hand',ring:'ring',relic:'relic',utility:'utility',primary:'primary weapon',sidearm:'sidearm',scattergun:'scattergun',longbolt:'longbolt' };
 const LOW = new Set(['dmgTaken', 'heavyCharge', 'focusCost', 'gunSpread', 'pulseRecharge', 'dashCooldown', 'rollCooldown', 'skipCharge', 'lockTime', 'shipHeat']);
 // Lines for a piece of gear, against what is worn in its slot now
 export function compare(box, it, effect, own, target) {
@@ -130,6 +130,7 @@ export function inventory(body, redraw, view, { effect, historicalKit }) {
     if (r.kind === 'gear') {
       const it = r.it, on = r.on, why = R.unmet(R.ITEMS[it.id]?.req);
       $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot] || it.slot}${on ? ', equipped' : ''}. Worth about ${R.sellValue(it)} cr`);
+      const weapon=R.ITEMS[it.id]?.weapon;if(weapon)$('small','',card,`Tier ${weapon.tier} · ${cap(weapon.variant)} ${weapon.family}`);
       if (it.slot === 'ship') {
         if (on) $('small', '', card, `Fitted in bay ${on === 'ship1' ? 1 : 2}. Moving it leaves that bay empty.`);
         for (const bay of ['ship1', 'ship2']) compare(card, it, effect, on === bay, bay);
