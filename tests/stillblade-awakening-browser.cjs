@@ -119,6 +119,9 @@ require('./lib.cjs').run(async p=>{
  // with an actual canonical trooper (normal health, AI and position)
  // rather than modifying or repeatedly chasing a random live patrol.
  await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await p.sim(.3);
+ if(touch){for(let i=0;i<7&&await p.evaluate(()=>VB.P.weapon!==3);i++)await action(null,'missile');}
+ else await action('Digit4','missile');
+ await p.sim(.25);
  const staged=await p.evaluate(async()=>{
    const {G,P}=VB,{hostile}=await import('/js/combat.js'),{groundAt,lineClear}=await import('/js/world.js'),{placePlayer}=await import('/js/player.js'),{on}=await import('/js/combat-events.js');
    const V=P.pos.constructor,pl=G.places.find(q=>q.id==='halden');let spot=null;
