@@ -1,0 +1,77 @@
+# Exact recovery acceptance only. Never merge this workflow.
+name: Review only - forged Stillblade awakening
+on:
+  push:
+    branches: [dot/review-forged-stillblade]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a944ee47df84541d95dac5c59d55c16bc03f8792'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact source and native actual model
+        run: |
+          test "$(git rev-parse HEAD)" = "a944ee47df84541d95dac5c59d55c16bc03f8792"
+          test "$(git rev-parse HEAD^{tree})" = "44c8af706ee4cde35f74ef73332316ec4377faea"
+          node tests/stillblade-sword.mjs
+          node tests/stillblade-forms.mjs
+          git diff --exit-code -- tests/baseline.json
+  browser:
+    name: Exact browser (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: awakening-desktop
+            test: 'stillblade-awakening-browser.cjs desktop'
+          - name: awakening-phone
+            test: 'stillblade-awakening-browser.cjs phone'
+          - name: legacy-step4-desktop
+            test: 'act1-chapters.cjs blade'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a944ee47df84541d95dac5c59d55c16bc03f8792'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact source
+        run: |
+          test "$(git rev-parse HEAD)" = "a944ee47df84541d95dac5c59d55c16bc03f8792"
+          test "$(git rev-parse HEAD^{tree})" = "44c8af706ee4cde35f74ef73332316ec4377faea"
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Pinned browser dependency
+        run: |
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 45s node -e 'const {chromium}=require("playwright");(async()=>{const b=await chromium.launch({args:["--no-sandbox"]});await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+          fi
+      - name: Actual scoped browser acceptance
+        run: |
+          set -o pipefail
+          node tests/${{ matrix.test }} 2>&1 | tee stillblade-review.log
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stillblade-review-${{ matrix.name }}
+          path: |
+            stillblade-review.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
