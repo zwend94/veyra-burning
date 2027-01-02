@@ -1,0 +1,82 @@
+name: Review only - Native Pelagic planter actual foliage
+on:
+  push:
+    branches: [dot/review-pelagic-planter-fidelity]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3d05e5da6d1ca57be294f1ef5ff76edb25b99eb8
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='%H %T'
+          node --check js/elyndra-planter-art.js
+          node tests/pelagic-planter-fidelity.mjs
+          node tests/elyndra.mjs
+          git diff --exit-code -- tests/baseline.json
+
+  ordinary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3d05e5da6d1ca57be294f1ef5ff76edb25b99eb8
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cbd3d4dd5e1dafdc9b962b529718e18f9146d6e5
+          path: original
+          persist-credentials: false
+      - name: Original matched baseline and ordinary route
+        continue-on-error: true
+        run: |
+          cp tests/pelagic-planter-fidelity.cjs original/tests/
+          cd original
+          status=0
+          node tests/pelagic-planter-fidelity.cjs ${{ matrix.profile }} baseline || status=$?
+          cd ..
+          mkdir -p tests/shots
+          cp original/tests/shots/pelagic-planter-*.png tests/shots/ || true
+          exit "$status"
+      - run: |
+          git log -1 --format='%H %T'
+          node tests/pelagic-planter-fidelity.cjs ${{ matrix.profile }}
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: art-${{ matrix.profile }}
+          path: tests/shots/pelagic-planter-*.png
+          retention-days: 7
+          if-no-files-found: ignore
