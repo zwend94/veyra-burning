@@ -5,6 +5,7 @@ import { G, THREE, Kit, rng, freeBuffer, scratchKits } from './core.js';
 import { sevenMaterial, sevenWater, sevenGroundMaterial, SURF as S } from './chandra-seven-look.js';
 import { C, STREET, WATER, BED, CITY, CANALS, BRIDGES, BRIDGE_HALF, REACH, AVENUE, PATHS, FLATS, SPOTS, bridgeAt, inCanal, cityDist, pathDist, avenueDist } from './chandra-seven-data.js';
 import { height } from './chandra-data.js';
+import { dressSevenbridgeTram } from './chandra-seven-tram-art.js';
 import { createNaturalSet } from './natural-scatter.js';
 
 const T = { ivory: 0xe9dfca, celadon: 0x9dbfae, persimmon: 0xc87a50, ink: 0x44617f, butter: 0xdcc081, rose: 0xc99a94, white: 0xe3e6e2, plum: 0x6e5673, slate: 0x4c5468, jade: 0x3f7d72, bronze: 0x8a6a45, dark: 0x2c3036, wood: 0x6f5038, woodL: 0x9b7850, stone: 0xb5aca0, stoneD: 0x8b8580, pave: 0xb7aea6, lamp: 0xffc98a, lampW: 0xffe2b8, red: 0xb0483a, cloth: 0x3d5f78, leaf: 0x6f8f6a, bloom: 0xe7c5cb, brick: 0x9c5b44, paper: 0xefe6d2, glow: 0x9fe6ff };
