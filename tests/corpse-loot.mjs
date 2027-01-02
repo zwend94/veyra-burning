@@ -37,7 +37,7 @@ const frozen=round();assert.deepEqual(frozen.corpseLoot[key],b.record);
 C.clearZone();assert.equal(L.corpseBodies().length,0);assert.equal(G.handles.length,0);assert.equal(e.group.parent,null);
 G.flags=frozen;G.story=2;player.pos.set(0,1,0);G.time+=1;L.updateCorpseBodies();
 b=L.corpseBodies().find(x=>x.key===key);assert.ok(b&&b.entity.group.parent===roots.city&&!G.ents.includes(b.entity),'unclaimed authored person body restored without live mission enemy');
-R.takeItem('medkit',1);open(b);choose('Take all');assert.equal(R.itemCount('medkit'),pack);assert.deepEqual(b.record.drops,[]);
+R.takeItem('medkit',1);open(b);const finalTake=choose('Take all');assert.equal(R.itemCount('medkit'),pack);finalTake.f();assert.equal(R.itemCount('medkit'),pack,'stale old menu callback cannot repeat transfer');assert.deepEqual(b.record.drops,[]);
 const after=R.itemCount('medkit');open(b);assert.ok(!dialog.opts.some(o=>o.t==='Take all'));assert.equal(R.itemCount('medkit'),after);
 assert.deepEqual(round().corpseLoot[key].drops,[],'claimed tombstone persists');
 e=C.spawnTroops('trooper','dominion',[{x:0,y:0,z:0}],{corpseKey:'broken-compass-patrol'})[0];kill(e);
