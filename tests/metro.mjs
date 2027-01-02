@@ -247,7 +247,11 @@ for(const id of ['metro-transit-platform','metro-sidewalk-service','metro-civic-
  const [rows,{assetResources}]=await Promise.all([imp('asset-library.js').then(m=>m.assetManifest()),imp('asset-library.js')]),cost=id=>rows.find(a=>a.id===id).triangles;
  const models=ids=>ids.reduce((n,id)=>n+cost(landmarkModel(id))*P.parts.filter(p=>p.slot===id&&p.at).length,0);
  const shrunk=()=>{let n=0;W.roots.city.getObjectByName('dominion-quarter').traverse(o=>{if(o.isInstancedMesh)for(let i=0;i<o.count;i++)if(o.instanceMatrix.array[i*16+5]===0)n++;});return n;};
- const settle=async(eye,q)=>{let was='';for(let i=0,same=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles]);same=key===was?same+1:0;was=key;}return M.metroStats();};
+ // A stable set of drawn slots alone is not settled: an asynchronous detail
+ // acquisition can have a live lease before its group is attached. Wait for
+ // real resource quiescence within the original bounded loop, as in the
+ // vendor-detail witness above. Every lease/triangle/eviction assertion stays.
+ const settle=async(eye,q)=>{let was='',same=0;for(let i=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),r=assetResources(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles,r.loading,r.queued,r.leases]);same=key===was&&r.loading===0&&r.queued===0?same+1:0;was=key;}assert.ok(same>=8,'metro detail loading and lease state settled within bound');return M.metroStats();};
  report.detail=[];
  for(const quality of [1,2])for(const p of P.parts.filter(p=>['metro-corner-storefront','transit-stop','cargo-crate'].includes(p.slot)&&p.at&&!(p.slot==='cargo-crate'&&P.parts.find(q=>q.slot===p.slot&&q.at)!==p))){
   const slot=p.slot,eye=V3(...p.at).add(V3(0,2,0)),away=eye.clone().add(V3(0,70,0)),cap=quality===1?45000:90000;
@@ -368,14 +372,17 @@ let time=0;while(P.tramState(time).at?.id!==P.TRAM_STOPS[0].id)time+=.25;
 const platform=st=>{const r=st.station.platform;return [(r.x0+r.x1)/2,(r.z0+r.z1)/2];};
 G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
   assert.ok(Math.abs(W.groundAt(x,P.TRANSIT+.3,z)-P.TRANSIT)<.05,'platform floor');
-  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');h.f();}
+  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');
+  let menu=null;ui.choose=o=>menu=o;h.f();assert.match(menu.name,/Concord Line/);assert.ok(menu.opts.some(o=>o.t.includes(P.TRAM_STOPS[1].name)));
+  menu.opts.find(o=>o.t.includes(P.TRAM_STOPS[1].name)).f();}
 assert.ok(M.riding());
 let frames=0;for(;frames<4000;frames++){G.time+=.05;M.metroRide();const s=P.tramState(G.time);if(s.at?.id===P.TRAM_STOPS[1].id)break;}
-assert.ok(M.riding()&&Math.hypot(G.player.body.p.x-P.tramPoint(P.tramState(G.time).s).x,G.player.body.p.z-P.tramPoint(P.tramState(G.time).s).z)<.1,'carried to the next stop');
-G.handles.find(h=>/^Get off/.test(h.label)).f();assert.ok(!M.riding());
-{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the platform');}
+assert.ok(!M.riding(),'arrives automatically at the selected stop');
+{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the selected platform');}
 // leaving by any other means ends the ride
-G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();}
+G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
+  let menu=null;ui.choose=o=>menu=o;G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();
+  menu.opts.find(o=>o.t.includes(P.TRAM_STOPS[2].name)).f();}
 G.api.placeAtPoint(-1440,P.DECK,-1440);M.metroRide();assert.ok(!M.riding());
 report.tram={period:+P.TRAM_PERIOD.toFixed(1),rideFrames:frames};
 
@@ -427,8 +434,65 @@ for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],
       for(const q of cells.get(k))if(px>q.x0&&px<q.x1&&pz>q.z0&&pz<q.z1&&q.y1>y-.8&&q.y0<y+5)towers++;}}}
 assert.equal(towers,0,'no tower stands in the Concord Road');
 assert.equal(N.surfaceRoute('halden','concord').length,1);assert.equal(N.surfaceRoute('collegium','concord').length,1,'direct local compact connection replaces two-link Halden detour');assert.equal(N.surfaceRoute('collegium','concord')[0].to,'concord');
-G.mode='drive';const way=N.surfaceDirections({x:160,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
-assert.ok(way?.steps.some(t=>/Dominion Quarter/.test(t)),'directions from Halden take the Concord Road');G.mode='foot';
+G.mode='drive';const way=N.surfaceDirections({x:136,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
+assert.ok(way?.steps.some(t=>/Dominion Quarter/.test(t)),'directions from a clear Halden street take the Concord Road');
+const monumentStart=N.surfaceDirections({x:160,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
+assert.ok(monumentStart?.steps.some(t=>/No clear route/.test(t))&&monumentStart.legs.length===0,'a route cannot start inside the central monument and silently jump to the road');G.mode='foot';
+
+// Foot routing may leave a landing pad; vehicle routing keeps the pad circle
+// excluded. Direction composition also delegates vertical targets to the
+// quarter's existing lift and surface-route authority.
+const {districtGroundPath}=await imp('surface-path.js');
+const haldenPath=districtGroundPath(halden,[284,0,160],[87,0,55],{radius:.65,allowPads:true});
+assert.ok(haldenPath,'a pedestrian leaves the Halden east pad and joins the Concord Road');
+assert.equal(districtGroundPath(halden,[284,0,160],[87,0,55],{radius:2.75,allowPads:false}),null,'a vehicle does not treat the landing pad as a pedestrian route');
+const spawnWay=N.surfaceDirections({x:284,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
+const spawnStart=spawnWay?.legs?.[0]?.pts?.[0];
+assert.ok(spawnStart?.[0]===284,'Halden spawn guidance starts at the player supported position');
+assert.ok(districtGroundPath(halden,[280,0,160],[87,0,55],{radius:.65,allowPads:true}),'full footprint is supported across the actual adjoining deck/pad seam');
+assert.equal(districtGroundPath(halden,[311.8,0,160],[87,0,55],{radius:.65,allowPads:true}),null,'outer pad edge does not silently lose its full footprint inset');
+assert.equal(districtGroundPath(halden,[279.8,0,200],[87,0,55],{radius:.65,allowPads:true}),null,'unprotected deck perimeter keeps its support inset');
+const haldenOrigin={x:284,y:0,z:160,place:halden},legationTarget={id:'legation',x:-1400,y:P.DECK,z:-1000};
+const routeLocal=(a=haldenOrigin,b=legationTarget)=>N.surfaceDirections(a,b).legs.find(l=>l.place==='halden')?.pts;
+const originalLocal=routeLocal();assert.ok(originalLocal?.length>2);
+const first=originalLocal[0],next=originalLocal[1];
+const parked=makeGround('apron-runabout','city',V3((first[0]+next[0])/2,.74,(first[1]+next[1])/2),0);
+assert.ok(W.solid(parked.pos.x,1.5,parked.pos.z,3,1.5).includes(parked.box),'the real parked ground vehicle is registered in world.solid');
+const copied=N.haldenPathObstacles(halden);assert.ok(copied.some(b=>b!==parked.box&&b.x0===parked.box.x0&&b.z0===parked.box.z0),'navigation snapshots copy provider boxes');
+const detour=routeLocal();assert.ok(detour?.length>2,'parked runabout causes a valid detour');assert.notDeepEqual(detour,originalLocal,'cached route is invalidated by parking');
+const routeAvoids=(pts,b)=>pts.slice(1).every((q,i)=>{
+  const p=pts[i],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.1));
+  for(let j=0;j<=n;j++){const x=p[0]+(q[0]-p[0])*j/n,z=p[1]+(q[1]-p[1])*j/n;if(x+.65>b.x0&&x-.65<b.x1&&z+.65>b.z0&&z-.65<b.z1)return false;}return true;
+});
+assert.ok(routeAvoids(detour,parked.box),'every detour segment clears the live parked hull with the pedestrian inset');
+parked.parked=false;assert.deepEqual(routeLocal(),originalLocal,'launch/removal restores the formerly cached path');
+parked.parked=true;assert.ok(routeAvoids(routeLocal(),parked.box),'reparking causes a fresh detour after cache reuse');
+parked.group.removeFromParent();parked.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==parked);
+let barrier={x0:279,x1:281,y0:0,y1:3.4,z0:143,z1:177};
+const dropBarrier=W.addProvider('city',(x,z,r,out)=>{if(barrier)out.push(barrier);});
+assert.ok(N.surfaceDirections(haldenOrigin,legationTarget).steps.some(t=>/No clear route/.test(t)),'a full live provider barrier blocks the Halden pad exit');
+assert.deepEqual(N.surfaceDirections(haldenOrigin,legationTarget).legs,[],'no phantom road line while Halden exit is blocked');
+barrier=null;assert.deepEqual(routeLocal(),originalLocal,'provider removal invalidates a cached blocked route');
+barrier={x0:279,x1:281,y0:0,y1:3.4,z0:143,z1:177};
+const reentry=N.surfaceDirections({x:-1400,y:P.DECK,z:-1000,place:places.find(p=>p.id==='legation')},{id:'halden',x:284,y:0,z:160});
+assert.ok(reentry?.steps.some(t=>/No clear route/.test(t)),'Halden reentry is blocked by the same live provider');
+dropBarrier();const clearReentry=N.surfaceDirections({x:-1400,y:P.DECK,z:-1000,place:places.find(p=>p.id==='legation')},{id:'halden',x:284,y:0,z:160});
+assert.deepEqual(clearReentry.legs.at(-1).pts.at(-1),[284,160],'reentry works after provider cleanup');
+report.haldenPath={original:originalLocal.length,detour:detour.length,fullFootprint:true,parkedRevalidation:true,providerReentry:true};
+
+for(const [id,step] of [['metro:tally',/Legation service lift/],['metro:walk',/Boulevard lift/],['metro:observation',/Ministry lift/]]) {
+  const marker=P.MARKERS.find(m=>m.id===id);
+  const target={id,x:marker.p[0],y:marker.p[1],z:marker.p[2]};
+  const foot=N.surfaceDirections({x:284,y:0,z:160,place:halden},target);
+  assert.ok(foot?.steps.some(t=>step.test(t)),id+' uses the existing vertical route');
+  assert.ok(foot?.legs.some(l=>l.surface||l.place==='concord'),id+' has connected quarter legs');
+  assert.deepEqual(M.metroDirections({x:284,y:1.1,z:160,place:halden},target),foot,id+' actual map dispatch delegates to the same full connector');
+}
+const upper=P.MARKERS.find(m=>m.id==='metro:walk');
+G.mode='foot';
+const inQuarter=N.surfaceDirections({x:-1540,y:P.DECK,z:-1300,place:{id:'legation'}},{id:upper.id,x:upper.p[0],y:upper.p[1],z:upper.p[2]});
+assert.ok(inQuarter?.steps.some(t=>/Boulevard lift/.test(t)),'a quarter-origin upper destination uses the direct lift authority');
+assert.ok(inQuarter?.legs.some(l=>l.surface==='upper'),'a quarter-origin upper destination has a connected upper surface leg');
 report.road={metres:Math.round(length)};
 report.drive={streets:P.STREETS.length,roads:P.METRO_ROADS.length,frames:driven};
 const def=groundFor('city','apron-runabout');

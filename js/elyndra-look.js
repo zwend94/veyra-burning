@@ -55,11 +55,14 @@ export function elyndraTerrain(){
 }
 export function elyndraArchitecture(){
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:.13});
- m.onBeforeCompile=s=>{vary(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ // Kit primitives tagged { surf } model their own joints, so they take the grain without the masonry courses.
+ m.onBeforeCompile=s=>{vary(s);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float surf;flat varying float elJointed;').replace('#include <begin_vertex>','#include <begin_vertex>\nelJointed=surf;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nflat varying float elJointed;').replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 c=diffuseColor.rgb;float grain=elGrain(elW.xz*.09+elW.y*.11);vec3 a=abs(elN);vec2 u=a.y>.7?elW.xz:(a.x>a.z?elW.zy:elW.xy);
  float row=floor(u.y/1.4);vec2 g=vec2((u.x+elHash(vec2(row,3.))*3.)/3.8,u.y/1.4),f=fract(g),w=fwidth(u)/vec2(3.8,1.4)+.0001;
  float seam=1.-smoothstep(.015,.015+w.y*1.6,min(f.y,1.-f.y));seam+=.66*(1.-smoothstep(.01,.01+w.x*1.6,min(f.x,1.-f.x)));
  float pale=smoothstep(.2,.55,max(c.r,max(c.g,c.b)))*(1.-smoothstep(.1,.25,abs(c.r-c.b)));
+ pale*=step(elJointed,.5);
  c*=.91+.18*grain;c*=1.-.30*clamp(seam,0.,1.)*pale*(1.-smoothstep(.06,.45,max(w.x,w.y)));
  float basaltMask=smoothstep(638.,690.,elW.z)*(1.-smoothstep(-665.,-620.,elW.x));
  float exposed=elGrain(u*.22)*.6+elNoise(u*.92)*.4;
@@ -71,7 +74,7 @@ export function elyndraArchitecture(){
  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {float nave=(1.-smoothstep(10.,19.,abs(elW.x+700.)))*(1.-smoothstep(15.,20.,abs(elW.z-701.)));
  totalEmissiveRadiance+=diffuseColor.rgb*nave*.48;}`);};
- m.customProgramCacheKey=()=>'elyndra-mineral-v5';return m;
+ m.customProgramCacheKey=()=>'elyndra-mineral-v6';return m;
 }
 export function elyndraWater(){
  // Transparency is essential for the existing submerged pressure gallery.

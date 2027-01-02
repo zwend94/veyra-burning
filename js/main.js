@@ -96,6 +96,7 @@ import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, 
 import { furnishOrbitPlaces, createOrbitInteriorDressing } from './orbit-interiors.js';
 import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWalk, surfaceMap, surfaceDirections, urbanSurfacePlaces, urbanSurfaceAreas } from './surface-network.js';
 import { updateCityTransport, releaseCityTransport } from './transport-city.js';
+import { initHaldenActivity, updateHaldenActivity, releaseHaldenActivity } from './halden-activity.js';
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
 import { buildConcordRows } from './concord-rows.js';
 import { keepBack } from './bonds.js';
@@ -449,7 +450,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
     zoneStarted = gameplayMetrics.active ? performance.now() : 0;
     campaignFilm.cancel();
     wayfarer.clear();
-    if (from === 'city') { releaseCityTransport(); releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); suspendOdessaWorkshop(); }
+    if (from === 'city') { releaseCityTransport(); releaseHaldenActivity(); releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); suspendOdessaWorkshop(); }
     clearZone();
   },
   mount(z, zone) {
@@ -1345,7 +1346,7 @@ export function step(dt) {
     }
     if (capitalHelm.active) { seatCapitalPlayer(currentCaptainPose(), dt); if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
     else {
-    updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
+    updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); updateHaldenActivity(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;
     if (hit('act') && P.alive && !open) { const action=prologue.active?it:displayedInteraction(shown,it); if(action?.f){audio.sfx('ui'); const k=nearKind(action); if(k&&!prologue.active)coachDid(k); action.f();} }
     if (campaignFilm.active) return;
@@ -1472,7 +1473,7 @@ function begin(fresh, n, withPrologue = false) {
 }
 function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart, freshOrdinary) {
   campaignFilm.cancel();wayfarer.clear();
-  releaseApronTransit(); releaseCityTransport();
+  releaseApronTransit(); releaseCityTransport(); releaseHaldenActivity();
   slot = nextSlot;
   disk.setLast(slot); disk.keep(slot);
   if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19;
@@ -1520,7 +1521,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initWorldScreens({ missions: missionModel, ship: myShip, open: readBoard }); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initHaldenActivity(place('halden')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initWorldScreens({ missions: missionModel, ship: myShip, open: readBoard }); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen(), () => capitalHelm.active); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial

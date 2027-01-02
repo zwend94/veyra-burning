@@ -393,7 +393,7 @@ const STORY = [
       ['Varro', 'The quartermaster found a crate of real bread.', 'Worth it.']]),
   ], done: () => {
     G.flags.won = true;
-    choose('Veyra Unbound', 'The end, and the morning after', `The Iron Meridian burned for two nights over Veyra, and the city came out on its balconies to watch. The relays went dark. The Dominion's central command came apart with its flagship, but its regional garrisons and occupation forces still hold their posts. Some patrols went home, some went quiet, and some asked Brannik for work. Marsh planted the lower beds again. ${HERO} ate an entire loaf, slept for a day, and woke to a list of jobs, because freedom turns out to need couriers. The sky is yours. Fly it.`, [{ t: 'Keep flying', f: later() }], true);
+    choose('Veyra Unbound', 'The end, and the morning after', `The Iron Meridian burned for two nights over Veyra, and the city came out on its balconies to watch. The relays went dark. The patrols went home, or went quiet, or asked Brannik for work. Marsh planted the lower beds again. ${HERO} ate an entire loaf, slept for a day, and woke to a list of jobs, because freedom turns out to need couriers. The sky is yours. Fly it.`, [{ t: 'Keep flying', f: later() }], true);
   } },
 ];
 
