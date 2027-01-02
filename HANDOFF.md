@@ -2,6 +2,15 @@
 
 The current `origin/main` owner supersession and all existing implementation/evidence remain authoritative. Shared workflow policies are synchronized between AGENTS and CLAUDE; project-native tools and registered free resources take priority, with explicit ownership, bounded tests, no duplicate CI, and lead-only integration. Vercel Basic Speed Insights activation remains deferred: project tier/path/billing and absence of duplicate instrumentation were not verified. Existing fail-closed source and all offline telemetry tests are unchanged. The original proposed auto-activation remains recoverable in this PR's commit history; do not infer authorization to activate or spend. See [CI/CD](docs/CI_CD.md#optional-free-basic-speed-insights).
 
+# Flight power, screen facing and flares (2027-01-01)
+
+Branch `claude/flight-combat-systems`, not merged or deployed. First slice of the owner's space combat and squadron brief (phase A fixes, part of phase B).
+
+- `js/flight-power.js` (rules), `js/flight-systems.js` (strip): six power pips over engines, weapons and shields (2/2/2 equals the old figures), a fore/aft/even screen, four flares against homing shots, and a missile warning. Only the craft the player flies, outside the prologue; the allocation is saved in the optional `flags.flightPower`.
+- Fixed: the gun lead marker and aim assist assumed a 1000 m/s bolt for every gun; crash damage was reported from the opposite side.
+- Zenith coverage: native exception, the controls act only on a flown spacecraft.
+- Open: gamepad bindings, per-hull power profiles, capital-ship power, squadron roster, briefing and debriefing, new mission objectives, the demonstration operation, physical devices. Liberation campaign integration is held on the owner's pause.
+
 # Market Rise Tariff Freight candidate (2027-01-01)
 
 Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The existing Tariff House forecourt gains one real, non-Halden courier-dispatch entrance. It uses the current transient dispatch room, `missions.offerCourier`, Format-2 job save and existing fade/return lifecycle. No new asset, permanent room, merchant, vehicle, save field, crowd, visual-overhaul file or active Halden PR file is touched.

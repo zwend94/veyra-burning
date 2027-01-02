@@ -66,6 +66,10 @@ export function bolt(p, dir, speed, o) {
   b.on = true; b.p.copy(p); b.v.copy(dir).multiplyScalar(speed); b.l = o.life || 1.6; b.dmg = o.dmg; b.w = o.w || .22; b.len = o.len || 7; b.own = o.own; b.fac = o.fac; b.col.set(o.col).multiplyScalar(3.2); b.grav = o.grav || 0; b.home = o.home || null; b.boom = o.boom || 0; b.trail = o.trail || 0; b.turn = o.turn || 0; b.ordnance = o.ordnance || ''; b.core = o.core === true; b.t = 0; if (o.vel) b.v.add(o.vel);
   return b;
 }
+// Homing shots in flight after this target: the nearest one's distance, or null.
+export function incoming(target) { let near = null; for (const b of bolts) if (b.on && b.home === target) { const d = b.p.distanceTo(target.pos); if (near === null || d < near) near = d; } return near; }
+// A flare: every homing shot within reach forgets the target and veers off. Returns how many did.
+export function decoy(target, reach) { let n = 0; for (const b of bolts) if (b.on && b.home === target && b.p.distanceTo(target.pos) < reach) { b.home = null; const s = b.v.length(); b.v.x += rand(-.5, .5) * s; b.v.y += rand(-.5, .5) * s; b.v.z += rand(-.5, .5) * s; b.v.setLength(s); n++; } return n; }
 const _coreColor = new THREE.Color();
 export function clearBolts() { for (const b of bolts) b.on = false; }
 export function updateFx(dt) {

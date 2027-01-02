@@ -15,7 +15,7 @@ export function setAimKey(code) {
   keyboardAimCode = null; set('aim', false, 'keyboardAim'); if (!down('aim')) edge.aim = false;
   G.aimKey = code; return true;
 }
-const FLIGHT = { KeyZ: 'vector' };
+const FLIGHT = { KeyZ: 'vector', KeyT: 'face' };
 const FOOT = { KeyF: 'push', KeyR: 'pull' }, PAD_FOOT = { 3: 'push', 11: 'pull', 5: 'cast', 15: 'power' };
 // RB keeps sprinting (and D-pad right stays free) until there is a power to cast
 const PAD_CAST = { 5: true, 15: true };
