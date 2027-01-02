@@ -12,11 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop]
+        profile: [desktop, phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f181c296b885074cf26ac9c826cebea9b00ec14b
+          ref: 8a21f1402f8017453ce5894830587daa1618a990
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -36,20 +36,11 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Diagnostic-only draw attribution in exact route
-        run: |
-          node <<'NODE'
-          const fs=require('node:fs'),p='tests/anchorage-tower.cjs';
-          let s=fs.readFileSync(p,'utf8'),anchor="    const q=await p.go(()=>{VB.draw();";
-          if(!s.includes(anchor))throw Error('measurement anchor');
-          s=s.replace(anchor,"    if(name==='roof'){const diagnostic=await p.go(async()=>{const {roots}=await import('/js/world.js'),root=roots.city,renderer=VB.renderer,old=renderer.renderBufferDirect,rows={};renderer.renderBufferDirect=function(camera,scene,geometry,material,o,group){let q=o,child=o,chain=[];while(q&&q!==root&&q!==VB.scene){chain.push(q.name||q.type);child=q;q=q.parent;}let i=q===root?root.children.indexOf(child):-1,key=[camera===VB.cam?'main':'other',i,child.name||child.type,chain.slice(0,3).join('/'),material.name||material.type].join('|');rows[key]=(rows[key]||0)+1;return old.call(this,camera,scene,geometry,material,o,group);};try{VB.draw();return {calls:renderer.info.render.calls,rows:Object.entries(rows).sort((a,b)=>b[1]-a[1]).slice(0,100)};}finally{renderer.renderBufferDirect=old;}});console.log('ROOF_DRAW_ATTRIBUTION',JSON.stringify(diagnostic));}"+"\n"+anchor);
-          fs.writeFileSync(p,s);
-          NODE
       - name: Exact candidate ordinary tower route
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = 'f181c296b885074cf26ac9c826cebea9b00ec14b'
-          test "$(git rev-parse HEAD^{tree})" = '408f3197ebe167bb3ec1d3e868ad43fdad635cd3'
+          test "$(git rev-parse HEAD)" = '8a21f1402f8017453ce5894830587daa1618a990'
+          test "$(git rev-parse HEAD^{tree})" = '17e40dcd012bd36bc19ef476a5c72b38d61cac13'
           git log -1 --format='%H %T'
           node tests/anchorage-tower.cjs ${{ matrix.profile }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -59,3 +50,33 @@ jobs:
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
+  native:
+    name: Exact tower, Spires and connected-world regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8a21f1402f8017453ce5894830587daa1618a990
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact candidate native acceptance
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = '8a21f1402f8017453ce5894830587daa1618a990'
+          test "$(git rev-parse HEAD^{tree})" = '17e40dcd012bd36bc19ef476a5c72b38d61cac13'
+          git log -1 --format='%H %T'
+          node --check js/main.js
+          node --check js/districts.js
+          node tests/tower-navigation.mjs
+          node tests/spires-story.mjs
+          node tests/metro.mjs
+          node tests/connected-worlds.mjs
+          node tests/city-cache.mjs
+          node tests/surface-play.mjs
+          node tests/surface-transport.mjs
+          git diff --check b1f5506d3909482b93d085ca07f6d4e07a153c38 HEAD
+          node tools/check-doc-links.cjs b1f5506d3909482b93d085ca07f6d4e07a153c38 HEAD
