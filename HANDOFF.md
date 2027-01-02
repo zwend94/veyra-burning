@@ -7,6 +7,14 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
 
+# Halden living-civilization integration candidate (#692)
+
+Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
+
+Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transport routes but failed unchanged Halden draw budgets (236/210 phone, 242/225 desktop). Matched draw ownership identified the existing visible stall keeper; the narrow correction reuses #667 exact rigid color and shadow batching and correctly refreshes moving instance bounds. Native pose/shadow equality and release pass. Corrected 1f290cfa passed the unchanged Low phone budget (200/210 Halden), desktop/touch civilian, activity and commerce, and actual desktop Concord/metro route. Latest combined #693 visual is preserved; its required and affected actual checks remain pending. See [QA evidence](QA_REPORT.md#halden-living-civilization--2027-01-01). Next: combined actual desktop/touch, unchanged budgets and exact required validation on the reconciled candidate; release coordination owns merge. No physical-device or production claim.
+
+#688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
@@ -20,6 +28,18 @@ Canonical PR #693 consolidates source from #686/#698, preserving all historical 
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
 Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
+
+## Moving banners and machinery, 2027-01-01
+
+Branch `feat/ambient-banners-machinery`, not merged or deployed. `js/ambient-motion.js` draws data rows from `js/ambient-sites.js`: one draw per site, motion in the vertex shader, dropped beyond range, no shadows. Placed on Halden's arrival gate (`js/districts.js`) and two Ashwater sites (`js/kharuun-runtime.js`, with collision boxes). No gameplay or save change. Hosted checks and physical devices remain open. [Evidence](QA_REPORT.md#moving-banners-and-machinery--2027-01-01).
+
+## Working hands at Halden, 2027-01-01
+
+Branch `feat/halden-living-work`, not merged or deployed. `js/halden-work.js` places a mechanic, porter and warden around Odessa's bay (mounted by `js/odessa-workshop.js`); street-stall keepers in every district restock and turn to serve. The mechanic opens Odessa's existing Services tab for a damaged ship. Nothing new is saved. Open: hosted checks, physical devices, night look, warden visibility, phone draws at the mechanic close-up (208 → 212, ceiling 210). [Evidence](QA_REPORT.md#working-hands-at-halden--2027-01-01).
+
+## Halden arrival-pad speeder service, 2027-01-01
+
+Branch `feat/halden-vehicle-activity`, not merged or deployed. `js/vehicle-berths.js` (layout in `js/vehicle-berth-plan.js`, driven by `js/transport-city.js`) adds a taxi and a freight berth beside the east pad and a speeder yard that sells through the existing garage purchase. No save change. Open: hosted checks, physical devices, a by-hand purchase in the browser; Halden street costs 12 more phone draws (187 → 199, ceiling 210), so recheck when combining Halden work. [Evidence](QA_REPORT.md#halden-arrival-pad-speeder-service--2027-01-01).
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 

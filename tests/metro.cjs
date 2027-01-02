@@ -24,18 +24,22 @@ run(async p => {
   p.ok(Math.hypot(up[0] - lift.to[0], up[2] - lift.to[2]) < 1 && Math.abs(up[1] - lift.to[1]) < .2, 'E takes the lift up and there is a floor at the top');
 
   // wait on a platform for a car, board it, ride to the next stop, get off
-  const stop = await p.evaluate(async () => { const P = await import('/js/metro-plan.js'); const s = P.TRAM_STOPS[0], r = s.station.platform; return { id: s.id, x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, next: P.TRAM_STOPS[1].id }; });
+  const stop = await p.evaluate(async () => { const P = await import('/js/metro-plan.js'); const s = P.TRAM_STOPS[0], next = P.TRAM_STOPS[1], r = s.station.platform; return { id: s.id, x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, next: next.id, nextName: next.name }; });
   await at(stop.x, 202, stop.z);
-  const boarded = await p.evaluate(async id => { const P = await import('/js/metro-plan.js'), M = await import('/js/metro.js');
+  const label = await p.evaluate(async id => { const P = await import('/js/metro-plan.js');
     for (let i = 0; i < 3000 && P.tramState(VB.G.time).at?.id !== id; i++) VB.step(.1);
-    B.sim(.3); const label = B.prompt(); B.tap('KeyE'); B.sim(.3); return { label, riding: M.riding() }; }, stop.id);
-  p.ok(boarded.riding && /Board the Concord Line/.test(boarded.label), 'boards at the platform: ' + boarded.label);
-  const rode = await p.evaluate(async id => { const P = await import('/js/metro-plan.js'), M = await import('/js/metro.js');
+    B.sim(.3); const label = B.prompt(); B.tap('KeyE'); B.sim(.3); return label; }, stop.id);
+  p.ok(/Board the Concord Line/.test(label), 'boards at the platform: ' + label);
+  for (let i = 0; i < 6 && !await p.locator('.talk .opts').isVisible(); i++) { await p.waitForTimeout(180); const next = p.locator('.talk .next'); if (await next.isVisible()) await next.click(); }
+  await p.locator('.talk .opts .btn').filter({ hasText: `Ride to ${stop.nextName}` }).click();
+  await p.waitForTimeout(200);
+  p.ok(await p.evaluate(async () => (await import('/js/metro.js')).riding()), 'destination selection boards the Concord Line');
+  const rode = await p.evaluate(async id => { const P = await import('/js/metro-plan.js'), M = await import('/js/metro.js'); const moving = M.riding();
     for (let i = 0; i < 1200 && P.tramState(VB.G.time).at?.id !== id; i++) VB.step(.1);
-    B.sim(.3); const label = B.prompt(), moving = M.riding(); B.tap('KeyE'); B.sim(.8);
-    return { label, moving, riding: M.riding(), y: +VB.P.body.p.y.toFixed(2), ground: VB.P.body.ground }; }, stop.next);
-  p.ok(rode.moving && /Get off/.test(rode.label), 'carried to the next stop: ' + rode.label);
-  p.ok(!rode.riding && Math.abs(rode.y - 202) < .1 && rode.ground, 'gets off onto the platform');
+    B.sim(.8);
+    return { moving, riding: M.riding(), y: +VB.P.body.p.y.toFixed(2), ground: VB.P.body.ground }; }, stop.next);
+  p.ok(rode.moving, 'carried to the selected stop');
+  p.ok(!rode.riding && Math.abs(rode.y - 202) < .1 && rode.ground, 'arrives automatically on the platform');
   await p.shot('metro-platform');
 
   // library models stand in for placeholders when close, and the street traffic moves and gives way

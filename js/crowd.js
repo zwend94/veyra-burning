@@ -15,6 +15,7 @@ import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import { prepareHallShopShadows } from './shop-accessibility.js';
 import { syncNamedCivilian, clearNamedCivilian } from './rig-batch.js';
 import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
+import { dutyPose } from './halden-activity-plan.js';
 import { remark } from './deeds.js';
 import { protectedCrew, advanceCrewDuty } from './capital-crew.js';
 import './deeds-veyra.js';
@@ -210,7 +211,9 @@ export function updateCrowd(p, dt) {
     }
     a.ph += dt * v * 3.4; const h = a.h * .985, step = Math.sin(a.ph) * (v > 0 ? Math.min(.95, .28 + v * .17) : 0), st = Math.sin(tip), cam = G.cam.position;
     const far = Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z);
-    posture(a, v, h, a.robe); crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
+    posture(a, v, h, a.robe);
+    if (a.duty && !a.down && !(a.hurt > 0) && !(a.talk > 0) && far < 55) dutyPose(a.duty.kind, a.duty.t, a.duty.stride, pose);
+    else crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
     figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, far);
   }
   if (pl) figures.end(); else figures?.rest();
@@ -231,8 +234,13 @@ export function updateCrowd(p, dt) {
 }
 // Current pose is needed once per actually rendered scene, not per catch-up
 // simulation tick. Keep the exact existing idle/dialogue animation state.
+let prepareStreetStallShadows = () => {};
+// Registered by storefront initialization to avoid eagerly importing commerce
+// interiors back through the crowd's boot dependency graph.
+export function bindStreetStallShadows(prepare) { prepareStreetStallShadows = prepare; }
 export function prepareHaldenShadows() {
   prepareHallShopShadows();
+  prepareStreetStallShadows();
   if(G.zone!=='city')return;
   for(const id in G.npcs) {
     const q=G.npcs[id];

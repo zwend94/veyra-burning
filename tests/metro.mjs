@@ -247,7 +247,11 @@ for(const id of ['metro-transit-platform','metro-sidewalk-service','metro-civic-
  const [rows,{assetResources}]=await Promise.all([imp('asset-library.js').then(m=>m.assetManifest()),imp('asset-library.js')]),cost=id=>rows.find(a=>a.id===id).triangles;
  const models=ids=>ids.reduce((n,id)=>n+cost(landmarkModel(id))*P.parts.filter(p=>p.slot===id&&p.at).length,0);
  const shrunk=()=>{let n=0;W.roots.city.getObjectByName('dominion-quarter').traverse(o=>{if(o.isInstancedMesh)for(let i=0;i<o.count;i++)if(o.instanceMatrix.array[i*16+5]===0)n++;});return n;};
- const settle=async(eye,q)=>{let was='';for(let i=0,same=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles]);same=key===was?same+1:0;was=key;}return M.metroStats();};
+ // A stable set of drawn slots alone is not settled: an asynchronous detail
+ // acquisition can have a live lease before its group is attached. Wait for
+ // real resource quiescence within the original bounded loop, as in the
+ // vendor-detail witness above. Every lease/triangle/eviction assertion stays.
+ const settle=async(eye,q)=>{let was='',same=0;for(let i=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),r=assetResources(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles,r.loading,r.queued,r.leases]);same=key===was&&r.loading===0&&r.queued===0?same+1:0;was=key;}assert.ok(same>=8,'metro detail loading and lease state settled within bound');return M.metroStats();};
  report.detail=[];
  for(const quality of [1,2])for(const p of P.parts.filter(p=>['metro-corner-storefront','transit-stop','cargo-crate'].includes(p.slot)&&p.at&&!(p.slot==='cargo-crate'&&P.parts.find(q=>q.slot===p.slot&&q.at)!==p))){
   const slot=p.slot,eye=V3(...p.at).add(V3(0,2,0)),away=eye.clone().add(V3(0,70,0)),cap=quality===1?45000:90000;
@@ -368,14 +372,17 @@ let time=0;while(P.tramState(time).at?.id!==P.TRAM_STOPS[0].id)time+=.25;
 const platform=st=>{const r=st.station.platform;return [(r.x0+r.x1)/2,(r.z0+r.z1)/2];};
 G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
   assert.ok(Math.abs(W.groundAt(x,P.TRANSIT+.3,z)-P.TRANSIT)<.05,'platform floor');
-  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');h.f();}
+  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');
+  let menu=null;ui.choose=o=>menu=o;h.f();assert.match(menu.name,/Concord Line/);assert.ok(menu.opts.some(o=>o.t.includes(P.TRAM_STOPS[1].name)));
+  menu.opts.find(o=>o.t.includes(P.TRAM_STOPS[1].name)).f();}
 assert.ok(M.riding());
 let frames=0;for(;frames<4000;frames++){G.time+=.05;M.metroRide();const s=P.tramState(G.time);if(s.at?.id===P.TRAM_STOPS[1].id)break;}
-assert.ok(M.riding()&&Math.hypot(G.player.body.p.x-P.tramPoint(P.tramState(G.time).s).x,G.player.body.p.z-P.tramPoint(P.tramState(G.time).s).z)<.1,'carried to the next stop');
-G.handles.find(h=>/^Get off/.test(h.label)).f();assert.ok(!M.riding());
-{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the platform');}
+assert.ok(!M.riding(),'arrives automatically at the selected stop');
+{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the selected platform');}
 // leaving by any other means ends the ride
-G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();}
+G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
+  let menu=null;ui.choose=o=>menu=o;G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();
+  menu.opts.find(o=>o.t.includes(P.TRAM_STOPS[2].name)).f();}
 G.api.placeAtPoint(-1440,P.DECK,-1440);M.metroRide();assert.ok(!M.riding());
 report.tram={period:+P.TRAM_PERIOD.toFixed(1),rideFrames:frames};
 

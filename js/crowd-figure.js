@@ -148,7 +148,7 @@ const FIELDS = ['aLegs', 'aArms', 'aLook', 'aTint', 'aForm'], KEEP = 20, WAIT = 
 // quality: [radius and most people at medium detail, then at close detail]
 const REACH = [[13, 24, 0, 0], [20, 32, 0, 0], [22, 32, 8.5, 6], [30, 56, 10, 10]];
 export function createCrowdFigures(root, max) {
-  const { lit, depth } = materials(), first = standIn(), levels = {}, stock = { low: { g: first } }, packs = {}, person = { m: new Float32Array(16), v: new Float32Array(20) }; let shade = 0, world = null;
+  const { lit, depth } = materials(), first = standIn(), levels = {}, stock = { low: { g: first } }, packs = {}, person = { m: new Float32Array(16), v: new Float32Array(20) }; let shade = 0, world = null, disposed = false;
   function level(name, n, shadow) {
     const m = new THREE.InstancedMesh(shell(first, n), lit, n); m.name = 'townsfolk-' + name; m.frustumCulled = false; m.count = 0; m.castShadow = shadow; m.receiveShadow = !shadow; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.customDepthMaterial = depth;
     // The caster draws only in the shadow pass, once for everyone, whatever detail they are seen in.
@@ -167,7 +167,7 @@ export function createCrowdFigures(root, max) {
     const s = stock[tier] ??= {}; s.used = G.time; if (s.g && s.g !== first || s.busy || G.time < (s.retry || 0)) return s.g; s.busy = true;
     load(s, tier === 'low' ? 'townsfolk' : ASSET_QUALITY.townsfolk[tier], () => stock[tier] === s); return s.g;
   }
-  function load(s, id, live) { void (async () => { let lease; try { await characterManifest(); lease = await acquireAsset(id); if (live()) s.g = unpack(lease.scene); } catch { s.retry = G.time + WAIT; } finally { lease?.release(); s.busy = false; } })(); }
+  function load(s, id, live) { void (async () => { let lease; try { await characterManifest(); lease = await acquireAsset(id); if (!disposed && live()) s.g = unpack(lease.scene); } catch { s.retry = G.time + WAIT; } finally { lease?.release(); s.busy = false; } })(); }
   // The kit in this world's clothes. Until its garments are here, or if they never come, people wear the kit's own.
   function here(tier) {
     const g = want(tier); if (!world || !g || g === first) return g; const p = packs[tier] ??= {}; if (p.kit === g) return p.worn;
@@ -179,9 +179,10 @@ export function createCrowdFigures(root, max) {
   function view() { const c = G.cam; if (!c?.isPerspectiveCamera) { wide = -1; return; } c.getWorldPosition(eye); c.getWorldDirection(look); const t = Math.tan(c.fov * Math.PI / 360) / c.zoom; wide = Math.cos(Math.min(Math.PI, Math.atan(Math.hypot(t, t * c.aspect)) + .38)); }
   const seen = (x, y, z, far) => far < 5 || (x - eye.x) * look.x + (y + .9 - eye.y) * look.y + (z - eye.z) * look.z > wide * Math.hypot(x - eye.x, y + .9 - eye.y, z - eye.z);
   const api = {
-    levels, get world() { return packs.low?.worn && levels.far.g === packs.low.worn ? world : null; }, get ready() { return stock.low.g !== first; }, get tier() { return api.detail(); },
+    levels, get world() { return packs.low?.worn && levels.far.g === packs.low.worn ? world : null; }, get ready() { return !disposed && stock.low.g !== first; }, get tier() { return api.detail(); },
     detail() { const q = G.quality ?? 2; return q < 2 ? 'medium' : q === 3 && !lowMemoryAssets() ? 'ultra' : 'high'; },
     begin(dt, place) {
+      if (disposed) return;
       place = place?.replace(/-orbit$/, ''); if (!LOCAL[place]) place = null; // stations dress like the world they circle
       if (world !== place) { world = place; for (const k in packs) delete packs[k]; } // the levels let go of the old clothes below
       time.value = (time.value + dt) % 3600; const q = clamp(G.quality ?? 2, 0, 3), near = api.detail(), low = here('low'), mid = here('medium') || low, close = REACH[q][2] ? here(near) || mid : mid; for (const k in levels) levels[k].n = 0; shade = 0; view();
@@ -189,9 +190,29 @@ export function createCrowdFigures(root, max) {
       for (const k of ['high', 'ultra']) if (stock[k]?.g && G.time - stock[k].used > KEEP && levels.near.g !== stock[k].g && levels.near.g !== packs[k]?.worn) { delete stock[k]; delete packs[k]; } // close detail nobody has needed for a while
     },
     // Nobody about: after a while the streamed models go, and the stand-in waits for the next street.
-    rest() { if (!api.ready || G.time - stock.low.used < KEEP) return; for (const k in levels) { levels[k].m.count = levels[k].n = 0; levels[k].m.visible = false; show(k, first); } shade = 0; for (const k in stock) if (k !== 'low') delete stock[k]; for (const k in packs) delete packs[k]; stock.low = { g: first }; },
+    rest() { if (disposed || !api.ready || G.time - stock.low.used < KEEP) return; for (const k in levels) { levels[k].m.count = levels[k].n = 0; levels[k].m.visible = false; show(k, first); } shade = 0; for (const k in stock) if (k !== 'low') delete stock[k]; for (const k in packs) delete packs[k]; stock.low = { g: first }; },
+    // Independent short-lived crowds (e.g. visiting passengers) own their
+    // copied geometry, instance slots and both materials. Never retire the
+    // leased asset buffers or anyone else's crowd levels.
+    dispose() {
+      if (disposed) return;
+      disposed = true; shade = 0;
+      const owned = new Set([first]);
+      for (const s of Object.values(stock)) if (s.g) owned.add(s.g);
+      for (const p of Object.values(packs)) { if (p.g) owned.add(p.g); if (p.worn) owned.add(p.worn); }
+      for (const [k, l] of Object.entries(levels)) {
+        if (l.g) owned.add(l.g);
+        l.m.count = 0; l.m.visible = false; l.m.removeFromParent();
+        l.m.geometry.dispose(); l.m.dispose(); delete levels[k];
+      }
+      for (const g of owned) g.dispose();
+      for (const k in stock) delete stock[k];
+      for (const k in packs) delete packs[k];
+      lit.dispose(); depth.dispose();
+    },
     // One person: where they stand, how they are bent, what they wear.
     add(a, x, y, z, yaw, pitch, h, pose, far) {
+      if (disposed) return;
       const fit = a.kit ??= outfit(a, world), [r1, n1, r0, n0] = api.reach, L = levels, on = seen(x, y, z, far), ready = stock.low.g !== first, keep = a.seen === 'near' ? 1.2 : 1, l = ready && far < r0 * keep && on && L.near.n < n0 ? L.near : ready && far < r1 * (a.seen === 'mid' ? 1.1 : 1) && on && L.mid.n < n1 ? L.mid : L.far; a.seen = l === L.near ? 'near' : l === L.mid ? 'mid' : 'far';
       const e = person.m, v = person.v, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), s = Math.sin(pitch);
       e[0] = cy * h; e[1] = 0; e[2] = -sy * h; e[4] = sy * s * h; e[5] = cp * h; e[6] = cy * s * h; e[8] = sy * cp * h; e[9] = -s * h; e[10] = cy * cp * h; e[12] = x; e[13] = y; e[14] = z; e[15] = 1;
