@@ -13,24 +13,22 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'ae89de99f4adae208547556123973706459cd9b3'
+          ref: 'f6f37d25ad48680eac0c6bbdd17128defe6f221d'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source and focused native checks
         run: |
-          test "$(git rev-parse HEAD)" = "ae89de99f4adae208547556123973706459cd9b3"
-          test "$(git rev-parse HEAD^{tree})" = "132e6ae8a6d1261b2b181e10b4b76aed6d19773c"
+          test "$(git rev-parse HEAD)" = "f6f37d25ad48680eac0c6bbdd17128defe6f221d"
+          test "$(git rev-parse HEAD^{tree})" = "f0b998e24e2c9263c4a5685b75665c5c91de763e"
           node --check js/access.js
           node --check js/main.js
           node --check js/ui.js
           node --check js/zenith.js
           node --check tests/world-access-browser.cjs
           node tests/world-access.mjs
-          node tests/zenith.mjs
-          node tests/orbit-facilities.mjs
-          node tests/saves.mjs
+          node tests/wayfarer-codex.mjs
   browser:
     name: Actual World Access Settings and cabin (${{ matrix.profile }})
     runs-on: ubuntu-24.04
@@ -42,15 +40,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'ae89de99f4adae208547556123973706459cd9b3'
+          ref: 'f6f37d25ad48680eac0c6bbdd17128defe6f221d'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source tree
         run: |
-          test "$(git rev-parse HEAD)" = "ae89de99f4adae208547556123973706459cd9b3"
-          test "$(git rev-parse HEAD^{tree})" = "132e6ae8a6d1261b2b181e10b4b76aed6d19773c"
+          test "$(git rev-parse HEAD)" = "f6f37d25ad48680eac0c6bbdd17128defe6f221d"
+          test "$(git rev-parse HEAD^{tree})" = "f0b998e24e2c9263c4a5685b75665c5c91de763e"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
         with:

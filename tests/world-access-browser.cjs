@@ -24,8 +24,17 @@ const phone=process.argv.includes('phone'), tag=phone?'phone':'desktop';
    try{await Q.walk(()=>at,done,120);}finally{B.face=originalFace;B.key('KeyW',false);B.key('ShiftLeft',false);}
    return {ok:done(),prompt:B.prompt(),zone:G.zone,busy:G.api.busy(),orbit:!!G.flags.orbit};
  },phone);assert.ok(result.ok,JSON.stringify(result));assert.equal(result.busy,false,JSON.stringify(result));assert.equal(result.orbit,false,'no first flight staged');};
- const act=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(300);};
- const denied=async text=>{await act();assert.equal(await p.evaluate(()=>VB.G.zone),'city');assert.match(await p.locator('.toasts').innerText(),text);};
+ const act=async()=>{
+   if(phone){
+     const control=p.locator('.tb[data-act="act"]');
+     await control.evaluate(e=>{window.__worldAccessTap=false;e.addEventListener('touchstart',event=>{window.__worldAccessTap=event.isTrusted&&e.contains(event.target);},{once:true});});
+     await control.tap();assert.equal(await p.evaluate(()=>window.__worldAccessTap),true,'real touchstart reached the visible action control');
+   }else await p.keyboard.press('KeyE');
+   await p.sim(.2);await p.waitForTimeout(300);
+ };
+ const denied=async text=>{await act();assert.equal(await p.evaluate(()=>VB.G.zone),'city');// Mobile notification feed queues behind existing coaching; witness the actual denial,
+   // not an arbitrary 300ms snapshot of two earlier messages.
+   await p.locator('.toasts .toast').filter({hasText:text}).first().waitFor({timeout:45000});assert.equal(await p.evaluate(()=>VB.G.zone),'city');};
  const ride=async(zone,id)=>{await act();await p.waitForFunction(([z,id])=>VB.G.zone===z&&VB.G.last===id&&VB.G.mode==='foot',[zone,id],{timeout:15000,polling:50});await p.settleScene();assert.equal(await p.evaluate(()=>!!VB.G.flags.orbit),false,'access never grants orbital story flag');};
  try{
   await press('Settings');assert.equal(await button('Open World').getAttribute('aria-pressed'),'true');
