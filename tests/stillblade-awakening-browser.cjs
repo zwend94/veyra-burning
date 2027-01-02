@@ -85,7 +85,7 @@ require('./lib.cjs').run(async p=>{
  await walk(/Take the stillblade/);q=await state();assert.equal(q.reveal,1);assert.equal(q.handle,1);assert.equal(q.blade,false);
  await p.shot('stillblade-plinth-'+tag);
  const inspect=async label=>{
-   const camera=await p.evaluate(()=>{const {cam}=VB,g=VB.scene.getObjectByName('Hollow Stillblade reveal'),from=cam.position.toArray(),quaternion=cam.quaternion.toArray(),fov=cam.fov,v=g.position.clone();cam.position.copy(v).add(v.clone().set(1.35,1.15,1.5));cam.lookAt(v.clone().add(v.clone().set(0,0,.45)));cam.fov=42;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);return {from,quaternion,fov};});
+   const camera=await p.evaluate(async()=>{const {cam}=VB,g=VB.scene.getObjectByName('Hollow Stillblade reveal'),{THREE}=await import('/js/core.js'),from=cam.position.toArray(),quaternion=cam.quaternion.toArray(),fov=cam.fov;g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g),v=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),dir=new THREE.Vector3(1,.45,1).normalize();cam.position.copy(v).addScaledVector(dir,Math.max(2.1,size.length()*1.9));cam.lookAt(v);cam.fov=38;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);return {from,quaternion,fov};});
    await p.shot(label);await p.evaluate(c=>{const {cam}=VB;cam.position.fromArray(c.from);cam.quaternion.fromArray(c.quaternion);cam.fov=c.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);},camera);
  };
  await inspect('stillblade-plinth-inspection-'+tag);
