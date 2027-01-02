@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, PROGRESSION_MODE, isSourcePath, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
 import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content-character.js';
+import { GEAR } from '../js/catalog.js';
+import { gearInventoryAdditions } from '../tools/content/gear-inventory.mjs';
 
 const root = new URL('..', import.meta.url);
 const read = f => readFileSync(new URL(f, root), 'utf8');
@@ -93,8 +95,20 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
     merchant: new Set(inventory.nativeMerchants.map(r => r.id)),
   };
   assert.equal(recovered.length, 347, 'all prior recovery records remain represented');
-  assert.equal(all.size, 624, 'the explicitly declared clearance and hide are the two new registry refs');
-  assert.equal([...all.keys()].filter(ref=>ref!=='item:drainhound-hide'&&ref!=='mission:road-zenith-clearance').length,622,'all prior base and recovery refs remain represented');
+  const isExportGear=r=>r.binding?.source==='js/catalog.js'&&r.binding.key==='GEAR'&&r.binding.evidence==='exported-member';
+  const exportGear=[...all.values()].filter(isExportGear);
+  const legacyGear=[...all.values()].filter(r=>r.binding?.source==='js/catalog.js'&&r.binding?.key?.startsWith('GEAR.'));
+  assert.equal(legacyGear.length,41,'all original literal GEAR bindings retained');
+  assert.equal(exportGear.length,GEAR.length-legacyGear.length,'exact current newly declared export membership (not a minimum)');
+  const legacyIds=new Set(legacyGear.map(r=>r.binding.key.slice(5)));
+  assert.deepEqual(exportGear.map(r=>r.sourceId).sort(),GEAR.filter(g=>!legacyIds.has(g.id)).map(g=>g.id).sort(),'new source IDs exactly cover real missing members');
+  const raw=index.modules.flatMap(f=>JSON.parse(read('content/'+f)).records);
+  const oldRows=raw.filter(r=>!isExportGear(r));
+  assert.deepEqual(raw.filter(isExportGear),gearInventoryAdditions(oldRows),'actual pure generator exactly reproduces new records');
+  assert.deepEqual(gearInventoryAdditions(raw),[],'no remaining exported GEAR metadata gaps');
+  assert.equal(all.size,624+exportGear.length,'624 prior + exact source-export member count');
+  assert.equal([...all.values()].filter(r=>!isExportGear(r)).length,624,'all pre-existing refs including hide and clearance represented');
+  assert.equal([...all.values()].filter(r=>!isExportGear(r)&&r.ref!=='item:drainhound-hide'&&r.ref!=='mission:road-zenith-clearance').length,622,'all original base and recovery refs remain represented');
   const hide=all.get('item:drainhound-hide');
   assert.ok(hide,'the corpse-only item is registered');
   assert.deepEqual(hide.binding,{source:'js/catalog.js',key:'PARTS.drainhound_hide'});

@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gearInventoryAdditions } from './gear-inventory.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const src = f => readFileSync(join(root, f), 'utf8');
@@ -179,8 +180,21 @@ export async function buildBaseModules() {
   const folk = people(districts);
   const taken = new Set(folk.records.filter(r => r.kind === 'npc').map(r => r.id));
   const more = morePeople(taken);
-  return [chronology(), w, await otherWorlds(), factions(), folk, more, items(), quests(taken)]
+  const modules=[chronology(), w, await otherWorlds(), factions(), folk, more, items(), quests(taken)]
     .map(m => ({ format: 1, version: '1.0.0', generated: 'tools/content/inventory.mjs', ...m }));
+  // Rebuild legacy rows exactly, then append only proven members of the
+  // actual GEAR export. Check existing declared non-generated modules too
+  // so a recovered/owner module alias or slug cannot silently be duplicated.
+  const generated=new Set(modules.map(m=>'base/'+m.id+'.json'));
+  const index=JSON.parse(src('content/index.json'));
+  if(index.format!==1||!Array.isArray(index.modules)||index.modules.length>200||new Set(index.modules).size!==index.modules.length||
+    index.modules.some(p=>typeof p!=='string'||!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.json$/.test(p)))throw Error('Invalid content module index');
+  const external=index.modules.filter(p=>!generated.has(p)).flatMap(p=>{
+    const m=JSON.parse(src('content/'+p));if(!Array.isArray(m.records))throw Error('Invalid declared content module '+p);return m.records;
+  });
+  const additions=gearInventoryAdditions([...modules.flatMap(m=>m.records),...external]);
+  modules.find(m=>m.id==='base-items').records.push(...additions);
+  return modules;
 }
 
 const FILE = id => join(root, 'content', 'base', `${id}.json`);
