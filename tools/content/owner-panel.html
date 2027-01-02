@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Veyra Burning: owner content panel</title>
+<style>
+  :root { color-scheme: dark; --bg: #121118; --panel: #1c1a24; --line: #34303f; --text: #e8e4ee; --dim: #9a94a8; --ok: #6fd3a0; --bad: #ff7a7a; --accent: #a06bff; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 0; } h3 { font-size: 14px; margin: 10px 0 4px; color: var(--dim); font-weight: 600; }
+  p.note { color: var(--dim); margin: 4px 0 16px; }
+  section.era { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 160px; }
+  .campaign { border-top: 1px solid var(--line); padding: 8px 0 4px; margin-top: 8px; }
+  ol { margin: 4px 0 4px 20px; padding: 0; } li { margin: 2px 0; }
+  button { background: #2a2634; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); } button[disabled] { opacity: .35; cursor: default; }
+  button.on { border-color: var(--ok); color: var(--ok); } button.off { border-color: var(--bad); color: var(--bad); }
+  .tag { font-size: 12px; color: var(--dim); }
+  #status { padding: 8px 12px; border-radius: 6px; margin: 12px 0; background: var(--panel); border: 1px solid var(--line); white-space: pre-wrap; }
+  #status.bad { border-color: var(--bad); color: var(--bad); } #status.ok { border-color: var(--ok); }
+  .bar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); z-index: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Owner content panel</h1>
+  <p class="note">Local development tool: it runs only from a local server (python3 -m http.server) and the game does not read it yet. It writes an owner config file
+    (docs/MODULAR_CONTENT_ARCHITECTURE.md). The game stays open world; switching on progression gates is not offered here.</p>
+  <div class="bar row">
+    <button id="save">Save in this browser</button>
+    <button id="export">Export config</button>
+    <label class="tag">Import <input id="import" type="file" accept="application/json"></label>
+    <button id="reset">Reset to default</button>
+  </div>
+  <div id="status">Loading content modules…</div>
+  <div id="eras"></div>
+</main>
+<script type="module">
+import { DEFAULT_OWNER_CONFIG, createContentRegistry, validateContent, validateOwnerConfig, ORDERABLE } from '../../js/content-contracts.js';
+
+const KEY = 'vb-owner-content-config';
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let modules = [], records = new Map(), config = fresh();
+
+function fresh() { return structuredClone({ ...DEFAULT_OWNER_CONFIG }); }
+function status(text, ok) { const s = $('status'); s.textContent = text; s.className = ok ? 'ok' : 'bad'; }
+
+async function load() {
+  const index = await (await fetch('../../content/index.json')).json();
+  modules = await Promise.all(index.modules.map(async p => (await fetch(`../../content/${p}`)).json()));
+  const checked = validateContent(modules);
+  if (!checked.ok) { status(`The content modules have problems:\n${checked.errors.join('\n')}`, false); return; }
+  records = checked.records;
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) config = saved; } catch {}
+  render();
+}
+
+function check() {
+  const problems = validateOwnerConfig(config, records);
+  if (problems.length) return status(problems.join('\n'), false), null;
+  try { const reg = createContentRegistry(modules, config); status(`Config is valid. ${records.size} records in ${modules.length} modules. Access: open world.`, true); return reg; }
+  catch (e) { status(e.message, false); return null; }
+}
+
+function toggle(label, on, flip) {
+  return el('button', { className: on ? 'on' : 'off', textContent: label, onclick: () => { flip(); render(); } });
+}
+
+function orderList(reg, parent) {
+  const kids = reg.children(parent).filter(r => ['act', 'chapter'].includes(reg.get(r).kind));
+  if (!kids.length) return el('p', { className: 'tag', textContent: 'No acts or chapters recorded yet.' });
+  const move = (i, d) => {
+    const list = [...kids]; [list[i], list[i + d]] = [list[i + d], list[i]];
+    config.order = { ...config.order, [parent]: list }; render();
+  };
+  const ol = el('ol');
+  kids.forEach((ref, i) => {
+    const rec = reg.get(ref);
+    const li = el('li', {}, el('span', { className: 'row' },
+      el('span', { className: 'grow', textContent: `${rec.name} ` }, el('span', { className: 'tag', textContent: rec.kind })),
+      el('button', { textContent: 'Up', disabled: i === 0, onclick: () => move(i, -1) }),
+      el('button', { textContent: 'Down', disabled: i === kids.length - 1, onclick: () => move(i, 1) })));
+    if (rec.kind === 'act' && ORDERABLE.includes('act')) li.append(orderList(reg, ref));
+    ol.append(li);
+  });
+  const reset = el('button', { textContent: 'Authored order', disabled: !config.order[parent], onclick: () => { const o = { ...config.order }; delete o[parent]; config.order = o; render(); } });
+  return el('div', {}, ol, reset);
+}
+
+function render() {
+  const reg = check() ?? createContentRegistry(modules);
+  const root = $('eras'); root.replaceChildren();
+  for (const era of reg.list('era')) {
+    const locked = config.eras[era.id] === 'locked';
+    const sec = el('section', { className: 'era' }, el('div', { className: 'row' },
+      el('h2', { className: 'grow', textContent: era.name }),
+      toggle(locked ? 'Locked' : 'Unlocked', !locked, () => { config.eras = { ...config.eras, [era.id]: locked ? 'unlocked' : 'locked' }; })));
+    for (const ref of reg.children(era.ref).filter(r => reg.get(r).kind === 'campaign')) {
+      const c = reg.get(ref), off = config.campaigns[c.id] === 'disabled';
+      const why = reg.access(ref).why;
+      sec.append(el('div', { className: 'campaign' },
+        el('div', { className: 'row' },
+          el('span', { className: 'grow', textContent: c.name }, el('span', { className: 'tag', textContent: why ? `  ${why}` : '' })),
+          toggle(off ? 'Switched off' : 'Active', !off, () => { config.campaigns = { ...config.campaigns, [c.id]: off ? 'active' : 'disabled' }; })),
+        el('h3', { textContent: 'Acts and chapters' }), orderList(reg, ref)));
+    }
+    root.append(sec);
+  }
+}
+
+$('save').onclick = () => { if (check()) { localStorage.setItem(KEY, JSON.stringify(config)); status('Saved in this browser.', true); } };
+$('reset').onclick = () => { config = fresh(); render(); };
+$('export').onclick = () => {
+  if (!check()) return;
+  const a = el('a', { href: URL.createObjectURL(new Blob([`${JSON.stringify(config, null, 2)}\n`], { type: 'application/json' })), download: 'owner-content-config.json' });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$('import').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const next = JSON.parse(await file.text()); const problems = validateOwnerConfig(next, records); if (problems.length) return status(problems.join('\n'), false); config = next; render(); }
+  catch (err) { status(`Could not read that file: ${err.message}`, false); }
+};
+// The panel is for the owner's own machine: it refuses to run from any public host.
+const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+if (!local) { status('This panel runs only from a local development server.', false); document.querySelector('.bar').hidden = true; }
+else load().catch(e => status(`Could not load content: ${e.message}`, false));
+</script>
+</body>
+</html>

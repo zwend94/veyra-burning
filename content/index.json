@@ -1,0 +1,10 @@
+{
+ "format": 1,
+ "note": "Every content module the registry loads, relative to content/. Add your module here; tests/content-contracts.mjs checks the list matches the files.",
+ "modules": [
+  "base/base-chronology.json",
+  "base/base-worlds.json",
+  "base/base-factions.json",
+  "base/base-people.json"
+ ]
+}

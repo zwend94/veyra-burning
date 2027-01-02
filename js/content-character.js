@@ -12,12 +12,15 @@ export const COLOR_SLOTS = Object.freeze(['coat', 'coat2', 'trousers', 'boot', '
   'collar', 'pad', 'patch', 'sleeve', 'hatColor']);
 export const FACE_COLORS = Object.freeze(['skin', 'hair', 'bone', 'fin', 'glow', 'lens']);
 export const WARDROBE_PARTS = Object.freeze({ robe: 'boolean', tails: 'boolean', bare: 'boolean', pouches: 'boolean', pack: 'boolean' });
+// Apparel slots of the player's own wardrobe (rpg.js ITEMS); a character may wear those items by id
+export const APPAREL_SLOTS = Object.freeze(['head', 'visor', 'neck', 'coat', 'hands', 'legs', 'boots', 'back']);
+export const DETAIL = Object.freeze(['named', 'crowd']);
 export const RELATIONSHIPS = Object.freeze(['family', 'friend', 'mentor', 'apprentice', 'rival', 'commander', 'subordinate', 'contact', 'enemy']);
 // The same defaults as `base` in people.js, so a definition that leaves a field out looks the same as a LOOKS entry that does
 export const LOOK_DEFAULTS = Object.freeze({ species: 'human', skin: 0xc48a64, hair: 0x231a16, hairStyle: 0, coat: 0x6a6258, coat2: 0xb59a78,
   trousers: 0x34343c, armor: 0, pack: false, gun: false, height: 1.8 });
 export const CHARACTER_KEYS = Object.freeze(['identity', 'look', 'model', 'body', 'face', 'wardrobe', 'equipment', 'animation',
-  'incarnations', 'relationships', 'missions', 'preset']);
+  'incarnations', 'relationships', 'missions', 'preset', 'lines']);
 
 const isRecord = v => v != null && Object.getPrototypeOf(v) === Object.prototype;
 const isColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
@@ -29,7 +32,16 @@ const hex = c => Number.parseInt(c.slice(1), 16);
 
 function wardrobeProblems(w, path, out) {
   if (!isRecord(w)) return out.push(`${path} must be an object`);
-  for (const k of Object.keys(w)) if (!['outfit', 'colors', 'parts', 'hat', 'armor', 'padSide'].includes(k)) out.push(`${path}.${k} is not a wardrobe field`);
+  for (const k of Object.keys(w)) if (!['outfit', 'colors', 'parts', 'hat', 'armor', 'padSide', 'items', 'palette'].includes(k)) out.push(`${path}.${k} is not a wardrobe field`);
+  // items are rpg.js ITEMS ids by apparel slot; whether each id exists is checked by the caller, which has the catalogue
+  if (w.items != null) {
+    if (!isRecord(w.items)) out.push(`${path}.items must be an object`);
+    else for (const [k, v] of Object.entries(w.items)) {
+      if (!APPAREL_SLOTS.includes(k)) out.push(`${path}.items.${k} is not an apparel slot`);
+      else if (!(typeof v === 'string' && /^[a-z][a-z0-9_-]{0,60}$/.test(v))) out.push(`${path}.items.${k} must be an item id`);
+    }
+  }
+  if (w.palette != null && !isId(w.palette)) out.push(`${path}.palette must be an equipment palette id`);
   if (w.outfit != null && !isRefTo(w.outfit, ['wardrobe'])) out.push(`${path}.outfit must be a wardrobe ref`);
   if (w.colors != null) {
     if (!isRecord(w.colors)) out.push(`${path}.colors must be an object`);
@@ -58,6 +70,7 @@ export function validateCharacter(def) {
     for (const k of ['role', 'occupation']) if (identity[k] != null && !isText(identity[k])) out.push(`identity.${k} must be short text`);
     if (identity.faction != null && !isRefTo(identity.faction, ['faction'])) out.push('identity.faction must be a faction ref');
     if (identity.rank != null && !isRefTo(identity.rank, ['rank'])) out.push('identity.rank must be a rank ref');
+    if (identity.detail != null && !DETAIL.includes(identity.detail)) out.push('identity.detail must be named or crowd');
     if (identity.home != null && !isRefTo(identity.home, ['planet', 'orbit', 'district', 'building', 'room', 'station', 'site', 'ship'])) out.push('identity.home must be a place ref');
   }
   if (def.look != null && !isText(def.look, 40)) out.push('look must name an existing look');
@@ -113,6 +126,7 @@ export function validateCharacter(def) {
       if (!isRecord(t) || !isRefTo(t.to, ['npc']) || !RELATIONSHIPS.includes(t.kind)) out.push(`relationships[${i}] needs to: npc ref and kind (${RELATIONSHIPS.join(', ')})`);
     });
   }
+  if (def.lines != null && !(Array.isArray(def.lines) && def.lines.length <= 3 && def.lines.every(l => isText(l, 120)))) out.push('lines must be up to three short lines');
   if (missions != null && !(Array.isArray(missions) && missions.every(m => isRefTo(m, ['mission', 'chapter', 'campaign'])))) out.push('missions must be mission, chapter or campaign refs');
   return out;
 }
@@ -128,6 +142,7 @@ function applyWardrobe(look, w) {
 
 // A people.js look for the definition. `looks` is the LOOKS table, passed in so this module stays free of three.js;
 // `outfits` maps wardrobe refs to their wardrobe data; `incarnation` picks an alternate outfit.
+// Worn items (wardrobe.items) are not part of the look: the equipment appearance code dresses them, as for the player.
 export function characterToLook(def, { looks = {}, outfits = {}, incarnation } = {}) {
   const problems = validateCharacter(def);
   if (problems.length) throw new Error(`Invalid character: ${problems.join('; ')}`);
@@ -146,6 +161,7 @@ export function characterToLook(def, { looks = {}, outfits = {}, incarnation } =
     applyWardrobe(look, inc.wardrobe);
   }
   if (equipment.gun != null) look.gun = equipment.gun;
+  if (def.identity.detail === 'crowd') look.grunt = true;
   if (def.model != null) look.model = def.model;
   return look;
 }

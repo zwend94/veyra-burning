@@ -9,6 +9,14 @@ import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content
 const root = new URL('..', import.meta.url);
 const read = f => readFileSync(new URL(f, root), 'utf8');
 const base = readdirSync(new URL('content/base/', root)).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(read(`content/base/${f}`)));
+// content/index.json lists every module file under content/, and every listed module validates with the others
+{
+  const index = JSON.parse(read('content/index.json'));
+  const files = readdirSync(new URL('content/', root), { recursive: true }).filter(f => f.endsWith('.json') && f !== 'index.json').map(f => f.split('\\').join('/')).sort();
+  assert.deepEqual([...index.modules].sort(), files, 'content/index.json lists exactly the module files');
+  const all = index.modules.map(f => JSON.parse(read(`content/${f}`)));
+  assert.deepEqual(validateContent(all).errors, [], 'all listed modules validate together');
+}
 
 // ---------------------------------------------------------------- the base game as modules
 {
@@ -111,10 +119,11 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   const LOOKS = { odessa: { ...LOOK_DEFAULTS, skin: 0x7a4a34, coat: 0x2b6e73, tails: true, height: 1.72 } };
   const outfits = { 'wardrobe:pilot': { colors: { coat: '#c4762f' }, hat: 'goggles' } };
   const def = {
-    identity: { name: 'Rell Arda', role: 'Pilot', faction: 'faction:kindling', home: 'district:halden' },
+    identity: { name: 'Rell Arda', role: 'Pilot', faction: 'faction:kindling', home: 'district:halden', detail: 'crowd' },
+    lines: ['Stay off my wing.'],
     body: { species: 'crested', height: 1.82, build: 1.05 },
     face: { skin: '#8d9478', hairStyle: -1, stern: true },
-    wardrobe: { outfit: 'wardrobe:pilot', colors: { trousers: '#2b2d36' }, parts: { pouches: true }, armor: 1 },
+    wardrobe: { outfit: 'wardrobe:pilot', colors: { trousers: '#2b2d36' }, parts: { pouches: true }, armor: 1, items: { boots: 'dock_boots' }, palette: 'veyra' },
     equipment: { gun: 'carbine' },
     incarnations: [{ id: 'dress', name: 'Dress uniform', wardrobe: { colors: { coat: '#23232b' }, parts: { tails: true } } }],
     relationships: [{ to: 'npc:odessa', kind: 'friend' }],
@@ -122,14 +131,15 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.deepEqual(validateCharacter(def), []);
   const look = characterToLook(def, { outfits });
   assert.equal(look.species, 'crested'); assert.equal(look.coat, 0xc4762f); assert.equal(look.trousers, 0x2b2d36);
+  assert.equal(look.grunt, true, 'a crowd character draws as a crowd figure');
   assert.equal(look.hat, 'goggles'); assert.equal(look.gun, 'carbine'); assert.equal(look.hairStyle, -1); assert.equal(look.coat2, LOOK_DEFAULTS.coat2);
   assert.equal(characterToLook(def, { outfits, incarnation: 'dress' }).coat, 0x23232b);
   const inherited = characterToLook({ identity: { name: 'Odessa' }, look: 'odessa', wardrobe: { colors: { scarf: '#c4562a' } } }, { looks: LOOKS });
   assert.equal(inherited.coat, 0x2b6e73); assert.equal(inherited.tails, true); assert.equal(inherited.scarf, 0xc4562a);
   assert.throws(() => characterToLook({ identity: { name: 'X' }, look: 'nobody' }, { looks: LOOKS }), /Unknown look/);
   assert.throws(() => characterToLook({ ...def, wardrobe: { outfit: 'wardrobe:missing' } }, { outfits }), /Unknown outfit/);
-  const problems = validateCharacter({ identity: { name: 'Y' }, face: { skin: 'red' }, wardrobe: { colors: { cape: '#000000' }, hat: 'crown' }, extra: 1 });
-  for (const w of ['extra is not a character field', 'face.skin must be #rrggbb', 'wardrobe.colors.cape is not a colour slot', 'wardrobe.hat must be one of']) {
+  const problems = validateCharacter({ identity: { name: 'Y' }, face: { skin: 'red' }, wardrobe: { colors: { cape: '#000000' }, hat: 'crown', items: { cape: 'x' } }, extra: 1 });
+  for (const w of ['extra is not a character field', 'face.skin must be #rrggbb', 'wardrobe.colors.cape is not a colour slot', 'wardrobe.hat must be one of', 'wardrobe.items.cape is not an apparel slot']) {
     assert.ok(problems.some(p => p.includes(w)), w);
   }
 }

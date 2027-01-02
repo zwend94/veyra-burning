@@ -70,6 +70,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
 - [The Long Lane: saga chronology, cast, book outlines, authoring rules and narrative conversion register](GALACTIC_SAGA.md)
 - [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
+- [Modular content architecture: content modules, character definitions, owner panel](MODULAR_CONTENT_ARCHITECTURE.md)
 - [Galactic asset kits](GALACTIC_ASSET_KITS.md): dormant models and settings for planned worlds, how to build, verify and use them.
 - [Galactic creative direction: campaign standard, rubric, sagas, companions, mechanics matrix, build order, handoffs and decisions](GALACTIC_CREATIVE_DIRECTION.md)
 - [Galactic creative handoff](GALACTIC_CREATIVE_HANDOFF.md): start here for expansion and campaign work; with the [implementation register](GALACTIC_IMPLEMENTATION_REGISTER.md), [Codex prompts](GALACTIC_CODEX_PROMPTS.md) and [closeout log](GALACTIC_CLOSEOUT_PROGRESS.md)
