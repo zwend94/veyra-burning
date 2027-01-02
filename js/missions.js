@@ -367,25 +367,25 @@ const STORY = [
         }
         return G.api.playerPos().distanceTo(reactorPos()) < 14;
       } }),
-    interact('Plant the charge on the reactor', { hot: true, zone: 'space', label: 'Plant charge', r: 4, at: () => off(reactorPos(), 0, 0, 3) }),
+    interact('Plant the charge on the reactor', { hot: true, zone: 'space', label: 'Plant charge', r: 4, at: () => copy(G.api.spot?.('reactorCharge') || off(reactorPos(), 0, 0, 7.5)) }),
     escape('Get back to your ship and put 2500 m between you and the Meridian', 90,
       () => ({ zone: 'space', pos: off(posOf('meridian'), 0, 0, 2700), label: 'Safe distance' }),
       () => flying() && G.api.playerPos().distanceTo(posOf('meridian')) >= 2500,
       'The charge went off with you still too close.'),
-  ], done: () => { G.flags.breached = true; G.api.radio('Varro', 'Her shields are glass now. Come home. We finish this.'); } },
+  ], done: () => { G.flags.breached = true; G.api.radio('Varro', 'The generators are down and the core is exposed. Come home. We can open a passage for the relief crews; the city still has work waiting.'); } },
   { title: 'Meridian Falls', reward: 10000, steps: () => [
-    talk('varro', 'Stand with Varro before the last launch', [
-      ['Varro', 'Your charge cracked her open. The core is bare. Every ship we own is fuelling.', 'Every ship?'],
-      ['Varro', 'Including the laundry shuttle.', 'Then it is serious.'],
-      ['Varro', 'If you would like to say something stirring, now is the time.', 'Win, and dinner is on me.'],
-      ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.', 'launch']]),
+    talk('varro', 'Stand with Varro before the Meridian launch', [
+      ['Varro', 'Your charge opened the Meridian and its core is exposed. Deke has the Finch crews on the channel; the carrier is preparing the next flight.', 'What does this flight mean for Veyra?'],
+      ['Varro', 'The Meridian has made an orbital passage a privilege. We can claim that passage for the people who need it. We cannot decide the whole city’s future by bringing one ship down.', 'And the people waiting below?'],
+      ['Varro', 'The berth crews are still checking arrivals. Marsh has beds to plant and Brannik has a door to repair. Let them judge whether the work we do is useful.', 'We’ll report what happens.'],
+      ['Varro', 'Deke will call the flight. Come back when you can. If the quartermaster has bread left, it is ours to share.', 'I’ll return to the carrier.', 'launch']]),
     kill('Break the Dominion screen', { cp: true, hot: true, zone: 'space', range: 2600, label: 'Battle line',
       at: () => off(posOf('meridian'), -400, 250, 2700),
       spawn: b => {
         open('meridian');
         const at = off(posOf('meridian'), -400, 250, 2700);
         b.ships('finch', 'kindling', 8, off(at, 0, 0, 500), { spread: 200, name: 'Finch' });
-        G.api.radio('Deke', 'All wings, this is the one. Gerald says hello.');
+        G.api.radio('Deke', 'Finch crews, Deke on the channel. The passage is for the people waiting beneath it. Gerald says hello.');
         return [...b.ships('lancet', 'dominion', 8, off(at, -300, 0, 0), { spread: 250 }), ...b.ships('halberd', 'dominion', 3, off(at, 300, 40, 0), { spread: 200 })];
       } }),
     step('Destroy the exposed reactor core', { cp: true, hot: true,
@@ -398,12 +398,14 @@ const STORY = [
         return true;
       } }),
     talk('varro', 'Return to Varro', [
-      ['Varro', 'It is falling. Look at it. I rehearsed a speech for this.', 'Go ahead.'],
-      ['Varro', 'I have forgotten all of it. Well done, pilot. Well done.', 'Is there food now?'],
-      ['Varro', 'The quartermaster found a crate of real bread.', 'Worth it.']]),
+      ['Varro', 'The Meridian fell. We have opened a passage through Veyra’s orbit. I had a speech prepared, but the people below us still have things to say.', 'What have we earned?'],
+      ['Varro', 'A chance to keep the relief routes open. Not a proclamation that every district is free or every passenger accounted for. Deke will keep the flight records; the city will keep asking its own questions.', 'Then what do we do now?'],
+      ['Varro', 'The quartermaster found a crate of real bread. Eat with the crews. Tomorrow, Marsh and the people who work these terraces need someone who can carry supplies and listen.', 'Worth it.']]),
   ], done: () => {
+    // Keep the original Act I victory/save and access semantics. Its story
+    // outcome is one regional opening, not the final liberation of a planet.
     G.flags.won = true;
-    choose('Veyra Unbound', 'The end, and the morning after', `The Iron Meridian burned for two nights over Veyra, and the city came out on its balconies to watch. The relays went dark. The patrols went home, or went quiet, or asked Brannik for work. Marsh planted the lower beds again. ${HERO} ate an entire loaf, slept for a day, and woke to a list of jobs, because freedom turns out to need couriers. The sky is yours. Fly it.`, [{ t: 'Keep flying', f: later() }], true);
+    choose('The Meridian Passage', 'An opening, not the end', `The Iron Meridian fell above Veyra, and people on the terraces came out on their balconies to watch. Three relays had gone dark. The relief crews had gained a passage; now they had the work of checking arrivals, moving unfamiliar cargo and getting people home. Marsh returned to the lower beds. Brannik opened his cantina. The institutions that had governed the city had not vanished, and the people below were still owed answers. ${HERO} ate an entire loaf, slept for a day, and woke to a list of ordinary jobs. There is a passage open. The rest of Veyra’s story is still ahead.`, [{ t: 'Keep flying', f: later() }], true);
   } },
 ];
 
