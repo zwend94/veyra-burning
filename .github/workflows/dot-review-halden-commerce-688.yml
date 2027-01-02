@@ -1,5 +1,5 @@
-# Diagnostic evidence only. Never merge this workflow.
-name: Review only - exact revised chapter label consistency
+# Diagnostic evidence only. Never merge this branch or workflow.
+name: Review only - exact revised chapter labels native and rendered journal
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -8,16 +8,60 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 214f046b288843d19cd9246794dd7ff409a871ec
+          ref: 9cc752db72f74a2dc2eec037e17a2ab4d37e6b24
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - run: |
-          test "$(git rev-parse HEAD)" = "214f046b288843d19cd9246794dd7ff409a871ec"
+          test "$(git rev-parse HEAD)" = "9cc752db72f74a2dc2eec037e17a2ab4d37e6b24"
           git rev-parse HEAD^{tree}
           node tests/act1-route.mjs
+  browser:
+    name: Chapter journal ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone, phone-wide]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9cc752db72f74a2dc2eec037e17a2ab4d37e6b24
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD)" = "9cc752db72f74a2dc2eec037e17a2ab4d37e6b24"
+          git rev-parse HEAD^{tree}
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        run: |
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
+          fi
+      - name: Existing UI regression and rendered chapter labels
+        run: |
+          set -o pipefail
+          node tests/mission-hud.cjs "${{ matrix.profile }}" 2>&1 | tee labels.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: chapter-labels-${{ matrix.profile }}
+          path: |
+            labels.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
