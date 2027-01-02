@@ -41,8 +41,21 @@ export function census(count) {
 }
 
 export function manifestOptions(id) {
-  if (id !== 'bar' || paid()) return [];
+  if (id !== 'bar') return [];
   const f = G.flags;
+  // The settled grant remains closed. This is a read-only debrief: older
+  // saves with no known choice do not acquire a new record or claim.
+  if (paid()) {
+    if (typeof f.watchPublic !== 'boolean') return [];
+    return [{ t: 'Review Lift Nine record', note: 'Departure record • no further payment', f() {
+      if (!here('cinder') || f !== G.flags || !paid() || typeof f.watchPublic !== 'boolean') return;
+      const text = f.watchPublic ? (G.story < 4
+        ? 'Three hundred recorded departures; no household names on the public tally. The relief wing normally forms with three Finches. Your public copy makes one more pilot’s fee possible, so a fourth Finch is pledged when the wing forms. That is a commitment, not proof of launch or arrival.'
+        : 'Three hundred recorded departures; no household names on the public tally. When I still had a relief convoy ahead, a public copy made room to pledge a fourth Finch. Once the convoy had flown, the same filing could support the Kindling instead. The departure tally alone does not tell us whether an escort actually flew, returned, or delivered its passengers.')
+        : 'The only departure tally went to the families, and you received the full fee. They decide whether anyone else sees their record. This desk made no extra Finch pledge from a public copy. A private departure record is still not an arrival receipt.';
+      ui.choose({name:'Sallow',sub:'Cinder Dock • Lift Nine debrief',text,opts:[{t:'Leave'}]});
+    } }];
+  }
   return [{ t: 'Ask about Lift Nine', note: f.watchChart ? 'Settle the corrected departure record' : 'Passenger records',
     f() {
       if (!here('cinder') || f !== G.flags || paid()) return;
@@ -54,13 +67,13 @@ export function manifestOptions(id) {
         f.watchPublic = publicCopy;
         if (publicCopy && !convoyAhead) addStanding('kindling', 4);
         record(publicCopy ? 'Cinder • posted 300 recorded departures without names. +120 cr. ' + (convoyAhead ? 'Relief Finch pledged.' : 'Kindling +4.') :
-          'Cinder • delivered the only departure record to the families. No arrival claim. +260 cr.');
+          'Cinder • delivered the only departure record to the families. No public escort pledge from this copy. No arrival claim. +260 cr.');
       };
       // the pledged pilot flies First Blood (chapter 3); once that convoy is gone the public copy earns standing instead
       const convoyAhead = G.story < 4;
       ui.choose({ name: 'Sallow', sub: 'Cinder Dock • freight bar',
         text: f.watchChart ? (convoyAhead
-          ? 'The freight column says empty. The three boarding entries record 300 departures, and six drivers are still waiting on wages. A public total without household names lets me pay one driver to fly the relief convoy. Or take the full fee and give the only copy to the families, so they decide what leaves their hands. Neither choice tells us who arrived.'
+          ? 'The freight column says empty. The three boarding entries record 300 departures, and six drivers are still waiting on wages. A public total without household names lets me pay one driver to fly the relief convoy. The wing normally forms with three Finches; the pledge makes a fourth available when it forms. Or take the full fee and give the only copy to the families, so they decide what leaves their hands. Neither choice tells us who arrived.'
           : 'The freight column says empty. The three boarding entries record 300 departures, and six drivers are still waiting on wages. The relief convoy has already flown; a public total without household names earns the Kindling’s support instead. Or take the full fee and give the only copy to the families. Neither choice tells us who arrived.') :
           f.watchSlip ? 'At the Zenith visitor directory, add the recorded boarding entries, not the ship capacity. Then bring the corrected departure total to me; do not certify anyone’s arrival.' : 'Find the copper slips in the fountain at Halden Terrace. Read the boarding entries, compare them at the Zenith visitor directory, and bring the corrected departure record here.',
         opts: f.watchChart === true ? [
