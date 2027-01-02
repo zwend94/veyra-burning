@@ -25,6 +25,41 @@ const { open } = require('./lib.cjs');
     });
     console.log(JSON.stringify(hints)); ok(Object.values(hints).every(l => l.every(Boolean) && new Set(l).size === 3) && /W/.test(hints[0][0]) && /Left stick/.test(hints[0][1]) && /Speed slider/.test(hints[0][2]) && /RT/.test(hints[1][1]) && /Boost/.test(hints[2][2]), 'keyboard, gamepad and touch each get their own prompts');
 
+    const prepareRetry = stage => p.evaluate(stage => {
+      const { G, missions } = VB;
+      G.flags.dw = stage;
+      G.heat = 0; // The preceding patrol hint deliberately raised heat.
+      G.veh.pos.set(400, 900, 2300);
+      G.veh.vel.set(0, 0, 0);
+      missions.start(2);
+      if (stage === 1) {
+        VB.step(1 / 60);
+        G.ents.find(e => e.type === 'clamp').hit(100, G.player);
+      }
+    }, stage);
+    const retryState = () => p.evaluate(() => ({
+      stage: VB.G.flags.dw, step: VB.missions.step(), story: VB.G.story,
+      credits: VB.G.credits, cargo: VB.G.cargo, upgrades: VB.G.upgrades,
+      owned: VB.G.owned, slot: localStorage.getItem('veyra-burning-2-slot1'),
+    }));
+    const pause = async () => { await p.keyboard.press('KeyP'); await p.sim(.08); };
+    const restart = p.getByRole('button', { name: 'Restart flight checkpoint', exact: true });
+    await prepareRetry(1);
+    await pause();
+    const beforeRetry = await retryState();
+    let clamps = await p.evaluate(() => VB.G.hulk.clamps.map(c => c.off));
+    ok(clamps.filter(Boolean).length === 1, 'one clamp was removed before restart');
+    await restart.click();
+    const afterRetry = await retryState();
+    clamps = await p.evaluate(() => VB.G.hulk.clamps.map(c => c.off));
+    ok(clamps.length === 3 && clamps.every(off => !off) && JSON.stringify(beforeRetry) === JSON.stringify(afterRetry), 'ordinary Pause restart restores all three clamps at the current checkpoint and preserves the active save');
+    await p.sim(.08);
+    ok(await p.evaluate(() => VB.G.ents.filter(e => e.type === 'clamp' && e.alive).length === 3), 'one fresh set of three clamps');
+    await prepareRetry(2);
+    await pause();
+    ok(!await restart.isVisible(), 'patrol combat cannot be manually restarted');
+    await p.getByRole('button', { name: 'Resume', exact: true }).click();
+
     const crash = await p.evaluate(() => { const { G, P } = VB; delete G.flags.dw; G.flags.dw = 1; VB.missions.start(2); const v = G.veh, keep = () => { v.hull = v.hullMax; P.hp = P.maxHp; v.pos.copy(G.hulk.pos).add({ x: 0, y: 90, z: 60 }); v.vel.set(0, 0, 0); VB.step(1 / 30); }; let t = 0, low = 1e9; for (; t < 200; t += 1 / 30) { const z = G.hulk?.pos.z; keep(); if (z != null) { if (G.hulk.pos.z > z + 100) break; low = Math.min(low, z); } } return { t: Math.round(t), low: Math.round(low), again: VB.missions.objective().text, z: Math.round(G.hulk.pos.z) }; });
     ok(crash.t > 60 && crash.t < 200 && /clamps/.test(crash.again) && crash.z > 1700, `doing nothing takes over a minute to fail, then restarts at the checkpoint ${JSON.stringify(crash)}`);
     const gone = await p.evaluate(() => { VB.G.flags.dw = 1; VB.missions.start(2); VB.step(1 / 60); VB.missions.start(3); for (let i = 0; i < 5; i++) VB.step(1 / 60); return { hulk: !!VB.G.hulk, clamps: VB.G.ents.filter(e => e.type === 'clamp').length }; }); ok(!gone.hulk && !gone.clamps, 'leaving the flight leaves nothing behind');

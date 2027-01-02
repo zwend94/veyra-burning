@@ -1176,6 +1176,17 @@ export const missions = {
   },
   // Index of the checkpoint the story would rewind to now; this is what a save records
   step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },
+  openingFlightRetry() {
+    const q = story, s = q && cur(q);
+    const valid = !job && !calling && s?.openingFlightRetry?.();
+    if (!valid) return null;
+    return () => {
+      if (story !== q || cur(q) !== s || job || calling || ui.isOpen() || !valid()) return false;
+      restart(q);
+      toast('Second Helping flight checkpoint restarted');
+      return true;
+    };
+  },
   // The same for the running job and the calling chapter; both optional fields of a save
   jobState,
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
