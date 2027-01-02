@@ -76,6 +76,8 @@ const EMBLEMS = {
 // ---------------------------------------------------------------- side bay fittings
 // `b` mirrors u (distance from the centre line, 10.8..20.8) to the bay's own side and takes z
 // relative to the bay middle (-94). Nothing may reach inside u 10.8: the crowd walks u 9.
+// Chart Assembly uses the original wall panel; one shared live page sits just forward of it.
+export const CHART_ARCHIVE_PANEL=Object.freeze({at:Object.freeze([20.39,3.4,-94]),w:6.2,h:3.9,yaw:-HALF,reach:18});
 const FITTINGS = {
   tanks(b, t) {
     for (const z of [-3, 0, 3]) {
@@ -152,7 +154,7 @@ const FITTINGS = {
     for (const z of [-1.3, 0, 1.3]) { b.box(13, 1.06, z, .9, .07, .7, PALE); b.box(13.1, 1.12, z + .05, .7, .05, .5, t.accent); }
     b.box(13.6, 1.45, 0, .08, .9, .08, STEEL); b.glow(13.35, 1.9, 0, .5, .14, .9, t.light, 1.6);
   },
-  chart(b, t) {
+  chart(b, t, publicArchive = false) {
     b.block(15.6, 0, 5, 5, 1.1); b.cyl(15.6, .5, 0, 1.1, 1.5, 1, DARK, { seg: 14 }); b.cyl(15.6, 1.05, 0, 2.5, 2.5, .14, t.accent, { seg: 24 });
     b.cyl(15.6, 1.14, 0, 2.2, 2.2, .05, t.base, { seg: 24 });
     for (let i = 0; i < 18; i++) { const a = i * 2.4, r = .25 + (i % 6) * .34; b.glow(15.6 + Math.cos(a) * r, 1.19, Math.sin(a) * r, .14, .04, .14, t.light, 1.7); }
@@ -160,7 +162,7 @@ const FITTINGS = {
     for (const [R, y, tilt] of [[1.6, 3.2, .25], [2.3, 3.2, -.4], [2.9, 3.2, .12]]) { b.ring(15.6, y, 0, R, .05, t.accent, tilt); b.glow(15.6 + R * Math.cos(R), y + Math.sin(R) * R * tilt, R * Math.sin(R), .28, .28, .28, PALE, 1.1); }
     b.box(15.6, 8.8, 0, .1, 9.4, .1, STEEL);
     for (const z of [-3.9, 3.9]) { b.block(15.6, z, 1, 1, .7); b.cyl(15.6, .35, z, .45, .5, .7, t.base); }
-    b.box(20.55, 3.4, 0, .2, 4.2, 6.4, DARK); for (let i = 0; i < 24; i++) b.glow(20.42, 1.8 + (i * 7 % 17) * .2, -2.8 + (i * 5 % 23) * .25, .05, .07, .07, PALE, 1.5);
+    b.box(20.55, 3.4, 0, .2, 4.2, 6.4, DARK); if (!publicArchive) for (let i = 0; i < 24; i++) b.glow(20.42, 1.8 + (i * 7 % 17) * .2, -2.8 + (i * 5 % 23) * .25, .05, .07, .07, PALE, 1.5);
   },
   scales(b, t) {
     b.solid(18.4, .55, 0, 1.6, 1.1, 6.6, t.base); b.box(18.4, 1.16, 0, 1.8, .12, 6.8, t.accent);
@@ -284,7 +286,7 @@ function paint(id, p) {
     emblem((u, v, w, h, c, g, rz) => p.box(u * 3.1, 7.2 + v * 3.1, -114.26, w * 3.1, h * 3.1, .14, c, { flat: true, rz: rz || 0, glow: g || undefined }), t);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) p.box(s * (6 + i * 2.6), 7.4, -114.28, 1.1, 5.6 - i * .9, .1, i % 2 ? t.accent : DARK);
   }
-  for (const [side, kind] of [[-1, spec.left], [1, spec.right]]) if (kind) FITTINGS[kind](p.bay(side), t);
+  for (const [side, kind] of [[-1, spec.left], [1, spec.right]]) if (kind) FITTINGS[kind](p.bay(side), t, id === 'chart-assembly' && kind === 'chart');
   if (spec.ceiling) CEILINGS[spec.ceiling](p, t);
 }
 
@@ -342,6 +344,7 @@ export function orbitSigns(id) {
     { at: [0, 7.65, -34.3], text: purpose + ' →', w: 8.4, h: 1.05, color, back: false },
     // two-sided: the back face is the one read from inside the room
     { at: [0, 7.6, -75.42], text: title, w: 8, h: 1.1, color },
+    ...(id === 'chart-assembly' ? [{at:[20.43,3.4,-94],text:'PUBLIC ARCHIVE · ASK AT DESK',w:6,h:.7,color,side:1,back:false}] : []),
     ...(ORBIT_FIT[id].mural ? [{ at: [0, 10.95, -114.2], text: title, w: 14, h: 1.1, color, back: false }] : []),
   ];
 }

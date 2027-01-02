@@ -15,6 +15,7 @@ export { CHART_SUPPLY_ROW };
 import { operationStage } from './orbital-ledger.js';
 import { unlock,unlocked,note } from './journal.js';
 import { ui } from './ui.js';
+import {PUBLIC_ARCHIVE_RECORDS,mountChartArchiveDisplay} from './elyndra-archive-display.js';
 import { CENTER,EORBIT } from './elyndra-data.js';
 const assets={}, root=zoneRoot(EORBIT);
 // Existing public civilian hulls, with different work at the two native
@@ -23,12 +24,12 @@ const trafficRoutes={
  'open-water-station':[['freighter','Oceanographic tender'],['shuttle','Reef sample shuttle'],['barge','Instrument barge'],['shuttle','Coastal survey shuttle']],
  'chart-assembly':[['shuttle','Public archive courier'],['freighter','Survey freight'],['barge','Calibration barge'],['shuttle','Exchange passenger shuttle']],
 };
-const survey=createOrbitalOperations({zone:EORBIT,dock:defs[0].id,desk:defs[0].name,counter:p=>V3(p.pos.x-10,p.y,p.pos.z+25),peaceful:true,contract:{id:'ocean-drift',title:'Ocean Drift',name:'Released sensor canister',p:at(-3700,700,9800)},sites:[{id:'cloud-reading',name:'Cloud Reading',p:at(2500,750,7800),verb:'Read the Cloud Reading',xp:45,discovery:'Wind records from the most recent passage; one instrument is out of calibration.'},{id:'reef-lens',name:'Reef Lens',p:at(-1800,-800,11400),verb:'Read the Reef Lens',xp:45,discovery:'Seafloor charts, published with vulnerable habitat coordinates withheld.'}],reward:{credits:540,xp:90,faction:'traders',standing:2},briefing:'A sensor canister drifted off the survey lane. Return its reading, not an interpretation.'});
+const survey=createOrbitalOperations({zone:EORBIT,dock:defs[0].id,desk:defs[0].name,counter:p=>V3(p.pos.x-10,p.y,p.pos.z+25),peaceful:true,contract:{id:'ocean-drift',title:'Ocean Drift',name:'Released sensor canister',p:at(-3700,700,9800)},sites:[{...PUBLIC_ARCHIVE_RECORDS[0],p:at(2500,750,7800),verb:'Read the Cloud Reading',xp:45,discovery:'Wind records from the most recent passage; one instrument is out of calibration.'},{...PUBLIC_ARCHIVE_RECORDS[1],p:at(-1800,-800,11400),verb:'Read the Reef Lens',xp:45,discovery:'Seafloor charts, published with vulnerable habitat coordinates withheld.'}],reward:{credits:540,xp:90,faction:'traders',standing:2},briefing:'A sensor canister drifted off the survey lane. Return its reading, not an interpretation.'});
 // The independent archive is a real public service, not a second survey
 // mission. It reads only earned observations from the existing orbital ledger.
 export const CHART_ARCHIVE_ROW=Object.freeze({id:'command-console',at:[A[0]-15,A[2]+15.6],y:A[1]-49,turn:0,range:32,solid:false});
 const archiveAt=V3(CHART_ARCHIVE_ROW.at[0],CHART_ARCHIVE_ROW.y,CHART_ARCHIVE_ROW.at[1]+2.4);
-const publicRecords=['cloud-reading','reef-lens'];
+const publicRecords=PUBLIC_ARCHIVE_RECORDS.map(r=>r.id);
 const hasRecord=id=>operationStage(G.flags,EORBIT,id)===4;
 const atArchive=()=>!G.prologueActive&&G.zone===EORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.dockedAt()===archiveDock&&G.player.pos.distanceTo(archiveAt)<4;
 function archiveDialog(){
@@ -55,7 +56,7 @@ export const ELYNDRA_ORBIT_MODELS=Object.freeze([
 ]);
 export function registerElyndraOrbit(makeGlobe){
  const globe=mountOrbitGlobe(root,makeGlobe);
- let mounted=false,handles=[],traffic=[],next=0,archiveFallback,supplyFallback,generation=0;
+ let mounted=false,handles=[],traffic=[],next=0,archiveFallback,supplyFallback,archiveBoard=null,generation=0;
  const acquire=acquireRegional(ELYNDRA_VARIANTS);
  const dressing=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire}),archiveDressing=orbitDressing(EORBIT,[CHART_ARCHIVE_ROW,CHART_SUPPLY_ROW],{acquire});
  const showing=row=>archiveDressing.placed?.group.children.some(m=>m.visible&&m.userData.placementId===row.id&&m.position.x===row.at[0]&&m.position.y===row.y&&m.position.z===row.at[1]);
@@ -88,13 +89,13 @@ export function registerElyndraOrbit(makeGlobe){
    links:linkNodes,place:{folk:0,lampColor:0x8ae3d5},kit:{cast:false,receive:false},dress:ctx=>dress(d.id,ctx)});
   archiveFallback=supplyFallback=null;
  }
- function load(){if(mounted)return;mounted=true;const current=++generation;facilities.load();rooms.load();globe.load();survey.load();dressing.load();archiveDressing.load();handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const p=V3(...supplySpot(d));handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{
+ function load(){if(mounted)return;mounted=true;const current=++generation;facilities.load();rooms.load();globe.load();survey.load();dressing.load();archiveDressing.load();archiveBoard=mountChartArchiveDisplay(G.places.find(p=>p.id===archiveDock&&p.zone===EORBIT),G,archiveId);handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const p=V3(...supplySpot(d));handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{
    if(G.api.dockedAt()!==d.id)return;
    if(d.id===archiveDock&&(!mounted||current!==generation||G.prologueActive||G.zone!==EORBIT||G.mode!=='foot'||!G.player?.alive||G.player.pos.distanceTo(p)>=3.8))return;
    G.api.shop(d.id+'-supply');
   }}));}}
  function clearTraffic(){const live=traffic.filter(e=>e.alive&&G.ents.includes(e));if(live.length)G.api.removeEnts(live);traffic=[];next=0;}
- function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();handles.forEach(h=>h.remove());handles=[];clearTraffic();rooms.unload();facilities.unload();archiveFallback=supplyFallback=null;}
+ function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();archiveBoard?.remove();archiveBoard=null;handles.forEach(h=>h.remove());handles=[];clearTraffic();rooms.unload();facilities.unload();archiveFallback=supplyFallback=null;}
  function ambient(p,civ){
   if(!mounted||G.prologueActive||G.zone!==EORBIT)return;
   // The shared ambient pass normally removes arrived non-mission craft first.
