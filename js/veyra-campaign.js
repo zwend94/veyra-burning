@@ -8,6 +8,7 @@ import { grant } from './commerce.js';
 import { ACT_I_END, campaignEndingOptions } from './veyra-campaign-state.js';
 import { createValech } from './valech-campaign.js';
 import { campaignTools } from './veyra-campaign-tools.js';
+import { liberationSceneReplayOptions } from './mission-cues.js';
 
 const state = () => G.flags.veyraCampaign;
 const companions = () => (state() ? state().companions ||= {} : null);
@@ -235,6 +236,15 @@ export function createVeyraCampaign(H) {
     chapters: DEF, jobs,
     options(id) {
       const v = valech.options(id);
+      const flags = G.flags;
+      if (liberationSceneReplayOptions(id, G).length) v.push({
+        t: 'Review Liberation story scenes',
+        f: () => {
+          if (G.flags !== flags) return;
+          const scenes = liberationSceneReplayOptions(id, G);
+          if (scenes.length) choose('Liberation of Veyra', 'Chapter scenes', 'Choose a scene to watch again.', [...scenes, { t: 'Leave' }]);
+        },
+      });
       if (id === 'tamsin' && liftReady()) v.push({ t: state()?.liftRecord ? 'Ask about the lift noticeboard' : 'Help Tamsin with the lift noticeboard', note: 'After the Quiet War', f: liftMeeting });
       if (id === 'hale' && state()?.ending && valech.epilogue()) v.push({ t: 'How is the receipt settlement working?', note: 'Public-count consequence', f: valech.recap });
       return v;

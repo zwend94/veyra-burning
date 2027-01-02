@@ -36,6 +36,7 @@ const get=(id,c=base)=>wayfarerCodexEntry(id,c),search=(query,c=base,category='a
 assert.equal(get('guide:convergence').status,'locked');assert.equal(get('guide:convergence',{...base,story:1}).status,'available');
 assert.match(get('guide:start').summary,/Liberation of Veyra is the recommended opening campaign/);
 assert.match(get('guide:legacy-story').title,/Liberation of Veyra/);assert.match(get('guide:legacy-story').summary,/Broken Compass.*Tamsin.*Long Patience.*Varro.*Deke.*First Blood/);
+assert.match(get('guide:legacy-story').summary,/return to its speaker and choose Review Liberation story scenes/);
 assert.deepEqual(get('guide:legacy-story').waypoint,{zone:'city',id:'halden',label:'Halden Terrace'});
 assert.match(get('guide:convergence',{...base,story:1}).summary,/separate later campaign.*deliberately chosen/);
 assert.ok(search('Liberation of Veyra').some(r=>r.id==='guide:legacy-story'));
