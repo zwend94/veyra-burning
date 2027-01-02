@@ -239,7 +239,7 @@ Pack `meridian-squadron-lantern-section`, version 1, in the pack's own record. N
 - Write at each checkpoint and at each choice, with one `G.api.save()`. Nothing is granted twice after a reload.
 - With the pack off, the base game plays unchanged and the record stays where it is.
 
-**Later campaign work reads:** who is lost, `perr`, and whether Hale Ossery lives. The Convergence neither reads nor waits for any of it, and stays the first major campaign after the tutorial.
+**Later campaign work reads:** who is lost, `perr`, and whether Hale Ossery lives. The existing Convergence neither reads nor waits for any of it. The old first-offer assignment is superseded: [current owner policy](OWNER_SUPERSESSION_2027-01-01.md) sets Liberation of Veyra as the opening campaign and The Convergence as separate later content; default Open World does not impose a narrative prerequisite.
 
 ## Assets
 

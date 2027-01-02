@@ -18,13 +18,14 @@ import { cleanConvergence } from './convergence-state.js';
 import { cleanAct1 } from './act1-state.js';
 import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps, cleanOrbitalRuns } from './orbital-ledger.js';
+import { cleanPower } from './flight-power.js';
 import { EXPANDED_GEAR } from './item-families.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['deeds', 'met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes', 'convergence', 'turf', 'capitalLockers', 'capitalCrew', 'capitalStores', 'capitalCommand', 'road', 'stillblade', 'flightPower']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['deeds', 'met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes', 'convergence', 'turf', 'capitalLockers', 'capitalCrew', 'capitalStores', 'capitalCommand', 'road', 'stillblade']; // flags that hold a table: anything else there would break the code that writes to them
 // A world's catalogue adds its own optional table here. clean(table) returns the
 // table to restore; builds without that world keep the flag untouched.
 const WORLD_TABLES = new Map();
@@ -34,6 +35,7 @@ export function registerSavedTable(name, clean) {
 }
 
 registerSavedTable('militaryOperations', cleanMilitaryOperations);
+registerSavedTable('flightPower', cleanPower);
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.

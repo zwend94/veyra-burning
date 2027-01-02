@@ -117,7 +117,10 @@ const { open } = require('./lib.cjs');
       checks['C still applies descent independently of fire'] = down('down') && !down('fire');
       key(false, 'KeyC');
 
-      VB.spawnAt('ashwater');
+      // Kharuun is deferred; await the existing registered recovery before
+      // creating a ground vehicle. The rover must really be entered on foot.
+      await VB.spawnAt('ashwater','kharuun');
+      if(G.zone!=='kharuun'||G.mode!=='foot')throw new Error('Ashwater recovery did not settle before Dustrunner fixture');
       const rover = makeRover(P.pos, 0);
       enterRover(rover);
       key(true, 'KeyW');

@@ -19,7 +19,7 @@ The owner has now assigned the base-game narrative overhaul. This is separate fr
 | Chronological slot | Native story | Narrative continuity |
 | --- | --- | --- |
 | Historical memory | The Uncounted Run | Missing civilian names, duty and loss; borrowed knowledge and gear end with the memory. |
-| First offered after tutorial | The Convergence | The passengers matter before the institutions; each local remedy, publicly negotiated term and actual departure remains independent of a faction oath or planetary lock. |
+| Historical first offer; current separate later campaign | The Convergence | The passengers matter before the institutions; each local remedy, publicly negotiated term and actual departure remains independent of a faction oath or planetary lock. |
 | Present, independent | Veyra Act I, Kharuun, Elyndra, Chandra, Habes, City Beneath | Personal apprenticeship, scarcity, careful observation, civic consent, service obligations and uncounted neighbors; no forced order; initial story index 0 opens the tutorial before `cv_arrivals` becomes eligible at story index 1. Track order is authoring order, not exclusive play order. |
 | Native continuation | Veyra Acts II–III and Habes court | Honor already coded gates, consequences, independent local access and existing revelation order. |
 | Optional, native gates only | Calling, companions, Valech, Kindling, branching jobs and local stories | Recurring people with their own needs, witnessed consequences, unchanged IDs and rewards. |
@@ -86,7 +86,7 @@ Proposed conversion campaign `common-carrier-arbitration` in `second-republic-co
 
 | Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
 | --- | --- | --- | --- |
-| `cv_arrivals` · The Ship That Arrived | Compare three posters, choose witness terms, retrieve tender recorder and choose hearing/joint | Preserve | Leave as it is. Three posters and one ship is a real hook. Keep it as the first major campaign. |
+| `cv_arrivals` · The Ship That Arrived | Compare three posters, choose witness terms, retrieve tender recorder and choose hearing/joint | Preserve | Preserve the existing hook and IDs. Three posters and one ship is a real hook for the separate later campaign; migrate only the opening recommendation under current owner policy. |
 | `cv_kharuun` · Water, Signed For | Ashwater inquiry, fallen-pod encounter and filter allocation | Enhance | Two families have been told that the same water is theirs, by the same kind stranger. The filters will run out before the argument does. |
 | `cv_elyndra` · The Kept Observation | Six tide marks, buoy recording and protected/open decision | Enhance | The buoy recorded a ship calling for its tender long after the ship was supposed to be gone. Somebody on the shore has been answering it every night. |
 | `cv_chandra` · A Head Count | Three resident interviews and Assembly decision | Enhance | Three people swear they spoke to the missing apprentice, on the same evening, in different quarters. All three are being truthful. |

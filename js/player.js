@@ -36,6 +36,7 @@ import { deck } from './capital-frame.js';
 import { commissionedFighter, recoverPilotSortie, startPilotSortie } from './capital-command.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
+const impactForward=V3(); // keep collision direction independent of shared a/b scratch
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
 export const WEAPONS = [
@@ -61,9 +62,12 @@ export function dressHero(look = {}) {
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
   if (G.mode === 'foot') { dmg = soak(stat('dmgTaken', dmg)); if (dmg <= 0) return; }
+  // Collision callers can pass a or b itself. Determine world-space facing
+  // before the camera-space damage indicator mutates either scratch vector.
+  const fromAhead=dir&&G.mode==='fly'&&G.veh?impactForward.copy(F).applyQuaternion(G.veh.q).dot(dir)<0:null;
   if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
   ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
-  if (G.mode === 'fly') { const v = G.veh, hullHit = v.D.resist ?? 1; if (v.shield > 0) { const screen = (v.D.screen ?? 1) * (hasSystems(v) ? faceScale(flightPower().face, dir ? dir.x * (b.copy(F).applyQuaternion(v.q)).x + dir.y * b.y + dir.z * b.z < 0 : null) : 1); v.shield -= dmg * screen; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield / screen * hullHit; v.shield = 0; } } else { v.hull -= dmg * hullHit; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
+  if (G.mode === 'fly') { const v = G.veh, hullHit = v.D.resist ?? 1; if (v.shield > 0) { const screen = (v.D.screen ?? 1) * (hasSystems(v) ? faceScale(flightPower().face, fromAhead) : 1); v.shield -= dmg * screen; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield / screen * hullHit; v.shield = 0; } } else { v.hull -= dmg * hullHit; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
   else {
     // The historical duel ends in a witnessed defeat, not a death/retry.
     // Only the authored Malek actor can impose this floor; falls, pirates,
@@ -284,6 +288,7 @@ export const canDock = pl => dockDecision(pl, G).ok;
 function dockAt(pl) { if (pl === deck.berth?.pl) { deck.board(G.veh); camS.q.premultiply(deck.qi); } const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pl.flightPath?.(v,pl,false)||pts, pl.flightPath?8:side ? 6 : 4.6, new THREE.Quaternion(), ()=>{leave();observeTravelPractice(G,'orbital-dock',P.alive&&pl!==deck.berth?.pl&&v.parked&&G.mode==='foot'&&!G.veh&&G.api.placeAt(P.pos)===pl);}); }
 export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet, liveArrival) {
   const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return;
+  if(transferPlanet){const access=G.api.planetEntry?.(transferPlanet,G.zone);if(!access?.ok){ui.toast(access?.why||'Destination no longer available','info');return;}}
   if (liveArrival) {
     const live = liveArrival();
     if (!live) { ui.toast('Destination no longer available', 'bad'); return; }

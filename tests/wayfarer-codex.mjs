@@ -34,6 +34,19 @@ for(const d of Object.values(FIELD_STUDIES))assert.ok(ids.has('study:'+d.zone));
 for(const id of Object.keys(skills))assert.ok(ids.has('skill:'+id));
 const get=(id,c=base)=>wayfarerCodexEntry(id,c),search=(query,c=base,category='all')=>queryWayfarerCodex({query,category,context:c});
 assert.equal(get('guide:convergence').status,'locked');assert.equal(get('guide:convergence',{...base,story:1}).status,'available');
+assert.match(get('guide:start').summary,/Liberation of Veyra is the recommended opening campaign/);
+assert.match(get('guide:legacy-story').title,/Liberation of Veyra/);assert.match(get('guide:legacy-story').summary,/Broken Compass.*Tamsin.*Long Patience.*Varro.*Deke.*First Blood/);
+assert.deepEqual(get('guide:legacy-story').waypoint,{zone:'city',id:'halden',label:'Halden Terrace'});
+assert.match(get('guide:convergence',{...base,story:1}).summary,/separate later campaign.*deliberately chosen/);
+assert.ok(search('Liberation of Veyra').some(r=>r.id==='guide:legacy-story'));
+const {worldAccessTargets}=await imp('access.js');
+for(const worldAccess of [undefined,{mode:'campaign-progression'},{mode:'developer-override',overrides:{'feature:spindle-transit':'locked'}}]){
+ const c={...base,story:1,worldAccess},guide=get('guide:world-access',c);assert.equal(guide.status,'available');assert.equal(guide.waypoint,null);assert.match(guide.summary,/Open World is the default for new and existing saves.*Campaign Progression.*Developer Override/);for(const t of worldAccessTargets())assert.ok(guide.summary.includes(t.label));assert.equal(get('guide:convergence',c).status,'available');
+}
+for(const [worldAccess,reason] of [[undefined,/narrative setting permits/],[{mode:'campaign-progression'},/first orbital flight/],[{mode:'developer-override',overrides:{'feature:spindle-transit':'locked'}},/locked in World Access/]]){
+ const guide=get('guide:zenith',{...base,worldAccess});assert.equal(guide.status,'available','public station article is not the cabin gate');
+ assert.match(guide.prerequisites.join(' '),reason);
+}
 assert.equal(get('guide:hush').status,'locked');assert.equal(get('guide:stillblade',{...base,flags:{blade:1}}).status,'available');
 assert.equal(get('guide:waterline',{...base,flags:{kharuun:{step:4}}}).status,'locked');assert.equal(get('guide:waterline',{...base,flags:{kharuun:{step:5}}}).status,'available');
 assert.equal(get('guide:capital-helm').status,'locked');
@@ -59,3 +72,20 @@ console.log('PASS',rows.length,'unique Codex entries; actual registered catalogu
 
 // Exercise receipts are part of the existing required native Codex coverage.
 await import("./tutorial-exercises.mjs");
+
+// Read current registered targets at article creation rather than module load.
+{
+ const {registerPlanet,registerOrbit}=await imp('universe.js');
+ const old=get('guide:world-access').summary;
+ const point=(x,y,z)=>({x,y,z});
+ for(const name of ['A','B']) {
+  const key='codex-fixture-'+name.toLowerCase(),orbit=key+'-orbit';
+  registerOrbit({zone:orbit});registerPlanet({id:key,name:'Codex fixture '+name,zone:key,orbit,center:point(0,0,0),entryRadius:100,orbitArrival:point(0,0,300),arrive(){},depart(){}});
+ }
+ const updated=get('guide:world-access').summary;
+ assert.doesNotMatch(old,/Codex fixture/);
+ for(const t of worldAccessTargets())assert.ok(updated.includes(t.label));
+ assert.match(updated,/Codex fixture A orbital arrival/);assert.match(updated,/Codex fixture B orbital arrival/);
+ assert.equal(JSON.stringify(base.flags), '{}');
+ console.log('PASS access guidance reflects late universe registrations without changing campaign flags');
+}

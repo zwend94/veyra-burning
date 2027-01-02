@@ -112,7 +112,14 @@ window.PILOT = (async () => {
     if (G.frozen || G.crossing || G.mode === 'auto' || G.skip) { fire(false); free(); if (G.frozen || G.crossing) await wait(60); return tick(.1); }
     const m = B.mk(), txt = B.obj();
     if (G.mode === 'foot') {
-      if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
+      if (!m) { const f = enemiesFoot();
+        // The original Court objective explicitly says to stay hidden. Do not
+        // abandon actual cover to board a ship merely because it has no marker.
+        // Wait through ordinary simulation only; the native heat tick must clear it.
+        if (G.zone === 'city' && /^Lose the heat\b/.test(txt) && G.heat > 0 && (G.hidden || !f.length)) {
+          fire(false); aim(false); free(); T.heatWait = (T.heatWait || 0) + .5; T.heatWaitStart ??= G.heat; T.heatWaitMin = Math.min(T.heatWaitMin ?? G.heat, G.heat); return tick(.5);
+        }
+        if (f.length) return shoot(f[0]); fire(false); aim(false); // other markerless objectives: original exit
         return G.zone === 'city' ? board() : tick(.5); }
       const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), local = here && here===there || there && G.last===there.id && G.lastZone===G.zone && flat(m.pos,P.pos)<140, same = m.zone === G.zone && local && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
       // New authored Hush puzzles route through the real doorway, then
@@ -160,7 +167,7 @@ window.PILOT = (async () => {
       if (/between|away/i.test(txt)) { fire(false); B.flyTo(v.pos.clone().add(v.pos.clone().sub(G.api.place('meridian').pos).normalize().multiplyScalar(900)), 1); B.key('ShiftLeft', true); return tick(.1); }
       const caps = VB.caps, tgt = Object.entries(caps).filter(([, c]) => c.alive).sort((a, b) => a[1].pos.distanceTo(m.pos) - b[1].pos.distanceTo(m.pos))[0];
       if (D > 3200 && tgt && tgt[1].pos.distanceTo(m.pos) < 3000) { fire(false); T.skips = (T.skips || 0) + 1; if (await travel(tgt[1].name)) return tick(.2); }
-      if (dock) { fire(false); if (/^E Dock/.test(B.prompt())) { free(); await press('KeyE'); return tick(.5); } const f = spaceFoes(500)[0]; if (f && v.shield <= 0) return dogfight(f); B.flyTo(pl.mouth.clone().add(new V(0, 20, 320)), .8); T.fly += .1; return tick(.1); }
+      if (dock) { fire(false); if (/^(?:E )?Dock\b/.test(B.prompt())) { free(); await press('KeyE'); return tick(.5); } const f = spaceFoes(500)[0]; if (f && v.shield <= 0) return dogfight(f); B.flyTo(pl.mouth.clone().add(new V(0, 20, 320)), .8); T.fly += .1; return tick(.1); }
       const parts = /dish/i.test(txt) ? 'dish' : /generator/i.test(txt) ? 'gen' : /core/i.test(txt) ? 'core' : '', S = parts ? G.ents.filter(e => e.alive && e.kind === 'sub' && e.type === parts && !e.inv && e.pos.distanceTo(m.pos) < 1500).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos)) : [], F = spaceFoes(D < 2500 ? 1800 : 700);
       if (S.length && (!F.length || F[0].pos.distanceTo(v.pos) > 450)) return dogfight(S[0]); if (F.length) return dogfight(F[0]); fire(false); B.flyTo(m.pos, D < 400 ? .3 : 1); B.key('ShiftLeft', D > 1200); T.fly += .1; return tick(.1);
     }

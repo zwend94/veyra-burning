@@ -8,6 +8,9 @@ export const LOOKS = {
   stair: { ground: 0x9a907c, sky: 0xbccbd2 }, drybed: { ground: 0xc2a67c, sky: 0xd6c9ab, sun: 0xfff0d2 },
   gallery: { ground: 0x7e8c66, sky: 0xbccbd6 }, yard: { ground: 0x8a6a55, sky: 0xbfa890, sun: 0xffe2b8 },
   loom: { ground: 0x7a7d78, sky: 0xaab6c2 }, lull: { ground: 0x8c9490, sky: 0xb7c4c6, fog: 300 },
+  berth: { ground: 0x1c232c, sky: 0x2a3440, sun: 0xfff3e0 }, convoy: { ground: 0x1c232c, sky: 0x2a3440, sun: 0xfff3e0 },
+  roost: { ground: 0x8b8478, sky: 0xaebfcc, sun: 0xffe7c4 },
+  orbit: { ground: null, sky: 0x101823, sun: 0xfff3e0, fill: 1.5, fog: 2000 }, // open space: no ground plane, no haze
   lagoon: { ground: 0x7f9a90, sky: 0xbfd6da }, rootfold: { ground: 0x6c6c4e, sky: 0xa9b6a6, fog: 220 },
 };
 // Eye x, y, z then target x, y, z.
@@ -23,5 +26,8 @@ export const VIEWS = {
   'great-house': [[-20, 12, 42, 5, 4, -4], [0, 2, -10, 0, 2.6, -34]],
   'ship-yard': [[6, 14, 46, 2, 4, -10], [0, 2.2, 14, 0, 3.6, -14]],
   'loom-command': [[10, 13, 44, -2, 4, -10], [0, 2, -12, 0, 2, -26]],
+  'long-berth': [[58, 34, 62, 2, -2, 0], [-3.6, 2.1, -4.6, 3.2, 1.9, -17]],
+  'moored-city': [[34, 30, 58, 0, 4, -4], [-.6, 9.7, 24, -1, 9.4, -10]],
+  'lived-in-towers': [[-34, 15, 34, -1, 8, -6], [-4.6, 13.8, -11, 3, 12.6, -15], [-11.6, 2.1, -19.6, -6.5, 1.2, -18.6], [-11.4, 10.1, -8.2, -6.4, 9, -9.3], [-13.4, 6, -8, -7.2, 5.1, -9.2], [13, 9.9, 5.5, 14, 9.4, -8]],
   'sorted-shore': [[22, 13, 44, -1, 3, -4], [-9, 2, 27, -14, 1.2, 8]],
 };

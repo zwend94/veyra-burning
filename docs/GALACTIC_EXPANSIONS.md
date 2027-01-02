@@ -1,6 +1,6 @@
 # Expanded universe architecture and release specification
 
-Veyra Burning is a permanent base game with independently versioned expansions, campaigns and optional regional packs. The owner's galactic expansion directive supersedes earlier limits on design scope, story ordering for future releases and the restriction on preparing additional worlds. The five existing worlds, authored content, saves, canon approvals, original-IP rules, performance budgets and production gates remain binding. The current release retains its existing routing including The Convergence until a separately verified cutover. Dot coordinates release decisions.
+Veyra Burning is a permanent base game with independently versioned expansions, campaigns and optional regional packs. The owner's galactic expansion directive supersedes earlier limits on design scope, story ordering for future releases and the restriction on preparing additional worlds. The five existing worlds, authored content, saves, canon approvals, original-IP rules, performance budgets and production gates remain binding. Current released content and saved IDs remain preserved while the [owner's opening/access directive](OWNER_SUPERSESSION_2027-01-01.md) is implemented in verified increments. The Convergence is a separate later campaign; default Open World does not remove dormant-pack entitlement, dependency, resource or release gates. Dot coordinates release decisions.
 
 ## Galactic regional registry
 

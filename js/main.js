@@ -109,7 +109,7 @@ import './worlds.js';
 import { waterline } from './kharuun-operation.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
-import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
+import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitDecision, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
 import { zenithDirections } from './zenith-navigation.js';
 import { createZenithFurnishingDressing, ZENITH_LANDMARKS } from './zenith-furnishings.js';
@@ -122,6 +122,7 @@ import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExh
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
 import { startingCreditsPreference, prepareStartingCredits } from './starting-credits.js';
+import { worldAccessPreference, planetEntryDecision } from './access.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, ITEMS, TREES, DEFS, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
@@ -163,6 +164,7 @@ const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } 
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
 G.quality = graphicsLevel(G.quality); setMaterialTier(G.quality);
 G.startingCredits = startingCreditsPreference(G.startingCredits);
+G.worldAccess = worldAccessPreference(G.worldAccess);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, registered:!!zoneFor(G.zone), quality:G.quality, mode:G.mode}));
@@ -374,9 +376,12 @@ G.api = {
   heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); if(!haldenSanctuary?.talk(id))missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); if(q.merchant)return G.api.shop(q.merchant); if(q.zenithHost&&zenithHostTalk(q))return; missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
   descend: planet => crossing(planetTransit(G.zone, planet, 'arrive')), arrive,
   skipped() { denT = 0; },
+  planetEntry: (target,from=G.zone)=>planetNavigationAccess(target,from),
   arriveOrbit(v, target) {
     const route = orbitJump(G.zone, target);
-    if (!route || (G.prologueActive && (prologue.stage !== 'chart' || target.zone !== 'kharuun')) || G.veh !== v || G.mode !== 'fly' || !P.alive || !v.D.space || v.zone !== G.zone || G.crossing) return false;
+    if (!route || G.veh !== v || G.mode !== 'fly' || !P.alive || !v.D.space || v.zone !== G.zone || G.crossing) return false;
+    const access=planetNavigationAccess(target,G.zone);
+    if(!access.ok){ui.toast(access.why,'info');return false;}
     try { zones.enter(route.zone); } catch (error) { zones.block(route.zone, error); return false; }
     v.zone = route.zone; zoneRoot(route.zone).add(v.group);
     ui.banner(orbitFor(route.zone).name, 'Continue toward the planet to descend');
@@ -433,7 +438,7 @@ const saves = {
   },
 };
 const wayfarer = createWayfarerTerminals({open:q=>openWayfarer(q)});
-const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,skillRanks:rpgState().skills,align:rpgState().align,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
+const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,worldAccess:G.worldAccess,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,skillRanks:rpgState().skills,align:rpgState().align,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
 function resolveWayfarer(q) {
   const w=q.waypoint;if(!w||w.zone!==G.zone||q.status!=='available')return null;
   const rows=codexMapRows(G.zone,G.places).filter(r=>r.id===w.id&&r.name===w.label&&r.kind==='place'&&!r.remote&&!r.under&&!r.hidden&&!r.secret&&!r.locked&&!r.access&&r.p?.isVector3&&[r.p.x,r.p.y,r.p.z].every(Number.isFinite));
@@ -445,7 +450,7 @@ function openWayfarer(q) {
   ui.wayfarer({location:q.label,context:wayfarerContext,resolve:resolveWayfarer,setWaypoint:entry=>{const w=resolveWayfarer(entry);if(!w)return false;G.waypoint=w;ui.toast('Waypoint: '+w.label,'info');return true;},onClose:()=>{G.frozen=false;audio.pause(false);clearEdges();lock();}});
 }
 const showTitle = () => ui.title({ wayfarerTitle: WAYFARER_TITLE_ACCESS ? ()=>ui.wayfarer({context:()=>({touch:inp.touch})}) : null, canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true, startingCredits: startingCreditsPreference(G.startingCredits) }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true, startingCredits: startingCreditsPreference(G.startingCredits), worldAccess: worldAccessPreference(G.worldAccess) }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
@@ -731,9 +736,15 @@ function towedHome(wasAboard) {
   }
   ui.banner('Under tow','Your flagship is at her anchorage. She needs a yard.');save();
 }
+// The same registered-world entry decision is used by both map and real
+// dispatch, including rechecking immediately before relocation. Existing
+// local departure, descent and saved recovery bypass this remote-entry hook.
+function planetNavigationAccess(target,from=G.zone) {
+  return planetEntryDecision(G.worldAccess,from,target,{historical:!!G.prologueActive||prologue.active,historicalStage:prologue.stage});
+}
 // The bridge's navigation table and the helm open the same chart of places the ship can go.
 function openCapitalNavigation() {
-  const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
+  const from=capitalLocation(G),targets=chartedPlanetsFrom(from).filter(p=>p.orbit!==from&&CAPITAL_ZONES.includes(p.orbit));
   const helming=capitalHelm.active;
   if(!helming&&(G.zone!==from||G.mode!=='foot'||orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH))return;
   const berth=ownedCapital.berth;if(!berth)return;
@@ -741,7 +752,7 @@ function openCapitalNavigation() {
   releaseAll();document.exitPointerLock?.();
   ui.choose({name:'Capital navigation',sub:helming?'Helm':'Bridge passage',text:`Fly the ${tier} across this orbit or jump it to another. Your docked craft ride along. A jump uses ${passageSupply(G)} of your ${Math.round(capitalSupply(G).now)} stores.`,opts:[
     ...ownedCapital.courses().map(c=>({t:'Set course: '+c.name,note:c.pos?helmDistance(here.distanceTo(c.pos))+' away':'Where this berth is registered',f:()=>{setTimeout(()=>{if(startCapitalHelm())capitalHelm.setCourse(c.id);},0);}})),
-    ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,note:'Interplanetary passage',f:()=>{setTimeout(()=>jumpCapital(target),0);}})),
+    ...targets.map(target=>{const access=planetNavigationAccess(target,from);return {t:'Jump to '+orbitFor(target.orbit).name,note:access.ok?'Interplanetary passage':access.why,off:!access.ok,f:()=>{setTimeout(()=>jumpCapital(target.orbit),0);}};}),
     ...(fleetOrders.ready()?[{t:'Fleet orders',note:'Escorts, fighters and battles',f:()=>{setTimeout(()=>fleetOrders.open(),0);}}]:[]),
     helming?{t:'Back to the helm'}:{t:'Take the helm',note:'Steer by hand',f:()=>{setTimeout(startCapitalHelm,0);}},
     ...(helming?[]:[{t:'Remain here'}])
@@ -749,6 +760,9 @@ function openCapitalNavigation() {
 }
 // From the helm a passage first holds where the ship is, then hands the conn back on arrival.
 async function jumpCapital(target) {
+  const from=capitalLocation(G),route=chartedPlanetsFrom(from).find(p=>p.orbit===target);
+  const access=planetNavigationAccess(route,from);
+  if(!access.ok){ui.toast(access.why,'info');return false;}
   const helming=capitalHelm.active;
   if(helming&&!capitalHelm.finish())return false;
   const done=await travelOwnedCapital(target);
@@ -763,6 +777,8 @@ async function travelOwnedCapital(target) {
     orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||!v?.owned||!v.parked||v.zone!==from||
     !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2))
     {ui.toast(missions.hot()?'Finish the urgent part of your assignment before a capital passage.':'Capital passage requires your parked spacecraft and a clear shipboard checkpoint.','info');return false;}
+  const access=planetNavigationAccess(route,from);
+  if(!access.ok){ui.toast(access.why,'info');return false;}
   // Every ship that makes the passage eats from the fleet's stores; a fight in progress cannot be left this way.
   const stores=passageSupply(G);
   if(fleet.hot||fleet.action){ui.toast('Not while the ship is in action.','bad');return false;}
@@ -776,6 +792,8 @@ async function travelOwnedCapital(target) {
     faded=await ui.fade(true,.35);
     if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||orbitalPlaceAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
     if(!await zones.prepare(target)||G.flags!==origin.flags||G.zone!==from||!P.alive)return false;
+    const currentAccess=planetNavigationAccess(route,from);
+    if(!currentAccess.ok){ui.toast(currentAccess.why,'info');return false;}
     if(!ownedCapital.relocate(target)){ui.toast('Private berth unavailable.','info');return false;}
     relocated=true;enterWalkingZone(target);
     const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.briefCapitalNav;
@@ -892,8 +910,8 @@ function initZenith() {
   if(!near) return;
   const lower=V3(...near);base.spots.zenith=lower;
   const travel=(dest,zone,at)=>{
-    if(!zenithTransitAllowed({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit},dest))
-      return ui.toast('Spindle cabin unavailable during pursuit, active jobs or before your first orbital flight','info');
+    const access=zenithTransitDecision({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit,worldAccess:G.worldAccess},dest);
+    if(!access.ok) return ui.toast(access.why,'info');
     const v=myShip(), damage=v&&[v.hull,v.shield,v.missiles];
     spawnAt(dest,zone);
     if(damage){const ship=myShip();if(ship){ship.hull=Math.min(ship.hullMax,damage[0]);ship.shield=Math.min(ship.shieldMax,damage[1]);ship.missiles=Math.min(ship.missiles,damage[2]);}}
@@ -1149,7 +1167,11 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
   const destinations = sp ? chartedPlanetsFrom(G.zone) : [], chart = orbit?.chart?.(), op = !prologue.active && orbit?.operations?.marker();
   const ps = surfaceChart ? surfaceChart.places
-    : sp ? [...(chart?.places ?? []), ...destinations.map(d => planetChartRow(G.zone, d))]
+    : sp ? [...(chart?.places ?? []), ...destinations.map(d => {
+      const q=planetChartRow(G.zone,d);
+      if(q.remote){const access=planetNavigationAccess(d,G.zone);if(!access.ok){q.accessWhy=access.why;q.blurb=[q.blurb,access.why].filter(Boolean).join(' ');}}
+      return q;
+    })]
     : G.places.filter(p => p.zone === 'city' && !p.under).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), noTaxi: p.noTaxi, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
   const localCapital=ownedCapital.chart(G.zone);if(localCapital)ps.push(localCapital);
   if(G.zone==='city'&&!prologue.active){const q=sanctuaryMap();ps.push({...q,layer:lay(q)});}
@@ -1165,7 +1187,9 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     for(const a of ZENITH_PAVILIONS.filter(a=>a.deck===d.id)){const p=zenithPoint('pavilion-'+a.id);ps.push({id:'zenith:pavilion-'+a.id,name:a.label,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Visit this public station attraction.'});}
   }
   if(G.zone==='city'&&place('anchorage')?.spots.zenith){
-    const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});
+    const p=place('anchorage').spots.zenith;
+    const access=zenithTransitDecision({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit,worldAccess:G.worldAccess},ZENITH_ID);
+    ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:access.ok?'Walk to the cabin to ascend to the Zenith Exchange.':access.why});
   }
   for (const m of merchants()) {
     const at = m.zone === G.zone && commerce.discovered(m.id) && merchantSpot(m), pl = at && place(m.place); if (!pl) continue;

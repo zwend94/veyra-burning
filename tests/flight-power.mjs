@@ -28,4 +28,14 @@ for (const speed of [760, 1000, 2200]) {
 }
 assert.equal(leadTime({ x: 0, y: 0, z: -500 }, { x: 0, y: 0, z: 0 }, 1000), .5);
 assert.ok(Number.isFinite(leadTime({ x: 0, y: 0, z: -500 }, { x: 0, y: 0, z: -2000 }, 1000)));
-console.log('flight power ok');
+// The optional Format-2 table is canonicalized by the existing saved-table
+// registry: valid settings survive, malformed values never affect the craft,
+// older saves remain without the flag, and the input save is not mutated.
+const {imp}=await import('./node-dom.mjs'),{stow,upgrade}=await imp('saves.js');
+const round=flags=>upgrade(JSON.parse(JSON.stringify(stow({v:2,story:1,step:0,last:'halden',lastZone:'city',ship:'kestrel',credits:123,flags}))),{kestrel:1});
+const allocation={eng:4,wpn:2,shd:0,face:'aft'},valid=round({flightPower:allocation,kept:{value:1}});
+assert.deepEqual(valid.flags.flightPower,allocation);assert.deepEqual(valid.flags.kept,{value:1});assert.equal(valid.credits,123);
+const malformed={eng:4,wpn:4,shd:4,face:'bad'},before=JSON.stringify(malformed);
+assert.deepEqual(round({flightPower:malformed}).flags.flightPower,balanced());assert.equal(JSON.stringify(malformed),before);
+assert.equal(round({flightPower:[]}).flags.flightPower,undefined);assert.equal(round({}).flags.flightPower,undefined);
+console.log('flight power and optional Format-2 normalization ok');
