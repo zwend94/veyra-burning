@@ -86,7 +86,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], haldenKioskSigns=[], nativeCounters=[], nativePortals=[];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], haldenKioskSigns=[], nativeCounters=[], nativePortals=[], nativeCargoKiosks=[];
   const masses = [], haldenTrees=[]; // where the towers and halls stand, for district-facades.js; positions are local to the group
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
@@ -244,7 +244,15 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const screens = [];
   function screen(F, x, y, z, w, h) { const [a, b] = F.at(x, z); screens.push({ x: ox + a, y: oy + y, z: oz + b, yaw: F.yaw, w, h }); }
   function kiosk(F, x, z, ry) {
-    if (id === 'halden') { pk(S.walls); pk(S.win); return haldenKiosk(F, x, z, ry, Math.floor(R3() * 3), frame0, S, screen); }
+    if (id === 'halden') {
+      pk(S.walls); pk(S.win); const variant=Math.floor(R3() * 3);
+      if(variant===1){
+        // Same existing model/variant and coordinate transform; metadata only.
+        const k=frame0(F,x,z,ry), point=(v)=>{const [a,b]=k.at(0,v);return {x:ox+a,y:oy,z:oz+b};};
+        nativeCargoKiosks.push({id:'halden-cargo-kiosk-'+nativeCargoKiosks.length,front:point(2.65),outer:point(5.3),centre:point(0),yaw:k.yaw});
+      }
+      return haldenKiosk(F, x, z, ry, variant, frame0, S, screen);
+    }
     const k = frame0(F, x, z, ry), col = pk(S.walls);
     k.solid(0, 0, 2.2, 2.2, 0, 2.6, col, sf('paint')); k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim); k.b(0, 0, 1.6, 1.6, 2.85, 3.2, col, sf('paint'));
     k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); screen(k, 0, 1.6, 1.14, 1.62, .92); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
@@ -755,7 +763,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     const live = DISTRICTS.find(q => q.id === def.id);
     if (live?.cx === def.cx && live.cz === def.cz && live.y === def.y) bindDistrictTowers(def, ox, oy, oz, masses);
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, screens, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, nativeCargoKiosks, masses, screens, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -1736,7 +1744,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, screens, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, nativeCargoKiosks, masses, screens, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
