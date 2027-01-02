@@ -1,7 +1,77 @@
 // Flying with thumbs: the Speed slider sets and keeps the throttle, steering does not change it, Boost is separate, and nothing overlaps on phone or tablet.
 const lib = require('./lib.cjs');
 const SIZES = [['phone', 390, 844], ['phone-wide', 844, 390], ['tablet', 820, 1180], ['tablet-wide', 1180, 820]];
-lib.run(async p => {
+// Review-only diagnostic: ordinary UI/boarding, never set player/ship transforms.
+async function ownershipReview(){
+  const assert=require('node:assert/strict'),path=require('node:path');
+  const [b,p]=await lib.open({w:844,h:390,touch:true,tap:true,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+  const button=name=>p.getByRole('button',{name,exact:true});
+  const tap=async el=>{await el.waitFor({timeout:15000});await el.scrollIntoViewIfNeeded();await el.tap();await p.sim(.12);await p.waitForTimeout(220);};
+  const action=act=>tap(p.locator('.tb[data-act="'+act+'"]'));
+  const state=()=>p.evaluate(()=>{const {G}=VB, v=G.veh, x=document.getElementById('tl-stick'), y=document.getElementById('tl-thr');return {
+    mode:G.mode,zone:G.zone,ui:VB.ui.isOpen(),frozen:G.frozen,stickOn:x.classList.contains('on'),leverOn:y.classList.contains('on'),
+    tx:B.inp.tx,ty:B.inp.ty,thr:B.inp.thr,vehicleThr:v?.thr??null,pos:v?.pos.toArray()??null,q:v?.q.toArray()??null,
+    vel:v?.vel.length()??null,prompt:B.prompt(),same:v===window.ownershipCraft
+  };});
+  const board=async()=>{
+    const r=await p.evaluate(async()=>{const L=await PILOT;await L.board();return {mode:VB.G.mode,prompt:B.prompt(),owned:VB.G.veh?.owned};});
+    assert.equal(r.mode,'fly',JSON.stringify(r));assert.equal(r.owned,true);await p.sim(.2);
+  };
+  try{
+    // Use the ordinary existing historical Skip only to set up this isolated
+    // flight diagnostic. Every vehicle transition below is actual input.
+    await tap(button('Begin story'));await tap(button('Skip briefing'));
+    await p.waitForFunction(()=>VB.G.mode==='fly'&&!VB.ui.isOpen(),null,{timeout:15000});await action('menu');
+    await tap(button('Skip to Halden Terrace'));await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{timeout:15000});
+    await p.settleScene();
+    for(const f of ['bot.js','touchbot.js','pilot.js']){await p.addScriptTag({path:path.join(__dirname,f)});if(f==='bot.js')await p.waitForFunction(()=>window.B?.inp);}
+    await board();
+    await p.evaluate(()=>{window.ownershipCraft=VB.G.veh;});
+    const first=await state();assert.ok(/Land/.test(first.prompt),JSON.stringify(first));
+    await action('act');await p.sim(3);assert.equal((await state()).mode,'foot','ordinary Land exits owned craft');
+    await board();assert.equal((await state()).same,true,'same owned craft reboarded');
+    // Existing adapter holds both real drawn controls. Target is relative
+    // to current real pose and does not mutate the vehicle or mission.
+    const hold=async(throttle,offset)=>p.evaluate(([throttle,offset])=>{const v=VB.G.veh;B.flyTo(v.pos.clone().add(new VB.P.pos.constructor(...offset).applyQuaternion(v.q)),throttle);VB.step(.1);},[throttle,offset]);
+    await hold(.45,[250,100,-500]);const held=await state();
+    assert.ok(held.stickOn&&held.leverOn&&Math.abs(held.tx)+Math.abs(held.ty)>.05&&Math.abs(held.thr-.45)<.04,JSON.stringify(held));
+    await p.shot('touch-ownership-held');
+    // Real Pause is a legitimate production releaseAll transition.
+    await action('menu');let cancelled=await state();
+    assert.ok(cancelled.ui&&cancelled.frozen&&!cancelled.stickOn&&!cancelled.leverOn&&cancelled.tx===0&&cancelled.ty===0&&cancelled.thr===null,JSON.stringify(cancelled));
+    await tap(button('Resume'));const resumed=await state();assert.equal(resumed.mode,'fly');assert.equal(resumed.same,true);assert.equal(resumed.ui,false);
+    // Same unchanged test adapter next flight command: classify whether
+    // engine accepted stale moves or correctly requires a fresh contact.
+    await hold(.8,[-250,80,-500]);const stale=await state();
+    const staleReproduced=!stale.stickOn&&!stale.leverOn&&stale.tx===0&&stale.ty===0&&stale.thr===null;
+    await p.shot('touch-ownership-stale-adapter');
+    // A new real-world finger after modal cancellation. Dispatch only
+    // events at actual visible controls; no reassignment of engine input.
+    const fresh=await p.evaluate(()=>{
+      const st=document.getElementById('tl-stick'),th=document.getElementById('tl-thr'),r=st.getBoundingClientRect(),l=th.getBoundingClientRect();
+      const x=r.left+r.width*.4,y=r.bottom-95,tx=l.left+l.width/2,ty=l.bottom-14-.25*(l.height-28);
+      const reach=(el,x,y)=>el.contains(document.elementFromPoint(x,y));
+      if(!reach(st,x,y)||!reach(th,tx,ty))throw Error('fresh drawn controls are covered');
+      const send=(el,type,x,y,id)=>{const e=new Event(type,{bubbles:true,cancelable:true});e.changedTouches=[{identifier:id,clientX:x,clientY:y}];el.dispatchEvent(e);};
+      const v=VB.G.veh, q0=v.q.clone(),p0=v.pos.clone();
+      send(st,'touchstart',x,y,293);send(st,'touchmove',x-25,y-15,293);send(th,'touchstart',tx,ty,294);
+      for(let i=0;i<36;i++)VB.step(1/60);
+      const current={stickOn:st.classList.contains('on'),leverOn:th.classList.contains('on'),tx:B.inp.tx,ty:B.inp.ty,thr:B.inp.thr,vehicleThr:v.thr,turn:v.q.angleTo(q0),movement:v.pos.distanceTo(p0)};
+      send(st,'touchend',x-25,y-15,293);send(th,'touchend',tx,ty,294);
+      return current;
+    });
+    const ended=await state();await p.shot('touch-ownership-fresh-resumed');
+    const result={first,held,cancelled,resumed,stale,staleReproduced,fresh,ended};
+    require('node:fs').writeFileSync(path.join(__dirname,'shots','touch-ownership-review.json'),JSON.stringify(result));
+    console.log('TOUCH OWNERSHIP DIAGNOSTIC',JSON.stringify(result));
+    assert.ok(fresh.stickOn&&fresh.leverOn&&Math.abs(fresh.tx)+Math.abs(fresh.ty)>.05&&Math.abs(fresh.thr-.25)<.03&&Math.abs(fresh.vehicleThr-.25)<.03&&fresh.turn>.005&&fresh.movement>.1,'fresh visible touch reacquires actual throttle and attitude');
+    assert.ok(!ended.stickOn&&!ended.leverOn,'real touch release returns controls to idle');
+    assert.deepEqual(p.errs,[]);
+    console.log('PASS actual board/exit/reboard/pause cancellation/fresh touch; stale adapter reproduced='+staleReproduced);
+  }finally{await b.close();}
+}
+if(process.argv.includes('ownership-review'))ownershipReview().catch(e=>{console.error(e);process.exit(1);});
+else lib.run(async p => {
   await p.evaluate(() => {
     window.T = { run: s => { for (let i = 0; i < s * 60; i++) VB.step(1 / 60); },
       send: (el, type, x, y, id = 1) => { const t = { identifier: id, clientX: x, clientY: y }, e = new Event(type, { bubbles: true, cancelable: true }); e.changedTouches = [t]; el.dispatchEvent(e); },
