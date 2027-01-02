@@ -95,6 +95,14 @@ Original Acts 4–5, relay/Moth gates, two existing earned recaps, mission/check
 
 Existing Sallow one-time settlement, early public fourth Finch pledge/private family copy, late Kindling support and original 120/260 grants unchanged. New paid menu is a read-only record only; never invents flight/arrival, no new flags or repeat grant. All six staged ordinary desktop/touch profile witnesses passed across exact unchanged runtime [prior](https://github.com/zwend94/veyra-burning/actions/runs/53230050363) and [corrected](https://github.com/zwend94/veyra-burning/actions/runs/53230708886); current mandatory gate separate. Physical device and fresh complete campaign unverified.
 
+## Recent verified integration outcomes
+
+#724 merged d69fdb9f (five actual owned apparel alteration sites, exact UID/resources/Continue and native; software desktop/touch). #719 merged 805105fe (dynamic Wayfarer World Access now five planetary rows plus Spindle, 1,155 entries; both profiles). #726 merged d8aea8de (existing repeatable Footings water pump, actual assisted desktop, original reward preserved). #727 merged 3e3f0777 incl #712, dormant 128 models/384 files/15 settings, old geometry and guard preserved; 140 exact blobs, no activation. #725 merged486d98ef incl #715, original relay/Court/Sallow actual profiles and exact source; current production READY. Earlier candidate notes remain historical; these releases supersede their pending statuses.
+
+## Quiet Works intelligence (#730)
+
+Original Ug5/Ug6 City Beneath route keeps stable missions, actual ingress/evidence/heat choice, Venn journal/reward and save authority, adds original testimony keyed to actual saved evidence. Native three existing full routes and both actual staged desktop/touch choices passed. No new access, mission or payout. [QA](QA_REPORT.md#quiet-works-intelligence-730--2027-01-02); current mandatory and full natural campaign/hardware remain separate.
+
 ## Working hands at Halden, 2027-01-01
 
 Branch `feat/halden-living-work`, not merged or deployed. `js/halden-work.js` places a mechanic, porter and warden around Odessa's bay (mounted by `js/odessa-workshop.js`); street-stall keepers in every district restock and turn to serve. The mechanic opens Odessa's existing Services tab for a damaged ship. Nothing new is saved. Open: hosted checks, physical devices, night look, warden visibility, phone draws at the mechanic close-up (208 → 212, ceiling 210). [Evidence](QA_REPORT.md#working-hands-at-halden--2027-01-01).
