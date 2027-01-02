@@ -532,7 +532,7 @@ function finishStory() {
   let starting = null;
   if (++G.story === 1) starting = awardStartingCredits(G, previousStory, commerce.earn);
   ui.bundle(() => {
-    ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
+    ui.missionNotice(`${act1Label(previousStory,q.title,G.flags)} complete. +${q.reward} credits`, 'good', 'mission-completed');
     if (starting !== null) ui.toast(`Starting credits: ${starting.toLocaleString('en-US')} cr`, 'good');
     addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
   });
@@ -1231,7 +1231,7 @@ export const missions = {
     const offerAt = (id, cls, title, giver, extra = {}) => { const m = npcMark(giver); available.push({ id, cls, title, giver, giverName: NPC[giver]?.[0] || giver, zone: m.zone, pos: m.pos, place: NPC[giver]?.[1], ...extra }); };
     if (G.prologueActive) return { active, available, completed };
     if (story && !untouched()) at(story, 'story', 'main', missions.objective());
-    else if (story) { const m = cur(story).marker?.(); available.push({ id: 'story', cls: 'main', title: story.title, giver: null, giverName: m?.label || 'The campaign', zone: m?.zone, pos: m?.pos, place: cur(story).text }); }
+    else if (story) { const m = cur(story).marker?.(); available.push({ id: 'story', cls: 'main', title: act1Label(G.story,story.title,G.flags), giver: null, giverName: m?.label || 'The campaign', zone: m?.zone, pos: m?.pos, place: cur(story).text }); }
     if (job) at(job, 'job:' + job.kind, classifyJob(job.kind), missions.jobObjective());
     const call = missions.callingObjective(); if (call) at(calling, 'hush', 'side', call);
     for (const o of cv.offers()) offerAt('offer:' + o.kind, 'convergence', o.title, 'odessa', { sub: o.act, text: o.hint, busy: !!job });
@@ -1242,7 +1242,7 @@ export const missions = {
     for (const o of facLife.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { sub: 'Faction work · repeatable', busy: !!job });
     for (const id of Object.keys(NPC)) for (const k of new Set([below.next(id), veyra.personal(id) ? 'vc_' + id : below.personal(id)])) if (k && Object.hasOwn(JOBS, k) && job?.kind !== k) offerAt('offer:' + k, 'side', JOBS[k](rng(1)).title, id, { sub: below.next(id) === k ? 'The City Beneath' : 'Personal quest', busy: !!job });
     if (veyra.ready() && G.flags.hush) offerAt('offer:veyra', 'main', 'After the Fire', 'odessa', { text: 'Ask Odessa about the dark buoy', busy: !!job });
-    for (let i = 0; i < G.story && i < STORY.length; i++) completed.push({ id: 'done:story:' + i, cls: 'main', title: STORY[i].title });
+    for (let i = 0; i < G.story && i < STORY.length; i++) completed.push({ id: 'done:story:' + i, cls: 'main', title: act1Label(i,STORY[i].title,G.flags) });
     for (const o of cv.finished()) completed.push({ id: 'done:' + o.kind, cls: 'convergence', title: o.title, sub: o.act });
     for (const o of saga.finished()) completed.push({ id: 'done:' + o.kind, cls: 'convergence', title: o.title, sub: o.act });
     for (const o of quests.finished()) completed.push({ id: 'done:' + o.kind, cls: 'side', title: o.title });

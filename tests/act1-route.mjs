@@ -328,3 +328,45 @@ check('Malek cinematic cancel cannot advance; skip still requires a consequentia
 });
 const {mountMalek,malekFilm}=await import('../js/act1-projection.js');const {THREE}=await import('../js/core.js');const {cinematicDefinition}=await import('../js/campaign-cinematics.js');
 check('Malek’s original scene mounts a single isolated actor, accepts a cinematic definition and releases owned resources',()=>{const root=new THREE.Group(),at=V3(15,20,45),p=mountMalek(at,root);assert.equal(root.children.length,1);assert.equal(p.rig.userData.bladeForm,'bolster');assert.equal(p.rig.userData.look.hair,0xc7c4c6);assert.ok(cinematicDefinition(malekFilm(at)).beats.every(b=>b.camera));let disposed=0;p.rig.userData.j.blade.traverse(x=>{if(x.userData?.ownedBladeTrail)x.geometry.addEventListener('dispose',()=>disposed++);});p.update(.016);p.remove();p.remove();assert.equal(root.children.length,0);assert.equal(disposed,1);});
+
+check('Revised and legacy chapter labels stay consistent across HUD, parked journal, completion and Continue',()=>{
+  const oldNotice=ui.missionNotice, notices=[];
+  ui.missionNotice=(text,kind,id)=>notices.push({text,kind,id});
+  try{
+    for(const revised of [false,true]){
+      const route=revised?{act1:{route:1,awake:1,firstPush:1,mentor:'listen'},hush:1,blade:1,hushQ:1}:{};
+      const label=(prefix,legacy)=>revised?prefix+' · '+legacy:legacy;
+      const doneBefore=[{id:'done:story:0',cls:'main',title:label('Awakening','Grease and Gravity')},{id:'done:story:1',cls:'main',title:label('The First Blade','The Broken Compass')}];
+      // Legacy has no intermediate checkpoint here: advance both actual
+      // travel goals before talking, rather than staging an invalid report step.
+      reset(2,structuredClone(route),0,true);G.zone='space';here='patience';G.joined=true;
+      M.update(.1);M.update(.1);assert.match(M.objective().text,/Report to Commander Varro/);
+      const model=()=>M.journal(), activeTitle=label('The Mentor','Break Atmosphere');
+      assert.equal(M.objective().title,activeTitle);
+      assert.equal(model().active.find(row=>row.id==='story')?.title,activeTitle);
+      assert.deepEqual(model().completed.filter(row=>row.id.startsWith('done:story:')),doneBefore);
+      const current=()=>({story:G.story,step:M.step(),credits:G.credits,act1:structuredClone(G.flags.act1),convergence:structuredClone(G.flags.convergence),autosaves});
+      const before=current();model();assert.deepEqual(current(),before,'presentation read does not mutate progress, rewards or route flags');
+      notices.length=0;M.talkTo('varro');talk();M.update(.1);if(revised)M.update(.1);
+      assert.equal(G.story,3);assert.equal(G.credits,500);assert.equal(M.step(),0);
+      assert.ok(notices.some(n=>n.text===activeTitle+' complete. +500 credits'&&n.kind==='good'&&n.id==='mission-completed'),'completion uses finished chapter index, not newly assigned chapter');
+      const completed=[...doneBefore,{id:'done:story:2',cls:'main',title:activeTitle}];
+      assert.deepEqual(model().completed.filter(row=>row.id.startsWith('done:story:')),completed);
+      assert.equal(M.objective().title,label('The Dominion Hunter','First Blood'));
+      assert.equal(M.chapter(2),'Break Atmosphere','stable legacy chapter/save-picker getter');
+      reload();assert.equal(G.story,3);assert.equal(G.credits,500);assert.equal(M.step(),0);
+      assert.deepEqual(model().completed.filter(row=>row.id.startsWith('done:story:')),completed);
+      assert.equal(model().active.find(row=>row.id==='story')?.title,label('The Dominion Hunter','First Blood'));
+      // An existing player who actually progressed Convergence may still have
+      // its guidance parked over the otherwise available Chapter 2. This is
+      // not a new default lock or a fabricated completed Liberation chapter.
+      reset(1,{...structuredClone(route),convergence:{v:1,first:true,done:['cv_arrivals'],picks:{}}},0,true);
+      const parked=()=>model().available.find(row=>row.id==='story');
+      assert.equal(parked()?.title,label('The First Blade','The Broken Compass'));
+      assert.equal(parked()?.cls,'main');assert.ok(!model().active.some(row=>row.id==='story'));
+      const parkedBefore=current();model();assert.deepEqual(current(),parkedBefore);
+      reload();assert.equal(parked()?.title,label('The First Blade','The Broken Compass'));
+      assert.equal(G.story,1);assert.equal(M.step(),0);assert.equal(G.credits,0);assert.deepEqual(G.flags.convergence.done,['cv_arrivals']);
+    }
+  }finally{ui.missionNotice=oldNotice;}
+});
