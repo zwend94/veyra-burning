@@ -1,17 +1,22 @@
-name: Review only - Ordinary Court heat and Moth route
+name: Review only - Ordinary mobile relay and Court routes
 on:
   push:
     branches: [dot/review-relay-intelligence]
 permissions:
   contents: read
 jobs:
-  chapter6:
+  phones:
+    name: Ordinary phone chapter ${{ matrix.chapter }}
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [5, 6]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 47555716dbd4e2294af21459731c00fdce6d1efa
+          ref: d85a7471d8705fe797061a40660228e5e8f222b3
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -31,15 +36,15 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Original ordinary Court heat and Moth route, unchanged limit
+      - name: Same original ordinary chapter via actual phone input, unchanged limit
         run: |
           git log -1 --format='%H %T'
-          node tests/campaign.cjs 6 300
+          node tests/campaign.cjs ${{ matrix.chapter }} 300 phone
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: liberation-court-heat
+          name: liberation-phone-${{ matrix.chapter }}
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
