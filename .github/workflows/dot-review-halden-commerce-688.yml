@@ -1,33 +1,28 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - Footings civilian water recovery
+name: Review only - current fleet broadside baseline
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  footings:
-    name: Existing Footings ordinary route and water narrative
+  broadside:
+    name: Exact current main desktop fleet broadside
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c65593a5df991d5e11f3f97333d370aa76b19cce
+          ref: 8f8b44a3e16e23796f0cad238feb78be6cf07a61
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact candidate
+      - name: Verify exact baseline
         run: |
-          test "$(git rev-parse HEAD)" = "c65593a5df991d5e11f3f97333d370aa76b19cce"
-          test "$(git rev-parse HEAD^{tree})" = "28ce67be43c338bc49ee6844cdc640b0be5ec65e"
-          test "$(git rev-parse HEAD:js/footlife.js)" = "c6320e1d2af53268b146909733764c2cd0edfa75"
-          test "$(git rev-parse HEAD:tests/footings.cjs)" = "d9fb4eaf354cc29956b17fb3362014b7f4469616"
-          node --check js/footlife.js
-          node --check tests/footings.cjs
+          test "$(git rev-parse HEAD)" = "8f8b44a3e16e23796f0cad238feb78be6cf07a61"
+          test "$(git rev-parse HEAD^{tree})" = "bae62ba8e64238fe4d2c602e50c1be7c8d50d1c5"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
-        id: pw
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
@@ -39,17 +34,16 @@ jobs:
             timeout 180s ./node_modules/.bin/playwright install-deps chromium
             timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
           fi
-      - name: Verify actual Footings route and new civilian dialogue
+      - name: Original desktop broadside baseline
         run: |
           set -o pipefail
-          node tests/footings.cjs 2>&1 | tee footings-water.log
-          git diff --exit-code -- tests/baseline.json
+          node tests/fleet-battle.cjs desktop veyra-cordon 2>&1 | tee broadside-baseline.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: footings-civilian-water
+          name: fleet-broadside-baseline
           path: |
-            footings-water.log
+            broadside-baseline.log
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
