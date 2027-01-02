@@ -13,6 +13,8 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+for(const path of ['js/mission-cues.js']){const p=plan([path]);assert.ok(p.deterministic.includes('node-resistance-flight-group')&&p.browser.includes('resistance-flight-group-')&&p.browser.includes('patience-briefing-'),path+' retains Stage5 actual witnesses');}
+for(const path of ['js/missions.js','js/resistance-flight-group.js','tests/pilot.js','tests/resistance-flight-group.mjs','tests/resistance-flight-group.cjs','tests/patience-briefing.cjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves conservative fallback');assert.ok(p.browser.includes('resistance-flight-group-')&&p.browser.includes('patience-briefing-'),path);}
 for (const path of ['tools/forge/parts.mjs','tools/build-forge-assets.mjs','tools/registry/forge.mjs']) {
   const p = plan([path]); assert.notEqual(p.risk, 'broad', path); assert.ok(p.deterministic.includes('node-asset-forge') && p.browser.includes('asset-quality-visual-'), path);
 }
@@ -32,6 +34,8 @@ assert.ok(!plan(['css/style.css']).browser.includes('cinder-crew-'),'unrelated U
 for(const path of ['js/saga.js','tests/saga.mjs','tests/saga-dialogue-browser.cjs']) { const p=plan([path]); assert.ok(p.browser.includes('saga-')&&p.deterministic.includes('node-saga'),path+' routes saga-dialogue desktop/phone and native regression'); }
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+for(const path of ['js/access.js','js/ui.js','js/zenith.js','js/wayfarer-codex.js','tests/world-access.mjs','tests/world-access-browser.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-world-access')&&p.browser.includes('world-access-'),path+' retains native and actual access coverage');}
+assert.ok(plan(['js/main.js']).browser.includes('world-access-'),'shared main changes retain world-access smoke');
 for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
   const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
 }

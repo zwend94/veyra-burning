@@ -34,6 +34,10 @@ for(const d of Object.values(FIELD_STUDIES))assert.ok(ids.has('study:'+d.zone));
 for(const id of Object.keys(skills))assert.ok(ids.has('skill:'+id));
 const get=(id,c=base)=>wayfarerCodexEntry(id,c),search=(query,c=base,category='all')=>queryWayfarerCodex({query,category,context:c});
 assert.equal(get('guide:convergence').status,'locked');assert.equal(get('guide:convergence',{...base,story:1}).status,'available');
+for(const [worldAccess,reason] of [[undefined,/narrative setting permits/],[{mode:'campaign-progression'},/first orbital flight/],[{mode:'developer-override',overrides:{'feature:spindle-transit':'locked'}},/locked in World Access/]]){
+ const guide=get('guide:zenith',{...base,worldAccess});assert.equal(guide.status,'available','public station article is not the cabin gate');
+ assert.match(guide.prerequisites.join(' '),reason);
+}
 assert.equal(get('guide:hush').status,'locked');assert.equal(get('guide:stillblade',{...base,flags:{blade:1}}).status,'available');
 assert.equal(get('guide:waterline',{...base,flags:{kharuun:{step:4}}}).status,'locked');assert.equal(get('guide:waterline',{...base,flags:{kharuun:{step:5}}}).status,'available');
 assert.equal(get('guide:capital-helm').status,'locked');

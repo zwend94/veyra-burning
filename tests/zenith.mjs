@@ -223,7 +223,17 @@ for(const r of HUB_COVERAGE){assert.ok(HUB_DISTRICTS.some(d=>d.id===r.district))
 console.log(JSON.stringify({fiveDecks:HUB_DISTRICTS.length,adjacentLiftEdges:HUB_LIFTS.length,liveDesks:HUB_DESKS.length,coverage:HUB_COVERAGE.length}));
 assert.ok(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true},'zenith'));
 assert.ok(zenithTransitAllowed({mode:'foot',zone:'space',orbitUnlocked:true},'anchorage'));
-for(const extra of [{busy:true},{heat:2},{prologue:true},{orbitUnlocked:false},{mode:'fly'}])assert.equal(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true,...extra},'zenith'),false);
+// Preserve the original narrative prerequisite in opt-in Campaign Progression.
+assert.equal(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:false,worldAccess:{mode:'campaign-progression'}},'zenith'),false);
+// Existing and new preferences default open; the safe return route is never
+// stranded by changing mode while on station. Every technical check remains.
+assert.ok(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:false},'zenith'));
+assert.ok(zenithTransitAllowed({mode:'foot',zone:'space',orbitUnlocked:false,worldAccess:{mode:'campaign-progression'}},'anchorage'));
+for(const access of [undefined,{mode:'campaign-progression'},{mode:'developer-override',overrides:{'feature:spindle-transit':'unlocked'}}])
+  for(const extra of [{busy:true},{heat:2},{prologue:true},{mode:'fly'}])assert.equal(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true,worldAccess:access,...extra},'zenith'),false);
+const lockedSpindle={mode:'developer-override',overrides:{'feature:spindle-transit':'locked'}};
+assert.equal(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true,worldAccess:lockedSpindle},'zenith'),false);
+assert.ok(zenithTransitAllowed({mode:'foot',zone:'space',orbitUnlocked:false,worldAccess:lockedSpindle},'anchorage'));
 assert.equal(zenithTransitAllowed({mode:'foot',zone:'kharuun',orbitUnlocked:true},'zenith'),false);
 const anchor=DISTRICTS.find(d=>d.id==='anchorage'), bld=buildDistrict(anchor,{surfaceRoads:true});
 bld.links=linkNodes(bld.nodes,bld.boxes);const undo=addProvider('city',(x,z,r,out)=>{for(const b of bld.boxes)if(x+r>=b.x0&&x-r<=b.x1&&z+r>=b.z0&&z-r<=b.z1)out.push(b);});

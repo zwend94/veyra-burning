@@ -35,11 +35,21 @@ Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transpo
 
 #688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
+## World Access: first live Spindle migration (#703) — 2027-01-02
+
+Settings → Gameplay → World Access now provides default Open World, opt-in Campaign Progression and Developer Override. The first real consumer is the Anchorage–Zenith Spindle passenger cabin; map status and the Wayfarer guide use the same predicate. Existing/new preferences normalize and persist; saved mode switches preserve known-target overrides. Open World waives only the old first-flight narrative prerequisite, Campaign retains it, Developer can lock/unlock the cabin, and safe return never strands a player. Physical/technical, foot, busy, heat, route and historical-prologue constraints remain mandatory; independent docking is unchanged. No Format-2, quest flag, reward, inventory, faction or world activation change. This is **one migrated consumer**, not universal gating.
+
+Original exact source/test recovery e003e322 (tree 99596019) preserves runtime-bearing f6f37d25 and corrects only the touch readiness fixture. Prior hosted native/actual desktop and final actual touch passed; final combined required CI and current-main reconciliation remain release gates. Shared suite and selector registration keep the new native and actual desktop/phone checks. Next consumers: planet/travel entry, outer campaign entry/replay, optional facility narrative rules, skill practice and related Codex status, always without bypassing technical or save safety. No physical-device claim.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
+
+## Stage 5 original resistance group / Long Patience briefing (#716)
+
+The original First Blood convoy keeps all three haulers, three named Finch escorts and a fourth only from the existing Sallow public-copy pledge; both original Dominion waves, 900-credit completion, mission and save IDs retained. Earned Varro briefing is a presentation-only optional cue; actual report remains separate 500-credit choice. [Exact corrected four-job evidence](https://github.com/zwend94/veyra-burning/actions/runs/53229814535) and prior exact desktop conviction route pass, native lifecycle and existing defenses preserved; no whole fresh campaign or physical device claim. Current exact required validation remains release gate.
 
 ## Halden Terrace visual work, 2027-01-01
 

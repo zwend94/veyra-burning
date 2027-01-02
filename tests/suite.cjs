@@ -94,6 +94,7 @@ LIST.push(['node-rock-collision','rock-collision.mjs']);
 LIST.push(['node-targeting','targeting.mjs']);
 LIST.push(['node-hull-boxes','hull-boxes.mjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
+LIST.push(['node-resistance-flight-group','resistance-flight-group.mjs'],['resistance-flight-group-desktop','resistance-flight-group.cjs','desktop','300'],['resistance-flight-group-phone','resistance-flight-group.cjs','phone','relief','300'],['patience-briefing-desktop','patience-briefing.cjs','desktop','300'],['patience-briefing-phone','patience-briefing.cjs','phone','300']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-presentation','immersion-presentation.mjs']);
 for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-footwork-'+device,'prologue-footwork.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }
@@ -175,6 +176,7 @@ LIST.push(...['desktop','phone'].map(profile=>['wayfarer-travel-exercises-'+prof
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-fleet-exercises-'+profile,'wayfarer-fleet-exercises.cjs',profile,'240']));
 LIST.push(['node-wayfarer-hierarchy','wayfarer-hierarchy.mjs'],...['desktop','phone','portrait'].map(profile=>['wayfarer-hierarchy-'+profile,'wayfarer-hierarchy.cjs',profile]));
 LIST.push(['node-wayfarer-codex','wayfarer-codex.mjs'],['node-wayfarer-terminal','wayfarer-terminal.mjs'],...['desktop','phone'].map(profile=>['wayfarer-terminal-'+profile,'wayfarer-terminal-browser.cjs',profile]));
+LIST.push(['node-world-access','world-access.mjs'],...['desktop','phone'].map(profile=>['world-access-'+profile,'world-access-browser.cjs',profile,'240']));
 LIST.push(['node-faction-work-journal','faction-work-journal.mjs'],...['desktop','phone'].map(profile=>['faction-work-journal-'+profile,'faction-work-journal.cjs',profile,'240']));
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);
