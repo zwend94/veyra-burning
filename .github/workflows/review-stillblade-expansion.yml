@@ -1,0 +1,28 @@
+# Exact isolated source review only. Never merge this workflow.
+name: Review only - Stillblade profile expansion
+on:
+  push:
+    branches: [dot/review-stillblade-expansion]
+permissions:
+  contents: read
+jobs:
+  existing-new-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '85ea95fea0085663d631cef9c74d3ac69bc0bef8'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact source
+        run: |
+          test "$(git rev-parse HEAD)" = "85ea95fea0085663d631cef9c74d3ac69bc0bef8"
+          test "$(git rev-parse HEAD^{tree})" = "f627e30d6c3e0021cda3a35e3a99b243a0cce3ae"
+      - name: Old and new actual profile, rig, geometry and cleanup
+        run: |
+          node tests/stillblade-forms.mjs
+          node tests/stillblade-expansion.mjs
+          git diff --exit-code -- tests/baseline.json
