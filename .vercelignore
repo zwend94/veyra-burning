@@ -7,3 +7,6 @@ docs/celestial
 expansions
 tools/expansion
 tools/build-expansion-kits.mjs
+forge-mini
+tools/development-mcp
+js/development-npc.js

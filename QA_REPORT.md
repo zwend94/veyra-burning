@@ -1,3 +1,21 @@
+## Development MCP candidate
+
+On the refreshed main base, the SDK stdio test additionally discovers the content registry tools, executes the station workflow, validates a valid candidate and rejects missing dependencies and over-limit inputs; the L0 permission policy rejects higher levels. `node tests/content-contracts.mjs` and `node tools/content/inventory.mjs --check` pass. The preview check confirms invalid input clears the prior figure. L2–L4 and automated rendering or acceptance in the workflow are not implemented. An isolated checkout with Forge Mini PR #723 head `3a582ed7` passed SDK-client bridge discovery, real game-builder creation, duplicate rejection, wardrobe validation, export and fresh-session isolation; no Forge Mini source was changed. Its unrestricted model endpoint was not exposed or invoked.
+
+`npm test --prefix tools/development-mcp` passes the SDK stdio discovery and invocation test, including asset discovery, three proposal kinds, deterministic repetition, schema failures and provenance tampering. `node tests/asset-library.mjs`, `crowd-outfits.mjs`, `character-lifetime.mjs`, `asset-shard.mjs` and `ci-plan.cjs` pass. Targeted software Chromium tests render a seeded station in the separate preview and add a generated station to the live Halden crowd; these do not establish permanent placement, physical-device performance, independent visual acceptance or CI results.
+
+# Market Rise Tariff Freight — focused candidate (2027-01-01)
+
+`feat/market-rise-tariff-dispatch` adds the first non-Halden settlement dispatch portal at the existing Tariff House forecourt. The sign, handle and portal metadata use the existing metropolitan sign batch and transit room; the room is created only on entry and no persistent merchant, asset lease, job authority or save field is introduced.
+
+- Native `node tests/shop-portal.mjs`: PASS. All six dispatch offices now run through the exact existing courier quote, stale-callback refusal, pickup/delivery, reward/loot, rewind and cleanup checks; Tariff's ordinary physical approach and exit are covered.
+- Ordinary desktop `node tests/market-rise-dispatch.cjs desktop`: PASS. The test walks from the authored Anchorage outer point, enters Tariff House, reaches Talin Rusk, accepts the real courier job, exits to the exact forecourt and restores the same job state after Continue.
+- Ordinary landscape touch `node tests/market-rise-dispatch.cjs phone`: PASS. The real touch stick reached the front and desk, with zero blocked input and unchanged credits/cargo on acceptance.
+- Resource suites `node tests/budget.cjs phone` and `desktop`: PASS without changed ceilings. Anchorage was 167 draws / 189.8 MiB / 961k triangles in phone Low and 193 draws / 242.2 MiB / 1,367k triangles in desktop High. The transient room returned persistent room and stale-handle counts to their baseline.
+- `node tests/ci-plan.cjs`: PASS, including registration and risk routing.
+
+These are software-rendered local results. No physical-device, hardware-GPU, full natural courier journey or hosted exact-head claim is made.
+
 ## Historical-to-contemporary Veyra cinematic bridge — 2027-01-02 (#709)
 
 Exact predecessor `acc2b9d552fd3a426ace89531381b6a9cbdcb6c8` / tree `692604eab576b1a4541e611b49fc0c14951a3194`; original runtime/browser fixtures byte-identical to d62999d6. The earlier native test used the outdated last-page assumption for Kharuun; corrected only that witness, retaining the original historical camera assertions and adding a separate contemporary Veyra camera rail test. [Corrected native 53226533233](https://github.com/zwend94/veyra-burning/actions/runs/53226533233), job 164829376338, PASS prologue, shipboard/syntax, unchanged four-aspect/reduced-motion and globe disposal; measured procedural maximum 36 draws/48,883 tris, loaded catalog 33/51,888. No new asset, music or permanent historical equipment.
@@ -42,6 +60,10 @@ The actual browser results are software Chromium desktop/emulated touch, not har
 - `node tests/ci-plan.cjs`: PASS, including registration and risk routing.
 
 These are software-rendered local results. No physical-device, hardware-GPU, full natural courier journey or hosted exact-head claim is made.
+
+## Local Forge Mini character authoring #723 — 2027-01-02
+
+Open original measured example (Qwen2.5 1.5B local Apache2.0; author ten original proposals 326s/14 calls, 10/10) retained exact package/report/image; no model called by integration. Corrected current-source native `e07b1ba6` [53239236694](https://github.com/zwend94/veyra-burning/actions/runs/53239236694) PASS existing content contracts, scoped real stdio cap/remote/busy/cancel, atomic invalid import/no overwrite, owned NPC+hero cloth release. Actual isolated software browser [53239048579](https://github.com/zwend94/veyra-burning/actions/runs/53239048579) PASS identical runtime, screenshot independently inspected (clear original procedural figure; 12 replacement loops stable27 GPU geo/0 textures; export two proposals, no page error or remote call). Final source owner af4eaa48 native fixture-only ownership correction tested above; all22 scoped source/assets/tests unchanged in integration. Existing engine and boot/save paths untouched. Explicit local `.mcp.json` registration, `.vercelignore` exclusion with deployment policy assertion; old #706 prerequisite exact current parity. Standalone browser needs localhost server, native registered in existing suite; no hardware, native game placement, full NPC factory or provider activation claim. Exact current combined required gate separate.
 
 ## Dormant recovered content inventory #718 — 2027-01-02
 
@@ -650,6 +672,10 @@ Software Chromium (SwiftShader) in a cloud container; no physical device or hard
 Changed expectations: Elyndra mounts 84 interaction handles (was 60), and the Drowned Archive static count includes the harbour's always-drawn terrain patch (22 draws / 102,920 triangles, was 21 / 101,464).
 
 Low standard: captures looked at by the author only. **Independent visual review is pending**, and there is no "before" capture because the site was open sea and hillside. Not run: `budget.cjs`, `quality.cjs`, hosted CI browser suites, physical devices.
+
+## Small-craft flight power and directional screens #714 — 2027-01-02
+
+Exact latest `ebf6e56b` / tree `d910740e`: original baseline/candidate [53238081628](https://github.com/zwend94/veyra-burning/actions/runs/53238081628) both failed Dustrunner because async registered Ashwater pending (space/fly, rover parked, throttle zero); test-only await real foot zone retains original assertion. Corrected [53238973560](https://github.com/zwend94/veyra-burning/actions/runs/53238973560) matched baseline/combined primary-fire, full native flight/save/access/prologue/input, historical actual phone and mobile layout PASS. Existing 75-sample budget each passes phone203 draws/981k tris/227.9 MiB, desktop224/1407k/214.6 MiB. Initial power test desktop provider wrong signature, phone actual double tap corrected only existing strip binding. Final exact actual [53239334261](https://github.com/zwend94/veyra-burning/actions/runs/53239334261) desktop164870655226 and phone164870655573 PASS single pip/facing, actual angled collision dot−.647 fore/aft desktop24.760/51.433 and phone24.560/51.009, hull overflow6.923, warning/flares/ordinary Continue. No geometry/physics or save changes after prior budget/native except one native click handler; no physical-device/capital-power/gamepad scope claim. Current mandatory separate.
 
 ## Capital fleet and civilian orbits — 2026-12-30
 

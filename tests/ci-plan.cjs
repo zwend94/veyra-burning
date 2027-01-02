@@ -12,6 +12,8 @@ assert.ok(!plan(['css/style.css']).browser.includes('live-functional-desktop'));
 assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
+for(const path of ['js/flight-power.js','js/flight-systems.js','js/input.js','css/cockpit.css','tests/flight-power.mjs','tests/flight-systems.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-flight-power')&&p.browser.includes('flight-systems-')&&p.browser.includes('primary-fire'),path+' retains real flight controls');}
+for(const path of ['js/main.js','js/player.js','js/saves.js','js/fx.js','js/targeting.js']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves conservative shared flight gates');assert.ok(p.browser.includes('flight-systems-')&&p.browser.includes('primary-fire'),path);}
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
 assert.ok(plan(['js/people.js']).browser.includes('marsh-character-'),'named cast changes retain Marsh actual acceptance');
 assert.ok(plan(['tests/marsh-character.cjs']).browser.includes('marsh-character-'),'Marsh test remains selected');
@@ -408,6 +410,10 @@ for(const path of ['js/quests.js','js/quest-lines.js','tests/quests.cjs','tests/
 
 // Dormant content inventory uses the exact registration and existing native isolation.
 for(const path of ['js/content-contracts.js','js/content-character.js','content/index.json','tools/content/inventory.mjs','tests/content-contracts.mjs']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-content-contracts')&&p.deterministic.includes('node-galactic-expansions'),path);assert.equal(p.browser.length,0,path);}
+for(const path of ['forge-mini/js/adapter.js','forge-mini/mcp-server.mjs','tests/forge-mini.mjs','tests/forge-mini-browser.cjs','.mcp.json']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-forge-mini')&&p.deterministic.includes('node-content-contracts'),path);assert.equal(p.browser.length,0,path);}
+const forgeRegistration=source.split('\n').filter(l=>l.startsWith("LIST.push(['node-forge-mini'")||l.includes("selected.some(([name]) => name === 'node-forge-mini')"));
+assert.equal(forgeRegistration.length,2);assert.ok(registrationOnly('+++ b/tests/suite.cjs\n'+forgeRegistration.map(l=>'+'+l).join('\n')));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n'+forgeRegistration.map(l=>'+'+l).join('\n')+'\n+// unrelated edit'));
 const dormantRegistration=source.split('\n').filter(l=>l.startsWith("LIST.push(['node-content-contracts'")||l.includes("selected.some(([name]) => name === 'node-content-contracts')"));
 assert.equal(dormantRegistration.length,2);assert.ok(registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')+'\n+// unrelated edit'));

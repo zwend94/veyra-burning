@@ -6,11 +6,12 @@ const areas = {
   access: ['world-access-','planet-world-access-'],
   galactic: [],
   content: [],
+  forge: [],
   territory: ['territory','liberation','saves'],
   civicBulletin: ['halden-public-bulletin-'],
   wildlife: ['wildlife','planetary-wildlife-','wildlife-studies-','planet-travel'],
   ambient: ['npc-ambient-desktop','npc-ambient-phone'],
-  ui: ['cockpit-', 'live-displays-', 'faction-work-journal-', 'touch-pulse-charge', 'wayfarer-terminal-', 'wayfarer-hierarchy-', 'wayfarer-services-save-', 'wayfarer-capital-exercises-', 'wayfarer-travel-exercises-', 'wayfarer-fleet-exercises-', 'player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'flight-vector-', 'onboarding-phone', 'onboarding-phone-wide'],
+  ui: ['flight-systems-','primary-fire','touchfly','cockpit-', 'live-displays-', 'faction-work-journal-', 'touch-pulse-charge', 'wayfarer-terminal-', 'wayfarer-hierarchy-', 'wayfarer-services-save-', 'wayfarer-capital-exercises-', 'wayfarer-travel-exercises-', 'wayfarer-fleet-exercises-', 'player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'flight-vector-', 'onboarding-phone', 'onboarding-phone-wide'],
   travel: ['wayfarer-travel-exercises-','zone-recovery','orbit-interiors','veyra-orbital-expansion-','veyra-orbital-views-','planet-travel', 'zenith-commercial', 'zenith-express-', 'zenith-pavilions-', 'zenith-visual-', 'zenith-exterior-', 'chandra-travel', 'chandra-touch','chandra-seven-browser','chandra-seven-browser-touch', 'chandra-towns-browser','chandra-towns-browser-touch','chandra-parcel-cancel-','chandra-story-browser-','chandra-story-budget-', 'elyndra-harbour-', 'elyndra-desktop', 'elyndra-phone', 'elyndra-second-tally-', 'habes-browser', 'corrowmere-browser', 'habes-first-petition-', 'orbital-discovery-depth-','kharuun-copper-interior-', 'kharuun-waterline-hadda-', 'kharuun-waterline-flagship-', 'kharuun-waterline-screen-', 'kharuun-waterline-outcomes-', 'kharuun-waterline-air-support-', 'kharuun-waterline-departure', 'kharuun-waterline-armor', 'kharuun-waterline-capital-', 'kharuun-waterline-air-', 'kharuun-waterline-return-', 'kharuun-waterline-orbit-play-', 'kharuun-waterline-full-', 'kharuun-waterline-grand-', 'kharuun-waterline-independent-', 'kharuun-waterline-render-visual-'],
   city: ['odessa-workshop','odessa-dispatch-','connected-worlds-','surface-anchorage-glass','surface-collegium-anchorage','surface-glassway','glassway-walk','halden-sanctuary-','halden-freight-','halden-civilization-','halden-navigation-','metro', 'surface-urban', 'urban-walk','footings'],
   portal: ['halden-public-services-','shop-portal-desktop','shop-portal-phone','market-rise-dispatch-desktop','market-rise-dispatch-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'],
@@ -32,11 +33,12 @@ const groups = {
   access: /^(?:js\/(?:access|ui|zenith|wayfarer-codex|mapdata)\.js|tests\/(?:planet-)?world-access(?:-browser|-prologue)?\.(?:mjs|cjs))$/,
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
   content: /^(?:js\/content-(?:contracts|character)\.js|content\/|tools\/content\/|tests\/content-contracts\.mjs)/,
+  forge: /^(?:forge-mini\/|tests\/forge-mini(?:-browser)?\.(?:mjs|cjs)$|\.mcp\.json$)/,
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
   civicBulletin: /^(?:js\/(?:halden-public-bulletin|world-screens|liberation|territory)\.js|tests\/(?:halden-public-bulletin\.mjs|live-displays-browser\.cjs))$/,
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
-  ui: /^(css\/|js\/(cockpit|live-displays|display-pages|world-screens|wayfarer-|tutorial-exercises|contacts|ui|input|map|readability|destination-search|flight-hud|flight-vector|objective-tracker)|tests\/(cockpit|live-displays|wayfarer-|tutorial-exercise|mobile|touch|map|input|flight-vector|objective-tracker))/,
+  ui: /^(css\/|js\/(cockpit|live-displays|display-pages|world-screens|wayfarer-|tutorial-exercises|contacts|ui|input|map|readability|destination-search|flight-hud|flight-vector|flight-power|flight-systems|objective-tracker)|tests\/(cockpit|live-displays|wayfarer-|tutorial-exercise|mobile|touch|map|input|flight-vector|flight-power|flight-systems|objective-tracker))/,
   travel: /^(tools\/(build-hull-plans\.mjs|natural-verify\.cjs|natural-sheet\.html|natural\/)|docs\/asset-fidelity\/(natural|kharuun-irongrave-exteriors)\/|js\/(natural-|ground-cover|corrowmere|khscene|kh-cast-render|khfrontier-geometry|kh-irongrave-exteriors|space|orbit|universe|planet-package|world-lifecycle|zone-session|render-service|hull-plans|hull-stream|zenith|megastructure|belt-lod|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(grand-battle-path|natural-assets|ground-cover|corrowmere|zone-recovery|world-lifecycle|zone-session|render-service|veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary|deeplevels|apron-transit|urban-neighborhood)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|halden-freight|ordinary-route-|surface-driver))/,
   portal: /^(js\/(?:shop-portal|metropolitan-plan|halden-services|halden-service-interiors|halden-service-api)\.js$|tests\/(?:shop-portal(?:-browser)?|market-rise-dispatch|halden-services)\.)/,
@@ -60,11 +62,12 @@ const groups = {
 const deterministic = {
   access: ['node-planet-world-access','node-prologue','node-world-access','node-zenith','node-wayfarer-codex','node-orbit-facilities','node-saves'],
   content: ['node-content-contracts', 'node-galactic-expansions'],
+  forge: ['node-forge-mini', 'node-content-contracts'],
   galactic: ['node-galactic-world-packages','node-galactic-expansions', 'node-galactic-resources', 'node-galactic-preservation',
     'node-galactic-campaign-catalogue', 'node-five-worlds', 'node-saves', 'node-convergence'],
   wildlife: ['node-planetary-wildlife','node-wildlife-studies','node-wildlife-rhythms','node-asset-library','node-asset-index','node-saves','node-universe'],
   ambient: ['node-npc-ambient'],
-  ui: ['node-cockpit-instruments','node-live-displays','node-faction-work-journal', 'node-wayfarer-', 'node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
+  ui: ['node-flight-power','node-targeting','node-cockpit-instruments','node-live-displays','node-faction-work-journal', 'node-wayfarer-', 'node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   territory: ['node-territory','node-commerce','node-saves','node-factions'],
   civicBulletin: ['node-halden-public-bulletin','node-live-displays','node-territory'],
   travel: ['node-natural-assets','node-ground-cover','node-building','node-planet-package','node-world-lifecycle','node-zone-session','node-render-service','node-orbit-stream','node-orbit-visual-residency','node-orbit-interiors','node-orbit-packages','node-freed-buffers','node-orbital-service-rooms','node-galactic-world-packages','node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-zenith-exterior','node-vehicle-state','node-kharuun-','node-kharuun-irongrave-exteriors','node-chandra','node-chandra-votive-exteriors','node-chandra-seven','node-chandra-towns','node-elyndra-harbour','node-elyndra','node-habes','node-corrowmere','node-saves'],
@@ -185,6 +188,10 @@ const contentRegistrationPatch = Object.freeze([
   "+LIST.push(['node-content-contracts','content-contracts.mjs']);",
   "+    if (selected.some(([name]) => name === 'node-content-contracts')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);",
 ]);
+const forgeRegistrationPatch = Object.freeze([
+  "+LIST.push(['node-forge-mini', 'forge-mini.mjs']);",
+  "+    if (selected.some(([name]) => name === 'node-forge-mini')) for (const d of ['forge-mini', 'assets', 'content']) if (!files.includes(d)) files.push(d);",
+]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+storefrontRegistration||changed[0]==='+'+shopPortalRegistration||changed[0]==='+'+haldenServicesRegistration||changed[0]==='+'+civicBulletinRegistration||changed[0]==='+'+qualityVariantRegistration))||
@@ -192,6 +199,7 @@ function registrationOnly(diff) {
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===galacticRegistrationPatch.length&&changed.every((line,i)=>line===galacticRegistrationPatch[i]))||
     (changed.length===contentRegistrationPatch.length&&changed.every((line,i)=>line===contentRegistrationPatch[i]))||
+    (changed.length===forgeRegistrationPatch.length&&changed.every((line,i)=>line===forgeRegistrationPatch[i]))||
     (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }
 // One bounded observability/deployment checkpoint. For this exact scoped

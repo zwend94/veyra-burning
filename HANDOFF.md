@@ -1,3 +1,7 @@
+## Development MCP candidate
+
+`tools/development-mcp` provides read-only asset discovery and seeded crowd-station definitions using existing manifests. A separate stage renders the generated individual; `js/development-npc.js` explicitly adds a reviewed station through the existing crowd API. The server also exposes the current dormant content registry and validates candidate modules against its existing dependency contracts. L0 is the default; the optional Forge Mini bridge enables only a bounded in-memory L1 session when its separate draft is present. Local-model generation remains blocked pending endpoint and aggregate budget controls. The NPC station workflow composes proposal and validation but requires manual preview and acceptance. No NPC is automatically placed or saved. Complete persistent integration, higher permission levels and visual/performance acceptance before claiming Phase I complete. See its README and QA record.
+
 ## Contemporary Veyra cinematic handoff (#709) — 2027-01-02
 
 The existing player-paced historical Kharuun arrival now has a single later Veyra reveal connecting the civilian manifest to present-day Halden/Odessa, without displaying the historical fleet. Same cue lifetime, checkpoint, Skip, Continue, historical equipment isolation, original Halden handoff and unchanged rendering ceilings; no new music, world gate, mission schema or assets. Native/ordinary desktop-touch and required predecessor acc2b9d5 verification passed; all four reviewed source/test blobs retained during current-base reconciliation. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#contemporary-veyra-reveal-after-the-historical-prologue-709--2027-01-02) · [QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709). Inherited high-glare globe lighting remains a documented nonblocking visual follow-up. Current exact required validation remains release gate; no physical-device or comprehensive prologue/Liberation acceptance claimed.
@@ -54,6 +58,10 @@ Original exact source/test recovery e003e322 (tree 99596019) preserves runtime-b
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
+
+## Local Forge Mini character authoring (#723)
+
+Dormant developer-only tool; existing game makePerson/equipment/registry reused, original measured ten-person package retained, no native actor activation. Corrected exact source bounds localhost endpoints/redirect/credentials/time/response, atomic schema/scoped stdio/owned rig lifecycle. Native actual stdio and standalone software browser repeated preview passed; explicit local `veyra-forge` config only, forge-mini deployment excluded, no external model/download/payment or automatic game writes. [QA](QA_REPORT.md#local-forge-mini-character-authoring-723--2027-01-02), current required gate separate. #707 bridge dependent and off by default; no duplicate factory.
 
 ## Dormant recovered content inventory (#718)
 
@@ -370,6 +378,10 @@ Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight S
 The following exact previous snapshots are retained as historical evidence, not current assignment, policy, queue or deployment.
 
 # Current verified takeover handoff — 2026-12-29
+
+## Existing small-craft flight power and screens (#714)
+
+Original #714 recovery: six neutral power pips, fore/aft/even directional screen, four flares and warning, actual fitted gun lead, crash direction, single native tap and optional normalized Format2 flag. Existing flight/primary/save/access, historical and capital scope unchanged. Corrected matched original Dustrunner async fixture passes both baseline/candidate; real actual both-profile power/collision/Continue and unchanged budget pass. [QA](QA_REPORT.md#small-craft-flight-power-and-directional-screens-714--2027-01-02); current mandatory and physical hardware separate.
 
 ## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
 

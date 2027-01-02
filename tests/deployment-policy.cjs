@@ -22,4 +22,8 @@ assert.match(smoke,/deployment\.ref == 'main'/);
 assert.doesNotMatch(smoke,/vercel\s+(deploy|--prod)/,'production smoke must not trigger a second build');
 const ci=fs.readFileSync(path.join(root,'.github/workflows/validation.yml'),'utf8');
 assert.match(ci,/pull_request:/);assert.doesNotMatch(ci,/vercel\s+(deploy|--prod)/,'CI must not deploy preview');
-console.log('PASS bounded production/staging/deliberate preview allowlist, nested wildcard deny, existing Sentry stamp and non-deploying Actions');
+// Local authoring preview and model transport are not production artifacts.
+const localOnly=fs.readFileSync(path.join(root,'.vercelignore'),'utf8').split(/\r?\n/);
+assert.ok(localOnly.includes('forge-mini'),'Forge Mini local authoring tree excluded from production');
+for(const excluded of ['tools/development-mcp','js/development-npc.js'])assert.ok(localOnly.includes(excluded),excluded+' local development path excluded from production');
+console.log('PASS bounded production/staging/deliberate preview allowlist, nested wildcard deny, existing Sentry stamp, local authoring exclusion and non-deploying Actions');
