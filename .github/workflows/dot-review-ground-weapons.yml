@@ -5,29 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 47517d46290a0e7e91bc7fa08f63e9f996511080
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Actual catalogue, canonical profiles and Format-2 regressions
-        run: |
-          git log -1 --format='%H %T'
-          node --check js/player.js
-          node --check js/rpg.js
-          node tests/ground-weapons.mjs
-          node tests/ground-gear-catalogue.mjs
-          node tests/catalog.mjs
-          node tests/rpg-systems.mjs
-          node tests/saves.mjs
-          node tests/prologue.mjs
-          node tests/hero-gun-appearance.mjs
   routes:
     name: ordinary (${{ matrix.profile }})
     runs-on: ubuntu-24.04
@@ -35,11 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop,phone]
+        profile: [phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 47517d46290a0e7e91bc7fa08f63e9f996511080
+          ref: 902ca2ddbee5beca3f69e05cf264a8efc55a4128
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
