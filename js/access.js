@@ -1,4 +1,5 @@
 // Pure faction/story access shared by facilities and future fleet offers.
+import { allPlanets, allOrbits, orbitJump, surfaceFor } from './universe.js';
 const own = (o, id) => o && Object.hasOwn(o, id) ? o[id] : undefined;
 const allowed = () => ({ ok: true, why: '' });
 const denied = why => ({ ok: false, why });
@@ -41,7 +42,25 @@ export const WORLD_ACCESS_TARGETS = Object.freeze([
   Object.freeze({key:SPINDLE_ACCESS_KEY,kind:'feature',label:'Spindle passenger cabin'}),
 ]);
 const worldModes = new Set(WORLD_ACCESS_MODES.map(row=>row.id));
-const worldTargets = new Map(WORLD_ACCESS_TARGETS.map(row=>[row.key,row]));
+// Planet rows are derived from the active registry, not a second catalogue.
+// Only actual remote-entry consumers have overrides. Do not list dormant,
+// unreachable or ambiguous descriptors from the authoring manifest.
+const validPlanetId=id=>typeof id==='string'&&/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)&&id.length<=80;
+function planetTargetRows() {
+  const planets=[...allPlanets()],orbits=[...allOrbits()],counts=new Map();
+  for(const p of planets) counts.set(p.id,(counts.get(p.id)||0)+1);
+  return planets.flatMap(p=>{
+    if(!validPlanetId(p.id)||counts.get(p.id)!==1||!orbits.some(o=>orbitJump(o.zone,p))) return [];
+    return [Object.freeze({key:'planet:'+p.id,kind:'planet',label:p.name+' orbital arrival'})];
+  });
+}
+export function worldAccessTargets() { return [...WORLD_ACCESS_TARGETS,...planetTargetRows()]; }
+const worldTarget=key=>worldAccessTargets().find(row=>row.key===key);
+export function planetWorldAccessKey(planet) {
+  if (!planet || surfaceFor(planet.zone)!==planet || !validPlanetId(planet.id)) return null;
+  const key='planet:'+planet.id;
+  return worldTarget(key)?key:null;
+}
 const overrideValues = new Set(['locked','unlocked']);
 
 // Settings preference only, entirely independent of campaign/save state.
@@ -51,7 +70,7 @@ export function worldAccessPreference(value) {
   const stored = own(value,'overrides');
   const overrides = {};
   if (stored && typeof stored==='object' && !Array.isArray(stored)) {
-    for(const {key} of WORLD_ACCESS_TARGETS) {
+    for(const {key} of worldAccessTargets()) {
       const selected=own(stored,key);
       if(overrideValues.has(selected)) overrides[key]=selected;
     }
@@ -69,14 +88,14 @@ export function setWorldAccessMode(value,mode) {
 // Store choices across mode switches, but only Developer Override applies them.
 export function setWorldAccessOverride(value,key,choice) {
   const config=worldAccessPreference(value);
-  if(!worldTargets.has(key)) return config;
+  if(!worldTarget(key)) return config;
   if(choice===null) delete config.overrides[key];
   else if(overrideValues.has(choice)) config.overrides[key]=choice;
   return config;
 }
 
 export function worldAccessDecision(value,key,gate={}) {
-  const target=worldTargets.get(key);
+  const target=worldTarget(key);
   if(!gate||typeof gate!=='object') return denied('Access conditions unavailable.');
   if(!target) return denied('Access target unavailable.');
   // An override can never bypass actual caller-supplied technical eligibility.
@@ -92,4 +111,17 @@ export function worldAccessDecision(value,key,gate={}) {
   if(config.mode==='developer-override' && config.overrides[key]==='locked')
     return denied(target.label+' is locked in World Access.');
   return allowed();
+}
+
+// Remote orbit entry only. Local descent/departure, saved checkpoint recovery
+// and existing travel mechanics are deliberately not reclassified as entry.
+// The one isolated historical training route remains governed by the existing
+// prologue chart authorization, never ordinary development-mode preferences.
+export function planetEntryDecision(value,from,planet,{historical=false,historicalStage=null}={}) {
+  const key=planetWorldAccessKey(planet), valid=!!key&&!!orbitJump(from,planet);
+  if (!valid) return denied('Destination is not a registered interplanetary route.');
+  if(historical) return historicalStage==='chart'&&planet.zone==='kharuun'?allowed():denied('This historical flight has a specific destination.');
+  // No new authored prerequisites: opt-in Campaign mode must not invent
+  // progression requirements for existing planets during development.
+  return worldAccessDecision(value,key,{technical:true,progression:true});
 }

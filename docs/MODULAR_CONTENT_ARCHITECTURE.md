@@ -36,7 +36,7 @@ A content module is JSON:
 - Kinds and allowed parents are in `CONTENT_KINDS`: era, campaign, act, chapter, mission; planet, orbit, station, site, district, building, floor, room; npc, wardrobe; faction, rank; ship, vehicle, weapon, item, merchant; encounter, dialogue, cinematic, event.
 - `requires` is the dependency graph (cycles and missing refs are errors). `parent` is placement. `order` is development or display order. Era `data.start/end` is chronology. `gate` is player progression. The three stay independent, so an era can be developed out of order and played without its predecessors.
 - `status` uses the expansion states (`concept` … `released`, `disabled`). Authors disable content with `status: "disabled"`; everything under it and everything that requires it is off too.
-- `binding` points a record at the engine code that runs it today, so ids stay stable while content moves from code to data.
+- `binding` records source evidence for stable content identity as code migrates to data. Base modules use their generator-defined source registrations; recovered literal-reference or generated-inventory-member evidence is historical source-observed membership, not proof of a current live declaration or activation. Pending entries are not registrations.
 
 `validateContent(modules)` returns `{ ok, errors }` with every problem as a readable string. `createContentRegistry(modules, ownerConfig)` throws on errors and otherwise answers `get`, `list(kind)`, `children(ref)` (owner order, then `order`, then declaration), `ancestors`, `dependents`, `enabled(ref)`, `access(ref, progress)` and `bindings()`.
 

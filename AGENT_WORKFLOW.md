@@ -94,7 +94,7 @@ This policy is permanent and applies equally to every AI agent, coordinator, aut
 - Continue independent, authorized, productive work while checks run.
 - Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
 - Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
-- Resolve documentation-only conflicts before runtime conflicts.
+- Route routine documentation-only conflicts to the integration lead. Do not hold otherwise verified implementation solely for shared status/evidence text; preserve all evidence, reconcile it under the documentation synchronization policy and keep every applicable technical gate.
 - Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
 - Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
 - End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
@@ -128,7 +128,7 @@ A session record carries working context between agents and resumed sessions. It
 - **Contents.** Current branch and starting commit; objective; file ownership (who holds which files, per "Ownership"); acceptance criteria; progress; verification evidence (commands and results, or a pointer to `QA_REPORT.md`); blockers. Facts and pointers only, not copies of other documents.
 - **Updates.** At meaningful milestones, before context compaction when practical, and at session completion. Each time, reconcile it with the actual Git state (`git status`, `git log`, branch and `HEAD` against `origin`) and the latest test results. Where they differ, Git and the test output win: correct the record.
 - **Handover.** Brief agents from it (item 2 of "The brief") and resume from it, after checking it against Git, so finished investigations are not repeated.
-- **Authority.** Source code is authoritative for implementation, `QA_REPORT.md` for test evidence, `HANDOFF.md` for development status and `ROADMAP.md` for planned work. Before a session ends, move lasting facts into the one document that owns them, and do not duplicate them elsewhere.
+- **Authority.** Source code is authoritative for implementation, `QA_REPORT.md` for test evidence, `HANDOFF.md` for development status and `ROADMAP.md` for planned work. Workers report exact evidence, affected documents and handoff in their PR; the integration lead reconciles authoritative records under the shared Documentation synchronization rules in AGENTS.md and CLAUDE.md. Do not duplicate facts or create a separate release hold for routine status edits.
 - **No automatic sync.** Never assume an artifact synchronizes with GitHub or with other sessions. Another session sees only what was pushed or what it is handed. (This record is unrelated to the claude.ai game copy in `CLAUDE.md`, "Publishing".)
 
 

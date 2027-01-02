@@ -6,7 +6,7 @@ import {merchant,registerMerchant} from './merchants.js';
 import {openCommerceInterior,commerceInteriorView} from './interiors.js';
 import {ui} from './ui.js';
 import {missions} from './missions.js';
-import {NIGHT_BUNK_PRICE,offerNightBunkRest,makeKeysCutPortal,makeSteamWashPortal} from './halden-services.js';
+import {NIGHT_BUNK_PRICE,offerApparelAlteration,offerCellCharge,offerNightBunkRest,makeKeysCutPortal,makeSteamWashPortal} from './halden-services.js';
 export {NIGHT_BUNK_PRICE};
 import {METROPOLITAN_PORTALS} from './metropolitan-plan.js';
 export const PORTAL_SHOP='s_halden_grease_gasket';
@@ -17,8 +17,8 @@ const profiles={
   'RIVET ROW':['Rivet Row','salvage','cobb',['scrap','circuit','ore','dock_resin','repair_kit'],['material','salvage','utility','component'],'Sorted hardware, usable scrap and ordinary maintenance supplies.'],
   'SECOND-HAND HELMS':['Second-Hand Helms','boutique','pim',['dust_goggles','pilot_visor','work_coat','weave_fibre','work_boots'],['apparel','material','utility'],'Travel gear cleaned and inspected before resale.'],
   'BRASS KETTLE':['Brass Kettle','food','brisk',['culvert_tea','bitterleaf','night_coffee','compass_pie','steam_bun'],['food','drink'],'Fresh tea and hot food, ready to take away.'],
-  'STITCH & PATCH':['Stitch & Patch','boutique','pim',['weave_fibre','duster','work_coat','soft_soles','runner_coat'],['apparel','material','utility'],'Workwear and fabric for your own repairs. Clothing alterations are not available here yet.'],
-  'CELLS CHARGED':['Cells Charged','general','cobb',['shield_cell','boost_charge','circuit','repair_kit','dock_resin'],['utility','component','material'],'Ready-to-use supplies for sale; this counter does not recharge your own cells.'],
+  'STITCH & PATCH':['Stitch & Patch','boutique','pim',['weave_fibre','duster','work_coat','soft_soles','runner_coat'],['apparel','material','utility'],'Workwear and fabric for sale. Bring your worn coat or boots for a quality alteration.'],
+  'CELLS CHARGED':['Cells Charged','general','cobb',['shield_cell','boost_charge','circuit','repair_kit','dock_resin'],['utility','component','material'],'Ready-to-use supplies for sale, or charge a new shield cell with your own lumen and coolant.'],
   'HULL SEALANT':['Hull Sealant','salvage','cobb',['dock_resin','repair_kit','scrap','weave_fibre','circuit'],['material','salvage','utility','component'],'Sealant and maintenance supplies to take with you.'],
   'LANTERN OIL':['Lantern Oil','general','marsh',['bitterleaf','boost_charge','circuit','weave_fibre','repair_kit'],['utility','material','component','drink'],'Travel and lamp-maintenance supplies.'],
   'SALTROOT BY THE CRATE':['Saltroot by the Crate','food','brisk',['saltroot_stew','sunfruit','steam_bun','compass_pie','culvert_tea'],['food','drink'],'Provision parcels for crews and residents.'],
@@ -67,6 +67,8 @@ export function initPortalPrototype(open,choose=o=>ui.choose(o)){
         if(!counter||commerceInteriorView()!==rm||!near(counter.pos,counter.r))return;
         choose({name:keeper,sub:name,text:original?'These are inspected parts from the local dock shops. If you have usable scrap, I can take that as well.':greeting,opts:[
           {t:'Browse wares',f:()=>{if(commerceInteriorView()===rm&&near(counter.pos,counter.r))open(m.id);}},
+          ...(site.label==='CELLS CHARGED'?[{t:'Cell charging service',f:()=>offerCellCharge(keeper,name,()=>commerceInteriorView()===rm&&near(counter.pos,counter.r)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1),choose,m.mul)}]:[]),
+          ...(site.label==='STITCH & PATCH'?[{t:'Coat and boots alterations',f:()=>offerApparelAlteration(keeper,name,()=>commerceInteriorView()===rm&&near(counter.pos,counter.r)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1),choose)}]:[]),
           {t:'Goodbye'}
         ]});
       });
