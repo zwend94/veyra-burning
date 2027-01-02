@@ -70,11 +70,11 @@ console.log('squadron ok: >400 records, high serials, bounded stored roster, For
 
 // Actual linked fleet lifecycle via existing native engine rig. The synthetic
 // operation is fixture-local; no new release content or gameplay state is registered.
-const {rig,done,G,C,theatres}=await import('./fleet-rig.mjs');
+const {rig,done,G,C,V3,theatres}=await import('./fleet-rig.mjs');
 const {imp}=await import('./node-dom.mjs');
 const {registerPlanet}=await imp('universe.js');
 const {registerMilitaryOperation,startMilitaryOperation}=await imp('military-operations.js');
-registerPlanet({zone:'squadron-proof',orbit:'space'});
+registerPlanet({zone:'squadron-proof',orbit:'space',center:V3(1e8,0,0),entryRadius:1});
 const op='squadron-proof:linked', linkedId='squadron-proof-line';
 const forces={capital:5,escort:9,fighter:36,infantry:0,armor:0};
 registerMilitaryOperation({id:op,surface:'squadron-proof',sides:[{faction:'kindling',forces},{faction:'dominion',forces:{...forces}}],objectives:[{id:'line',theater:'orbit',effect:'fleet-line',owner:'dominion'}]});
