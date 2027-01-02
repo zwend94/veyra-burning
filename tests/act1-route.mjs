@@ -268,6 +268,51 @@ check('Apprentice remains local and enters an actual second stance before reacto
   first.hull=50;M.update(.1);assert.equal(first.act1Phase,2);assert.equal(first.duel.dmg,.7);assert.match(M.objective().sub,/Second stance/);
   first.alive=false;M.update(.1);assert.equal(G.flags.act1.apprentice,1);assert.match(M.objective().text,/Plant the charge/);assert.equal(G.story,6);
 });
+check('Original Meridian charge, escape, battle and core pay once and report an orbital passage, not a final planet victory',()=>{
+  const originalCapital=api.capital, originalSpawn=api.spawnShips, originalRadio=api.radio, originalVehicle=api.vehicle, originalVeh=G.veh;
+  const calls=[], ships=[], lines=[], core={type:'core',name:'Reactor core',pos:site('meridian').pos.clone(),alive:true};
+  let destroyed=0;
+  const hull={alive:true,subs:[core],pos:site('meridian').pos,setShield:noop,destroy(){this.alive=false;destroyed++;}};
+  api.capital=id=>id==='meridian'?hull:null;
+  api.spawnShips=(type,faction,n,at,o={})=>{calls.push([type,faction,n]);const made=Array.from({length:n},()=>({kind:'ship',type,faction,zone:G.zone,alive:true,pos:at.clone(),name:o.name||type}));ships.push(...made);return made;};
+  api.radio=(who,line)=>lines.push([who,line]);api.vehicle=()=>G.veh;
+  const pages=()=>{const seen=[];for(let i=0;pending&&i<12;i++){const d=pending;pending=null;seen.push(d.text);assert.ok(d.opts[0]);d.opts[0].f?.();}return seen.join(' ');};
+  try{
+    // Original generator/dock checkpoint is tested above; here take up its
+    // actual reactor checkpoint and leave every original remaining step intact.
+    reset(6,{gensOpen:true,gensDead:true},2,true);G.zone='space';G.mode='foot';G.joined=true;here='meridian';me.copy(marker().pos);
+    assert.equal(M.chapter(6),'Belly of the Beast');assert.equal(M.chapter(7),'Meridian Falls');
+    M.update(.1);assert.equal(foes.filter(e=>e.alive).length,10);assert.ok(foes.every(e=>e.faction==='dominion'));M.update(.1);assert.match(M.objective().text,/Plant the charge/);
+    const m=marker();assert.equal(m.label,'Plant charge');assert.equal(m.pos.z,site('reactor').pos.z+7.5,'legacy fallback lies outside the pedestal');
+    const model=buildCapital('dreadnought'), [x,y,z]=model.dock.spots.reactorCharge, [rx,ry,rz]=model.dock.spots.reactor;
+    assert.equal(y,ry);assert.equal(x,rx);assert.equal(z-rz,7.5);
+    assert.ok(!model.boxes.some(b=>x+.5>b.x0&&x-.5<b.x1&&y+.1<b.y1&&y+2>b.y0&&z+.5>b.z0&&z-.5<b.z1),'authored charge position must fit the player on the actual deck');
+    act('Plant charge');M.update(.1);assert.match(M.objective().text,/2500 m/);assert.equal(G.credits,0);assert.ok(!G.flags.breached);
+    G.mode='fly';G.veh={pos:me,vel:V3()};here=null;
+    me.copy(site('meridian').pos).add(V3(0,0,2499));M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,0);
+    me.copy(site('meridian').pos).add(V3(0,0,2500));M.update(.1);assert.equal(G.story,7);assert.equal(G.credits,2500);assert.equal(G.flags.breached,true);
+    assert.ok(lines.some(([who,line])=>who==='Varro'&&/core is exposed/.test(line)&&/relief crews/.test(line)));
+    reload();assert.equal(G.story,7);assert.equal(G.credits,2500);assert.equal(G.flags.breached,true);
+    G.mode='foot';G.veh=null;here='patience';M.talkTo('varro');
+    const brief=pages();assert.match(brief,/Deke has the Finch crews/);assert.match(brief,/cannot decide the whole city’s future/);
+    M.update(.1);assert.match(M.objective().text,/Dominion screen/);assert.ok(!G.flags.won);
+    G.mode='fly';G.veh={pos:me,vel:V3()};here=null;me.copy(marker().pos);M.update(.1);
+    assert.deepEqual(calls,[['finch','kindling',8],['lancet','dominion',8],['halberd','dominion',3]]);
+    assert.ok(lines.some(([who,line])=>who==='Deke'&&/Finch crews/.test(line)));
+    const enemies=ships.filter(s=>s.faction==='dominion');enemies.slice(0,-1).forEach(e=>e.alive=false);M.update(.1);assert.match(M.objective().text,/Dominion screen/);
+    enemies.at(-1).alive=false;M.update(.1);assert.match(M.objective().text,/exposed reactor core/);assert.deepEqual(calls.at(-1),['finch','kindling',4]);
+    M.update(.1);assert.match(M.objective().text,/exposed reactor core/);assert.equal(destroyed,0);assert.equal(G.credits,2500);
+    core.alive=false;M.update(.1);assert.equal(destroyed,1);assert.match(M.objective().text,/Return to Varro/);assert.equal(G.story,7);assert.ok(!G.flags.won);
+    G.mode='foot';G.veh=null;here='patience';M.talkTo('varro');const report=pages();assert.match(report,/opened a passage through Veyra’s orbit/);assert.match(report,/Not a proclamation that every district is free/);
+    M.update(.1);assert.equal(G.story,8);assert.equal(G.credits,12500);assert.equal(G.flags.won,true);
+    assert.equal(pending?.name,'The Meridian Passage');assert.equal(pending?.sub,'An opening, not the end');assert.match(pending?.text||'',/institutions that had governed the city had not vanished/);
+    assert.ok(pending?.opts.some(o=>o.t==='Keep flying'));talk();reload();assert.equal(G.story,8);assert.equal(G.credits,12500);assert.equal(G.flags.won,true);assert.equal(destroyed,1);
+    assert.ok(ships.every(s=>!s.alive),'existing scene bag released all battle actors');
+  }finally{
+    api.capital=originalCapital;api.spawnShips=originalSpawn;api.radio=originalRadio;
+    if(originalVehicle===undefined)delete api.vehicle;else api.vehicle=originalVehicle;G.veh=originalVeh;
+  }
+});
 check('Malek cinematic cancel cannot advance; skip still requires a consequential decision; legacy finale remains',()=>{
   reset(7,{act1:{route:1,evidence:'sealed'},hush:1,blade:1},0,true);G.zone='space';here='patience';
   M.talkTo('varro');talk();M.update(.1);assert.match(M.objective().text,/Dominion transmission/);
@@ -279,6 +324,7 @@ check('Malek cinematic cancel cannot advance; skip still requires a consequentia
   reset(7,{act1:{route:1,malek:'question',malekEncounter:1,evidence:'sealed'},hush:1,blade:1},3,true);G.zone='space';here='patience';
   M.talkTo('varro');talk();M.update(.1);assert.match(M.objective().text,/invitation/);M.talkTo('varro');assert.match(pending.text,/audit/);talk();M.update(.1);
   assert.equal(G.story,8);assert.equal(G.flags.act1.aftermath,1);assert.equal(G.credits,10000);
+  assert.equal(G.flags.won,true);assert.equal(pending?.name,'The Meridian Passage');assert.match(pending?.text||'',/rest of Veyra’s story is still ahead/);
 });
 const {mountMalek,malekFilm}=await import('../js/act1-projection.js');const {THREE}=await import('../js/core.js');const {cinematicDefinition}=await import('../js/campaign-cinematics.js');
 check('Malek’s original scene mounts a single isolated actor, accepts a cinematic definition and releases owned resources',()=>{const root=new THREE.Group(),at=V3(15,20,45),p=mountMalek(at,root);assert.equal(root.children.length,1);assert.equal(p.rig.userData.bladeForm,'bolster');assert.equal(p.rig.userData.look.hair,0xc7c4c6);assert.ok(cinematicDefinition(malekFilm(at)).beats.every(b=>b.camera));let disposed=0;p.rig.userData.j.blade.traverse(x=>{if(x.userData?.ownedBladeTrail)x.geometry.addEventListener('dispose',()=>disposed++);});p.update(.016);p.remove();p.remove();assert.equal(root.children.length,0);assert.equal(disposed,1);});

@@ -194,6 +194,10 @@ Capital hull exterior lighting: added running lights to all eleven planned hulls
 
 **Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
 
+## Stage 7 original Meridian passage (#732)
+
+Original chapters7/8, ten defenders/four generators, existing charge/escape/core, fleet combat, rewards/checkpoints and saves remain; regional orbital/relief opportunity only, no planet-wide liberation. Actual original charge handle inside pedestal corrected to reachable authored deck spot, four-unit interaction/geometry unchanged. Native and both actual desktop/touch ch7 corrected and ch8 prior identical unaffected scope pass. [QA](QA_REPORT.md#stage-7-meridian-passage-732--2027-01-02); current mandatory/full natural/hardware separate.
+
 ## Halden freight lift relocation, PR #592
 
 Workshop-side endpoint and boarding guard; actual touch path out and back passes, native lifts/maps/saves pass. Owner explicitly authorized Dot to complete integration. Fresh exact CI and production smoke required. See QA_REPORT.md for evidence.
