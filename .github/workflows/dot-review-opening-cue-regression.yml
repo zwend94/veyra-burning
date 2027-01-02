@@ -1,0 +1,27 @@
+name: Review only - Opening cue prerequisite
+on:
+  push:
+    branches: [dot/review-opening-cue-regression]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0489617302a130cac98cee7bb8ab6f059a34a7f8
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact scope and affected native checks
+        run: |
+          git log -1 --format='%H %T'
+          git diff --stat HEAD^ HEAD
+          node tests/mission-cues.mjs
+          node tests/mission-cinematic-integration.mjs
+          node tests/convergence.mjs
+          node tests/onboarding.mjs
