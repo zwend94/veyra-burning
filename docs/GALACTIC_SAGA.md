@@ -2,7 +2,7 @@
 
 The saga that joins the roadmap's campaigns into one story: its chronology, its cast, how each book is built, and what happens to the content that was here before. This is the one authoritative galactic chronology and narrative conversion register. Machine-readable parts: [`js/saga-books.js`](../js/saga-books.js) (books, chapters, decisions) and [`docs/data/saga-register.json`](data/saga-register.json) (disposition of all 112 existing missions and placement of all 273 catalogue campaigns). `tests/saga.mjs` checks both.
 
-**Authority.** Owner directive of 31 Dec 2026: replace the disconnected narrative with one cohesive, playable saga modelled on the campaign structures named in the galactic roadmap, starting with the Convergence. It supersedes the "planned-dormant" status of the sixteen catalogue campaigns used below, for play on **existing worlds only**. The fifty proposed worlds and the expansion regions stay inactive.
+**Current authority.** The [January 1 owner directive](OWNER_SUPERSESSION_2027-01-01.md) sets Liberation of Veyra as the opening campaign and The Convergence as a separate later campaign. The December 31 saga order beginning with The Convergence is historical source/compatibility numbering; preserve all existing saved IDs, original characters, stories and releases while adapting chronology through modular content. Only released existing-world material is available; dormant worlds remain inactive. In default Open World, order is guidance, not a mandatory lock.
 
 ## The spine
 
@@ -242,7 +242,7 @@ The 112 existing missions each inherit a role and chronology from their track in
 |---|---|---|
 | The Uncounted Run (prologue) | Retain | Before Y0: the pilot's memory |
 | Veyra Act I | Retain | Y0, beside the Convergence |
-| **The Convergence** | **Rewrite** | Y0: Book I |
+| **The Convergence** | **Rewrite; separate later campaign** | Historical compatibility Y0: Book I (not opening order) |
 | Veyra Acts II and III, the Hush calling | Retain | Y0 on, independent |
 | City Beneath | Retain | Y0 on; *Shift of Borrowed Names* is read beside it |
 | Kharuun, Elyndra, Chandra, Habes campaigns, the Habes court | Retain | Y0 on, independent. Kharuun's combined-arms work belongs to its own open pull requests |

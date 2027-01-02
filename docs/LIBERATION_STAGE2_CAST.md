@@ -2,6 +2,8 @@
 
 Source snapshot: `029cfc6192da47d9b4adafac944b79ca12e402d0`. This is a source-reviewed design handoff, not a playable or rendered acceptance claim. Jan 1 owner supersession governs campaign order: a Veyra-centered original squadron/liberation campaign precedes The Convergence; existing local campaign access and stable IDs remain intact. Preserve the existing historical prologue, its revelation boundaries, and ordinary saves. Stage 4 determines the actual route and scene order; no scene below is an activation gate.
 
+Related evidence: [Stage 2 source recovery register](data/liberation-recovery-register-2027-01-01.json), [distributed NPC/job/commerce inventory](data/liberation-recovery-distributed-2027-01-01.json), [owner policy](OWNER_SUPERSESSION_2027-01-01.md), and [documentation index](DOCUMENTATION_INDEX.md).
+
 ## First-slice cast
 
 | Stable actor / location | Shipped identity, voice and relationship | Existing visual identity and reuse | Proposed original Liberation contribution (not implemented) |
