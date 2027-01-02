@@ -55,7 +55,7 @@ jobs:
           fi
       - run: |
           git log -1 --format='%H %T'
-          node tests/chandra-gfx.cjs ${{ matrix.source }} ${{ matrix.profile }} 'only=^seven-tram-hall
+          node tests/chandra-gfx.cjs ${{ matrix.source }} ${{ matrix.profile }} 'only=^seven-tram-hall$'
           git diff --exit-code -- tests/baseline.json
       - name: Existing ordinary travel/dock/service route
         if: matrix.source == 'candidate'
@@ -69,20 +69,5 @@ jobs:
             tests/shots/chandra-gfx-*-seven-tram-hall.png
             tests/shots/chandra-gfx-*.json
             tests/shots/seven-tram-*.png
-          retention-days: 7
-          if-no-files-found: ignore
-
-          git diff --exit-code -- tests/baseline.json
-      - name: Existing ordinary travel/dock/service route
-        if: matrix.source == 'candidate'
-        run: |
-          if [ "${{ matrix.profile }}" = phone ]; then node tests/habes-orbit-touch.cjs; else node tests/habes-orbit-browser.cjs; fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: art-${{ matrix.profile }}-${{ matrix.source }}
-          path: |
-            tests/shots/habes-evidence-*/**
-            tests/shots/habes-*.png
           retention-days: 7
           if-no-files-found: ignore
