@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 79409df9b85f617f9d751638d166e59ca223ff80
+          ref: 69455e2867751d2845f99896f3744d3fb45b3727
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
