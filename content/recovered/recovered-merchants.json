@@ -1,0 +1,1446 @@
+{
+ "format": 1,
+ "id": "recovered-merchants",
+ "version": "1.0.0",
+ "title": "Merchants from the distributed recovery inventory",
+ "generated": "tools/content/import-recovered.mjs from 029cfc6 inventory",
+ "records": [
+  {
+   "kind": "merchant",
+   "id": "s-zenith-provisions",
+   "name": "Arrival Provisions",
+   "binding": {
+    "source": "js/playtest-funding.js",
+    "key": "s_zenith_provisions"
+   },
+   "data": {
+    "keeper": "Arrival steward",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-outfitter",
+   "name": "Gallery Outfitters",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_zenith_outfitter"
+   },
+   "data": {
+    "keeper": "Outfitter",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-salvage",
+   "name": "Tether Salvage Exchange",
+   "binding": {
+    "source": "js/zenith.js",
+    "key": "s_zenith_salvage"
+   },
+   "data": {
+    "keeper": "Salvage clerk",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-atelier",
+   "name": "Violet Atelier",
+   "binding": {
+    "source": "js/zenith.js",
+    "key": "s_zenith_atelier"
+   },
+   "data": {
+    "keeper": "Atelier attendant",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-dining",
+   "name": "Horizon Table",
+   "binding": {
+    "source": "js/zenith.js",
+    "key": "s_zenith_dining"
+   },
+   "data": {
+    "keeper": "Dining host",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-copper-pantry",
+   "name": "Undercurrent Provisions",
+   "binding": {
+    "source": "js/zenith-pavilions.js",
+    "key": "s_zenith_copper_pantry"
+   },
+   "data": {
+    "keeper": "Copper market steward",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-copper-works",
+   "name": "Copperworks Fabrication",
+   "binding": {
+    "source": "js/zenith-pavilions.js",
+    "key": "s_zenith_copper_works"
+   },
+   "data": {
+    "keeper": "Copperworks fabricator",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-zenith-jade-salon",
+   "name": "Jade Salon",
+   "binding": {
+    "source": "js/zenith-pavilions.js",
+    "key": "s_zenith_jade_salon"
+   },
+   "data": {
+    "keeper": "Jade salon stylist",
+    "world": "veyra",
+    "zone": "space",
+    "place": "zenith"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-exchange-provisions",
+   "name": "Exchange Provisions",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_exchange_provisions"
+   },
+   "data": {
+    "keeper": "Meri Voss",
+    "world": "veyra",
+    "zone": "city",
+    "place": "anchorage"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-glassway-provisions",
+   "name": "Glassway Provisions",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_glassway_provisions"
+   },
+   "parent": "district:glass",
+   "data": {
+    "keeper": "Glassway counter",
+    "world": "veyra",
+    "zone": "city",
+    "place": "glass"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-still-table",
+   "name": "The Still Table",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_still_table"
+   },
+   "data": {
+    "keeper": "Host Oren",
+    "world": "veyra",
+    "zone": "city",
+    "place": "legation"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-envoy-tailor",
+   "name": "Envoy Tailoring",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_envoy_tailor"
+   },
+   "data": {
+    "keeper": "Tailor Ysolt",
+    "world": "veyra",
+    "zone": "city",
+    "place": "legation"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-nine-bells",
+   "name": "Nine Bells Tea",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_nine_bells"
+   },
+   "data": {
+    "keeper": "Nine Bells counter",
+    "world": "veyra",
+    "zone": "city",
+    "place": "legation"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-count-kiosk",
+   "name": "Count Kiosk",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_count_kiosk"
+   },
+   "data": {
+    "keeper": "Kiosk clerk",
+    "world": "veyra",
+    "zone": "city",
+    "place": "concord"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-lamp-stall",
+   "name": "Lamp Stall",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_lamp_stall"
+   },
+   "data": {
+    "keeper": "Lamp seller",
+    "world": "veyra",
+    "zone": "city",
+    "place": "tacet"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "odessa",
+   "name": "Odessa's Repair Bay",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "odessa"
+   },
+   "parent": "district:halden",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "halden"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "brannik",
+   "name": "The Broken Compass",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "brannik"
+   },
+   "parent": "district:halden",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "halden"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "quill",
+   "name": "Quill Arms",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "quill"
+   },
+   "parent": "district:halden",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "halden"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "sable",
+   "name": "Sable Clinic",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "sable"
+   },
+   "parent": "district:halden",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "halden"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-halden",
+   "name": "Croy's Corner Store",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_halden"
+   },
+   "parent": "district:halden",
+   "data": {
+    "keeper": "Hanne Croy",
+    "world": "veyra",
+    "zone": "city",
+    "place": "halden"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "ngozi",
+   "name": "Ngozi Trading Co",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "ngozi"
+   },
+   "parent": "district:glass",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "glass"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "pim",
+   "name": "Pim's Noodles",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "pim"
+   },
+   "parent": "district:glass",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "glass"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "cassius",
+   "name": "Cassius Motors",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "cassius"
+   },
+   "parent": "district:glass",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "glass"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-boutique",
+   "name": "The Gilt Hanger",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_boutique"
+   },
+   "parent": "district:glass",
+   "data": {
+    "keeper": "Sefa Marrow",
+    "world": "veyra",
+    "zone": "city",
+    "place": "glass"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "marsh",
+   "name": "The Glasshouse",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "marsh"
+   },
+   "parent": "district:canopy",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "canopy"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-canopy",
+   "name": "Terrace Provisions",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_canopy"
+   },
+   "parent": "district:canopy",
+   "data": {
+    "keeper": "Ilo Fenwright",
+    "world": "veyra",
+    "zone": "city",
+    "place": "canopy"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "grist",
+   "name": "Grist's Scrap",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "grist"
+   },
+   "parent": "district:sump",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "sump"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "moth",
+   "name": "Moth's Exchange",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "moth"
+   },
+   "parent": "district:sump",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "sump"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-sump",
+   "name": "Penny's Barrow",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_sump"
+   },
+   "parent": "district:sump",
+   "data": {
+    "keeper": "Rook Penny",
+    "world": "veyra",
+    "zone": "city",
+    "place": "sump"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "brine",
+   "name": "The Choir's Table",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "brine"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "sumpward"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "pellam",
+   "name": "Pellam's Tea and Lamps",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "pellam"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "cross"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "tibbet",
+   "name": "The Brass Hand Back Table",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "tibbet"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "stillwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "vessa",
+   "name": "Dredge Stores",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "vessa"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "silt"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "sprat",
+   "name": "Sprat's Sorting Tin",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "sprat"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "silt"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "lusk",
+   "name": "Lusk's Counter",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "lusk"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "deeps"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "mabry",
+   "name": "Mabry's Stall",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "mabry"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "footings"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "cobb",
+   "name": "Cobb's Spares",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "cobb"
+   },
+   "parent": "district:keelside",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "keelside"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "brisk",
+   "name": "Brisk's Soup Deck",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "brisk"
+   },
+   "parent": "district:keelside",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "keelside"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-workshop",
+   "name": "Tapping Floor Workshop",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_workshop"
+   },
+   "data": {
+    "keeper": "Tamber Oss",
+    "world": "veyra",
+    "zone": "city",
+    "place": "foundry"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-chandler",
+   "name": "Berth Seven Chandlery",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_chandler"
+   },
+   "data": {
+    "keeper": "Bosun Reddy",
+    "world": "veyra",
+    "zone": "city",
+    "place": "anchorage"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-pier",
+   "name": "Lulu's Sweet Booth",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_pier"
+   },
+   "data": {
+    "keeper": "Lulu Vantry",
+    "world": "veyra",
+    "zone": "city",
+    "place": "pier"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "wenna",
+   "name": "Long Library Desk",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "wenna"
+   },
+   "parent": "district:collegium",
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "collegium"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-ward",
+   "name": "Visitors' Commissary",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_ward"
+   },
+   "parent": "district:ward",
+   "data": {
+    "keeper": "Clerk Mossop",
+    "world": "veyra",
+    "zone": "city",
+    "place": "ward"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-court",
+   "name": "Carraway and Daughters",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_court"
+   },
+   "parent": "district:court",
+   "data": {
+    "keeper": "Ysolde Carraway",
+    "world": "veyra",
+    "zone": "city",
+    "place": "court"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-hollow",
+   "name": "The Offering Bowl",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_hollow"
+   },
+   "data": {
+    "keeper": "The Bowl Keeper",
+    "world": "veyra",
+    "zone": "city",
+    "place": "hollow"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "orlo",
+   "name": "Orlo's Barge",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "orlo"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "drift"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "vane",
+   "name": "Tether Pad Stores",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "vane"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "tether"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "kettle",
+   "name": "Skein Rig Stores",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "kettle"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "city",
+    "place": "skein"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "s-earshot",
+   "name": "Static Joss",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "s_earshot"
+   },
+   "data": {
+    "keeper": "Joss",
+    "world": "veyra",
+    "zone": "city",
+    "place": "earshot"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "trader",
+   "name": "Cinder Dock Exchange",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "trader"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "space",
+    "place": "cinder"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "bar",
+   "name": "Sallow's Bar",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "bar"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "space",
+    "place": "cinder"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "hob",
+   "name": "Dockmaster's Locker",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "hob"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "space",
+    "place": "cinder"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "capital-stores",
+   "name": "Ship's Stores",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "capital_stores"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "space",
+    "place": "owned-capital-berth"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "quartermaster",
+   "name": "Long Patience Stores",
+   "binding": {
+    "source": "js/merchants.js",
+    "key": "quartermaster"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "space",
+    "place": "patience"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "crown-ledger-supply",
+   "name": "Crown Ledger Chandlery",
+   "binding": {
+    "source": "js/veyra-orbital-expansion.js",
+    "key": "crown-ledger-supply"
+   },
+   "data": {
+    "world": "veyra",
+    "zone": "space",
+    "place": "crown-ledger"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "glass-supply",
+   "name": "Glass Expanse Supply",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "glass_supply"
+   },
+   "parent": "district:glass",
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "glass"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "redscar-supply",
+   "name": "Redscar Canyon Supply",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "redscar_supply"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "redscar"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "irongrave-supply",
+   "name": "Irongrave Supply",
+   "binding": {
+    "source": "js/khact45.js",
+    "key": "irongrave_supply"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "irongrave"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "nim",
+   "name": "Tarry's Counter",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "nim"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "ashwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "reach-market",
+   "name": "The Wind Ledger",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "reach_market"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "reach"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "sera",
+   "name": "Quillon & Daughters",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "sera"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "wells"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "ashwater-ladle",
+   "name": "The Last Ladle",
+   "binding": {
+    "source": "js/khashwater.js",
+    "key": "ashwater_ladle"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "ashwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "ashwater-clinic",
+   "name": "Ashwater Clinic",
+   "binding": {
+    "source": "js/khashwater.js",
+    "key": "ashwater_clinic"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "ashwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "ashwater-goods",
+   "name": "Ashwater Dry Goods",
+   "binding": {
+    "source": "js/khashwater.js",
+    "key": "ashwater_goods"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "ashwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "ashwater-stall",
+   "name": "West Street Stall",
+   "binding": {
+    "source": "js/khashwater.js",
+    "key": "ashwater_stall"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "ashwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "ashwater-parts",
+   "name": "Karsh Yard Parts",
+   "binding": {
+    "source": "js/khashwater.js",
+    "key": "ashwater_parts"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun",
+    "place": "ashwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "copper-ledger-stores",
+   "name": "Copper Ledger Stores",
+   "binding": {
+    "source": "js/item-families.js",
+    "key": "copper_ledger_stores"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun-orbit",
+    "place": "copper-ledger"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "sundial-supply",
+   "name": "Sundial Supply",
+   "binding": {
+    "source": "js/kharuun-orbit-survey.js",
+    "key": "sundial_supply"
+   },
+   "data": {
+    "world": "kharuun",
+    "zone": "kharuun-orbit",
+    "place": "sundial-works"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "elyndra-pelagic-outfitters",
+   "name": "Pelagic Outfitters",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-pelagic-outfitters"
+   },
+   "data": {
+    "world": "elyndra",
+    "zone": "elyndra",
+    "place": "crownwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "crownwater-stores",
+   "name": "Crownwater Stores",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "crownwater-stores"
+   },
+   "data": {
+    "world": "elyndra",
+    "zone": "elyndra",
+    "place": "crownwater"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "verdant-reach-stores",
+   "name": "Verdant Reach Stores",
+   "binding": {
+    "source": "js/item-families.js",
+    "key": "verdant-reach-stores"
+   },
+   "data": {
+    "world": "elyndra",
+    "zone": "elyndra",
+    "place": "verdant-reach"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "shattered-coast-stores",
+   "name": "Shattered Coast Stores",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "shattered-coast-stores"
+   },
+   "data": {
+    "world": "elyndra",
+    "zone": "elyndra",
+    "place": "shattered-coast"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "skyroot-highlands-stores",
+   "name": "Skyroot Highlands Stores",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "skyroot-highlands-stores"
+   },
+   "data": {
+    "world": "elyndra",
+    "zone": "elyndra",
+    "place": "skyroot-highlands"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "elyndra-strand-chandlery",
+   "name": "Strand Chandlery",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-strand-chandlery"
+   },
+   "data": {
+    "world": "elyndra",
+    "zone": "elyndra",
+    "place": "emberstrand-harbour"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-lantern-stalls",
+   "name": "Lantern Market",
+   "binding": {
+    "source": "js/chandra-seven-catalog.js",
+    "key": "chandra-lantern-stalls"
+   },
+   "parent": "district:chandra-lantern-market",
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-lantern-market"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-mirabel-tea",
+   "name": "The Upstream Tea House",
+   "binding": {
+    "source": "js/chandra-seven-catalog.js",
+    "key": "chandra-mirabel-tea"
+   },
+   "parent": "district:chandra-sevenbridge",
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-sevenbridge"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-osk-tiles",
+   "name": "Osk Tileworks",
+   "binding": {
+    "source": "js/chandra-seven-catalog.js",
+    "key": "chandra-osk-tiles"
+   },
+   "parent": "district:chandra-kilnside",
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-kilnside"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-quist-boats",
+   "name": "Quist Boats",
+   "binding": {
+    "source": "js/chandra-seven-catalog.js",
+    "key": "chandra-quist-boats"
+   },
+   "parent": "district:chandra-sevenbridge",
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-sevenbridge"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-watershed-provisions",
+   "name": "Watershed Refuge Supplies",
+   "binding": {
+    "source": "js/chandra-northern-catalog.js",
+    "key": "chandra-watershed-provisions"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-watershed-hamlet"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "kite-harbour-loft",
+   "name": "The Sail Loft",
+   "binding": {
+    "source": "js/chandra-kite-harbour.js",
+    "key": "kite-harbour-loft"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra-orbit",
+    "place": "chandra-kite-harbour"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-parallax-store",
+   "name": "Parallax Chandlery",
+   "binding": {
+    "source": "js/chandra-orbit.js",
+    "key": "chandra-parallax-store"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra-orbit",
+    "place": "chandra-parallax"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-margin-exchange",
+   "name": "Margin Refuge Provisions",
+   "binding": {
+    "source": "js/chandra-civic-catalog.js",
+    "key": "chandra-margin-exchange"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-orchard"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-ceramics",
+   "name": "Ceramic Exchange",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "chandra-ceramics"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-votive"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-garden-store",
+   "name": "Garden Museum Shop",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "chandra-garden-store"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-votive"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-lakecrest-market",
+   "name": "Lakecrest Public Market",
+   "binding": {
+    "source": "js/chandra-campaign.js",
+    "key": "chandra-lakecrest-market"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-lakecrest"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-clearwater-dispensary",
+   "name": "Clear Water Dispensary",
+   "binding": {
+    "source": "js/chandra-towns-data.js",
+    "key": "chandra-clearwater-dispensary"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-votive"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-tallyhouse",
+   "name": "The Tallyhouse",
+   "binding": {
+    "source": "js/chandra-towns-data.js",
+    "key": "chandra-tallyhouse"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-votive"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-ruled-margin",
+   "name": "Ruled Margin Supply",
+   "binding": {
+    "source": "js/chandra-towns-data.js",
+    "key": "chandra-ruled-margin"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-votive"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-orchard-press",
+   "name": "Orchard Press",
+   "binding": {
+    "source": "js/chandra-towns-data.js",
+    "key": "chandra-orchard-press"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-orchard"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "chandra-boathouse-tea",
+   "name": "Boathouse Tea",
+   "binding": {
+    "source": "js/chandra-towns-data.js",
+    "key": "chandra-boathouse-tea"
+   },
+   "data": {
+    "world": "chandra",
+    "zone": "chandra",
+    "place": "chandra-lakecrest"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-glassmere-stores",
+   "name": "Glassmere Atelier",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "habes-glassmere-stores"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "glassmere"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-quay-stores",
+   "name": "Tessivar Passenger Stores",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "habes-quay-stores"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "tessivar-quay"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-aulren-garden",
+   "name": "Aulren Public Garden Supply",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-aulren-garden"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "aulren-terrace"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-quiet-isle-salon",
+   "name": "Quiet Isle Resort Stores",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "habes-quiet-isle-salon"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "quiet-isle"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-lanthorn-chandlery",
+   "name": "Corrow Chandlery",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-lanthorn-chandlery"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "lanthorn"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-roll-and-kettle",
+   "name": "The Roll and Kettle",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-roll-and-kettle"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "lanthorn"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "habes-sallow-cellar",
+   "name": "Sallow Cellar",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-sallow-cellar"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes",
+    "place": "emberwell"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "threadneedle-stores",
+   "name": "Threadneedle Stores",
+   "binding": {
+    "source": "js/habes-drift-station.js",
+    "key": "threadneedle-stores"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes-orbit",
+    "place": "threadneedle-light"
+   }
+  },
+  {
+   "kind": "merchant",
+   "id": "marrowlight-passenger-stores",
+   "name": "Marrowlight Passenger Stores",
+   "binding": {
+    "source": "js/habes-orbit.js",
+    "key": "marrowlight-passenger-stores"
+   },
+   "data": {
+    "world": "habes",
+    "zone": "habes-orbit",
+    "place": "marrowlight-exchange"
+   }
+  }
+ ]
+}

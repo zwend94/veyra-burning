@@ -78,6 +78,22 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.throws(() => createContentRegistry([mod([{ kind: 'act', id: 'x', name: 'x' }])]), /Invalid content/);
 }
 
+// ---------------------------------------------------------------- records imported from the distributed recovery inventory
+{
+  const index = JSON.parse(read('content/index.json'));
+  const all = validateContent(index.modules.map(f => JSON.parse(read(`content/${f}`)))).records;
+  const recovered = [...all.values()].filter(r => r.module.startsWith('recovered-'));
+  assert.ok(recovered.length > 0, 'recovered modules are listed');
+  for (const r of recovered) {
+    assert.ok(r.binding, `${r.ref} is bound to source`);
+    if (r.data?.sameAs) assert.ok(all.has(r.data.sameAs) && all.get(r.data.sameAs).module.startsWith('base-'), `${r.ref} sameAs resolves`);
+    if (r.data?.generated) assert.ok(r.data.kind.startsWith(r.binding.key), `${r.ref} is built from its bound prefix`);
+    if (r.data?.proposed) assert.equal(r.gate, undefined, `${r.ref}: a proposed placement gates nothing`);
+  }
+  const names = new Map();
+  for (const r of all.values()) if (r.kind === 'npc') { const k = r.name.toLowerCase(); assert.ok(!names.has(k), `${r.ref} shares a name with ${names.get(k)}`); names.set(k, r.ref); }
+}
+
 // ---------------------------------------------------------------- binding paths stay inside the repository folders
 {
   const bad = ['js/../../outside.json', '../js/missions.js', '/js/missions.js', '/etc/passwd', 'js/./missions.js', 'js//missions.js', 'js/missions.js/',

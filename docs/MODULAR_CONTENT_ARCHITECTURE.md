@@ -78,6 +78,18 @@ Forge Mini's provisional definition maps onto this one field by field: `name`/`r
 
 Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in scene code, not in a table), Chandra's other towns (their tables hold coordinates without names), buildings and rooms, the Convergence's and the Long Lane's chapters, blade frames (generated from `BLADE_FORMS`), vehicles, ships beyond the two capitals, and merchants. Each is a new module with its own bindings, added one system at a time.
 
+## Recovered modules (`content/recovered/`)
+
+`node tools/content/import-recovered.mjs <inventory.json>` reads the distributed recovery inventory from PR #705 (`docs/data/liberation-recovery-distributed-2027-01-01.json`, source baseline `029cfc6`) and writes three modules. The inventory is an input, not a second registry: a row becomes a record only when its ref is new to `content/`, and only when its id is found in a source file (the listed file first, because inventory line numbers drift, then any `js/` file). The inventory's dispositions and destinations are kept as `data.proposed` and gate nothing.
+
+| Module | Records |
+|---|---|
+| recovered-people | 91 NPCs from the merged mission tables and relationship contacts not already in base-people |
+| recovered-jobs | all 157 registered job kinds as `mission:job-*`; 90 are built at run time from a prefix (`'vc_' + id`, `'ug' + n`) and are bound to that prefix with `data.generated`; the five side quests carry `data.sameAs` pointing at their base-quests record |
+| recovered-merchants | 99 shops, each a shop identity with its keeper label as text |
+
+79 inventory rows were already in `content/` and were skipped. 17 could not be bound to any source file and were left out: five Chandra Sevenbridge residents (Berit, Nela, Hestia, Mirabel, Teodor), the six Zenith market counters, and six expansion-world supply and store counters, all of whose ids are built at run time from templates. The importer is rerun by hand when the inventory changes; the content test checks every recovered record's binding, `sameAs`, prefix and that no two NPCs share a name.
+
 ## Owner panel
 
 `tools/content/owner-panel.html`, opened from a local server (`python3 -m http.server`, then `/tools/content/owner-panel.html`). It refuses to run from any other host. It lists each era with a lock switch, each campaign with an on/off switch, and each campaign's acts and chapters with Up and Down. It checks the config as you go, saves it in the browser and exports `owner-content-config.json`. The game does not read that file yet.
@@ -98,4 +110,5 @@ Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in sc
 
 - Runtime wiring: an adapter from registry refs to the World Access targets in `js/access.js` (after #703 lands), then reading the owner config in `missions.js`, travel and the chart.
 - The rest of the owner control panel (section 9 of the architecture brief).
+- Binding the 17 template-built people and counters once their templates have stable ids.
 - Character adaptation register: the Liberation campaign records each existing NPC's story role and inspiration in development documents, starting from `content/base/base-people.json`.

@@ -1,0 +1,1616 @@
+{
+ "format": 1,
+ "id": "recovered-people",
+ "version": "1.0.0",
+ "title": "People from the distributed recovery inventory",
+ "generated": "tools/content/import-recovered.mjs from 029cfc6 inventory",
+ "records": [
+  {
+   "kind": "npc",
+   "id": "tollo",
+   "name": "Tollo",
+   "binding": {
+    "source": "js/act1-campaign.js",
+    "key": "tollo"
+   },
+   "data": {
+    "identity": {
+     "name": "Tollo",
+     "home": "planet:veyra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-ines",
+   "name": "Wedge Antlers",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-ines"
+   },
+   "data": {
+    "identity": {
+     "name": "Wedge Antlers",
+     "home": "planet:veyra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-brume",
+   "name": "Captain Kierten Lore",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-brume"
+   },
+   "data": {
+    "identity": {
+     "name": "Captain Kierten Lore"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-jorren",
+   "name": "Jayna Blolo",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-jorren"
+   },
+   "data": {
+    "identity": {
+     "name": "Jayna Blolo",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-hadda",
+   "name": "Warden Hadda Roun",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-hadda"
+   },
+   "data": {
+    "identity": {
+     "name": "Warden Hadda Roun",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-tove",
+   "name": "Observer Andorstra Thumb",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-tove"
+   },
+   "data": {
+    "identity": {
+     "name": "Observer Andorstra Thumb",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-maren",
+   "name": "Clerk Maulgus Dark",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-maren"
+   },
+   "data": {
+    "identity": {
+     "name": "Clerk Maulgus Dark",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-aster",
+   "name": "Hal Horne",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-aster"
+   },
+   "data": {
+    "identity": {
+     "name": "Hal Horne",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "cv-varrow",
+   "name": "Landar Gargorian",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv-varrow"
+   },
+   "data": {
+    "identity": {
+     "name": "Landar Gargorian",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-corrin",
+   "name": "Corrin Rael",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "sg-corrin"
+   },
+   "data": {
+    "identity": {
+     "name": "Corrin Rael"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-iva",
+   "name": "Iva Rael",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "sg-iva"
+   },
+   "data": {
+    "identity": {
+     "name": "Iva Rael"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-sceld",
+   "name": "Marshal Oriane Sceld",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "sg-sceld"
+   },
+   "data": {
+    "identity": {
+     "name": "Marshal Oriane Sceld"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-alis",
+   "name": "Alis Denn",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-alis"
+   },
+   "data": {
+    "identity": {
+     "name": "Alis Denn"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-perr",
+   "name": "Perr Voss",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-perr"
+   },
+   "data": {
+    "identity": {
+     "name": "Perr Voss"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-mera",
+   "name": "Mera Pacht",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-mera"
+   },
+   "data": {
+    "identity": {
+     "name": "Mera Pacht"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-tova",
+   "name": "Tova Hern",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-tova"
+   },
+   "data": {
+    "identity": {
+     "name": "Tova Hern"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-nella",
+   "name": "Nella Rusk",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-nella"
+   },
+   "data": {
+    "identity": {
+     "name": "Nella Rusk"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-orim",
+   "name": "Orim Day",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-orim"
+   },
+   "data": {
+    "identity": {
+     "name": "Orim Day"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-irin",
+   "name": "Irin Lase",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-irin"
+   },
+   "data": {
+    "identity": {
+     "name": "Irin Lase"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-lera",
+   "name": "Lera Osset",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-lera"
+   },
+   "data": {
+    "identity": {
+     "name": "Lera Osset"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-harr",
+   "name": "Harr Pell",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-harr"
+   },
+   "data": {
+    "identity": {
+     "name": "Harr Pell"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-runa",
+   "name": "Runa Selv",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-runa"
+   },
+   "data": {
+    "identity": {
+     "name": "Runa Selv"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-tirin",
+   "name": "Tirin Malk",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-tirin"
+   },
+   "data": {
+    "identity": {
+     "name": "Tirin Malk"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-asthe",
+   "name": "Asthe",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-asthe"
+   },
+   "data": {
+    "identity": {
+     "name": "Asthe"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-eira",
+   "name": "Eira Veld",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-eira"
+   },
+   "data": {
+    "identity": {
+     "name": "Eira Veld"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-jori",
+   "name": "Jori Fael",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-jori"
+   },
+   "data": {
+    "identity": {
+     "name": "Jori Fael"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-tavri",
+   "name": "Tavri Elt",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-tavri"
+   },
+   "data": {
+    "identity": {
+     "name": "Tavri Elt"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-ro",
+   "name": "Ro Senal",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-ro"
+   },
+   "data": {
+    "identity": {
+     "name": "Ro Senal"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-imka",
+   "name": "Imka Rool",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-imka"
+   },
+   "data": {
+    "identity": {
+     "name": "Imka Rool"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-elais",
+   "name": "Elais Torne",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-elais"
+   },
+   "data": {
+    "identity": {
+     "name": "Elais Torne"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-nem",
+   "name": "Nem Rell",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-nem"
+   },
+   "data": {
+    "identity": {
+     "name": "Nem Rell"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-oma",
+   "name": "Oma Dell",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-oma"
+   },
+   "data": {
+    "identity": {
+     "name": "Oma Dell"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-noem",
+   "name": "Noem Vaska",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-noem"
+   },
+   "data": {
+    "identity": {
+     "name": "Noem Vaska"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-isolt",
+   "name": "Isolt Sarr",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-isolt"
+   },
+   "data": {
+    "identity": {
+     "name": "Isolt Sarr"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-sor",
+   "name": "Sor Pell",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-sor"
+   },
+   "data": {
+    "identity": {
+     "name": "Sor Pell"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-nuri",
+   "name": "Old Nuri",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-nuri"
+   },
+   "data": {
+    "identity": {
+     "name": "Old Nuri"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-stell",
+   "name": "Stell Orr",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-stell"
+   },
+   "data": {
+    "identity": {
+     "name": "Stell Orr"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-quienna",
+   "name": "Quienna Vos",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-quienna"
+   },
+   "data": {
+    "identity": {
+     "name": "Quienna Vos"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sg-ockry",
+   "name": "Toll Captain Corvo Ockry",
+   "binding": {
+    "source": "js/saga-books.js",
+    "key": "sg-ockry"
+   },
+   "data": {
+    "identity": {
+     "name": "Toll Captain Corvo Ockry"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "kharuun-vela",
+   "name": "Merchant representative Vela Norr",
+   "binding": {
+    "source": "js/kharuun-green-catalog.js",
+    "key": "kharuun-vela"
+   },
+   "data": {
+    "identity": {
+     "name": "Merchant representative Vela Norr",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "kharuun-oren",
+   "name": "Civic Custodian Oren Vale",
+   "binding": {
+    "source": "js/kharuun-green-catalog.js",
+    "key": "kharuun-oren"
+   },
+   "data": {
+    "identity": {
+     "name": "Civic Custodian Oren Vale",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "glass-clerk",
+   "name": "Salvage clerk Lio Venn",
+   "binding": {
+    "source": "js/kharuun-catalog.js",
+    "key": "glass_clerk"
+   },
+   "data": {
+    "identity": {
+     "name": "Salvage clerk Lio Venn",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "redscar-witness",
+   "name": "Route witness Ressa Darr",
+   "binding": {
+    "source": "js/kharuun-catalog.js",
+    "key": "redscar_witness"
+   },
+   "data": {
+    "identity": {
+     "name": "Route witness Ressa Darr",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "irongrave-verifier",
+   "name": "Yard verifier Cato Merr",
+   "binding": {
+    "source": "js/kharuun-catalog.js",
+    "key": "irongrave_verifier"
+   },
+   "data": {
+    "identity": {
+     "name": "Yard verifier Cato Merr",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-nera-sen",
+   "name": "Assembly Keeper Nera Sen",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-nera-sen"
+   },
+   "data": {
+    "identity": {
+     "name": "Assembly Keeper Nera Sen",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-tovin-arel",
+   "name": "Instrument Attendant Tovin Arel",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-tovin-arel"
+   },
+   "data": {
+    "identity": {
+     "name": "Instrument Attendant Tovin Arel",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-mira-voss",
+   "name": "Kitchen Steward Mira Voss",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-mira-voss"
+   },
+   "data": {
+    "identity": {
+     "name": "Kitchen Steward Mira Voss",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-ria-lom",
+   "name": "Cartographer Ria Lom",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-ria-lom"
+   },
+   "data": {
+    "identity": {
+     "name": "Cartographer Ria Lom",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-tal-vesk",
+   "name": "Warden Tal Vesk",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-tal-vesk"
+   },
+   "data": {
+    "identity": {
+     "name": "Warden Tal Vesk",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-ivo-sel",
+   "name": "Surveyor Ivo Sel",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-ivo-sel"
+   },
+   "data": {
+    "identity": {
+     "name": "Surveyor Ivo Sel",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-dana-myr",
+   "name": "Thermal Keeper Dana Myr",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-dana-myr"
+   },
+   "data": {
+    "identity": {
+     "name": "Thermal Keeper Dana Myr",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-sal",
+   "name": "Instrument Keeper Sal Tiran",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-sal"
+   },
+   "data": {
+    "identity": {
+     "name": "Instrument Keeper Sal Tiran",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-orla",
+   "name": "Deck Dispatcher Orla Verr",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-orla"
+   },
+   "data": {
+    "identity": {
+     "name": "Deck Dispatcher Orla Verr",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-fara",
+   "name": "Shift Lead Fara Menn",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-fara"
+   },
+   "data": {
+    "identity": {
+     "name": "Shift Lead Fara Menn",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-pell",
+   "name": "Tea Steward Pell Tove",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-pell"
+   },
+   "data": {
+    "identity": {
+     "name": "Tea Steward Pell Tove",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-mera",
+   "name": "Hydrographer Mera Senn",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-mera"
+   },
+   "data": {
+    "identity": {
+     "name": "Hydrographer Mera Senn",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-iren",
+   "name": "Witness Iren Voss",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-iren"
+   },
+   "data": {
+    "identity": {
+     "name": "Witness Iren Voss",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-nera",
+   "name": "Heat Steward Nera Aven",
+   "binding": {
+    "source": "js/elyndra-catalog.js",
+    "key": "elyndra-nera"
+   },
+   "data": {
+    "identity": {
+     "name": "Heat Steward Nera Aven",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "chandra-ottoline",
+   "name": "Ottoline Crake",
+   "binding": {
+    "source": "js/chandra-seven.js",
+    "key": "chandra-ottoline"
+   },
+   "data": {
+    "identity": {
+     "name": "Ottoline Crake",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "chandra-cosimo",
+   "name": "Cosimo Hallander",
+   "binding": {
+    "source": "js/chandra-seven.js",
+    "key": "chandra-cosimo"
+   },
+   "data": {
+    "identity": {
+     "name": "Cosimo Hallander",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "chandra-anselm",
+   "name": "Anselm Tidewell",
+   "binding": {
+    "source": "js/chandra-seven.js",
+    "key": "chandra-anselm"
+   },
+   "data": {
+    "identity": {
+     "name": "Anselm Tidewell",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "chandra-wren",
+   "name": "Wren Alcott",
+   "binding": {
+    "source": "js/chandra-seven.js",
+    "key": "chandra-wren"
+   },
+   "data": {
+    "identity": {
+     "name": "Wren Alcott",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "chandra-north-mira",
+   "name": "Mira Solen",
+   "binding": {
+    "source": "js/chandra-northern-catalog.js",
+    "key": "chandra-north-mira"
+   },
+   "data": {
+    "identity": {
+     "name": "Mira Solen",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "chandra-ondine",
+   "name": "Ondine Farrow",
+   "binding": {
+    "source": "js/chandra-kite-harbour.js",
+    "key": "chandra-ondine"
+   },
+   "data": {
+    "identity": {
+     "name": "Ondine Farrow",
+     "home": "planet:chandra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-dara",
+   "name": "Dara Vos",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-dara"
+   },
+   "data": {
+    "identity": {
+     "name": "Dara Vos",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-sena",
+   "name": "Archivist Sena Rell",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-sena"
+   },
+   "data": {
+    "identity": {
+     "name": "Archivist Sena Rell",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-mirren",
+   "name": "Regent Mirren Ashvale",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-mirren"
+   },
+   "data": {
+    "identity": {
+     "name": "Regent Mirren Ashvale",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-vey",
+   "name": "Envoy Vey Arlan",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-vey"
+   },
+   "data": {
+    "identity": {
+     "name": "Envoy Vey Arlan",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-neris",
+   "name": "Envoy Neris Venn",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-neris"
+   },
+   "data": {
+    "identity": {
+     "name": "Envoy Neris Venn",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-ansa",
+   "name": "Ansa Corrow",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-ansa"
+   },
+   "data": {
+    "identity": {
+     "name": "Ansa Corrow",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-perrin",
+   "name": "Perrin Lathe",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-perrin"
+   },
+   "data": {
+    "identity": {
+     "name": "Perrin Lathe",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-imre",
+   "name": "Doctor Imre Sallow",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-imre"
+   },
+   "data": {
+    "identity": {
+     "name": "Doctor Imre Sallow",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-cathal",
+   "name": "Cathal Ashvale",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-cathal"
+   },
+   "data": {
+    "identity": {
+     "name": "Cathal Ashvale",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-juno",
+   "name": "Juno Tarrant",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-juno"
+   },
+   "data": {
+    "identity": {
+     "name": "Juno Tarrant",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-vesna",
+   "name": "Vesna Holt",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-vesna"
+   },
+   "data": {
+    "identity": {
+     "name": "Vesna Holt",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-tully",
+   "name": "Tully Marr",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-tully"
+   },
+   "data": {
+    "identity": {
+     "name": "Tully Marr",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-ines",
+   "name": "Ines Roake",
+   "binding": {
+    "source": "js/habes-catalog.js",
+    "key": "habes-ines"
+   },
+   "data": {
+    "identity": {
+     "name": "Ines Roake",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-wenna",
+   "name": "Wenna Aulren",
+   "binding": {
+    "source": "js/habes-court-state.js",
+    "key": "habes-wenna"
+   },
+   "data": {
+    "identity": {
+     "name": "Wenna Aulren",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-tarn",
+   "name": "Tarn Tessivar",
+   "binding": {
+    "source": "js/habes-court-state.js",
+    "key": "habes-tarn"
+   },
+   "data": {
+    "identity": {
+     "name": "Tarn Tessivar",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-odile",
+   "name": "Harbour master Odile Varre",
+   "binding": {
+    "source": "js/habes-court-state.js",
+    "key": "habes-odile"
+   },
+   "data": {
+    "identity": {
+     "name": "Harbour master Odile Varre",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-halric",
+   "name": "Steward Halric Aulren",
+   "binding": {
+    "source": "js/habes-court-state.js",
+    "key": "habes-halric"
+   },
+   "data": {
+    "identity": {
+     "name": "Steward Halric Aulren",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-corvane",
+   "name": "Lady Corvane Tessivar",
+   "binding": {
+    "source": "js/habes-court-state.js",
+    "key": "habes-corvane"
+   },
+   "data": {
+    "identity": {
+     "name": "Lady Corvane Tessivar",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-ellin",
+   "name": "Ellin Varo",
+   "binding": {
+    "source": "js/habes-passage.js",
+    "key": "habes-ellin"
+   },
+   "data": {
+    "identity": {
+     "name": "Ellin Varo",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "habes-brae",
+   "name": "Brae Corrow",
+   "binding": {
+    "source": "js/habes-drift-station.js",
+    "key": "habes-brae"
+   },
+   "data": {
+    "identity": {
+     "name": "Brae Corrow",
+     "home": "planet:habes"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "halden-listener-neret",
+   "name": "Keeper Neret",
+   "binding": {
+    "source": "js/halden-sanctuary-story.js",
+    "key": "halden-listener-neret"
+   },
+   "data": {
+    "identity": {
+     "name": "Keeper Neret",
+     "home": "planet:veyra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "halden-listener-sivi",
+   "name": "Sivi",
+   "binding": {
+    "source": "js/halden-sanctuary-story.js",
+    "key": "halden-listener-sivi"
+   },
+   "data": {
+    "identity": {
+     "name": "Sivi",
+     "home": "planet:veyra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "sefna-arel",
+   "name": "Sefna Arel",
+   "binding": {
+    "source": "js/cinder-crew.js",
+    "key": "sefna-arel"
+   },
+   "data": {
+    "identity": {
+     "name": "Sefna Arel",
+     "home": "planet:veyra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "ilan-oss",
+   "name": "Ilan Oss",
+   "binding": {
+    "source": "js/cinder-crew.js",
+    "key": "ilan-oss"
+   },
+   "data": {
+    "identity": {
+     "name": "Ilan Oss",
+     "home": "planet:veyra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "hadda",
+   "name": "Warden Hadda",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "hadda"
+   },
+   "data": {
+    "identity": {
+     "name": "Warden Hadda",
+     "home": "planet:kharuun"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-sere",
+   "name": "Keeper Sere Iral",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "elyndra-sere"
+   },
+   "data": {
+    "identity": {
+     "name": "Keeper Sere Iral",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  },
+  {
+   "kind": "npc",
+   "id": "elyndra-tessa",
+   "name": "Broker Tessa Rill",
+   "binding": {
+    "source": "js/bonds.js",
+    "key": "elyndra-tessa"
+   },
+   "data": {
+    "identity": {
+     "name": "Broker Tessa Rill",
+     "home": "planet:elyndra"
+    }
+   },
+   "tags": [
+    "contact"
+   ]
+  }
+ ]
+}
