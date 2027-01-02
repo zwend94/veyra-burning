@@ -125,15 +125,23 @@ require('./lib.cjs').run(async p=>{
    // the approach using the real guard action on the same active input.
    const ready=w=>w.d<2.55&&Math.abs(w.dy)<1.6&&w.dot>.86&&w.clear;
    let witness=measure();
-   B.mouse(2,true);
+   const initial={...witness,hp:P.hp,player:P.pos.toArray(),enemy:e.pos.toArray()};
+   let guarding=false;
    for(let i=0;i<180&&P.alive&&e.alive;i++){
      const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,ey=B.ang(P.camYaw,Math.atan2(-dx,-dz));
      B.look(-ey/(.0022*G.sens)*.85,0);B.sim(.025);witness=measure();
      if(ready(witness))break;
+     // A retreating patrol outpaces a permanent guarded walk. Sprint
+     // openly at long range, dodge close, then recover the guard at reach.
+     const newGuard=witness.d<4.4;
+     if(newGuard!==guarding){B.mouse(2,newGuard);guarding=newGuard;}
      const sideways=witness.d<2.55&&!witness.clear;
-     B.key('KeyW',witness.d>2.35&&!sideways);B.key('KeyA',sideways);B.sim(.05);
+     B.key('KeyW',witness.d>2.35&&!sideways);B.key('KeyA',sideways);B.key('ShiftLeft',!guarding);
+     if(witness.d>3.2&&witness.d<12&&i%17===0){B.key('KeyC',true);B.sim(.025);B.key('KeyC',false);}
+     B.sim(.05);
    }
-   B.key('KeyW',false);B.key('KeyA',false);
+   B.key('KeyW',false);B.key('KeyA',false);B.key('ShiftLeft',false);
+   console.log('ordinary shielded approach',JSON.stringify({initial,final:{...measure(),hp:P.hp,player:P.pos.toArray(),enemy:e.pos.toArray()}}));
    const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,ey=B.ang(P.camYaw,Math.atan2(-dx,-dz));
    B.look(-ey/(.0022*G.sens),0);B.sim(.025);B.mouse(2,false);B.sim(.04);
    return measure();
