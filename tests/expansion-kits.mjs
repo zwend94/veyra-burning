@@ -212,8 +212,43 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
 }
 
 // Dormant: the running game, its offline cache and its deployment know nothing of it.
+// Keep the broad raw-source guard everywhere. The declarative content validator
+// has precisely two nonloading references to the directory: a binding comment
+// and an error message. Match those entire lines, not arbitrary comments/strings
+// or an allowlisted file; any other occurrence still fails the original guard.
+const kitPath = /expansions\/|expansion-kits/;
+const bindingMetadataOnly = new Set([
+  '// A binding names a repository file for tools to read: plain relative segments only, inside js/, expansions/ or assets/.',
+  '        (rec.binding.key == null || isText(rec.binding.key, 160)))) errors.push(`${path}: binding needs a plain relative source path under js/, expansions/ or assets/`);',
+]);
+function checkDormantSource(file, source) {
+  if (file === 'js/content-contracts.js') {
+    const lines = source.split('\n');
+    for (const line of bindingMetadataOnly)
+      assert.equal(lines.filter(value => value === line).length, 1, 'explicit binding metadata only');
+    // Validator imports are deliberate base-game/pure helpers, not content
+    // packs. Fail closed on a changed module graph or a newly executed loader,
+    // including calls that assemble paths instead of spelling the directory.
+    assert.deepEqual(source.match(/^\s*import\b[^\n]*$/gm)?.map(line => line.trim()), [
+      "import { EXPANSION_STATES, copyManifest, isGalacticId, isRecord, validateDependencies } from './galactic-expansions.js';",
+      "import { facilityAccess } from './access.js';",
+      "import { validateCharacter } from './content-character.js';",
+    ], file + ' uses only pure existing contracts');
+    assert.doesNotMatch(source, /\b(?:import|require|fetch|importScripts|readFile(?:Sync)?)\s*\(|\bnew\s+(?:URL|XMLHttpRequest|Worker|SharedWorker)\b/, file + ' has no dynamic content loader');
+    source = lines.filter(line => !bindingMetadataOnly.has(line)).join('\n');
+  }
+  assert.ok(!kitPath.test(source), file + ' does not load the kits');
+}
 for (const file of ['index.html', 'sw.js', 'asset-showroom.html', ...readdirSync(at('js/')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)])
-  assert.ok(!/expansions\/|expansion-kits/.test(readFileSync(at(file), 'utf8')), file + ' does not load the kits');
+  checkDormantSource(file, readFileSync(at(file), 'utf8'));
+// Negative controls prove that the metadata exception never permits an actual
+// expansion import, assembled dynamic load, fetch, or service-worker cache path.
+{
+  const file = 'js/content-contracts.js', validator = readFileSync(at(file), 'utf8');
+  for (const injected of ["import '../expansions/library.js';", "import('../' + 'expansions' + '/library.js');", "fetch('../' + 'expansions' + '/assets/manifest.json');", "const cachePath = '../expansions/assets/manifest.json';"])
+    assert.throws(() => checkDormantSource(file, validator + '\n' + injected), assert.AssertionError, injected);
+  assert.throws(() => checkDormantSource('sw.js', "const cachePath = 'expansions/assets/manifest.json';"), assert.AssertionError);
+}
 // The public site is the repository folder itself, so the kits, their pictures
 // and the tools that draw them are left out by name.
 const left = readFileSync(at('.vercelignore'), 'utf8').split('\n');

@@ -27,6 +27,10 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
 
+## Halden civic board (#713)
+
+The existing two-sided public board now rotates one state-derived, spoiler-safe local bulletin; no new flags, completion writes, placement, collision, atlas or journal changes. Original `efbccd84` [actual desktop and touch](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) passed ordinary approach, both faces, five staged variants, existing pages and offworld atlas cleanup. Current-head required CI pending; no physical-device claim.
+
 # Halden living-civilization integration candidate (#692)
 
 Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
@@ -53,7 +57,7 @@ The original owner-frozen two-PR stack is consolidated in one candidate, preserv
 
 ## Stage 5 original resistance group / Long Patience briefing (#716)
 
-Canonical #716 additionally preserves the already verified independent #710 Thin Medicine source, tests and evidence below; shared test registration and documentation are combined without changing either implementation.
+Canonical #716 additionally preserves the already verified independent #710 Thin Medicine source, tests and evidence below; shared test registration and documentation are combined without changing either implementation. The current mandatory predecessor's only 247/248 failure was the dormant kit metadata false positive; [targeted complete native correction](https://github.com/zwend94/veyra-burning/actions/runs/53233688525) preserves and strengthens the actual loader/deployment guard. Final exact combined mandatory gate pending.
 
 The original First Blood convoy keeps all three haulers, three named Finch escorts and a fourth only from the existing Sallow public-copy pledge; both original Dominion waves, 900-credit completion, mission and save IDs retained. Earned Varro briefing is a presentation-only optional cue; actual report remains separate 500-credit choice. [Exact corrected four-job evidence](https://github.com/zwend94/veyra-burning/actions/runs/53229814535) and prior exact desktop conviction route pass, native lifecycle and existing defenses preserved; no whole fresh campaign or physical device claim. Current exact required validation remains release gate.
 

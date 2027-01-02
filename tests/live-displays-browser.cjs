@@ -32,6 +32,37 @@ run(async p => {
   p.ok(/Read the public board/i.test(at?.prompt||''),'native visible public board prompt');
   if(phone)p.ok(at.uses.stick,'native touch joystick used on ordinary approach');
   await p.shot('live-board-'+(phone?'phone':'desktop'));
+  // The actual board has exactly one added civic page. The game state is
+  // staged only for this display fixture (no progress, save, or combat event
+  // is simulated); ordinary approach and journal input above/below still run.
+  if(process.argv.includes('bulletin')) {
+    const variants=[
+      {name:'occupation',joined:false,mask:0,sub:'Local notice',face:1},
+      {name:'progress',joined:true,mask:3,sub:'Resistance progress',face:1},
+      {name:'liberated',joined:true,mask:7,sub:'District liberated',face:1},
+      {name:'rebuilding',joined:true,mask:7,arr:'watch',sub:'Local rebuilding',face:-1},
+      {name:'retaken',joined:true,mask:5,lost:1,sub:'District contested',face:-1}
+    ];
+    await p.evaluate(()=>{const {G,cam}=VB;window.boardFixture={flags:G.flags,joined:G.joined,eye:cam.position.clone(),rotation:cam.quaternion.clone(),fov:cam.fov};});
+    for(const variant of variants){
+      const result=await p.evaluate(async v=>{
+        const {G,cam,renderer}=VB,L=await import('/js/live-displays.js'),saved=boardFixture;
+        G.flags={...saved.flags,posts:{...saved.flags.posts,halden:v.mask},turf:{arr:v.arr?{halden:v.arr}:{},lost:v.lost!==undefined?{halden:v.lost}:{}}};G.joined=v.joined;
+        const d=L.displays('city').find(q=>q.id==='board:city:halden:'+v.face);
+        if(!d)throw Error('missing native Halden board '+v.face);
+        const pages=d.pages().filter(Boolean), kinds=pages.map(x=>x.kind), before=JSON.stringify(G.flags);
+        cam.position.copy(d.pos).addScaledVector(d.n,3.8);cam.lookAt(d.pos);cam.fov=44;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+        let stats,shown;
+        for(let i=0;i<650;i++){L.updateLiveDisplays(.26,cam.position,{zone:'city'});stats=L.liveDisplayStats();shown=stats.pages[d.cell];if(shown?.kind==='halden-bulletin'&&shown.sub===v.sub)break;}
+        VB.draw();
+        return{shown,kinds,changed:before!==JSON.stringify(G.flags),draws:stats.draws,atlas:stats.atlas,registered:stats.registered,visible:stats.showing.includes(d.id),rendererDraws:renderer.info.render.calls};
+      },variant);
+      p.ok(result.visible&&result.shown?.sub===variant.sub&&result.draws===1&&result.atlas===1&&!result.changed, 'Rendered civic board '+variant.name+' '+JSON.stringify(result));
+      p.ok(result.kinds.filter(k=>k==='halden-bulletin').length===1&&['jobs','market','notices','ways'].every(k=>result.kinds.includes(k)),'preserved existing jobs, trade, notices and destinations');
+      await p.screenshot({path:'tests/shots/halden-bulletin-'+(phone?'phone':'desktop')+'-'+variant.name+'.png'});
+    }
+    await p.evaluate(async()=>{const {G,cam}=VB,L=await import('/js/live-displays.js'),saved=boardFixture;G.flags=saved.flags;G.joined=saved.joined;cam.position.copy(saved.eye);cam.quaternion.copy(saved.rotation);cam.fov=saved.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();L.updateLiveDisplays(.26,cam.position,{zone:'city'});delete window.boardFixture;});
+  }
   const before=await p.evaluate(()=>{
     const G=VB.G, snapshot=()=>JSON.stringify({flags:G.flags,rpg:G.rpg,journal:G.journal,fleet:G.fleet,mods:G.mods,cargo:G.cargo,credits:G.credits,story:G.story,job:VB.missions.jobState()});
     const original=VB.missions.journal;window.boardJournalChecks=[];
