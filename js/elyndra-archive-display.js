@@ -12,9 +12,10 @@ export const PUBLIC_ARCHIVE_RECORDS=Object.freeze([
 export function chartArchivePage(flags,journal,zone,archiveId){
  const earned=PUBLIC_ARCHIVE_RECORDS.map(r=>operationStage(flags,zone,r.id)===4),count=earned.filter(Boolean).length;
  const filed=count===earned.length&&Array.isArray(journal?.codex)&&journal.codex.includes(archiveId);
- return {title:'PUBLIC SURVEY ARCHIVE',sub:filed?'FILED · 2/2':`${count}/2 RECEIVED`,tint:'#d8c8ff',
- rows:[...PUBLIC_ARCHIVE_RECORDS.map((r,i)=>[r.name,earned[i]?'Received':'Pending',earned[i]?'good':'dim']),
- ['Comparison',filed?'Filed':count===2?'Ready to file':'Await observations',filed?'good':count===2?'accent':'dim']]};
+ return {title:'SURVEY ARCHIVE',sub:filed?'FILED · 2/2':`${count}/2 RECEIVED`,tint:'#d8c8ff',
+ // Status first, compact labels immediately beside it: this original wall
+ rows:[...['Cloud','Reef'].map((label,i)=>[`${earned[i]?'Received':'Pending'} · ${label}`,'',earned[i]?'good':'dim']),
+ [`${filed?'Filed':count===2?'Ready':'Pending'} · Compare`,'',filed?'good':count===2?'accent':'dim']]};
 }
 
 // Own one existing atlas entry for the mounted orbit; its world position
