@@ -35,6 +35,10 @@ Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transpo
 
 #688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
+## World Access: registered planetary remote arrivals (#717)
+
+Second bounded migration derives five developer override targets from active planetary registry. Open World default remains unrestricted; Campaign mode invents no lock. Developer locks block only new remote orbital arrivals through ordinary chart, small craft and owned capital departure/arrival recheck; local docking/descent, saved recovery and departure remain possible. Exact runtime c39ff4dc, latest aa982a0b test-only approach refinement. Native 20 routes and both ordinary small/paid-capital desktop/touch pass, current mandatory gate separate. [QA](QA_REPORT.md#world-access-registered-planetary-remote-arrivals--2027-01-02-717); physical device unverified.
+
 ## World Access: first live Spindle migration (#703) — 2027-01-02
 
 Settings → Gameplay → World Access now provides default Open World, opt-in Campaign Progression and Developer Override. The first real consumer is the Anchorage–Zenith Spindle passenger cabin; map status and the Wayfarer guide use the same predicate. Existing/new preferences normalize and persist; saved mode switches preserve known-target overrides. Open World waives only the old first-flight narrative prerequisite, Campaign retains it, Developer can lock/unlock the cabin, and safe return never strands a player. Physical/technical, foot, busy, heat, route and historical-prologue constraints remain mandatory; independent docking is unchanged. No Format-2, quest flag, reward, inventory, faction or world activation change. This is **one migrated consumer**, not universal gating.
@@ -47,9 +51,17 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Dormant modular content contracts (#706/#711)
+
+The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
+
 ## Halden Terrace visual work, 2027-01-01
 
 Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
+## Named Marsh cast family (#708)
+
+Original four-tier named Marsh in Canopy retained existing actor identity/dialogue/services and procedural fallback; anonymous LOOKS.marsh consumers do not gain named markers. Native exact city and 48-actor corpus, generic 13→1 batching and model lease lifecycles unchanged. Corrected `6d6de8a1` [actual staged desktop/touch and complete budgets](https://github.com/zwend94/veyra-burning/actions/runs/53228744027) pass; final visuals independently inspected. Current-head CI and physical-device verification separate; no wider cast or world claim.
 
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
