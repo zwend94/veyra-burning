@@ -495,9 +495,23 @@ export function createWaterlineOperation({
   const lossEvent = ({ faction, unit, slot }) => ({
     kind: 'loss', faction, unit, count: 1, slot, objective: FRONT_OBJECTIVE[projection],
   });
+  function patrolCapture(battle) {
+    const objective = FRONT_OBJECTIVE[projection];
+    if (!engaged || (objective !== 'picket' && objective !== 'air-lane') ||
+        battle.objectives[objective] === BLUE ||
+        force.some(row => row.unit === 'fighter' && row.faction === RED && (row.actor.alive || row.actor.removed))) return null;
+    return { kind: 'capture', faction: BLUE, objective };
+  }
   function discardProjection() {
     const dead = losses();
-    if (dead.length) apply(projection, dead.map(lossEvent));
+    const events = dead.map(lossEvent);
+    // Landing or unloading may run before the next combat tick. Save the
+    // cleared patrol with its final real casualty before discarding its actors.
+    if (dead.some(row => row.unit === 'fighter' && row.faction === RED)) {
+      const capture = patrolCapture(record());
+      if (capture) events.push(capture);
+    }
+    if (events.length) apply(projection, events);
     clearForce();
   }
   function syncCapture(battle) {
@@ -601,10 +615,8 @@ export function createWaterlineOperation({
     if (active()) syncAirSupport(record());
     const events = losses().map(lossEvent);
     const patrol = projection === 'orbit' ? 'picket' : projection === 'atmosphere' ? 'air-lane' : null;
-    if (patrol && engaged && battle.objectives[patrol] !== BLUE &&
-        !force.some(row => row.unit === 'fighter' && row.faction === RED && row.actor.alive)) {
-      events.push({ kind: 'capture', faction: BLUE, objective: patrol });
-    }
+    const captured = patrolCapture(battle);
+    if (captured) events.push(captured);
     elapsed += dt;
     if (events.length || elapsed >= TURN_SECONDS) {
       if (apply(projection ?? (front === 'atmosphere' || front === 'orbit' && state.armada?.action?.phase === 'fight' ? front : null), events)) {
