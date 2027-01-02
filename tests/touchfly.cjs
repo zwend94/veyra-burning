@@ -44,14 +44,31 @@ async function ownershipReview(){
     // engine accepted stale moves or correctly requires a fresh contact.
     await hold(.8,[-250,80,-500]);const stale=await state();
     const staleReproduced=!stale.stickOn&&!stale.leverOn&&stale.tx===0&&stale.ty===0&&stale.thr===null;
+    console.log('TOUCH OWNERSHIP STALE',JSON.stringify({first,held,cancelled,resumed,stale,staleReproduced}));
     await p.shot('touch-ownership-stale-adapter');
     // A new real-world finger after modal cancellation. Dispatch only
     // events at actual visible controls; no reassignment of engine input.
-    const fresh=await p.evaluate(()=>{
-      const st=document.getElementById('tl-stick'),th=document.getElementById('tl-thr'),r=st.getBoundingClientRect(),l=th.getBoundingClientRect();
-      const x=r.left+r.width*.4,y=r.bottom-95,tx=l.left+l.width/2,ty=l.bottom-14-.25*(l.height-28);
+    const geometry=await p.evaluate(()=>{
+      const st=document.getElementById('tl-stick'),ring=st.querySelector('i'),th=document.getElementById('tl-thr');
+      const r=st.getBoundingClientRect(),g=ring.getBoundingClientRect(),l=th.getBoundingClientRect();
+      const box=b=>({left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height});
+      const hit=(el,x,y)=>{const n=document.elementFromPoint(x,y);return {x,y,reachable:!!n&&el.contains(n),top:n?{tag:n.tagName,id:n.id||null,act:n.dataset?.act||null,class:n.className||null}:null};};
+      const stick=[],lever=[];
+      for(const a of [.25,.5,.75])for(const b of [.25,.5,.75])stick.push(hit(st,g.left+g.width*a,g.top+g.height*b));
+      for(const u of [.15,.25,.5,.75,.85])lever.push({...hit(th,l.left+l.width/2,l.bottom-14-u*(l.height-28)),u});
+      const oldPoint=hit(st,r.left+r.width*.4,r.bottom-95);
+      const point=stick.find(p=>p.reachable&&hit(st,p.x-25,p.y-15).reachable);
+      const target=lever.find(p=>p.u===.25&&p.reachable);
+      return {stickRect:box(r),visibleRing:box(g),leverRect:box(l),stick,lever,oldPoint,point:point||null,target:target||null};
+    });
+    console.log('TOUCH REACHABILITY MAP',JSON.stringify(geometry));
+    require('node:fs').writeFileSync(path.join(__dirname,'shots','touch-ownership-preflight.json'),JSON.stringify({first,held,cancelled,resumed,stale,staleReproduced,geometry}));
+    assert.ok(geometry.point&&geometry.target,'fresh visible stick or throttle lacks a reachable drawn point');
+    const fresh=await p.evaluate(({point,target})=>{
+      const st=document.getElementById('tl-stick'),th=document.getElementById('tl-thr');
+      const {x,y}=point,tx=target.x,ty=target.y;
       const reach=(el,x,y)=>el.contains(document.elementFromPoint(x,y));
-      if(!reach(st,x,y)||!reach(th,tx,ty))throw Error('fresh drawn controls are covered');
+      if(!reach(st,x,y)||!reach(st,x-25,y-15)||!reach(th,tx,ty))throw Error('fresh drawn control changed coverage');
       const send=(el,type,x,y,id)=>{const e=new Event(type,{bubbles:true,cancelable:true});e.changedTouches=[{identifier:id,clientX:x,clientY:y}];el.dispatchEvent(e);};
       const v=VB.G.veh, q0=v.q.clone(),p0=v.pos.clone();
       send(st,'touchstart',x,y,293);send(st,'touchmove',x-25,y-15,293);send(th,'touchstart',tx,ty,294);
@@ -59,9 +76,9 @@ async function ownershipReview(){
       const current={stickOn:st.classList.contains('on'),leverOn:th.classList.contains('on'),tx:B.inp.tx,ty:B.inp.ty,thr:B.inp.thr,vehicleThr:v.thr,turn:v.q.angleTo(q0),movement:v.pos.distanceTo(p0)};
       send(st,'touchend',x-25,y-15,293);send(th,'touchend',tx,ty,294);
       return current;
-    });
+    },geometry);
     const ended=await state();await p.shot('touch-ownership-fresh-resumed');
-    const result={first,held,cancelled,resumed,stale,staleReproduced,fresh,ended};
+    const result={first,held,cancelled,resumed,stale,staleReproduced,geometry,fresh,ended};
     require('node:fs').writeFileSync(path.join(__dirname,'shots','touch-ownership-review.json'),JSON.stringify(result));
     console.log('TOUCH OWNERSHIP DIAGNOSTIC',JSON.stringify(result));
     assert.ok(fresh.stickOn&&fresh.leverOn&&Math.abs(fresh.tx)+Math.abs(fresh.ty)>.05&&Math.abs(fresh.thr-.25)<.03&&Math.abs(fresh.vehicleThr-.25)<.03&&fresh.turn>.005&&fresh.movement>.1,'fresh visible touch reacquires actual throttle and attitude');
