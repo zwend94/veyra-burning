@@ -1,5 +1,5 @@
 # Diagnostic evidence only. Never merge this workflow.
-name: Review only - actual generated gear registry reconciliation
+name: Review only - exact committed gear inventory zero drift
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -12,27 +12,23 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 17db643e291b294460545c08449010d5120ccc34
+          ref: bc2f8076c067b72001c413b64e6f6e3c2264a91b
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Regenerate from actual pure exported catalogue and preserve old prefix
+      - name: Exact committed regeneration zero drift
         run: |
-          set -e
-          test "$(git rev-parse HEAD)" = "17db643e291b294460545c08449010d5120ccc34"
+          test "$(git rev-parse HEAD)" = "bc2f8076c067b72001c413b64e6f6e3c2264a91b"
           git rev-parse HEAD^{tree}
-          cp content/base/base-items.json /tmp/previous-items.json
-          node tools/content/inventory.mjs
-          test "$(git diff --name-only -- content/base)" = "content/base/base-items.json"
-          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const a=JSON.parse(fs.readFileSync("/tmp/previous-items.json")),b=JSON.parse(fs.readFileSync("content/base/base-items.json"));assert.deepEqual(b.records.slice(0,a.records.length),a.records);console.log("actual generated prefix",JSON.stringify({old:a.records.length,new:b.records.length,added:b.records.length-a.records.length}));'
           node tools/content/inventory.mjs --check
-          git hash-object content/base/base-items.json
-          base64 -w 1000 content/base/base-items.json | sed 's/^/GEAR_FILE_B64:/'
-      - name: Actual helper, content contracts and SDK
-        run: |
+          node tools/content/inventory.mjs
+          git diff --exit-code -- content/base
+          test "$(git hash-object content/base/base-items.json)" = "7c8ce27069d590a994a5fc27b7102fa7b99743bc"
           node tests/gear-inventory.mjs
           node tests/content-contracts.mjs
+      - name: Actual complete registry SDK
+        run: |
           cd tools/development-mcp
           timeout 180s npm ci --ignore-scripts
           npm test
