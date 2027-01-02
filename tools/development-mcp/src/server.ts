@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { assets, components, root } from './project.js';
-import { npcRequest, npcDefinition, resultSchema } from './contracts.js';
+import { npcRequest, npcDefinition, missionDraftRequest, resultSchema } from './contracts.js';
 import { registry, validateCandidate } from './content.js';
 import { gearSlotCoverage, assetGeometryCoverage, validateGroundWeapon } from './coverage.js';
 import { assetPlacementLookup } from './asset-usage.js';
@@ -9,6 +9,7 @@ import { assetQualityContract } from './asset-quality.js';
 import { missionSourceLookup } from './mission-source.js';
 import { gearRegistryReconciliation } from './gear-registry.js';
 import { createForgeAdapter, forgeAvailable } from './forge.js';
+import { forgeGeometryPreview } from './forge-geometry.js';
 import { maximumPermission, requirePermission, type PermissionLevel } from './permissions.js';
 const limit=Math.min(100,Math.max(1,Number(process.env.VEYRA_MCP_MAX_RESULTS)||30));
 const response=(data:Record<string,unknown>,warnings:string[]=[])=>{const structuredContent={ok:true,data,warnings};return {content:[{type:'text' as const,text:JSON.stringify(structuredContent)}],structuredContent};};
@@ -62,6 +63,13 @@ export function createServer(){
  s.registerTool('asset_placement_lookup',{...config,description:'Look up an exact registered asset ID in the placement ledger, bounded quoted source references and exact same-file content binding candidates.',inputSchema:{assetId:z.string().regex(/^[a-z0-9-]{1,100}$/),limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>response(await assetPlacementLookup(p.assetId,Math.min(p.limit??limit,limit)),['Source references can include declarations, comments and fallbacks; no newly demonstrated runtime placement, visual acceptance or licence clearance.'])));
  s.registerTool('mission_source_lookup',{...config,description:'Locate exact registered mission/campaign/act/chapter IDs, legacy source aliases, pure prologue checkpoint and Convergence kind identifiers, and bounded source-line evidence.',inputSchema:{id:z.string().regex(/^(?:(?:campaign|act|chapter|mission|encounter):)?[A-Za-z][A-Za-z0-9_.-]{0,99}$/),limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>response(await missionSourceLookup(p.id,Math.min(p.limit??limit,limit)),['Read-only declared IDs and lexical source candidates; no runtime execution, save eligibility or mission activation.'])));
  s.registerTool('asset_quality_contract',{...config,description:'Inspect exact declared Low/Medium/High/Ultra variants, registered URI and metadata, plus the actual pure quality compatibility and unconstrained near resolver.',inputSchema:{assetId:z.string().regex(/^[a-z0-9-]{1,100}$/)}},wrap(0,async p=>response(await assetQualityContract(p.assetId),['Declared metadata only; near resolver is evaluated in Node, not on the player device. No file decode, residency, placement or visual verification.'])));
+ s.registerTool('forge_geometry_preview',{
+  ...config,
+  description:'List existing Forge geometry recipes and profiles, or build and check one Medium or High recipe in memory with its default or an existing regional profile.',
+  inputSchema:{assetId:z.string().regex(/^[a-z0-9-]{1,100}$/).optional(),tier:z.enum(['medium','high']).default('medium'),profile:z.string().regex(/^[a-z0-9-]{1,80}$/).optional()},
+ },wrap(0,async p=>response(await forgeGeometryPreview(p.assetId,p.tier,p.profile),[
+  'Recipe geometry checks run before encoding. Compare with the committed asset and run the existing build, glTF, placement, visual and performance checks before adoption.',
+ ])));
  s.registerTool('gear_registry_reconciliation',{...config,description:'Compare actual stable GEAR export IDs against the declarative item/weapon registry: exact bindings, declared aliases, metadata mismatch, missing IDs, ambiguous and slug collision candidates. Bounded pagination; does not modify the registry.',inputSchema:{id:z.string().regex(/^[a-z][a-z0-9_-]{0,99}$/).optional(),slot:z.string().regex(/^[a-z][a-z0-9_-]{0,79}$/).optional(),status:z.enum(['exact_binding','metadata_mismatch','source_alias_review','ambiguous','slug_collision','missing']).optional(),offset:z.number().int().min(0).max(10000).optional(),limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>response(await gearRegistryReconciliation(p,Math.min(p.limit??limit,limit)),['Read-only source reconciliation. No inferred binding, runtime availability, placement or migration approval.'])));
  s.registerTool('gear_slot_coverage',{...config,description:'Count actual GEAR catalogue definitions by slot, rarity, quality and validated ground-weapon tier/variant; does not imply runtime ownership or availability.',inputSchema:{slot:z.string().regex(/^[a-z][a-z0-9_-]{0,79}$/).optional(),limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>response(await gearSlotCoverage(p.slot,Math.min(p.limit??limit,limit)),['The source GEAR catalogue excludes any additional RPG-local definitions. Missing metadata is not guessed.'])));
  s.registerTool('asset_geometry_coverage',{...config,description:'Summarize existing manifest and declared shards by format, family or category, with declared bytes/triangles/draws and provenance-field counts.',inputSchema:{groupBy:z.enum(['format','family','category']).default('format'),limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>response(await assetGeometryCoverage(p.groupBy,Math.min(p.limit??limit,limit)),['Counts are declared metadata, not verified geometry, licences, native placements or renderer residency.'])));
@@ -74,6 +82,23 @@ export function createServer(){
  s.registerTool('veyra_registry_list',{...config,description:'List stable content references from the existing project content registry; results are bounded.',inputSchema:{kind:z.string().min(1).max(40),query,limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>{const {api,registry:r,moduleCount}=await registry();if(!api.KIND_NAMES.includes(p.kind))throw new Error('Unknown content kind');const found=r.list(p.kind).filter(x=>match({ref:x.ref,name:x.name},p.query)),n=Math.min(p.limit??limit,limit);return response({moduleCount,total:found.length,records:found.slice(0,n).map(x=>({ref:x.ref,name:x.name,parent:x.parent??null,status:x.status??null})),truncated:found.length>n});}));
  s.registerTool('veyra_registry_inspect',{...config,description:'Inspect one stable content reference, its declared dependencies and existing bindings.',inputSchema:{ref:z.string().min(3).max(150)}},wrap(0,async p=>{const {registry:r}=await registry(),record=r.get(p.ref);if(!record)throw new Error('Content reference not found');const children=r.children(p.ref),ancestors=r.ancestors(p.ref),dependents=r.dependents(p.ref);return response({record,children:children.slice(0,limit),ancestors:ancestors.slice(0,limit),dependents:dependents.slice(0,limit),counts:{children:children.length,ancestors:ancestors.length,dependents:dependents.length}});}));
  s.registerTool('veyra_registry_validate',{...config,description:'Validate a candidate content module against existing modules and their dependency graph without writing.',inputSchema:{module:z.unknown()}},wrap(0,async p=>{const result=await validateCandidate(p.module);return response(result,['Validation checks content contracts and declared references, not source bindings, asset licences, runtime integration or visual quality.']);}));
+ s.registerTool('veyra_workflow_mission_draft',{
+  ...config,
+  description:'Assemble an unbound, disabled mission module under an exact campaign, act or chapter, validate its registry references, and return objective notes for review.',
+  inputSchema:missionDraftRequest.shape,
+ },wrap(0,async p=>{
+  const {id,name,parent,requires,objectives}=p;
+  const ref=`mission:${id}`;
+  const module={
+   format:1,id:`draft-${id}`,version:'1.0.0',title:name,
+   records:[{kind:'mission',id,name,parent,requires,status:'disabled'}],
+  };
+  const validation=await validateCandidate(module);
+  if(!validation.valid)return response({status:'invalid_draft',ref,validation});
+  return response({status:'review_required',ref,module,authoringNotes:{objectives},validation},[
+   'Objectives are review notes. Gameplay steps, rewards, access and a compatible runtime binding require implementation and verification.',
+  ]);
+ }));
  if(forge){
   const sessionConfig={outputSchema:resultSchema,annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false}};
   s.registerTool('veyra_forge_search',{...sessionConfig,description:'Search Forge Mini’s existing looks, items and models; no model or network call.',inputSchema:{query:z.string().max(100),kind:z.enum(['look','item','model']).optional()}},wrap(1,async p=>response({results:await forge.search(p.query,p.kind)})));
