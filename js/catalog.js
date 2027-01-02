@@ -40,7 +40,7 @@ export const PARTS = [
   P('dock_resin', 0, 22, 'Dock resin', 'Sets hard, smells for a week.', ['workshop', 'salvage']),
   P('circuit', 0, 32, 'Salvaged circuit', 'Scorched on one side, honest on the other.', ['salvage', 'workshop']),
   P('botanicals', 0, 26, 'Canopy botanicals', 'Leaves that medics pretend to understand.', ['medical']),
-  P('drainhound_hide', 0, 24, 'Drain-hound hide', 'Tough pale hide recovered from a fallen underworld hunter; traders can use it for straps.', ['salvage']),
+  P('drainhound_hide', 0, 24, 'Drain-hound hide', 'Tough pale hide recovered from a fallen underworld hunter; traders can use it for straps.', []),
   P('gun_coil', 1, 48, 'Gun coil', 'Wound copper with a licence number filed off.', ['outfitter', 'workshop']),
   P('key_blank', 2, 170, 'Keystone blank', 'Uncut stone that already wants to hum.', ['blade']),
   P('old_alloy', 2, 230, 'Listener alloy', 'Metal from before the Dominion. It does not rust and will not say why.', ['artifact']),
