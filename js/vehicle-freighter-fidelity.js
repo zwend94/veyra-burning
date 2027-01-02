@@ -5,7 +5,25 @@ const section=(z,w,b,t)=>[z,w,t,b];
 const FLAT={flat:true},STEEL=0x78848b,SEAL=0x30373a,CREAM=0xddd3b8;
 export const FREIGHT_MODULE_ART=Object.freeze(['sealed','pressure','plant','sealed']);
 export function buildFreightModule(k,{hull,C},x,y,z,c,s,index,q){
- const kind=FREIGHT_MODULE_ART[index],end=(dz)=>hull(k,x,[section(z+dz-.06,2.25,y-2.05,y+2.05),section(z+dz+.06,2.25,y-2.05,y+2.05)],C.dark,FLAT);
+ const kind=FREIGHT_MODULE_ART[index];
+ // The non-interactive orbital panorama instances have an explicit coarse
+ // display profile. Keep the cargo-family contour and seeded slot/color,
+ // while using the original-size end faces and a single pressure collar.
+ // Playable/near native craft never request this profile.
+ if(q<0){
+  if(kind==='pressure'){
+   k.cyl(x,y,z,1.83,1.83,4.86,c,{rx:Math.PI/2,seg:8,...FLAT});
+   k.cyl(x,y,z,1.92,1.92,.17,STEEL,{rx:Math.PI/2,seg:8,...FLAT});
+  }else{
+   const nose=kind==='plant'?1.78:1.94,cut=kind==='plant'?.34:.22;
+   hull(k,x,[section(z-2.6,nose,y-2+cut,y+2-cut),section(z-2.27,2.2,y-2,y+2),section(z+2.27,2.2,y-2,y+2),section(z+2.6,nose,y-2+cut,y+2-cut)],c,FLAT);
+   if(kind==='plant')k.box(x+s*2.14,y,z,.18,2.65,3.96,SEAL,FLAT);
+  }
+  for(const d of [-2.62,2.62])k.box(x,y,z+d,4.5,4.1,.12,C.dark,FLAT);
+  k.box(x+s*2.3,y+1.1,z,.05,.5,1.6,CREAM,FLAT);
+  return;
+ }
+ const end=(dz)=>hull(k,x,[section(z+dz-.06,2.25,y-2.05,y+2.05),section(z+dz+.06,2.25,y-2.05,y+2.05)],C.dark,FLAT);
  // Contoured end frames keep the exact original envelope; each cargo
  // family uses its real distinct sealed/round/vented exterior silhouette.
  if(kind==='pressure'){
@@ -40,6 +58,10 @@ export function buildFreightModule(k,{hull,C},x,y,z,c,s,index,q){
  }
 }
 export function dressFreightSystems(k,{hull,C},q){
+ if(q<0){
+  for(const s of [-1,1])k.box(s*3.9,-3.575,1,3.7,.75,21,STEEL,FLAT);
+  return;
+ }
  const A=0xaeb2b0;
  for(const s of [-1,1]){
   // Distinct lower cradle belts: continuous contoured keeper underneath
