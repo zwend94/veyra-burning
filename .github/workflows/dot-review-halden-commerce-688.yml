@@ -1,5 +1,5 @@
 # Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - read-only MCP catalogue SDK
+name: Review only - read-only MCP asset usage SDK
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -12,18 +12,20 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ca97c45c125a8de6f1a4af3156affa4c71c34235
+          ref: f5fe4e0d06580e9a0c90172b4d875d93931ed8bd
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact current candidate and run actual pinned SDK checks
         run: |
-          test "$(git rev-parse HEAD)" = "ca97c45c125a8de6f1a4af3156affa4c71c34235"
+          test "$(git rev-parse HEAD)" = "f5fe4e0d06580e9a0c90172b4d875d93931ed8bd"
           git rev-parse HEAD^{tree}
           test "$(git rev-parse HEAD:tools/development-mcp/src/coverage.ts)" = "8c2dd9187913fbf2e75cdab4e56042b24c27679a"
-          test "$(git rev-parse HEAD:tools/development-mcp/src/server.ts)" = "7c90c87f96bed2b82a019c95fc8a259cc97c1dbf"
-          test "$(git rev-parse HEAD:tools/development-mcp/test/stdio.test.mjs)" = "29b58e244ab473d3bd139e4328f154b5ccb17ab7"
+          test "$(git rev-parse HEAD:tools/development-mcp/src/server.ts)" = "aa0c1ecd5e505d7e77dce32ad019231250c3136b"
+          test "$(git rev-parse HEAD:tools/development-mcp/test/stdio.test.mjs)" = "d599f004afba7d67d0d68079babda1382e2d58df"
+          test "$(git rev-parse HEAD:tools/development-mcp/src/asset-usage.ts)" = "fcfa713c4e3885e5e63ee89ef843038c8a40399c"
+          test "$(git rev-parse HEAD:tools/development-mcp/src/project.ts)" = "70cde6d3ff59bbef6073fa430d2c420f42a1b3a1"
           cd tools/development-mcp
           timeout 180s npm ci --ignore-scripts
           npm test
