@@ -77,6 +77,10 @@ console.log('revised Act I memories: gated, exclusive and no legacy inference');
       cinematic:{ register:q=>records.push(q), play:k=>played.push(k), seen:k=>seen.has(k) },
       npcPos:()=>({ x:0, y:0, z:0 }), playerPos:()=>({ x:2, y:0, z:2 }),
     } };
+  assert(!ids('odessa').includes(id),'legacy automatic first/heard-only record does not expose a forced opening scene');
+  // A real recorded witness decision proves the existing later campaign was
+  // selected; preserve its optional scene and all playback contracts.
+  cv.picks.witness='public';
   assert(ids('odessa').includes(id));
   const before=JSON.stringify(state.flags);
   missionCueOption('odessa',state)[0].f();

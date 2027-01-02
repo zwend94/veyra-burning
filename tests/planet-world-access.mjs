@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {registerPlanet,registerOrbit,planetTransit,surfaceFor} from '../js/universe.js';
 import {worldAccessTargets,planetWorldAccessKey,planetEntryDecision,worldAccessPreference,setWorldAccessMode,setWorldAccessOverride} from '../js/access.js';
+import {chartTravel,chartDirections} from '../js/mapdata.js';
 const point=(x,y,z)=>({x,y,z});
 const worlds=[
  ['veyra','Veyra','city','space'],['kharuun','Kharuun','kharuun','kharuun-orbit'],
@@ -27,6 +28,9 @@ const dev=setWorldAccessMode(undefined,'developer-override');
 const locked=setWorldAccessOverride(dev,'planet:habes','locked');
 assert.equal(planetEntryDecision(locked,'space',habes).ok,false);
 assert.match(planetEntryDecision(locked,'space',habes).why,/Habes.*locked in World Access/);
+const row={remote:true,dist:100000,accessWhy:planetEntryDecision(locked,'space',habes).why};
+assert.equal(chartTravel(row,true,true),false);assert.match(chartDirections(row).steps[0],/Habes.*locked in World Access/);
+assert.equal(chartTravel({...row,accessWhy:''},true,true),true);
 assert.equal(planetEntryDecision(locked,'space',kharuun).ok,true,'only selected destination locked');
 assert.equal(planetEntryDecision(locked,habes.orbit,veyra).ok,true,'leave current locked world');
 assert.equal(planetTransit(habes.orbit,habes,'arrive').zone,habes.zone,'same-world descent remains valid');
