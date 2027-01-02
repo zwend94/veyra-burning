@@ -168,7 +168,7 @@ export function buildVeyraFleet(){
  }
  const traffic=[],q=new THREE.Quaternion(),v=V3(),t=V3(),target=V3(),up=V3(0,1,0),scale=V3(1,1,1),look=new THREE.Matrix4();
  for(const [type,count] of [['shuttle',3],['freighter',2]]){
-   const group=buildShip(type);const meshes=[];group.traverse(m=>{if(!m.isMesh)return;const inst=new THREE.InstancedMesh(m.geometry,m.material,count);inst.name='Crown Ledger '+type;inst.frustumCulled=false;inst.castShadow=inst.receiveShadow=false;root.add(inst);meshes.push(inst);});
+   const group=buildShip(type,{panorama:type==='freighter'});const meshes=[];group.traverse(m=>{if(!m.isMesh)return;const inst=new THREE.InstancedMesh(m.geometry,m.material,count);inst.name='Crown Ledger '+type;inst.frustumCulled=false;inst.castShadow=inst.receiveShadow=false;root.add(inst);meshes.push(inst);});
    traffic.push({type,count,meshes});
  }
  function update(time){for(const row of traffic){for(let i=0;i<row.count;i++){
