@@ -149,6 +149,38 @@ check('Dominion Hunter is a local deck encounter, cannot clear by departing, and
   here='patience';M.update(.1);assert.equal(foes.length,2);
   foes[1].alive=false;M.update(.1);assert.equal(G.story,4);assert.equal(G.flags.act1.hunter,1);assert.equal(G.credits,900);
 });
+check('First Blood uses the same bounded convoy, recurring Finch actors, wave targets, failure retry, reentry and one unchanged reward',()=>{
+  const originalShip=api.spawnShips, originalVehicle=api.vehicle, originalRadio=api.radio, originalVeh=G.veh;
+  let launched=[], calls=[];
+  api.spawnShips=(type,faction,n,at,o={})=>Array.from({length:n},()=>{const ship={kind:'ship',type,faction,zone:G.zone,name:o.name||type,pos:at.clone(),alive:true,target:o.target||null};launched.push(ship);return ship;});
+  api.vehicle=()=>G.veh;api.radio=(who,line)=>calls.push([who,line]);
+  const live=faction=>launched.filter(s=>s.alive&&s.faction===faction);
+  const flight=()=>{G.zone='space';G.mode='fly';G.veh={pos:me.clone(),vel:V3()};G.joined=true;here=null;};
+  try{
+    for(const relief of [false,true]){
+      launched=[];calls=[];reset(3,{watchPublic:relief},1,true);flight();
+      M.update(.1);
+      const names=['Finch Two','Finch Three','Finch Four',...(relief?['Relief Finch']:[])];
+      assert.equal(live('civil').length,3);assert.deepEqual(live('kindling').map(s=>s.name),names);
+      assert.match(M.objective().sub,new RegExp('Haulers 3/3. Finch escorts '+names.length+'/'+names.length));
+      // Lost transport set rewinds the actual original checkpoint; no duplicate or payout.
+      const failed=[...launched];live('civil').forEach(s=>s.alive=false);M.update(.1);assert.ok(failed.every(s=>!s.alive));assert.equal(G.credits,0);assert.equal(G.story,3);
+      M.update(.1);assert.deepEqual(live('kindling').map(s=>s.name),names);assert.equal(live('civil').length,3);
+      // A real zone-lifecycle cleanup is represented by the same removal API.
+      const leaving=[...live('civil'),...live('kindling')];G.zone='city';api.removeEnts(leaving);M.update(.1);assert.equal(live('kindling').length,0);assert.equal(live('civil').length,0);
+      flight();M.update(.1);assert.deepEqual(live('kindling').map(s=>s.name),names);assert.equal(live('civil').length,3);
+      M.update(6.1);const wave1=live('dominion');assert.equal(wave1.length,4);assert.deepEqual(live('kindling').map(s=>s.target),wave1.slice(0,names.length));
+      const escortLost=live('kindling')[1];escortLost.alive=false;const haulerLost=live('civil')[2];haulerLost.alive=false;
+      wave1.forEach(s=>s.alive=false);M.update(6.1);const wave2=live('dominion');assert.equal(wave2.length,6);
+      const wing=live('kindling');assert.equal(wing[0].target,wave2[0]);assert.equal(wing[1].target,wave2[2]);assert.match(M.objective().sub,new RegExp('Haulers 2/3. Finch escorts '+(names.length-1)+'/'+names.length));
+      wave2.forEach(s=>s.alive=false);M.update(.1);
+      assert.match(M.objective().text,/Return to the Long Patience/);assert.ok(calls.some(([who,line])=>who==='Deke'&&line.includes('2 of 3 haulers')&&line.includes((names.length-1)+' of '+names.length+' Finch escorts')));
+      assert.equal(launched.filter(s=>s.alive).length,0,'original mission bag has released every sortie actor');assert.equal(G.credits,0);
+      G.mode='foot';G.veh=null;here='patience';M.talkTo('deke');talk();M.update(.1);
+      assert.equal(G.story,4);assert.equal(G.credits,900);reload();assert.equal(G.story,4);assert.equal(G.credits,900);
+    }
+  }finally{api.spawnShips=originalShip;api.radio=originalRadio;if(originalVehicle===undefined)delete api.vehicle;else api.vehicle=originalVehicle;G.veh=originalVeh;}
+});
 check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts and archive choice',()=>{
   reset(4,{act1:{route:1,hunter:1,mentor:'listen'},hush:1,blade:1},4,true);G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);
   assert.match(M.objective().text,/Ilse/);G.zone='city';here=null;M.talkTo('ilse');assert.match(pending.text,/chose to wait for an answer/);talk();M.update(.1);

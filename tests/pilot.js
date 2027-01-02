@@ -160,7 +160,7 @@ window.PILOT = (async () => {
       if (/between|away/i.test(txt)) { fire(false); B.flyTo(v.pos.clone().add(v.pos.clone().sub(G.api.place('meridian').pos).normalize().multiplyScalar(900)), 1); B.key('ShiftLeft', true); return tick(.1); }
       const caps = VB.caps, tgt = Object.entries(caps).filter(([, c]) => c.alive).sort((a, b) => a[1].pos.distanceTo(m.pos) - b[1].pos.distanceTo(m.pos))[0];
       if (D > 3200 && tgt && tgt[1].pos.distanceTo(m.pos) < 3000) { fire(false); T.skips = (T.skips || 0) + 1; if (await travel(tgt[1].name)) return tick(.2); }
-      if (dock) { fire(false); if (/^E Dock/.test(B.prompt())) { free(); await press('KeyE'); return tick(.5); } const f = spaceFoes(500)[0]; if (f && v.shield <= 0) return dogfight(f); B.flyTo(pl.mouth.clone().add(new V(0, 20, 320)), .8); T.fly += .1; return tick(.1); }
+      if (dock) { fire(false); if (/^(?:E )?Dock\b/.test(B.prompt())) { free(); await press('KeyE'); return tick(.5); } const f = spaceFoes(500)[0]; if (f && v.shield <= 0) return dogfight(f); B.flyTo(pl.mouth.clone().add(new V(0, 20, 320)), .8); T.fly += .1; return tick(.1); }
       const parts = /dish/i.test(txt) ? 'dish' : /generator/i.test(txt) ? 'gen' : /core/i.test(txt) ? 'core' : '', S = parts ? G.ents.filter(e => e.alive && e.kind === 'sub' && e.type === parts && !e.inv && e.pos.distanceTo(m.pos) < 1500).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos)) : [], F = spaceFoes(D < 2500 ? 1800 : 700);
       if (S.length && (!F.length || F[0].pos.distanceTo(v.pos) > 450)) return dogfight(S[0]); if (F.length) return dogfight(F[0]); fire(false); B.flyTo(m.pos, D < 400 ? .3 : 1); B.key('ShiftLeft', D > 1200); T.fly += .1; return tick(.1);
     }
