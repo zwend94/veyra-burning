@@ -1,0 +1,82 @@
+# Exact source diagnosis only. Do not merge this workflow or branch.
+name: Review only - Liberation World Access
+on:
+  push:
+    branches: [dot/review-world-access-703]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Exact access, Zenith transit and save regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'ae89de99f4adae208547556123973706459cd9b3'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact source and focused native checks
+        run: |
+          test "$(git rev-parse HEAD)" = "ae89de99f4adae208547556123973706459cd9b3"
+          test "$(git rev-parse HEAD^{tree})" = "132e6ae8a6d1261b2b181e10b4b76aed6d19773c"
+          node --check js/access.js
+          node --check js/main.js
+          node --check js/ui.js
+          node --check js/zenith.js
+          node --check tests/world-access-browser.cjs
+          node tests/world-access.mjs
+          node tests/zenith.mjs
+          node tests/orbit-facilities.mjs
+          node tests/saves.mjs
+  browser:
+    name: Actual World Access Settings and cabin (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'ae89de99f4adae208547556123973706459cd9b3'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact source tree
+        run: |
+          test "$(git rev-parse HEAD)" = "ae89de99f4adae208547556123973706459cd9b3"
+          test "$(git rev-parse HEAD^{tree})" = "132e6ae8a6d1261b2b181e10b4b76aed6d19773c"
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Ordinary settings, cabin, reload and safe return
+        run: |
+          set -o pipefail
+          node tests/world-access-browser.cjs ${{ matrix.profile }} 2>&1 | tee world-access.log
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: world-access-${{ matrix.profile }}
+          path: |
+            world-access.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
