@@ -36,10 +36,12 @@ export const WORLD_ACCESS_MODES = Object.freeze([
 ]);
 export const DEFAULT_WORLD_ACCESS_MODE = 'open-world';
 export const SPINDLE_ACCESS_KEY = 'feature:spindle-transit';
+export const CONVERGENCE_OFFER_ACCESS_KEY = 'campaign:convergence';
 // Access metadata only, not a duplicated location/mission registry. Add an
 // entry when its existing action is actually wired to worldAccessDecision.
 export const WORLD_ACCESS_TARGETS = Object.freeze([
   Object.freeze({key:SPINDLE_ACCESS_KEY,kind:'feature',label:'Spindle passenger cabin'}),
+  Object.freeze({key:CONVERGENCE_OFFER_ACCESS_KEY,kind:'campaign',label:'The Convergence new offers'}),
 ]);
 const worldModes = new Set(WORLD_ACCESS_MODES.map(row=>row.id));
 // Planet rows are derived from the active registry, not a second catalogue.
@@ -55,7 +57,8 @@ function planetTargetRows() {
   });
 }
 export function worldAccessTargets() { return [...WORLD_ACCESS_TARGETS,...planetTargetRows()]; }
-const worldTarget=key=>worldAccessTargets().find(row=>row.key===key);
+const staticWorldTargets=new Map(WORLD_ACCESS_TARGETS.map(row=>[row.key,row]));
+const worldTarget=key=>staticWorldTargets.get(key)||planetTargetRows().find(row=>row.key===key);
 export function planetWorldAccessKey(planet) {
   if (!planet || surfaceFor(planet.zone)!==planet || !validPlanetId(planet.id)) return null;
   const key='planet:'+planet.id;
@@ -105,10 +108,14 @@ export function worldAccessDecision(value,key,gate={}) {
   // entry, replay, reward or a skipped chapter. Prevent mode changes stranding
   // a player already inside a valid location.
   if(gate.continuation===true) return allowed();
-  const config=worldAccessPreference(value);
-  if(config.mode==='campaign-progression' && gate.progression!==true)
+  // Only the relevant validated target can affect a decision. Read the same
+  // normalized mode/own value without rebuilding every planet's preference
+  // row on each live offer/guidance update. Persistence still normalizes.
+  const mode=own(value,'mode'),stored=own(value,'overrides');
+  const choice=stored&&typeof stored==='object'&&!Array.isArray(stored)?own(stored,key):undefined;
+  if(mode==='campaign-progression' && gate.progression!==true)
     return denied(gate.progressionWhy||'Further campaign progress is required.');
-  if(config.mode==='developer-override' && config.overrides[key]==='locked')
+  if(mode==='developer-override' && choice==='locked')
     return denied(target.label+' is locked in World Access.');
   return allowed();
 }

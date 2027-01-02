@@ -33,7 +33,11 @@ export function cleanConvergence(raw) {
   return s;
 }
 export const readConvergence = flags => cleanConvergence(flags?.convergence) || fresh();
-export const openKinds = (flags, story) => { const { done } = readConvergence(flags); return story >= 1 ? KINDS.filter(k => !done.includes(k) && NEEDS[k].every(n => done.includes(n))) : []; };
+// Structural chapter readiness is independent of whether a new offer is
+// available in the current World Access mode. Never classify a saved active
+// or set-aside chapter as spent merely because the owner changed preferences.
+export const eligibleKinds = flags => { const { done } = readConvergence(flags); return KINDS.filter(k => !done.includes(k) && NEEDS[k].every(n => done.includes(n))); };
+export const openKinds = (flags, story) => story >= 1 ? eligibleKinds(flags) : [];
 // The legacy `first` and `heard` flags were written automatically at tutorial
 // completion and by the unsolicited call. Neither proves a player chose this
 // later campaign. Preserve them in Format-2, but require actual engagement.

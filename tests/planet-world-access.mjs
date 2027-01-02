@@ -15,7 +15,7 @@ for(const [id,name,zone,orbit] of worlds){
 }
 const world=id=>surfaceFor(worlds.find(w=>w[0]===id)[2]);
 const veyra=world('veyra'),kharuun=world('kharuun'),habes=world('habes');
-assert.deepEqual(worldAccessTargets().map(t=>t.key),['feature:spindle-transit',...worlds.map(([id])=>'planet:'+id)]);
+assert.deepEqual(worldAccessTargets().map(t=>t.key),['feature:spindle-transit','campaign:convergence',...worlds.map(([id])=>'planet:'+id)]);
 for(const [id,name,zone,orbit] of worlds){
  const p=surfaceFor(zone);
  assert.equal(planetWorldAccessKey(p),'planet:'+id);

@@ -11,6 +11,7 @@ import { surfaceFor } from './universe.js';
 import { zenithPoint } from './zenith.js';
 import { SITES } from './khland.js';
 import * as C from './convergence-state.js';
+import {CONVERGENCE_OFFER_ACCESS_KEY,worldAccessDecision} from './access.js';
 import * as T from './convergence-script.js';
 import { nudge, registerContact } from './relations.js';
 import { members } from './factions.js';
@@ -307,9 +308,23 @@ export function createConvergence(H) {
   })]));
 
   // ---------------------------------------------------------------- offers
-  const open = () => C.openKinds(G.flags, G.story);
+  // Optional offer policy applies to NEW starts only. Existing checkpoint
+  // validity and structural chapter dependencies are handled by eligibleKinds.
+  // A recorded set-aside is recovery, not a new start; developer settings must
+  // never strand that chapter or alter the player's decisions.
+  const offerAccess = (kind, eligible=C.eligibleKinds(G.flags), record=C.readConvergence(G.flags)) =>
+    worldAccessDecision(G.worldAccess,CONVERGENCE_OFFER_ACCESS_KEY,{
+      technical: !G.prologueActive && eligible.includes(kind),
+      technicalWhy:G.prologueActive?'Finish the historical tutorial first.':'This chapter is not structurally available.',
+      progression:G.story>=1,
+      progressionWhy:'Complete the opening journey before starting a new Convergence chapter in Campaign Progression.',
+      continuation:Object.hasOwn(record.aside||{},kind),
+    });
+  const open = () => { const eligible=C.eligibleKinds(G.flags),record=C.readConvergence(G.flags);return eligible.filter(kind=>offerAccess(kind,eligible,record).ok); };
+  const guideActive = () => C.guides(G.flags,running()) && (C.KINDS.includes(running()) || open().length>0);
   const begin = kind => {
-    if (!open().includes(kind)) return false;
+    const access=offerAccess(kind);
+    if (!access.ok) { toast(access.why,'info'); return false; }
     const started = startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
     // Only an accepted ordinary offer starts guidance; save after the marker
     // so an accepted chapter's exact checkpoint survives Continue.
@@ -323,7 +338,7 @@ export function createConvergence(H) {
   let calm = 0, asked = '';
   // Between chapters, continue guidance for a player who actually chose it.
   const waiting = () => {
-    if (!H.free() || !C.guides(G.flags, running()) || G.prologueActive || C.KINDS.includes(running())) return null;
+    if (!H.free() || !guideActive() || G.prologueActive || C.KINDS.includes(running())) return null;
     const l = open(); if (!l.length) return null;
     const n = C.readConvergence(G.flags).done.length;
     return { title: 'The Convergence', text: !n ? 'Talk to Odessa at her Halden workshop' : l.length > 1 ? 'Choose the next world with Odessa' : `Ask Odessa about “${T.TITLE[l[0]][0]}”`, sub: running() ? 'After your current job' : route('city') || (n ? undefined : 'Or see Brannik at the Broken Compass, or go anywhere you like'), marker: () => way('city', npcMark('odessa').pos, 'Odessa') };
@@ -332,16 +347,25 @@ export function createConvergence(H) {
     // Chapters Odessa would offer now, and those finished: read-only, for the journal and the map
     offers: () => (G.prologueActive ? [] : open().filter(k => k !== running()).map(k => ({ kind: k, title: T.TITLE[k][0], act: T.TITLE[k][1], hint: T.TITLE[k][2] }))),
     finished: () => C.readConvergence(G.flags).done.filter(k => T.TITLE[k]).map(k => ({ kind: k, title: T.TITLE[k][0], act: T.TITLE[k][1] })),
-    guides: () => C.guides(G.flags, running()), unheard: () => C.guides(G.flags, running()) && !C.readConvergence(G.flags).heard,
+    guides: guideActive, unheard: () => guideActive() && !C.readConvergence(G.flags).heard,
     // Dropped at the job board, a chapter keeps its place
     setAside(kind, i) { asked = C.readConvergence(G.flags).done.length; return C.setAside(G.flags, kind, i); },
-    lead: () => C.lead(G.flags), waiting, spent: kind => C.KINDS.includes(kind) && !open().includes(kind),
+    lead: () => C.lead(G.flags), waiting, spent: kind => C.KINDS.includes(kind) && !C.eligibleKinds(G.flags).includes(kind),
     jobs, deeds: Object.fromEntries(C.KINDS.map(k => [k, [1, ['traders', 3]]])),
     services(id, busy) {
-      if (id !== 'odessa') return [];
+      if (id !== 'odessa' || G.prologueActive) return [];
       if (C.readConvergence(G.flags).resolution) return [{ t: 'Who is asking for me now?', note: 'The Convergence: five leads', f: later(showLeads) }];
-      const l = open(); if (!l.length) return [];
-      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: busy ? 'After your current job' : 'The Convergence, Act I', off: busy, f: later(() => (C.readConvergence(G.flags).aside?.cv_arrivals ? begin('cv_arrivals') : speak(T.OFFER, () => begin('cv_arrivals')))) } : { t: 'The New Hope', note: busy ? 'After your current job' : 'The Convergence', off: busy, f: later(nextStop) }];
+      const l = open();
+      if (!l.length) {
+        const eligible=C.eligibleKinds(G.flags);
+        return eligible.length?[{t:'The Convergence',note:offerAccess(eligible[0]).why,off:true}]:[];
+      }
+      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: busy ? 'After your current job' : 'The Convergence, Act I', off: busy, f: later(() => {
+        // Recheck even before the dialogue; its completion will also call begin.
+        const access=offerAccess('cv_arrivals');
+        if(!access.ok){toast(access.why,'info');return false;}
+        return C.readConvergence(G.flags).aside?.cv_arrivals!=null?begin('cv_arrivals'):speak(T.OFFER,()=>begin('cv_arrivals'));
+      }) } : { t: 'The New Hope', note: busy ? 'After your current job' : 'The Convergence', off: busy, f: later(nextStop) }];
     },
     greet: id => (C.readConvergence(G.flags).resolution ? C.said(T.AFTER[id], known()) : undefined),
     // Odessa's one call, and after each chapter one question about where to go next, on whatever world the player is
