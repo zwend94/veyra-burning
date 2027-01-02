@@ -25,9 +25,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   } else {
     W = 1200; H = 675; await p.setViewportSize({ width: W, height: H });
     const { environment } = await import(`../../expansions/environments/${what}.js`), views = cams.length ? cams.map(v => v.split(',').map(Number)) : VIEWS[what]; columns = views.length > 1 ? 2 : 1;
-    const family = environment.rows[0][0].split('-')[0];
-    for (const quality of [0, 1, 2]) console.log(what, 'quality', quality, JSON.stringify(await p.evaluate(o => window.place(o), { rows: environment.rows, quality, eye: views[0], look: LOOKS[family] })));
-    for (const v of views) { await p.evaluate(o => window.place(o), { rows: environment.rows, quality: 2, eye: v.slice(0, 3), look: LOOKS[family] }); console.log('view', v.join(','), JSON.stringify(await shot({ eye: v.slice(0, 3), target: v.slice(3) }))); }
+    const look = environment.ground === false ? LOOKS.orbit : LOOKS[environment.rows[0][0].split('-')[0]];
+    for (const quality of [0, 1, 2]) console.log(what, 'quality', quality, JSON.stringify(await p.evaluate(o => window.place(o), { rows: environment.rows, quality, eye: views[0], look })));
+    for (const v of views) { await p.evaluate(o => window.place(o), { rows: environment.rows, quality: 2, eye: v.slice(0, 3), look }); console.log('view', v.join(','), JSON.stringify(await shot({ eye: v.slice(0, 3), target: v.slice(3) }))); }
   }
   // Closing the kit must give everything back.
   await p.evaluate(() => window.close_()); const left = await p.evaluate(() => window.held());

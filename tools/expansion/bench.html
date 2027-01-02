@@ -24,7 +24,7 @@ window.place = async ({ rows, look = {}, quality = 0, eye = [0, 2, 0] }) => {
   window.close_(); library = createExpansionLibrary();
   kit = await placeKit({ rows, acquire: library.get }); scene.add(kit.group); kit.update(new T.Vector3(...eye), quality);
   for (let i = 0, last = ''; i < 200; i++) { const now = JSON.stringify(kit.usage()); await frames(3); if (now === last && i > 12) break; last = now; }
-  sky.set(look.sky ?? 0xaebcc4); scene.background = sky; scene.fog = new T.Fog(sky, 60, look.fog ?? 420); floor.material.color.set(look.ground ?? 0x8a8070);
+  sky.set(look.sky ?? 0xaebcc4); scene.background = sky; scene.fog = new T.Fog(sky, 60, look.fog ?? 420); floor.material.color.set(look.ground ?? 0x8a8070); floor.visible = look.ground !== null;
   sun.color.set(look.sun ?? 0xfff0dc); sun.intensity = look.light ?? 3.1; fill.intensity = look.fill ?? 1.1;
   return kit.usage();
 };

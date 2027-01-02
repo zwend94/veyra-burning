@@ -16,8 +16,10 @@ import { gallery } from './recipes/gallery.mjs';
 import { yard } from './recipes/yard.mjs';
 import { loom } from './recipes/loom.mjs';
 import { lull } from './recipes/lull.mjs';
+import { berth } from './recipes/berth.mjs';
+import { convoy } from './recipes/convoy.mjs';
 
-export const FAMILIES = Object.freeze({ watch, refuge, lesson, seat, stair, drybed, lagoon, rootfold, gallery, yard, loom, lull });
+export const FAMILIES = Object.freeze({ watch, refuge, lesson, seat, stair, drybed, lagoon, rootfold, gallery, yard, loom, lull, berth, convoy });
 export const RECIPES = Object.freeze(Object.fromEntries(Object.entries(FAMILIES).flatMap(([family, { assets }]) =>
   Object.entries(assets).map(([id, row]) => [id, Object.freeze({ family, reach: 1.2, grime: .14, minCut: .05, range: 40, profile: family, ...row })]))));
 export const tierId = (id, tier) => id + ['', '-medium', '-high'][tier];

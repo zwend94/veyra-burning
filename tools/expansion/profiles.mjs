@@ -30,4 +30,6 @@ export const LOOKS = Object.freeze({
   loom: look({ hull: 0x8b95a0, hullB: 0x5f6b78, trim: 0xd9a441, accent: 0xd9a441, second: 0x37496e, dark: 0x232a35, deck: 0x6b6f73, wood: 0x5b4b42, cloth: 0xd8d0bd, leaf: 0x66745c, leafB: 0x7f8a70 }),
   // Grown places: bone, coral and slate water. Nothing in it is built with a corner.
   lull: look({ hull: 0xd9cdb6, hullB: 0xb19f8a, trim: 0xb96e58, accent: 0xc98a6a, second: 0x4c6874, dark: 0x2f343a, deck: 0x8d8375, wood: 0x8a6f5a, cloth: 0xe6dcc8, warm: 0xffc890, leaf: 0x6f8a86, leafB: 0x8aa39c }),
+  // Orbital docks: pale panel, graphite, harbour teal, amber where people wait.
+  berth: look({ hull: 0xcfd2d0, hullB: 0x7f878c, trim: 0x4c555c, accent: 0xd2803a, second: 0x2f6a72, dark: 0x252a30, deck: 0x5d656b, wood: 0x6f5a48, cloth: 0x8c9aa0 }),
 });
