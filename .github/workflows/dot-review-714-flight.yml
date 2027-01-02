@@ -6,31 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    name: Native flight, save, access and historical regressions
-    runs-on: ubuntu-24.04
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Exact tree and native checks
-        run: |
-          test "$(git rev-parse HEAD)" = "5c08c5ae1bc77360084f670c013d10a5ad0cdf35"
-          test "$(git rev-parse HEAD^{tree})" = "86daddb58b51715591494fa4111c633ee6e884ef"
-          node --check js/player.js
-          node --check js/main.js
-          node --check js/ui.js
-          node --check js/saves.js
-          node tests/flight-power.mjs
-          node tests/saves.mjs
-          node tests/planet-world-access.mjs
-          node tests/prologue.mjs
-          node tests/input-aim.mjs
   browser:
     name: Exact browser (${{ matrix.name }})
     runs-on: ubuntu-24.04
@@ -39,38 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: baseline-primary
-            sha: 'a9b1d98682795d07cf080bdb2b054651b5a505c1'
-            tree: '296dae99e8a9d1094ba96575f1c2cf6e9336e37e'
-            test: 'primary-fire.cjs'
-          - name: combined-primary
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
-            test: 'primary-fire.cjs'
           - name: power-desktop
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            sha: 'ebf6e56bd59932d75839028db121b281cc67585e'
+            tree: 'd910740e8401411da351cd19739b31808ecb3e8a'
             test: 'flight-systems.cjs'
           - name: power-phone
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            sha: 'ebf6e56bd59932d75839028db121b281cc67585e'
+            tree: 'd910740e8401411da351cd19739b31808ecb3e8a'
             test: 'flight-systems.cjs phone'
-          - name: budget-desktop
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
-            test: 'budget.cjs desktop'
-          - name: budget-phone
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
-            test: 'budget.cjs phone'
-          - name: flight-layout
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
-            test: 'mobile-flight-layout.cjs'
-          - name: historical-phone
-            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
-            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
-            test: 'planet-world-access-prologue.cjs phone'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

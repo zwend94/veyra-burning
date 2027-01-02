@@ -11,9 +11,11 @@ function build(act) {
   cells = {};
   for (const id of ['eng', 'wpn', 'shd', 'face', 'flare']) {
     const b = row.appendChild(document.createElement('button')); b.type = 'button'; b.dataset.sys = id; cells[id] = b;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); act(id); });
-    // a keyboard or switch press arrives as a click with no pointer behind it
-    b.addEventListener('click', e => { if (!e.detail) act(id); });
+    // A native activation click is shared by a mouse, a touch tap and a
+    // keyboard/switch. Do not also activate on pointerdown: coarse-pointer
+    // browsers can emit a zero-detail click after the same gesture.
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); act(id); });
   }
   document.body.appendChild(root);
 }
