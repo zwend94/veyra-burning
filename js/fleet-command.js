@@ -14,6 +14,7 @@ import { removeEnts, spawnShips, hostile } from './combat.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
 import { activeCapital, CAPITAL_AVAILABLE } from './capital-state.js';
 import * as C from './capital-command.js';
+import { briefing, pilotPage, resumeWitness, keepWitness, completeWitness, lastDebrief } from './squadron.js';
 
 // The Crown's hulls handle and mount like catalogue ships of their weight.
 const LIKE = { coronet: ['imperium', 3], trellis: ['pathfinder', 2], vesper: ['wayfarer', 1] };
@@ -22,7 +23,7 @@ const _a = V3(), _lockForward = V3(), NONE = Object.freeze([]);
 export const hullLimit = (quality = G.quality) => (quality === 0 ? 7 : quality === 1 ? 11 : 16);
 
 export function createFleetCommand({ facility, helm, state = G, say = () => {}, hail = () => {}, save = () => {}, reward = () => {}, onTow = () => {}, obstacles = () => ({}), pickets = () => [], calm = () => true }) {
-  const battle = createCapitalBattle({ onEvent: event }), wings = createWings({ battle, onLost: wingLost, onHome: wingHome, onLaunch: (v, rec) => v.ref != null && C.fighterOut(state, v.ref, rec.id, true) });
+  const battle = createCapitalBattle({ onEvent: event }), wings = createWings({ battle, onLost: wingLost, onHome: wingHome, onLaunch: (v, rec) => { if (v.ref == null) return; if (action && !action.result && current()) action.flew.add(rec.id); C.fighterOut(state, v.ref, rec.id, true); } });
   battle.obstacles = obstacles;
   let berth = null, ledger = null, flag = null, own = [], queue = [], beat = 0, quiet = 0, mark = null, focus = 'any', form = 'line', rally = null, order = 'hold', chosen = false, warned = false;
   let secondaryKey = ORDNANCE_KEYS[0], craftMark = null, lockedTarget = null, lockTime = 0;
@@ -107,6 +108,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   function syncLinked(event, lossSlot) {
     const a = action;
     if (!a?.checkpoint || !current()) return false;
+    if (!a.result) state.flags.squadron = keepWitness(state.flags.squadron, a.id, a);
     for (const v of a.foes) {
       a.checkpoint.units[v.missionSlot] = v.alive && !v.taken && !v.struck ? {
         damage: battle.shares(v), shields: v.faces.map(hp => Math.round(hp / v.faceMax * 1000) / 1000),
@@ -126,6 +128,8 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (v.ref == null || !current() ||
         !C.vesselKit(C.capitalCommand(state), v.ref)?.wing?.some(row => row.id === rec.id)) return;
     const back = C.loseFighter(state, v.ref, rec.id), link = action?.def.operation;
+    if (action && !action.result) action.lost.add(rec.id);
+    else if (state.flags.squadron) delete state.flags.squadron[rec.id];
     if (action?.phase === 'fight' && link && linkedFleetAction(state, action.def)?.strength[link.ours]?.fighter > 0)
       syncLinked({ kind: 'loss', faction: link.ours, unit: 'fighter', count: 1 });
     say(`${C.FIGHTER_ROLES[rec.k].name} lost.${back ? ` The rescue wing brought the pilot home (${back} cr).` : ''}`, 'bad');
@@ -363,12 +367,13 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (guard) { for (const v of guard.ships) if (!v.gone) battle.remove(v); guard = null; }
     const at = spot(def.at), stored = linkedFleetAction(state, def)?.fleet?.[def.operation?.objective];
     const rank = stored?.rank ?? flag.rank, checkpoint = def.operation ? { rank, units: { ...stored?.units } } : null;
+    const witness = resumeWitness(state.flags.squadron, id, !!stored, [...wings.up.values()].filter(x => x.v.ref != null).map(x => x.rec.id));
     const roster = (rows, prefix) => rows.map((row, index) => [row, checkpoint ? prefix + '-' + (index + 1) : null])
       .filter(([, id]) => !checkpoint?.units[id]?.out);
     chosen = false;
     // A fight that is meant to catch you starts where you are.
     if (def.goal === 'leave') at.copy(flag.at).add(_a.set(3300, 0, 2600));
-    action = { def, id, at, mark: def.mark ? (def.goal === 'leave' ? flag.at.clone().add(_a.set(def.mark[0], 0, def.mark[1])) : spot(def.mark)) : null, pay: pay(def), clock: stored?.clock ?? 0, phase: 'sail', foes: [], wards: [], allies: [], line: [...(def.wards || NONE).map(s => ['ward', s]), ...(def.allies || NONE).map(s => ['ally', s]), ...roster(def.foes[rank - 1], 'line').map(([row, id]) => ['foe', row, id])], late: roster(def.reserve?.[rank - 1] || NONE, 'reserve'), checkpoint, over: 0, result: null, start: mine().length, ships: [...own] };
+    action = { def, id, at, mark: def.mark ? (def.goal === 'leave' ? flag.at.clone().add(_a.set(def.mark[0], 0, def.mark[1])) : spot(def.mark)) : null, pay: pay(def), clock: stored?.clock ?? 0, phase: 'sail', foes: [], wards: [], allies: [], line: [...(def.wards || NONE).map(s => ['ward', s]), ...(def.allies || NONE).map(s => ['ally', s]), ...roster(def.foes[rank - 1], 'line').map(([row, id]) => ['foe', row, id])], late: roster(def.reserve?.[rank - 1] || NONE, 'reserve'), checkpoint, over: 0, result: null, start: mine().length, ships: [...own], ...witness, resumed: !!stored };
     reserveActionSlots(); action.ships = [...own]; action.start = mine().length;
     if (checkpoint && !stored) { syncLinked(); save(); }
     say(def.title + '. ' + (def.goal === 'leave' ? 'Get your ships to the mark.' : 'They are ' + (flag.at.distanceTo(at) / 1000).toFixed(1) + ' km off.'), 'info');
@@ -403,8 +408,37 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   }
   const fit = v => v.alive && !v.disabled && !v.struck;
   const away = v => v.order === 'retreat' && v.at.distanceTo(flag?.at || eye()) > 6200;
+  // Read the same authoritative owned kits, not a second roster or live entity list.
+  function roster(page = 0, active = false) {
+    const command = C.capitalCommand(state), live = new Set(own.map(v => v.ref));
+    const kits = active ? own.filter(v => v.ref != null && v.alive).map(v => ({ship:v.name,wing:v.wing}))
+      : [...Object.entries(command.hulls || {}).map(([ref,k])=>({ship:k.name || CAPITAL_HULLS[ref]?.name || ref,wing:k.wing,stored:!live.has(ref)})),
+          ...(command.escorts || []).map(k=>({ship:k.name || (CAPITAL_HULLS[k.hull]?.name || 'Escort')+' '+k.id,wing:k.wing,stored:!live.has(k.id)}))];
+    const result = pilotPage(kits,page);
+    return {...result,rows:result.rows.map(f=>({...f,role:C.FIGHTER_ROLES[f.k].name,up:!!(f.up||f.out)}))};
+  }
+  function brief(def) {
+    if (!flag) return [def.brief];
+    const pilots=roster(0,true);
+    return briefing(def,{flag:flag.name,rank:flag.rank,escorts:own.slice(1).filter(v=>v.alive).map(v=>v.name),
+      records:state.flags.squadron || {},pilots:pilots.rows,pilotTotal:pilots.total});
+  }
+  function debriefed(a, won) {
+    state.flags.squadron=completeWitness(state.flags.squadron,a.id,a,won,{
+      why:a.why,seconds:a.clock,sunk:a.foes.filter(v=>!v.alive||v.taken||v.struck).length,foes:a.foes.length,
+      shipsLost:a.ships.filter(v=>!v.alive).length,wards:a.wards.length,wardsHome:a.wards.filter(v=>v.alive).length,
+      pay:won?a.pay:0,resumed:a.resumed
+    });
+    say('Debriefing ready in Fleet command.', 'info');
+  }
+  function debrief() {
+    if (!current()) return null;
+    const saved=lastDebrief(state.flags.squadron), def=saved && fleetAction(saved.id);
+    return def ? {def,report:saved.report} : null;
+  }
   function finish(won, why) {
     const a = action, d0 = a?.def; if (!a || a.result) return; a.result = won ? 'won' : 'lost'; a.over = 7; a.why = why || '';
+    debriefed(a,won);
     say(won ? a.def.won : why || a.def.lost, won ? 'good' : 'bad');
     if (d0.operation) {
       const { objective, ours } = d0.operation;
@@ -545,7 +579,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   }
   const report = () => ({ hot: battle.hot, flag, mark, craftMark, focus, ordnance: ORDNANCE[secondaryKey], secondary: secondary().why,
     locked: lockTime / LOCK_TIME, form, order, own: own.map(v => v), queue: queue.length, side: flag ? battle.broadside(flag) : null, primary: flag ? battle.primary(flag, craftMark) : null, wings: own.reduce((n, v) => { const t = wings.tally(v); n.up += t.up; n.all += t.all; return n; }, { up: 0, all: 0 }), objective: objective(), board: boardable(), wreck: wreck(), party, strength: [strength(mine()), strength(enemies())] });
-  return { sweep, battle, wings, update, keep, report, launchFighter, recallFighter, syncWings, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, primary, fireSecondary, cycleSecondary, engage, provoke, contacts, enemies, offers, begin, abandon, objective, projectScreen, actionLocation: id => { const d = fleetAction(id); return d?.zone === state.zone ? spot(d.at) : null; }, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
+  return { sweep, battle, wings, update, keep, report, launchFighter, recallFighter, syncWings, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, primary, fireSecondary, cycleSecondary, engage, provoke, contacts, enemies, offers, begin, abandon, objective, brief, roster, projectScreen, actionLocation: id => { const d = fleetAction(id); return d?.zone === state.zone ? spot(d.at) : null; }, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
     rally(p) { rally = p ? p.clone() : null; }, power: () => (flag ? (flag.alive ? flag.power : 0) : 1), pushOut: (p, r) => battle.pushOut(p, r),
-    get flag() { return flag; }, get own() { return own; }, get mark() { return mark; }, get action() { return action; }, get guard() { return guard; }, get party() { return party; }, get order() { return order; }, get hot() { return battle.hot; } };
+    get flag() { return flag; }, get debrief() { return debrief(); }, get own() { return own; }, get mark() { return mark; }, get action() { return action; }, get guard() { return guard; }, get party() { return party; }, get order() { return order; }, get hot() { return battle.hot; } };
 }
