@@ -12,14 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5cc8f03abc9ffbfeb6d66da0a7f6f3e8d1c5ff90
+          ref: 16bd5b00129bb856626ed52b37dab18fc2cb66eb
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Regenerate canonical modules using exact source
         run: |
-          test "$(git rev-parse HEAD)" = "5cc8f03abc9ffbfeb6d66da0a7f6f3e8d1c5ff90"
+          test "$(git rev-parse HEAD)" = "16bd5b00129bb856626ed52b37dab18fc2cb66eb"
           git rev-parse HEAD^{tree}
           node tools/content/inventory.mjs
           node tools/content/inventory.mjs --check
