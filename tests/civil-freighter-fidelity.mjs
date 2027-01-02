@@ -38,4 +38,3 @@ console.log(JSON.stringify({baseline,panorama,rows,stableGeometry:true,actualNat
 assert.equal(panorama.draws,baseline.draws);assert.deepEqual(panorama.bounds,baseline.bounds);assert.ok(panorama.tris<=baseline.tris&&panorama.bytes<=baseline.bytes);
 assert.notEqual(panorama.hash,baseline.hash);assert.deepEqual(inspect(pan2),panorama);assert.equal(pan0.userData.lit.geometry,pan2.userData.lit.geometry);assert.notEqual(pan0.userData.lit.geometry,first.userData.lit.geometry);
 assert.equal(pan0.userData.panorama,true);assert.equal(pan0.userData.quality,undefined);assert.equal(updateVehicleVisual(pan0,'freighter',{},null,2),false);
-
