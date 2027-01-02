@@ -1,0 +1,56 @@
+name: Review exact two named Listening Court rig batches
+on:
+  push:
+    branches: [dot/review-halden-listening-rig-budget]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8f6c87561af87d800467756a3a26f96e4def67d6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          git log -1 --format='%H %T'
+          node --check js/crowd.js
+          node tests/halden-rig-batch.mjs
+          node tests/halden-sanctuary.mjs
+          node tests/halden-compass-fidelity.mjs
+  actual:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: compass-phone
+            command: node tests/halden-compass-fidelity.cjs phone
+          - name: compass-desktop
+            command: node tests/halden-compass-fidelity.cjs desktop
+          - name: court-phone
+            command: node tests/halden-sanctuary.cjs phone
+          - name: court-desktop
+            command: node tests/halden-sanctuary.cjs desktop
+    name: actual (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8f6c87561af87d800467756a3a26f96e4def67d6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          git log -1 --format='%H %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - run: ${{ matrix.command }}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: listening-rig-${{ matrix.name }}
+          path: tests/shots/
+          if-no-files-found: ignore
