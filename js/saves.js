@@ -1,3 +1,4 @@
+import { cleanSquadron } from './squadron.js';
 import { cleanMilitaryOperations } from './military-operations.js';
 import { cleanStartingCredits } from './starting-credits.js';
 import { cleanRaceRecord } from './pod-race-record.js';
@@ -34,6 +35,7 @@ export function registerSavedTable(name, clean) {
 }
 
 registerSavedTable('militaryOperations', cleanMilitaryOperations);
+registerSavedTable('squadron', cleanSquadron);
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.

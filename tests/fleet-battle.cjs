@@ -63,6 +63,11 @@ require('./lib.cjs').run(async p => {
   // Losing the flagship ends it too: she is under tow and no action is left.
   p.ok(!!s.result || !s.phase, 'the action ends: ' + (s.result || 'lost, under tow') + ', flagship ' + Math.round((s.hull ?? 0) * 100) + '%, ' + s.own + ' ships left'); await p.shot(tag + '-end');
   for (let i = 0; i < 12; i++) { await run(6, 1 / 15); s = await state(); if (i > 1 && !s.up) break; } p.ok(!s.up, 'the fighters are home' + (s.up ? ' ' + await p.evaluate(() => { const f = VB.G.armada; return JSON.stringify([f.battle.hot, f.own.map(v => [v.name, v.wingOrder, v.sortie, v.hangar, Math.round(v.vel.length()), v.wing.map(x => [x.id, !!x.up, !!x.out])]), [...f.wings.up].map(([e, x]) => [x.v.name, x.rec.id, e.homing, e.alive, VB.G.ents.includes(e), e.pos.distanceTo(x.v.at) | 0, e.vel.length() | 0, e.zone, e.ai.st, e.ai.brk])]); }) : ''));
+  // back at the wheel for the debriefing and the roster
+  if (await p.evaluate(() => !!VB.G.armada.debrief)) {
+    const told = await p.evaluate(() => { const d = VB.G.armada.debrief.report; return { won: d.won, flew: d.rows.length, saved: Object.keys(VB.G.flags.squadron || {}).length }; });
+    p.ok(told.flew > 0 && told.saved > 0, 'the debriefing holds the squadron ' + JSON.stringify(told));
+  }
   await p.evaluate(() => VB.G.api.save()); const kept = await p.evaluate(() => { const C = VB.G.flags.capitalCommand; const r = VB.G.armada.report(); return { afloat: r.own.filter(v => v.alive).length - 1 + r.queue, c: C, dmg: VB.G.armada.battle.shares(VB.G.armada.flag) }; });
   p.ok(JSON.stringify(kept.c.hulls?.horizon?.dmg || {}) === JSON.stringify(kept.dmg) && (kept.c.escorts || []).length === kept.afloat && !(kept.c.hulls?.horizon?.wing || []).some(f => f.out), 'the save holds damage, losses and every surviving fighter ' + JSON.stringify(kept) + s.own);
   console.log('  scene: peace ' + idle.calls + ' draws ' + idle.tris + ' tris ' + idle.geo + ' geometries; battle ' + before.calls + ' draws ' + before.tris + ' tris ' + before.geo + ' geometries; after ' + s.geo + ' geometries');

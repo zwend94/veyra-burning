@@ -76,6 +76,7 @@ LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik','sable','va
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
+LIST.push(['node-squadron','squadron.mjs']);
 // Living Galaxy work (docs/LIVING_GALAXY.md)
 LIST.push(['node-territory','territory.mjs'],['territory','territory.cjs','300'],['territory-input-desktop','territory-input.cjs','desktop','300'],['territory-input-phone','territory-input.cjs','phone','300']);
 LIST.push(['node-capital-displays','capital-displays.mjs']);

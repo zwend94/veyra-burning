@@ -225,3 +225,10 @@ The captain's physical command desk and crew stations mirror live helm, shield, 
 
 
 Exact combined #645/#649 current-P0 bridge witness `6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77`, tree `e8df2775ed57d1d728ebcd8de69cf852474290b7`: [hosted run 53089354075](https://github.com/zwend94/veyra-burning/actions/runs/53089354075), desktop [164397041368](https://github.com/zwend94/veyra-burning/actions/runs/53089354075/job/164397041368), real landscape touch [164397041424](https://github.com/zwend94/veyra-burning/actions/runs/53089354075/job/164397041424), real portrait touch [164397041389](https://github.com/zwend94/veyra-burning/actions/runs/53089354075/job/164397041389). All three passed native actual registered 18 hull display plans and seats, 15 original interior fixtures returning 111 leases, transformed camera/parent isolation, public atlas and CI plan. Actual Horizon bridge displayed one atlas on its real ship parent and three visible page classes (helm, systems, wings); outside and overhead each released atlas to zero and removed all deck cells; switching back reacquired current ship displays. All original combat assertions including reticle, target lock, visible essential gauges, ordinary primary/secondary weapons, store use, fighter orders, Fleet menu, preserved state and touch fit/hit-tests remain and passed. No software page errors; no physical-device or hardware performance claim. The final sequential combined source still requires exact current-main acceptance.
+
+## Squadron pilots, briefing and debriefing
+
+`js/squadron.js` names the pilot of each berthed fighter from its ledger row id and keeps sorties, wins and experience in the optional `flags.squadron`. Choosing an action shows a briefing (objective, advice, enemy line, whether ships are held back, your ships, the squadron). When it ends, **Debriefing** and **Squadron roster** appear in Fleet command. It works for every registered action. A lost craft takes its pilot's record with it.
+
+Not built: a tactical map, loadout changes from the briefing, pilot personalities and relationships, in-flight pilot calls, narrative consequences.
+
