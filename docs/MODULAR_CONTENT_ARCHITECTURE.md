@@ -42,16 +42,16 @@ A content module is JSON:
 
 ### Gates
 
-`{ complete: ref }`, `{ story: n }`, `{ flag, equals? }`, `{ faction, minRank?, minStanding? }`, `{ all: [...] }`, `{ any: [...] }`. Story and faction conditions reuse `facilityAccess` in `js/access.js`. The caller supplies progress: `{ state: { story, flags, rpg }, complete(ref) }`. Gates are read only when the owner config says `access: "gated"`.
+`{ complete: ref }`, `{ story: n }`, `{ flag, equals? }`, `{ faction, minRank?, minStanding? }`, `{ all: [...] }`, `{ any: [...] }`. Story and faction conditions reuse `facilityAccess` in `js/access.js`. The caller supplies progress: `{ mode, state: { story, flags, rpg }, complete(ref) }`. Gates are read only when `mode` is `campaign-progression`, the player's World Access mode from Settings (`js/access.js`, PR #703). Open World, the default, and Developer Override ignore content gates here; Developer Override's per-target locks stay in `js/access.js`.
 
 ### Owner config
 
 ```json
-{ "format": 1, "access": "open", "eras": { "base-game": "unlocked" }, "campaigns": { "act-one": "active" },
+{ "format": 1, "eras": { "base-game": "unlocked" }, "campaigns": { "act-one": "active" },
   "order": { "campaign:act-one": ["chapter:…", "…"] } }
 ```
 
-`validateOwnerConfig` rejects unknown fields, unknown eras and campaigns, and an order list that does not name each act or chapter of its parent exactly once. Only campaigns and acts can be reordered. The architecture brief was cut off in section 9 after "Reordering acts, chapters"; nothing beyond era locks, campaign switches and act and chapter order is implemented until the owner sends the rest.
+The owner config is content policy only; the player's access mode is not part of it. `validateOwnerConfig` rejects unknown fields (including `access`), unknown eras and campaigns, and an order list that does not name each act or chapter of its parent exactly once. Only campaigns and acts can be reordered. The architecture brief was cut off in section 9 after "Reordering acts, chapters"; nothing beyond era locks, campaign switches and act and chapter order is implemented until the owner sends the rest.
 
 ### Character definition (`js/content-character.js`)
 
@@ -96,6 +96,6 @@ Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in sc
 
 ## Open
 
-- Runtime wiring: reading the owner config and gates in `missions.js`, travel and the chart (owner authorization needed before any restriction is active).
+- Runtime wiring: an adapter from registry refs to the World Access targets in `js/access.js` (after #703 lands), then reading the owner config in `missions.js`, travel and the chart.
 - The rest of the owner control panel (section 9 of the architecture brief).
 - Character adaptation register: the Liberation campaign records each existing NPC's story role and inspiration in development documents, starting from `content/base/base-people.json`.

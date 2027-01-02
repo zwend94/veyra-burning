@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
+import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, PROGRESSION_MODE, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
 import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content-character.js';
 
 const root = new URL('..', import.meta.url);
@@ -90,9 +90,10 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
     { kind: 'mission', id: 'patrol', name: 'Patrol', parent: 'campaign:opening', gate: { all: [{ story: 2 }, { faction: 'kindling', minRank: 1 }] } },
   ];
   const open = createContentRegistry([mod(records)]);
-  assert.equal(open.config.access, 'open');
   assert.deepEqual(open.children('campaign:opening'), ['act:one', 'act:two', 'mission:patrol'], 'authored order, then declaration order');
   assert.equal(open.access('act:two').ok, true, 'gates are inert while the game is open');
+  assert.equal(open.access('act:two', { mode: 'open-world', complete: () => false }).ok, true, 'Open World ignores gates');
+  assert.equal(open.access('act:two', { mode: 'developer-override', complete: () => false }).ok, true, 'Developer Override leaves gates to access.js');
   assert.equal(open.enabled('campaign:drafty'), false, 'authors disable with status');
   assert.deepEqual(open.dependents('campaign:opening'), ['campaign:sequel']);
 
@@ -102,10 +103,10 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.match(shut.access('chapter:c1').why, /opening is switched off/);
   assert.equal(shut.enabled('campaign:sequel'), false, 'a campaign that needs a switched-off one is off too');
 
-  const gated = createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'gated' });
-  assert.equal(gated.access('act:two', { complete: () => false }).ok, false);
-  assert.equal(gated.access('act:two', { complete: r => r === 'act:one' }).ok, true);
-  const state = (story, rank) => ({ state: { story, flags: { fac: { in: { kindling: rank } } }, rpg: { standing: {} } } });
+  const gated = open, mode = PROGRESSION_MODE;
+  assert.equal(gated.access('act:two', { mode, complete: () => false }).ok, false);
+  assert.equal(gated.access('act:two', { mode, complete: r => r === 'act:one' }).ok, true);
+  const state = (story, rank) => ({ mode, state: { story, flags: { fac: { in: { kindling: rank } } }, rpg: { standing: {} } } });
   assert.equal(gated.access('mission:patrol', state(1, 1)).ok, false);
   assert.equal(gated.access('mission:patrol', state(2, 0)).ok, false);
   assert.equal(gated.access('mission:patrol', state(2, 1)).ok, true);
@@ -115,7 +116,7 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, order: { 'act:one': ['chapter:c1'] } }, recs).some(e => /each of its acts and chapters once/.test(e)));
   assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, order: { 'era:old-days': [] } }, recs).some(e => /cannot be reordered/.test(e)));
   assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, surprise: 1 }, recs).some(e => /unknown field/.test(e)));
-  assert.throws(() => createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'sometimes' }), /access must be open or gated/);
+  assert.throws(() => createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'gated' }), /unknown field access/, 'the player mode is not owner content policy');
 }
 
 // ---------------------------------------------------------------- character definitions become people.js looks
