@@ -17,7 +17,7 @@ assert.ok(rows.every(d=>!d.weapon&&!GROUND_GEAR.some(g=>g.id===d.id)));
 assert.equal(GROUND_GEAR.length,52,'original 32 weapons and 20 gear remain separate');
 assert.equal(rows.filter(d=>d.slot==='mainhand').length,3);
 assert.equal(rows.filter(d=>d.slot==='rig'&&d.rarity===0&&d.req.level===1).length,1);
-assert.ok(rows.every(d=>QUALITIES.includes(d.quality)&&Object.keys(d.fx).length>=2&&Object.values(d.fx).some(v=>v<0)));
+assert.ok(rows.every(d=>QUALITIES.includes(d.quality)&&Object.keys(d.fx).length>=2&&Object.entries(d.fx).some(([k,v])=>k==='dashCooldown'?v>0:v<0)));
 const reset=(origin,level)=>{
   Object.assign(G,{zone:origin==='veyra'?'city':origin,mode:'foot',flags:{},cargo:{},credits:100000,mods:[],story:0,ship:'kestrel',fleet:{},vehicles:[],player:{alive:true,hp:90,maxHp:100,focus:0,focusMax:100,energy:0,hot:false}});
   delete G.shopPeriod;R.rpgLoad(undefined);R.rpgState().bag=[];R.addXp(R.xpFor(level),'fixture');
