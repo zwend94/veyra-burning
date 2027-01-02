@@ -14,9 +14,9 @@ const {liveDisplayStats,updateLiveDisplays,clearLiveDisplays}=await import('../j
 const zone='elyndra-orbit',archiveId='chart-assembly-comparison',state={flags:{},journal:{codex:[]}};
 const expected=(n,filed=false)=>{
  const before=JSON.stringify(state),p=chartArchivePage(state.flags,state.journal,zone,archiveId);
- assert.equal(p.sub,filed?'FILED · 2/2':`${n}/2 RECEIVED`);
- assert.deepEqual(p.rows.slice(0,2),PUBLIC_ARCHIVE_RECORDS.map((r,i)=>[r.name,i<n?'Received':'Pending',i<n?'good':'dim']));
- assert.equal(p.rows[2][1],filed?'Filed':n===2?'Ready to file':'Await observations');
+ assert.equal(p.title,'SURVEY ARCHIVE');assert.equal(p.sub,filed?'FILED · 2/2':`${n}/2 RECEIVED`);
+ assert.deepEqual(p.rows.slice(0,2),['Cloud','Reef'].map((label,i)=>[`${i<n?'Received':'Pending'} · ${label}`,'',i<n?'good':'dim']));
+ assert.deepEqual(p.rows[2],[`${filed?'Filed':n===2?'Ready':'Pending'} · Compare`,'',filed?'good':n===2?'accent':'dim']);
  assert.equal(JSON.stringify(state),before);
  assert.ok(!/calibration|coordinates/i.test(JSON.stringify(p)),'no observation content/spoiler in public status display');
 };
