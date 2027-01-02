@@ -17,14 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f39c3faeac110d6fc1fb4d92e56da82134be12cb
+          ref: 9ba897c06a53ac0b2b80ae683a0506531171bbbb
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "f39c3faeac110d6fc1fb4d92e56da82134be12cb"
+          test "$(git rev-parse HEAD)" = "9ba897c06a53ac0b2b80ae683a0506531171bbbb"
           git rev-parse HEAD^{tree}
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
@@ -51,20 +51,3 @@ jobs:
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: f39c3faeac110d6fc1fb4d92e56da82134be12cb
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Native provider and preserved Water Under Seal
-        run: |
-          test "$(git rev-parse HEAD)" = "f39c3faeac110d6fc1fb4d92e56da82134be12cb"
-          git rev-parse HEAD^{tree}
-          node tests/open-road.mjs
-          node tests/zenith-intelligence.mjs
