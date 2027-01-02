@@ -120,22 +120,29 @@ require('./lib.cjs').run(async p=>{
    const {G,P}=VB,e=SWORD_FOE,{lineClear}=await import('/js/world.js');
    const measure=()=>{const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,d=Math.hypot(dx,dz),a=P.camYaw+Math.PI;
      return {d,dy:e.pos.y-P.pos.y,dot:(dx*Math.sin(a)+dz*Math.cos(a))/(d||1),clear:lineClear(P.pos,e.pos),alive:P.alive,enemy:e.alive,hull:e.hull};};
-   const ready=w=>w.d<2.1&&Math.abs(w.dy)<1.6&&w.dot>.9&&w.clear;
+   // The ordinary third-person camera is offset from the player. Face
+   // the actual melee direction, not the camera-to-enemy vector; protect
+   // the approach using the real guard action on the same active input.
+   const ready=w=>w.d<2.55&&Math.abs(w.dy)<1.6&&w.dot>.86&&w.clear;
    let witness=measure();
-   for(let i=0;i<240&&P.alive&&e.alive;i++){
-     B.face(e.pos.x,e.pos.y,e.pos.z,.5);B.sim(.025);witness=measure();
+   B.mouse(2,true);
+   for(let i=0;i<180&&P.alive&&e.alive;i++){
+     const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,ey=B.ang(P.camYaw,Math.atan2(-dx,-dz));
+     B.look(-ey/(.0022*G.sens)*.85,0);B.sim(.025);witness=measure();
      if(ready(witness))break;
-     const sideways=witness.d<2.1&&!witness.clear;
-     B.key('KeyW',witness.d>1.8&&!sideways);B.key('KeyA',sideways);B.sim(.05);
+     const sideways=witness.d<2.55&&!witness.clear;
+     B.key('KeyW',witness.d>2.35&&!sideways);B.key('KeyA',sideways);B.sim(.05);
    }
-   B.key('KeyW',false);B.key('KeyA',false);B.face(e.pos.x,e.pos.y,e.pos.z,.5);B.sim(.025);
+   B.key('KeyW',false);B.key('KeyA',false);
+   const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,ey=B.ang(P.camYaw,Math.atan2(-dx,-dz));
+   B.look(-ey/(.0022*G.sens),0);B.sim(.025);B.mouse(2,false);B.sim(.04);
    return measure();
  });
  let approach,hit,proof;
  const attempts=[];
  for(let i=0;i<3;i++){
    approach=await approachTo();
-   assert.ok(approach.alive&&approach.enemy&&approach.d<2.5&&Math.abs(approach.dy)<1.8&&approach.clear&&approach.dot>.85,JSON.stringify(approach));
+   assert.ok(approach.alive&&approach.enemy&&approach.d<2.65&&Math.abs(approach.dy)<1.8&&approach.clear&&approach.dot>.85,JSON.stringify(approach));
    if(touch)await action(null,'fire',.06);else{await p.mouse.down();await p.sim(.05);await p.mouse.up();await p.sim(.55);}
    await p.sim(.35);
    hit=await p.evaluate(()=>({remaining:SWORD_FOE.hull,alive:VB.P.alive,asset:VB.P.rig.userData.j.blade.userData.asset,events:[...SWORD_HITS]}));

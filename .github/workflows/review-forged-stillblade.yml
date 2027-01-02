@@ -12,15 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: '51b119a8109030ee5f4acb6bfa6644ddd835592b'
+          ref: '939972c64bcd2e52220638d5e0c07dd45e2a7938'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Exact source and native actual model
         run: |
-          test "$(git rev-parse HEAD)" = "51b119a8109030ee5f4acb6bfa6644ddd835592b"
-          test "$(git rev-parse HEAD^{tree})" = "721d0a1461a4e3c20d17c0b6d580cda4470ccc5d"
+          test "$(git rev-parse HEAD)" = "939972c64bcd2e52220638d5e0c07dd45e2a7938"
+          test "$(git rev-parse HEAD^{tree})" = "fa228078e1869115f4dccb8a28c82d877976167c"
           node tests/stillblade-sword.mjs
           git diff --exit-code -- tests/baseline.json
   browser:
@@ -38,15 +38,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: '51b119a8109030ee5f4acb6bfa6644ddd835592b'
+          ref: '939972c64bcd2e52220638d5e0c07dd45e2a7938'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source
         run: |
-          test "$(git rev-parse HEAD)" = "51b119a8109030ee5f4acb6bfa6644ddd835592b"
-          test "$(git rev-parse HEAD^{tree})" = "721d0a1461a4e3c20d17c0b6d580cda4470ccc5d"
+          test "$(git rev-parse HEAD)" = "939972c64bcd2e52220638d5e0c07dd45e2a7938"
+          test "$(git rev-parse HEAD^{tree})" = "fa228078e1869115f4dccb8a28c82d877976167c"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/ms-playwright
