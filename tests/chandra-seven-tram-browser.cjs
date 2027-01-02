@@ -8,7 +8,17 @@ const phone=process.argv.includes('phone'),tag='seven-tram-'+(phone?'phone':'des
   const key='veyra-burning-2-slot1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({v:2,story:99,step:0,credits:100,ship:'kestrel',owned:['kestrel'],last:'halden',lastZone:'city',flags:{orbit:1,flown:1}}));
  }]});
  const use=async el=>{await el.scrollIntoViewIfNeeded();await p.waitForTimeout(220);return phone?el.tap():el.click();};
- const continueSave=async zone=>{await use(p.getByRole('button',{name:'Continue',exact:true}));await p.sim(.35);await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.G.crossing);await p.settleScene();const state=await p.evaluate(()=>({zone:VB.G.zone,mode:VB.G.mode,last:VB.G.last,credits:VB.G.credits}));console.log('actual Continue',JSON.stringify(state));assert.equal(state.zone,zone);};
+ const continueState=()=>p.evaluate(()=>{const {G}=VB,s=JSON.parse(localStorage.getItem('veyra-burning-2-slot1')||'null');const title=document.getElementById('title');return {zone:G.zone,mode:G.mode,last:G.last,lastZone:G.lastZone,crossing:!!G.crossing,credits:G.credits,title:title?{hidden:title.hidden,display:getComputedStyle(title).display,visibility:getComputedStyle(title).visibility}:null,continueVisible:[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Continue'&&!!b.getClientRects().length),uiOpen:VB.ui.isOpen(),saved:s?{wallet:s.credits,last:s.last,lastZone:s.lastZone,story:s.story}:null};});
+ const continueSave=async zone=>{
+  await use(p.getByRole('button',{name:'Continue',exact:true}));
+  // The established Sevenbridge browser acceptance waits for the asynchronous
+  // lazy runtime after Continue before stepping the stopped RAF harness.
+  if(zone==='chandra'){await p.waitForTimeout(900);await p.sim(.5);}else await p.sim(.35);
+  console.log('Continue after established loader ordering',JSON.stringify(await continueState()));
+  try{await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.G.crossing);await p.settleScene();}
+  catch(error){console.log('Continue timeout state',JSON.stringify(await continueState()));throw error;}
+  const state=await continueState();console.log('actual Continue',JSON.stringify(state));assert.equal(state.zone,zone);
+ };
  const act=async()=>{if(phone)await use(p.locator('#touch [data-act="act"]'));else await p.keyboard.press('KeyE');await p.sim(.22);};
  try{
   await continueSave('city');assert.equal(await p.evaluate(()=>VB.G.credits),100);
