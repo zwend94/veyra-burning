@@ -20,6 +20,8 @@ const parts=g=>{const map=new Map();g.traverse(o=>{if(o.userData?.stillbladePart
 model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model);
 assert.ok(bounds.min.y>=2.83&&bounds.min.y<2.94&&bounds.max.y>3.35,'hilt seated on plinth and visible diagonal '+JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray()}));
 assert.ok(bounds.min.x>3.5&&bounds.max.x<6.5&&bounds.min.z>-10.9&&bounds.max.z<-9.1,'sword stays within actual plinth footprint');
+const face=new THREE.Vector3(1,0,0).applyQuaternion(model.quaternion),fromNave=new THREE.Vector3(0,0,1);
+assert.ok(face.dot(fromNave)>.65&&face.dot(new THREE.Vector3(1,0,0))>.65,'actual broad steel face shown from both ordinary nave and echo approach');
 const plinth=parts(model);assert.equal(plinth.size,5);
 const blade=plinth.get('Beveled blade and fuller');assert.equal(blade.material.isMeshStandardMaterial,true);assert.ok(blade.material.metalness>.7&&blade.material.envMapIntensity>1);
 assert.equal(blade.material.roughnessMap.image.width,64);assert.equal(blade.material.roughnessMap.image.height,64);

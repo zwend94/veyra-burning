@@ -1,6 +1,7 @@
 // Original calling checkpoint receipts. Only a dialogue's completed callback
 // writes a bit; a resumed old hstep4 already has the existing mission's
 // authority to reveal the blade and does not fabricate earlier echo records.
+import { THREE } from './core.js';
 import { makeForgedStillblade } from './stillblade-sword.js';
 export const ECHO_FLAG='hollowEchoMask',ECHO_ALL=7,REVEAL_SECONDS=.72;
 export function echoMask(flags){
@@ -20,8 +21,13 @@ export function mountStillbladeReveal(parent,point){
   model.name='Hollow Stillblade reveal';model.position.copy(point);
   // Ceremonial diagonal: the hilt rests just above the wide plinth, the
   // point rises visibly across it, and the broad steel faces the nave.
-  model.position.y+=.16;model.position.x-=.44;model.position.z+=.28;
-  model.rotation.set(-.57,Math.PI/2,Math.PI/2+.36,'YXZ');parent.add(model);
+  // The nave opens from +Z and the final ordinary echo approaches from
+  // +X/+Z. Orient the blade's broad face toward both, rather than showing
+  // its edge across the plinth. The hilt is grounded on the upper stone.
+  model.position.y+=.18;model.position.x-=.32;model.position.z+=.35;
+  const broad=new THREE.Vector3(1,0,1).normalize(),axis=new THREE.Vector3(.55,.63,-.55).normalize();
+  const width=new THREE.Vector3().crossVectors(axis,broad).normalize();
+  model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(broad,width,axis));parent.add(model);
   let elapsed=0,removed=false;
   const render=()=>{
     const t=Math.min(1,elapsed/REVEAL_SECONDS),smooth=t*t*(3-2*t);
