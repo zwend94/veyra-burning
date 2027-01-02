@@ -200,7 +200,7 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(stance.ok,'ordinary walk onto the authored safe listening stance '+JSON.stringify(stance));
   if(!stance.ok)throw new Error('Actual bowl stance could not be reached');
-  const pre=await p.evaluate(()=>({credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:VB.G.rpg.xp,chapterXp:R.XP.chapter}));
+  const pre=await p.evaluate(async()=>{const {startingCreditsPreference}=await import('/js/starting-credits.js');return {credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:VB.G.rpg.xp,chapterXp:R.XP.chapter,starting:startingCreditsPreference(VB.G.startingCredits),pending:VB.G.flags.startingCreditsGrant?.pending===true};});
   const push=await p.evaluate(async()=>{
    const {G,P}=VB,mk=B.mk();if(!mk||!G.flags.hush)return {ok:false,reason:'missing bowl marker or Hush'};
    for(let i=0;i<8;i++){const dx=mk.pos.x-P.pos.x,dz=mk.pos.z-P.pos.z,target=Math.atan2(-dx,-dz),yaw=Math.atan2(Math.sin(target-P.camYaw),Math.cos(target-P.camYaw));B.look(-yaw/(.0022*G.sens),0);B.sim(.1);if(Math.abs(yaw)<.13)break;}
@@ -215,13 +215,13 @@ require('./lib.cjs').run(async p => {
    if(near.length)return {ok:false,reason:'civilian still in actual Push cone',near};
    const harmBefore=G.rpg.stats['align.harm']||0;
    B.tap('KeyF');B.sim(.2);
-   return {harmBefore,harmAfter:G.rpg.stats['align.harm']||0,ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0};
+   return {harmBefore,harmAfter:G.rpg.stats['align.harm']||0,ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0,startingGrant:G.flags.startingCreditsGrant};
   });
   const earned=await state(),newGear=push.gear?.filter(id=>!pre.gear.includes(id))||[];
   p.ok(earned.standing.traders > a0.standing.traders && earned.inv.length > a0.inv.length, 'finishing chapter 1 moved standing and left gear');
-  p.ok(push.ok&&push.awake===1&&push.harmAfter===push.harmBefore&&push.traders===pre.traders+4&&push.credits===pre.credits+400&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical chapter payout, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
-  await p.evaluate(()=>B.sim(.5));const repeated=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid)}));
-  p.ok(repeated.story===1&&repeated.credits===push.credits&&repeated.traders===push.traders&&JSON.stringify(repeated.gear)===JSON.stringify(push.gear),'completed delivery is not paid again on later ticks');
+  p.ok(push.ok&&push.awake===1&&push.harmAfter===push.harmBefore&&push.traders===pre.traders+4&&pre.pending&&push.startingGrant?.amount===pre.starting&&push.startingGrant?.pending!==true&&push.credits===pre.credits+400+pre.starting&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical separate chapter payout and configured one-time starting credits, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
+  await p.evaluate(()=>B.sim(.5));const repeated=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),startingGrant:VB.G.flags.startingCreditsGrant}));
+  p.ok(repeated.story===1&&repeated.credits===push.credits&&repeated.traders===push.traders&&JSON.stringify(repeated.gear)===JSON.stringify(push.gear)&&repeated.startingGrant?.amount===push.startingGrant?.amount,'completed delivery is not paid again on later ticks');
 
   // ---- cruelty and kindness in the street
   const person = i => p.evaluate(i => { VB.missions.crowdTalk({ name: 'Tester ' + i, species: 'human', job: 'docker', place: 'halden' }); }, i);
