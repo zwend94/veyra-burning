@@ -25,7 +25,7 @@ export async function generate(ctx, instruction, count, { seed = 1, signal, onPr
   const plan = await ask('plan', [system, { role: 'user', content: `Instruction: ${instruction}\nList exactly ${count} different people for this. Give each a new original name, a role and a one-line concept.` }], planSchema(count), 0);
   const people = Array.isArray(plan?.people) ? plan.people.slice(0, count) : [];
   if (people.length < count) failures.push({ stage: 'plan', msg: `plan gave ${people.length} of ${count} people` });
-  const schema = definitionSchema(ctx.catalog.bySlot), brief = ctx.catalog.wardrobeBrief(6);
+  const schema = definitionSchema(ctx.catalog.bySlot, ctx.catalog.factions), brief = ctx.catalog.wardrobeBrief(6);
   for (let i = 0; i < people.length; i++) {
     const p = people[i], before = made.map(d => `${d.name} (${d.look.species}, coat ${d.look.coat}, ${d.look.hat}, ${d.look.accent})`).join('; ') || 'none yet';
     const user = `Instruction: ${instruction}\nPerson ${i + 1} of ${people.length}: ${p.name}, ${p.role}. ${p.concept}\nAlready made: ${before}\nWardrobe ids by slot:\n${brief}\nWrite this person's definition. Use id "${slug(p.name)}".`;

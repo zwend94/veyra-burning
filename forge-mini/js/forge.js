@@ -2,7 +2,8 @@
 // them, the core commands, and loading of skills. Used unchanged by the browser
 // page, the Node runner and the MCP server.
 import { createRegistry } from './registry.js';
-import { FORMAT, VERSION, APPAREL, validateDefinition, validateSet, definitionSchema, toLook } from './schema.js';
+import { validateContent } from '../../js/content-contracts.js';
+import { FORMAT, VERSION, APPAREL, validateDefinition, validateSet, definitionSchema, toLook, toCharacter } from './schema.js';
 import { assemblyCheck, triangleCeiling } from './assemble.js';
 
 export const PACKAGE_FORMAT = 'veyra-forge-content';
@@ -14,7 +15,7 @@ export function createForge({ catalog, readText, log = () => {} }) {
 
   // Full check of one person: fields, the set as a whole, and a real build with the game's code.
   function check(def) {
-    const a = validateDefinition(def, { items: catalog.itemMap, taken: catalog.taken });
+    const a = validateDefinition(def, { items: catalog.itemMap, taken: catalog.taken, factions: catalog.factions });
     if (!a.ok) return { ok: false, errors: a.errors, stage: 'fields' };
     const others = [...characters.values()].filter(c => c.def.id !== def.id).map(c => c.def);
     const s = validateSet([...others, def]);
@@ -31,7 +32,7 @@ export function createForge({ catalog, readText, log = () => {} }) {
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, kind: { type: 'string', enum: ['look', 'item', 'model'] }, slot: { type: 'string', enum: APPAREL }, limit: { type: 'integer', minimum: 1, maximum: 40 } }, required: ['query'] },
     run: ({ query, kind, slot, limit }) => catalog.search(query, { kind, slot, limit }) });
   tool({ name: 'character_create', scope: 'character-designer', description: 'Add or replace one character definition. It is checked and built with the game\'s own character code.',
-    inputSchema: { type: 'object', properties: { definition: definitionSchema(catalog.bySlot), source: { type: 'string' } }, required: ['definition'] },
+    inputSchema: { type: 'object', properties: { definition: definitionSchema(catalog.bySlot, catalog.factions), source: { type: 'string' } }, required: ['definition'] },
     run: ({ definition, source = 'manual' }) => { const r = check(definition); if (r.ok) characters.set(definition.id, { def: definition, source, metrics: r.metrics }); return { id: definition?.id, ...r }; } });
   tool({ name: 'character_wardrobe', scope: 'character-designer', description: 'Change the worn items of a character already made. Use "none" to clear a slot.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, wardrobe: { type: 'object', properties: Object.fromEntries(APPAREL.map(s => [s, { type: 'string' }])) } }, required: ['id', 'wardrobe'] },
@@ -52,11 +53,21 @@ export function createForge({ catalog, readText, log = () => {} }) {
     inputSchema: { type: 'object', properties: { title: { type: 'string' } } },
     run: ({ title = 'Forge Mini characters' } = {}) => exportPackage(title) });
 
+  // A shared content module (npc and dialogue records) that validates against the base content,
+  // plus what the shared character shape does not hold yet: worn items, and the built look for checking.
   function exportPackage(title, provenance = {}) {
     const list = [...characters.values()], results = list.map(c => ({ c, r: check(c.def) })), bad = results.filter(x => !x.r.ok);
     if (bad.length) return { ok: false, errors: bad.map(x => ({ path: x.c.def.id, msg: x.r.errors.map(e => `${e.path} ${e.msg}`).join('; ') })) };
-    return { ok: true, package: { format: PACKAGE_FORMAT, version: 1, character: { format: FORMAT, version: VERSION }, title, created: new Date().toISOString(),
-      provenance: { tool: 'forge-mini', ...provenance }, characters: results.map(({ c, r }) => ({ ...c.def, source: c.source, engine: { look: toLook(c.def), metrics: r.metrics } })) } };
+    if (!list.length) return { ok: false, errors: [{ path: '', msg: 'no characters yet' }] };
+    const id = 'forge-' + (String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'characters');
+    const module = { format: 1, id, version: '1.0.0', title: String(title).slice(0, 200), records: list.flatMap(({ def }) => [
+      { kind: 'npc', id: def.id, name: def.name, tags: ['forge-mini'], data: toCharacter(def) },
+      { kind: 'dialogue', id: def.id + '-ambient', name: def.name + ' ambient lines', parent: 'npc:' + def.id, data: { lines: def.lines } }]) };
+    const v = validateContent([...catalog.content, module]);
+    if (!v.ok) return { ok: false, errors: v.errors.map(msg => ({ path: 'content', msg })) };
+    return { ok: true, package: { format: PACKAGE_FORMAT, version: 2, draft: { format: FORMAT, version: VERSION }, created: new Date().toISOString(), provenance: { tool: 'forge-mini', ...provenance }, module,
+      worn: Object.fromEntries(list.map(({ def }) => [def.id, Object.fromEntries(Object.entries(def.wardrobe).filter(([, v]) => v && v !== 'none'))])),
+      engine: Object.fromEntries(results.map(({ c, r }) => [c.def.id, { source: c.source, look: toLook(c.def), metrics: r.metrics }])) } };
   }
   ctx.exportPackage = exportPackage;
 
@@ -84,7 +95,7 @@ export function createForge({ catalog, readText, log = () => {} }) {
     run: (c, { id }) => { const ch = characters.get(id); if (!ch) return { text: `No character "${id}".` }; c.preview?.(ch.def); return { text: `Showing ${ch.def.name}.`, preview: id }; } });
   registry.register({ name: 'export', summary: 'Save every valid character as one content package.', args: [{ name: 'title', type: 'text' }],
     run: (c, { title }) => { const r = exportPackage(title || 'Forge Mini characters', c.provenance || {}); if (!r.ok) return { text: 'Not exported. Fix these first:\n' + r.errors.map(e => `${e.path}: ${e.msg}`).join('\n'), result: r };
-      c.save?.(r.package); return { text: `Package ready with ${r.package.characters.length} characters.`, result: r }; } });
+      c.save?.(r.package); return { text: `Package ready: content module ${r.package.module.id} with ${Object.keys(r.package.worn).length} characters, checked against the shared base content.`, result: r }; } });
 
   // ---------------------------------------------------------------- skills
   // A skill is a folder with skill.json and an entry module. It registers its own commands and may call only the tools it names.

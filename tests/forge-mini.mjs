@@ -27,7 +27,7 @@ let built = 0; for (const [id, l] of Object.entries(LOOKS)) if (!l.hero) { const
 ok(built === Object.values(LOOKS).filter(l => !l.hero).length, `all ${built} cast looks convert to valid definitions`);
 ok(f.limit > 2000, `triangle ceiling comes from the cast (${f.limit})`);
 
-const def = { id: 'test-vell-aramo', name: 'Vell Aramo', role: 'cargo weigher', faction: 'veyra', look: { species: 'finned', skin: '#6f98a0', hair: '#222222', hairStyle: 2, coat: '#3a5a7a', coat2: '#d9a441', trousers: '#333340', hat: 'cap', hatColor: '#8a4a32', accent: 'scarf', accentColor: '#c4562a', height: 1.7, build: 0.95, pouches: true },
+const def = { id: 'test-vell-aramo', name: 'Vell Aramo', role: 'cargo weigher', faction: 'none', look: { species: 'finned', skin: '#6f98a0', hair: '#222222', hairStyle: 2, coat: '#3a5a7a', coat2: '#d9a441', trousers: '#333340', hat: 'cap', hatColor: '#8a4a32', accent: 'scarf', accentColor: '#c4562a', height: 1.7, build: 0.95, pouches: true },
   wardrobe: { head, visor: 'none', neck: 'none', coat, hands: 'none', legs: 'none', boots: 'none', back: 'none' }, lines: ['Weight first, questions after.'] };
 let r = await f.callTool('character_create', { definition: def });
 ok(r.ok && r.metrics.equipment === 2, 'a valid definition builds with the game code and fits two items');
@@ -51,5 +51,9 @@ const m = r.report.metrics;
 ok(m.valid === 3 && m.repairs === 1 && m.validationFailures === 1 && m.calls === 5, 'skill loop makes 3, repairs one failure, counts every call');
 ok(m.promptTokens === 4500 && m.contextShare === +(1100 / 4096).toFixed(3), 'token use and context share are measured');
 const e = await f.run('/export test');
-ok(e.result.ok && e.result.package.format === 'veyra-forge-content' && e.result.package.characters.every(c => c.engine.metrics.triangles > 0), 'export packages every valid character with its game look');
+ok(e.result.ok && e.result.package.module.records.filter(r => r.kind === 'npc').length === f.characters.size && Object.values(e.result.package.engine).every(c => c.metrics.triangles > 0), 'export writes a shared content module with every valid character');
+const { validateContent } = await import('../js/content-contracts.js');
+ok(validateContent([...f.catalog.content, e.result.package.module]).ok, 'the exported module validates with the shared base content');
+r = await f.callTool('character_create', { definition: { ...def, id: 'test-five', name: 'Test Five', faction: 'nobody', look: { ...def.look, species: 'automaton' } } });
+ok(!r.ok && r.errors.some(x => x.path === 'faction'), 'a faction the shared content lacks is refused');
 process.exit(bad ? 1 : 0);

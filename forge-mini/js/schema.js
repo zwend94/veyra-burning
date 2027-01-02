@@ -1,16 +1,16 @@
-// Forge Mini character definition, version 1.
-// A definition is plain JSON. toLook() turns it into the look object that the
-// game's own people.js builds, and wardrobe ids are the game's own ITEMS ids, so
-// nothing here adds a second character system. Shared-contract owners may
-// replace this file with the published character schema; keep the shape below.
-export const FORMAT = 'veyra-forge-character', VERSION = 1;
+// Forge Mini draft: the flat shape a small model writes. toCharacter() turns a
+// draft into the shared character definition (js/content-character.js), and
+// toLook() runs that through the shared characterToLook, so the game's people.js
+// draws it. Wardrobe ids are the game's own ITEMS ids. No second character system.
+import { validateCharacter, characterToLook } from '../../js/content-character.js';
+export const FORMAT = 'veyra-forge-draft', VERSION = 2;
 export const SPECIES = ['human', 'horned', 'crested', 'finned', 'automaton'];
 export const HATS = ['none', 'hood', 'cap', 'goggles', 'band', 'brim'];
 export const ACCENTS = ['none', 'scarf', 'sash', 'vest', 'apron', 'poncho'];
-export const DETAIL = ['named', 'crowd'];
 // Apparel only: weapons and blade parts stay with the player's own systems.
 export const APPAREL = ['head', 'visor', 'neck', 'coat', 'hands', 'legs', 'boots', 'back'];
-export const FACTIONS = ['veyra', 'kharuun', 'elyndra', 'chandra', 'habes', 'dominion', 'hush', 'frontier'];
+// Factions from the shared base content; the catalog passes the live list.
+export const BASE_FACTIONS = ['kindling', 'dominion', 'syndicate', 'traders'];
 const RANGE = { height: [1.45, 2.05], build: [0.85, 1.25], hairStyle: [-1, 4] };
 const FLAGS = ['robe', 'tails', 'pouches', 'beard', 'stern'];
 const COLOR = /^#[0-9a-fA-F]{6}$/, ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
@@ -22,7 +22,7 @@ const int = s => parseInt(s.slice(1), 16);
 
 // JSON schema for one definition. `items` maps each apparel slot to its ids, so
 // constrained decoding can only pick wardrobe the game has.
-export function definitionSchema(items = {}) {
+export function definitionSchema(items = {}, factions = BASE_FACTIONS) {
   const color = { type: 'string', pattern: COLOR.source };
   const wardrobe = Object.fromEntries(APPAREL.map(s => [s, { type: 'string', enum: ['none', ...(items[s] || [])] }]));
   return {
@@ -32,8 +32,7 @@ export function definitionSchema(items = {}) {
       id: { type: 'string', pattern: ID.source, maxLength: 40 },
       name: { type: 'string', minLength: 2, maxLength: 40 },
       role: { type: 'string', minLength: 2, maxLength: 40 },
-      faction: { type: 'string', enum: FACTIONS },
-      detail: { type: 'string', enum: DETAIL },
+      faction: { type: 'string', enum: ['none', ...factions] },
       look: {
         type: 'object', additionalProperties: false,
         required: ['species', 'skin', 'hair', 'hairStyle', 'coat', 'coat2', 'trousers', 'hat', 'accent', 'height', 'build'],
@@ -52,16 +51,21 @@ export function definitionSchema(items = {}) {
   };
 }
 
-// Game look object for people.js makePerson().
-export function toLook(def) {
-  const l = def.look, look = { species: l.species, skin: int(l.skin), hair: int(l.hair), hairStyle: l.hairStyle, coat: int(l.coat), coat2: int(l.coat2), trousers: int(l.trousers), height: l.height, build: l.build };
-  if (l.hat && l.hat !== 'none') { look.hat = l.hat; if (l.hatColor) look.hatColor = int(l.hatColor); }
-  if (l.accent && l.accent !== 'none') look[l.accent] = int(l.accentColor || l.coat2);
-  for (const f of FLAGS) if (l[f]) look[f] = true;
-  if (look.species !== 'human' && !(look.species === 'finned' && look.hairStyle >= 2)) look.hairStyle = -1;
-  if (def.detail === 'crowd') look.grunt = true;
-  return look;
+// The shared character definition for a draft.
+export function toCharacter(d) {
+  const l = d.look, colors = { coat: l.coat, coat2: l.coat2, trousers: l.trousers };
+  if (l.accent && l.accent !== 'none') colors[l.accent] = l.accentColor || l.coat2;
+  if (l.hat && l.hat !== 'none' && l.hatColor) colors.hatColor = l.hatColor;
+  const parts = Object.fromEntries(['robe', 'tails', 'pouches'].filter(f => l[f]).map(f => [f, true]));
+  const face = { skin: l.skin, hair: l.hair, hairStyle: l.hairStyle };
+  for (const f of ['beard', 'stern']) if (l[f]) face[f] = true;
+  const identity = { name: d.name, role: d.role };
+  if (d.faction && d.faction !== 'none') identity.faction = 'faction:' + d.faction;
+  return { identity, body: { species: l.species, height: l.height, build: l.build }, face, wardrobe: { colors, ...(Object.keys(parts).length && { parts }), ...(l.hat && l.hat !== 'none' && { hat: l.hat }) } };
 }
+
+// Game look object for people.js makePerson(), through the shared converter.
+export const toLook = d => characterToLook(toCharacter(d));
 
 // The reverse, so existing cast looks can seed or be compared with new people.
 export function fromLook(id, look, extra = {}) {
@@ -72,7 +76,7 @@ export function fromLook(id, look, extra = {}) {
   if (l.hat !== 'none' && look.hatColor !== undefined) l.hatColor = c('hatColor');
   if (accent !== 'none') l.accentColor = c(accent);
   for (const f of FLAGS) if (look[f]) l[f] = true;
-  return { id, name: extra.name || id, role: extra.role || 'resident', faction: extra.faction || 'veyra', detail: look.grunt ? 'crowd' : 'named', look: l,
+  return { id, name: extra.name || id, role: extra.role || 'resident', faction: extra.faction || 'none', look: l,
     wardrobe: Object.fromEntries(APPAREL.map(s => [s, 'none'])), lines: extra.lines || ['...'] };
 }
 
@@ -85,8 +89,8 @@ export function validateDefinition(def, ctx = {}) {
   str('name', def.name, 2, 40); str('role', def.role, 2, 40);
   if (typeof def.name === 'string' && PROTECTED.test(def.name)) err('name', 'uses a name from an existing franchise; invent an original one');
   if (typeof def.name === 'string' && ctx.taken?.has(def.name.trim().toLowerCase())) err('name', 'already belongs to a game character');
-  if (!FACTIONS.includes(def.faction)) err('faction', 'one of ' + FACTIONS.join(', '));
-  if (def.detail !== undefined && !DETAIL.includes(def.detail)) err('detail', 'named or crowd');
+  const factions = ctx.factions || BASE_FACTIONS;
+  if (def.faction !== 'none' && !factions.includes(def.faction)) err('faction', 'none or one of ' + factions.join(', '));
   const l = def.look;
   if (!l || typeof l !== 'object') err('look', 'missing');
   else {
@@ -111,7 +115,9 @@ export function validateDefinition(def, ctx = {}) {
   }
   if (!Array.isArray(def.lines) || def.lines.length < 1 || def.lines.length > 3) err('lines', 'one to three lines');
   else def.lines.forEach((t, i) => { if (typeof t !== 'string' || t.length < 2 || t.length > 120) err(`lines.${i}`, 'line of 2 to 120 characters'); else if (/https?:|www\./i.test(t)) err(`lines.${i}`, 'no links'); });
-  for (const k of Object.keys(def)) if (!['id', 'name', 'role', 'faction', 'detail', 'look', 'wardrobe', 'lines'].includes(k)) err(k, 'unknown field');
+  for (const k of Object.keys(def)) if (!['id', 'name', 'role', 'faction', 'look', 'wardrobe', 'lines'].includes(k)) err(k, 'unknown field');
+  // The shared contract has the last word on the converted definition.
+  if (!errors.length) for (const p of validateCharacter(toCharacter(def))) err('shared', p);
   return { ok: !errors.length, errors };
 }
 

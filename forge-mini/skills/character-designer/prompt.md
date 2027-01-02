@@ -9,5 +9,5 @@ A person is built from the game's own parts:
 - robe, tails, pouches, beard, stern: true or false.
 - wardrobe: one game item id per slot, or "none". Pick only ids from the list you are given.
 - lines: one to three short things the person says, in their own voice.
-- faction: veyra, kharuun, elyndra, chandra, habes, dominion, hush or frontier.
+- faction: none, or one of the factions in the schema.
 Make each person look and sound different from the others.

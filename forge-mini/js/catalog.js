@@ -2,7 +2,9 @@
 // wearable items from rpg.js and registered models from the asset manifest.
 import { LOOKS } from '../../js/people.js';
 import { ITEMS } from '../../js/rpg.js';
-import { APPAREL, fromLook } from './schema.js';
+import { APPAREL, BASE_FACTIONS, fromLook } from './schema.js';
+// Shared base content written by tools/content/inventory.mjs.
+export const BASE_CONTENT = ['base-chronology', 'base-factions', 'base-people', 'base-worlds'];
 
 // readJson(path relative to the repository root) -> parsed JSON; browser and Node each pass their own.
 export async function createCatalog(readJson) {
@@ -14,9 +16,13 @@ export async function createCatalog(readJson) {
   const items = Object.values(ITEMS).filter(i => APPAREL.includes(i.slot)).map(i => ({ kind: 'item', id: i.id, title: i.name, slot: i.slot, rarity: i.rarity, text: [i.id, i.name, i.slot, i.desc].join(' ').toLowerCase() }));
   const bySlot = Object.fromEntries(APPAREL.map(s => [s, items.filter(i => i.slot === s).map(i => i.id)]));
   const taken = new Set([...Object.keys(LOOKS), ...models.filter(m => m.family === 'cast').map(m => String(m.title).toLowerCase())].map(s => s.toLowerCase()));
+  const content = (await Promise.all(BASE_CONTENT.map(id => readJson(`content/base/${id}.json`).catch(() => null)))).filter(Boolean);
+  const records = content.flatMap(m => m.records || []);
+  const factions = records.filter(r => r.kind === 'faction').map(r => r.id);
+  for (const r of records) if (r.kind === 'npc') { taken.add(String(r.name).toLowerCase()); taken.add(r.id); }
   const all = [...looks, ...items, ...models];
   return {
-    models, looks, items, bySlot, taken, itemMap: ITEMS,
+    models, looks, items, bySlot, taken, itemMap: ITEMS, content, factions: factions.length ? factions : BASE_FACTIONS,
     castLooks: Object.values(LOOKS).filter(l => !l.hero && !l.grunt),
     // Plain word match, best first. kind limits to look, item or model.
     search(query = '', { kind, slot, limit = 12 } = {}) {

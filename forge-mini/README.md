@@ -30,7 +30,7 @@ Serve the page from localhost: a hosted https copy can't reach a local server.
 | `/character wardrobe <id> slot=item …` | Changes worn items (`none` clears a slot) |
 | `/validate [id]` | Schema, set (unique names, no look-alikes) and a real build with the game's builder |
 | `/preview <id>` | Shows the person in the live 3D view |
-| `/export [title]` | Downloads one content package (`veyra-forge-content` v1) |
+| `/export [title]` | Downloads one package: a shared content module (`npc` and `dialogue` records) checked with `validateContent` against `content/base/`, plus worn items and the built look |
 
 The two `/character` commands come from the Character Designer skill
 (`skills/character-designer/`), loaded on its own at start. Without it the core
@@ -52,12 +52,14 @@ of the scopes asked for, and its tools write nothing to disk.
 ## Files
 
 - `js/registry.js` typed command registry and parser
-- `js/schema.js` character definition v1, its JSON schema, and checks
+- `js/schema.js` the draft a model writes, its JSON schema, checks, and conversion to the shared definition
 - `js/catalog.js` read-only view of existing looks, items and models
 - `js/assemble.js` builds and measures a person with the game code
 - `js/adapter.js` Ollama and OpenAI-compatible local model link
 - `js/forge.js` session, scoped tools, core commands, skill loading
 - `tests/forge-mini.mjs` (in the repository tests) Node checks, run as `node-forge-mini`
 
-The character schema here is provisional until the shared character contract
-is published by the modular architecture work.
+The model writes a flat draft (`js/schema.js`), which is turned into the shared
+character definition of `js/content-character.js` and drawn through its
+`characterToLook`. Worn items have no field in the shared definition yet, so the
+package carries them beside the module under `worn`.
