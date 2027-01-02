@@ -1,0 +1,183 @@
+{
+ "format": 1,
+ "version": "1.0.0",
+ "generated": "tools/content/inventory.mjs",
+ "id": "base-chronology",
+ "title": "Base game era, campaigns and Act I chapters",
+ "records": [
+  {
+   "kind": "era",
+   "id": "base-game",
+   "name": "Base game (present day)"
+  },
+  {
+   "kind": "campaign",
+   "id": "prologue",
+   "name": "Prologue",
+   "parent": "era:base-game",
+   "order": 1,
+   "binding": {
+    "source": "js/prologue.js"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "act-one",
+   "name": "Act I",
+   "parent": "era:base-game",
+   "order": 2,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "after-the-fire",
+   "name": "After the Fire",
+   "parent": "era:base-game",
+   "order": 3,
+   "binding": {
+    "source": "js/veyra-campaign.js"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "convergence",
+   "name": "The Convergence",
+   "parent": "era:base-game",
+   "order": 4,
+   "binding": {
+    "source": "js/convergence.js"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "long-lane",
+   "name": "The Long Lane",
+   "parent": "era:base-game",
+   "order": 5,
+   "binding": {
+    "source": "js/saga.js"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "city-beneath",
+   "name": "The City Beneath",
+   "parent": "era:base-game",
+   "order": 6,
+   "binding": {
+    "source": "js/underground.js"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "chandra",
+   "name": "Chandra campaign",
+   "parent": "era:base-game",
+   "order": 7,
+   "binding": {
+    "source": "js/chandra-campaign.js"
+   }
+  },
+  {
+   "kind": "campaign",
+   "id": "kharuun-operation",
+   "name": "Kharuun operation",
+   "parent": "era:base-game",
+   "order": 8,
+   "binding": {
+    "source": "js/kharuun-operation.js"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-1-grease-and-gravity",
+   "name": "Grease and Gravity",
+   "parent": "campaign:act-one",
+   "order": 1,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[0]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-2-the-broken-compass",
+   "name": "The Broken Compass",
+   "parent": "campaign:act-one",
+   "order": 2,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[1]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-3-break-atmosphere",
+   "name": "Break Atmosphere",
+   "parent": "campaign:act-one",
+   "order": 3,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[2]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-4-first-blood",
+   "name": "First Blood",
+   "parent": "campaign:act-one",
+   "order": 4,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[3]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-5-put-out-its-eyes",
+   "name": "Put Out Its Eyes",
+   "parent": "campaign:act-one",
+   "order": 5,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[4]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-6-black-cargo",
+   "name": "Black Cargo",
+   "parent": "campaign:act-one",
+   "order": 6,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[5]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-7-belly-of-the-beast",
+   "name": "Belly of the Beast",
+   "parent": "campaign:act-one",
+   "order": 7,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[6]"
+   }
+  },
+  {
+   "kind": "chapter",
+   "id": "act-one-8-meridian-falls",
+   "name": "Meridian Falls",
+   "parent": "campaign:act-one",
+   "order": 8,
+   "binding": {
+    "source": "js/missions.js",
+    "key": "STORY[7]"
+   }
+  }
+ ]
+}

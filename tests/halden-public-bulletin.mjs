@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { haldenBulletin as bulletin } from '../js/halden-public-bulletin.js';
+const row=(p,key)=>p.rows.find(r=>r[0]===key);
+const state=(flags,joined=true)=>{const before=JSON.stringify(flags);const p=bulletin(flags,joined);assert.equal(JSON.stringify(flags),before,'bulletin must not change save ledger');assert.ok(p.rows.length<=5);assert.equal(p.kind,'halden-bulletin');return p;};
+assert.equal(state(undefined,false).sub,'Local notice');
+assert.equal(row(state({},false),'Administration')[1],'Dominion');
+assert.ok(!row(state({},false),'Posts cleared'),'before membership no operational details');
+assert.equal(state({won:true}).sub,'Under occupation','global ending is not local liberation');
+for(let mask=0;mask<8;mask++){
+ const p=state({posts:{halden:mask,glass:7}});
+ const count=[1,2,4].filter(x=>mask&x).length;
+ assert.equal(row(p,'Posts cleared')[1],count+' of 3');
+ assert.equal(row(p,'Posts cleared')[3],count/3);
+ if(mask>0&&mask<7)assert.deepEqual(p.rows.slice(1).map(r=>r[1]),[1,2,4].map(x=>mask&x?'Cleared':'Dominion held'));
+ if(mask===7)assert.equal(p.sub,'District liberated');
+}
+const flags={posts:{halden:7},turf:{arr:{halden:'watch'},held:{halden:2},threat:{town:'halden',at:15}}};
+assert.equal(state(flags).sub,'Defence warning');
+assert.equal(row(state(flags),'Defences held')[1],'2');
+assert.equal(row(state(flags),'Local arrangement')[1],'Neighbourhood watch');
+assert.equal(state({...flags,won:true}).sub,'Local rebuilding','global ending stops stale threat, not local posts');
+assert.equal(state({...flags,turf:{arr:{halden:'market'}}}).sub,'Local rebuilding');
+assert.equal(row(state({...flags,turf:{arr:{halden:'cell'}}}),'Local arrangement')[1],'Kindling cell');
+const lost={posts:{halden:5},turf:{lost:{halden:1},arr:{halden:'market'},held:{halden:4},threat:{town:'halden',at:2}}};
+const p=state(lost);assert.equal(p.sub,'District contested');assert.equal(row(p,'Comms relay')[1],'Retaken');assert.ok(!row(p,'Local arrangement')&&!row(p,'Dominion advance'),'lost district must not claim current free arrangement/warning');
+assert.equal(state({posts:{halden:7},turf:{arr:{halden:'fake'},threat:{town:'glass',at:2},lost:{halden:1},held:{halden:-2}}}).sub,'District liberated');
+assert.equal(state({posts:{halden:'7'},turf:[]}).sub,'District liberated','match the authoritative legacy bitmask coercion');
+assert.equal(state({posts:{halden:'invalid'},turf:[]}).sub,'Under occupation');
+assert.equal(state({posts:{halden:7},turf:{threat:{town:'halden',at:'2'}}}).sub,'District liberated');
+console.log('PASS Halden bulletin: all 8 masks; pre-membership, arrangements, warning, loss, malformed/legacy/global flags; no save writes');

@@ -10,7 +10,7 @@ import { STARFIGHTERS } from './starfighter-catalog.js';
 import { MODS, SLOTS as SHIP_SLOTS } from './fleet.js';
 import './transport-catalog.js';
 import { transportEntries, transportEconomy } from './transport.js';
-import { facilityAccess } from './access.js';
+import { facilityAccess, SPINDLE_ACCESS_KEY, worldAccessDecision } from './access.js';
 import { CONSUMABLES, GEAR, PARTS, VALUABLES, OUTFITS } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
 import { BLADE_FORMS, BLADE_COLORS } from './stillblade-forms.js';
@@ -77,7 +77,7 @@ const GUIDES=Object.freeze([
  G('flight','travel','Small-craft flight and landing','Board your parked craft at an accessible pad. Rise, steer and use throttle or boost; slow and descend near an eligible pad, then use the Land/Set down prompt. Not all craft are space-capable.',{route:P.halden,controls:FLY,tags:'spaceship fighter flying landing atmospheric descent takeoff dock pitch yaw'}),
  G('orbit','travel','Orbit, atmosphere and interplanetary skip drive','Climb beyond atmosphere in a space-capable craft. Open the orbital chart and select another registered world, then use Skip; approach the destination world to descend, and land on its accessible pad. Not every station is a dockable destination.',{gate:req('orbit','Complete the early orbital flight unlock.'),route:P.anchorage,controls:MAP,tags:'hyperspace hyperspeed warp fast travel planet surface orbit skip drive'}),
  G('orbit-docking','travel','Dock at orbital stations','Approach a public station and use its docking/landing prompt once eligible. Walk its services and hangar, then depart aboard your parked craft. Cinder Dock and the Zenith Exchange are Veyra orbital hubs.',{gate:req('orbit','Complete the early orbital flight unlock.'),route:P.cinder,controls:FLY,tags:'space station dock hangar arrival departure orbit'}),
- G('zenith','travel','Zenith Exchange and its lifts','Use the orbital public hangar or the Anchorage passenger cabin after the first orbital flight. Zenith Express lifts connect public decks and return you to the hangar; your craft stays parked in its original berth.',{gate:req('orbit','Complete the early orbital flight unlock.'),route:P.zenith,controls:INTERACT,tags:'zenith station spindle lift express arrival deck shopping crown grand concourse'}),
+ G('zenith','travel','Zenith Exchange and its lifts','Use the orbital public hangar or the Anchorage passenger cabin. The cabin follows World Access and checks ordinary travel safety; a safe cabin return remains available if you change modes while on board. Zenith Express lifts connect public decks and return you to the hangar; your craft stays parked in its original berth.',{worldAccessFeature:SPINDLE_ACCESS_KEY,route:P.zenith,controls:INTERACT,tags:'zenith station spindle lift express arrival deck shopping crown grand concourse'}),
  G('city-rides','travel','Taxi, lifts, stairs and public transit','Use public metro stops, accessible lifts and signed routes. Hail available air taxis instead of assuming every civilian prop can be driven. Metro and passenger services follow their existing stop-to-stop access rules.',{route:P.anchorage,controls:controls('H to call the available transport; E to board/interact; M to chart local routes.','Call/Board action and Map; choose an available stop.'),tags:'metro taxi train subway elevator public transport cab city vertical'}),
  G('surface-vehicles','vehicles','Local ground vehicles and rentals','Use the nearby named vehicle interaction, rental or purchase counter. Park before leaving, and use the dealer’s recall where supported. A surface-only rover or district speeder cannot skip to another planet.',{route:P.ashwater,controls:controls('W/S throttle; A/D steer; Shift boost; E get out.','Stick steer/throttle; Boost; Get out/board prompt.'),tags:'drive speeder vehicle rent borrow commandeer rover parking purchase'}),
  G('ship-purchase','vehicles','Buy and change spacecraft','Speak with Cassius at Glass Market or visit an orbital shipyard. Browse the craft actually listed at that facility, purchase if eligible and choose the active hull in Hangar/Fleet. Ownership does not turn decorations or NPC craft into player ships.',{route:P.glass,controls:INTERACT,tags:'buy ship hangar dealer starfighter purchase garage fleet price'}),
@@ -143,8 +143,14 @@ function eligibility(r,c){
  if(r.needsCapital&&!haveHull(c))return missing('Acquire and deploy a capital ship first.');
  return open();
 }
+const accessNote=(key,c)=>{
+ const d=worldAccessDecision(c.worldAccess,key,{technical:true,progression:!!c.flags?.orbit,progressionWhy:'Complete your first orbital flight to use the Spindle cabin in Campaign Progression.'});
+ // This is a read-only narrative preview for the cabin, not a boarding
+ // authorization or a lock on the entire station article/public hangar.
+ return d.ok?'Cabin: current narrative setting permits entry; technical checks still apply at the cabin.':'Cabin: '+d.why;
+};
 const publicReq=(r,c)=>[
- ...(r.gate?.message?[r.gate.message]:[]),...(r.minStory?['Complete the opening journey.']:[]),...(r.needsCapital?['Own a capital ship.']:[]),...(r.ordinary||r.fund?['Ordinary save, not the isolated fleet playtest bank.']:[]),...strings(r.prerequisites),
+ ...(r.worldAccessFeature?[accessNote(r.worldAccessFeature,c)]:[]),...(r.gate?.message?[r.gate.message]:[]),...(r.minStory?['Complete the opening journey.']:[]),...(r.needsCapital?['Own a capital ship.']:[]),...(r.ordinary||r.fund?['Ordinary save, not the isolated fleet playtest bank.']:[]),...strings(r.prerequisites),
 ];
 function row(r,st=open(),waypoint=null){
  const status=st.status,summary=text(r.summary),locked=text(st.reason);

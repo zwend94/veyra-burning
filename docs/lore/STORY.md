@@ -1,6 +1,6 @@
 # Narrative architecture
 
-Owner order since 2026-12-28: after the tutorial [The Convergence](../CONVERGENCE.md) is the intended first campaign. The planetary campaigns stay open throughout.
+Current [owner order](../OWNER_SUPERSESSION_2027-01-01.md): the first major campaign after the tutorial is Liberation of Veyra; [The Convergence](../CONVERGENCE.md) remains a later independent campaign. Default Open World preserves released-content access in new and existing saves. The original Act I narrative and mission evidence below describe shipped content pending modular adaptation, not a compulsory sequence.
 
 Five independent planetary campaigns and a sixth overarching campaign ask related questions of authority and consent. Veyra Acts I–III and the City Beneath continuation, Kharuun Acts 1–3 and their registered orbits are implemented on main; #80's premium prologue, #81's orbit and #82's Zenith expansion are merged on `f9e8b50`, not a claim of production readiness. [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) reconciles the existing playable story and proposed new planets, Convergence and consequence design under the owner-approved [scope amendment](../ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md). This file is authoritative for *when* a fact may be revealed, not a duplicate mission specification.
 

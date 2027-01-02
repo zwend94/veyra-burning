@@ -64,9 +64,29 @@ assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa56
 // Both interning-on/off runs agree on the exact 1,168,933-triangle corpus
 // and all 48 named actors remain byte-identical. This pins the new authored
 // geometry, not a relaxed ceiling or substitution of a failed budget run.
-const authoredCityTriangles=71948+37464,authoredCityBytes=4475302+1242416;
+// #679/#690 (029cfc61) relocates existing Anchorage antenna and dome
+// geometries from the control tower's playable roof, with two matching
+// colliders. Independent full scene builds on 5a86631e and 029cfc61, both
+// interning-on/off, identified Anchorage as the only changed one of 35
+// native city places; all other geometry and layout hashes were identical.
+// Anchorage retains its 8 geometries and 24,076 triangles, but its packed
+// backing drops exactly 44 bytes (1,076,980 -> 1,076,936) because the moved
+// vertices have a different indexing equivalence. The overall corpus retains
+// 1,006 geometries and 1,168,933 triangles, with exactly the original
+// 8,980,020-byte interning saving. This is geometry attribution, not a budget
+// relaxation; tower-navigation.mjs independently verifies roof clearance.
+const anchorage=G.places.find(p=>p.id==='anchorage');
+assert.ok(anchorage?.group);
+assert.deepEqual(stats([anchorage.group]),{bytes:1076936,uniqueGeo:8,duplicateBytes:0,triangles:24076,sha:'c75c22ba9097e48a6a292d4318a9228fc43352f28529af560e7e3c7e15dff139'});
+const anchorageLayout={pads:anchorage.pads,nodes:anchorage.nodes,npcs:anchorage.npcs,spots:anchorage.spots,lamps:anchorage.lamps,parked:anchorage.parked,nativeCounters:anchorage.nativeCounters,nativePortals:anchorage.nativePortals,boxes:anchorage.boxes,masses:anchorage.masses,screens:anchorage.screens,links:anchorage.links};
+assert.equal(createHash('sha256').update(JSON.stringify(anchorageLayout)).digest('hex'),'197eedde7155d13671ee53802d73bd254dde1c1ce6565644594cf51b293b74bc','only surveyed new roof fittings change Anchorage layout');
+assert.deepEqual(anchorage.boxes.filter(b=>b.y0===71.6),[
+ {x0:-1126.85,y0:71.6,z0:-1222.85,x1:-1125.95,y1:83.3,z1:-1221.95},
+ {x0:-1115.6,y0:71.6,z0:-1211.6,x1:-1111.2,y1:75.6,z1:-1207.2}
+],'both relocated physical roof fittings retain their exact collision boxes');
+const authoredCityTriangles=71948+37464,authoredCityBytes=4475302+1242416-44;
 assert.equal(city.uniqueGeo,1006);assert.equal(city.triangles,1060417+116-1012+authoredCityTriangles);
-assert.equal(city.sha,'1304520ef852b83abf206221231fb89ddcf6cd2950c7255b44ae4cacb03e93b1');
+assert.equal(city.sha,'7d3a5357aa8d2faf28b1f4859ea0203d84e73fcd4efd95b23e2f7ad91d96a810');
 if(baseline){
  assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568-45284+authoredCityBytes);
 }else{

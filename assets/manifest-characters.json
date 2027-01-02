@@ -703,7 +703,7 @@
       "title": "Tamsin",
       "family": "cast",
       "facing": "+Z",
-      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "use": "The Kindling organiser at her Halden booth and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -760,7 +760,7 @@
       "title": "Tamsin — medium",
       "family": "cast",
       "facing": "+Z",
-      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "use": "The Kindling organiser at her Halden booth and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -818,7 +818,7 @@
       "title": "Tamsin — high",
       "family": "cast",
       "facing": "+Z",
-      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "use": "The Kindling organiser at her Halden booth and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -876,7 +876,7 @@
       "title": "Tamsin — ultra",
       "family": "cast",
       "facing": "+Z",
-      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "use": "The Kindling organiser at her Halden booth and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -934,7 +934,7 @@
       "title": "Brannik",
       "family": "cast",
       "facing": "+Z",
-      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "use": "The horned keeper of the Broken Compass at his station and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -991,7 +991,7 @@
       "title": "Brannik — medium",
       "family": "cast",
       "facing": "+Z",
-      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "use": "The horned keeper of the Broken Compass at his station and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -1049,7 +1049,7 @@
       "title": "Brannik — high",
       "family": "cast",
       "facing": "+Z",
-      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "use": "The horned keeper of the Broken Compass at his station and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -1107,7 +1107,7 @@
       "title": "Brannik — ultra",
       "family": "cast",
       "facing": "+Z",
-      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "use": "The horned keeper of the Broken Compass at his station and in conversation; driven by the shared people.js joints.",
       "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
       "license": "CC0-1.0",
       "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
@@ -1846,6 +1846,237 @@
         "type": "none"
       },
       "variantOf": "mara",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "marsh",
+      "path": "assets/characters/marsh.glb",
+      "format": "glb",
+      "title": "Marsh",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The grower in the Canopy Gardens, working at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 99404,
+      "sha256": "062b1041e3db23182b27b278fd5ad737f0fd2792722b3ee5e5fc65d4566507c7",
+      "triangles": 4746,
+      "draws": 7,
+      "geometryBytes": 230512,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.451,
+          0.001,
+          -0.202
+        ],
+        [
+          0.451,
+          1.852,
+          0.261
+        ]
+      ],
+      "dimensionsM": [
+        0.902,
+        1.851,
+        0.463
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "marsh-medium",
+      "path": "assets/characters/marsh-medium.glb",
+      "format": "glb",
+      "title": "Marsh — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The grower in the Canopy Gardens, working at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 148796,
+      "sha256": "decdb854bfce432a663241d47e14abdc6b9aa561cfc614fa3f38927dc8d47246",
+      "triangles": 7146,
+      "draws": 7,
+      "geometryBytes": 383884,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.451,
+          0.001,
+          -0.202
+        ],
+        [
+          0.451,
+          1.852,
+          0.261
+        ]
+      ],
+      "dimensionsM": [
+        0.902,
+        1.851,
+        0.463
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "marsh",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "marsh-high",
+      "path": "assets/characters/marsh-high.glb",
+      "format": "glb",
+      "title": "Marsh — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The grower in the Canopy Gardens, working at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 315204,
+      "sha256": "fc72f0efe5770cd0f84b85fc2c6e26ac48a70e60837affa628e59973a51fbc65",
+      "triangles": 12847,
+      "draws": 7,
+      "geometryBytes": 891374,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.451,
+          0.001,
+          -0.202
+        ],
+        [
+          0.451,
+          1.852,
+          0.261
+        ]
+      ],
+      "dimensionsM": [
+        0.902,
+        1.851,
+        0.463
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "marsh",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "marsh-ultra",
+      "path": "assets/characters/marsh-ultra.glb",
+      "format": "glb",
+      "title": "Marsh — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The grower in the Canopy Gardens, working at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 928900,
+      "sha256": "bd38ec8ec5e3f7f51362662203b8c821f8fed73f580162cdb57357a4d987c541",
+      "triangles": 44695,
+      "draws": 7,
+      "geometryBytes": 2423522,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.451,
+          0.001,
+          -0.202
+        ],
+        [
+          0.451,
+          1.852,
+          0.261
+        ]
+      ],
+      "dimensionsM": [
+        0.902,
+        1.851,
+        0.463
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "marsh",
       "qualityTier": 3,
       "lod": "ultra of four tiers sharing joints, bounds and seven draws",
       "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
