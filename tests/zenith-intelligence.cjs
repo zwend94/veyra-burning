@@ -36,13 +36,13 @@ require('./lib.cjs').run(async p=>{
  const local=id=>p.evaluate(id=>I.clearancePoint(id).toArray(),id);
  const objective=()=>p.evaluate(()=>VB.missions.jobObjective()?.text||'');
  const snapshot=()=>p.evaluate(()=>({credits:VB.G.credits,story:VB.G.story,receipt:VB.G.flags.granted?.roadZenithClearance,job:VB.missions.jobState(),standing:VB.G.rpg?.standing?.kindling}));
- const reload=async()=>{await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});
-  const cont=p.getByRole('button',{name:'Continue',exact:true});await cont.waitFor({timeout:15000});await click(cont);await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{timeout:15000});await p.sim(.3);await install();};
+ const reload=async()=>{await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  const cont=p.getByRole('button',{name:'Continue',exact:true});await cont.waitFor({timeout:15000});await click(cont);await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(.3);await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50});await install();};
  await p.evaluate(async()=>{const G=VB.G,{awardStartingCredits}=await import('/js/starting-credits.js'),{earn}=await import('/js/commerce.js');G.story=1;awardStartingCredits(G,0,earn);G.story=2;G.joined=true;G.flags.orbit=1;VB.missions.start();});
  await stageMoth();await option('Ask about the Zenith clearance');await option('Investigate the clearance (240 cr)');
  assert.match(await objective(),/Meridian freight clearance/);let started=await snapshot();assert.equal(started.job.kind,'road_zenith_clearance');
  // Staged interplanetary travel only; exact real station access and retained job.
- await p.evaluate(async()=>{await VB.spawnAt('zenith','space');const q=Z.zenithPoint('hub-exchange-front'),{placePlayer}=await import('/js/player.js');placePlayer(q.x-4.2,q.y,q.z,-Math.PI/2);});await p.settleScene();await p.sim(.2);
+ await p.evaluate(async()=>{await VB.spawnAt('zenith','space');const q=Z.zenithPoint('hub-exchange-front'),{placePlayer}=await import('/js/player.js');placePlayer(q.x-4.2,q.y,q.z,Math.PI/2);});await p.settleScene();await p.sim(.2);
  await stepTo(await atPoint('hub-exchange-front'),/[Ee]xpress lift/,.8,true);
  const lift=async label=>{await act();const d=p.getByRole('dialog',{name:'Zenith Express Lift'});await d.waitFor();const next=d.getByRole('button',{name:'Next',exact:true});if(await next.isVisible())await click(next);await click(d.getByText(label,{exact:true}));await p.sim(.3);};
  await lift('The Meridian');
@@ -53,7 +53,7 @@ require('./lib.cjs').run(async p=>{
  assert.match(await objective(),/Grand Concourse navigation register/);const partial=await snapshot();assert.equal(partial.job.i,1);
  await reload();assert.equal((await snapshot()).job.i,1);assert.match(await objective(),/Grand Concourse navigation register/);
  // Continue preserves job checkpoint; public station save can resume at hangar.
- await p.evaluate(async()=>{const pos=Z.zenithPoint('hub-meridian-front'),{placePlayer}=await import('/js/player.js');if(VB.G.api.dockedAt()!=='zenith')throw Error('Continue did not retain station');placePlayer(pos.x-4.2,pos.y,pos.z,-Math.PI/2);});await p.sim(.3);
+ await p.evaluate(async()=>{const pos=Z.zenithPoint('hub-meridian-front'),{placePlayer}=await import('/js/player.js');if(VB.G.api.dockedAt()!=='zenith')throw Error('Continue did not retain station');placePlayer(pos.x-4.2,pos.y,pos.z,Math.PI/2);});await p.sim(.3);
  await stepTo(await atPoint('hub-meridian-front'),/[Ee]xpress lift/,.8,true);await lift('The Grand Concourse');
  assert.ok(await p.evaluate(()=>Math.abs(VB.P.pos.y-Z.zenithPoint('hub-grand-front').y-1.1)<.8),'actual lift reaches Grand floor');
  assert.ok(await walk(await atPoint('hub-observatory-approach')),'ordinary Grand aisle reaches observatory');
