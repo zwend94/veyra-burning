@@ -59,8 +59,12 @@ for(const pl of places){const id=R.rowsShop(pl.id).id,m=merchant(id);assert.equa
 
 // ---------------- map and directions
 const layer=()=>'surface',marks=R.rowsMap(layer);assert.equal(marks.length,10);
-G.mode='foot';const me={x:160,y:1.1,z:160,place:halden};
-for(const q of [...marks,...places.map(p=>({id:p.id,x:p.x,y:p.y,z:p.z}))]){const r=N.surfaceDirections(me,q);assert.ok(r&&r.steps.length&&r.legs.every(l=>l.pts.every(p=>p.every(Number.isFinite))),'directions from Halden to '+q.id);}
+G.mode='foot';
+// The old fixture started inside Halden's central monument. Use the actual
+// supported east landing pad, and require a continuous local exit to the road.
+const me={x:284,y:0,z:160,place:halden};
+assert.equal(N.surfaceDirections({x:160,y:1.1,z:160,place:halden},marks[0]),null,'no fabricated Rows directions from inside the central monument');
+for(const q of [...marks,...places.map(p=>({id:p.id,x:p.x,y:p.y,z:p.z}))]){const r=N.surfaceDirections(me,q);assert.ok(r&&r.steps.length&&r.legs.every(l=>l.pts.every(p=>p.every(Number.isFinite))),'directions from Halden to '+q.id);assert.deepEqual(r.legs[0]?.pts[0],[me.x,me.z],'Rows directions begin at the supported player position for '+q.id);assert.ok(r.legs[0]?.pts.length>2,'walk a real local Halden exit for '+q.id);}
 const inside=N.surfaceDirections({x:-359,y:R.rowY(-359)+1.1,z:9},marks[8]);assert.match(inside.steps[0],/uphill to Paper Mile/);
 const out=N.surfaceDirections({x:-359,y:R.rowY(-359)+1.1,z:9},{id:'halden',x:160,y:0,z:160});assert.ok(out?.legs.length>1,'directions out of the Rows to Halden');
 
