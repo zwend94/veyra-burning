@@ -389,6 +389,10 @@ function touchHud(foot, bladed, hush) {
   cls(document.body, 'memory-kit', memoryKit(G)); // the opening keeps Push and Pull out of More
   if (!o.tpow) return;
   txt(o.aimLabel, bladed ? 'Block' : 'Aim');
+  if(o.groundSlots&&o.groundSlotChoice!==G.player?.weapon){
+    o.groundSlotChoice=G.player?.weapon;
+    o.groundSlots.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===o.groundSlotChoice)));
+  }
   for (const k of o.tpow) show(k.e, foot && hush);
   const sel = foot && hush && G.player.sel; show(o.tcast.e, sel); show(o.tnext, sel && sel.n > 1);
   show(o.hero, hero && !G.prologueActive);
@@ -754,7 +758,7 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientCo
 // ------------------------------------------------------------- menus
 const CONTROLS = [
   ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map'], ['0', 'Deck plan and destination markers, aboard your capital ship'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
-  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['Z', 'Vector controls. A / D strafe. While stopped, S reverses.'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['1 2 3', 'More power to engines, weapons or shields'], ['4', 'Even power'], ['T', 'Turn the screen fore, aft or even'], ['G', 'Flares, against missiles'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
+  ['Flying', [['Mouse', 'Steer'], ['W / S or mouse wheel', 'Throttle'], ['Z', 'Vector controls. A / D strafe. While stopped, S reverses.'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['1 2 3', 'More power to engines, weapons or shields'], ['4', 'Even power'], ['T', 'Turn the screen fore, aft or even'], ['G', 'Flares, against missiles'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
   ['Flagship combat', [['Left click or 1', 'Primary batteries'], ['Right click', 'Selected secondary'], ['Q', 'Cycle missiles, ion beam and proton torpedoes'], ['2', 'Broadside'], ['R or Tab', 'Cycle targets'], ['9', 'Fleet orders and targeting priorities']]],
 ];
 
@@ -1127,6 +1131,11 @@ function buildTouch() {
   const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','vector','view','push','pull','cast','power','char','charge'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   H.flightControls = {};
   for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; if (act === 'act') H.flightControls.action = b; if (act === 'vector') H.flightControls.vector = b; }
+  // Portrait direct selection uses the same held-action dispatcher as the keyboard.
+  H.groundSlots=['Sidearm','Scattergun','Longbolt'].map((name,i)=>{
+    const b=add('w'+(i+1),String(i+1));b.dataset.weaponSlot=String(i+1);
+    b.setAttribute('aria-label',`Weapon slot ${i+1}: ${name}`);b.setAttribute('aria-pressed','false');return b;
+  });
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
   // Existing desktop/gamepad charge action, exposed through the same touch
