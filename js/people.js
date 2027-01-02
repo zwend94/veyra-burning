@@ -1,4 +1,5 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
+import { makeForgedStillblade, FORGED_LENGTH } from './stillblade-sword.js';
 import { playerStride } from './player-gait.js';
 import { WASP_GRIP, WASP_PEG } from './vehicle-rig-points.js';
 import { sampleCombatPose } from './player-combat-pose.js';
@@ -570,6 +571,7 @@ function swingTrail(owner, color, len) {
   return mesh;
 }
 export function buildBlade(opt = {}) {
+  if (opt.forged) { const color=opt.color??DEFAULT_BLADE,g=makeForgedStillblade({color}); if(opt.trail!==false)g.add(swingTrail(g,color,FORGED_LENGTH));return g; }
   const shape = opt.shape || {}, type = shape.type || 'standard';
   const len = opt.len ?? shape.len ?? 1.1, color = opt.color ?? DEFAULT_BLADE, src = bladeParts(color, len, shape), g = new THREE.Group(), ud = g.userData;
   const part = n => { const o = new THREE.Group(); for (const m of src[n].children) { const c = new THREE.Mesh(m.geometry, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; o.add(c); } g.add(o); return o; };
@@ -613,12 +615,15 @@ function dropBlade(rig) {
 }
 export function setHeroBlade(rig, form, color) {
   const j = rig?.userData?.j; if (!j || !j.foreR || !j.foreL) return;
-  const key = form.id + '|' + color;
+  // Contemporary recovered Common Frame has a forged body; the historical
+  // memory kit and other established forms retain their original ribbons.
+  const forged=form.id==='standard'&&!!G.flags?.blade&&!G.prologueActive;
+  const key = form.id + '|' + color+(forged?'|forged':'');
   if (rig.userData.bladeAppearance === key) return;
   // The untouched standard hero already has the same model, no rebuild.
-  if (!rig.userData.bladeAppearance && form.id === 'standard' && color === DEFAULT_BLADE && !form.shape.skin && j.blade) { rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id; return; }
+  if (!forged && !rig.userData.bladeAppearance && form.id === 'standard' && color === DEFAULT_BLADE && !form.shape.skin && j.blade) { rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id; return; }
   dropBlade(rig);
-  const fit = (fore, shape) => { const b = buildBlade({ color, shape }); b.position.set(0, -.305, .012); b.rotation.x = PI / 2; b.visible = false; fore.add(b); return b; };
+  const fit = (fore, shape) => { const b = buildBlade({ color, shape, forged }); b.position.set(0, -.305, .012); b.rotation.x = PI / 2; b.visible = false; fore.add(b); return b; };
   j.blade = fit(j.foreR, form.shape);
   if (form.shape.type === 'dual') j.bladeOff = fit(j.foreL, form.shape);
   rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.pose || form.id;
