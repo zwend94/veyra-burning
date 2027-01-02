@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {G,V3}=await imp('core.js'),R=await imp('rpg.js'),C=await imp('combat.js'),L=await imp('corpse-loot.js'),W=await imp('wildlife.js'),J=await imp('journal.js');
-const {ui}=await imp('ui.js'),{roots}=await imp('world.js'),{upgrade}=await imp('saves.js'),{corpseKey,cleanCorpseLoot}=await imp('corpse-loot-state.js');
+const {ui}=await imp('ui.js'),{roots,setFloor}=await imp('world.js'),{upgrade}=await imp('saves.js'),{corpseKey,cleanCorpseLoot}=await imp('corpse-loot-state.js');
 let dialog=null,saves=0,place=null;
 ui.choose=d=>{dialog=d;};ui.toast=()=>{};ui.radio=()=>{};
 const player={alive:true,pos:V3(0,1,0),vel:V3(),faction:'player',kind:'troop',hp:100,maxHp:100};
@@ -58,6 +58,16 @@ place=null;W.updateWildlife(.6);place={id:'footings',seed:7,nodes,links,spots:{}
 h=W.hounds().find(q=>q.corpseKey===hkey);assert.ok(h,'claimed den still has normal living respawn');kill(h);assert.deepEqual(body(h).record.drops,[]);assert.equal(R.itemCount('drainhound_hide'),1);
 place=null;W.updateWildlife(.6);C.clearZone();
 assert.equal(G.handles.length,0);assert.ok(saves>0);
+// Mission teardown of an actual airborne casualty cannot leave a floating
+// handle: it descends through the existing collision mover, no horizontal drift.
+const releaseFloor=setFloor('city',()=>0);
+const falling=C.spawnTroops('thug','pirate',[{x:2,y:5,z:3}])[0];
+falling.b.ground=false;falling.b.v.set(3,-1,2);kill(falling);
+let fb=body(falling);assert.ok(fb&&!fb.handle);C.removeEnts([falling]);
+for(let i=0;i<70&&!falling.b.ground;i++)L.updateCorpseBodies(.05);
+fb=body(falling);assert.ok(falling.b.ground&&fb?.handle);assert.equal(falling.b.p.x,2);assert.equal(falling.b.p.z,3);assert.ok(Math.abs(falling.b.p.y)<.1);
+C.clearZone();releaseFloor();
+
 for(const faction of ['civil','kindling']){const protectedActor=C.spawnTroops('trooper',faction,[{x:0,y:0,z:0}])[0];kill(protectedActor);assert.equal(body(protectedActor),undefined,'excluded faction does not generate corpse contents');}
 G.prologueActive=true;const historical=C.spawnTroops('trooper','dominion',[{x:0,y:0,z:0}])[0];historical.prologue=true;kill(historical);assert.equal(body(historical),undefined);G.prologueActive=false;C.clearZone();
 for(let i=0;i<30;i++){const q=C.spawnTroops('thug','pirate',[{x:i,y:0,z:0}])[0];const old=Math.random;Math.random=()=>.999;try{q.hit(1e6,player);}finally{Math.random=old;}}
