@@ -4,6 +4,8 @@ The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls
 
 **Wayfarer encyclopedia (#673; owner approved merge after final checks, not yet deployed):** Nine collapsible categories and 38 nested topics, registry-backed search, articles, related navigation and public waypoints. Required CI and focused native plus actual desktop/landscape-touch/portrait-touch checks passed on `80db2703`; final current-base verification remains required. Original terminal sites, marker, feature flag and Format-2 saves are preserved.
 
+**Original Stage 5 resistance group and briefing (#716, candidate):** existing First Blood convoy gains truthful native Finch escort dialogue/feedback and existing Sallow fourth; original enemy waves, rewards and saves remain. Optional earned Varro briefing uses existing presentation authority, no progression on view. [Actual both-profile and native QA](QA_REPORT.md#stage-5-resistance-group-and-long-patience-briefing-716--2027-01-02), exact current mandatory gate/hardware remain separate.
+
 **Market Rise Tariff Freight (candidate; not merged):** the existing Anchorage forecourt now has one playable courier-dispatch destination using the shared transient settlement-room and mission/save contract. It advances Connected World milestones 3/4 and provides the first non-Halden reuse point for future planetary settlement services without adding assets, a permanent room or a save schema. Scoped native, ordinary desktop/touch and unchanged city budget evidence is in [QA](QA_REPORT.md#market-rise-tariff-freight--focused-candidate-2027-01-01); physical-device and full route acceptance remain open.
 
 **Bounded contemporary prologue handoff (#709):** the original historical Kharuun arrival leads into one present-day Veyra cinematic linking the civilian manifest to Halden/Odessa, preserving the existing checkpoint, Skip and protected permanent-game handoff. This advances cinematic continuity only, not comprehensive interactive tutorial or full Liberation completion. [Scoped QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709).
@@ -163,7 +165,11 @@ Wayfarer’s Codex advances first-time player experience and commercial polish: 
 
 The Uncounted Run now has an optional actual Ashwater medical supply collection and return exercise, with save-isolated historical checkpoints. The canonical 54 authored-guide coverage matrix separates partial and uncovered mechanics; the historical flagship phase now has a bounded playable orders, manifest, lift and hangar route, with scoped desktop/touch Retry/Continue/Skip and a fresh desktop opening to ordinary tutorial payout. All-mechanic coverage and a full fresh touch route remain open.
 
+**Odessa contextual contact dispatch (#720, candidate):** existing workshop command console reads current authentic story1 contact, actual waypoint, no new flags/payment/mission. Desktop/touch current target, stale refusal, full Continue and existing services/lifecycle pass; [QA](QA_REPORT.md#odessa-contact-dispatch-720--2027-01-02), exact current mandatory/hardware separate.
+
 Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage. Four additional optional advanced exercises cover spending a skill point, direct equipment upgrade, changing/restoring a loadout and purchasing a Stillblade hue; staged desktop and genuine touch passes, not a complete fresh prologue. Five further inventory exercises teach quickslot assignment, actual remedy use, supply-pack use and locker deposit/retrieval, with staged ordinary Continue evidence on both profiles.
+
+**Thin Medicine original side-quest feedback (#710, candidate):** existing optional four-step medicine logistics route uses original decision and reward/state authority; both ordinary desktop/touch outcomes, actual fare/payout and Continue persistence pass. [QA](QA_REPORT.md#thin-medicine-original-quest-feedback-710--2027-01-02); exact current validation and hardware remain separate.
 
 Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.
 
@@ -180,6 +186,8 @@ Owner P0 capital interior rendering separation (#655): source/native/actual desk
 Historical Ashwater optional defensive footwork: real dash displacement and sustained borrowed Stillblade guard teach control without premature Hush revelation, preserving mandatory defense, Retry/Continue/Skip and ordinary campaign isolation. Both staged actual desktop/touch hosted routes passed; guard stance is not hit-blocking and complete all-mechanic coverage remains open.
 
 Combined prologue-footwork desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
+
+**Halden civic bulletin (#713, candidate):** local occupation and liberation state now drives one existing public-board page without changing progression, collision or journal. Native and actual desktop/touch render and cleanup passed; [QA](QA_REPORT.md#halden-civic-board-713--2027-01-01), current-head mandatory acceptance pending.
 
 Live public displays (milestones 1/8, #645): actual native journal interaction, truthful local price/stock/contract screens, and bounded one-atlas lifecycle pass isolated native/software desktop/touch. Existing collision and packed geometry restored. Combined current-P0 native and scoped actual desktop/touch acceptance passed; final required sequential integration, physical device and broader placement/performance remain open. [QA](QA_REPORT.md#visual-overhaul-live-public-displays-pr-645-2027-01-01).
 

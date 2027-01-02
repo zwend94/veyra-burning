@@ -27,6 +27,10 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
 
+## Halden civic board (#713)
+
+The existing two-sided public board now rotates one state-derived, spoiler-safe local bulletin; no new flags, completion writes, placement, collision, atlas or journal changes. Original `efbccd84` [actual desktop and touch](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) passed ordinary approach, both faces, five staged variants, existing pages and offworld atlas cleanup. Current-head required CI pending; no physical-device claim.
+
 # Halden living-civilization integration candidate (#692)
 
 Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
@@ -50,6 +54,12 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 ## Dormant modular content contracts (#706/#711)
 
 The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
+
+## Stage 5 original resistance group / Long Patience briefing (#716)
+
+Canonical #716 additionally preserves the already verified independent #710 Thin Medicine source, tests and evidence below; shared test registration and documentation are combined without changing either implementation. The current mandatory predecessor's only 247/248 failure was the dormant kit metadata false positive; [targeted complete native correction](https://github.com/zwend94/veyra-burning/actions/runs/53233688525) preserves and strengthens the actual loader/deployment guard. Final exact combined mandatory gate pending.
+
+The original First Blood convoy keeps all three haulers, three named Finch escorts and a fourth only from the existing Sallow public-copy pledge; both original Dominion waves, 900-credit completion, mission and save IDs retained. Earned Varro briefing is a presentation-only optional cue; actual report remains separate 500-credit choice. [Exact corrected four-job evidence](https://github.com/zwend94/veyra-burning/actions/runs/53229814535) and prior exact desktop conviction route pass, native lifecycle and existing defenses preserved; no whole fresh campaign or physical device claim. Current exact required validation remains release gate.
 
 ## Halden Terrace visual work, 2027-01-01
 
@@ -268,6 +278,10 @@ Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged d
 
 Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Exact hosted and combined native acceptance passed; merged at 112dcd8f and production READY.
 
+## Odessa contact dispatch (#720)
+
+Optional current story1 console reads existing primary journal Brannik/Tamsin and applies the actual shared waypoint, no new mission, save, funding or geometry. Prior fixture failures retained; final exact desktop/touch both passed actual context/stale refusal, initial grant and whole-campaign Continue with modeled ordinary elapsed ticks, original workshop services and lifecycle. [QA](QA_REPORT.md#odessa-contact-dispatch-720--2027-01-02); current mandatory gate and fresh full campaign/hardware remain separate.
+
 ## Odessa's workshop interior, merged PR #556, 2026-12-30
 
 Branch `feature/odessa-workshop-fidelity`. The open repair bay on Halden Terrace (district frame `g`) is rebuilt: brick and steel shell, roof trusses and lamps, a skimmer on a lift, engine stand and hoist, machine wall, long bench and tool wall, parts racks, her corner, holograms, and five counters that open existing services or say a line. `js/odessa-workshop.js` builds it within 110 m and drops it past 150 m; `js/workshop-kit.js` holds parts other places can reuse (`js/workshop.js` is the unrelated customization service). Colliders are data in `js/odessa-bay-data.js`: the ten old footprints are unchanged, fifteen are added against walls. No new GLB, save field or control. Merged at 60d9feca; production READY, actual independent city departure eviction and one remount passed. Physical-device check open. Evidence in [QA](QA_REPORT.md#odessas-workshop-interior--pr-556).
@@ -477,6 +491,10 @@ Isolated restoration from historical `f63e42ed` of a single industrial aisle mot
 ## Touch memory margin at Sevenbridge, 2026-12-30
 
 Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over and over, so the touch peak passes its unchanged ceiling in 6 of 6 hosted runs. This closes the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
+
+## Thin Medicine (#710)
+
+Existing optional four-step quest is now aligned with occupied Veyra civilian medicine without new mission, gate, state, reward or merchant. Corrected exact 17c705f5 [ordinary staged desktop/touch both decisions](https://github.com/zwend94/veyra-burning/actions/runs/53228593214) passed exact decision payout, two actual taxi fares, persistent price/keepsake/journal, Continue and duplicate rejection. The original failed net ledger fixture is retained in QA; new gate and physical-device remain separate.
 
 ## Shared desktop commerce pointer handoff
 
