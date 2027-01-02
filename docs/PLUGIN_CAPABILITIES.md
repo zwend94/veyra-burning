@@ -31,4 +31,4 @@ For each future relevant call, append a dated entry with: UTC, task/branch/sourc
 
 ## Historical evidence
 
-Prior provider and tooling audits remain in Git history and [archived documentation](archive/). They do not establish current availability or a project route. Actual source, live Git/host evidence and `QA_REPORT.md` decide current status.
+Prior provider and tooling audits remain in Git history and the immutable [prior capability ledger](https://github.com/zwend94/veyra-burning/blob/4221716448c17f148e049c10d73aaeb015beead0/docs/PLUGIN_CAPABILITIES.md). They do not establish current availability or a project route. Actual source, live Git/host evidence and `QA_REPORT.md` decide current status.

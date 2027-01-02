@@ -1,4 +1,10 @@
+## Owner Policy — January 1, 2027
+
+All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
+
 **Wayfarer encyclopedia (#673; owner approved merge after final checks, not yet deployed):** Nine collapsible categories and 38 nested topics, registry-backed search, articles, related navigation and public waypoints. Required CI and focused native plus actual desktop/landscape-touch/portrait-touch checks passed on `80db2703`; final current-base verification remains required. Original terminal sites, marker, feature flag and Format-2 saves are preserved.
+
+**Market Rise Tariff Freight (candidate; not merged):** the existing Anchorage forecourt now has one playable courier-dispatch destination using the shared transient settlement-room and mission/save contract. It advances Connected World milestones 3/4 and provides the first non-Halden reuse point for future planetary settlement services without adding assets, a permanent room or a save schema. Scoped native, ordinary desktop/touch and unchanged city budget evidence is in [QA](QA_REPORT.md#market-rise-tariff-freight--focused-candidate-2027-01-01); physical-device and full route acceptance remain open.
 
 **2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](docs/CONVERGENCE.md).
 
@@ -15,12 +21,11 @@ At that checkpoint: Zenith #149 implemented/tested deterministically, browser/bu
 
 # Veyra Burning — master development roadmap
 
-## Engineering tooling and observability checkpoint — 2027-01-01
+## Engineering tooling and observability checkpoint — 2027-01-01 (#699)
 
-- Shared engineering policy is synchronized across `AGENTS.md`, `CLAUDE.md`, `AGENT_WORKFLOW.md` and the risk-based verification documents. The lead retains integration ownership; worker and model selection follow the bounded role table.
-- The plugin inventory is a live-session snapshot, not proof of authentication or ongoing provider availability. Reconcile it against actual tool access before use and preserve a source/QA archive rather than duplicating historical evidence.
-- Browser devtools/Playwright are the existing inspection stack. Use targeted captures and existing Inspector-style browser diagnostics only for uncovered or debugging work; routine regression remains in GitHub Actions.
-- Vercel Basic Speed Insights uses the official same-origin static script in production only. No Plus, paid event allowance, gameplay payload or duplicate provider script is authorized.
+- Synchronized engineering coordination, model selection, resource reuse, worker ownership, historical recovery and risk-based validation. Existing browser/Inspector tools and CI remain authoritative.
+- Project plugin routing prioritizes registered free assets, Blender/intake and native tooling; historical discovery is evidence, not a guarantee of live availability.
+- Basic Speed Insights stays opt-in and disabled unless the actual project tier, generated script path, duplicate instrumentation and billing are separately verified. No automatic activation or paid instrumentation is authorized.
 
 **Owner supersession on 2026-12-29.** Veyra Burning is the permanent base game of an original modular galactic RPG. The [expansion architecture and rollout](docs/GALACTIC_EXPANSIONS.md) authorizes dormant foundations for at least 50 planetary worlds, original literary-inspired narrative design and reassessment of all major existing campaigns with content preservation. It supersedes the former long-term planet-count and future campaign-order constraints. Existing routing, saves, performance budgets, original-IP requirements and release gates govern the shipped game until an independently authorized activation. The [creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md) sets the standard, sagas and recommended build order for that programme, and [ten flagships with three slice specifications](docs/GALACTIC_FLAGSHIPS.md) lead it. The [canonical handoff to Codex](docs/GALACTIC_CREATIVE_HANDOFF.md) and its [readiness register](docs/GALACTIC_IMPLEMENTATION_REGISTER.md) say what may be built and what blocks it. All of it is proposed; no expansion campaign has been implemented.
 
@@ -192,6 +197,8 @@ Historical Phase IV (#665) adds an optional native ownerless utility rover lesso
 Historical Phase IV (#666) adds optional actual incoming-shot absorption and timed reflection; guard stance alone cannot advance, native effect and original attacker required, no historical reward leakage. Both ordinary staged desktop/touch and native pass; timing variability and complete fresh/hardware acceptance remain open.
 
 Independent full fresh original aid-route desktop and landscape touch passed on merged main `9174b973`, [run53157879023](https://github.com/zwend94/veyra-burning/actions/runs/53157879023): Begin Story through Halden/Odessa, retries, canonical Malek, save isolation and Continue/Skip. This closes the bounded canonical natural opening witness, not every alternate lesson or post-Halden first hour.
+
+Optional historical Phase II Finch flight lesson (#672): real cockpit/chase, roll, boost, original guide rings and actual locked native secondary against original raider, no ordinary state leak. Fresh optional and original direct full routes both desktop/touch pass. Historical capital fleet formation/helm and broader secondary/vector and physical/gamepad verification remain open.
 
 Four additional ordinary Wayfarer travel lessons (#663) cover actual orbital docking, physical surface landing, eight metres driven and safe vehicle exit (27 replayable receipts). Shared strict physical archive reach prevents misleading elevated/stale handle prompts without widening access. Native, staged actual desktop/touch, three other physical archive routes passed. Full historical prologue remains open.
 

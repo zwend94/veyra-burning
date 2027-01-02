@@ -13,7 +13,9 @@ import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import { prepareHallShopShadows } from './shop-accessibility.js';
+import { syncNamedCivilian, clearNamedCivilian } from './rig-batch.js';
 import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
+import { dutyPose } from './halden-activity-plan.js';
 import { remark } from './deeds.js';
 import { protectedCrew, advanceCrewDuty } from './capital-crew.js';
 import './deeds-veyra.js';
@@ -209,11 +211,13 @@ export function updateCrowd(p, dt) {
     }
     a.ph += dt * v * 3.4; const h = a.h * .985, step = Math.sin(a.ph) * (v > 0 ? Math.min(.95, .28 + v * .17) : 0), st = Math.sin(tip), cam = G.cam.position;
     const far = Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z);
-    posture(a, v, h, a.robe); crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
+    posture(a, v, h, a.robe);
+    if (a.duty && !a.down && !(a.hurt > 0) && !(a.talk > 0) && far < 55) dutyPose(a.duty.kind, a.duty.t, a.duty.stride, pose);
+    else crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
     figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, far);
   }
   if (pl) figures.end(); else figures?.rest();
-  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, lookYaw: near ? angDelta(q.group.rotation.y, ty) : 0, stagger: q.hurt > 0 }, dt);
+  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); clearNamedCivilian(q.group); q.haldenShadowBatch=false; q.haldenRigBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, lookYaw: near ? angDelta(q.group.rotation.y, ty) : 0, stagger: q.hurt > 0 }, dt);
     // Deep named actors are frequently close together in the sun's shadow map;
     // batch their exact posed shadow triangles without changing color geometry.
     // Central Halden has the same articulated rigid rigs as the deep city;
@@ -221,14 +225,22 @@ export function updateCrowd(p, dt) {
     // submissions. Only nearby Halden actors use it, with hysteresis for
     // the bounded allocation. Color geometry, animation and visibility stay.
     q.haldenShadowBatch=q.zone==='city'&&q.place==='halden'&&d<(q.haldenShadowBatch?125:100);
+    q.haldenRigBatch=q.zone==='city'&&q.place==='halden'&&d<(q.haldenRigBatch?125:100);
     if (q.zone==='city'&&q.pos.y < -250) syncRigShadow(q.group);
     else if(!q.haldenShadowBatch) clearRigShadow(q.group);
+    if(q.haldenRigBatch) syncNamedCivilian(q.group);
+    else clearNamedCivilian(q.group);
   }
 }
 // Current pose is needed once per actually rendered scene, not per catch-up
 // simulation tick. Keep the exact existing idle/dialogue animation state.
+let prepareStreetStallShadows = () => {};
+// Registered by storefront initialization to avoid eagerly importing commerce
+// interiors back through the crowd's boot dependency graph.
+export function bindStreetStallShadows(prepare) { prepareStreetStallShadows = prepare; }
 export function prepareHaldenShadows() {
   prepareHallShopShadows();
+  prepareStreetStallShadows();
   if(G.zone!=='city')return;
   for(const id in G.npcs) {
     const q=G.npcs[id];

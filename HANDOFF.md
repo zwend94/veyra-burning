@@ -1,24 +1,49 @@
-## Consolidated engineering-policy and tooling change — 2027-01-01
+## Consolidated engineering-policy and tooling change — 2027-01-01 (#699)
 
-**Branch:** `docs/consolidated-plugin-tooling-2027-01-01`
-**Base:** live `origin/main` `4221716448c17f148e049c10d73aaeb015beead0`
-**Scope:** synchronized engineering policy, plugin/tool reconciliation, Inspector/QA review, and official Vercel Basic Speed Insights activation.
+The current `origin/main` owner supersession and all existing implementation/evidence remain authoritative. Shared workflow policies are synchronized between AGENTS and CLAUDE; project-native tools and registered free resources take priority, with explicit ownership, bounded tests, no duplicate CI, and lead-only integration. Vercel Basic Speed Insights activation remains deferred: project tier/path/billing and absence of duplicate instrumentation were not verified. Existing fail-closed source and all offline telemetry tests are unchanged. The original proposed auto-activation remains recoverable in this PR's commit history; do not infer authorization to activate or spend. See [CI/CD](docs/CI_CD.md#optional-free-basic-speed-insights).
 
-Coverage checklist:
-- [x] Synchronize shared coordination, model, credit, worker, parallel, historical, CI and integration rules across `AGENTS.md` and `CLAUDE.md`.
-- [x] Update `AGENT_WORKFLOW.md`, handoff, roadmap and tooling documentation.
-- [x] Remove project-specific obsolete provider routing and inventory entries.
-- [x] Reconcile remaining tools against current repository and live session evidence.
-- [x] Review existing browser/Inspector and QA tooling without duplicating CI.
-- [x] Activate only official Vercel Basic Speed Insights, with one loader and no Plus or duplicate instrumentation.
-- [x] Run documentation, configuration, build-compatibility and targeted telemetry checks.
-- [x] Open one PR; leave main and deployment untouched. PR #699.
+# Market Rise Tariff Freight candidate (2027-01-01)
+
+Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The existing Tariff House forecourt gains one real, non-Halden courier-dispatch entrance. It uses the current transient dispatch room, `missions.offerCourier`, Format-2 job save and existing fade/return lifecycle. No new asset, permanent room, merchant, vehicle, save field, crowd, visual-overhaul file or active Halden PR file is touched.
+
+- Ordinary desktop and landscape-touch routes each enter from the authored Anchorage outer point, walk to Talin Rusk, accept the existing courier quote without advance pay/cargo, exit to the same forecourt, and Continue with the exact job seed/reward plus Anchorage recovery.
+- Native `tests/shop-portal.mjs` exercises all six dispatch offices, including the full Tariff courier pickup/delivery/payout path and stale-callback refusal.
+- Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
+- This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
+
+# Halden living-civilization integration candidate (#692)
+
+Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
+
+Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transport routes but failed unchanged Halden draw budgets (236/210 phone, 242/225 desktop). Matched draw ownership identified the existing visible stall keeper; the narrow correction reuses #667 exact rigid color and shadow batching and correctly refreshes moving instance bounds. Native pose/shadow equality and release pass. Corrected 1f290cfa passed the unchanged Low phone budget (200/210 Halden), desktop/touch civilian, activity and commerce, and actual desktop Concord/metro route. Latest combined #693 visual is preserved; its required and affected actual checks remain pending. See [QA evidence](QA_REPORT.md#halden-living-civilization--2027-01-01). Next: combined actual desktop/touch, unchanged budgets and exact required validation on the reconciled candidate; release coordination owns merge. No physical-device or production claim.
+
+#688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
+
+## Halden Terrace visual work, 2027-01-01
+
+Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
+## Named Halden rig batching, 2027-01-01 (PR #667)
+
+Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one skinned mesh (`js/rig-batch.js`, driven by `js/crowd.js`). `js/rig-shadow.js` keeps casting their shadow from the original parts. No gameplay or save change. Actors outside place `halden` are not batched. [Evidence](QA_REPORT.md#named-halden-rig-batching--2027-01-01).
+
+## Moving banners and machinery, 2027-01-01
+
+Branch `feat/ambient-banners-machinery`, not merged or deployed. `js/ambient-motion.js` draws data rows from `js/ambient-sites.js`: one draw per site, motion in the vertex shader, dropped beyond range, no shadows. Placed on Halden's arrival gate (`js/districts.js`) and two Ashwater sites (`js/kharuun-runtime.js`, with collision boxes). No gameplay or save change. Hosted checks and physical devices remain open. [Evidence](QA_REPORT.md#moving-banners-and-machinery--2027-01-01).
+
+## Working hands at Halden, 2027-01-01
+
+Branch `feat/halden-living-work`, not merged or deployed. `js/halden-work.js` places a mechanic, porter and warden around Odessa's bay (mounted by `js/odessa-workshop.js`); street-stall keepers in every district restock and turn to serve. The mechanic opens Odessa's existing Services tab for a damaged ship. Nothing new is saved. Open: hosted checks, physical devices, night look, warden visibility, phone draws at the mechanic close-up (208 → 212, ceiling 210). [Evidence](QA_REPORT.md#working-hands-at-halden--2027-01-01).
+
+## Halden arrival-pad speeder service, 2027-01-01
+
+Branch `feat/halden-vehicle-activity`, not merged or deployed. `js/vehicle-berths.js` (layout in `js/vehicle-berth-plan.js`, driven by `js/transport-city.js`) adds a taxi and a freight berth beside the east pad and a speeder yard that sells through the existing garage purchase. No save change. Open: hosted checks, physical devices, a by-hand purchase in the browser; Halden street costs 12 more phone draws (187 → 199, ceiling 210), so recheck when combining Halden work. [Evidence](QA_REPORT.md#halden-arrival-pad-speeder-service--2027-01-01).
 
 ## Visual overhaul, part 4: cockpit instruments and phone HUD, 2026-12-31
 
@@ -283,7 +308,7 @@ Draft PR #515 (`feature/material-production`): original material recipes and thr
 
 ## Natural-environment assets, draft, 2026-12-30
 
-Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no external generator pass, no physical device).
+Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no fal/Magnific/Blender pass, no physical device).
 
 ## Named figures' hair, beards, collars and cuffs, 2026-12-30
 
@@ -826,6 +851,8 @@ Preserved original authored cockpit glass and HUD visual work. The authoritative
 
 Independent fresh whole canonical prologue on actual merged `9174b973` run53157879023 both desktop/touch PASS: ordinary Begin through deck, Finch flight/rings/dogfight, actual landing/aid/defense/Malek, Halden/Odessa objective, retry/Continue/Skip and isolated save state. Optional other branches only separately verified; historical Phase II/III breadth and the first hour beyond Halden remain.
 
+**#672 Phase II:** optional ordinary hangar dispatch retains original direct/Skip; actual same borrowed Finch cockpit/chase, roll 4.395m, boosted distance ~35m with >200 speed and charge consumption, original guide rings, target lock and native secondary. Unlocked shot no receipt; same original raider/shuttle, no permanent ownership/credits. Exact native, both fresh option and both original direct profiles pass. Lead final exact release remains separate.
+
 **#663 ordinary Wayfarer travel:** four real existing controller receipts for public orbital docking, surface touchdown, measured drive and safe exit; 27 session-local exercises total. Corrected prompt/activation shares original strict physical archive reach and current mount identity. Actual touch elevated refusal then ordinary grounded approach and Use, plus Cinder/Ashwater/Glassmere routes and native pass. No new ownership, reward, save format, historical progression or full fresh/hardware claim.
 
 **#668 ordinary fleet practice:** actual changed formation/order, individual fighter launch and newly accepted Recall; normal eight-second turnaround respected. 31 session-local exercises, no additional credits, ownership or historical progression. Exact desktop/touch/native pass after dependency-install cancellation rerun. Historical full evacuation fleet lesson remains open.
@@ -851,3 +878,25 @@ Visual-stack reconciliation: source/test blobs retained from exact previous reco
 ## Dormant galactic kit stack — #638/#639/#644
 
 Preserve author model bytes, 12 shards and 12 environments, 273 tier files (91 models, 12.5 MiB). Native root combined tree a9f832952d4b1ba8160b30c16ffad32faa01c8b8 tested on #642 budget enforcement: all 12 scoped Low/Medium/High/Low, rapid change cancellation, close during detail load, and Low-only refusal; measured largest 1330 of 1904 KiB, per-package candidate budgets only. No base catalogue IDs or world activation; Vercel excludes expansions and authoring tools. #638/#639 exact independent native passes 87/183 assets; preserve all earlier native/browser registrations. #636 free tooling independent synthetic 8 refused/no writes, 4 accepted, no downloads. Exact hosted candidate checks required per slice.
+
+# Halden infrastructure navigation — draft PR #697
+
+Branch `feature/halden-infrastructure-navigation`, exact runtime candidate `4611779`, is a draft and is not merged or deployed. It fixes pedestrian local routing from the supported Halden east-pad spawn to the existing Concord Road and composes lower, upper and rooftop Dominion destinations through the existing `metroRoute`/lift authority. The candidate also retains vehicle landing-pad exclusion.
+
+Preserve the draft scope: no merchants, NPC behavior, assets, narrative events or save changes. Passed node metro, mounted surface and surface-network fixtures are listed in [QA](QA_REPORT.md#halden-infrastructure-navigation--pr-697-2027-01-01). Matched desktop/touch browser route captures exist, but the touch surface fixture was flaky (first run missed boarding, retry passed) and no physical-device or hardware budget pass is claimed.
+
+# Next-agent handoff — Halden infrastructure supersession
+
+The focused superseding work is [PR #697](https://github.com/zwend94/veyra-burning/pull/697). Runtime source `4611779` changes only `js/surface-path.js`, `js/surface-network.js` and the existing metro fixture. PR `#682` remains a separate draft contract checkpoint and is not a prerequisite or second route/collision authority.
+
+- Completed: recovered current Dominion, Connected Worlds and Halden infrastructure sources; fixed foot routing from the Halden east pad to Concord; reused existing `metroRoute` lift/surface routing for lower, upper and roof markers; added matched desktop/touch software captures and exact QA/HANDOFF records.
+- Verified: `node tests/metro.mjs`, `node tests/surface-play.mjs`, `node tests/surface-network.mjs`, `node tests/suite.cjs --tier=1 --json`, `node tests/saves.mjs`, and `node tests/surface-transport.mjs` pass. Ordinary desktop `node tests/surface.cjs halden-collegium` passes. Touch is FLaky: the first boarding attempt selected an NPC prompt, the permitted retry passed.
+- Not claimed: merge, deployment, physical devices, hardware budgets, repeated touch reliability, ordinary save/Continue acceptance beyond the existing surface fixture, or citywide expansion.
+- Ownership: the integrator owns shared `js/surface-network.js` integration. `js/districts.js` remains coordinated with #671/#679. No merchant, civilian, narrative or transport file is owned by this PR.
+- Next executable: approve exact GitHub validation for PR #697, run the exact candidate/risk-based checks, preserve the retry as a real FLaky result, then complete independent visual/resource and device gates before an owner-authorized merge.
+
+Recovery correction: the earlier candidate's point-only pad clearance is replaced by full-footprint deck-union support; Halden's live parked/provider collision snapshot is copied from world.solid and invalidates cached blocked/unblocked routes on change. Existing metro map dispatch delegates external vertical markers to the complete surface connector before generic travel advice. The historical screenshots and software results above remain evidence only for the earlier candidate. New targeted native checks passed (exact ordinary pad/seam, monument/edge rejection, real parked route detour and provider removal/reentry); full exact combined CI and the new desktop/touch map regression are still required. No physical device or release pass is claimed.
+
+Hosted checkpoint [53218021895](https://github.com/zwend94/veyra-burning/actions/runs/53218021895) on prior combined exact tree: desktop ordinary marker selection, waypoint, pad exit/reentry, Halden–Collegium drive, parking and Continue passed with zero page errors; native route and persistence job passed. Touch selected Tally Walk and got the full correct route, then a second list row was clipped behind the route card in the short landscape map. The revised test uses the existing visible search and Clear controls with ordinary touch, preserving all route/waypoint/joystick assertions; exact combined verification remains pending. Reconciled with the integrated historical prologue registry, retaining its test jobs.
+
+Corrected hosted touch [53218883204 / job 164804559343](https://github.com/zwend94/veyra-burning/actions/runs/53218883204/job/164804559343) passed through all three visible marker searches and Clear actions, waypoint selection, actual joystick pad seam exit/reentry, full 6,644-step drive, parking and exact Continue pose/uniqueness, zero page errors. Reconciled against the merged Halden commerce and prologue releases; runtime and dedicated test blobs preserved identically from the accepted candidates, with only additive suite/selector union and documentation. Mandatory combined acceptance remains a separate status; no physical device or deployment is claimed.

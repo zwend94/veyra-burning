@@ -1,4 +1,7 @@
 # AGENTS.md
+## Owner Policy — January 1, 2027
+
+All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
 
 Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short current rules). Fetch actual main and the task's existing PR; never infer release status from an old document.
 
@@ -114,6 +117,7 @@ A PR that bypasses a suitable free resource without this justification does not 
 The [mandatory plugin-first workflow](#mandatory-plugin-first-workflow) is the level 3 routing inside this policy and does not override it. Where the two appear to conflict:
 
 - Reuse (level 1) comes before any generation, and assessment of a free route comes before original authoring.
+- Assessing free or paid providers through read-only catalog/pricing discovery is permitted. Metered generation and paid resources remain level 6 and require explicit owner authorization; verify and record any actual usable free allowance before invoking it.
 - A blocked or unsuitable provider is recorded with its result or error, and the work moves to the next level with the justification above. An approval is requested only when the alternative materially changes the requested result.
 
 ### Delegation and sessions

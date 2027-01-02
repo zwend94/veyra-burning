@@ -133,14 +133,14 @@ Basic is for browser page experience, not a substitute for gameplay FPS,
 memory/resource budgets or physical hardware acceptance.
 
 [Official HTML setup](https://vercel.com/docs/speed-insights/quickstart)
-uses the generated same-origin script path and JS queue.
+uses the project's generated same-origin script path and JS queue.
 [Privacy hook docs](https://vercel.com/docs/speed-insights/package#beforesend)
 and the [official package source](https://github.com/vercel/speed-insights/blob/9c25dc2ca95ca2bdece27c3fdb362b03948a0f22/packages/web/src/generic.ts)
 define the pre-send hook. The repository is fail-closed: committed
-`speed-insights-config.json` disabled; hosted production builds write the
-exact SHA and official same-origin `/_vercel/speed-insights/script.js` path
-automatically. Never provide a DSN, token or offsite URL for that script.
-The static HTML wrapper
+`speed-insights-config.json` disabled; hosted production build writes the
+exact SHA and same-origin dashboard-provided path only with explicit
+`SPEED_INSIGHTS_ENABLE_BASIC=1` and `SPEED_INSIGHTS_SCRIPT_PATH`. Never
+provide a DSN, token or offsite URL for that script. The static HTML wrapper
 runs only on canonical HTTPS production root/index, after successful game boot;
 no local, private Site, preview or staging traffic; 10% client sample and no
 soft-navigation metrics; canonical URL/route only, drops any other path or
@@ -148,17 +148,20 @@ event type, no query/hash, save, gameplay context or user data. Config requests
 are uncached and excluded from the service worker; no referrer on requests.
 Metrics failure does not prevent gameplay.
 
-Production builds now stamp the official same-origin
-`/_vercel/speed-insights/script.js` path only when Vercel reports production
-and a valid release SHA. The static wrapper is fail-closed and has duplicate
-instrumentation guards. The release coordinator must verify the project
-dashboard shows **Basic/free, not Plus** and that no other Speed Insights
-instrumentation is installed before merging: the next production build enables
-the configuration automatically. Confirm no paid option or unsafe stale
-build, then allow one ordinary approved main deployment. Verify public generated config exact SHA,
+Provider activation is deliberately **not performed** by this PR: the connected
+Vercel interface does not expose Basic Speed Insights activation or its project
+script path. Coordinator must separately verify the existing project dashboard
+shows **Basic/free, not Plus**, enable only Basic, copy its actual generated
+relative script path into the two **Production-only** public configuration
+variables above, confirm no paid option/unsafe stale build, then allow one
+ordinary approved main deployment. Verify public generated config exact SHA,
 actual script loaded only on production, and one ordinary browser metric
 received with canonical URL (no artificial usage flood); inspect Basic event
-count and spend. If provider activation/path/tier/budget is uncertain, hold
-the change until it is verified. No paid add-on, analytics event or provider setting changed here.
+count and spend. If provider activation/path/tier/budget is uncertain, leave
+disabled. No paid add-on, analytics event or provider setting changed here.
 `node tests/speed-insights.cjs` exercises exact config, privacy and fail-open
 behavior offline; it is not live telemetry receipt evidence.
+
+# January 1 engineering consolidation note (#699)
+
+Do not infer Basic/free activation from a valid production SHA or a known same-origin script path. The proposed automatic production enablement is retained only in the historical PR commit; current fail-closed configuration and its complete tests remain unchanged. Review and merge independently releasable documentation without changing provider settings, billing or deployment authorization.

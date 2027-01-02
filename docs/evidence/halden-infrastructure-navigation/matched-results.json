@@ -1,0 +1,26 @@
+{
+  "baseline": "4221716",
+  "candidate": "4611779",
+  "pr": 697,
+  "profiles": {
+    "desktop": "1280x720",
+    "touch": "844x390 coarse-touch emulation"
+  },
+  "renderer": "software Chromium",
+  "route": "Halden to Legation via Concord Road",
+  "baselineFootRoute": {
+    "steps": ["Follow the city street to the Dominion Quarter."],
+    "firstLeg": [[87, 55], [87, 0], [-1280, 104, 0]]
+  },
+  "candidateFootRoute": {
+    "firstLeg": [[284, 160], [268, 145], [241, 121]],
+    "quarters": ["Legation service lift", "Boulevard lift", "Ministry lift"]
+  },
+  "desktopSurfaceTraversal": "PASS",
+  "touchSurfaceTraversal": "FLAKY",
+  "touchFirstAttempt": "NPC prompt at the named boarding checkpoint",
+  "touchRetry": "Boarding and full route passed",
+  "physicalDevice": false,
+  "hardwareAcceptance": false,
+  "pageErrors": 0
+}

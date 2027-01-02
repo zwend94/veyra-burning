@@ -22,6 +22,8 @@ import { populate, linkNodes } from './crowd.js';
 import { ui } from './ui.js';
 import { LIVE } from './kharuun-catalog.js';
 import { mountSettlement } from './settlement-life.js';
+import { mountAmbient } from './ambient-motion.js';
+import { ASHWATER_AMBIENT } from './ambient-sites.js';
 import { ASHWATER } from './khashwater.js';
 import { waterline } from './kharuun-operation.js';
 import { compactWaterlineInfantry } from './kh-cast-render.js';
@@ -58,6 +60,10 @@ export function mount({ scope, root, acquire, parts }) {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   }));
   scope.own(setFloor('kharuun', height));
+  for (const site of ASHWATER_AMBIENT) {
+    const moving = scope.own(mountAmbient(site, { parent: root }));
+    boxes.push(...moving.boxes); // before the settlement links its walking routes
+  }
   const transport = scope.own(mountTransport({ zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, support: (x, z) => axisDist(x, z) <= EDGE ? height(x, z) : null, acquire }));
   const models = scope.own(placeAssets({ parent: root, zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, acquire }));
   const habitat = buildingSite(ASHWATER_HAB, { parent: () => root, ground: height, acquire });

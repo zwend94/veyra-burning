@@ -575,7 +575,7 @@ export function mountRoom(def, o = {}) {
 }
 export const releaseRoom = rm => { if (rm !== cur) disposeRoom(rm); };
 export function commerceInteriorView(){return commerceRoom;}
-export async function openCommerceInterior(d,door,trade){
+export async function openCommerceInterior(d,door,trade,custom=null){
   if(commerceRoom||!nearCommerce(door.front,2.4)||G.crossing||G.prologueActive)return false;
   if(G.heat>=1){audio.sfx('deny');ui.toast('The door stays shut while a patrol is looking for you. Lose them first.','bad');return false;}
   // Stay directly above the real doorway at ALT to retain the same streamed
@@ -584,8 +584,9 @@ export async function openCommerceInterior(d,door,trade){
   const x=door.front.x,z=door.front.z;
   if(rooms.some(r=>Math.abs(r.x-x)<r.ext+12&&Math.abs(r.z-z)<r.ext+12))return false;
   const lodging=d.lodging===true,dispatch=d.dispatch===true;
-  const def={id:(lodging?'lodging:':dispatch?'dispatch:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':dispatch?'A working regional courier dispatch office.':'An open, furnished working shop.',kind:lodging?'lodging':dispatch?'dispatch':'shop',town:d.place||'halden',vendor:lodging||dispatch?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
+  const def=custom?{...custom.def,x,z,town:d.place||'halden',name:d.name,vendor:null}:{id:(lodging?'lodging:':dispatch?'dispatch:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':dispatch?'A working regional courier dispatch office.':'An open, furnished working shop.',kind:lodging?'lodging':dispatch?'dispatch':'shop',town:d.place||'halden',vendor:lodging||dispatch?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
   const B=roomBuilder(def);
+  if(custom)custom.build(B);else{
   B.style({floor:['plate',0x4a4236,.9,.9],skirt:0x241a14,wains:0x624835,rail:0xb08a58,upper:0x9a8872,ceil:0x2e2824,pw:.9});
   B.shell(7,6,0x5a4a3a,0x2a241c,0x332b22);
   for(const x of [-4.7,0,4.7])B.beam(x,0,.3,12,0x4a3428,.28);
@@ -629,11 +630,12 @@ export async function openCommerceInterior(d,door,trade){
   B.sign(d.name,5.6,'#ffd39b',0,3.35,-5.92);
   B.exit(0,6,0x55402c,0xffa53d);
   for(const [x,z] of [[0,-2],[-4,1],[4,1]])B.lamp(x,z,0xffd09a);
+  }
   const rm=B.done();rm.transient=true;rm.pending=true;rm.door=door;
   rm.entryGuard=()=>nearCommerce(door.front,2.4)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1);
   rm.links=linkNodes(rm.nodes,rm.boxes);
   rm.group.visible=false;roots.city.add(rm.group);rooms.push(rm);commerceRoom=rm;
-  rm.transientHandles=rm.uses.map(u=>{const h=handle(u.pos,u.r,u.label,()=>nearCommerce(u.pos,u.r)&&commerceRoom===rm&&cur===rm&&u.act(rm),()=>commerceRoom===rm&&cur===rm);h.footOnly=true;G.handles.push(h);return h;});
+  rm.transientHandles=rm.uses.map(u=>{const h=handle(u.pos,u.r,u.label,()=>nearCommerce(u.pos,u.r)&&commerceRoom===rm&&cur===rm&&(!u.on||u.on(rm))&&u.act(rm),()=>commerceRoom===rm&&cur===rm&&(!u.on||u.on(rm)));h.footOnly=true;G.handles.push(h);return h;});
   const entered=await enter(rm);
   rm.pending=false;if(!entered){disposeRoom(rm);return false;}
   return true;

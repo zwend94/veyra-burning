@@ -26,3 +26,5 @@ Project-specific design and generative-provider routing is not configured. No pr
 - Record UTC, sanitized arguments, exact result/error, cost/credits, verification performed and remaining limits.
 - Do not provision infrastructure or submit paid/generation jobs without explicit owner authorization.
 - Remove obsolete provider names and routes from project-specific configuration rather than retaining them as dormant recommendations.
+
+The complete prior machine-readable discovery snapshot remains preserved in [Git history](https://github.com/zwend94/veyra-burning/blob/4221716448c17f148e049c10d73aaeb015beead0/docs/PLUGIN_INVENTORY.md); it is historical evidence only, not current availability.

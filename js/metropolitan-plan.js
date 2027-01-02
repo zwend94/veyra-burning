@@ -160,7 +160,7 @@ for (const [i, [z0, z1, h, c]] of [[-1321, -1302, 30, 0x4f6f86], [-1301, -1283, 
   for (let k = 0; k <= 10; k++) { const u = -39 + k * 7.8; at(u, 7, .9, 1.5, 14, 1.8, 0xb7ab90, { solid: true }); at(u, .7, .9, 2, 1.4, 2.3, BRASS); at(u, 14.3, .9, 2.2, .7, 2.5, 0x8c8472); at(u, 11.6, 1.95, .35, 1.6, .2, 0xffe2b0, { glow: 1.6 }); }
   at(0, 15.4, .9, 82, 1.6, 2.6, 0x9c927c, { solid: true }); at(0, 14.75, 2.25, 80, .14, .1, AMBER, { glow: 1.5 });
   for (let k = 0; k < 10; k++) { const u = -35.1 + k * 7.8; at(u, 6.2, .08, 5.6, 9.6, .1, 0x2a3034); at(u, 5.6, .16, 5, 8, .06, k % 3 ? 0xffcf90 : 0x9fd8d0, { glow: k % 3 ? .6 : .45 }); for (let j = 0; j < 4; j++) at(u - 1.9 + j * 1.27, 5.6, .24, .12, 8.2, .1, IRON); at(u, 5.2, .24, 5.2, .14, .1, IRON); at(u, 1.1, .3, 5.4, 1.2, .5, 0x6f6654); at(u - 1.2, 2.3, .26, 1.5, 1.2, .08, [0x8a4a32, 0x2b6e73, BRASS][k % 3]); at(u + 1.1, 2.1, .26, 1.1, .8, .08, 0x6b5a44); }
-  signs.push({ at, u: 0, y: 44.5, v: -9.7, w: 27, text: 'TARIFF HOUSE', color: '#ffd9a0' }, { at, u: 0, y: 15.4, v: 2.3, w: 10, text: 'WEIGHED IN THE OPEN', color: '#6ff0e0' });
+  signs.push({ at, u: 0, y: 44.5, v: -9.7, w: 27, text: 'TARIFF HOUSE', color: '#ffd9a0' }, { at, u: 0, y: 15.4, v: 2.3, w: 10, text: 'WEIGHED IN THE OPEN', color: '#6ff0e0' }, { at, u: 12, y: 13.2, v: 2.3, w: 7, text: 'FREIGHT DESK', color: '#ffd9a0' });
   // the dial's own stone: a sunk panel in a stepped surround
   at(0, 28.6, -3.7, 17.6, 17.2, .5, 0xc4b796); at(0, 28.6, -3.42, 15.6, 15.2, .1, 0x3a3630); at(0, 37.6, -3.3, 19, .9, 1.4, 0xb7ab90); at(0, 19.6, -3.3, 19, .9, 1.4, 0xb7ab90);
   // the forecourt closes the drop between the port's edge and the colonnade
@@ -169,6 +169,14 @@ for (const [i, [z0, z1, h, c]] of [[-1321, -1302, 30, 0x4f6f86], [-1301, -1283, 
   for (const x of [-1232, -1215, -1183, -1166]) { put(x, 30.45, -1242.4, 5, .9, 1.6, 0x6d7470, { solid: true }); put(x, 31.05, -1242.4, 4.6, .6, 1.2, 0x5f7d4a); }
 }
 export const BALANCE = Object.freeze({ x: -1199, y: 58.6, z: -1249.6, r: 7 }); // a dial on the Tariff House's south face, not on the roof: the lanes are overhead
+// The first settlement dispatch outside Halden. It uses the same on-demand
+// interior and courier authority as native district shutters; no permanent
+// room, merchant, asset lease or save field is added to the forecourt.
+export const METROPOLITAN_PORTALS = Object.freeze([Object.freeze({
+  id: 'dispatch_tariff_house', label: 'TARIFF FREIGHT', place: 'anchorage',
+  name: 'Tariff House Freight Desk', keeper: 'Talin Rusk', look: 'cobb',
+  front: Object.freeze({ x: -1187, y: 30, z: -1238.5 }), outer: Object.freeze({ x: -1187, y: 30, z: -1234.5 }), yaw: 0
+})]);
 // The Underrise arcade: below the lower street, facing the port, the retaining wall is a row of open trades. The bays come
 // from the street-front kit; `stand` is the plain version drawn until they load and on the lowest setting.
 const props = [], stand = [];
