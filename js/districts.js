@@ -8,6 +8,7 @@ import { HALDEN_AMBIENT } from './ambient-sites.js';
 
 import {compactDistrict,COMPACT_LAYOUT,ALL_COMPACT_PARCELS} from './connected-worlds-plan.js';
 import {buildCompactSignBatches} from './compact-signs.js';
+import {bindDistrictTowers} from './tower-plan.js';
 export const LEGACY_DISTRICTS = [
   { id: 'halden', name: 'Halden Terrace', cx: 0, cz: 0, y: 0, blurb: 'Home port. Warm brick, loud cantinas, honest grease.' },
   { id: 'glass', name: 'Glass Market', cx: 5, cz: -3, y: 60, blurb: 'Awnings in every colour. Everything has a price.' },
@@ -751,6 +752,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
+    const live = DISTRICTS.find(q => q.id === def.id);
+    if (live?.cx === def.cx && live.cz === def.cz && live.y === def.y) bindDistrictTowers(def, ox, oy, oz, masses);
     addHull();
     return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, screens, folk: S.folk };
   }
@@ -807,8 +810,12 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     W.b(0, -96, 13, 13, 35.4, 39.4, 0x9ff5ee, { glow: 0.95 });
     for (let i = -6.5; i <= 6.5; i += 3.25) { for (const e of [-1, 1]) { W.b(i, -96 + e * 6.6, 0.3, 0.3, 35.4, 39.4, STEEL); W.b(e * 6.6, -96 + i, 0.3, 0.3, 35.4, 39.4, STEEL); } }
     W.b(0, -96, 16, 16, 39.4, 40.4, 0x55606a); W.b(0, -96, 16.2, 16.2, 39.7, 40, AMBER, { glow: 1.3 }); W.b(0, -96, 10, 10, 40.4, 41.6, STEEL);
-    W.cyl(0, 47, -96, 0.12, 0.35, 11, 0x8f9298, { seg: 6 }); W.add(gem, 0xff4a3a, 0, 52.8, -96, 0.9, 0.9, 0.9, { glow: 2.4 });
-    W.add(dome, 0xc8ccd0, 4, 43.4, -94, 4.4, 1.6, 4.4, { rx: 2.3 }); W.cyl(4, 42.2, -94, 0.2, 0.2, 1.6, STEEL, { seg: 5 });
+    // Existing tower fittings occupy opposite rim corners, leaving the
+    // authored 14m crown clear for one eligible small spacecraft.
+    W.cyl(-6.4, 47, -102.4, 0.12, 0.35, 11, 0x8f9298, { seg: 6 }); W.add(gem, 0xff4a3a, -6.4, 52.8, -102.4, 0.9, 0.9, 0.9, { glow: 2.4 });
+    W.col(-6.4, -102.4, .9, .9, 41.6, 53.3);
+    W.add(dome, 0xc8ccd0, 6.6, 43.4, -89.4, 4.4, 1.6, 4.4, { rx: 2.3 }); W.cyl(6.6, 42.2, -89.4, 0.2, 0.2, 1.6, STEEL, { seg: 5 });
+    W.col(6.6, -89.4, 4.4, 4.4, 41.6, 45.6);
     W.sign('THE ANCHORAGE', 17, '#ffa53d', 0, 7.6, -88.6);
     W.spot('tower', 0, -85);
 

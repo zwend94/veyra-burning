@@ -4,7 +4,7 @@
 import { G, V3 } from './core.js';
 import { mountRoom, releaseRoom, enter, indoors, updateInteriors } from './interiors.js';
 import { linkNodes } from './crowd.js';
-import { TOWERS, FLOORS, towersOf, roofY } from './tower-plan.js';
+import { TOWERS, FLOORS, towersOf, roofY, floorY } from './tower-plan.js';
 import { FLOOR_BUILDERS } from './tower-floors.js';
 import { liftDoors, panorama } from './tower-kit.js';
 import { placePlayer } from './player.js';
@@ -46,6 +46,11 @@ function mountFloor(floorId) {
         floor: f, towers: at.towers,
         street: id => goStreet(id),
         shop: mid => G.api.shop(mid),
+        service(name, ...args) {
+          const action = G.api[name];
+          if (typeof action !== 'function') throw new Error(`tower ${f.id}: missing service ${name}`);
+          return action(...args);
+        },
         // a voice on this floor: a scene that answers to the key wins over the building's own lines
         talk: key => { const s = list.find(k => k.talk?.[key]); return s ? s.talk[key](floorRoom()) : say(key); },
         // a lift landing: doors on a wall face at (x, z), (nx, nz) into the room, and its call button
@@ -57,12 +62,12 @@ function mountFloor(floorId) {
         },
       };
       build(B, T);
-      panorama(B, { x: at.x, z: at.z }, 180 + f.up, at.towers.map(t => t.id));
+      panorama(B, { x: at.x, z: at.z }, floorY(at.towers[0], floorId), at.towers.map(t => t.id));
       for (const s of list) s.build?.(B, T);
     },
   };
   const rm = mountRoom(def, { guard: canEnter, onRelease: room => { const i = G.places.indexOf(room); if (i >= 0) G.places.splice(i, 1); } });
-  rm.towerFloor = floorId; rm.scenes = list; rm.viewAlt = 180 + f.up; // the sky its windows show is the one at its real height
+  rm.towerFloor = floorId; rm.scenes = list; rm.viewAlt = floorY(at.towers[0], floorId); // the sky its windows show is the one at its real height
   G.places.push(rm); // a native place while it stands: the HUD names it, lamps light it, walkers have its graph
   return rm;
 }
@@ -92,7 +97,7 @@ async function goOut(p, yaw) {
     placePlayer(p.x, p.y, p.z, yaw); updateInteriors(0); ui.fade(false, .5); return true;
   } finally { moving = false; }
 }
-export const roofSpot = towerId => { const t = TOWERS.get(towerId); return { x: t.x + 6, y: roofY(t), z: t.z + 11 }; };
+export const roofSpot = towerId => { const t = TOWERS.get(towerId), at = t.roof?.entry || { x: 6, z: 11 }; return { x: t.x + (at.x || 0), y: roofY(t), z: t.z + (at.z || 0) }; };
 export const goStreet = towerId => { const d = TOWERS.get(towerId).door; return goOut(d.front, Math.atan2(d.ox, d.oz)); };
 export const goRoof = towerId => { const p = roofSpot(towerId); return goOut(p, Math.PI); };
 
@@ -126,6 +131,11 @@ function knock(towerId) {
   if (!isOpen(t.lobby)) { audio.sfx('deny'); return ui.toast(`${t.name}: ${FLOORS.get(t.lobby).lock.why}.`, 'bad'); }
   return goFloor(t.lobby, 'street');
 }
+function callRoofCraft(towerId) {
+  const t = TOWERS.get(towerId), at = t.roof?.craft;
+  if (!at || !G.api.callPublicCraftAt?.(t.x + (at.x || 0), roofY(t), t.z + (at.z || 0)))
+    ui.toast('No eligible small craft can land here. Keep the pad and its approach clear.', 'bad');
+}
 // what jobs reach through tower-scenes.js
 Object.assign(engine, { floorRoom, goFloor, openGate });
 export function initTowers() {
@@ -133,7 +143,15 @@ export function initTowers() {
   for (const t of TOWERS.values()) {
     const d = t.door;
     handle(V3(d.front.x, d.front.y, d.front.z), 2.8, `Go into ${t.name}`, () => knock(t.id));
-    if (t.roof) { const y = roofY(t); handle(V3(t.x + 6, y, t.z + 13), 2.6, 'Take the roof lift down', () => openLift(t.id, 'roof')); }
+    if (t.roof) {
+      const p = roofSpot(t.id);
+      const down=t.roof.entry?p:{x:t.x+6,y:p.y,z:t.z+13};
+      handle(V3(down.x, down.y, down.z), 2.6, 'Take the roof lift down', () => openLift(t.id, 'roof'));
+      if (t.roof.craft) {
+        const at = t.roof.call || t.roof.craft;
+        handle(V3(t.x + (at.x || 0), p.y, t.z + (at.z || 0)), 1.8, 'Call your spacecraft to the terrace', () => callRoofCraft(t.id));
+      }
+    }
   }
 }
 

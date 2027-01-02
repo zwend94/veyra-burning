@@ -129,11 +129,14 @@ function tend(s, i, dt) {
 }
 
 const clearStallBatch = s => { clearRigShadow(s.keeper); clearNamedCivilian(s.keeper); };
+// The central Halden and adjoining Port–Market/Quarter counters use the
+// same guarded rigid construction; distant or hidden stalls never batch.
+const batchStall = s => s.pl.zone === 'city' && ['halden','anchorage','glass','legation','concord','tacet'].includes(s.pl.id);
 // Exactly the existing articulated bodies, gear, materials and posed shadows.
-// The street-stall animation keeps its own joints; only Halden's visible
+// The street-stall animation keeps its own joints; eligible visible
 // stall keepers reuse the verified rigid color/shadow draw reduction.
 export function prepareStreetStallShadows() {
-  for (const s of stalls) if (s.pl.zone === 'city' && s.pl.id === 'halden') {
+  for (const s of stalls) if (batchStall(s)) {
     if (G.zone === 'city' && s.g.visible) { syncNamedCivilian(s.keeper); syncRigShadow(s.keeper); }
     else clearStallBatch(s);
   }
@@ -143,7 +146,7 @@ export function updateStorefronts(eye, dt) {
   shift += dt;
   stalls.forEach((s, i) => {
     s.g.visible = s.pl.zone === G.zone && s.pos.distanceTo(eye) < NEAR;
-    if (!s.g.visible && s.pl.zone === 'city' && s.pl.id === 'halden') clearStallBatch(s);
+    if (!s.g.visible && batchStall(s)) clearStallBatch(s);
     if (dt > 0 && s.g.visible && s.pos.distanceTo(eye) < KEEPER_NEAR && !still.matches) tend(s, i, dt);
   });
   if ((tick -= dt) > 0 || G.mode !== 'foot') return; tick = .5;

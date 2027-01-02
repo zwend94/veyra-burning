@@ -12,10 +12,12 @@ async function controlsGuide(page,touch){
   const labels=rows.flatMap(s=>s.rows.map(r=>r[0]));
   if(process.env.VB_CONTROLS_GUIDE_SHOTS==='1')await page.shot('controls-guide-'+(touch?'phone':'desktop')+'-initial');
   if(touch){
-    assert.deepEqual(rows.map(s=>s.heading),['On foot','Flying','Driving','Navigation and menus']);
+    assert.deepEqual(rows.map(s=>s.heading),['On foot','Aboard your capital ship','Flying','Flagship combat','Driving','Navigation and menus']);
+    assert.deepEqual(rows.find(s=>s.heading==='Aboard your capital ship').rows,[['Deck','Deck plan and destination markers'],['At the helm','Stick up or down sets the throttle, left or right turns']],'touch capital-deck and helm guide remains exact');
+    assert.deepEqual(rows.find(s=>s.heading==='Flagship combat').rows,[['Target','Cycle hostiles'],['Primary / Broadside','Fire mounted batteries'],['Missiles / Ion beam / Proton torpedoes','Cycle the secondary weapon'],['Fire secondary','Fire the selected weapon when its mount can bear'],['Fleet','Orders and targeting priorities']],'touch flagship guide expressly lists all current controls');
     for(const name of ['Left thumb','Drag the right side','Speed slider','Up / Down','Boost','Use','Land / Dock','Map','Menu','More','Mission / Side objective'])assert.ok(labels.includes(name),name+' actual touch guide');
     assert.ok(!labels.includes('W A S D')&&!labels.includes('Mouse'),'no unusable desktop-only rows on touch guide');
-    assert.ok(rows[1].rows.find(r=>r[0]==='Speed slider')[1].includes('stays'),'persistent real throttle explained');
+    assert.ok(rows.find(s=>s.heading==='Flying').rows.find(r=>r[0]==='Speed slider')[1].includes('stays'),'persistent real throttle explained');
     // Actual touch scroll of long guide, not a generated card or hidden text.
     const body=dialog.locator('.body'),box=await body.boundingBox();
     const before=await body.evaluate(e=>({top:e.scrollTop,height:e.clientHeight,total:e.scrollHeight}));
@@ -27,7 +29,8 @@ async function controlsGuide(page,touch){
     await page.waitForTimeout(150);
     assert.ok(await body.evaluate(e=>e.scrollTop>0),'actual touch scroll reaches lower controls');
   }else{
-    assert.deepEqual(rows.map(s=>s.heading),['On foot','Flying']);
+    assert.deepEqual(rows.map(s=>s.heading),['On foot','Flying','Flagship combat']);
+    assert.deepEqual(rows.find(s=>s.heading==='Flagship combat').rows,[['Left click or 1','Primary batteries'],['Right click','Selected secondary'],['Q','Cycle missiles, ion beam and proton torpedoes'],['2','Broadside'],['R or Tab','Cycle targets'],['9','Fleet orders and targeting priorities']],'desktop flagship guide expressly lists all current controls');
     assert.ok(labels.includes('W A S D')&&labels.includes('Mouse')&&labels.includes('Y')&&labels.includes('L'),'desktop keyboard, mouse and existing objective controls retained');
     assert.ok(labels.some(s=>s.startsWith('Right mouse or '))&&!labels.includes('Speed slider'),'desktop keeps configurable aim wording and desktop guide');
   }

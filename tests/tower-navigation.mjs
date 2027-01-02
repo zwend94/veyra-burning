@@ -1,10 +1,35 @@
 // Cross-tower ordinary objective guidance uses actual lift routes and respects their persistent access passes.
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
-const { G, V3 } = await imp('core.js');
+const { G, V3, THREE } = await imp('core.js');
 const { engine } = await imp('tower-scenes.js');
 const { guide, createTowerOps } = await imp('tower-ops.js');
 const { grantKey } = await imp('spires-state.js');
+const { TOWERS, roofY, floorY } = await imp('tower-plan.js');
+const { DISTRICTS, buildDistrict } = await imp('districts.js');
+const anchorage = DISTRICTS.find(d => d.id === 'anchorage');
+const district=buildDistrict(anchorage); buildDistrict(anchorage);
+const control = TOWERS.get('anchorage-control');
+assert.ok(control, 'the live Anchorage shell binds as a playable tower');
+assert.deepEqual([control.x, control.base, control.z], [-1120, 30, -1216], 'existing compact control-tower centre preserved');
+assert.deepEqual([control.door.front.x, control.door.front.y, control.door.front.z], [-1120, 30, -1207.2], 'existing terminal entrance preserved');
+assert.deepEqual([control.w, control.d, control.h], [7, 7, 41.6], 'exact authored shell dimensions preserved');
+assert.ok(Math.abs(roofY(control) - 71.95) < 1e-9, 'roof lift uses the authored observation crown');
+assert.equal(control.floors.length, 4);
+assert.equal(floorY(control, 'anchorage-control-lobby'), 30);
+assert.equal(floorY(control, 'anchorage-control-lounge'), 64);
+assert.equal(floorY(TOWERS.get('standing'), 'standing-concourse'), 189);
+const {VEH}=await imp('ships.js'),{setBox}=await imp('player.js');
+const pad={x:control.x+control.roof.craft.x,z:control.z+control.roof.craft.z,y:control.base+control.roof.height};
+const probe={D:VEH.kestrel,type:'kestrel',pos:V3(pad.x,pad.y+VEH.kestrel.rest,pad.z),q:new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),Math.atan2(160,240))};setBox(probe);
+const box=probe.box,crown=district.boxes.find(b=>Math.abs(b.y1-pad.y)<1e-6&&b.x0<=box.x0&&b.x1>=box.x1&&b.z0<=box.z0&&b.z1>=box.z1);
+assert.ok(crown,'actual authored crown provides the full default spacecraft footprint');
+assert.equal(crown.x1-crown.x0,14);assert.equal(crown.z1-crown.z0,14);
+assert.equal(district.boxes.filter(b=>b.y1>pad.y+.05&&b.y0<box.y1&&b.x1>box.x0&&b.x0<box.x1&&b.z1>box.z0&&b.z0<box.z1).length,0,'relocated antenna/dome colliders clear the pad');
+const call={x:control.x+control.roof.call.x,z:control.z+control.roof.call.z};
+assert.ok(call.x<crown.x1-.65&&call.x>crown.x0+.65&&call.z<crown.z1-.65&&call.z>crown.z0+.65,'public call station has supported standing space');
+assert.ok(call.x<box.x0-.65||call.x>box.x1+.65||call.z<box.z0-.65||call.z>box.z1+.65,'public call station stands outside landing hull');
+
 G.flags = {}; const lift = V3(1,2,3), other = V3(4,5,6), street = V3(7,8,9), spawn=V3(3,2,1);
 const rm = { towerFloor:'standing-command', spots:{'lift:standing':lift,'lift:vigil':other, street,spawn} }; engine.floorRoom=()=>rm;
 assert.equal(guide('standing-registry').pos,lift);

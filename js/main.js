@@ -64,6 +64,7 @@ import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost, indoors } from './interiors.js';
 import { initTowers, updateTowers } from './towers.js';
+import './anchorage-tower.js';
 import { updateJourney } from './journey.js';
 import { updateDeadWeight } from './deadweight.js';
 import { openCards } from './cards.js';
@@ -1017,12 +1018,45 @@ function callShip() {
   const v = myShip(); if (!v || G.mode !== 'foot' || calling) return; if (placeAt(P.pos)?.floor) return ui.toast('No craft can get down here. Take a lift up.', 'info'); if (v.zone === G.zone && v.pos.distanceTo(P.pos) < 45) return callCar() || ui.toast(`Your ${v.D.name} is right there`, 'info'); if (orbitFor(G.zone)) { const pl = placeAt(P.pos), p = pl?.pads[0]; if (p) { v.zone = G.zone; zoneRoot(G.zone).add(v.group); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(V3(0, 1, 0), Math.PI); sync(v); setBox(v); } return; }
   callIn(v);
 }
+// Existing ordinary landing policy: stable support below the ship and four
+// footprint probes, with clear overhead approach. Public fixed pads reuse it.
+function landingPoint(v,x,y,z) {
+  const r=v.D.r*.75,g=groundAt(x,y+1,z);
+  if(!Number.isFinite(g)||Math.abs(g-y)>.7)return null;
+  for(const o of [[r,0],[-r,0],[0,r],[0,-r]])if(Math.abs(groundAt(x+o[0],y+1,z+o[1])-g)>.6)return null;
+  if(raycast(V3(x,g+1.5,z),V3(0,1,0),60)<60)return null;
+  return V3(x,g,z);
+}
+function beginCraftCall(v,at){
+  v.zone=G.zone;roots[G.zone].add(v.group);v.parked=false;v.box=null;
+  calling={v,t:0,a:V3(at.x+160,at.y+190,at.z+240),b:V3(at.x,at.y+v.D.rest,at.z)};
+  ui.toast(`${v.D.name} inbound`,'good');audio.sfx('radio');return true;
+}
 // Bring craft v down on the nearest flat, open ground; false if there is none
 function callIn(v) {
-  if (calling) return false; const pl = placeAt(P.pos); let best = null, bd = 1e9; const test = (x, y, z) => { const r = v.D.r * .75, g = groundAt(x, y + 1, z); if (Math.abs(g - y) > .7) return; for (const o of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(groundAt(x + o[0], y + 1, z + o[1]) - g) > .6) return; if (raycast(V3(x, g + 1.5, z), V3(0, 1, 0), 60) < 60) return; const d = Math.hypot(x - P.pos.x, z - P.pos.z); if (d > 7 && d < bd) { bd = d; best = V3(x, g, z); } };
-  if (pl) for (const p of pl.pads) test(p.x, p.y, p.z); for (let r = 9; r < 34 && bd > 34; r += 5) for (let a = 0; a < 6.28; a += .5) test(P.pos.x + Math.cos(a) * r, P.body.p.y, P.pos.z + Math.sin(a) * r);
-  if (!best) { ui.toast('No flat space to land. Find somewhere open.', 'bad'); return false; } v.zone = G.zone; roots[G.zone].add(v.group); v.parked = false; v.box = null; calling = { v, t: 0, a: V3(best.x + 160, best.y + 190, best.z + 240), b: best.setY(best.y + v.D.rest) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio'); return true;
+  if(calling)return false;const pl=placeAt(P.pos);let best=null,bd=1e9;
+  const test=(x,y,z)=>{const at=landingPoint(v,x,y,z);if(!at)return;const d=Math.hypot(x-P.pos.x,z-P.pos.z);if(d>7&&d<bd){bd=d;best=at;}};
+  if(pl)for(const p of pl.pads)test(p.x,p.y,p.z);
+  for(let r=9;r<34&&bd>34;r+=5)for(let a=0;a<6.28;a+=.5)test(P.pos.x+Math.cos(a)*r,P.body.p.y,P.pos.z+Math.sin(a)*r);
+  if(!best){ui.toast('No flat space to land. Find somewhere open.','bad');return false;}
+  return beginCraftCall(v,best);
 }
+// Public landing is not scripted extraction: check the actual landing yaw,
+// hull footprint, complete support and live provider occupancy before calling.
+G.api.callPublicCraftAt=(x,y,z)=>{
+  const v=myShip();if(!v?.owned||calling||G.mode!=='foot'||G.zone!=='city'||G.crossing||G.frozen||!P.alive)return false;
+  const at=landingPoint(v,x,y,z);if(!at)return false;
+  const probe={...v,pos:V3(x,at.y+v.D.rest,z),q:new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),Math.atan2(160,240)),box:null};
+  setBox(probe);const b=probe.box;
+  for(const X of [b.x0,b.x1])for(const Z of [b.z0,b.z1]){
+    if(Math.abs(groundAt(X,at.y+1,Z)-at.y)>.6||raycast(V3(X,at.y+1.5,Z),V3(0,1,0),60)<60)return false;
+  }
+  const a=P.body.p,margin=.65;
+  if(a.x>b.x0-margin&&a.x<b.x1+margin&&a.z>b.z0-margin&&a.z<b.z1+margin)return false;
+  const half=Math.max(b.x1-x,x-b.x0,b.z1-z,z-b.z0)+.1;
+  if(solid(x,(at.y+b.y1)/2,z,half,Math.max(1,(b.y1-at.y)/2)).some(o=>o.y1>at.y+.05&&o.y0<b.y1&&o.x1>b.x0&&o.x0<b.x1&&o.z1>b.z0&&o.z0<b.z1))return false;
+  return beginCraftCall(v,at);
+};
 // Story extraction (tower-ops.js): bring the player's craft down on one named spot, whatever else is nearby
 G.api.flyIn = (x, y, z) => {
   const v = myShip(); if (!v || calling || G.mode !== 'foot' || orbitFor(G.zone)) return false;

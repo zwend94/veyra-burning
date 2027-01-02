@@ -13,10 +13,76 @@ const ARCHIVE = { floor: ['plank', 0x57483a, 1.4, .7], skirt: 0x1c1610, wains: 0
 const SECURE = { floor: ['plate', 0x45444f, 1.2, 1.2], skirt: 0x14141a, wains: 0x34343f, rail: 0x6a5a9a, upper: 0x62606c, ceil: 0x1e1e26, wh: 1.15, pw: 1.5 };
 const PREFECT = { floor: ['tile', 0x4a3440, 2, 2], skirt: 0x1a1016, wains: 0x4a2a3a, rail: 0xb0924a, upper: 0x8a7a80, ceil: 0x2c2228, wh: 1.2, pw: 1.8 };
 const VIGIL = { floor: ['tile', 0x34323e, 1.8, 1.8], skirt: 0x0e0e14, wains: 0x262432, rail: 0x6a4a9a, upper: 0x44404e, ceil: 0x15151c, wh: 1.25, pw: 1.4 };
+const AIRSIDE = { floor: ['tile', 0x718087, 1.5, 1.5], skirt: 0x242b30, wains: 0x40545c, rail: 0xd9861f, upper: 0x8c9aa0, ceil: 0x202b33, wh: 1.15, pw: 1.4 };
 
 const people = (B, rows) => { for (const [role, look, x, z, yaw, o] of rows) B.seat(role, look, x, z, yaw, o); };
 
 export const FLOOR_BUILDERS = {
+  'anchorage-control-lobby'(B, T) {
+    K.shell(B, 13, 10, { n: 'window', s: 'window' }, AIRSIDE, { wall: 0x55636a });
+    K.glassDoors(B, 0, 10, 0, -1, C.warm);
+    B.spot('street', 0, 8.4); B.spot('spawn', 0, 8.4);
+    B.use(0, 8.6, 'Out to the Anchorage', () => T.street('anchorage-control'), { r: 2.2 });
+    T.lift('anchorage-control', 13, 0, -1, 0);
+    K.desk(B, -4.5, -3.5, 10, 'x', 1, { c: 0x44535b, accent: C.warm });
+    B.seat('clerk', 'airside_clerk', -4.5, -5, 0, { sit: false });
+    B.spot('arrivals_desk', -4.5, -1.8);
+    B.use(-4.5, -1.8, 'Speak to arrivals', () => T.talk('control_arrivals'), { r: 2.2 });
+    B.sign('ARRIVALS  ·  DEPARTURES', 8, '#ffa53d', -4.5, 3.9, -9.86);
+    for (const z of [-6.5, 0, 6.5]) K.sofa(B, -9, z, 3.6, 'z', 1, 0x3a5961);
+    people(B, [['regular', 'airside_crew', -7, 6.5, PI], ['regular', 'airside_host', -7, 0, H2]]);
+    for (const [x, z] of [[-10.8, -8], [8.5, -7.8], [-8.4, 7.8], [8.8, 7.8]]) K.planter(B, x, z, 1.5, 1.5);
+    for (const x of [-8, 0, 8]) B.beam(x, 0, .45, 20, 0x27343b, .3);
+    for (const [x, z] of [[-4, -2], [6, -6], [6, 5], [-4, 6]]) B.lamp(x, z, 0xffc078);
+  },
+  'anchorage-control-exchange'(B, T) {
+    K.shell(B, 13, 11, { n: 'window', s: 'window', w: 'window' }, AIRSIDE, { wall: 0x4a5b61 });
+    T.lift('anchorage-control', 13, 0, -1, 0);
+    K.desk(B, -5, -6.5, 11, 'x', 1, { c: 0x3a4f56, top: 0xc48a42, accent: C.cyan });
+    B.seat('keeper', 'airside_crew', -5, -8.1, 0, { sit: false });
+    B.spot('counter', -5, -4.8); B.spot('keeper', -5, -7.8);
+    B.use(-5, -4.8, 'Browse Berth Seven Chandlery', () => T.shop('s_chandler'), { r: 2.4 });
+    B.sign('AIRFIELD EXCHANGE', 7, '#6ff0e0', -5, 3.8, -10.86);
+    K.desk(B, 7, 6.8, 6, 'x', -1, { c: 0x554b3c, accent: C.warm });
+    B.seat('clerk', 'airside_clerk', 7, 8.3, PI, { sit: false });
+    B.spot('dispatch', 7, 5.2);
+    B.use(7, 5.2, 'Read the contract board', () => T.service('contracts'), { r: 2.3 });
+    for (const [x, z] of [[-9, 1], [-5, 4], [-1, 1]]) { table(B, x, z, 1.2, 1.2, 0x6a5038); stool(B, x + 1.1, z); stool(B, x - 1.1, z); }
+    people(B, [['regular', 'airside_host', -8, 2, H2], ['regular', 'airside_crew', -1.8, 4, -H2]]);
+    for (const [x, z] of [[-11, -9], [11, -9], [-11, 9], [1, 9]]) K.planter(B, x, z, 1.5, 1.5);
+    for (const [x, z] of [[-6, -5], [6, -2], [-5, 7], [7, 5]]) B.lamp(x, z, 0xffc078);
+  },
+  'anchorage-control-operations'(B, T) {
+    K.shell(B, 12, 11, { n: 'window', e: 'window' }, AIRSIDE, { wall: 0x35464f });
+    T.lift('anchorage-control', 12, 5, -1, 0);
+    K.holoTable(B, -1, 0, 3.1, C.cyan); B.spot('chart', -1, 4);
+    B.use(-1, 4, 'Open the connected-world chart', () => T.service('openMap'), { r: 2.5 });
+    K.desk(B, -7, -7.5, 5.5, 'x', 1, { c: 0x2d3b43, accent: C.cyan });
+    B.seat('controller', 'airside_controller', -7, -9, 0, { sit: false });
+    B.spot('controller', -7, -5.9);
+    B.use(-7, -5.9, 'Speak to tower control', () => T.talk('control_services'), { r: 2.1 });
+    K.desk(B, 7.5, 7.5, 3.5, 'x', -1, { c: 0x554b3c, accent: C.warm });
+    B.seat('clerk', 'airside_clerk', 7.5, 9, PI, { sit: false });
+    B.use(7.5, 5.9, 'Arrange a freight passage', () => T.service('contracts'), { r: 2.1 });
+    for (const x of [-7, 0, 7]) for (const z of [-2, 5]) if (Math.abs(x) > 2 || Math.abs(z) > 2) B.seat('regular', 'airside_crew', x, z, 0);
+    B.sign('FLIGHT SERVICES', 6.2, '#6ff0e0', 0, 3.8, -10.86);
+    for (const [x, z] of [[-9.5, 8.5], [9.5, 8.5], [-9.5, -8.5], [9.5, -8.5]]) K.planter(B, x, z, 1.6, 1.6);
+    for (const [x, z] of [[-1, 0], [-7, -6], [7, -6], [-7, 6], [7, 6]]) B.lamp(x, z, 0xbfe8ff);
+  },
+  'anchorage-control-lounge'(B, T) {
+    K.shell(B, 12, 12, { n: 'window', e: 'window', s: 'window' }, AIRSIDE, { wall: 0x4e5b60 });
+    T.lift('anchorage-control', 12, 0, -1, 0);
+    for (const [x, z, f] of [[-7, -9, 1], [-7, 9, -1], [6, -9, 1], [6, 9, -1]]) K.sofa(B, x, z, 4.6, 'x', f, 0x3a5961);
+    for (const [x, z] of [[-7, -4], [7, -4], [-7, 4], [7, 4]]) { table(B, x, z, 1.3, 1.3, 0x5a4234); stool(B, x + 1.15, z); }
+    B.seat('host', 'airside_host', 0, -8.5, 0, { sit: false }); B.spot('host', 0, -6.8);
+    B.use(0, -6.8, 'Ask about the aviation terrace', () => T.talk('control_terrace'), { r: 2.2 });
+    B.spot('cards', 7, 5.7);
+    B.use(7, 5.7, 'Start a table activity', () => T.service('cards'), { r: 2.1 });
+    people(B, [['regular', 'airside_crew', -8.1, -4, H2], ['regular', 'airside_clerk', 8.1, 4, -H2], ['regular', 'airside_host', -8.1, 4, H2]]);
+    K.planter(B, 0, 0, 2.6, 2.6);
+    B.sign('AVIATION TERRACE', 7, '#ffd79a', -1, 3.9, 11.86, PI);
+    for (const [x, z] of [[-8, -8], [8, -8], [-8, 8], [8, 8], [0, 0]]) B.lamp(x, z, 0xffd79a);
+  },
   // Ground floor: the public face of the Office of Civic Standing. Glass north and south, the street to the west, lifts east.
   'standing-lobby'(B, T) {
     K.shell(B, 16, 13, { n: 'window', s: 'window' }, STONE, { wall: 0x4a4854 });
