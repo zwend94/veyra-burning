@@ -28,6 +28,7 @@ const { open } = require('./lib.cjs');
     const prepareRetry = stage => p.evaluate(stage => {
       const { G, missions } = VB;
       G.flags.dw = stage;
+      G.heat = 0; // The preceding patrol hint deliberately raised heat.
       G.veh.pos.set(400, 900, 2300);
       G.veh.vel.set(0, 0, 0);
       missions.start(2);
