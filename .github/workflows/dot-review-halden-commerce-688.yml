@@ -1,5 +1,5 @@
 # Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - exact hide pack and claimed den native roundtrip
+name: Review only - exact asset quality MCP SDK
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -12,13 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 509290dbc30f5180c64532a3f79903b0d621f655
+          ref: 4b5a1ced8a41a08fc2c77540990133c0b5bed748
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact updated corpse native witness
+      - name: Exact local SDK check
         run: |
-          test "$(git rev-parse HEAD)" = "509290dbc30f5180c64532a3f79903b0d621f655"
+          test "$(git rev-parse HEAD)" = "4b5a1ced8a41a08fc2c77540990133c0b5bed748"
           git rev-parse HEAD^{tree}
-          node --input-type=module -e 'import("./tests/corpse-loot.mjs").catch(e=>{console.error(e.stack);process.exitCode=1})'
+          cd tools/development-mcp
+          timeout 180s npm ci --ignore-scripts
+          npm test
