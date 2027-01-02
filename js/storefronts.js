@@ -15,6 +15,7 @@ import { bindStreetStallShadows } from './crowd.js';
 import { syncNamedCivilian, clearNamedCivilian } from './rig-batch.js';
 import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import {initPortalPrototype} from './shop-portal.js';
+import {initHaldenCargoKiosks} from './halden-public-services.js';
 
 const NEAR = 85, SEEN = 30;
 // by specialisation: awning colour, then the colours of what is on the shelves
@@ -84,6 +85,7 @@ export function initStorefronts(open) {
   if (built) return; built = true;
   initHallShops(open);
   initPortalPrototype(open);
+  initHaldenCargoKiosks();
   bindStreetStallShadows(prepareStreetStallShadows);
   const list = merchants().filter(m => m.stall&&!m.spot), sign = signs(list.map(m => m.name));
   list.forEach((m, i) => {

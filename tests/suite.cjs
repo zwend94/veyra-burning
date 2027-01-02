@@ -197,6 +197,7 @@ LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildl
 LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 LIST.push(['node-halden-services','halden-services.mjs']);
+LIST.push(['node-halden-public-services','halden-public-services.mjs'],['halden-public-services-desktop','halden-public-services.cjs','desktop','300'],['halden-public-services-phone','halden-public-services.cjs','phone','300']);
 LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','phone'].map(n=>['shop-accessibility-'+n,'shop-accessibility-browser.cjs',n,'300']));
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
 LIST.push(...['desktop','phone'].map(n=>['market-rise-dispatch-'+n,'market-rise-dispatch.cjs',n,'300']));

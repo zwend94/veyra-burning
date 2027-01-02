@@ -526,6 +526,10 @@ Existing optional four-step quest is now aligned with occupied Veyra civilian me
 
 Merged f719a344: five existing service sites now use actual existing RPG `cells` recipe (one lumen, one coolant and rounded 60-credit merchant multiplier) in addition to unchanged merchandise. Native all five, ordinary staged shutter and market desktop/touch recipe, missing-material rejection and Continue pass [53234184730](https://github.com/zwend94/veyra-burning/actions/runs/53234184730); exact required 53234093372 passed, all six source files matched main and automatic production was READY. No new save, asset, merchant or fake service. Physical device remains unverified.
 
+## Two public Halden Cargo Dispatch kiosks (#728)
+
+Existing two authored kiosks now actual guarded on-foot access to the unchanged courier authority, shared active job/busy refusal, original reward/save. Existing geometry/RNG/collision/other merchants unchanged. Exact native and ordinary desktop plus prior identical runtime phone passed; staged real interdistrict arrivals not full natural flight. [QA](QA_REPORT.md#two-public-halden-cargo-dispatch-kiosks-728--2027-01-02); current mandatory and physical device separate.
+
 ## Shared desktop commerce pointer handoff
 
 Independent #478 desktop test observed trusted pointer events redirected to the locked view canvas after normal dialogue→shop; keyboard purchase worked, touch complete buy/sell/Continue worked. The scoped input correction refuses new lock requests when gameplay is inactive and relinquishes late captures, restoring only an explicit close request. Native input regression and exact combined ordinary desktop raw purchase/sale, return and Continue pass (QA links). No change to commerce, cinematics or other modality controls.
