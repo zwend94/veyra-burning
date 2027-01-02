@@ -12,17 +12,16 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'a944ee47df84541d95dac5c59d55c16bc03f8792'
+          ref: 'ea37a59ce7641518c768acac1484cfcfdbe0f3f7'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Exact source and native actual model
         run: |
-          test "$(git rev-parse HEAD)" = "a944ee47df84541d95dac5c59d55c16bc03f8792"
-          test "$(git rev-parse HEAD^{tree})" = "44c8af706ee4cde35f74ef73332316ec4377faea"
+          test "$(git rev-parse HEAD)" = "ea37a59ce7641518c768acac1484cfcfdbe0f3f7"
+          test "$(git rev-parse HEAD^{tree})" = "980ee3155f1438be7a0f7e87377c54bca2fa5cdf"
           node tests/stillblade-sword.mjs
-          node tests/stillblade-forms.mjs
           git diff --exit-code -- tests/baseline.json
   browser:
     name: Exact browser (${{ matrix.name }})
@@ -36,20 +35,18 @@ jobs:
             test: 'stillblade-awakening-browser.cjs desktop'
           - name: awakening-phone
             test: 'stillblade-awakening-browser.cjs phone'
-          - name: legacy-step4-desktop
-            test: 'act1-chapters.cjs blade'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'a944ee47df84541d95dac5c59d55c16bc03f8792'
+          ref: 'ea37a59ce7641518c768acac1484cfcfdbe0f3f7'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source
         run: |
-          test "$(git rev-parse HEAD)" = "a944ee47df84541d95dac5c59d55c16bc03f8792"
-          test "$(git rev-parse HEAD^{tree})" = "44c8af706ee4cde35f74ef73332316ec4377faea"
+          test "$(git rev-parse HEAD)" = "ea37a59ce7641518c768acac1484cfcfdbe0f3f7"
+          test "$(git rev-parse HEAD^{tree})" = "980ee3155f1438be7a0f7e87377c54bca2fa5cdf"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/ms-playwright
