@@ -168,6 +168,7 @@ const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), proce
 LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','zone-session.mjs'],['node-render-service','render-service.mjs'],['node-orbit-stream','orbit-stream.mjs'],['node-asset-catalog','asset-catalog.mjs'],['node-building','building.mjs'],['zone-recovery','zone-recovery.cjs'],['node-habes-collision','habes-collision.mjs'],['node-world-packages-50','world-packages-50.mjs'],['node-planet-package','planet-package.mjs']);
 LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
+LIST.push(['node-content-contracts','content-contracts.mjs']);
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
 LIST.push(['node-wayfarer-exercises','tutorial-exercises.mjs'],...['desktop','phone'].map(profile=>['wayfarer-services-save-'+profile,'wayfarer-services-save.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-capital-exercises-'+profile,'wayfarer-capital-exercises.cjs',profile,'240']));
@@ -248,6 +249,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-content-contracts')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-saga') && !files.includes('docs/data')) files.push('docs/data'); // the conversion register
     if (selected.some(([name]) => name === 'node-capital-roadmap') && !files.includes('docs/data')) files.push('docs/data/galactic-campaign-catalogue.json');
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');

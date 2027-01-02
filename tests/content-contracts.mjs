@@ -1,0 +1,142 @@
+// Content modules, owner configuration and character definitions (js/content-contracts.js, js/content-character.js).
+// Also checks that content/base matches the live source and that every binding still points at something real.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
+import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content-character.js';
+
+const root = new URL('..', import.meta.url);
+const read = f => readFileSync(new URL(f, root), 'utf8');
+const base = readdirSync(new URL('content/base/', root)).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(read(`content/base/${f}`)));
+
+// ---------------------------------------------------------------- the base game as modules
+{
+  const result = validateContent(base);
+  assert.deepEqual(result.errors, [], 'base modules validate');
+  const reg = createContentRegistry(base);
+  for (const w of ['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']) assert.ok(reg.has(`planet:${w}`), `planet ${w}`);
+  assert.equal(reg.list('chapter').length, 8, 'Act I has its eight chapters');
+  assert.deepEqual(reg.children('campaign:act-one').map(r => reg.get(r).binding.key), [0, 1, 2, 3, 4, 5, 6, 7].map(i => `STORY[${i}]`));
+  assert.equal(reg.list('faction').length, 4);
+  assert.ok(reg.list('npc').length >= 30, 'named NPCs listed');
+  for (const npc of reg.list('npc')) assert.deepEqual(validateCharacter(npc.data), [], `${npc.ref} is a valid character`);
+  // open world by default: everything enabled and reachable with no progress at all
+  for (const rec of [...reg.list('campaign'), ...reg.list('chapter')]) assert.deepEqual(reg.access(rec.ref), { ok: true, why: '' }, rec.ref);
+}
+
+// every binding names a real file and its key appears there; content/base is what the generator writes now
+{
+  const reg = createContentRegistry(base);
+  for (const rec of reg.bindings()) {
+    const text = read(rec.binding.source);
+    if (rec.binding.key == null) continue;
+    const token = rec.binding.key.match(/[\w-]+/g).at(-1).replace(/^\d+$/, '');
+    if (token) assert.ok(text.includes(token), `${rec.ref}: ${rec.binding.key} not found in ${rec.binding.source}`);
+  }
+  execFileSync(process.execPath, [new URL('tools/content/inventory.mjs', root).pathname, '--check'], { stdio: 'pipe' });
+}
+
+// ---------------------------------------------------------------- module validation reports every problem
+const mod = (records, patch = {}) => ({ format: 1, id: 'test-pack', version: '1.0.0', title: 'Test', records, ...patch });
+const era = { kind: 'era', id: 'old-days', name: 'Old days', data: { start: 0, end: 100 } };
+const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era:old-days', data: { start: 10, end: 20 }, ...extra });
+{
+  const bad = validateContent([mod([
+    era,
+    { kind: 'chapter', id: 'orphan', name: 'Orphan' },                                  // needs a parent
+    { kind: 'act', id: 'wrong-parent', name: 'Wrong', parent: 'era:old-days' },           // acts sit under campaigns
+    camp('late', { data: { start: 90, end: 140 } }),                                        // outside its era
+    camp('needs', { requires: ['campaign:nowhere'] }),                                      // missing dependency
+    { kind: 'npc', id: 'nobody', name: 'Nobody', data: { identity: {}, body: { species: 'dragon' } } },
+    { kind: 'npc', id: 'nobody', name: 'Twice', data: { identity: { name: 'Twice' } } },  // duplicate
+    { kind: 'planet', id: 'Bad Id', name: 'Bad' },
+    { kind: 'campaign', id: 'gated', name: 'Gated', parent: 'era:old-days', gate: { story: -1 } },
+  ])]);
+  assert.equal(bad.ok, false);
+  const want = ['chapter:orphan: needs a parent', 'a act cannot sit under a era', 'years fall outside era:old-days', 'missing reference campaign:nowhere',
+    'identity.name is required', 'body.species must be one of', 'duplicate ref', 'lower-case words', 'story needs a whole number'];
+  for (const w of want) assert.ok(bad.errors.some(e => e.includes(w)), `reports: ${w}\n${bad.errors.join('\n')}`);
+  // dependency cycles
+  const loop = validateContent([mod([era, camp('a', { requires: ['campaign:b'] }), camp('b', { requires: ['campaign:a'] })])]);
+  assert.ok(loop.errors.some(e => /Cyclic content dependency/.test(e)), loop.errors.join('\n'));
+  // two modules may not both claim one ref
+  const twice = validateContent([mod([era]), mod([era], { id: 'other-pack' })]);
+  assert.ok(twice.errors.some(e => /duplicate ref/.test(e)));
+  assert.throws(() => createContentRegistry([mod([{ kind: 'act', id: 'x', name: 'x' }])]), /Invalid content/);
+}
+
+// ---------------------------------------------------------------- owner control: eras, campaigns, order, gates
+{
+  const records = [
+    era, { kind: 'era', id: 'new-days', name: 'New days', data: { start: 200, end: 300 } },
+    camp('opening'), camp('sequel', { requires: ['campaign:opening'] }),
+    { kind: 'act', id: 'one', name: 'One', parent: 'campaign:opening', order: 1 },
+    { kind: 'act', id: 'two', name: 'Two', parent: 'campaign:opening', order: 2, gate: { complete: 'act:one' } },
+    { kind: 'chapter', id: 'c1', name: 'C1', parent: 'act:one' }, { kind: 'chapter', id: 'c2', name: 'C2', parent: 'act:one' },
+    { kind: 'campaign', id: 'drafty', name: 'Drafty', parent: 'era:new-days', status: 'disabled' },
+    { kind: 'mission', id: 'patrol', name: 'Patrol', parent: 'campaign:opening', gate: { all: [{ story: 2 }, { faction: 'kindling', minRank: 1 }] } },
+  ];
+  const open = createContentRegistry([mod(records)]);
+  assert.equal(open.config.access, 'open');
+  assert.deepEqual(open.children('campaign:opening'), ['act:one', 'act:two', 'mission:patrol'], 'authored order, then declaration order');
+  assert.equal(open.access('act:two').ok, true, 'gates are inert while the game is open');
+  assert.equal(open.enabled('campaign:drafty'), false, 'authors disable with status');
+  assert.deepEqual(open.dependents('campaign:opening'), ['campaign:sequel']);
+
+  const owner = { ...DEFAULT_OWNER_CONFIG, eras: { 'new-days': 'locked' }, campaigns: { opening: 'disabled' }, order: { 'act:one': ['chapter:c2', 'chapter:c1'] } };
+  const shut = createContentRegistry([mod(records)], owner);
+  assert.deepEqual(shut.children('act:one'), ['chapter:c2', 'chapter:c1'], 'owner order wins');
+  assert.match(shut.access('chapter:c1').why, /opening is switched off/);
+  assert.equal(shut.enabled('campaign:sequel'), false, 'a campaign that needs a switched-off one is off too');
+
+  const gated = createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'gated' });
+  assert.equal(gated.access('act:two', { complete: () => false }).ok, false);
+  assert.equal(gated.access('act:two', { complete: r => r === 'act:one' }).ok, true);
+  const state = (story, rank) => ({ state: { story, flags: { fac: { in: { kindling: rank } } }, rpg: { standing: {} } } });
+  assert.equal(gated.access('mission:patrol', state(1, 1)).ok, false);
+  assert.equal(gated.access('mission:patrol', state(2, 0)).ok, false);
+  assert.equal(gated.access('mission:patrol', state(2, 1)).ok, true);
+
+  const recs = validateContent([mod(records)]).records;
+  assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, eras: { nowhere: 'locked' } }, recs).some(e => /no era nowhere/.test(e)));
+  assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, order: { 'act:one': ['chapter:c1'] } }, recs).some(e => /each of its acts and chapters once/.test(e)));
+  assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, order: { 'era:old-days': [] } }, recs).some(e => /cannot be reordered/.test(e)));
+  assert.ok(validateOwnerConfig({ ...DEFAULT_OWNER_CONFIG, surprise: 1 }, recs).some(e => /unknown field/.test(e)));
+  assert.throws(() => createContentRegistry([mod(records)], { ...DEFAULT_OWNER_CONFIG, access: 'sometimes' }), /access must be open or gated/);
+}
+
+// ---------------------------------------------------------------- character definitions become people.js looks
+{
+  const LOOKS = { odessa: { ...LOOK_DEFAULTS, skin: 0x7a4a34, coat: 0x2b6e73, tails: true, height: 1.72 } };
+  const outfits = { 'wardrobe:pilot': { colors: { coat: '#c4762f' }, hat: 'goggles' } };
+  const def = {
+    identity: { name: 'Rell Arda', role: 'Pilot', faction: 'faction:kindling', home: 'district:halden' },
+    body: { species: 'crested', height: 1.82, build: 1.05 },
+    face: { skin: '#8d9478', hairStyle: -1, stern: true },
+    wardrobe: { outfit: 'wardrobe:pilot', colors: { trousers: '#2b2d36' }, parts: { pouches: true }, armor: 1 },
+    equipment: { gun: 'carbine' },
+    incarnations: [{ id: 'dress', name: 'Dress uniform', wardrobe: { colors: { coat: '#23232b' }, parts: { tails: true } } }],
+    relationships: [{ to: 'npc:odessa', kind: 'friend' }],
+  };
+  assert.deepEqual(validateCharacter(def), []);
+  const look = characterToLook(def, { outfits });
+  assert.equal(look.species, 'crested'); assert.equal(look.coat, 0xc4762f); assert.equal(look.trousers, 0x2b2d36);
+  assert.equal(look.hat, 'goggles'); assert.equal(look.gun, 'carbine'); assert.equal(look.hairStyle, -1); assert.equal(look.coat2, LOOK_DEFAULTS.coat2);
+  assert.equal(characterToLook(def, { outfits, incarnation: 'dress' }).coat, 0x23232b);
+  const inherited = characterToLook({ identity: { name: 'Odessa' }, look: 'odessa', wardrobe: { colors: { scarf: '#c4562a' } } }, { looks: LOOKS });
+  assert.equal(inherited.coat, 0x2b6e73); assert.equal(inherited.tails, true); assert.equal(inherited.scarf, 0xc4562a);
+  assert.throws(() => characterToLook({ identity: { name: 'X' }, look: 'nobody' }, { looks: LOOKS }), /Unknown look/);
+  assert.throws(() => characterToLook({ ...def, wardrobe: { outfit: 'wardrobe:missing' } }, { outfits }), /Unknown outfit/);
+  const problems = validateCharacter({ identity: { name: 'Y' }, face: { skin: 'red' }, wardrobe: { colors: { cape: '#000000' }, hat: 'crown' }, extra: 1 });
+  for (const w of ['extra is not a character field', 'face.skin must be #rrggbb', 'wardrobe.colors.cape is not a colour slot', 'wardrobe.hat must be one of']) {
+    assert.ok(problems.some(p => p.includes(w)), w);
+  }
+}
+
+// refs and kinds
+assert.deepEqual(parseRef('npc:odessa'), { kind: 'npc', id: 'odessa' });
+assert.equal(parseRef('person:odessa'), null);
+assert.equal(parseRef('npc:Odessa'), null);
+assert.ok(Object.values(CONTENT_KINDS).every(parents => parents.every(p => p === null || Object.hasOwn(CONTENT_KINDS, p))));
+console.log('content-contracts: ok');
