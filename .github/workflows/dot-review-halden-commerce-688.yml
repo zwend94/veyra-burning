@@ -1,5 +1,5 @@
-# Diagnostic evidence only. Never merge this workflow.
-name: Review only - exact committed gear inventory zero drift
+# Diagnostic evidence only. Never merge this branch or workflow.
+name: Review only - exact First Blood continuity
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -8,27 +8,60 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: bc2f8076c067b72001c413b64e6f6e3c2264a91b
+          ref: 654ec298623bdc8e33edc7b6e28ff618b8f69ead
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact committed regeneration zero drift
-        run: |
-          test "$(git rev-parse HEAD)" = "bc2f8076c067b72001c413b64e6f6e3c2264a91b"
+      - run: |
+          test "$(git rev-parse HEAD)" = "654ec298623bdc8e33edc7b6e28ff618b8f69ead"
           git rev-parse HEAD^{tree}
-          node tools/content/inventory.mjs --check
-          node tools/content/inventory.mjs
-          git diff --exit-code -- content/base
-          test "$(git hash-object content/base/base-items.json)" = "7c8ce27069d590a994a5fc27b7102fa7b99743bc"
-          node tests/gear-inventory.mjs
-          node tests/content-contracts.mjs
-      - name: Actual complete registry SDK
+          node tests/resistance-flight-group.mjs
+  browser:
+    name: First Blood continuity ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 654ec298623bdc8e33edc7b6e28ff618b8f69ead
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD)" = "654ec298623bdc8e33edc7b6e28ff618b8f69ead"
+          git rev-parse HEAD^{tree}
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
         run: |
-          cd tools/development-mcp
-          timeout 180s npm ci --ignore-scripts
-          npm test
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
+          fi
+      - name: Actual browser transitions and Continue
+        run: |
+          set -o pipefail
+          node tests/resistance-flight-continuity.cjs "${{ matrix.profile }}" 2>&1 | tee continuity.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: continuity-${{ matrix.profile }}
+          path: |
+            continuity.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
