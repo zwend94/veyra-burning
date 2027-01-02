@@ -1,0 +1,61 @@
+# Review-only authentic story2 full ordinary Moth travel acceptance.
+name: Review only - Moth ordinary Zenith flight
+on:
+  push:
+    branches: [dot/review-moth-ordinary-flight]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify review baseline and exact triggering head
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '5b1d908edc3d0c3f7943c19cdd2dd3438cebb595'
+          test "$(git rev-parse HEAD^1^{tree})" = 'af09940d18de3d9a85a61745bf9d53baed1fffb4'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: natural-liberation-continuation
+          path: .review/earned
+          run-id: 53254057948
+          github-token: ${{ github.token }}
+      - name: Verify exact earned slot integrity
+        run: |
+          echo '94a1fab7a7e90302ec6bb329502dd74cce3b0e124b4e355e3d78790ca382a568  .review/earned/act1-continuation.json' | sha256sum -c -
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Pinned browser dependency
+        run: |
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 45s node -e 'const {chromium}=require("playwright");(async()=>{const b=await chromium.launch({args:["--no-sandbox"]});await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+          fi
+      - name: Ordinary actual desktop route
+        env:
+          VB_EARNED_SLOT: .review/earned/act1-continuation.json
+        run: |
+          set -o pipefail
+          timeout 24m node tests/zenith-intelligence-ordinary.cjs 2>&1 | tee moth-ordinary-review.log
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: moth-ordinary-flight-evidence
+          path: |
+            moth-ordinary-review.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
