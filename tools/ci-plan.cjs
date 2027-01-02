@@ -3,6 +3,7 @@
 const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
+  access: ['world-access-'],
   galactic: [],
   territory: ['territory','liberation','saves'],
   wildlife: ['wildlife','planetary-wildlife-','wildlife-studies-','planet-travel'],
@@ -26,6 +27,7 @@ const areas = {
   assets: ['asset-production-visual-','cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop', 'render-fidelity-desktop', 'render-fidelity-phone', 'render-lifecycle-desktop', 'render-lifecycle-phone','render-lifecycle-static-city-desktop','render-lifecycle-static-city-phone','city-detail-browser-desktop','city-detail-browser-phone', 'fleet-residency-desktop', 'fleet-residency-phone', 'material-production-desktop', 'material-production-phone'],
 };
 const groups = {
+  access: /^(?:js\/(?:access|ui|zenith|wayfarer-codex)\.js|tests\/world-access(?:-browser)?\.(?:mjs|cjs))$/,
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
@@ -52,6 +54,7 @@ const groups = {
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
 // full Tier 1 plus all established browser smoke areas.
 const deterministic = {
+  access: ['node-world-access','node-zenith','node-wayfarer-codex','node-orbit-facilities','node-saves'],
   galactic: ['node-galactic-world-packages','node-galactic-expansions', 'node-galactic-resources', 'node-galactic-preservation',
     'node-galactic-campaign-catalogue', 'node-five-worlds', 'node-saves', 'node-convergence'],
   wildlife: ['node-planetary-wildlife','node-wildlife-studies','node-wildlife-rhythms','node-asset-library','node-asset-index','node-saves','node-universe'],

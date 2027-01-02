@@ -455,6 +455,16 @@ Touch walking uses the thumb stick for a short check and the keyboard pilot for 
 - **Baseline failures, reported separately, not passes:** `tests/budget.cjs desktop` in this container shows 41 heap-only failures on main and 52 on the branch, on different views each run, with no draw, triangle, geometry or texture failure and no page error. All ceilings are unchanged. The budget test has no Kharuun surface view.
 - **Not done:** phone budget run; physical device; in-scene captures for the four batch-1 props. The independent Low review was waived by the owner; the owner’s own review confirmed the spire and scrub gains, the limited native outcrop visibility and GLB hash, primitive, draw, bounds and collider parity.
 
+## World Access first Spindle consumer — 2027-01-02 (#703)
+
+Bounded live Settings preference: default Open World, Campaign Progression and Developer Override, registered per-target override; no Format-2 schema or story/reward/ownership change. Cabin access, map and public Codex use shared access policy; safe return and technical/physical restrictions remain mandatory. Does not claim universal access migration.
+
+- [Hosted exact native and ordinary desktop 53225608090](https://github.com/zwend94/veyra-burning/actions/runs/53225608090) on ae89de99: native actual Settings/access, Zenith transit/geometry, orbital facilities and save checks PASS; ordinary desktop route PASS. Phone's initial denial assertion was premature relative to the queue, not an accepted failure.
+- [Runtime-bearing checkpoint f6f37d25 hosted 53226128833](https://github.com/zwend94/veyra-burning/actions/runs/53226128833): native Settings/access/Codex and desktop full PASS. Phone completed denial, Open ascent, Developer lock and Continue into Zenith, then stopped on the frozen-rAF readiness fixture.
+- [Final exact original e003e322/tree99596019 hosted touch 53226496824](https://github.com/zwend94/veyra-burning/actions/runs/53226496824): only readiness polling changed; full ordinary touch route PASS, trusted visible controls, queued denial and unchanged zone, Open entry, locked safe Continue return, Developer unlock, Campaign safe return, no orbital story grant and zero page errors. Prior desktop remains applicable to identical runtime; each route uses one declared registered Anchorage spawn fixture.
+
+Combined source reconciliation and additive native/browser suite/CI selector coverage keep original tests and technical safety assertions. Exact current mandatory CI remains a separate release gate. Software Chromium emulated touch, not physical hardware or universal campaign/planet acceptance.
+
 ## Zenith deck interiors — 2026-12-31
 
 Merged #549 at 96f63af1 after exact hosted run 52907599052; all 22 changed files matched. Root reviewed the retained corrected ordinary Low desktop/phone views, and combined native Zenith suites passed with all 178 leases released. Actual phone front express lift all five decks and existing parked craft/boarding (zero page errors), and staged desktop ordinary Spindle Pantry purchase (actual credits debited, one item added, zero page errors) verified on the clean combined #576 tree. Physical hardware remains open.
