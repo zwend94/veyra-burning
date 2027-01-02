@@ -67,4 +67,3 @@ body.touch[data-mode="fly"] #flightsys p { position:fixed; left:50%; transform:t
   body.touch[data-mode="fly"] #flightsys[data-open="true"] #flight-system-actions { top:calc(70px + var(--safe-t)); max-height:max(46px,calc(100dvh - 70px - var(--safe-t) - var(--flight-floor) - var(--flight-fire) - 22px - var(--flight-key) - 2px)); }
   body.touch[data-mode="fly"]:has(#flightsys[data-open="true"]:not([hidden])) #hud .flight-markers { right:max(var(--flight-right-reserve), calc(var(--flight-edge-r) + 150px)); }
 }
-

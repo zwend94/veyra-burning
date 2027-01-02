@@ -110,8 +110,11 @@ const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[d
       assert.equal(await p.evaluate(()=>wheelEvents.at(-1)?.prevented),true,'live flight consumes wheel');
       await wheel(100);assert.ok(Math.abs(await throttle()-t0)<1e-6,'wheel down returns throttle');
       if(t0===0){await wheel(100);assert.equal(await throttle(),0,'ordinary cruise cannot reverse below zero');}
-      await p.keyboard.press('KeyP');await p.sim(.1);assert.ok(await p.locator('.pause').isVisible());const paused=await throttle();await wheel(-100);assert.equal(await throttle(),paused,'wheel in pause does not change flight throttle');await p.keyboard.press('Escape');await p.sim(.1);await p.waitForTimeout(220);
-      await p.keyboard.press('KeyM');await p.sim(.1);assert.ok(await p.locator('.map').isVisible());const mapped=await throttle();await wheel(100);assert.equal(await throttle(),mapped,'wheel in map does not change flight throttle');await p.keyboard.press('Escape');await p.sim(.1);await p.waitForTimeout(220);
+      await p.keyboard.press('KeyP');await p.sim(.1);await p.locator('.pause').waitFor();const paused=await throttle();await wheel(-100);assert.equal(await throttle(),paused,'wheel in pause does not change flight throttle');
+      // The real Pause → Map action avoids a synthetic key edge racing the
+      // pointer-lock re-acquisition on resuming from Pause.
+      await p.waitForTimeout(220);await click(btn('Map'));await p.locator('.map').waitFor();const mapped=await throttle();await wheel(100);assert.equal(await throttle(),mapped,'wheel in map does not change flight throttle');
+      await p.waitForTimeout(220);await click(btn('Close'));await p.waitForFunction(()=>!VB.ui.isOpen()&&!VB.G.frozen,null,{timeout:10000});await p.sim(.1);await p.mouse.move(w/2,h/2);
     }
     if(touch){
       assert.equal(await p.locator('#touch [data-weapon-slot]').first().isVisible(),false,'foot weapon selectors not shown in flight');
@@ -128,11 +131,12 @@ const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[d
     await p.waitForFunction(()=>!VB.G.crossing&&VB.G.zone==='space',null,{timeout:20000});
     await p.sim(.2); await show('orbit');
     if(!touch){
+      await p.mouse.move(w/2,h/2);await p.sim(.05);
       // Above the city, boost has no nearby-surface skim refill. Measure the
       // actual held input and consumption in this ordinary clear-orbit flight.
       const boostState=()=>p.evaluate(async()=>({boost:VB.G.veh.boost,cooldown:VB.G.veh.bl||0,vector:!!VB.G.veh.vector,skip:!!VB.G.skip,crossing:!!VB.G.crossing,held:(await import('/js/input.js')).down('boost')}));
       const before=await boostState();assert.ok(before.boost>0&&before.cooldown<=0&&!before.vector&&!before.skip&&!before.crossing,JSON.stringify(before));
-      await p.keyboard.down('ShiftRight');assert.ok((await boostState()).held,'ordinary right Shift held during flight');await p.sim(.35);const after=await boostState();await p.keyboard.up('ShiftRight');assert.ok(after.boost<before.boost,JSON.stringify({before,after}));assert.equal((await boostState()).held,false);
+      await p.keyboard.down('ShiftRight');assert.ok((await boostState()).held,'ordinary right Shift held during flight');await p.sim(.35);const after=await boostState();await p.keyboard.up('ShiftRight');assert.ok(after.boost<before.boost,JSON.stringify({before,after}));console.log('actual clear-orbit right Shift witness',JSON.stringify({before,after}));assert.equal((await boostState()).held,false);
       await p.keyboard.press('KeyZ');await p.sim(.1);assert.ok(await p.evaluate(()=>VB.G.veh.vector));
       await p.mouse.wheel(0,100);await p.waitForTimeout(60);await p.sim(.1);assert.ok(await p.evaluate(()=>VB.G.veh.thr<0),'mouse wheel uses existing vector reverse range');
       await p.mouse.wheel(0,-100);await p.waitForTimeout(60);await p.sim(.1);assert.ok(await p.evaluate(()=>Math.abs(VB.G.veh.thr)<1e-6),'opposite wheel restores vector neutral');
