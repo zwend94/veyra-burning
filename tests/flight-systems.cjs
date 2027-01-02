@@ -9,13 +9,17 @@ const assert = require('node:assert/strict'), lib = require('./lib.cjs');
   await p.sim(.5);
   const strip = () => p.evaluate(() => { const e = document.getElementById('flightsys'); return e && !e.hidden ? e.innerText : null; });
   assert.ok(await strip(), 'strip shows while flying');
-  const press = async (key, id) => { if (touch) await p.tap(`#flightsys [data-sys=${id}]`); else await p.keyboard.press(key); await p.sim(.1); };
+  const sys=p.locator('#flightsys-toggle'),actions=p.locator('#flight-system-actions');
+  if(touch){assert.equal(await sys.getAttribute('aria-expanded'),'false');assert.equal(await actions.isVisible(),false,'touch system commands collapsed by default');}
+  else assert.ok(await actions.isVisible(),'desktop system strip unchanged');
+  const press=async(key,id)=>{if(touch){if(await sys.getAttribute('aria-expanded')!=='true')await sys.tap();await p.tap(`#flightsys [data-sys=${id}]`);}else await p.keyboard.press(key);await p.sim(.1);};
   const top = async () => { await p.evaluate(() => { const v = VB.G.veh; v.thr = 1; v.hand = 1; }); await p.sim(5); return p.evaluate(() => VB.G.veh.vel.length()); };
   const even = await top();
   await press('Digit1', 'eng'); assert.equal(await p.evaluate(()=>VB.G.flags.flightPower.eng),3,'one physical activation moves one pip'); await press('Digit1', 'eng'); assert.equal(await p.evaluate(()=>VB.G.flags.flightPower.eng),4);
   const fast = await top();
   assert.ok(fast > even * 1.1, `engine power raises top speed (${even} to ${fast})`);
   if (!touch) { await p.keyboard.press('Digit4'); await p.sim(.1); assert.equal((await p.evaluate(() => VB.G.flags.flightPower)).eng, 2); }
+  else {const prior=await p.evaluate(()=>VB.G.flags.flightPower.wpn);await press('Digit2','wpn');assert.ok(await p.evaluate(n=>VB.G.flags.flightPower.wpn>n,prior),'ordinary opened weapons power tap');const shield=await p.evaluate(()=>VB.G.flags.flightPower.shd);await press('Digit3','shd');assert.ok(await p.evaluate(n=>VB.G.flags.flightPower.shd>n,shield),'ordinary opened shields power tap');}
   const cost = () => p.evaluate(() => { const v = VB.G.veh, V = v.pos.constructor, ahead = new V(0, 0, -1).applyQuaternion(v.q); v.shield = v.shieldMax; VB.P.hit(10, null, ahead.negate()); return v.shieldMax - v.shield; });
   const plain = await cost(); await press('KeyT', 'face'); assert.equal(await p.evaluate(()=>VB.G.flags.flightPower.face),'fore','one physical activation advances one screen facing'); const fore = await cost();
   assert.ok(fore < plain * .7, `forward screen takes less from ahead (${plain} to ${fore})`);
@@ -56,9 +60,11 @@ const assert = require('node:assert/strict'), lib = require('./lib.cjs');
   console.log('actual collision screen witness',JSON.stringify({fore:foreContact,aft:aftContact,overflow:impact.hull}));
 
   // a homing shot coming at the craft: warned, then decoyed
+  if(touch){await sys.tap();assert.equal(await actions.isVisible(),false,'close controls before missile warning');}
   await p.evaluate(async () => { const fx = await import('./js/fx.js'), v = VB.G.veh, V = v.pos.constructor; const own = VB.G.api.spawnShips('lancet', 'dominion', 1, v.pos.clone().add(new V(0, 0, 3000)), { passive: true })[0]; fx.bolt(v.pos.clone().add(new V(0, 0, 500)), new V(0, 0, -1), 20, { own, fac: 'dominion', col: 0xffffff, life: 20, home: VB.P, turn: 2, dmg: 1 }); });
   await p.sim(.2);
   assert.match(await strip(), /Missile \d+ m/);
+  if(touch)assert.equal(await actions.isVisible(),false,'missile warning visible with controls collapsed');
   await p.shot('flight-systems-warning-' + (touch ? 'phone' : 'desktop'));
   await press('KeyG', 'flare');
   assert.doesNotMatch(await strip(), /Missile/);

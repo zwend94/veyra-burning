@@ -1138,3 +1138,18 @@ body.touch.aboard .tb[data-act="fleet"] { right: 172px; }
 body.touch .fleet-line { bottom: auto; top: calc(88px + var(--safe-t)); }
 @media (orientation: landscape) and (max-height: 560px) { body.touch .tb[data-act="fleet"] { top: calc(58px + var(--safe-t)); } }
 body.has-fleet:not(.helming) #touch > .tb[data-act="fleet"] { display: block; }
+
+/* Portrait on-foot quick weapon selectors share the existing w1–w3 actions.
+   The standard radar ends at 5px + safe inset + 60px; leave six pixels beside
+   it, above the utility row. The deck's relocated map keeps its own buttons. */
+.tb[data-weapon-slot] { display:none; }
+@media (orientation:portrait) {
+  body.touch[data-mode="foot"]:not(.helming) .tb[data-weapon-slot] {
+    display:block; width:44px; height:44px; top:calc(13px + var(--safe-t)); bottom:auto;
+    right:calc(71px + env(safe-area-inset-right, 0px) + var(--weapon-offset,0px));
+    border-radius:7px; font-size:15px; border-color:var(--noir-navigation);
+  }
+  body.touch .tb[data-weapon-slot="1"] { --weapon-offset:96px; }
+  body.touch .tb[data-weapon-slot="2"] { --weapon-offset:48px; }
+  body.touch .tb[data-weapon-slot][aria-pressed="true"] { background:var(--noir-navigation);color:var(--noir-background); }
+}

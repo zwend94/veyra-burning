@@ -44,4 +44,26 @@ body.touch #flightsys > div { gap: 3px; }
 body.touch #flightsys button { min-height: 40px; min-width: 44px; font-size: 11px; padding: 2px 5px; }
 body.modal #flightsys { visibility: hidden; }
 /* Upright phones keep the whole lower third for the stick and buttons. */
-@media (orientation: portrait) { body.touch #flightsys { bottom: calc(290px + var(--safe-b, 0px)); } }
+/* Touch restores the open flight view: system commands are one compact,
+   explicitly opened peripheral group; warnings never depend on expansion. */
+#flightsys-toggle { display:none; }
+body.touch[data-mode="fly"] #flightsys { left:auto; bottom:auto; transform:none; top:calc(96px + var(--safe-t)); right:calc(var(--flight-edge-r) + 188px); width:44px; height:44px; }
+body.touch[data-mode="fly"] #flightsys-toggle { display:block; width:44px; height:44px; padding:0; font-size:12px; font-weight:700; touch-action:manipulation; }
+body.touch[data-mode="fly"] #flightsys-toggle[aria-expanded="true"] { background:var(--noir-navigation); color:var(--noir-background); }
+body.touch #flightsys #flight-system-actions { display:none; }
+body.touch[data-mode="fly"] #flightsys[data-open="true"] #flight-system-actions {
+  position:fixed; top:calc(146px + var(--safe-t)); right:var(--flight-edge-r); display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; width:144px;
+  padding:1px; box-sizing:border-box; background:var(--noir-plate); border-radius:6px; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+}
+body.touch #flightsys #flight-system-actions button { min-width:0; min-height:44px; padding:2px; font-size:10px; white-space:normal; line-height:1.12; touch-action:manipulation; }
+body.touch #flightsys #flight-system-actions button[data-sys="flare"] { grid-column:2 / -1; }
+body.touch[data-mode="fly"] #flightsys p { position:fixed; left:50%; transform:translateX(-50%); top:calc(51px + var(--safe-t)); margin:0; white-space:nowrap; }
+@media (orientation:portrait) {
+  body.touch[data-mode="fly"]:has(#flightsys[data-open="true"]:not([hidden])) #hud .flight-markers { right:calc(var(--flight-edge-r) + 150px); }
+}
+@media (orientation:landscape) {
+  body.touch[data-mode="fly"] #flightsys { top:calc(8px + var(--safe-t)); right:calc(var(--flight-edge-r) + 258px); }
+  body.touch[data-mode="fly"] #flightsys[data-open="true"] #flight-system-actions { top:calc(70px + var(--safe-t)); max-height:max(46px,calc(100dvh - 70px - var(--safe-t) - var(--flight-floor) - var(--flight-fire) - 22px - var(--flight-key) - 2px)); }
+  body.touch[data-mode="fly"]:has(#flightsys[data-open="true"]:not([hidden])) #hud .flight-markers { right:max(var(--flight-right-reserve), calc(var(--flight-edge-r) + 150px)); }
+}

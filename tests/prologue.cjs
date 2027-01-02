@@ -168,6 +168,12 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), 'flight');
     assert.equal(await p.evaluate(() => VB.G.zone), 'space');
     await p.waitForTimeout(1700); await shot('veyra-orbit');
+    if(!touch){
+      await p.mouse.move(w/2,h/2);await p.sim(.05);const throttle=()=>p.evaluate(()=>VB.G.veh.thr),start=await throttle();
+      const delta=start<.8?-100:100,wheel=async d=>{await p.mouse.wheel(0,d);await p.waitForTimeout(70);await p.sim(.05);};
+      await wheel(delta);assert.ok(delta<0?(await throttle())>start:(await throttle())<start,'historical tutorial craft changes actual throttle by wheel');
+      await wheel(-delta);assert.ok(Math.abs(await throttle()-start)<1e-6,'historical tutorial lever restored by opposite wheel');
+    }
     assert.equal((await runUntil('rings', ['flight'], 26)).stage, 'battle', 'both guide rings passed by input');
     assert.equal((await local()).flags.prologue, 'battle');
 
