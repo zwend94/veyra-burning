@@ -47,13 +47,17 @@ assert.equal(save({ hush: 1 }).convergence, undefined); assert.deepEqual(save({ 
 const hurt = save({ convergence: 'x', hush: 1, kharuun: { step: 2 } }); assert.equal(hurt.convergence, undefined); assert.equal(hurt.hush, 1); assert.equal(hurt.kharuun.step, 2);
 console.log(`ok convergence: ${count} combinations, ${reached.size} endings, signatories ${[...sizes].sort()}`);
 for (const [k, l] of Object.entries(T.LETTERS)) assert.deepEqual(Object.keys(l).sort(), [...C.PICKS[k]].sort(), 'a letter for every answer to ' + k);
-{ // first campaign: it leads a new player's objectives until its last chapter, locks nothing, and leaves older saves alone
-  const g = {}; assert.ok(!C.guides(g)); assert.ok(C.lead(g) && C.guides(g) && !C.lead(g)); assert.ok(C.guides(save(g)), 'kept by a save');
-  assert.ok(C.setAside(g, 'cv_arrivals', 4) && !C.setAside(g, 'cv_lane', 1)); assert.equal(save(g).convergence.aside.cv_arrivals, 4, 'a chapter set aside keeps its place in a save');
+{ // Later campaign: automatic legacy flags are not acceptance; genuine first-marked chapter progress keeps guidance.
+  const g = {}; assert.ok(!C.guides(g)); assert.ok(C.lead(g) && !C.guides(g) && !C.lead(g)); assert.ok(!C.guides(save(g)), 'legacy automatic first-only save does not interrupt the opening');
+  C.hear(g); assert.ok(!C.hasProgress(g) && !C.guides(g), 'the legacy automatic radio call is not a chosen chapter');
+  assert.ok(C.hasProgress(g, 'cv_arrivals') && C.guides(g, 'cv_arrivals'), 'an actual active chapter at step zero keeps legacy guidance');
+  assert.ok(!C.guides(g, 'courier'), 'an unrelated job is not evidence of Convergence selection');
+  const chosen = save(g); C.pick(chosen, 'witness', 'public'); assert.ok(C.guides(save(chosen)), 'a genuine recorded choice preserves old guidance');
+  assert.ok(C.setAside(g, 'cv_arrivals', 4) && !C.setAside(g, 'cv_lane', 1)); assert.equal(save(g).convergence.aside.cv_arrivals, 4, 'a chapter set aside keeps its place in a save'); assert.ok(C.guides(save(g)), 'a real set-aside checkpoint preserves guidance');
   for (const k of C.KINDS) { assert.ok(C.guides(g)); C.finish(g, k); assert.ok(!g.convergence.aside?.[k], 'and loses it when finished'); } assert.ok(!C.guides(g));
   const old = { convergence: { v: 1, heard: true, done: ['cv_arrivals'], picks: {}, aside: { cv_kharuun: 'x', cv_lane: -1, other: 2 } } }; assert.ok(!C.lead(old) && !C.guides(old), 'a player already part way in is not led'); assert.equal(C.readConvergence(old).aside, undefined);
 }
-console.log('ok convergence: leads new players only, locks nothing, and every decision has its letter');
+console.log('ok convergence: only genuine selected progress leads, locks nothing, and every decision has its letter');
 { // The conversations. A page is [who, line, reply, when]; find every list of them, wherever it is
   const plainObj = v => v && typeof v === 'object' && !Array.isArray(v), text = v => typeof v === 'string' && v.trim();
   const page = p => Array.isArray(p) && (p.length === 3 || (p.length === 4 && plainObj(p[3]))) && text(p[0]) && text(p[1]) && (text(p[2]) || (Array.isArray(p[2]) && p[2].every(r => Array.isArray(r) && r.every(text))));

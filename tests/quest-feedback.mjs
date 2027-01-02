@@ -58,3 +58,44 @@ for(const c of cases) {
  assert.match(dialogue[0][1],c.afterText);assert.equal(JSON.stringify(G.flags),snapshot);assert.equal(G.credits,1000);assert.equal(saves,0);
 }
 console.log('PASS actual Grain Run both unchanged outcomes, stale sibling/restart/run/slot refusals, precise vendor prices, bonus and saved return dialogue');
+
+
+ // Thin Medicine: ordinary four-step runner data plus actual witness/deciding
+ // callbacks; preserve both pre-existing outcomes, exact reward inputs and
+ // Format-2 state. Native harness does not simulate actual credit payout.
+for (const c of [
+ {choice:'exposed',button:'Tell the whole ward',preview:/medgel −20%.*Traders standing \+6/,reply:/cold-store key/,after:/checks the transport wax/,bonus:0,sway:2,stands:[['traders',6]],mul:.8},
+ {choice:'covered',button:'Cover it up, for a fee',preview:/Extra pay \+60%.*medgel \+15%.*Syndicate \+4, Traders −3/,reply:/Here is the fee/,after:/Still thin\. Still dear/,bonus:600,sway:-4,stands:[['syndicate',4],['traders',-3]],mul:1.15}
+]) {
+ const memory=new Map(),ls={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ let slots=createSaves({ls,ships:{kestrel:{}}}),dialogue,options,offer,handles=[],priceCalls=[],standCalls=[],swayCalls=[],rewardArgs=[];
+ Object.assign(G,{zone:'city',mode:'foot',flags:{},credits:2000,story:1,joined:false});
+ const home=V3(0,0,0);
+ G.api={place:()=>({pos:home,nodes:[[10,0,1]],links:[[0]]}),npcPos:()=>home,playerPos:()=>home,radio:stub,save:stub};
+ const q=createQuests({step:(text,o)=>({text,...o}),worth:(base,dist)=>{rewardArgs.push([base,dist]);return 1000;},posOf:()=>home,off:(v,x,y,z)=>v.clone().add(V3(x,y,z)),npcMark:()=>({pos:home}),flying:()=>false,gone:()=>false,clock:String,converse:pages=>{dialogue=pages},choose:(who,title,body,rows)=>{offer={who,title,body};options=rows},sway:n=>swayCalls.push(n),stands:p=>standCalls.push(p),lasting:(key,who,good,mul)=>{priceCalls.push({key,who,good,mul});lasting(G.flags,key,who,good,mul)},land:()=>({text:'Existing land step'})});
+ const offerRows=q.services('marsh',(t,id,line)=>({t,id,line}));
+ assert.deepEqual(offerRows.map(x=>[x.t,x.id]),[['Something wrong with the clinic?','quest_investigation']]);
+ assert.match(offerRows[0].line,/Dominion permits.*watering down the medgel.*inspect the seal/);
+ const bag={interact:h=>{const row={...h,remove(){row.removed=true}};handles.push(row);return row}};
+ const beginStep=s=>{handles=[];s.d={};s.hits=0;s.done=false;s.start(s,bag);return handles};
+ const build=()=>{const job=q.jobs.quest_investigation(),steps=job.steps();assert.equal(job.title,'Thin medicine');assert.equal(steps.length,4);assert.equal(job.reward,1000);assert.deepEqual(steps.map(s=>s.text),['Question the three who handle the medgel','Look at a crate still waiting in the cold store','Tell Marsh who did it','Decide what happens to Anse']);return {job,steps}};
+ let run=build(),witnesses=beginStep(run.steps[0]);assert.equal(witnesses.length,3);
+ assert.deepEqual(witnesses.map(h=>h.label),['Question Ngozi','Question Bo Tamber at the crate lift','Question Anse at the dispensary hatch']);
+ const lines=[];for(const h of witnesses){h.f();lines.push(dialogue.map(x=>x[1]).join(' '));}
+ assert.equal(run.steps[0].done,true);assert.match(lines[0],/Dominion inspector/);assert.match(lines[1],/White wax, seals whole/);assert.match(lines[2],/Half the seals arrive broken/);
+ const crate=beginStep(run.steps[1])[0];assert.equal(crate.label,'Examine the sealed crate');crate.f();assert.equal(run.steps[1].done,true);assert.match(dialogue[0][1],/white transport seal.*green wax/);
+ const accuse=beginStep(run.steps[2])[0];assert.equal(accuse.label,'Name the culprit');accuse.f();assert.match(offer.body,/white seal.*clinic-green wax/);pick(options,'It was Anse').f();assert.equal(run.steps[2].done,true);assert.match(dialogue[0][1],/Assessor Prale/);
+ const final=run.steps[3],openFinal=()=>{const h=beginStep(final)[0];assert.equal(h.label,"Decide Anse's fate");h.f();assert.match(offer.body,/Expose the dilution.*Conceal it/);const v=pick(options,c.button);assert.match(v.note,c.preview);return v;};
+ const original=JSON.stringify(G.flags);let selected=openFinal();pick(options,'Not yet').f();assert.equal(final.done,false);assert.equal(JSON.stringify(G.flags),original);
+ const old=selected;selected=openFinal();old.f();assert.equal(final.done,false);
+ selected.f();assert.equal(final.done,true);assert.match(dialogue[0][1],c.reply);const replied=dialogue;selected.f();assert.equal(dialogue,replied);
+ assert.equal(run.job.bonus(),c.bonus);assert.deepEqual(rewardArgs,[[320,1400]]);run.job.win();assert.equal(G.flags.quests.investigation,c.choice);
+ assert.deepEqual(swayCalls,[c.sway]);assert.deepEqual(standCalls,[c.stands]);assert.deepEqual(priceCalls,[{key:'investigation_ngozi',who:'ngozi',good:'medgel',mul:c.mul}]);
+ assert.deepEqual(Object.values(G.flags.econ.lasting),[{who:'ngozi',good:'medgel',mul:c.mul}]);
+ assert.ok(slots.write(1,stow({v:2,story:1,credits:G.credits,joined:false,ship:'kestrel',owned:['kestrel'],flags:G.flags})));
+ slots=createSaves({ls,ships:{kestrel:{}}});G.flags=unstow(slots.read(1),99).flags;
+ assert.equal(G.flags.quests.investigation,c.choice);assert.deepEqual(Object.values(G.flags.econ.lasting),[{who:'ngozi',good:'medgel',mul:c.mul}]);
+ const snapshot=JSON.stringify(G.flags),returnRows=q.services('marsh',()=>{throw Error('finished investigation offered twice')});
+ assert.equal(returnRows.length,1);assert.equal(returnRows[0].t,'How is the medgel?');returnRows[0].f();assert.match(dialogue[0][1],c.after);assert.equal(JSON.stringify(G.flags),snapshot);
+}
+console.log('PASS actual Thin Medicine four steps, both retained outcomes, stale choice rejection, reward inputs, exact persistent prices and saved return dialogue');

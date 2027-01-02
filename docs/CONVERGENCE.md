@@ -55,7 +55,7 @@ All are ordinary jobs in the `missions.js` runner with `roams: true`, so they wo
            lamp: relit|thanked,        sceld: thanked|refused },  // optional, appended for Book I
   tableClosed: true,                            // optional: all three chosen terms finalized at Zenith
   reliefGift: true,                             // optional: New Hope medkit already donated
-  first: true,                                  // only on saves whose tutorial ended with this campaign present
+  first: true,                                  // legacy automatic marker or deliberate acceptance; actual engagement governs guidance
   aside: { job kind: step },                    // only while a chapter is set aside
   resolution: charter|tables|service|stewards|open | null }
 ```
@@ -65,6 +65,8 @@ All are ordinary jobs in the `missions.js` runner with `roams: true`, so they wo
 Absent, damaged or unknown values read as undecided. `resolution` is only valid once `cv_lane` is in `done`. Nothing in this campaign writes to a local campaign's flags (`kharuun`, `elyndra`, `chandra`, `habes*`, `veyraCampaign`, `ug`, `courtStudy`, `fracturedRoutes`).
 
 ## Routing: it leads, it does not lock
+
+**Current bounded opening transition (#704):** tutorial completion grants starting credits as before, but points to Brannik at the Broken Compass and Tamsin’s resistance invitation. The Convergence remains independently available through Odessa after the tutorial; an ordinary accepted chapter now records deliberate guidance. Existing Format-2 `first` and `heard` flags are retained, but alone do not interrupt the opening: existing running chapters, completed chapters, recorded choices, set-aside checkpoints and other actual engagement preserve the former guidance. No released content is locked by this change.
 
 **Historical implemented routing:** the December 28 first-offer decision used guidance and only internal chapter prerequisites. The following table records existing compatibility behavior awaiting modular reconciliation; do not use it to impose the new opening order. The current default Open World policy preserves released content while optional progression mode may sequence approved access.
 
@@ -78,7 +80,7 @@ Absent, damaged or unknown values read as undecided. `resolution` is only valid 
 | `cv_lane` done | Odessa offers five leads, and chapter 2 takes the main objective |
 | A save from before this campaign, past the tutorial | Never gets `first`. Odessa offers the Convergence beside its own campaign |
 
-`js/convergence-state.js` is pure and safe to import anywhere: `KINDS`, `cleanConvergence`, `readConvergence`, `openKinds`, `convergenceStatus`, `lead`, `guides`, `setAside`, `leads`. No local campaign module imports it. A saved chapter that is already finished is not resumed, so its reward cannot be paid twice.
+`js/convergence-state.js` is pure and safe to import anywhere: `KINDS`, `cleanConvergence`, `readConvergence`, `openKinds`, `convergenceStatus`, `lead`, `hasProgress`, `guides`, `setAside`, `leads`. No local campaign module imports it. A saved chapter that is already finished is not resumed, so its reward cannot be paid twice.
 
 ## Rules kept
 

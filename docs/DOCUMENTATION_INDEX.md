@@ -69,8 +69,10 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
 - [Liberation of Veyra source recovery register](data/liberation-recovery-register-2027-01-01.json): original role mapping, 112 source mission mappings, bounded placement and system inventory; distributed NPC coverage is partial. Source evidence only, not gameplay, acceptance or implementation completion.
+- [Liberation Stage 2 cast and distributed source inventory](LIBERATION_STAGE2_CAST.md): source-only character/identity and commerce assignment extension; not implementation or acceptance.
 - [The Long Lane: saga chronology, cast, book outlines, authoring rules and narrative conversion register](GALACTIC_SAGA.md)
 - [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
+- [Modular content architecture: content modules, character definitions, owner panel](MODULAR_CONTENT_ARCHITECTURE.md)
 - [Galactic asset kits](GALACTIC_ASSET_KITS.md): dormant models and settings for planned worlds, how to build, verify and use them.
 - [Galactic creative direction: campaign standard, rubric, sagas, companions, mechanics matrix, build order, handoffs and decisions](GALACTIC_CREATIVE_DIRECTION.md)
 - [Galactic creative handoff](GALACTIC_CREATIVE_HANDOFF.md): start here for expansion and campaign work; with the [implementation register](GALACTIC_IMPLEMENTATION_REGISTER.md), [Codex prompts](GALACTIC_CODEX_PROMPTS.md) and [closeout log](GALACTIC_CLOSEOUT_PROGRESS.md)

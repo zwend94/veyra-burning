@@ -1,3 +1,11 @@
+## Contemporary Veyra cinematic handoff (#709) — 2027-01-02
+
+The existing player-paced historical Kharuun arrival now has a single later Veyra reveal connecting the civilian manifest to present-day Halden/Odessa, without displaying the historical fleet. Same cue lifetime, checkpoint, Skip, Continue, historical equipment isolation, original Halden handoff and unchanged rendering ceilings; no new music, world gate, mission schema or assets. Native/ordinary desktop-touch and required predecessor acc2b9d5 verification passed; all four reviewed source/test blobs retained during current-base reconciliation. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#contemporary-veyra-reveal-after-the-historical-prologue-709--2027-01-02) · [QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709). Inherited high-glare globe lighting remains a documented nonblocking visual follow-up. Current exact required validation remains release gate; no physical-device or comprehensive prologue/Liberation acceptance claimed.
+
+## Opening resistance guidance (#704) — 2027-01-02
+
+Stage 4 bounded transition retains the existing tutorial, story indices, mission IDs, rewards and Format-2 fields. After graduation Brannik and Tamsin now invite the player into Veyra's original resistance flight group; The Convergence remains an explicit ordinary Odessa offer rather than automatic first guidance. Legacy first/heard-only saves no longer interrupt the opening, but actual ongoing/recorded Convergence progress still guides and resumes normally. No new world gate, save field or campaign engine. The ten original source/test blobs from `e499ebf7` are preserved in reconciliation with #701/#702; [exact prior five-job evidence](https://github.com/zwend94/veyra-burning/actions/runs/53225679380) includes native 12,288 combinations, actual desktop/touch tutorial and Continue, recovery and all-eight staged chapter route. Required current-base checks remain the release gate; physical-device and complete natural eight-chapter playthrough remain separate. Prior combined required run 53226942312 was 243/244; the sole stale mission-cue fixture is corrected and [focused exact proof 53228338163](https://github.com/zwend94/veyra-burning/actions/runs/53228338163) passed all four native checks. Full corrected validation remains separate. See [Convergence contract](docs/CONVERGENCE.md#state-flagsconvergence-optional-format-2).
+
 ## Post-release Anchorage regression handoff — 2027-01-02 (#701)
 
 Exact corrective candidate `5482e90c7ce1f533861d0deafddbf067534ccc66` / tree `ae8694af29e1b7855d342661455456825bfaeea4` on `029cfc6192da47d9b4adafac944b79ca12e402d0`. Main's validation failed three native witnesses (Rows, native city detail and native figure buffers); prior actual rooftop desktop 226/225 was explicitly unresolved. The Rows fixture now rejects the obstructed monument origin and tests all 15 routes from the supported east pad, preserving actual navigation. Independent full-scene attribution proves only the existing Anchorage roof antenna/dome relocation changed the exact corpus by -44 packed bytes, with all other 34 places, 48 named actors, triangles and interning savings unchanged. No runtime route/layout changes nor acceptance ceiling changes.
@@ -19,6 +27,10 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
 
+## Halden civic board (#713)
+
+The existing two-sided public board now rotates one state-derived, spoiler-safe local bulletin; no new flags, completion writes, placement, collision, atlas or journal changes. Original `efbccd84` [actual desktop and touch](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) passed ordinary approach, both faces, five staged variants, existing pages and offworld atlas cleanup. Current-head required CI pending; no physical-device claim.
+
 # Halden living-civilization integration candidate (#692)
 
 Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.
@@ -27,15 +39,35 @@ Exact prior 836e50f6 passed ordinary software desktop and phone civilian/transpo
 
 #688 commerce is merged at `e0706f07`, six predecessor jobs passed [53218016143](https://github.com/zwend94/veyra-burning/actions/runs/53218016143), all 14 source blobs preserved. Keep the shared service and room cleanup API unchanged; combined validation remains open.
 
+## World Access: first live Spindle migration (#703) — 2027-01-02
+
+Settings → Gameplay → World Access now provides default Open World, opt-in Campaign Progression and Developer Override. The first real consumer is the Anchorage–Zenith Spindle passenger cabin; map status and the Wayfarer guide use the same predicate. Existing/new preferences normalize and persist; saved mode switches preserve known-target overrides. Open World waives only the old first-flight narrative prerequisite, Campaign retains it, Developer can lock/unlock the cabin, and safe return never strands a player. Physical/technical, foot, busy, heat, route and historical-prologue constraints remain mandatory; independent docking is unchanged. No Format-2, quest flag, reward, inventory, faction or world activation change. This is **one migrated consumer**, not universal gating.
+
+Original exact source/test recovery e003e322 (tree 99596019) preserves runtime-bearing f6f37d25 and corrects only the touch readiness fixture. Prior hosted native/actual desktop and final actual touch passed; final combined required CI and current-main reconciliation remain release gates. Shared suite and selector registration keep the new native and actual desktop/phone checks. Next consumers: planet/travel entry, outer campaign entry/replay, optional facility narrative rules, skill practice and related Codex status, always without bypassing technical or save safety. No physical-device claim.
+
 # Wayfarer encyclopedia integration candidate (#673)
 
 Owner approved proceeding to merge after applicable final verification 2027-01-01 10:52 CST. Prior reconciled exact `80db2703` tree `118f52be`, [four focused jobs](https://github.com/zwend94/veyra-burning/actions/runs/53161786656) and [required validation](https://github.com/zwend94/veyra-burning/actions/runs/53161766315) all passed. The three runtime modules and two tests are preserved unchanged; additive suite/CI registration retains #668 and #669. Revalidate exact current base, live 31-exercise registry, original terminals/map/waypoints, search/back/touch, save isolation. No manual deployment or physical-device claim.
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Dormant modular content contracts (#706/#711)
+
+The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
+
+## Stage 5 original resistance group / Long Patience briefing (#716)
+
+Canonical #716 additionally preserves the already verified independent #710 Thin Medicine source, tests and evidence below; shared test registration and documentation are combined without changing either implementation. The current mandatory predecessor's only 247/248 failure was the dormant kit metadata false positive; [targeted complete native correction](https://github.com/zwend94/veyra-burning/actions/runs/53233688525) preserves and strengthens the actual loader/deployment guard. Final exact combined mandatory gate pending.
+
+The original First Blood convoy keeps all three haulers, three named Finch escorts and a fourth only from the existing Sallow public-copy pledge; both original Dominion waves, 900-credit completion, mission and save IDs retained. Earned Varro briefing is a presentation-only optional cue; actual report remains separate 500-credit choice. [Exact corrected four-job evidence](https://github.com/zwend94/veyra-burning/actions/runs/53229814535) and prior exact desktop conviction route pass, native lifecycle and existing defenses preserved; no whole fresh campaign or physical device claim. Current exact required validation remains release gate.
+
 ## Halden Terrace visual work, 2027-01-01
 
 Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
+## Named Marsh cast family (#708)
+
+Original four-tier named Marsh in Canopy retained existing actor identity/dialogue/services and procedural fallback; anonymous LOOKS.marsh consumers do not gain named markers. Native exact city and 48-actor corpus, generic 13→1 batching and model lease lifecycles unchanged. Corrected `6d6de8a1` [actual staged desktop/touch and complete budgets](https://github.com/zwend94/veyra-burning/actions/runs/53228744027) pass; final visuals independently inspected. Current-head CI and physical-device verification separate; no wider cast or world claim.
 
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
@@ -455,6 +487,10 @@ Isolated restoration from historical `f63e42ed` of a single industrial aisle mot
 ## Touch memory margin at Sevenbridge, 2026-12-30
 
 Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over and over, so the touch peak passes its unchanged ceiling in 6 of 6 hosted runs. This closes the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
+
+## Thin Medicine (#710)
+
+Existing optional four-step quest is now aligned with occupied Veyra civilian medicine without new mission, gate, state, reward or merchant. Corrected exact 17c705f5 [ordinary staged desktop/touch both decisions](https://github.com/zwend94/veyra-burning/actions/runs/53228593214) passed exact decision payout, two actual taxi fares, persistent price/keepsake/journal, Continue and duplicate rejection. The original failed net ledger fixture is retained in QA; new gate and physical-device remain separate.
 
 ## Shared desktop commerce pointer handoff
 
