@@ -31,6 +31,8 @@ const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
   const actual=await p.evaluate(async()=>{const U=await import('/js/universe.js'),A=await import('/js/access.js'),k=U.surfaceFor('kharuun');return {ordinary:A.planetEntryDecision(VB.G.worldAccess,VB.G.zone,k).ok,historical:VB.G.api.planetEntry(k).ok,offstage:A.planetEntryDecision(VB.G.worldAccess,VB.G.zone,k,{historical:true,historicalStage:'battle'}).ok};});assert.deepEqual(actual,{ordinary:false,historical:true,offstage:false});
   if(phone)await p.locator('.tb[data-act="map"]').tap();else await p.keyboard.press('KeyM');await p.sim(.13);await p.waitForTimeout(300);
   const chart=p.locator('.map .places li'),kharuun=chart.filter({has:p.locator('b').getByText('Kharuun',{exact:true})});
+  for(const name of ['Veyra','Elyndra','Chandra','Habes'])
+    assert.equal(await chart.filter({has:p.locator('b').getByText(name,{exact:true})}).count(),0,name+' is hidden during the historical flight');
   assert.equal(await kharuun.getByRole('button',{name:/skip drive/i}).count(),1,'actual historical chart still offers Kharuun');
   assert.equal(await chart.getByRole('button',{name:/skip drive/i}).count(),1,'historical chart authorizes no other remote destination');
   await p.shot('world-access-historical-chart-'+tag);await click(kharuun.getByRole('button',{name:/skip drive/i}));

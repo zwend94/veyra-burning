@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: e07b1ba67cbf9fa43d30a2612b4b354a399ccd6a
+          ref: 346cb278f736676166045200d7423f2b7e07ea67
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -21,4 +21,6 @@ jobs:
           for f in forge-mini/*.js forge-mini/*.mjs forge-mini/js/*.js forge-mini/skills/character-designer/*.js tests/forge-mini*.{mjs,cjs}; do [ ! -f "$f" ] || node --check "$f"; done
           node tests/forge-mini.mjs
           node tests/content-contracts.mjs
+          node tests/deployment-policy.cjs
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {readFile} from 'node:fs/promises'; import {openForge} from './forge-mini/node-host.mjs'; const f=await openForge();const records=f.catalog.content.flatMap(m=>m.records);assert.equal(records.length,622);const people=records.filter(r=>r.kind==='npc');assert(people.every(r=>f.catalog.taken.has(r.id)&&f.catalog.taken.has(r.name.toLowerCase())));const pkg=JSON.parse(await readFile('forge-mini/examples/squadron-ten.package.json','utf8'));const accepted=await f.callTool('import_package',{package:pkg});assert(accepted.ok&&accepted.results.length===10&&f.characters.size===10);console.log('CURRENT actual registry '+records.length+' records, '+people.length+' NPC identities protected, ten original proposals imported with no collision');"
           git diff --exit-code -- tests/baseline.json

@@ -1,7 +1,9 @@
 // Content modules, owner configuration and character definitions (js/content-contracts.js, js/content-character.js).
 // Also checks that content/base matches the live source and that every binding still points at something real.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, PROGRESSION_MODE, isSourcePath, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
 import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content-character.js';
@@ -76,6 +78,81 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   const twice = validateContent([mod([era]), mod([era], { id: 'other-pack' })]);
   assert.ok(twice.errors.some(e => /duplicate ref/.test(e)));
   assert.throws(() => createContentRegistry([mod([{ kind: 'act', id: 'x', name: 'x' }])]), /Invalid content/);
+}
+
+// ---------------------------------------------------------------- records imported from the distributed recovery inventory
+{
+  const index = JSON.parse(read('content/index.json'));
+  const all = validateContent(index.modules.map(f => JSON.parse(read(`content/${f}`)))).records;
+  const recovered = [...all.values()].filter(r => r.module.startsWith('recovered-'));
+  const inventoryPath = 'docs/data/liberation-recovery-distributed-2027-01-01.json';
+  const inventory = JSON.parse(read(inventoryPath)), recoveredPaths = index.modules.filter(m => m.startsWith('recovered/'));
+  const members = {
+    npc: new Set([...inventory.missionNPCs, ...inventory.relationContacts].map(r => r.id)),
+    mission: new Set(inventory.jobKinds.map(r => r.id)),
+    merchant: new Set(inventory.nativeMerchants.map(r => r.id)),
+  };
+  assert.equal(recovered.length, 347, 'all prior recovery records remain represented');
+  assert.equal(all.size, 622, 'base and recovery refs remain stable');
+  for (const r of recovered) {
+    assert.ok(r.binding, `${r.ref} has source-reference evidence`);
+    assert.ok(members[r.kind].has(r.sourceId), `${r.ref} exact source id is a member of the canonical historical registry`);
+    if (r.data?.sameAs) assert.ok(all.has(r.data.sameAs) && all.get(r.data.sameAs).module.startsWith('base-'), `${r.ref} sameAs resolves`);
+    if (r.data?.generated) {
+      assert.equal(r.binding.evidence, 'generated-inventory-member');
+      assert.equal(r.data.kind, r.sourceId);
+      assert.ok(r.sourceId.startsWith(r.binding.key), `${r.ref} is built from its bound prefix`);
+    } else {
+      assert.equal(r.binding.evidence, 'literal-reference', `${r.ref} must not claim declaration proof from a text match`);
+      assert.equal(r.sourceId, r.binding.key);
+    }
+    if (r.data?.proposed) assert.equal(r.gate, undefined, `${r.ref}: a proposed placement gates nothing`);
+  }
+  // Two ids may be one person under different names in the code; a shared name must be linked, not renamed away
+  const names = new Map();
+  for (const r of all.values()) if (r.kind === 'npc') {
+    const k = r.name.toLowerCase();
+    if (names.has(k)) assert.ok(r.data?.sameAs === names.get(k) || all.get(names.get(k)).data?.sameAs === r.ref, `${r.ref} shares a name with ${names.get(k)} without sameAs`);
+    else names.set(k, r.ref);
+  }
+  // Rows that could not be bound are recorded as explicit pending coverage, never as records
+  let pending = 0;
+  for (const f of recoveredPaths) {
+    const module = JSON.parse(read(`content/${f}`));
+    assert.equal(module.sourceBaseline, inventory.sourceBaseline);
+    assert.equal(module.inventory, inventoryPath);
+    for (const p of module.pending ?? []) {
+      pending++;
+      assert.ok(members[parseRef(p.ref).kind].has(p.sourceId), `${p.ref} remains exact pending identity`);
+      assert.ok(parseRef(p.ref) && !all.has(p.ref), `${p.ref} is pending, not a record`);
+      assert.ok(p.sourceId && p.name && p.reason, `${p.ref} says what is pending and why`);
+    }
+  }
+  assert.equal(pending, 17, 'all unresolved template rows preserved');
+  const funding = all.get('merchant:s-zenith-provisions');
+  assert.equal(funding.binding.evidence, 'literal-reference', 'a funding lookup is not a merchant declaration');
+  const before = recoveredPaths.map(f => read(`content/${f}`));
+  const importer = new URL('tools/content/import-recovered.mjs', root).pathname;
+  execFileSync(process.execPath, [importer, '--check'], { stdio: 'pipe' });
+  assert.deepEqual(recoveredPaths.map(f => read(`content/${f}`)), before, '--check does not write any module');
+  // A genuine generated prefix is not proof of a counterfeit concrete registry ID.
+  const scratch = mkdtempSync(join(tmpdir(), 'recovered-contract-'));
+  try {
+    const forged = structuredClone(inventory), id = 'vc_never_registered_contract_probe';
+    assert.ok(!members.mission.has(id));
+    forged.jobKinds.push({ ...inventory.jobKinds.find(j => j.id.startsWith('vc_')), id });
+    const input = join(scratch, 'inventory.json'); writeFileSync(input, JSON.stringify(forged));
+    // Pending rows change the expected bytes; the non-writing check must reject
+    // the drift and report the unknown ID as unbound, not accept its real prefix.
+    assert.throws(() => execFileSync(process.execPath, [importer, '--check', input], { stdio: 'pipe' }), e => {
+      assert.equal(e.status, 1);
+      const report = JSON.parse(e.stdout.toString());
+      assert.ok(report.skipped.unbound.includes('mission:job-vc-never-registered-contract-probe'));
+      assert.equal(report.kept.mission, inventory.jobKinds.length);
+      return true;
+    });
+    assert.deepEqual(recoveredPaths.map(f => read(`content/${f}`)), before, 'failed --check does not rewrite files');
+  } finally { rmSync(scratch, { recursive: true, force: true }); }
 }
 
 // ---------------------------------------------------------------- binding paths stay inside the repository folders

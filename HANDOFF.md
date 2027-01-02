@@ -55,6 +55,10 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Dormant recovered content inventory (#718)
+
+The existing #705 source-only inventory feeds the same #706 registry, not a second registry: 347 recovered records (91 people,157 jobs,99 merchants) within622 total; every exact original sourceId retained, 17 unbound templates pending. Literal reference and generated historical canonical membership are explicit evidence classes, not live declaration or activation. Nonwriting --check and forged prefix rejection, native 50-world/Format2/isolation passed; current mandatory gate separate. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
+
 ## Dormant modular content contracts (#706/#711)
 
 The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
@@ -90,6 +94,14 @@ Original Acts 4–5, relay/Moth gates, two existing earned recaps, mission/check
 ## First Watch Lift Nine debrief (#715)
 
 Existing Sallow one-time settlement, early public fourth Finch pledge/private family copy, late Kindling support and original 120/260 grants unchanged. New paid menu is a read-only record only; never invents flight/arrival, no new flags or repeat grant. All six staged ordinary desktop/touch profile witnesses passed across exact unchanged runtime [prior](https://github.com/zwend94/veyra-burning/actions/runs/53230050363) and [corrected](https://github.com/zwend94/veyra-burning/actions/runs/53230708886); current mandatory gate separate. Physical device and fresh complete campaign unverified.
+
+## Recent verified integration outcomes
+
+#724 merged d69fdb9f (five actual owned apparel alteration sites, exact UID/resources/Continue and native; software desktop/touch). #719 merged 805105fe (dynamic Wayfarer World Access now five planetary rows plus Spindle, 1,155 entries; both profiles). #726 merged d8aea8de (existing repeatable Footings water pump, actual assisted desktop, original reward preserved). #727 merged 3e3f0777 incl #712, dormant 128 models/384 files/15 settings, old geometry and guard preserved; 140 exact blobs, no activation. #725 merged486d98ef incl #715, original relay/Court/Sallow actual profiles and exact source; current production READY. Earlier candidate notes remain historical; these releases supersede their pending statuses.
+
+## Quiet Works intelligence (#730)
+
+Original Ug5/Ug6 City Beneath route keeps stable missions, actual ingress/evidence/heat choice, Venn journal/reward and save authority, adds original testimony keyed to actual saved evidence. Native three existing full routes and both actual staged desktop/touch choices passed. No new access, mission or payout. [QA](QA_REPORT.md#quiet-works-intelligence-730--2027-01-02); current mandatory and full natural campaign/hardware remain separate.
 
 ## Working hands at Halden, 2027-01-01
 
@@ -513,6 +525,10 @@ Existing optional four-step quest is now aligned with occupied Veyra civilian me
 ## Halden CELLS CHARGED service (#722, merged)
 
 Merged f719a344: five existing service sites now use actual existing RPG `cells` recipe (one lumen, one coolant and rounded 60-credit merchant multiplier) in addition to unchanged merchandise. Native all five, ordinary staged shutter and market desktop/touch recipe, missing-material rejection and Continue pass [53234184730](https://github.com/zwend94/veyra-burning/actions/runs/53234184730); exact required 53234093372 passed, all six source files matched main and automatic production was READY. No new save, asset, merchant or fake service. Physical device remains unverified.
+
+## Two public Halden Cargo Dispatch kiosks (#728)
+
+Existing two authored kiosks now actual guarded on-foot access to the unchanged courier authority, shared active job/busy refusal, original reward/save. Existing geometry/RNG/collision/other merchants unchanged. Exact native and ordinary desktop plus prior identical runtime phone passed; staged real interdistrict arrivals not full natural flight. [QA](QA_REPORT.md#two-public-halden-cargo-dispatch-kiosks-728--2027-01-02); current mandatory and physical device separate.
 
 ## Shared desktop commerce pointer handoff
 
