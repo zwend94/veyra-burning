@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 47e9a7a4efffc78038c2bd6220e7a4943c2d5b41
+          ref: 000c147d0db59e023f8cbe83715b80ccfa3bd54e
           persist-credentials: false
           fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -25,3 +25,39 @@ jobs:
           node tests/metro.mjs
           node tests/surface-network.mjs
           node tests/surface-play.mjs
+  ordinary-map:
+    name: Ordinary Rows map (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 000c147d0db59e023f8cbe83715b80ccfa3bd54e
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact candidate ordinary map and waypoint
+        run: |
+          git log -1 --format='%H %T'
+          node tests/halden-navigation.cjs ${{ matrix.profile }}
+          git diff --exit-code -- tests/baseline.json
