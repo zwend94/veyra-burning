@@ -7,7 +7,15 @@ require('./lib.cjs').run(async p=>{
   const tap=async selector=>{if(touch)await p.tap(selector);else await p.click(selector);await p.waitForTimeout(180);};
   const act=async()=>{if(touch)await tap('[data-act="act"]');else await p.keyboard.press('e');await p.sim(.2);};
   const stage=async story=>p.evaluate(story=>{VB.G.story=story;VB.missions.start();},story);
-  const snapshot=()=>p.evaluate(()=>JSON.stringify({story:VB.G.story,step:VB.missions.step(),credits:VB.G.credits,flags:VB.G.flags}));
+  const snapshot=()=>p.evaluate(()=>structuredClone({story:VB.G.story,step:VB.missions.step(),credits:VB.G.credits,flags:VB.G.flags}));
+  const equal=(actual,expected,label)=>{assert.deepEqual(actual,expected,label);p.ok(true,label);};
+  const resumed=(actual,saved)=>{
+    const a=structuredClone(actual),b=structuredClone(saved);
+    // The ordinary economy ticks with VB.step; only its elapsed clock may advance.
+    if(Object.hasOwn(b.flags.econ||{},'clock')){assert.ok(a.flags.econ?.clock>=b.flags.econ.clock,'ordinary economy time cannot move backwards');a.flags.econ.clock=b.flags.econ.clock;}
+    console.log('Continue campaign expected',JSON.stringify(b),'observed',JSON.stringify(a));
+    equal(a,b,'ordinary Continue retains campaign/credits/flags');
+  };
   const go=async()=>{const result=await p.evaluate(async()=>{
     const W=await import('/js/odessa-workshop.js'), world=await import('/js/world.js'), player=await import('/js/player.js');
     const s=W.odessaWorkshopState().site,c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
@@ -28,7 +36,11 @@ require('./lib.cjs').run(async p=>{
   const select=async()=>{await tap('.talk .opt:has-text("Track Brannik")');await p.waitForFunction(()=>!VB.ui.isOpen(),null,{polling:50});};
   await p.evaluate(()=>VB.spawnAt('halden'));
   await stage(0);await go();p.ok(!(await prompt()).includes('Read workshop dispatch'),'no premature story0 dispatch');
-  await stage(1);await open();
+  // Stage the existing authorized chapter0→1 grant rather than an impossible
+  // tutorial-pending flag on a completed campaign. This is setup, not a tutorial playthrough.
+  const grant=await p.evaluate(async()=>{const S=await import('/js/starting-credits.js'),C=await import('/js/commerce.js'),{G}=VB;const previous=G.story;G.story=1;const before=G.credits,amount=S.awardStartingCredits(G,previous,C.earn);VB.missions.start();return {amount,before,after:G.credits,flag:G.flags.startingCreditsGrant};});
+  assert.ok(Number.isSafeInteger(grant.amount)&&grant.after===grant.before+grant.amount&&grant.flag.amount===grant.amount,'stage setup uses original paid tutorial grant');
+  await open();
   p.ok(await p.getByText(/Marsh has the seedlings.*Broken Compass/).isVisible(),'original contextual local contact briefing');
   const state=await snapshot(), target=await route();
   p.ok(target.label==='Brannik'&&target.zone==='city','authoritative current existing campaign identifies Brannik');
@@ -36,7 +48,7 @@ require('./lib.cjs').run(async p=>{
   const tracked=await way();console.log('dispatch target',JSON.stringify(target),'waypoint',JSON.stringify(tracked));
   assert.deepEqual(tracked,{...target,precision:3},'console must set the exact real journal destination');
   p.ok(true,'console sets the real existing journal destination in the shared waypoint');
-  p.ok(await snapshot()===state,'read-only console does not grant credits, advance missions or write flags');
+  equal(await snapshot(),state,'read-only console does not grant credits, advance missions or write flags');
   await p.shot('odessa-dispatch-'+(touch?'touch':'desktop'));
   // A choice held open across a changed route must not overwrite the prior waypoint.
   await open();await p.evaluate(()=>{VB.G.story=2;VB.G.waypoint=null;});await select();
@@ -46,7 +58,7 @@ require('./lib.cjs').run(async p=>{
   await p.getByRole('button',{name:'Continue',exact:true}).waitFor({timeout:15000});
   if(touch)await p.getByRole('button',{name:'Continue',exact:true}).tap();else await p.getByRole('button',{name:'Continue',exact:true}).click();
   await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(.3);
-  p.ok(await snapshot()===saved,'ordinary Continue retains campaign/credits/flags');
-  await open();await select();p.ok(JSON.stringify(await way())===JSON.stringify({...await route(),precision:3}),'same terminal retargets current real route after Continue');
-  p.ok(await snapshot()===saved,'revisited terminal does not create progress or repeat payouts');
+  resumed(await snapshot(),saved);
+  await open();const afterReload=await snapshot();await select();equal(await way(),{...await route(),precision:3},'same terminal retargets current real route after Continue');
+  equal(await snapshot(),afterReload,'revisited terminal does not create progress or repeat payouts');
 },touch?{w:390,h:844,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exit(1);});
