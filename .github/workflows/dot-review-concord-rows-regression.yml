@@ -13,6 +13,7 @@ jobs:
         with:
           ref: 47e9a7a4efffc78038c2bd6220e7a4943c2d5b41
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
