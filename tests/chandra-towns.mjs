@@ -191,7 +191,28 @@ const board=use([-60.2,-31.2],/price board/).text[0];assert.match(board,/: \d+ c
 assert.ok(addItem('steam_bun',2));use(D.counterFront('table'),/Sefa/);pick(/Share a steam bun/);assert.equal(itemCount('steam_bun'),1);use(D.counterFront('table'),/Sefa/);assert.ok(menu.opts.find(o=>/Share/.test(o.t)).off);
 before=G.credits;D.MARKS.forEach((q,i)=>{assert.ok(!hit(q.at[0],q.at[1]+1.2,.3),'mark approach '+q.id);use([q.at[0],q.at[1]+1.2],/brass mark/);assert.ok(unlocked('chandra-mark-'+q.id));});
 assert.equal(G.credits-before,D.MARK_REWARD);use([D.MARKS[0].at[0],D.MARKS[0].at[1]+1.2],/brass mark/);assert.equal(G.credits-before,D.MARK_REWARD,'no second reward');
-const flags=structuredClone(G.flags.chandra||null);for(const [town,at] of Object.entries(NOTICES))assert.match(use([at[0],at[1]+1.3],/notice board/).text,town==='votive'?/COMMON TABLE/:/SEED LIBRARY/);assert.deepEqual(G.flags.chandra||null,flags,'notices only read');
+const noticeState = () => structuredClone({ flags: G.flags, credits: G.credits, saves });
+const beforeNotices = noticeState();
+for (const [town, stops] of Object.entries({ votive: ['table', 'post'], orchard: ['press', 'seeds', 'students'] })) {
+  const [x, z] = NOTICES[town], from = [x, z + 1.3];
+  assert.match(use(from, /notice board/).text, town === 'votive' ? /COMMON TABLE/ : /SEED LIBRARY/);
+  const stale = menu.opts[0].f;
+  use(from, /notice board/);
+  const previous = G.waypoint;
+  stale();
+  assert.equal(G.waypoint, previous, 'reopening invalidates the old notice');
+  const distant = menu.opts[0].f;
+  go([x + 10, z]);
+  distant();
+  assert.equal(G.waypoint, previous, 'walking away invalidates directions');
+  for (const [i, id] of stops.entries()) {
+    use(from, /notice board/).opts[i].f();
+    const destination = at3(id === 'students' ? D.doorstep(id) : D.counterFront(id));
+    assert.deepEqual(G.waypoint, { zone: ZONE, pos: destination, label: D.building(id).name, precision: 3 });
+    assert.ok(handles.some(q => q.zone === ZONE && q.pos.distanceTo(destination) < .01));
+  }
+}
+assert.deepEqual(noticeState(), beforeNotices, 'directions neither start the advertised activity nor save');
 G.credits=5000;use(D.doorstep('students'),/study rooms/);const timer=globalThis.setTimeout;globalThis.setTimeout=noop;pick(/Buy it/);globalThis.setTimeout=timer;assert.equal(G.credits,3400,'charged once');assert.ok(ownedResidenceDirectory().some(r=>r.id===D.GARRET));
 console.log('ok    five shops, clinic, parcels, harvest, lamps, docket, seminar, prices, supper, marks, notices and the study rooms play through');
 
