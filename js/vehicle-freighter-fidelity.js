@@ -34,8 +34,8 @@ export function buildFreightModule(k,{hull,C},x,y,z,c,s,index,q){
   else k.box(x+s*2.27,y-.72,z,.08,.34,1.6,C.dark,FLAT);
  }
  if(q>=2){
-  for(const d of [-1.92,1.92])for(const h of [-1.28,1.28])k.box(x+s*2.29,y+h,z+d,.08,.16,.17,STEEL,FLAT);
-  for(let n=0;n<3;n++)k.box(x+s*2.32,y+.30,z-.3+n*.30,.035,.12,.17,n===1?C.ember:C.dark,FLAT);
+  k.box(x+s*2.29,y+1.28,z+1.92,.08,.16,.17,STEEL,FLAT);
+  k.box(x+s*2.32,y+.30,z,.035,.12,.17,C.ember,FLAT);
   if(kind==='plant')k.box(x+s*2.26,y-.94,z,.12,.28,2.3,STEEL,FLAT);
  }
 }
@@ -60,8 +60,8 @@ export function dressFreightSystems(k,{hull,C},q){
    k.box(s*2.57,4.04,-16.07,.12,.53,1.92,SEAL,FLAT);
   }
   if(q>=2){
-   for(let i=0;i<4;i++)for(const d of [-.66,.66])k.box(s*5.83,-2.92,-8+i*6+d,.17,.22,.23,CREAM,FLAT);
-   for(let n=0;n<4;n++)k.box(s*6.37,.73,16.62+n*.68,.06,.35,.09,C.ember,FLAT);
+   for(let i=0;i<4;i++)k.box(s*5.83,-2.92,-8+i*6+.66,.17,.22,.23,CREAM,FLAT);
+   for(let n=0;n<2;n++)k.box(s*6.37,.73,16.62+n*1.36,.06,.35,.09,C.ember,FLAT);
   }
  }
  // Raised rim follows existing angled bridge glazing, leaving it visible.
