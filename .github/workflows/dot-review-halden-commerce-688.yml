@@ -1,30 +1,57 @@
 # Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - exact physical corpse native
+name: Review only - exact physical corpse browser and economy
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  native:
+  browser:
+    name: Physical corpse ${{ matrix.profile }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone, economy]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 6eb639cf19eaf5ef930376698d7c05f3f6810d33
+          ref: 7511609f89cbac395919b969c819643435b11215
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact source and syntax
+      - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "6eb639cf19eaf5ef930376698d7c05f3f6810d33"
+          test "$(git rev-parse HEAD)" = "7511609f89cbac395919b969c819643435b11215"
           git rev-parse HEAD^{tree}
-          for f in js/corpse-loot-state.js js/corpse-loot.js js/rpg.js js/combat.js js/wildlife.js js/saves.js js/missions.js js/catalog.js; do node --check --input-type=module < "$f"; done
-      - name: Actual native corpse, legacy RPG, save and signature checks
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
         run: |
-          node --input-type=module -e 'import("./tests/corpse-loot.mjs").catch(e=>{console.error(e.stack);process.exitCode=1})'
-          node tests/items.mjs
-          node tests/signatures.mjs
-          node tests/saves.mjs
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
+          fi
+      - name: Actual browser acceptance
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.profile }}" = economy ]; then
+            node tests/economy.cjs 2>&1 | tee corpse.log
+          else
+            node tests/corpse-loot-browser.cjs "${{ matrix.profile }}" 2>&1 | tee corpse.log
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: corpse-${{ matrix.profile }}
+          path: |
+            corpse.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
