@@ -73,6 +73,33 @@ export function addStation(pl, { name, job, x, y, z, yaw = 0, seed = 1, coat }) 
   const a = { sp, name, species: sp, job, place: pl.id, n: 0, to: 0, x, y, z, ox: 0, oz: 0, sx: 0, sz: 0, yaw, v: 0, ph: r() * 6, wait: 0, sk: pick(SKIN[sp], r), co: coat ?? pick(COAT, r), lg: pick(LEG, r), robe: false, h: .96 + r() * .08, k: 0, scare: 0, stationary: [x, y, z] };
   arm(a); (pl.people ||= []).push(a); return a;
 }
+// Explicitly owned local-development stations are never actors in campaign
+// interaction/combat lists. Their lease is scoped to the current live crowd.
+const developmentStations = new Map();
+export function hasDevelopmentStation(id) { return developmentStations.has(id); }
+export function addDevelopmentStation(place, id, spec) {
+  const loc=globalThis.location;
+  if(!loc||!['http:','https:'].includes(loc.protocol)||!['localhost','127.0.0.1','[::1]'].includes(loc.hostname)||!/^dev-npc:[a-z][a-z0-9-]{0,39}$/.test(id)||G.mode!=='foot'||G.player?.alive!==true||G.crossing)throw new Error('Development station requires a local live scene');
+  if (developmentStations.size>=10 || developmentStations.has(id) || active !== place || !G.places.includes(place))
+    throw new Error('Development station id or scene is already in use');
+  const person = addStation(place, spec);
+  person.developmentStation = id;
+  person.id = id;
+  person.hit=()=>{}; // a transient preview cannot affect health, crime or save state
+  const entry = { place, person, zone:G.zone, scene:G.sceneRoot, flags:G.flags, player:G.player };
+  let live = true;
+  const handle = Object.freeze({ id, person, get active(){return live;}, remove(){
+    if(!live)return false;live=false;
+    const at=place.people.indexOf(person);if(at>=0)place.people.splice(at,1);
+    if(developmentStations.get(id)===entry)developmentStations.delete(id);
+    return true;
+  }});
+  entry.handle=handle;developmentStations.set(id,entry);return handle;
+}
+function pruneDevelopmentStations(place) {
+  for(const entry of developmentStations.values())if(entry.place!==place||entry.zone!==G.zone||entry.scene!==G.sceneRoot||entry.flags!==G.flags||entry.player!==G.player||
+    G.mode!=='foot'||G.crossing||G.player?.alive!==true||!G.places.includes(entry.place)||entry.place.alive===false||!entry.place.people.includes(entry.person))entry.handle.remove();
+}
 export function addNamed(pl) {
   for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(namedLook(n.id)); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id], (Math.abs(n.x) + Math.abs(n.z)) % 29); }
 }
@@ -105,7 +132,7 @@ const BLADE = { calm: ['That is the one who mends people. Let them by.', 'I thou
 let bladeT = 0;
 function mutter(a) { if (G.time < bladeT) return; bladeT = G.time + 45; const n = rpgState().align || 0; ui.toast(`${a.name}: "${pick(BLADE[n > 20 ? 'calm' : n < -20 ? 'fury' : 'plain'])}"`, 'info'); }
 export function eachPerson(fn) {
-  if (active && active.zone === G.zone) for (const a of active.people) if (!a.down && !a.in) fn(a);
+  if (active && active.zone === G.zone) for (const a of active.people) if (!a.down && !a.in && !a.developmentStation) fn(a);
   for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden && n.group.visible) fn(n); }
 }
 export function others(me, r) { let best = null; eachPerson(q => { if (!best && !protectedCrew(q) && q !== me && Math.abs(q.y - me.y) < 6 && Math.hypot(q.x - me.x, q.z - me.z) < r) best = q; }); return best; }
@@ -144,6 +171,7 @@ export let active = null; const near = [], fwd = V3();
 export function updateCrowd(p, dt) {
   scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
   for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = q.contains?.(p) ? 0 : Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
+  pruneDevelopmentStations(pl);
   const fresh=active!==pl,share=pl?outdoors(pl):1;
   let plan=pl?routinePlan(pl):null;
   if(fresh&&pl&&pl.id!=='halden'&&!plan&&supportsCivilianRoutines(pl)){

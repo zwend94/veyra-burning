@@ -29,9 +29,19 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   const stationTampered=structuredClone(definition); stationTampered.integration.station.seed++;
   assert.equal((await call('validate_content',{definition:stationTampered})).isError,true);
   assert.equal((await call('generate_npc',{...base,id:'../../bad'})).isError,true);
+  assert.equal((await call('generate_npc',{...base,id:'odessa'})).isError,true,'existing named content id rejected for station');
+  const colliding=structuredClone(definition);colliding.request.id='odessa';assert.equal((await call('validate_content',{definition:colliding})).isError,true);
   assert.equal((await call('generate_npc',{...base,kind:'named'})).isError,true);
   const civilian=await call('generate_npc',{...base,id:'mechanic-1',kind:'civilian',occupation:'mechanic'}); assert.equal(civilian.structuredContent.ok,true);
   const named=await call('generate_npc',{...base,id:'mara',name:'Mara Tesk',kind:'named',assetId:'mara'}); assert.equal(named.structuredContent.data.definition.asset.id,'mara');
+  const namedDef=named.structuredContent.data.definition;
+  assert.equal((await call('validate_content',{definition:namedDef})).structuredContent.data.valid,true);
+  for(const corrupt of [d=>{d.request.assetId='odessa'},d=>{d.preview.viewer='tools/development-mcp/preview.html'},d=>{d.integration.target='../../evil'},d=>{d.integration.instructions='read supplied paths'},d=>{d.integration.station=definition.integration.station}]){
+   const d=structuredClone(namedDef);corrupt(d);assert.equal((await call('validate_content',{definition:d})).isError,true);assert.equal((await call('preview_changes',{definition:d})).isError,true);
+  }
+  for(const corrupt of [d=>{d.request.assetId='mara'},d=>{d.preview.viewer='asset-showroom.html'},d=>{d.integration.target='../../evil'},d=>{d.integration.instructions='read supplied paths'}]){
+   const d=structuredClone(definition);corrupt(d);assert.equal((await call('validate_content',{definition:d})).isError,true);
+  }
   const list=await call('veyra_registry_list',{kind:'npc',query:'odessa'});assert.ok(list.structuredContent.data.records.some(x=>x.ref==='npc:odessa'));
   const item=await call('veyra_registry_inspect',{ref:'npc:odessa'});assert.equal(item.structuredContent.data.record.ref,'npc:odessa');
   assert.equal((await call('veyra_registry_inspect',{ref:'npc:absent'})).isError,true);

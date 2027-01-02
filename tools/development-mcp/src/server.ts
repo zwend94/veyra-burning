@@ -11,15 +11,40 @@ const fail=(e:unknown)=>{const structuredContent={ok:false,data:{code:'WORKFLOW_
 const wrap=<T>(level:PermissionLevel,fn:(input:T)=>Promise<ReturnType<typeof response>>)=>async(input:T)=>{try{requirePermission(level);return await fn(input);}catch(e){return fail(e);}};
 const query=z.string().max(100).default('');
 const match=(row:unknown,q:string)=>JSON.stringify(row).toLowerCase().includes(q.toLowerCase());
-async function checked(def:z.infer<typeof npcDefinition>){const a=(await assets()).find(x=>x.id===def.asset.id);if(!a || a.path!==def.asset.path || a.sha256!==def.asset.sha256 || a.license!==def.asset.license || a.creator!==def.asset.creator || def.preview.assetId!==a.id)throw new Error('Asset reference or provenance does not match the current manifest');if(def.request.kind!=='named'){const expected={name:def.request.name,job:def.request.occupation,seed:def.request.seed,...def.request.placement};if(a.id!=='townsfolk'||JSON.stringify(def.integration.station)!==JSON.stringify(expected)||def.preview.viewer!=='tools/development-mcp/preview.html') throw new Error('Station specification does not match request');}return a;}
+const reviewInstructions='Review the placement and integrate through existing game systems; run their acceptance checks.';
+const isCharacter=(a:{category?:string;family?:string})=>a.category==='character'||a.family==='cast';
+function derived(request:z.infer<typeof npcRequest>,assetId:string){
+ const named=request.kind==='named';
+ return {
+  integration:{mode:'proposal' as const,target:named?'js/crowd.js addNamed / js/people.js':'js/development-npc.js placeDevelopmentNpc',instructions:reviewInstructions,
+    ...(named?{}:{station:{name:request.name,job:request.occupation,seed:request.seed,...request.placement}})},
+  preview:{viewer:named?'asset-showroom.html' as const:'tools/development-mcp/preview.html' as const,assetId},
+ };
+}
+async function stationIdentity(request:z.infer<typeof npcRequest>){
+ if(request.kind!=='named'&&(await registry()).registry.get('npc:'+request.id))throw new Error('Station proposal id conflicts with existing content');
+}
+async function checked(def:z.infer<typeof npcDefinition>){
+ const a=(await assets()).find(x=>x.id===def.asset.id);
+ if(!a||!isCharacter(a)||!a.path||!a.sha256||!a.license||!a.creator||a.path!==def.asset.path||a.sha256!==def.asset.sha256||a.license!==def.asset.license||a.creator!==def.asset.creator)
+  throw new Error('Asset reference or provenance does not match the current character manifest');
+ const requested=def.request.assetId??(def.request.kind==='named'?'':'townsfolk');
+ if(requested!==a.id||(def.request.kind!=='named'&&a.id!=='townsfolk'))throw new Error('Request asset does not match its proposal');
+ await stationIdentity(def.request);
+ const expected=derived(def.request,a.id);
+ if(JSON.stringify(def.integration)!==JSON.stringify(expected.integration)||JSON.stringify(def.preview)!==JSON.stringify(expected.preview))
+  throw new Error('Derived integration and preview metadata does not match request');
+ return a;
+}
 const npcWarnings=['Proposal only; placement and gameplay integration require review.','Military station proposals use existing crowd clothing, not custom armor or weapons.'];
 async function makeNpc(request:z.infer<typeof npcRequest>) {
  const id=request.assetId??(request.kind==='named'?'':'townsfolk');
  if(!id)throw new Error('Named proposals require an existing assetId');
  if(request.kind!=='named' && id!=='townsfolk')throw new Error('Station proposals require the townsfolk asset');
- const a=(await assets()).find(a=>a.id===id&&(a.category==='character'||a.family==='cast'));
+ await stationIdentity(request);
+ const a=(await assets()).find(a=>a.id===id&&isCharacter(a));
  if(!a||!a.path||!a.creator||!a.license||!a.sha256)throw new Error('Character asset with provenance not found');
- return npcDefinition.parse({version:1,request,asset:{id:a.id,path:a.path,creator:a.creator,license:a.license,sha256:a.sha256},integration:{mode:'proposal',target:request.kind==='named'?'js/crowd.js addNamed / js/people.js':'js/development-npc.js placeDevelopmentNpc',instructions:'Review the placement and integrate through existing game systems; run their acceptance checks.',...(request.kind==='named'?{}:{station:{name:request.name,job:request.occupation,seed:request.seed,...request.placement}})},preview:{viewer:request.kind==='named'?'asset-showroom.html':'tools/development-mcp/preview.html',assetId:a.id}});
+ return npcDefinition.parse({version:1,request,asset:{id:a.id,path:a.path,creator:a.creator,license:a.license,sha256:a.sha256},...derived(request,a.id)});
 }
 export function createServer(){
  const s=new McpServer({name:'veyra-development',version:'0.1.0'});
