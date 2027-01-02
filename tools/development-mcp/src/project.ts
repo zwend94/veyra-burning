@@ -64,6 +64,35 @@ export async function assetUsageSourceEvidence(assetId:string){
  return {entry,references,skipped,scan:{scope:'top-level js/*.js regular files',examined:scanned,eligible:all.length,bytesRead:MAX_ASSET_BYTES-budget.remaining,complete:all.length<=1000&&skipped.length===0,omittedByFileLimit:Math.max(0,all.length-1000)}};
 }
 
+// Fixed-path authored mission source evidence. Registry-derived paths are checked
+// against the same contained source root and caller cannot choose a file.
+export async function missionSourceEvidence(paths:string[],terms:string[],n:number){
+ const repository=await realpath(root),jsRoot=await realpath(resolve(repository,'js')),rel=relative(repository,jsRoot);
+ if(!rel||rel.startsWith('..')||isAbsolute(rel))throw new Error('JS directory escapes repository');
+ const byteLimit=8*1024*1024,budget={remaining:byteLimit};
+ const ordered=[...new Set(paths)].sort(),results=[],skipped=[];
+ const escaped=(s:string)=>s.replaceAll('$','\\$');
+ const patterns=terms.filter(t=>t.length>0&&t.length<=160).slice(0,24).map(term=>({
+  term,literals:["'"+term+"'",'"'+term+'"','`'+term+'`'],
+  identifier:/^[A-Za-z_$][\w$]*$/.test(term)?new RegExp('(^|[^\\w$])'+escaped(term)+'(?![\\w$])'):null,
+ }));
+ let examined=0;
+ for(const source of ordered.slice(0,40)){
+  if(!/^js\/[A-Za-z0-9_-]+\.js$/.test(source)){skipped.push({source,reason:'outside direct JS scope'});continue;}
+  let content:string;
+  try{content=await safeRead(source,budget,jsRoot);}
+  catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT'){skipped.push({source,reason:'source not found'});continue;}throw e;}
+  examined++;let total=0;const lines:{line:number;term:string;kind:string}[]=[];
+  for(const [i,line] of content.split('\n').entries())for(const pattern of patterns){
+   const kind=pattern.literals.some(token=>line.includes(token))?'quoted-literal':pattern.identifier?.test(line)?'identifier-token':null;
+   if(kind){total++;if(lines.length<Math.min(n,10))lines.push({line:i+1,term:pattern.term,kind});}
+  }
+  if(total)results.push({source,total,lines,truncated:total>lines.length});
+ }
+ return {examined,eligible:ordered.length,bytesRead:byteLimit-budget.remaining,complete:ordered.length<=40&&skipped.length===0,
+  omittedByFileLimit:Math.max(0,ordered.length-40),skipped,matchingFiles:results.length,results:results.slice(0,n),resultsTruncated:results.length>n};
+}
+
 export const components=[
  {name:'crowd',path:'js/crowd.js',purpose:'Population, stations and named NPC placement'},
  {name:'crowd-figure',path:'js/crowd-figure.js',purpose:'Instanced modular crowds and seeded outfits'},
