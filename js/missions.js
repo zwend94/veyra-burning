@@ -270,7 +270,7 @@ const STORY = [
     step('Speak to Tamsin in the back booth about the Kindling’s offer', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
     kill('Defend yourself at the cantina entrance when the Dominion patrol interrupts', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
       at: () => spot('cantinaOut', npcAt('brannik')),
-      spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5)); } }),
+      spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5), {corpseKey:'broken-compass-patrol'}); } }),
     talk('tamsin', 'Return to Tamsin at the booth for the Long Patience route', [
       ['Tamsin', 'That is what a conversation costs here. Brannik will have to put his door back together; the people at the next table did not ask for any of this. Are you all right?', 'I wish it hadn’t come to that.', 'cantina'],
       ['Tamsin', 'When you’re ready, return to your ship and climb into orbit. Dock at the carrier Long Patience and speak to Commander Varro on her flight deck. Her crews can keep the supply routes open, but she needs someone who knows these streets.', 'How will Varro know you sent me?'],
