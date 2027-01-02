@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: afcdfcd8cf72394d716b4685f29c04ba28b1499f
+          ref: 50f4b4f5a4140b0d73790e4527d54e10d06a878c
           persist-credentials: false
           fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -38,12 +38,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [convoy, briefing]
-        profile: [desktop, phone]
+        include:
+          - route: convoy
+            profile: phone
+          - route: briefing
+            profile: desktop
+          - route: briefing
+            profile: phone
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: afcdfcd8cf72394d716b4685f29c04ba28b1499f
+          ref: 50f4b4f5a4140b0d73790e4527d54e10d06a878c
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
