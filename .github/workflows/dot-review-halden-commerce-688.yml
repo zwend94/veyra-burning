@@ -1,5 +1,5 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - Fresh Halden onboarding
+name: Review only - Fresh Halden onboarding with strengthened guide witness
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -17,11 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5a86631e2e99a0b9f0eef3b305e8509714076e8d
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Verify exact merged runtime and sole strengthened fixture
+        run: |
+          git fetch --depth=1 origin 5a86631e2e99a0b9f0eef3b305e8509714076e8d
+          test "$(git rev-parse 5a86631e2e99a0b9f0eef3b305e8509714076e8d^{tree})" = "f7aef775a298442d521831597f32d1c2c52f4ceb"
+          test "$(git rev-parse HEAD:tests/controls-guide.cjs)" = "5ae371b918e57796bfdf62cad9075fbf1ae20a76"
+          git diff --exit-code 5a86631e2e99a0b9f0eef3b305e8509714076e8d HEAD -- . ':(exclude).github/workflows/dot-review-halden-commerce-688.yml' ':(exclude)tests/controls-guide.cjs'
+          git log -1 --format='%H %T'
+          git diff --name-status 5a86631e2e99a0b9f0eef3b305e8509714076e8d HEAD
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
         with:
@@ -37,17 +44,20 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Run unchanged fresh onboarding and touch pad route
+      - name: Run original onboarding plus strengthened controls guide
         run: |
           set -o pipefail
-          git log -1 --format='%H %T'
-          test "$(git rev-parse HEAD)" = "5a86631e2e99a0b9f0eef3b305e8509714076e8d"
-          test "$(git rev-parse HEAD^{tree})" = "f7aef775a298442d521831597f32d1c2c52f4ceb"
-          VB_ONBOARDING_SHOTS=1 node tests/onboarding.cjs ${{ matrix.profile }} 2>&1 | tee onboarding.log
+          VB_ONBOARDING_SHOTS=1 VB_CONTROLS_GUIDE_SHOTS=1 node tests/onboarding.cjs ${{ matrix.profile }} 2>&1 | tee onboarding.log
+          git diff --exit-code -- tests/baseline.json
+      - name: Independent ordinary fresh pad route
+        if: always() && matrix.profile != 'phone'
+        run: |
+          set -o pipefail
           if [ '${{ matrix.profile }}' = phone-wide ]; then
             node tests/halden-navigation.cjs phone 2>&1 | tee touch-pad.log
+          else
+            node tests/halden-navigation.cjs desktop 2>&1 | tee desktop-pad.log
           fi
-          git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -55,6 +65,7 @@ jobs:
           path: |
             onboarding.log
             touch-pad.log
+            desktop-pad.log
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore

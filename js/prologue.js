@@ -14,7 +14,7 @@ import { on as onCombatEvent } from './combat-events.js';
 import { bolts } from './fx.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { mountAshwaterPresentation } from './prologue-ground-film.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, FLIGHT_PRACTICE_STAGES, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage, RELIEF_STAGES, FOOTWORK_STAGES, HUSH_STAGES, TRANSPORT_STAGE, PROJECTILE_GUARD_STAGES, FLIGHT_PRACTICE_STAGES, NAVIGATION_STAGE, isShipboardStage, isShipboardPractice, nextShipboardStage, validShipboardReceipt } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -348,7 +348,7 @@ export function createPrologue(engine) {
     const film = bridgeScript(next);
     if (film) { checkpoint(); showFilm(film); return true; }
     if(isShipboardStage(stage)) {
-      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>stage==='bridgeManifest'&&next==='bridgeInventory'?check('shipboardPractice'):stage==='bridgeDispatch'&&next===FLIGHT_PRACTICE_STAGES[0]?check('practiceLaunch'):next===nextShipboardStage(stage)&&check('shipboardComplete'),
+      shipboard=engine.shipboard?.({stage:()=>stage,advance:next=>stage==='bridgeManifest'&&next===NAVIGATION_STAGE?check('navigationMarker'):stage===NAVIGATION_STAGE&&next==='bridgeLift'?check('navigationConfirmed'):stage==='bridgeManifest'&&next==='bridgeInventory'?check('shipboardPractice'):stage==='bridgeDispatch'&&next===FLIGHT_PRACTICE_STAGES[0]?check('practiceLaunch'):next===nextShipboardStage(stage)&&check('shipboardComplete'),
         choose:config=>{ui.choose(config);document.exitPointerLock?.();}});
       if(!shipboard){ui.toast('The historical deck is unavailable. Restart or skip the briefing.','bad');return start('briefing');}
       origin=shipboard.spawn(stage); checkpoint(); return true;
