@@ -107,25 +107,45 @@ require('./lib.cjs').run(async p=>{
  await p.shot('stillblade-drawn-'+tag);
  // Actual original salvage step spawns its authored troops. Approach an
  // existing live hostile with the real controls and deliver a light strike.
+ if(!touch)await p.mouse.move(480,270);
  const target=await p.evaluate(async()=>{
-   const {G,P}=VB;const {hostile}=await import('/js/combat.js');
-   const e=G.ents.filter(x=>x.kind==='troop'&&x.alive&&x.missionAngry&&hostile(x,P)).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
+   const {G,P}=VB,{hostile}=await import('/js/combat.js'),{lineClear}=await import('/js/world.js'),{on}=await import('/js/combat-events.js');
+   const foes=G.ents.filter(x=>x.kind==='troop'&&x.alive&&x.missionAngry&&hostile(x,P));
+   const e=foes.sort((a,b)=>Number(lineClear(P.pos,b.pos))-Number(lineClear(P.pos,a.pos))||a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
    if(!e)throw Error('original salvage troop not spawned');
-   window.SWORD_FOE=e;return {id:e.id||e.name,hull:e.hull};
+   window.SWORD_FOE=e;window.SWORD_HITS=[];window.stopSwordWitness=on('bladeHit',o=>{if(o.e===e)SWORD_HITS.push({dmg:o.dmg,hp:e.hull,kind:o.kind});});
+   return {id:e.id||e.name,hull:e.hull};
  });
- const approach=await p.evaluate(()=>{
-   const {G,P}=VB,e=SWORD_FOE;let d=999;
-   for(let i=0;i<400&&P.alive&&e.alive;i++){
-     B.face(e.pos.x,e.pos.y,e.pos.z,.5);d=Math.hypot(P.pos.x-e.pos.x,P.pos.z-e.pos.z);
-     B.key('KeyW',d>1.9);B.sim(.05);if(d<2.1)break;
-   }B.key('KeyW',false);B.sim(.08);return {d,alive:P.alive,enemy:e.alive,hull:e.hull};
+ const approachTo=()=>p.evaluate(async()=>{
+   const {G,P}=VB,e=SWORD_FOE,{lineClear}=await import('/js/world.js');
+   const measure=()=>{const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,d=Math.hypot(dx,dz),a=P.camYaw+Math.PI;
+     return {d,dy:e.pos.y-P.pos.y,dot:(dx*Math.sin(a)+dz*Math.cos(a))/(d||1),clear:lineClear(P.pos,e.pos),alive:P.alive,enemy:e.alive,hull:e.hull};};
+   const ready=w=>w.d<2.1&&Math.abs(w.dy)<1.6&&w.dot>.9&&w.clear;
+   let witness=measure();
+   for(let i=0;i<240&&P.alive&&e.alive;i++){
+     B.face(e.pos.x,e.pos.y,e.pos.z,.5);B.sim(.025);witness=measure();
+     if(ready(witness))break;
+     const sideways=witness.d<2.1&&!witness.clear;
+     B.key('KeyW',witness.d>1.8&&!sideways);B.key('KeyA',sideways);B.sim(.05);
+   }
+   B.key('KeyW',false);B.key('KeyA',false);B.face(e.pos.x,e.pos.y,e.pos.z,.5);B.sim(.025);
+   return measure();
  });
- assert.ok(approach.alive&&approach.enemy&&approach.d<2.5,JSON.stringify(approach));
- if(touch)await action(null,'fire',.06);else{await p.mouse.down();await p.sim(.05);await p.mouse.up();await p.sim(.55);}
- await p.sim(.5);
- const hit=await p.evaluate(()=>({remaining:SWORD_FOE.hull,alive:VB.P.alive,asset:VB.P.rig.userData.j.blade.userData.asset}));
- assert.ok(hit.remaining<approach.hull&&hit.alive,JSON.stringify({approach,hit}));assert.equal(hit.asset,'forged-stillblade-v1');
+ let approach,hit,proof;
+ const attempts=[];
+ for(let i=0;i<3;i++){
+   approach=await approachTo();
+   assert.ok(approach.alive&&approach.enemy&&approach.d<2.5&&Math.abs(approach.dy)<1.8&&approach.clear&&approach.dot>.85,JSON.stringify(approach));
+   if(touch)await action(null,'fire',.06);else{await p.mouse.down();await p.sim(.05);await p.mouse.up();await p.sim(.55);}
+   await p.sim(.35);
+   hit=await p.evaluate(()=>({remaining:SWORD_FOE.hull,alive:VB.P.alive,asset:VB.P.rig.userData.j.blade.userData.asset,events:[...SWORD_HITS]}));
+   attempts.push({approach,hit});console.log('actual salvage attempt',JSON.stringify(attempts.at(-1)));
+   if(hit.remaining<approach.hull&&hit.events.some(e=>e.dmg>0)){proof={before:approach.hull,after:hit.remaining};break;}
+   if(!hit.alive)break;
+ }
+ await p.evaluate(()=>stopSwordWitness());
+ assert.ok(proof&&hit.alive,JSON.stringify({target,attempts}));assert.equal(hit.asset,'forged-stillblade-v1');
  await p.shot('stillblade-actual-strike-'+tag);
  await p.evaluate(()=>VB.G.api.save());await restore();q=await state();assert.equal(q.blade,true);assert.equal(q.uid,uid);assert.equal(q.frameCount,1);assert.equal(q.mask,7);assert.equal(q.model,false);assert.equal(q.handle,0);
- console.log(JSON.stringify({tag,mask:q.mask,uid,plinthHandShared:true,combat:{before:approach.hull,after:hit.remaining},recovered:q.hstep}));
+ console.log(JSON.stringify({tag,mask:q.mask,uid,plinthHandShared:true,combat:proof,recovered:q.hstep}));
 },touch?{touch:true,tap:true,w:844,h:390}:{w:960,h:540}).catch(e=>{console.error(e);process.exit(1);});
