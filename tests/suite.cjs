@@ -181,6 +181,8 @@ LIST.push(...['desktop','phone'].map(profile=>['wayfarer-fleet-exercises-'+profi
 LIST.push(['node-wayfarer-hierarchy','wayfarer-hierarchy.mjs'],...['desktop','phone','portrait'].map(profile=>['wayfarer-hierarchy-'+profile,'wayfarer-hierarchy.cjs',profile]));
 LIST.push(['node-wayfarer-codex','wayfarer-codex.mjs'],['node-wayfarer-terminal','wayfarer-terminal.mjs'],...['desktop','phone'].map(profile=>['wayfarer-terminal-'+profile,'wayfarer-terminal-browser.cjs',profile]));
 LIST.push(['node-world-access','world-access.mjs'],...['desktop','phone'].map(profile=>['world-access-'+profile,'world-access-browser.cjs',profile,'240']));
+LIST.push(['node-planet-world-access','planet-world-access.mjs'],...['desktop','phone'].flatMap(profile=>['small','capital'].map(route=>['planet-world-access-'+profile+'-'+route,'planet-world-access-browser.cjs',profile,route,'300'])));
+LIST.push(['planet-world-access-prologue-desktop','planet-world-access-prologue.cjs','desktop','300'],['planet-world-access-prologue-phone','planet-world-access-prologue.cjs','phone','300']);
 LIST.push(['node-faction-work-journal','faction-work-journal.mjs'],...['desktop','phone'].map(profile=>['faction-work-journal-'+profile,'faction-work-journal.cjs',profile,'240']));
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);

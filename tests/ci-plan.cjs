@@ -36,6 +36,9 @@ assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
 for(const path of ['js/access.js','js/ui.js','js/zenith.js','js/wayfarer-codex.js','tests/world-access.mjs','tests/world-access-browser.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-world-access')&&p.browser.includes('world-access-'),path+' retains native and actual access coverage');}
 assert.ok(plan(['js/main.js']).browser.includes('world-access-'),'shared main changes retain world-access smoke');
+for(const path of ['js/access.js','js/ui.js','js/mapdata.js','tests/planet-world-access.mjs','tests/planet-world-access-browser.cjs','tests/planet-world-access-prologue.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-planet-world-access')&&p.browser.includes('planet-world-access-')&&p.deterministic.includes('node-prologue')&&p.browser.includes('world-access-'),path+' retains both runtime access slices');}
+for(const path of ['js/main.js','js/player.js']){const p=plan([path]);assert.equal(p.risk,'broad',path);assert.ok(p.browser.includes('planet-world-access-'),path);}
+for(const path of ['js/prologue.js','tests/prologue.mjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-prologue')&&p.browser.includes('planet-world-access-prologue-'),path+' retains historical access regression');}
 for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
   const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
 }
