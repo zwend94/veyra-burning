@@ -11,7 +11,10 @@ const va = s => s.flags?.arc?.valech;
 const kh = s => s.flags?.kharuun;
 const act = (s,n) => done(s,n) && vc(s)?.started === 1;
 const row = (id, zone, npc, title, gate, lines, scenic = false) => ({ id, zone, npc: Array.isArray(npc) ? npc : [npc], title, gate, lines, scenic });
-const v = (id,npc,title,n,lines,scenic=false) => row('veyra.act1.'+id, npc==='varro'||npc==='deke'?'space':'city', npc,title,s=>done(s,n),lines,scenic);
+const v = (id,npc,title,n,lines,scenic=false) => ({
+  ...row('veyra.act1.'+id, npc==='varro'||npc==='deke'?'space':'city', npc,title,s=>done(s,n),lines,scenic),
+  allowReplay: true,
+});
 const a = (id,npc,title,n,gate,lines,scenic=false) => row('veyra.'+id,'city',npc,title,s=>act(s,n)&&gate(s),lines,scenic);
 const u = (id,npc,title,n,gate,lines) => row('veyra.ug.'+id,'city',npc,title,s=>ug(s,n)&&gate(s),lines);
 const c = (speaker, line) => ({ who:speaker,line });
@@ -215,6 +218,22 @@ function patienceViews(api) {
 // Do not use their hot flag to exclude a local planet's public completed scene.
 const safe = state => state?.mode==='foot' && !state.prologueActive && !(state.heat>0) && state.player?.alive!==false &&
   (!['city','space'].includes(state.zone) || state.api?.busy?.()!==true);
+function playCue(cue, api, npc) {
+  const cinema = api.cinematic;
+  const camera = cue.scenic ? viewAt(api, npc) : undefined;
+  const shots = cue.id === ARRIVALS_SCENE ? arrivalShots(api, camera) : undefined;
+  const briefing = cue.id === PATIENCE_BRIEFING ? patienceViews(api) : null;
+  const beats = cue.lines.map((line, i) => ({
+    ...line,
+    ...(briefing ? (briefing[Math.min(i, briefing.length - 1)] ? { camera: briefing[Math.min(i, briefing.length - 1)] } : {}) : i === 0 && camera ? (shots ? { shots } : { camera }) : {}),
+    ...(i === 1 && shots ? { camera: shots[1].camera } : {}),
+    action: i + 1 === cue.lines.length ? 'Return to gameplay' : 'Continue',
+  }));
+  cinema.register({ id: cue.id, zone: cue.zone, title: cue.title,
+    intro: cue.id === ARRIVALS_SCENE ? 'The Convergence' : cue.id === PATIENCE_BRIEFING ? 'Long Patience · Flight deck' : 'An earned story moment', beats });
+  cinema.play(cue.id);
+}
+
 export function missionCueOption(npc,state,onlyId) {
   const api=state?.api, cinema=api?.cinematic;
   if (!cinema?.register || !cinema?.play || !cinema?.seen || !safe(state)) return [];
@@ -225,17 +244,26 @@ export function missionCueOption(npc,state,onlyId) {
     // Revalidate zone, state, normal foot access and seen flag after that close.
     queueMicrotask(()=>{
       if (!safe(state) || !availableMissionCues(npc,state).some(q=>q.id===cue.id) || cinema.seen(cue.id)) return;
-      const camera=cue.scenic?viewAt(api,npc):undefined;
-      const shots=cue.id===ARRIVALS_SCENE?arrivalShots(api,camera):undefined;
-      const briefing=cue.id===PATIENCE_BRIEFING?patienceViews(api):null;
-      const beats=cue.lines.map((line,i)=>({
-        ...line,
-        ...(briefing?(briefing[Math.min(i,briefing.length-1)]?{camera:briefing[Math.min(i,briefing.length-1)]}:{}):i===0&&camera?(shots?{shots}:{camera}):{}),
-        ...(i===1&&shots?{camera:shots[1].camera}:{}),
-        action:i+1===cue.lines.length?'Return to gameplay':'Continue',
-      }));
-      cinema.register({id:cue.id,zone:cue.zone,title:cue.title,intro:cue.id===ARRIVALS_SCENE?'The Convergence':cue.id===PATIENCE_BRIEFING?'Long Patience · Flight deck':'An earned story moment',beats});
-      cinema.play(cue.id);
+      playCue(cue, api, npc);
     });
   }}];
+}
+
+// Reviewing Act I scenes uses the original NPC and seen receipt. A replay
+// cannot expose a scene from another save, move the player or re-run a mission.
+export function liberationSceneReplayOptions(npc, state) {
+  const api = state?.api, cinema = api?.cinematic, flags = state?.flags;
+  if (!cinema?.register || !cinema?.play || !cinema?.seen) return [];
+  const nearby = () => {
+    const player = api.playerPos?.(), speaker = api.npcPos?.(npc);
+    return player && speaker && Math.hypot(player.x - speaker.x, player.y - speaker.y, player.z - speaker.z) <= 5;
+  };
+  const available = () => state.flags === flags && state.api?.cinematic === cinema && safe(state) && nearby()
+    ? availableMissionCues(npc, state).filter(cue => cue.allowReplay && cinema.seen(cue.id)).reverse()
+    : [];
+  return available().map(cue => ({ t: 'Replay: ' + cue.title, f: () => {
+    queueMicrotask(() => {
+      if (available().includes(cue)) playCue(cue, api, npc);
+    });
+  } }));
 }

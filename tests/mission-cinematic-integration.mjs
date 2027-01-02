@@ -5,9 +5,10 @@ import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?'':any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{document:any(),window:globalThis,addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})});
-const {THREE,V3}=await import('../js/core.js');
+const {THREE,V3,G}=await import('../js/core.js');
 const {createCampaignCinematics,allowedCinematicRail}=await import('../js/campaign-cinematics.js');
 const {missionCueOption,availableMissionCues}=await import('../js/mission-cues.js');
+const {createVeyraCampaign}=await import('../js/veyra-campaign.js');
 const {upgrade}=await import('../js/saves.js');
 const state={zone:'city',mode:'foot',story:15,credits:200,flags:{won:true,veyraCampaign:{started:1,ending:'charter'},arc:{valech:{contact:1,custody:'public'}}}};
 const camera=new THREE.PerspectiveCamera(45,1.6,.3,2000);camera.position.set(0,5,10);camera.lookAt(0,3,0);camera.updateMatrixWorld();
@@ -55,4 +56,57 @@ console.log('ok actual director plays and skips earned branch-specific cues, ret
   assert.ok(cinema.update(.1,1.6));shown.onCue(shown.script[1]);assert.ok(cinema.update(.1,.46));
   shown.onEnd('skipped');assert.equal(frozen,false);assert.equal(cinema.active,false);assert.equal(state.story,2);assert.equal(state.joined,true);assert.equal(state.credits,200);assert.deepEqual(state.flags,{...before,cinematicSeen:[id]});assert.equal(saved,n+1);
   assert.deepEqual(missionCueOption('varro',state,id),[]);const reload=upgrade({v:2,story:2,flags:state.flags},{kestrel:{}});assert.deepEqual(reload.flags.cinematicSeen,[id]);
+}
+
+{
+  const later = 'veyra.act1.04.relays', earlier = 'veyra.act1.02.patience';
+  Object.assign(state, { zone: 'space', mode: 'foot', story: 5, flags: {} });
+  let position = V3(), menu;
+  state.api = { cinematic: cinema, playerPos: () => position, npcPos: () => V3(1, 0, 0), busy: () => false };
+  for (const id of [later, earlier]) {
+    missionCueOption('varro', state, id)[0].f();
+    await Promise.resolve();
+    assert.equal(cinema.activeId, id);
+    shown.onEnd('completed');
+  }
+
+  const continued = upgrade({ v: 2, story: state.story, flags: state.flags, credits: 200 }, { kestrel: {} });
+  state.flags = continued.flags;
+  Object.assign(G, state);
+  const branch = createVeyraCampaign({ step() {}, choose: (title, sub, text, options) => { menu = options; } });
+  const openScenes = () => branch.options('varro').find(option => option.t === 'Review Liberation story scenes');
+  const before = structuredClone(state.flags), writes = saved;
+  assert.equal(branch.options('deke').some(option => option.t === 'Review Liberation story scenes'), false);
+  openScenes().f();
+  assert.deepEqual(menu.map(option => option.t), ['Replay: The ship that came back', 'Replay: After the signals', 'Leave']);
+  modal = true;
+  menu[1].f();
+  modal = false;
+  await Promise.resolve();
+  assert.equal(cinema.activeId, later, 'player selects an exact chapter scene');
+  shown.onEnd('skipped');
+  menu[0].f();
+  await Promise.resolve();
+  assert.equal(cinema.activeId, earlier);
+  shown.onEnd('completed');
+  assert.deepEqual(state.flags, before);
+  assert.equal(state.story, 5);
+  assert.equal(state.credits, 200);
+  assert.equal(saved, writes, 'replay does not write another presentation receipt');
+
+  position = V3(30, 0, 0);
+  menu[0].f();
+  await Promise.resolve();
+  assert.equal(cinema.activeId, null, 'walking away invalidates old replay choice');
+  assert.equal(openScenes(), undefined);
+  position = V3();
+  const stale = openScenes();
+  Object.assign(G, { flags: {} });
+  menu[1].f();
+  await Promise.resolve();
+  assert.equal(cinema.activeId, null, 'replacing the active slot invalidates old replay choice');
+  menu = undefined;
+  stale.f();
+  assert.equal(menu, undefined);
+  console.log('ok Liberation dialogue selects and replays earned scenes with no state or save mutation');
 }
