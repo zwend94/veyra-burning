@@ -51,6 +51,10 @@ This policy is synchronized with [CLAUDE.md](CLAUDE.md); neither file makes the 
 
 ## Documentation rules
 
+- Read only canonical documentation relevant to the task. Keep one authoritative location for each requirement and reference it instead of repeating it.
+- Update existing documents rather than creating redundant files; create a new document only when existing canonical documents cannot reasonably accommodate its content.
+- Archive superseded decisions and keep handoffs concise and actionable. Reference existing QA evidence instead of reproducing it repeatedly.
+- Subsequent explicit owner directives supersede conflicting earlier decisions. Identify superseded instructions so they cannot silently regain authority.
 - One authoritative source per subject, routed by the [documentation index](docs/DOCUMENTATION_INDEX.md). Update that document in place; do not create amendments, a second roadmap or session reports.
 - Historical records (superseded handoffs, reconciliations, per-PR evidence) go to `docs/archive/` or stay in Git history. Archives are evidence, not instructions.
 - A new authoritative document needs a justification in its PR body and an index entry in the same change.
