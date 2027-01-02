@@ -12,7 +12,8 @@ function inspect(root){const h=createHash('sha256');let tris=0,bytes=0,draws=0;r
 const a=inspect(before.detail),b=inspect(after.detail);assert.equal(a.draws,b.draws);assert.ok(b.tris>a.tris&&b.tris<=a.tris+3000);assert.deepEqual(oldBoxes,boxes,'same native collision and original walkable rooms');
 assert.deepEqual(inspect(before.far),inspect(after.far),'unchanged far silhouette and resource cost');
 for(const camera of [{x:364,z:226},{x:900,z:226},{x:1600,z:226}]){before.update(camera);after.update(camera);assert.equal(before.detail.visible,after.detail.visible);assert.equal(before.far.visible,after.far.visible);}
-const k=new Kit();dressReefPlanter(k,358,21,217,1919+358*17+217*7);const g=k.litGeo();g.computeBoundingBox();const bounds=g.boundingBox,p=g.attributes.position,c=g.attributes.color;
+const k=new Kit();dressReefPlanter(k,358,21,217,1919+358*17+217*7);for(const {p} of k.l)for(let i=0;i<p.length;i+=18){assert.deepEqual(Array.from(p.slice(i,i+9)),Array.from([p[i+9],p[i+10],p[i+11],p[i+15],p[i+16],p[i+17],p[i+12],p[i+13],p[i+14]]),'each original leaf triangle has the exact opposite winding for the existing FrontSide batch');}
+const g=k.litGeo();g.computeBoundingBox();const bounds=g.boundingBox,p=g.attributes.position,c=g.attributes.color;
 assert.ok(bounds.min.x>=358-1.55&&bounds.max.x<=358+1.55&&bounds.min.z>=216&&bounds.max.z<=218,'all actual foliage fits the original planter footprint');
 assert.ok(bounds.min.y>=21.59&&bounds.max.y<=22.79,'existing planter base and bounded blade height');assert.ok(g.attributes.position.count/3>84,'true leaf geometry instead of seven wedge boxes');
 const colors=new Set();for(let i=0;i<c.count;i++)colors.add([c.getX(i),c.getY(i),c.getZ(i)].join('|'));assert.ok(colors.size>5,'existing regional colour ramp represented');
