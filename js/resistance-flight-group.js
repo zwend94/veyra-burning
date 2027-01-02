@@ -31,3 +31,11 @@ const alive = ships => ships.filter(ship => ship?.alive).length;
 export function finchSortieStatus(convoy, wing) {
   return { haulers:alive(convoy), haulersTotal:convoy.length, escorts:alive(wing), escortsTotal:wing.length };
 }
+
+// removeEnts marks live actors removed before setting alive=false. Genuine
+// destruction never sets removed. A completely destroyed convoy still loses,
+// even if its escorts or enemies are retired before the next mission tick.
+export function finchSortieOutcome(convoy, wing, foes) {
+  if (convoy.every(ship => !ship.alive && !ship.removed)) return 'lost';
+  return [...convoy, ...wing, ...foes].some(ship => ship.removed) ? 'interrupted' : 'active';
+}
