@@ -213,7 +213,7 @@ function windpump(tier=0) {
   return k.w;
 }
 
-function cistern() {
+function cistern(tier=0) {
   const k=kit('kharuun-cistern','Kharuun metered cistern',149),{p,wall}=k;
   p.prism('y',p.ngon(0,0,2.9,12),0,.35,STONE_C);
   p.prism('y',p.ngon(0,0,2.45,12),.35,2.6,LIGHT,{caps:[false,false]});
@@ -228,6 +228,36 @@ function cistern() {
   p.box(-1.6,-.8,1,1.08,2.2,2.55,STONE);
   for(let i=0;i<3;i++)p.prism('y',p.ngon(-1.45+i*.25,2.4,.08,7),1.08,1.26,[SALT,RED,MINT][i]);
   wall(-1.6,1.6,3.0,3.5,0,1,.35,0);
+  if(tier){
+    // Banded and shaped service enclosure, inside the original surveyed
+    // cistern's cylinder/footing envelope. No new pipes or interaction logic.
+    for(const y of [.46,2.40]){
+      p.prism('y',p.ngon(0,0,2.53,12),y,y+.11,RUSTLESS,{bucket:METAL,caps:[false,false]});
+    }
+    for(let i=0;i<6;i++){
+      const a=(i+.5)*Math.PI/3,x=Math.cos(a)*2.39,z=Math.sin(a)*2.39;
+      p.prism('y',p.ngon(x,z,.10,6),.57,2.38,PLATE,{bucket:METAL});
+    }
+    // Recessed-looking meter bezel preserves the original glow faces, tap
+    // position and static display; no false live reading is introduced.
+    for(const x of [-.49,.49])p.box(x-.045,x+.045,1.27,1.84,2.62,2.67,RUSTLESS,{bucket:METAL,bevel:.02});
+    for(const y of [1.28,1.80])p.box(-.45,.45,y,y+.05,2.62,2.67,PLATE,{bucket:METAL,bevel:.02});
+    p.box(-1.56,-.84,.94,1.02,2.47,2.59,DARK,{bucket:METAL,bevel:.02});
+    p.prism('y',p.ngon(0,0,1.23,12),2.88,3.02,PLATE,{bucket:METAL,caps:[false,false]});
+  }
+  if(tier===2){
+    // Distinct high-tier cast-metal fastenings, roof access relief and
+    // weathered panel accents. All silhouette extremes remain the original.
+    for(let i=0;i<12;i++){
+      const a=(i+.5)*Math.PI/6,x=Math.cos(a)*2.47,z=Math.sin(a)*2.47;
+      for(const y of [.62,2.51])p.prism('y',p.ngon(x,z,.055,6),y,y+.065,DARK,{bucket:METAL,caps:[false,true]});
+    }
+    for(const x of [-.43,.43])for(const y of [1.32,1.77])
+      p.prism('z',p.ngon(x,y,.035,6),2.67,2.70,DARK,{bucket:METAL});
+    p.box(.79,1.06,.91,.98,2.36,2.57,PLATE,{bucket:METAL,bevel:.025});
+    p.box(.85,1.0,1.09,1.23,2.32,2.49,RED,{bucket:METAL,bevel:.02});
+    for(const x of [-.72,-.24,.24,.72])p.box(x-.075,x+.075,3.12,3.18,-.58,.58,DARK,{bucket:METAL,bevel:.018});
+  }
   return k.w;
 }
 
@@ -294,7 +324,7 @@ function glassOutcrop() {
   return k.w;
 }
 
-const out=(path,w)=>{if(!process.argv.includes('--arch-quality-only')||/ruin-arch-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());};
+const out=(path,w)=>{if((!process.argv.includes('--arch-quality-only')||/ruin-arch-(medium|high)\.glb$/.test(path))&&(!process.argv.includes('--cistern-quality-only')||/kharuun-cistern(?:-medium|-high)?\.glb$/.test(path)))writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());};
 out('environments/ruin-arch.glb',arch());
 for(const [tier,label] of [[1,'medium'],[2,'high']])out('environments/ruin-arch-'+label+'.glb',arch(tier));
 out('environments/ruin-wall.glb',ruinWall());
@@ -303,5 +333,6 @@ out('environments/ruin-stela.glb',stela());
 out('props/kharuun-windpump.glb',windpump());
 for(const [tier,label] of [[1,'medium'],[2,'high']])out('props/kharuun-windpump-'+label+'.glb',windpump(tier));
 out('props/kharuun-cistern.glb',cistern());
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('props/kharuun-cistern-'+label+'.glb',cistern(tier));
 out('environments/redscar-spire.glb',spire());
 out('environments/glass-outcrop.glb',glassOutcrop());
