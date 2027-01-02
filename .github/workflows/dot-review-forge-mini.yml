@@ -1,0 +1,63 @@
+name: Review only - Forge Mini local safety
+on:
+  push:
+    branches: [dot/review-forge-mini]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 64c2c594e1d88fbe0e2721648680d34f6d94eda8
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='%H %T'
+          for f in forge-mini/*.js forge-mini/*.mjs forge-mini/js/*.js forge-mini/skills/character-designer/*.js tests/forge-mini*.{mjs,cjs}; do [ ! -f "$f" ] || node --check "$f"; done
+          node tests/forge-mini.mjs
+          node tests/content-contracts.mjs
+          git diff --exit-code -- tests/baseline.json
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 64c2c594e1d88fbe0e2721648680d34f6d94eda8
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - run: |
+          git log -1 --format='%H %T'
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/forge-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/forge-mini/ >/dev/null && break; sleep .5; done
+          node tests/forge-mini-browser.cjs
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: forge-mini-preview
+          path: tests/shots/forge-mini-preview.png
+          retention-days: 7
+          if-no-files-found: ignore
