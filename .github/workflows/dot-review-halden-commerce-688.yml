@@ -18,19 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5354380e467ad3225a2ec713b043613e2ec18b97
+          ref: 17c705f5d004f33873f63c3b3f78ae54d18cbeff
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "5354380e467ad3225a2ec713b043613e2ec18b97"
-          test "$(git rev-parse HEAD^{tree})" = "47ff8665bee8b5a07a3e37cf00d5442c6cea865d"
+          test "$(git rev-parse HEAD)" = "17c705f5d004f33873f63c3b3f78ae54d18cbeff"
+          test "$(git rev-parse HEAD^{tree})" = "d045610dd49769de9d27c4fb414c68da45233925"
           test "$(git rev-parse HEAD:js/quests.js)" = "6f06df0425e5d4e5782c7d89f330190a565e861d"
           test "$(git rev-parse HEAD:js/quest-lines.js)" = "1051575cae53bfd4ebf7879ac1d37426dad8abb6"
           test "$(git rev-parse HEAD:tests/quest-feedback.mjs)" = "7e802465f61e917fbe1738fdbbb67d89d2cdb2d5"
-          test "$(git rev-parse HEAD:tests/quests.cjs)" = "952a366bd91492891ba8c72c659c54afc339587e"
+          test "$(git rev-parse HEAD:tests/quests.cjs)" = "512969cfb72dca9000f03d2e5e5f1c5f0b69d34a"
           node tests/quest-feedback.mjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
