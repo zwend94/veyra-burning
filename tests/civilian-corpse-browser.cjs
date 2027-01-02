@@ -17,9 +17,9 @@ require('./lib.cjs').run(async p=>{
  const state=()=>p.evaluate(async()=>{const G=VB.G,L=await import('/js/corpse-loot.js'),R=await import('/js/rpg.js'),b=L.corpseBodies().find(x=>x.entity===window.civ);return {alive:civ.alive,body:!!b,visible:!!b?.entity.group.parent,drops:b?.record.drops||[],pos:b?.handle?.pos.toArray(),credits:G.credits,xp:R.rpgState().xp,align:R.rpgState().align,traders:R.rpgState().standing.traders,heat:G.heat,inventory:R.packUsed(),cargo:{...G.cargo}};});
  const before=await state();await p.evaluate(()=>{window.oldRandom=Math.random;Math.random=()=>0;window.oldCivilHurt=VB.G.civHurt;window.collateral=[];VB.G.civHurt=(q,down)=>{window.collateral.push({name:q.name,down:!!down});return window.oldCivilHurt(q,down);};});
  try{for(let i=0;i<30&&(await state()).alive;i++){
-  await p.evaluate(t=>{const e=window.civ,P=VB.P;const c=VB.cam.position,dx=e.pos.x-c.x,dz=e.pos.z-c.z;P.camYaw=Math.atan2(-dx,-dz);P.camPitch=Math.atan2(e.pos.y-c.y,Math.hypot(dx,dz));if(!t)B.mouse(0,true);},touch);
+  await p.evaluate(t=>{const e=window.civ,P=VB.P;const c=VB.cam.position,dx=e.pos.x-c.x,dz=e.pos.z-c.z;P.camYaw=Math.atan2(-dx,-dz);P.camPitch=Math.atan2(e.pos.y-c.y,Math.hypot(dx,dz));},touch);
   if(touch){const box=await p.locator('#touch [data-act="fire"]').boundingBox();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});await p.sim(.22);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
-  else{await p.sim(.22);await p.evaluate(()=>{B.mouse(0,false);});}
+  else{await p.keyboard.down('ControlLeft');try{await p.sim(.22);}finally{await p.keyboard.up('ControlLeft');}}
   await p.sim(.25);
  }}finally{await p.evaluate(()=>{Math.random=window.oldRandom;delete window.oldRandom;VB.G.civHurt=window.oldCivilHurt;delete window.oldCivilHurt;});}
  const dead=await state();const collateral=await p.evaluate(()=>window.collateral);console.log('civil death witness',JSON.stringify({before,dead,collateral}));assert.deepEqual(collateral,[],'existing incidental civilian ray remains intact; fixture must isolate casualty');assert.ok(!dead.alive&&dead.body&&dead.visible);assert.deepEqual(dead.drops,[]);
