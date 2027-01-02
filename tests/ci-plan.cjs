@@ -12,6 +12,8 @@ assert.ok(!plan(['css/style.css']).browser.includes('live-functional-desktop'));
 assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
+for(const path of ['js/flight-power.js','js/flight-systems.js','js/input.js','css/cockpit.css','tests/flight-power.mjs','tests/flight-systems.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-flight-power')&&p.browser.includes('flight-systems-')&&p.browser.includes('primary-fire'),path+' retains real flight controls');}
+for(const path of ['js/main.js','js/player.js','js/saves.js','js/fx.js','js/targeting.js']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves conservative shared flight gates');assert.ok(p.browser.includes('flight-systems-')&&p.browser.includes('primary-fire'),path);}
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
 assert.ok(plan(['js/people.js']).browser.includes('marsh-character-'),'named cast changes retain Marsh actual acceptance');
 assert.ok(plan(['tests/marsh-character.cjs']).browser.includes('marsh-character-'),'Marsh test remains selected');

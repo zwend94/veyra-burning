@@ -36,7 +36,7 @@ A content module is JSON:
 - Kinds and allowed parents are in `CONTENT_KINDS`: era, campaign, act, chapter, mission; planet, orbit, station, site, district, building, floor, room; npc, wardrobe; faction, rank; ship, vehicle, weapon, item, merchant; encounter, dialogue, cinematic, event.
 - `requires` is the dependency graph (cycles and missing refs are errors). `parent` is placement. `order` is development or display order. Era `data.start/end` is chronology. `gate` is player progression. The three stay independent, so an era can be developed out of order and played without its predecessors.
 - `status` uses the expansion states (`concept` … `released`, `disabled`). Authors disable content with `status: "disabled"`; everything under it and everything that requires it is off too.
-- `binding` points a record at the engine code that runs it today, so ids stay stable while content moves from code to data.
+- `binding` records source evidence for stable content identity as code migrates to data. Base modules use their generator-defined source registrations; recovered literal-reference or generated-inventory-member evidence is historical source-observed membership, not proof of a current live declaration or activation. Pending entries are not registrations.
 
 `validateContent(modules)` returns `{ ok, errors }` with every problem as a readable string. `createContentRegistry(modules, ownerConfig)` throws on errors and otherwise answers `get`, `list(kind)`, `children(ref)` (owner order, then `order`, then declaration), `ancestors`, `dependents`, `enabled(ref)`, `access(ref, progress)` and `bindings()`.
 
@@ -78,6 +78,18 @@ Forge Mini's provisional definition maps onto this one field by field: `name`/`r
 
 Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in scene code, not in a table), Chandra's other towns (their tables hold coordinates without names), buildings and rooms, the Convergence's and the Long Lane's chapters, blade frames (generated from `BLADE_FORMS`), vehicles, ships beyond the two capitals, and merchants. Each is a new module with its own bindings, added one system at a time.
 
+## Recovered modules (`content/recovered/`)
+
+`node tools/content/import-recovered.mjs docs/data/liberation-recovery-distributed-2027-01-01.json` reads the distributed recovery inventory (from #705, source baseline `029cfc6`) and writes three modules. The inventory is an input, not a second registry: a row becomes a record only when its ref is new to `content/`, and only when its id is found in a source file (the listed file first, because inventory line numbers drift, then any `js/` file). The inventory's dispositions and destinations are kept as `data.proposed` and gate nothing.
+
+| Module | Records |
+|---|---|
+| recovered-people | 91 NPCs from the merged mission tables and relationship contacts not already in base-people |
+| recovered-jobs | all 157 registered job kinds as `mission:job-*`; 90 are built at run time from a prefix (`'vc_' + id`, `'ug' + n`) and are bound to that prefix with `data.generated`; the five side quests carry `data.sameAs` pointing at their base-quests record |
+| recovered-merchants | 99 shops, each a shop identity with its keeper label as text |
+
+79 inventory rows were already in `content/` and were skipped. 17 could not be bound to any source file, because their ids are built at run time from templates. They are recorded as explicit pending coverage in each module's `pending` list, never as records: `npc:chandra-berit`, `npc:chandra-nela`, `npc:chandra-hestia`, `npc:chandra-mirabel` and `npc:chandra-teodor` (Sevenbridge residents); the six `s_zenith_market_*` counters; and `aureate-terrace-supply`, `highwater-court-supply`, `open-water-station-supply`, `chart-assembly-supply`, `silent-basin-stores` and `drowned-archive-stores`. Ids keep the source id's words, with `_` turned into `-` to fit the ref rule, and the original id stays in `binding.key`. Where a new NPC has the same name as an existing one, both ids are kept and linked with `data.sameAs`; nothing is renamed to force uniqueness. The importer is rerun by hand when the inventory changes; the content test checks every recovered record's binding, `sameAs`, prefix and that no two NPCs share a name.
+
 ## Owner panel
 
 `tools/content/owner-panel.html`, opened from a local server (`python3 -m http.server`, then `/tools/content/owner-panel.html`). It refuses to run from any other host. It lists each era with a lock switch, each campaign with an on/off switch, and each campaign's acts and chapters with Up and Down. It checks the config as you go, saves it in the browser and exports `owner-content-config.json`. The game does not read that file yet.
@@ -98,4 +110,5 @@ Not yet inventoried: people of Kharuun, Elyndra and Habes (they are placed in sc
 
 - Runtime wiring: an adapter from registry refs to the World Access targets in `js/access.js` (after #703 lands), then reading the owner config in `missions.js`, travel and the chart.
 - The rest of the owner control panel (section 9 of the architecture brief).
+- Binding the 17 template-built people and counters once their templates have stable ids.
 - Character adaptation register: the Liberation campaign records each existing NPC's story role and inspiration in development documents, starting from `content/base/base-people.json`.

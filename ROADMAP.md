@@ -16,6 +16,8 @@ The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls
 
 **Current opening directive (January 1):** Develop the modular **Liberation of Veyra** campaign first, with original Rogue/Wraith Squadron-inspired content; preserve The Convergence for later *The Last of the Jedi*-inspired development. New/existing saves default to Open World; progression gates are optional design work, not mandatory release locks. Historical #254 first-offer evidence remains valid for its original implementation, not the future ordering.
 
+**Small-craft flight power (#714, candidate):** existing flown craft gains balanced pips, directional screens, flares/warning and fitted lead without new engine or historical/capital power. Matched current native/actual desktop/touch and full unchanged budget evidence [QA](QA_REPORT.md#small-craft-flight-power-and-directional-screens-714--2027-01-02); mandatory current/physical hardware remain.
+
 **Stage 3 registered planetary remote arrivals (#717, candidate):** five developer controls derive from actual active worlds; same predicate in chart, small craft and owned capital travel, fail-closed arrival and preserved local docking/recovery/departure. Default Open World and unlocked Campaign remain; no dormant activation. Native and ordinary staged actual both-profile routes passed. [QA](QA_REPORT.md#world-access-registered-planetary-remote-arrivals--2027-01-02-717); current mandatory and physical verification separate.
 
 **Stage 3 first World Access consumer (#703):** Settings provides persistent default Open World, optional Campaign Progression and Developer Override. Anchorage–Zenith Spindle is the first bounded migration, with consistent map/Codex status and safe return; physical, ownership, story-internal and other technical constraints are retained. No dormant world activation or universal migration claim. [Scoped QA](QA_REPORT.md#world-access-first-spindle-consumer--2027-01-02-703); exact combined validation remains the release gate.
@@ -38,6 +40,8 @@ At that checkpoint: Zenith #149 implemented/tested deterministically, browser/bu
 - Synchronized engineering coordination, model selection, resource reuse, worker ownership, historical recovery and risk-based validation. Existing browser/Inspector tools and CI remain authoritative.
 - Project plugin routing prioritizes registered free assets, Blender/intake and native tooling; historical discovery is evidence, not a guarantee of live availability.
 - Basic Speed Insights stays opt-in and disabled unless the actual project tier, generated script path, duplicate instrumentation and billing are separately verified. No automatic activation or paid instrumentation is authorized.
+
+**Dormant recovered content inventory (#718, candidate):** 347 additional historically source-observed records,622 total with17 pending, exact source identity/reference evidence and nonwriting deterministic check. Uses existing #706 registry and #705 source inventory, no new live imports/activation. [QA](QA_REPORT.md#dormant-recovered-content-inventory-718--2027-01-02); current required gate remains.
 
 **Dormant modular content contracts (#706/#711, candidate):** a single recovered stack with 275 current source-bound records, local owner-only authoring and strict path validation, compatible with existing World Access authority. No live activation or boot/save changes. [Architecture](docs/MODULAR_CONTENT_ARCHITECTURE.md); exact native gate and remaining inventory migration open.
 

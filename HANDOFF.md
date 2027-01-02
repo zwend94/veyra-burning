@@ -55,6 +55,10 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Dormant recovered content inventory (#718)
+
+The existing #705 source-only inventory feeds the same #706 registry, not a second registry: 347 recovered records (91 people,157 jobs,99 merchants) within622 total; every exact original sourceId retained, 17 unbound templates pending. Literal reference and generated historical canonical membership are explicit evidence classes, not live declaration or activation. Nonwriting --check and forged prefix rejection, native 50-world/Format2/isolation passed; current mandatory gate separate. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
+
 ## Dormant modular content contracts (#706/#711)
 
 The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
@@ -358,6 +362,10 @@ Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight S
 The following exact previous snapshots are retained as historical evidence, not current assignment, policy, queue or deployment.
 
 # Current verified takeover handoff — 2026-12-29
+
+## Existing small-craft flight power and screens (#714)
+
+Original #714 recovery: six neutral power pips, fore/aft/even directional screen, four flares and warning, actual fitted gun lead, crash direction, single native tap and optional normalized Format2 flag. Existing flight/primary/save/access, historical and capital scope unchanged. Corrected matched original Dustrunner async fixture passes both baseline/candidate; real actual both-profile power/collision/Continue and unchanged budget pass. [QA](QA_REPORT.md#small-craft-flight-power-and-directional-screens-714--2027-01-02); current mandatory and physical hardware separate.
 
 ## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
 

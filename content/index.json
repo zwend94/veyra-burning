@@ -9,6 +9,9 @@
   "base/base-people.json",
   "base/base-people-2.json",
   "base/base-items.json",
-  "base/base-quests.json"
+  "base/base-quests.json",
+  "recovered/recovered-people.json",
+  "recovered/recovered-jobs.json",
+  "recovered/recovered-merchants.json"
  ]
 }
