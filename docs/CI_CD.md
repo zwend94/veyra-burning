@@ -161,3 +161,7 @@ count and spend. If provider activation/path/tier/budget is uncertain, leave
 disabled. No paid add-on, analytics event or provider setting changed here.
 `node tests/speed-insights.cjs` exercises exact config, privacy and fail-open
 behavior offline; it is not live telemetry receipt evidence.
+
+# January 1 engineering consolidation note (#699)
+
+Do not infer Basic/free activation from a valid production SHA or a known same-origin script path. The proposed automatic production enablement is retained only in the historical PR commit; current fail-closed configuration and its complete tests remain unchanged. Review and merge independently releasable documentation without changing provider settings, billing or deployment authorization.

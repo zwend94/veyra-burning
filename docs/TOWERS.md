@@ -2,7 +2,7 @@
 
 The merged Legation Spires are the **Standing Spire** (Office of Civic Standing, street door west) and the **Vigil Spire** (Directorate of Vigil, street door east, roof landing). A skybridge floor joins them. PR #590 remains the narrative operation owner; the shared tower runtime is reusable by ordinary district buildings.
 
-The draft `feature/connected-worlds-anchorage-tower` converts the existing Anchorage Control Tower shell into a four-floor public vertical district. It binds the tower to the existing compact district mass rather than creating a second shell. Its desktop/touch fixture is an owner-pretest item and is not registered in CI while the service-floor to lift route remains under review.
+The draft `feature/connected-worlds-anchorage-tower` converts the existing Anchorage Control Tower shell into a four-floor public vertical district. It binds the tower to the existing compact district mass rather than creating a second shell. Its desktop/touch fixture is an owner-pretest item and is not registered in CI while the service-floor, lounge, rooftop and resource acceptance remains under review.
 
 ## Modules
 
@@ -38,7 +38,7 @@ The existing compact Anchorage terminal at `(-1120, 30, -1207.2)` and its 7×7×
 - **Exchange:** the existing Berth Seven Chandlery merchant and live contract board.
 - **Flight Services:** connected-world chart, freight contracts and control NPC.
 - **Aviation Lounge:** seating, existing table activity and lift to the observation terrace.
-- **Roof:** the registered terrace call hook can bring the captain's small spacecraft to the existing crown; its exact owner-input route remains the pretest gate.
+- **Roof:** the existing 14 m collision crown supports an eligible small craft after shared ordinary landing/support checks, actual hull footprint and live obstruction validation. Original antenna and dome fittings move only to opposite rim corners with local colliders; the lift and safe call station are distinct. Its exact owner-input landing and boarding route remains the pretest gate.
 
 Only one floor mounts at a time. Saving upstairs records the stable `anchorage` district and reload resumes on the original deck, preserving Format-2 state and ordinary merchant transactions. No new save table, asset, economy identity, district coordinate or transport graph is introduced.
 

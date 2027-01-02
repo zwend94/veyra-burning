@@ -47,7 +47,7 @@ const DISTRICT_TOWER_BINDINGS = Object.freeze([
     color: '#ffa53d', h: 41.6, lobby: 'anchorage-control-lobby',
     floors: Object.freeze(['anchorage-control-lobby', 'anchorage-control-exchange', 'anchorage-control-operations', 'anchorage-control-lounge']),
     door: Object.freeze({ side: 's' }),
-    roof: Object.freeze({ name: 'Aviation terrace', height: 41.6, entry: Object.freeze({ x: 3.5, z: 4 }), craft: Object.freeze({ x: 0, z: -1 }) }),
+    roof: Object.freeze({ name: 'Aviation terrace', height: 41.6, entry: Object.freeze({ x: 3.5, z: 4 }), craft: Object.freeze({ x: 0, z: -1 }), call: Object.freeze({ x: -5.5, z: 5.5 }) }),
   }),
 ]);
 

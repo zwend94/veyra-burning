@@ -47,6 +47,17 @@ Only the lead edits shared files:
 
 Any other module, or a new one, can be assigned to one implementing agent at a time. An agent that needs a shared change returns it as a proposed edit. Only the lead reconciles interfaces between modules, merges and deploys. `main` is never touched without the user's approval (`CLAUDE.md`, "Publishing").
 
+## Model selection and parallel execution
+
+- Start with the smallest role model that can meet the scoped acceptance; the role table below is a selection guide, not a requirement to spawn. Direct work is preferred for a bounded read, edit or test.
+- Reserve Opus/high-reasoning escalation for save/protected-state decisions, interfaces spanning three or more modules, or defects that survived distinct fix attempts.
+- Do not pass model overrides to workers; use the model resolved for their role. Rebrief a worker after it leaves scope or fails twice rather than continuing the same trace.
+- Parallelize only independent files and questions. Keep one implementation owner per module, one lead for shared integration, and no nested delegation.
+- Run browser suites in GitHub Actions for routine regression. Locally run only a targeted fixture for debugging or uncovered CI. Do not duplicate CI, compete for browser slots or poll during a run.
+- Use existing browser devtools/Inspector-style console, network and layout inspection for a specific rendering or interaction defect. Do not add a second Inspector or analytics pipeline.
+- Apply the synchronized permanent policy: optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency, without relaxing acceptance. Reuse handoff evidence and valid exact-tree test results instead of replaying unrelated campaigns.
+- Preserve session and historical context: start from live `HEAD`, the active handoff and PR, reconcile `git`/QA over any stale session record, and move lasting facts into the authoritative document. Archives explain history; they do not override current source or gates.
+
 ## Integration
 
 1. Commit what the agent depends on first: a worktree starts from the lead's `HEAD` and has no uncommitted changes.
@@ -75,8 +86,22 @@ The standalone runner works without an agent or CI. A JSON run prints one summar
 
 ## Development efficiency
 
+### Permanent synchronized non-blocking CI policy
+
+This policy is permanent and applies equally to every AI agent, coordinator, automation, provider and model. There is no provider- or model-specific exception.
+
+- Never remain idle, sleep or repeatedly poll while CI or other required checks are running.
+- Continue independent, authorized, productive work while checks run.
+- Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
+- Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
+- Resolve documentation-only conflicts before runtime conflicts.
+- Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
+- Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
+- End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
+- Optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency.
+
 - Read the files needed for the current change. Start from the handoff and QA evidence and reuse completed investigations.
-- Schedule mechanical checks as bounded commands and wait for completion; do not continuously poll long-running tests. Read the summary first and open only the artifacts that explain a specific failure. Separate infrastructure limits from gameplay defects. After two attempts on an unrelated failure, record it and defer it. Never suppress failures or weaken assertions to obtain a pass. Keep all failure classifications intact.
+- Schedule mechanical checks as bounded commands, then continue independent authorized productive work rather than waiting idle or polling repeatedly. Follow the permanent policy above. Read the summary first and open only the artifacts that explain a specific failure. Separate infrastructure limits from gameplay defects. After two attempts on an unrelated failure, record it and defer it. Never suppress failures or weaken assertions to obtain a pass. Keep all failure classifications intact.
 - Work directly unless independent review or parallel ownership is needed. Reserve high reasoning effort for difficult architectural decisions and keep status and documentation concise.
 - Plan roughly 80% implementation, 10% targeted verification, and 10% planning/integration/documentation; these are planning targets, never hard acceptance limits. Prioritize player-visible work in roadmap order, including extensible planetary content, connected districts and ground transportation.
 

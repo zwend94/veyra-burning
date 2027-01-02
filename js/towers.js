@@ -133,8 +133,8 @@ function knock(towerId) {
 }
 function callRoofCraft(towerId) {
   const t = TOWERS.get(towerId), at = t.roof?.craft;
-  if (!at || !G.api.flyIn(t.x + (at.x || 0), roofY(t), t.z + (at.z || 0)))
-    ui.toast('No small craft is available to call to this terrace.', 'bad');
+  if (!at || !G.api.callPublicCraftAt?.(t.x + (at.x || 0), roofY(t), t.z + (at.z || 0)))
+    ui.toast('No eligible small craft can land here. Keep the pad and its approach clear.', 'bad');
 }
 // what jobs reach through tower-scenes.js
 Object.assign(engine, { floorRoom, goFloor, openGate });
@@ -145,10 +145,11 @@ export function initTowers() {
     handle(V3(d.front.x, d.front.y, d.front.z), 2.8, `Go into ${t.name}`, () => knock(t.id));
     if (t.roof) {
       const p = roofSpot(t.id);
-      handle(V3(p.x, p.y, p.z), 2.6, 'Take the roof lift down', () => openLift(t.id, 'roof'));
+      const down=t.roof.entry?p:{x:t.x+6,y:p.y,z:t.z+13};
+      handle(V3(down.x, down.y, down.z), 2.6, 'Take the roof lift down', () => openLift(t.id, 'roof'));
       if (t.roof.craft) {
-        const at = t.roof.craft;
-        handle(V3(t.x + (at.x || 0), p.y, t.z + (at.z || 0)), 6, 'Call your spacecraft to the terrace', () => callRoofCraft(t.id));
+        const at = t.roof.call || t.roof.craft;
+        handle(V3(t.x + (at.x || 0), p.y, t.z + (at.z || 0)), 1.8, 'Call your spacecraft to the terrace', () => callRoofCraft(t.id));
       }
     }
   }

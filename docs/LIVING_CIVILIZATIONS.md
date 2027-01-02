@@ -4,6 +4,12 @@ The 2026-12-29 owner directive extends this native civilian foundation through [
 
 Owner directive, 2026-12-27. This supersedes numerical expansion targets. Creative development should deepen existing settlements, occupations, services, relationships and quests. Original canon/revelation boundaries, Format-2 persistence, performance ceilings and current campaign stages remain unchanged. Read [Living RPG](LIVING_RPG.md), [canon](lore/CANON.md), [roadmap](../ROADMAP.md) and [coordination](DEVELOPMENT_COORDINATION.md). Engineering Director owns independent verification, integration and release.
 
+## Phase A5 — Halden arrival service
+
+The focused integration candidate at `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b` reuses the Phase A crowd scheduler and animation systems rather than adding a simulation framework. Three fixed crowd stations maintain Odessa's working bay; a porter handles freight, a mechanic opens the existing repair services, and a warden patrols the landing edge and reacts to heat and post-liberation state. Stall keepers restock and turn to serve. Scheduled berth craft, passengers and freight use shared traffic geometry and bounded instanced figures, with pedestrian interactions on clear curbs rather than the craft centres.
+
+Halden's docked air taxi offers the approved Anchorage, Glass Market, Collegium and Canopy district arrivals. It spends the fare through `commerce.js`, places the player through the existing foot controller, updates `G.last`/`G.lastZone`, and saves without adding state. Active jobs, pursuit, prologues and frozen crossings refuse passenger departure. The Concord Line keeps its physical loop but now supports stop selection and automatic alighting through the same ride state. Curb access, clear entrances, fixed worker count, timed berth release and collision tests bound accumulation and mission interference.
+
 ## Content audit / scope
 
 Reference baseline: main `23aa56baa7499155002e06af286936f7e7f31fb2`, checked remote. Existing flagship #122 (head `732fd01`) and planetary parity #114 (head `d5242b6`) are independent creative work. This branch must not replace their district geometry, offworld local campaign/crowd content, asset or quest assignments.

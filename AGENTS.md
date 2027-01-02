@@ -1,4 +1,7 @@
 # AGENTS.md
+## Owner Policy — January 1, 2027
+
+All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
 
 Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short current rules). Fetch actual main and the task's existing PR; never infer release status from an old document.
 
@@ -10,15 +13,40 @@ For current owner assignments and cross-platform handoff, read [coordination reg
 
 Use the authoritative [risk-based testing and release policy](docs/BROWSER_VERIFICATION.md#authoritative-risk-based-testing-and-release-policy); follow affected dependencies and reuse valid evidence rather than replaying unrelated gameplay. Push recoverable verified work to its dedicated branch. Merge/deploy only with owner authorization and passing applicable gates. Never weaken tests/budgets or claim unperformed verification.
 
-
 Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) on every assignment. At 95% consumption stop initiating new work; if telemetry is unavailable checkpoint meaningful work every 15 minutes.
+
+## Permanent synchronized non-blocking CI policy
+
+This policy is permanent and applies equally to every AI agent, coordinator, automation, provider and model. There is no provider- or model-specific exception.
+
+- Never remain idle, sleep or repeatedly poll while CI or other required checks are running.
+- Continue independent, authorized, productive work while checks run.
+- Recheck CI no more frequently than every 15 minutes; use asynchronous status checks or an event notification when available.
+- Immediately escalate workflows requiring owner intervention, with exact approval links for the relevant PR, workflow run or approval page and a clear description of the required owner action.
+- Resolve documentation-only conflicts before runtime conflicts.
+- Integrate eligible PRs sequentially, and only after every applicable mandatory check passes.
+- Never bypass or weaken acceptance gates, tests, budgets or evidence requirements.
+- End the session when no authorized productive work remains; preserve and hand off recoverable work rather than waiting idle.
+- Optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency.
+
+## Shared engineering coordination policy
+
+This policy is synchronized with [CLAUDE.md](CLAUDE.md); neither file makes the other subordinate. [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) is the operating procedure for ownership, worker limits and integration.
+
+- **Model selection:** use the smallest model that can verify the current scope; reserve high-reasoning or escalation review for architectural defects, save-format decisions or conflicting evidence. The lead owns reconciliation and shared-file edits. Do not pass model overrides or duplicate a delegated investigation.
+- **Credit efficiency:** prefer direct work for bounded reads and edits; reuse handoff, source and valid QA evidence; run only the smallest affected test scope; do not launch paid metered jobs or infrastructure without explicit owner authorization.
+- **Worker ownership:** give each worker separate files and acceptance criteria, prohibit shared-file edits, and let only the lead merge work and integrate interfaces. Worktrees start from the lead `HEAD`; recoverable work is committed and pushed.
+- **Parallel execution:** parallelize only independent, non-overlapping work. Do not run competing browser suites or duplicate CI; routine browser regression stays in GitHub Actions. Continue authorized productive work while checks run.
+- **Historical recovery:** start with live `HEAD`, the handoff and the active PR; use session recovery and Git history for missing context; treat archives as evidence, not current instructions. Before retrying, establish what changed and which result is valid.
+- **CI handling:** inspect running checks no more than every 15 minutes, continue independent work, preserve every failure classification and retry/failure distinction, and escalate exact owner-action links for approval-only gates.
+- **Integration:** merge eligible changes sequentially only after applicable mandatory checks pass, then run the risk-based targeted regressions, reconcile documentation and QA, and update the handoff. Main and production merges/deployments require owner authorization.
 
 ## Verification and integration
 
 - Delegate routine browser regression testing to GitHub Actions. Do not duplicate CI browser suites locally.
 - Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
-- Inspect CI results asynchronously, and investigate failures before integration.
-- Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
+- Inspect CI results asynchronously under the permanent policy above, and investigate failures before integration.
+- Do not bypass or weaken acceptance gates; escalate owner intervention with exact links instead.
 - Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
 
 ## Documentation rules
@@ -89,8 +117,8 @@ A PR that bypasses a suitable free resource without this justification does not 
 The [mandatory plugin-first workflow](#mandatory-plugin-first-workflow) is the level 3 routing inside this policy and does not override it. Where the two appear to conflict:
 
 - Reuse (level 1) comes before any generation, and assessment of a free route comes before original authoring.
-- Assessing fal or Magnific is permitted. A metered generation job from either is level 6 and needs owner authorization. Magnific's free allowance is level 3 and must be recorded as such.
-- A blocked or unsuitable provider is recorded with its error, and the work moves to the next level with the justification above. An approval is requested only when the alternative materially changes the requested result.
+- Assessing free or paid providers through read-only catalog/pricing discovery is permitted. Metered generation and paid resources remain level 6 and require explicit owner authorization; verify and record any actual usable free allowance before invoking it.
+- A blocked or unsuitable provider is recorded with its result or error, and the work moves to the next level with the justification above. An approval is requested only when the alternative materially changes the requested result.
 
 ### Delegation and sessions
 
@@ -102,8 +130,8 @@ Applies to every future session, resumed session, coordinator, automation and de
 
 | Task | Required first route |
 |---|---|
-| New or improved high-quality game art, textures, characters, props, environments, animation or 3D | Follow the [free-resource-first policy](#free-resource-first-development-policy): reuse registered assets and registries, then free sources and free tools. Assess fal and Magnific for suitable generation/editing (catalog and pricing reads are not spend); submit a metered job only with owner authorization. Follow provider skills, original-IP/provenance rules and existing native integration gates. |
-| Interface, screen, component, layout or interaction design | Figma for design/context/prototyping and implementation guidance; retain the existing game UI architecture. |
+| New or improved high-quality game art, textures, characters, props, environments, animation or 3D | Follow the [free-resource-first policy](#free-resource-first-development-policy): reuse registered assets and registries, then free sources and free tools; use existing Blender, intake and native pipelines before original authoring. Follow original-IP/provenance rules and existing native integration gates. |
+| Interface, screen, component, layout or interaction design | Reuse the existing game UI architecture and browser/QA tooling; inspect code and native captures before changing a component. |
 | Error, crash, performance incident or production diagnostic | Sentry for relevant issues, traces, logs and releases, alongside local reproduction. |
 | Production status or release verification | Vercel for exact deployment, READY status, source SHA, alias and relevant logs; keep source validation separate from deployed verification. |
 | Repository, branch, PR, checks or integration | GitHub plugin for supported remote operations; local Git for checkout/diff/commit and HTTPS transport where needed. Preserve ownership and coordinator integration. |

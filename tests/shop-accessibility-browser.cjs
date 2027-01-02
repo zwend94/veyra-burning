@@ -75,4 +75,47 @@ require('./lib.cjs').run(async p=>{
   p.ok(ms.qty===mb.qty&&ms.cr>mq.cr&&ms.left===mq.left,'exact market food SKU sale');
   await key('close');await p.sim(.2);await walk(market.door);
 
+  // Halden service-labelled market counters: Pell Freight (2_1), Night Bunks
+  // (2_4) and Keys Cut (10_3) each expose their advertised service alongside
+  // Browse wares and persist through Format-2 Continue.
+  const use=async()=>{if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(250);};
+  const sayOpt=async text=>{for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("'+text+'")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}};
+  const spawnCounter=async id=>p.evaluate(async id=>{
+    VB.spawnAt('halden');const r=H.hallShopCoverage().find(row=>row.id===id),{placePlayer}=await import('/js/player.js');
+    if(!r)throw Error('No handle for '+id);placePlayer(r.door.x,r.door.y,r.door.z,0);
+    return {id,front:{x:r.front.x,y:r.front.y,z:r.front.z},door:{x:r.door.x,y:r.door.y,z:r.door.z}};
+  },id);
+
+  // Pell Freight counter (s_market_halden_2_1)
+  const pf=await spawnCounter('s_market_halden_2_1');await p.sim(.3);await walk(pf.front);
+  await use();await sayOpt('Courier dispatch');
+  p.ok(await p.locator('.talk .opts button:has-text("Courier dispatch")').isVisible(),'Halden Pell Freight counter offers Courier dispatch');
+  await press('.talk .opts button:has-text("Courier dispatch")');await sayOpt('Take the job');
+  const pfSay=await p.locator('.talk .say').innerText(),pfQuote=+pfSay.match(/It pays (\d+)\./)?.[1];
+  await press('.talk .opts button:has-text("Take the job")');
+  p.ok(await p.evaluate(q=>VB.missions.jobState()?.kind==='courier'&&VB.missions.jobState()?.reward===q,pfQuote),'Halden Pell Freight counter accepts real courier quote');
+  await walk(pf.door);
+
+  // Night Bunks counter (s_market_halden_2_4)
+  const nb=await spawnCounter('s_market_halden_2_4');await p.sim(.3);await walk(nb.front);
+  const nbBefore=await p.evaluate(()=>{VB.P.hp=25;VB.P.focus=4;VB.P.charges=0;return {cr:VB.G.credits};});
+  await use();await sayOpt('Book Night Bunks rest');
+  p.ok(await p.locator('.talk .opts button:has-text("Book Night Bunks rest")').isVisible(),'Halden Night Bunks counter offers paid rest');
+  await press('.talk .opts button:has-text("Book Night Bunks rest")');await sayOpt('Rest until morning');
+  await press('.talk .opts button:has-text("Rest until morning")');await p.waitForTimeout(1250);
+  p.ok(await p.evaluate(b=>VB.G.credits===b.cr-45&&VB.P.hp===VB.P.maxHp&&VB.P.focus===VB.P.focusMax,nbBefore),'Halden Night Bunks counter debits 45 cr and restores resources');
+  await walk(nb.door);
+
+  // Keys Cut counter (s_market_halden_10_3)
+  const kc=await spawnCounter('s_market_halden_10_3');await p.sim(.3);await walk(kc.front);
+  const kcBefore=await p.evaluate(()=>({cr:VB.G.credits,loot:R.stat('lootMul',1)}));
+  await use();await sayOpt('Key-cutting service');
+  p.ok(await p.locator('.talk .opts button:has-text("Key-cutting service")').isVisible(),'Halden Keys Cut counter offers Key-cutting service');
+  await press('.talk .opts button:has-text("Key-cutting service")');await sayOpt('Cut spare Halden passkey');
+  await press('.talk .opts button:has-text("Cut spare Halden passkey")');await p.waitForTimeout(250);
+  p.ok(await p.evaluate(k=>VB.G.credits===k.cr-65&&Math.abs(R.stat('lootMul',1)-(k.loot+.1))<1e-6&&VB.G.flags.haldenServices?.spareKey===1,kcBefore),'Halden Keys Cut counter cuts spare passkey and boosts lootMul');
+  await walk(kc.door);
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(k=>VB.G.credits===k.cr-65&&Math.abs(R.stat('lootMul',1)-(k.loot+.1))<1e-6&&VB.G.flags.haldenServices?.spareKey===1&&VB.G.last==='halden',kcBefore),'Continue preserves Halden service-counter states and recovery');
+
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

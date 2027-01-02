@@ -1,176 +1,108 @@
-// The Anchorage Control Tower as ordinary desktop/touch play: real street
-// approach, lift selection, commerce/services/activity, collision, save recovery
-// and a small spacecraft on the existing roof.
-const path = require('path');
-const phone = process.argv[2] === 'phone';
-
-require('./lib.cjs').run(async p => {
-  if (phone) await p.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
-  await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
-  const helpers = async () => {
-    const { G, P } = VB, pilot = await PILOT, T = await import('/js/towers.js');
-    const wait = ms => new Promise(r => setTimeout(r, ms));
-    const run = s => { for (let i = 0; i < s * 30; i++) VB.step(1 / 30); };
-    const prompt = () => B.prompt().replace(/\s+/g, ' ').trim();
-    const state = () => ({
-      floor: T.currentFloor(), pos: P.pos.toArray(), mode: G.mode, credits: G.credits,
-      floors: G.places.filter(q => q.towerFloor).length,
-      calls: VB.renderer.info.render.calls, triangles: VB.renderer.info.render.triangles,
-    });
-    async function use(re, where, max = 150) {
-      const target = () => typeof where === 'function' ? where() : where;
-      if (!await pilot.walk(target, () => re.test(prompt()), max)) {
-        const at = target(), rm = T.floorRoom(), handles = G.handles.filter(h => /lift/i.test(h.label)).map(h => ({ label: h.label, pos: h.pos.toArray() }));
-        throw new Error(`could not reach ${re}: ${JSON.stringify({ ...state(), target: at && [at.x, at.y, at.z], distance: at ? Math.hypot(P.pos.x-at.x, P.pos.z-at.z) : null, liftHandles: handles, component: rm?.links.map(a => a.length) })}`);
-      }
-      B.key('KeyW', false); B.key('ShiftLeft', false); B.tap('KeyE'); run(.1); await wait(300); run(.2);
-    }
-    async function choose(re) {
-      for (let i = 0; i < 50; i++) {
-        const next = [...document.querySelectorAll('.talk .next')].find(b => b.offsetParent && !b.disabled);
-        if (next) { next.click(); await wait(180); run(.05); continue; }
-        const opts = [...document.querySelectorAll('.talk button')].filter(b => b.offsetParent && !b.disabled);
-        const found = opts.find(b => re.test(b.innerText));
-        if (found) { found.click(); await wait(350); run(.2); return; }
-        if (!VB.ui.isOpen()) break;
-        await wait(120); run(.05);
-      }
-      throw new Error(`choice not offered: ${re}`);
-    }
-    async function close() {
-      for (let i = 0; i < 12 && VB.ui.isOpen(); i++) {
-        const b = [...document.querySelectorAll('[data-k="close"] button, button[data-k="close"], button')].find(q => q.offsetParent && /^Close$/.test(q.innerText.trim()));
-        if (b) b.click(); else B.tap('Escape');
-        await wait(200); run(.1);
-      }
-      if (VB.ui.isOpen()) throw new Error('could not close ordinary service panel');
-    }
-    async function refocusGame() {
-      const view = document.querySelector('#view');
-      if (view && document.pointerLockElement !== view) {
-        try { await view.requestPointerLock?.(); } catch {}
-      }
-    }
-    async function lift(re) {
-      const rm = T.floorRoom(), use = rm?.uses.find(u => /lift/i.test(typeof u.label === 'function' ? u.label() : u.label));
-      if (!use) throw new Error('floor lift missing');
-      let reached = false, forward = true, distance = Math.hypot(P.pos.x - use.pos.x, P.pos.z - use.pos.z);
-      for (let i = 0; i < 100; i++) {
-        if (/Call the lift/.test(prompt())) { reached = true; break; }
-        B.face(use.pos.x, use.pos.y + .4, use.pos.z, .5);
-        B.key('KeyW', forward); B.key('KeyS', !forward); run(.1);
-        const next = Math.hypot(P.pos.x - use.pos.x, P.pos.z - use.pos.z);
-        if (next > distance + .04) forward = !forward;
-        distance = next;
-      }
-      B.key('KeyW', false); B.key('KeyS', false);
-      if (!reached) await H.use(/Call the lift/, () => use.pos);
-      B.tap('KeyE'); run(.1); await wait(350); run(.2);
-      await choose(re); await wait(900); run(.6);
-    }
-    window.H = { G, P, T, pilot, wait, run, prompt, state, use, choose, close, refocusGame, lift };
+// Ordinary Anchorage tower desktop/touch route with real modal choices and
+// supported roof call. Only initial district and campaign checkpoint are staged.
+const path=require('node:path'),phone=process.argv.includes('phone');
+require('./lib.cjs').run(async p=>{
+  const run=s=>p.sim(s,1/30),wait=ms=>p.waitForTimeout(ms);
+  const press=async locator=>{await(phone?locator.tap({timeout:10000}):locator.click({timeout:10000}));await wait(180);await run(.15);};
+  const install=async(reload=false)=>{
+    if(reload){await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});}
+    if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+    await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+    await p.evaluate(async()=>{window.T=await import('/js/towers.js');window.TP=await import('/js/tower-plan.js');});
   };
-  await p.evaluate(helpers);
-  const stage = async (name, f) => {
-    const r = await p.evaluate(f).catch(async e => ({ error: e.message, state: await p.evaluate(() => H.state()) }));
-    console.log(name, JSON.stringify(r));
-    if (r?.error) { await p.shot('anchorage-tower-' + name + '-fail'); throw new Error(name + ': ' + r.error + ' ' + JSON.stringify(r.state)); }
-    return r;
+  const focus=async()=>{
+    await p.waitForFunction(()=>!VB.ui.isOpen()&&!VB.G.frozen,null,{polling:50,timeout:8000});
+    if(!phone&&!(await p.evaluate(()=>document.pointerLockElement===document.querySelector('#view')))){
+      await p.locator('#view').click({timeout:10000});await run(.1);
+    }
   };
-  const shot = async name => { await p.evaluate(() => { VB.P.camPitch = -.06; H.run(.2); }); await p.shot(`anchorage-tower-${phone ? 'touch' : 'desktop'}-${name}`); };
-
-  let r = await stage('arrival', async () => {
-    const { G, T, use, choose, close, wait, run, state } = H;
-    G.story = 2; G.joined = true; G.credits = 5000; VB.spawnAt('anchorage'); run(1);
-    const door = TOWER => G.places.find(q => q.id === 'anchorage').pos;
-    const t = (await import('/js/tower-plan.js')).TOWERS.get('anchorage-control');
-    await use(/Go into The Anchorage Control Tower/, () => ({ x: t.door.front.x, y: t.door.front.y, z: t.door.front.z }), 180);
-    await wait(800); run(.4);
-    await H.use(/Speak to arrivals/, () => T.floorRoom().uses.find(u => /arrivals/i.test(u.label)).pos);
-    await choose(/Go on/); await close();
-    return state();
-  });
-  p.ok(r.floor === 'anchorage-control-lobby' && r.floors === 1, 'ordinary street approach enters one streamed lobby');
-  await shot('lobby');
-
-  r = await stage('exchange', async () => {
-    const { lift, T, use, wait, run, state } = H;
-    await lift(/Exchange/);
-    await use(/Browse Berth Seven Chandlery/, () => T.floorRoom().uses.find(u => /Chandlery/i.test(u.label)).pos);
-    await wait(300);
-    return { ...state(), shop: !!document.querySelector('.shop') };
-  });
-  p.ok(r.floor === 'anchorage-control-exchange' && r.shop && r.floors === 1, 'lift mounts the exchange and opens the existing Chandlery');
-  const buy = p.locator('[data-k="row-boost_charge"]');
-  if (phone) { await buy.tap({ timeout: 10000 }); await p.locator('[data-k="do-buy"]').tap(); }
-  else { await buy.click({ timeout: 10000 }); await p.locator('[data-k="do-buy"]').click(); }
-  await p.waitForTimeout(250);
-  if (phone) await p.getByRole('button', { name: 'Close', exact: true }).tap();
-  else await p.getByRole('button', { name: 'Close', exact: true }).click();
-  await p.sim(.3);
-  r = await p.evaluate(async () => ({ ...H.state(), bought: (await import('/js/rpg.js')).itemCount('boost_charge') > 0 }));
-  p.ok(r.bought && r.credits < 5000, 'ordinary Chandlery purchase changes the actual inventory/economy');
-  await shot('exchange');
-
-  const before = await p.evaluate(() => { VB.G.api.save(); return { credits: VB.G.credits, last: VB.G.last, cargo: JSON.stringify(VB.G.cargo) }; });
-  await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
-  await p.getByRole('button', { name: /^Continue/ }).first().click(); await p.waitForTimeout(400); await p.sim(.8);
-  if (phone) await p.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
-  await p.addScriptTag({ path: path.join(__dirname, 'bot.js') });
-  await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
-  await p.evaluate(helpers);
-  r = await p.evaluate(before => ({
-    floor: H.T.currentFloor(), floors: VB.G.places.filter(q => q.towerFloor).length,
-    last: VB.G.last, credits: VB.G.credits, cargo: JSON.stringify(VB.G.cargo),
-    y: VB.P.pos.y, expected: before,
-  }), before);
-  p.ok(r.floor === null && r.floors === 0 && Math.abs(r.y - 30) < 2 && r.last === 'anchorage' && r.credits === before.credits && r.cargo === before.cargo,
-    'upstairs save resumes safely on the original Anchorage deck with transaction state intact');
-
-  r = await stage('services', async () => {
-    const { T, use, lift, close, wait, state } = H;
-    const tower = (await import('/js/tower-plan.js')).TOWERS.get('anchorage-control');
-    await use(/Go into The Anchorage Control Tower/, () => tower.door.front, 180); await wait(800); H.run(.4);
-    await lift(/Flight Services/);
-    await use(/Open the connected-world chart/, () => T.floorRoom().uses.find(u => /connected-world chart/i.test(u.label)).pos);
-    const map = !!document.querySelector('.map'); await close();
-    await use(/Arrange a freight passage/, () => T.floorRoom().uses.find(u => /freight passage/i.test(u.label)).pos);
-    const contracts = !!document.querySelector('.sheet'); await close();
-    return { ...state(), map, contracts };
-  });
-  p.ok(r.floor === 'anchorage-control-operations' && r.map && r.contracts && r.floors === 1, 'map and contract services open from the same streamed service floor');
-  await shot('services');
-  await p.locator('#view').click({ force: true, position: { x: 900, y: 500 } });
-  await p.evaluate(() => H.refocusGame());
-  await p.sim(.2);
-
-  r = await stage('collision-activity', async () => {
-    const { P, lift, T, use, close, run, state } = H;
-    await lift(/Aviation Lounge/);
-    const before = P.pos.x; B.face(before + 20, P.pos.y, P.pos.z); B.key('KeyW', true); run(.8); B.key('KeyW', false); run(.1);
-    const wall = P.pos.x < before + 2.5;
-    await use(/Start a table activity/, () => T.floorRoom().uses.find(u => /table activity/i.test(u.label)).pos);
-    const cards = !!document.querySelector('.sheeted');
-    await close();
-    return { ...state(), wall, cards };
-  });
-  p.ok(r.wall && r.cards && r.floors === 1, 'the exterior wall blocks ordinary movement and the lounge starts an existing activity');
-  await shot('lounge');
-
-  r = await stage('roof-craft', async () => {
-    const { lift, G, P, use, wait, run, state } = H;
-    await lift(/Aviation terrace/);
-    await wait(500); run(.5);
-    const down = G.handles.find(h => /roof lift down/i.test(h.label));
-    const call = G.handles.find(h => /spacecraft to the terrace/i.test(h.label));
-    if (!call || !down) throw new Error('roof interaction handles absent');
-    await use(/Call your spacecraft to the terrace/, () => call.pos, 30); run(7);
-    const v = G.vehicles.find(q => q.owned && q.zone === 'city' && Math.abs(q.pos.y - 80) < 30);
-    if (!v) throw new Error('spacecraft did not land at tower terrace');
-    await use(/Board/, () => ({ x: v.pos.x, y: v.pos.y - v.D.rest, z: v.pos.z }), 30);
-    run(.4);
-    return { ...state(), craft: v.D.name, down: !!down, y: v.pos.y };
-  });
-  p.ok(r.mode === 'fly' && r.craft && r.down, 'roof lift calls and boards the player spacecraft on the existing Anchorage terrace');
-  await shot('roof');
-}, phone ? { w: 844, h: 390, touch: true, tap: true } : { w: 1280, h: 720 });
+  const act=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await run(.2);await wait(350);await run(.3);};
+  const choose=async re=>{
+    for(let i=0;i<20;i++){
+      const opts=p.locator('.talk button.opt').filter({hasText:re});
+      if(await opts.first().isVisible()){await press(opts.first());await wait(300);await run(.4);return;}
+      const next=p.locator('.talk button.next');
+      if(await next.isVisible())await press(next);else await wait(100);
+    }
+    throw Error('choice not offered '+re);
+  };
+  const close=async()=>{
+    for(let i=0;i<12;i++){
+      const open=await p.evaluate(()=>VB.ui.isOpen()||[...document.querySelectorAll('.sheeted')].some(e=>!e.hidden&&e.offsetParent));
+      if(!open)break;
+      const visible=p.getByRole('button',{name:/^(Close|Leave|Done)$/}).filter({visible:true});
+      if(await visible.count())await press(visible.first());
+      else if(!phone){await p.keyboard.press('Escape');await run(.1);await wait(200);}
+      else throw Error('no visible ordinary mobile close button');
+    }
+    await focus();
+  };
+  const state=()=>p.go(()=>({floor:T.currentFloor(),pos:VB.P.body.p.toArray(),mode:VB.G.mode,credits:VB.G.credits,floors:VB.G.places.filter(q=>q.towerFloor).length,frozen:VB.G.frozen,prompt:B.prompt()}));
+  const shot=async name=>{await p.shot('anchorage-tower-'+(phone?'touch':'desktop')+'-'+name);};
+  const measure=async name=>{
+    const q=await p.go(()=>{VB.draw();const i=VB.renderer.info;return {draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heap:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
+    const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heap:260}:{draws:225,ktris:1460,geometries:540,textures:100,heap:245};
+    p.ok(Object.keys(lim).every(k=>q[k]!=null&&q[k]<=lim[k]),'unchanged resource ceilings '+name+' '+JSON.stringify(q));await shot(name);
+  };
+  const approach=async(kind,re,max=90)=>{
+    await focus();
+    const result=await p.go(async([kind,source,max])=>{
+      const {P,G}=VB,pilot=await PILOT,re=new RegExp(source,'i');
+      const target=()=>{
+        if(kind==='street')return TP.TOWERS.get('anchorage-control').door.front;
+        if(kind==='craft'){const v=G.vehicles.find(q=>q.owned&&q.zone==='city'&&q.parked&&Math.abs(q.pos.y-72)<15);if(v)return {x:v.pos.x,y:v.pos.y-v.D.rest,z:v.pos.z};}
+        if(kind==='roofdown'||kind==='roofcall'){return G.handles.find(h=>re.test(h.label))?.pos;}
+        return T.floorRoom()?.uses.find(u=>new RegExp(kind,'i').test(typeof u.label==='function'?u.label():u.label))?.pos;
+      };
+      const dest=target();if(!dest)throw Error('missing actual handle '+kind);
+      const ok=()=>re.test(B.prompt().replace(/\s+/g,' ').trim()),original=B.face;
+      B.face=(x,y,z)=>{const dx=x-P.pos.x,dz=z-P.pos.z,error=B.ang(P.camYaw,Math.atan2(-dx,-dz));B.look(-error/(.0022*G.sens),0);return Math.abs(error);};
+      try{await pilot.walk(target,ok,max);}finally{B.face=original;B.key('KeyW',false);B.key('ShiftLeft',false);}
+      return {ok:ok(),prompt:B.prompt(),body:P.body.p.toArray(),target:[dest.x,dest.y,dest.z],floor:T.currentFloor(),frozen:G.frozen};
+    },[kind,re.source,max]);
+    p.ok(result.ok,'ordinary approach '+kind+' '+JSON.stringify(result));if(!result.ok){await shot('blocked-'+kind.replace(/[^a-z]/gi,''));throw Error('ordinary route blocked '+kind);}
+  };
+  const use=async(kind,re,max)=>{await approach(kind,re,max);await act();};
+  const lift=async re=>{await use('Call the lift',/Call the lift/,90);await choose(re);await wait(750);await run(.5);};
+  await install();
+  await p.evaluate(()=>{VB.G.story=2;VB.G.joined=true;VB.G.credits=5000;VB.spawnAt('anchorage');});await run(1);
+  await use('street',/Go into The Anchorage Control Tower/,180);await wait(750);await run(.4);
+  await use('Speak to arrivals',/Speak to arrivals/);await choose(/Go on/);await close();
+  let r=await state();p.ok(r.floor==='anchorage-control-lobby'&&r.floors===1,'ordinary street approach enters one streamed lobby');await measure('lobby');
+  await lift(/Exchange/);
+  await use('Browse Berth Seven Chandlery',/Browse Berth Seven Chandlery/);
+  r=await state();p.ok(r.floor==='anchorage-control-exchange'&&r.floors===1&&await p.locator('.shop').isVisible(),'lift mounts exchange and existing Chandlery');
+  await press(p.locator('[data-k="row-boost_charge"]'));await press(p.locator('[data-k="do-buy"]'));await close();
+  const bought=await p.evaluate(async()=>({count:(await import('/js/rpg.js')).itemCount('boost_charge'),credits:VB.G.credits}));
+  p.ok(bought.count>0&&bought.credits<5000,'ordinary Chandlery purchase changes actual inventory and economy');await measure('exchange');
+  const before=await p.evaluate(()=>{VB.G.api.save();return {credits:VB.G.credits,last:VB.G.last,cargo:JSON.stringify(VB.G.cargo)};});
+  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  await press(p.getByRole('button',{name:/^Continue/}).first());await wait(400);await run(.8);await install(true);
+  r=await p.go(()=>({floor:T.currentFloor(),floors:VB.G.places.filter(q=>q.towerFloor).length,last:VB.G.last,credits:VB.G.credits,cargo:JSON.stringify(VB.G.cargo),y:VB.P.body.p.y}));
+  p.ok(r.floor===null&&r.floors===0&&Math.abs(r.y-30)<2&&r.last==='anchorage'&&r.credits===before.credits&&r.cargo===before.cargo,'upstairs save resumes on original Anchorage deck with transaction state intact');
+  await use('street',/Go into The Anchorage Control Tower/,180);await wait(750);await run(.4);
+  await lift(/Flight Services/);await use('Open the connected-world chart',/Open the connected-world chart/);
+  p.ok(await p.locator('.map').isVisible(),'ordinary connected-world chart opens');await close();
+  await use('Arrange a freight passage',/Arrange a freight passage/);
+  p.ok(await p.locator('.sheet').isVisible(),'ordinary freight contract sheet opens');await close();
+  r=await state();p.ok(r.floor==='anchorage-control-operations'&&r.floors===1&&!r.frozen,'both services release their modal and return ordinary controls');await measure('services');
+  await lift(/Aviation Lounge/);
+  const wall=await p.go(()=>{const P=VB.P,before=P.pos.x;B.face(before+20,P.pos.y,P.pos.z);B.key('KeyW',true);B.sim(.8);B.key('KeyW',false);B.sim(.1);return P.pos.x<before+2.5;});
+  p.ok(wall,'exterior wall blocks ordinary lounge movement');
+  await use('Start a table activity',/Start a table activity/);p.ok(await p.locator('.sheeted').isVisible(),'lounge starts existing table activity');await close();
+  r=await state();p.ok(r.floor==='anchorage-control-lounge'&&r.floors===1,'aviation lounge has only one mounted floor');await measure('lounge');
+  await lift(/Aviation terrace/);await wait(500);await run(.5);
+  r=await state();p.ok(r.floor===null&&r.floors===0&&Math.abs(r.pos[1]-71.6)<.7,'actual crown supports player and releases virtual floor');
+  await use('roofdown',/Take the roof lift down/);await choose(/Aviation Lounge/);await wait(700);await run(.5);
+  r=await state();p.ok(r.floor==='anchorage-control-lounge'&&r.floors===1,'ordinary roof lift returns to the lounge');
+  await lift(/Aviation terrace/);await wait(500);await run(.5);
+  const unsafe=await p.go(()=>{const t=TP.TOWERS.get('anchorage-control');return VB.G.api.callPublicCraftAt(t.x+30,TP.roofY(t),t.z);});
+  p.ok(unsafe===false,'public craft call rejects unsupported roof footprint');
+  await use('roofcall',/Call your spacecraft to the terrace/,40);await run(7);
+  r=await p.go(()=>{const g=VB.G,t=TP.TOWERS.get('anchorage-control'),v=g.vehicles.find(q=>q.owned&&q.zone==='city'&&q.parked&&Math.abs(q.pos.y-72)<15);return {craft:v?.D.name,position:v?.pos.toArray(),target:[t.x,t.z-1],same:v?g.vehicles.filter(q=>q===v).length:0};});
+  p.ok(r.craft&&r.same===1&&Math.hypot(r.position[0]-r.target[0],r.position[2]-r.target[1])<.1,'eligible owned spacecraft lands exactly on supported crown without duplicate');
+  await use('craft',/Board/,30);await run(.4);
+  r=await state();p.ok(r.mode==='fly'&&r.floors===0,'ordinary roof boarding enters actual spacecraft and leaves transient tower released');
+  if(phone)p.ok(await p.evaluate(()=>B.used.stick>0),'ordinary coarse touch used visible joystick');
+  await measure('roof');
+},{w:phone?844:1280,h:phone?390:720,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1;});

@@ -56,6 +56,31 @@ for(const [id,receipt,next] of [['bridgeInventory','inventory-filter','bridgeJou
 practiceMount.dispose();await practiceMount.ready;assert.equal(state.places.length,0);assert.equal(root.children.length,0);assert.equal(state.credits,217);assert.deepEqual(state.flags,before);
 console.log('ok    actual historical deck support, station clearance, four proximity-gated exercises, native lift, checkpoint spawn, stale action, state isolation, repeated mount/disposal');
 
+// Optional navigation uses the existing physical console and deck map; neither
+// simply reaching nor reading a stale dialogue advances the checkpoint.
+phase='bridgeManifest';
+const routeMount=mountHistoricalShipboard({...opts,advance:next=>{
+  phase=advancePrologue(phase,next==='bridgeNavigation'?'navigationMarker':'navigationConfirmed');
+  assert.equal(phase,next);
+}});
+assert.ok(routeMount);opts.place(routeMount.spawn(phase));
+assert.ok(routeMount.interaction(player).f());
+const routeChoice=dialog.opts.find(o=>o.t.includes('Mark Navigation'));
+assert.ok(routeChoice);routeChoice.f();dialog.onClose();
+assert.equal(phase,'bridgeNavigation');assert.equal(routeMount.map.target,'briefCapitalNav');
+assert.equal(routeMount.interaction(player),null,'helm is not the nav console');
+assert.equal(advancePrologue(phase,'shipboardComplete'),phase,'generic completion rejected');
+walkTo(routeMount.points.bridgeNavigation);assert.ok(routeMount.interaction(player).f());
+dialog.opts[1].f();dialog.onClose();assert.equal(phase,'bridgeNavigation','read-only deferral does not advance');
+assert.ok(routeMount.interaction(player).f());
+const stale=dialog.opts[0];player.pos.copy(routeMount.points.bridgeManifest);
+stale.f();dialog.onClose();assert.equal(phase,'bridgeNavigation','remote stale confirmation rejected');
+routeMount.dispose();await routeMount.ready;
+const routeResume=mountHistoricalShipboard({...opts,advance:next=>{phase=advancePrologue(phase,'navigationConfirmed');assert.equal(phase,next);}});
+assert.ok(routeResume);opts.place(routeResume.spawn(phase));assert.equal(routeResume.map.target,'briefCapitalNav');assert.equal(routeResume.interaction(player),null,'retry begins at the captain console');
+walkTo(routeResume.points.bridgeNavigation);assert.ok(routeResume.interaction(player).f());dialog.opts[0].f();dialog.onClose();assert.equal(phase,'bridgeLift');assert.equal(routeResume.map.target,'briefCapitalTransitFore');
+routeResume.dispose();await routeResume.ready;assert.equal(state.places.length,0);assert.equal(root.children.length,0);assert.deepEqual(state.flags,before);assert.equal(state.credits,217);
+
 // Native UI actions in the actual Character/Inventory and Mission journal
 // modules, using the existing DOM stub. Real browser input remains a separate gate.
 const El=doc.createElement('div').constructor;
