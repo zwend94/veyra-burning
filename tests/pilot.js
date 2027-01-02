@@ -112,7 +112,14 @@ window.PILOT = (async () => {
     if (G.frozen || G.crossing || G.mode === 'auto' || G.skip) { fire(false); free(); if (G.frozen || G.crossing) await wait(60); return tick(.1); }
     const m = B.mk(), txt = B.obj();
     if (G.mode === 'foot') {
-      if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
+      if (!m) { const f = enemiesFoot();
+        // The original Court objective explicitly says to stay hidden. Do not
+        // abandon actual cover to board a ship merely because it has no marker.
+        // Wait through ordinary simulation only; the native heat tick must clear it.
+        if (G.zone === 'city' && /^Lose the heat\b/.test(txt) && G.heat > 0 && (G.hidden || !f.length)) {
+          fire(false); aim(false); free(); T.heatWait = (T.heatWait || 0) + .5; T.heatWaitStart ??= G.heat; T.heatWaitMin = Math.min(T.heatWaitMin ?? G.heat, G.heat); return tick(.5);
+        }
+        if (f.length) return shoot(f[0]); fire(false); aim(false); // other markerless objectives: original exit
         return G.zone === 'city' ? board() : tick(.5); }
       const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), local = here && here===there || there && G.last===there.id && G.lastZone===G.zone && flat(m.pos,P.pos)<140, same = m.zone === G.zone && local && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
       // New authored Hush puzzles route through the real doorway, then

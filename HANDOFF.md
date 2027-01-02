@@ -81,6 +81,16 @@ Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one
 
 Branch `feat/ambient-banners-machinery`, not merged or deployed. `js/ambient-motion.js` draws data rows from `js/ambient-sites.js`: one draw per site, motion in the vertex shader, dropped beyond range, no shadows. Placed on Halden's arrival gate (`js/districts.js`) and two Ashwater sites (`js/kharuun-runtime.js`, with collision boxes). No gameplay or save change. Hosted checks and physical devices remain open. [Evidence](QA_REPORT.md#moving-banners-and-machinery--2027-01-01).
 
+## Stage 6 relay intelligence and Court withdrawal (#725)
+
+Canonical #725 also preserves the independent #715 Sallow read-only debrief and all exact earlier actual/native witnesses; combined only to serialize shared registration/docs, without changing either runtime.
+
+Original Acts 4–5, relay/Moth gates, two existing earned recaps, mission/checkpoint/save/reward IDs remain unchanged. Corrected existing actual input pilot waits through native heat decay only while hidden/no visible hostile; no game-state injection. Native and actual staged chapter5/6 desktop/touch all pass, zero deaths/errors. [QA](QA_REPORT.md#stage-6-relay-intelligence-and-court-withdrawal-725--2027-01-02); current mandatory and physical-device/full fresh campaign acceptance separate.
+
+## First Watch Lift Nine debrief (#715)
+
+Existing Sallow one-time settlement, early public fourth Finch pledge/private family copy, late Kindling support and original 120/260 grants unchanged. New paid menu is a read-only record only; never invents flight/arrival, no new flags or repeat grant. All six staged ordinary desktop/touch profile witnesses passed across exact unchanged runtime [prior](https://github.com/zwend94/veyra-burning/actions/runs/53230050363) and [corrected](https://github.com/zwend94/veyra-burning/actions/runs/53230708886); current mandatory gate separate. Physical device and fresh complete campaign unverified.
+
 ## Working hands at Halden, 2027-01-01
 
 Branch `feat/halden-living-work`, not merged or deployed. `js/halden-work.js` places a mechanic, porter and warden around Odessa's bay (mounted by `js/odessa-workshop.js`); street-stall keepers in every district restock and turn to serve. The mechanic opens Odessa's existing Services tab for a damaged ship. Nothing new is saved. Open: hosted checks, physical devices, night look, warden visibility, phone draws at the mechanic close-up (208 → 212, ceiling 210). [Evidence](QA_REPORT.md#working-hands-at-halden--2027-01-01).

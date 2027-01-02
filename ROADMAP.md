@@ -6,6 +6,8 @@ The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls
 
 **Original Stage 5 resistance group and briefing (#716, candidate):** existing First Blood convoy gains truthful native Finch escort dialogue/feedback and existing Sallow fourth; original enemy waves, rewards and saves remain. Optional earned Varro briefing uses existing presentation authority, no progression on view. [Actual both-profile and native QA](QA_REPORT.md#stage-5-resistance-group-and-long-patience-briefing-716--2027-01-02), exact current mandatory gate/hardware remain separate.
 
+**Original Stage 6 relay and Court intelligence (#725, candidate):** original Varro/Moth campaign callbacks, actual relay and heat withdrawal, two earned existing recaps, rewards/save authority retained; ordinary desktop/touch chapter5/6 and native passes, [QA](QA_REPORT.md#stage-6-relay-intelligence-and-court-withdrawal-725--2027-01-02), current required/hardware/fresh campaign separate.
+
 **Market Rise Tariff Freight (candidate; not merged):** the existing Anchorage forecourt now has one playable courier-dispatch destination using the shared transient settlement-room and mission/save contract. It advances Connected World milestones 3/4 and provides the first non-Halden reuse point for future planetary settlement services without adding assets, a permanent room or a save schema. Scoped native, ordinary desktop/touch and unchanged city budget evidence is in [QA](QA_REPORT.md#market-rise-tariff-freight--focused-candidate-2027-01-01); physical-device and full route acceptance remain open.
 
 **Bounded contemporary prologue handoff (#709):** the original historical Kharuun arrival leads into one present-day Veyra cinematic linking the civilian manifest to Halden/Odessa, preserving the existing checkpoint, Skip and protected permanent-game handoff. This advances cinematic continuity only, not comprehensive interactive tutorial or full Liberation completion. [Scoped QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709).
@@ -192,6 +194,8 @@ Historical Ashwater optional defensive footwork: real dash displacement and sust
 Combined prologue-footwork desktop/touch runtime acceptance now passes ([QA evidence](QA_REPORT.md)); reconstructed release CI is separate.
 
 **Halden civic bulletin (#713, candidate):** local occupation and liberation state now drives one existing public-board page without changing progression, collision or journal. Native and actual desktop/touch render and cleanup passed; [QA](QA_REPORT.md#halden-civic-board-713--2027-01-01), current-head mandatory acceptance pending.
+
+**First Watch Lift Nine debrief (#715, candidate):** existing Sallow record now explains truthful original early/late public/private consequences, no new save or reward. All six focused actual staged desktop/touch profiles and native checks passed; [QA](QA_REPORT.md#first-watch-lift-nine-debrief-715--2027-01-02), exact current required and hardware separate.
 
 Live public displays (milestones 1/8, #645): actual native journal interaction, truthful local price/stock/contract screens, and bounded one-atlas lifecycle pass isolated native/software desktop/touch. Existing collision and packed geometry restored. Combined current-P0 native and scoped actual desktop/touch acceptance passed; final required sequential integration, physical device and broader placement/performance remain open. [QA](QA_REPORT.md#visual-overhaul-live-public-displays-pr-645-2027-01-01).
 
