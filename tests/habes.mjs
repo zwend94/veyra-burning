@@ -163,9 +163,48 @@ for(const [liaison,decision,option] of [['guide','open',0],['independent','separ
  click('Talk to Envoy Neris Venn');assert.match(line,option?/passenger list/:/never seen the gallery/);
 }
 assert.equal(cleanCivic({reception:{accepted:true,heard:3,choice:'open'}}).reception.choice,null);
-const courierFunds=G.credits;click('Charter courier office',0);click('Aulren service desk',0);click('Tessivar passenger docket',0);click('Charter courier office',0);
-assert.equal(G.credits,courierFunds+160);assert.equal(G.flags.habes.civic.dispatch.day,dayKey());assert.equal(G.flags.habes.civic.dispatch.stage,4);
-click('Charter courier office');assert.equal(G.credits,courierFunds+160);
+const courierFunds=G.credits,realNow=Date.now,courierDay=dayKey();
+Date.now=()=>courierDay*86_400_000+86_399_999;
+try{
+ p.campaign.update(.01);
+ const aulrenDesk=handles.find(h=>h.label==='Aulren service desk'),tessivarDesk=handles.find(h=>h.label==='Tessivar passenger docket');
+ assert.equal(aulrenDesk.zone,HZONE,'the Aulren desk is public before enrollment');
+ assert.equal(tessivarDesk.zone,HZONE,'the Tessivar desk is public before enrollment');
+ for(const [desk,start] of [[aulrenDesk,[-385,-245]],[tessivarDesk,[385,260]]]){
+  const body={p:V3(start[0],0,start[1]),v:V3(),w:.32,h:1.75,ground:true};
+  walkTo(body,[desk.pos.x,desk.pos.z]);
+  assert.ok(body.p.distanceTo(desk.pos)<desk.r,'a walking player reaches the public desk');
+ }
+ const courierSaves=saves;
+ click('Tessivar passenger docket');assert.match(line,/Aulren/);assert.ok(!opts.some(o=>o.f));
+ click('Aulren service desk');const acceptDocket=opts[0].f;
+ G.player.pos.set(0,0,0);acceptDocket();assert.equal(saves,courierSaves,'unattended offer cannot enroll a player');
+ click('Aulren service desk',0);assert.equal(G.flags.habes.civic.dispatch.stage,1);
+ assert.equal(p.campaign.marker().label,'Collect the Aulren signature');
+ click('Tessivar passenger docket');assert.match(line,/Aulren/);assert.ok(!opts.some(o=>o.f));
+ click('Aulren service desk',0);assert.equal(p.campaign.marker().label,'Collect the Tessivar signature');
+ click('Tessivar passenger docket');const priorSlotSignature=opts[0].f;
+ G.flags=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(G.flags))},{}).flags;
+ priorSlotSignature();
+ assert.equal(G.flags.habes.civic.dispatch.stage,2);
+ click('Tessivar passenger docket',0);assert.equal(p.campaign.marker().label,'Return the signed public docket');
+ click('Tessivar passenger docket');assert.match(line,/Glassmere/);assert.ok(!opts.some(o=>o.f));
+ click('Charter courier office');const returnDocket=opts[0].f;
+ G.zone=HORBIT;returnDocket();G.zone=HZONE;assert.equal(G.credits,courierFunds);
+ returnDocket();returnDocket();assert.equal(G.credits,courierFunds+160);
+ assert.equal(G.flags.habes.civic.dispatch.day,courierDay);assert.equal(G.flags.habes.civic.dispatch.stage,4);
+ click('Charter courier office');assert.ok(!opts.some(o=>o.f));assert.equal(G.credits,courierFunds+160);
+ const paidCivic=G.flags.habes.civic;
+
+ Date.now=()=>(courierDay+1)*86_400_000+86_399_999;
+ click('Charter courier office',0);click('Aulren service desk',0);click('Tessivar passenger docket',0);
+ click('Charter courier office');const expiredDocket=opts[0].f,priorSaves=saves;
+ Date.now=()=>(courierDay+2)*86_400_000;
+ expiredDocket();assert.equal(G.credits,courierFunds+160,'yesterday’s open dialogue does not pay after UTC rollover');
+ assert.equal(G.flags.habes.civic.dispatch.stage,3);assert.equal(saves,priorSaves,'expired selection does not write a save');
+ click('Charter courier office',0);assert.equal(G.flags.habes.civic.dispatch.day,courierDay+2);
+ G.flags.habes.civic=paidCivic;
+}finally{Date.now=realNow;}
 assert.ok(merchant('habes-quiet-isle-salon'));
 const table=newGarden();for(const i of [1,0,2,3,5,4,6,7,9,8,10,11,13,12,14,15])assert.ok(gardenMove(table,i));assert.ok(table.done&&table.score[0]>table.score[1]);const leisureFunds=G.credits;assert.ok(settleHabesGarden(table));assert.equal(settleHabesGarden(table),false);assert.equal(settleHabesGarden(table,'Aulren Terrace'),false,'same first-win reward across both venues');assert.equal(G.credits,leisureFunds+60);
 for(const decision of Object.keys(SETTLEMENTS)){let c={};for(const [a,b] of [['accept'],['paper',0],['paper',1],['paper',2],['resolve',decision],['close'],['liaison','guide']]){c=civicAction(c,a,b,99);assert.ok(c,a);}

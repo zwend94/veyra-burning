@@ -49,7 +49,7 @@ const TALK=[
 ];
 const title=n=>n<3?'The Unwritten Seat':n<5?'The Price of Passage':'A Charter for Tomorrow';
 export function createHabesStory(){
- const handles=[],cast=[];let rover=null,board=null,recall=null;applyHabesMarketTerms(G.flags,state());
+ const handles=[],cast=[];let rover=null,board=null,recall=null,dispatchOpen=true;applyHabesMarketTerms(G.flags,state());
  function handle(p,label,f,visible=()=>true){
   const h=G.api.interact({zone:HZONE,footOnly:true,pos:p,r:3.2,label,f:()=>{
     if(G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(p)<4.2&&visible())f();
@@ -77,16 +77,32 @@ export function createHabesStory(){
   }}]);
   return talk('Witness clerk','Public council',SETTLEMENTS[m.resolution].text+' The original Crown resolution remains unchanged.');
  }
- function dispatch(){
-  const today=dayKey(),d=dispatchView(civic().dispatch,today);
-  if(d.day!==today)return talk('Charter courier office','Public dispatch','Your dated docket is ahead of the office clock. Please return after the clock catches up.');
-  if(d.stage===0)return talk('Charter courier office','Daily public dispatch','Carry the docket to the Aulren service desk, then the Tessivar passenger office and return the two signatures. A neutral courier is welcome regardless of affiliations.',[{t:'Take today’s docket',f:()=>civ('dispatch-accept',null,today)}]);
-  if(d.stage===1||d.stage===2)return talk('Charter courier office','Daily public dispatch',d.stage===1?'Aulren Terrace signs first.':'Now take the docket to Tessivar Quay.');
-  if(d.stage===3)return talk('Charter courier office','Daily public dispatch','Both signatures are on the docket. We will pay the normal courier fee.',[{t:'Return the signed docket',f:()=>{
-   const n=civicAction(civic(),'dispatch-return',null,today);if(!n)return;
-   if(!grant({credits:160,items:[['bitterleaf',1]]}).ok)return;addXp(45,'Daily public dispatch');bump('jobs');commitCivic(n);note('Delivered the dated public docket to both houses.');
-  }}]);
-  return talk('Charter courier office','Daily public dispatch','Today’s docket is paid. A new route is available after midnight UTC.');
+ function dispatch(key, name){
+  const today=dayKey(), d=dispatchView(civic().dispatch,today), origin=G.flags;
+  const desk=(text,opts)=>talk(name,'Daily public dispatch',text,opts);
+  const option=(t,action)=>({t,f:()=>{
+   if(!dispatchOpen||G.flags!==origin||dayKey()!==today||!at(key))return;
+   const n=civicAction(civic(),action,null,today);if(!n)return;
+   if(action==='dispatch-return'){
+    if(!grant({credits:160,items:[['bitterleaf',1]]}).ok)return;
+    addXp(45,'Daily public dispatch');bump('jobs');note('Delivered the dated public docket to both houses.');
+   }
+   commitCivic(n);
+  }});
+  if(d.day!==today)return desk('Your dated docket is ahead of the office clock. Please return after the clock catches up.');
+  if(d.stage===4)return desk('Today’s docket is paid. A new route is available after midnight UTC.');
+  if(d.stage===0){
+   if(key==='tessivarDispatch')return desk('Collect the public docket at Glassmere or the Aulren service desk. Aulren must sign before we can.');
+   return desk('Aulren Terrace signs first. Then take the docket to Tessivar Quay and return both signatures to the Glassmere courier office. No house affiliation is required.',
+    [option('Take today’s docket','dispatch-accept')]);
+  }
+  if(d.stage===1&&key==='aulrenDispatch')return desk('The steward certifies the maintenance account. Carry this signed docket to the Tessivar passenger office.',
+   [option('Collect the signature','dispatch-aulren')]);
+  if(d.stage===2&&key==='tessivarDispatch')return desk('The passenger clerk certifies the manifest. Return both signatures to the Glassmere courier office.',
+   [option('Collect the signature','dispatch-tessivar')]);
+  if(d.stage===3&&key==='dispatch')return desk('Both signatures are on the docket. We will pay the normal courier fee.',
+   [option('Return the signed docket','dispatch-return')]);
+  return desk(['','The Aulren service desk signs first.','Take the docket to the Tessivar passenger office.','Return the signed docket to the Glassmere courier office.'][d.stage]);
  }
  function liaison(){
   if(civic().mediation.stage!==4)return talk('Dara Vos','Independent liaison','I came here to listen. We can review the service trust after the council certifies it.');
@@ -186,10 +202,8 @@ export function createHabesStory(){
    talk(d.title,'Public heritage',d.text+(after?' '+after:''));
   });
  }
- handle(point('dispatch'),'Charter courier office',dispatch);
- for(const [key,label,a,stage] of [['aulrenDispatch','Aulren service desk','dispatch-aulren',1],['tessivarDispatch','Tessivar passenger docket','dispatch-tessivar',2]]){
-  const ready=()=>{const d=dispatchView(civic().dispatch,dayKey());return d.day===dayKey()&&d.stage===stage;};
-  handle(point(key),label,()=>talk(label,'Daily public dispatch','The clerk signs your dated copy.',[{t:'Collect the signature',f:()=>civ(a)}]),ready);
+ for(const [key,label] of [['dispatch','Charter courier office'],['aulrenDispatch','Aulren service desk'],['tessivarDispatch','Tessivar passenger docket']]){
+  handle(point(key),label,()=>dispatch(key,label));
  }
  // Dara's lodge appointment is a local narrative companion path, not a
  // separate combat/follower engine. Independent resolution is equally valid.
@@ -213,5 +227,5 @@ export function createHabesStory(){
  const objective=()=>{const q=goal();return q?{title:q.title,text:q.text}:null;};
  const marker=()=>{const q=goal();return q?{pos:point(q.key||'regent'),label:q.text}:null;};
  syncRover();
- return {objective,marker,update(dt){for(const {h,visible} of handles)h.zone=visible()?HZONE:'';for(const {g,visible} of cast){g.visible=visible()&&G.player?.pos.distanceTo(g.position)<165;if(g.visible)animatePerson(g,{},dt);}syncRover();},dispose(){handles.forEach(({h})=>h.remove());board?.remove();recall?.remove();if(rover)removeVehicle(rover);for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
+ return {objective,marker,update(dt){for(const {h,visible} of handles)h.zone=visible()?HZONE:'';for(const {g,visible} of cast){g.visible=visible()&&G.player?.pos.distanceTo(g.position)<165;if(g.visible)animatePerson(g,{},dt);}syncRover();},dispose(){dispatchOpen=false;handles.forEach(({h})=>h.remove());board?.remove();recall?.remove();if(rover)removeVehicle(rover);for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
 }
