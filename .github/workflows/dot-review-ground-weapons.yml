@@ -1,38 +1,17 @@
-name: Review only - selected entry ground profile calibration
+name: Review only - actual equipped portrait weapon composition
 on:
   push:
     branches: [dot/review-ground-weapons]
 permissions:
   contents: read
 jobs:
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: e2e1bc33d3dbf542e02234cd0a02072e3e5f23b7
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - run: |
-          git log -1 --format='%H %T'
-          node tests/ground-weapons.mjs
-          node tests/ground-gear-catalogue.mjs
-          node tests/catalog.mjs
-          git diff --exit-code -- tests/baseline.json
-  ordinary:
+  portrait:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: e2e1bc33d3dbf542e02234cd0a02072e3e5f23b7
+          ref: 4495a2b6075c00de7c1b9cbb6af0d1166a5b9073
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -42,7 +21,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned browser
+      - name: Install pinned browser dependency
         env:
           CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
         run: |
@@ -54,12 +33,12 @@ jobs:
           fi
       - run: |
           git log -1 --format='%H %T'
-          node tests/ground-weapons.cjs tier1 ${{ matrix.profile }}
+          node tests/ground-weapons.cjs portrait
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ground-entry-${{ matrix.profile }}
+          name: gear-portrait
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
