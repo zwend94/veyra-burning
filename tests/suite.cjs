@@ -125,6 +125,7 @@ for (const id of ['habes-landmarks','chandra-hearing']) {
 }
 LIST.push(['node-corrowmere','corrowmere.mjs'],['corrowmere-browser','corrowmere-browser.cjs','','300'],['corrowmere-browser-touch','corrowmere-browser.cjs','touch','300'],['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
 LIST.push(['node-elyndra-harbour','elyndra-harbour.mjs']);
+LIST.push(['node-pelagic-planter-fidelity','pelagic-planter-fidelity.mjs'],['pelagic-planter-desktop','pelagic-planter-fidelity.cjs','desktop','300'],['pelagic-planter-phone','pelagic-planter-fidelity.cjs','phone','300']);
 LIST.push(['elyndra-harbour-desktop','elyndra-harbour-browser.cjs','desktop','300'],['elyndra-harbour-phone','elyndra-harbour-browser.cjs','phone','300'],['elyndra-harbour-recovery-desktop','elyndra-harbour-recovery-browser.cjs','desktop','180'],['elyndra-harbour-recovery-phone','elyndra-harbour-recovery-browser.cjs','phone','180']);
 LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['elyndra-phone','elyndra.cjs','phone']);
 LIST.push(['habes-orbit-touch','habes-orbit-touch.cjs','','300']);
