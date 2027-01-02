@@ -50,7 +50,7 @@ await import('../js/storefronts.js');
 const {haldenServiceApi}=await import('../js/halden-service-api.js');
 for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
 let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
-check('production storefront import initializes all four service callbacks',['offerNightBunkRest','offerCourier','openKeysCutService','openSteamWashService'].every(key=>typeof haldenServiceApi[key]==='function'));
+check('production storefront import initializes all five service callbacks',['offerCellCharge','offerNightBunkRest','offerCourier','openKeysCutService','openSteamWashService'].every(key=>typeof haldenServiceApi[key]==='function'));
 G.places=[];G.handles=[];G.zone='city';G.mode='foot';G.player={pos:V3(),alive:true};G.credits=20000;G.flags={};G.cargo={};G.mods=[];G.story=0;G.ship='kestrel';G.fleet={};R.rpgLoad(undefined);
 for(const d of DISTRICTS.filter(d=>['halden','glass','canopy','sump','pier','anchorage','collegium','keelside'].includes(d.id))){
   const b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});
@@ -220,6 +220,24 @@ for(const [id,kind,optLabel] of serviceCounters){
   G.heat=1;dialogue=null;svcOpt.f();check(id+' wanted player refused service',!dialogue);G.heat=0;
 }
 check('all nine service-labelled Halden market counters tested without adding duplicate handles',G.handles.length===103&&savesCount>=7);
+
+// Both additional real charging counters preserve their original retail records.
+for(const id of ['s_market_halden_2_0','s_market_halden_10_2']){
+  const row=shops.find(q=>q.id===id),m=M.merchant(id);
+  P.P.body.p.copy(row.front);P.P.pos.copy(row.front);G.mode='foot';G.zone='city';
+  G.cargo.lumen=1;G.cargo.coolant=1;
+  const cr=G.credits,prior=R.itemCount('shield_cell'),cost=R.craftCost('cells',m.mul);
+  dialogue=null;row.handle.f();const opt=dialogue.opts.find(o=>o.t==='Cell charging service');
+  check(id+' advertises actual cell charging alongside wares',dialogue.opts[0].t==='Browse wares'&&!!opt);
+  opt.f();const charge=dialogue.opts[0];G.heat=1;
+  check(id+' stale quote refuses while wanted',charge.f()===false&&G.credits===cr);
+  G.heat=0;check(id+' actual recipe payment and output',charge.f()===true&&G.credits===cr-cost&&!G.cargo.lumen&&!G.cargo.coolant&&R.itemCount('shield_cell')===prior+1);
+  check(id+' duplicate quote refusal',charge.f()===false&&G.credits===cr-cost);
+  const save=S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()});
+  check(id+' Format-2 records paid cell',disk.write(1,save));
+  RPGUI.rpgFromSave(disk.read(1).rpgx);check(id+' cell persists after read',R.itemCount('shield_cell')===prior+1);
+}
+check('eleven service-labelled counters keep original handle count',G.handles.length===103);
 
 chBoxes();chFloor();chScene.dispose();
 removeBoxes();removeFloor();scene.dispose();
