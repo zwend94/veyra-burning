@@ -22,6 +22,25 @@ require('./lib.cjs').run(async p=>{
  const chart=async(name)=>{await input('KeyM','map');const row=p.locator('.places li').filter({has:p.locator('b').getByText(name,{exact:true})});await row.waitFor({timeout:10000});assert.equal(await row.count(),1);return row;};
  const plot=async(name)=>{const row=await chart(name);await click(row.getByRole('button',{name:/skip drive/i}));assert.equal(await p.evaluate(()=>VB.G.skip?.name),name);};
  const complete=async()=>{await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});await run(.18);assert.equal(await p.evaluate(()=>!!VB.G.skip),false);};
+ // The skip drive already refuses close local destinations. Use ordinary
+ // flight controls from the actual arrival pose when the station is nearby.
+ const approachLocal=async name=>{
+   const row=await chart(name),skip=row.getByRole('button',{name:/skip drive/i});
+   if(await skip.count()){await click(skip);await complete();return;}
+   await click(button('Close'));
+   const witness=await p.evaluate(async name=>{
+     const {G,P}=VB,pl=G.places.find(q=>q.zone===G.zone&&q.name===name&&q.cap);
+     if(!pl?.mouth)return {ok:false,reason:'registered local mouth missing'};
+     const start=G.veh.pos.distanceTo(pl.mouth),re='Dock at '+name;
+     let ticks=0;
+     while(ticks<3600&&G.mode==='fly'&&P.alive&&!B.prompt().includes(re)){
+       const dist=G.veh.pos.distanceTo(pl.mouth);B.flyTo(pl.mouth,dist<1300?.18:.5);VB.step(1/30);
+       if(++ticks%30===0)await new Promise(r=>setTimeout(r,0));
+     }
+     B.key('KeyW',false);B.key('KeyS',false);
+     return {ok:B.prompt().includes(re),start,end:G.veh?.pos.distanceTo(pl.mouth),ticks,prompt:B.prompt(),zone:G.zone};
+   },name);assert.ok(witness.ok,JSON.stringify(witness));console.log('local station ordinary control witness',JSON.stringify(witness));
+ };
  const zone=()=>p.evaluate(()=>VB.G.zone);
  const dock=async name=>{assert.ok(await p.evaluate(n=>B.prompt().includes('Dock at '+n),name),'registered local station dock prompt');await input('KeyE','act');await run(8);assert.equal(await p.evaluate(()=>VB.G.mode),'foot');};
  await p.evaluate(async capital=>{const {G}=VB;G.story=99;G.flags.orbit=G.flags.flown=1;if(capital)G.credits=600000;VB.missions.start();await VB.spawnAt('copper-ledger','kharuun-orbit');},capital);await p.settleScene();await run(.5);
@@ -41,7 +60,7 @@ require('./lib.cjs').run(async p=>{
   await paused(()=>mode('open-world','Open World'));await plot('Elyndra');await complete();assert.equal(await zone(),'elyndra-orbit');assert.equal(await p.evaluate(()=>VB.G.veh===worldAccessCraft),true);
   await paused(()=>mode('developer-override','Developer Override'));assert.equal((await pref()).overrides['planet:elyndra'],'locked');
   // Local docking and saved recovery are not restricted by a remote entry lock.
-  await plot('Open Water Observatory');await complete();await dock('Open Water Observatory');
+  await approachLocal('Open Water Observatory');await dock('Open Water Observatory');
   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});await click(p.getByRole('button',{name:/^Continue$/i}));await p.waitForFunction(()=>VB.G.zone==='elyndra-orbit'&&VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{timeout:20000,polling:50});await pilot(true);await run(.5);assert.equal((await pref()).overrides['planet:elyndra'],'locked');
   await board(false);await plot('Kharuun');await complete();assert.equal(await zone(),'kharuun-orbit');await p.shot('planet-access-return-'+tag);
  }else{

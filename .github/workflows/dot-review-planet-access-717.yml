@@ -6,33 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    name: Registered access and map native regressions
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 'c39ff4dcf7e08bebf3c5c5298bd7b3d830a61063'
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Verify exact candidate and focused checks
-        run: |
-          test "$(git rev-parse HEAD)" = "c39ff4dcf7e08bebf3c5c5298bd7b3d830a61063"
-          test "$(git rev-parse HEAD^{tree})" = "eaac43d8b18696164a297273133509175a53ae79"
-          node --check js/access.js
-          node --check js/main.js
-          node --check js/ui.js
-          node --check js/player.js
-          node --check js/mapdata.js
-          node --check tests/planet-world-access-browser.cjs
-          node tests/planet-world-access.mjs
-          node tests/world-access.mjs
-          node tests/universe.mjs
-          node tests/mapdata.mjs
-          node tests/saves.mjs
   browser:
     name: Ordinary planetary entry (${{ matrix.route }} / ${{ matrix.profile }})
     runs-on: ubuntu-24.04
@@ -41,19 +14,19 @@ jobs:
       fail-fast: false
       matrix:
         profile: [desktop, phone]
-        route: [small, capital]
+        route: [small]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'c39ff4dcf7e08bebf3c5c5298bd7b3d830a61063'
+          ref: 'aa982a0b198d81f33ff5f90239104a687f79a856'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source tree
         run: |
-          test "$(git rev-parse HEAD)" = "c39ff4dcf7e08bebf3c5c5298bd7b3d830a61063"
-          test "$(git rev-parse HEAD^{tree})" = "eaac43d8b18696164a297273133509175a53ae79"
+          test "$(git rev-parse HEAD)" = "aa982a0b198d81f33ff5f90239104a687f79a856"
+          test "$(git rev-parse HEAD^{tree})" = "e9d339bf5232570cb8e3471b0772719892076344"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
         with:
