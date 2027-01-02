@@ -268,11 +268,13 @@ assert.equal(render.scene.getObjectByName('kharuun-return').visible, false, 'pri
 render.cue(stinger.find(p => p.shot === 'reports')); render.update(2, .48);
 assert.ok(render.scene.getObjectByName('veyra-return').visible && render.scene.getObjectByName('kharuun-return').visible);
 assert.equal(render.scene.getObjectByName('dispatch-evidence').visible, false);
-render.cue(stinger.at(-1)); render.update(0, 1.6);
+render.cue(stinger.at(-2)); render.update(0, 1.6);
 assert.ok(render.scene.getObjectByName('exterior-kharuun').visible);
 assert.equal(render.scene.getObjectByName('exterior-veyra').visible, false);
 const endStart = render.camera.position.clone(); render.update(4, 1.6);
 assert.ok(render.camera.position.distanceTo(endStart) > 20, 'the finale tracks the arriving relief flagship');
+render.cue(stinger.at(-1));render.update(0,1.6);const returnStart=render.camera.position.clone();render.update(4,1.6);
+assert.ok(render.camera.position.distanceTo(returnStart)>20,'the contemporary return also advances its own camera rail');
 console.log(JSON.stringify({cinematicMaxDraws:maxDraws, cinematicMaxTriangles:maxTriangles}));
 render.dispose(); render.dispose();
 assert.ok([...filmDisposals.values()].every(n=>n===1),'each exclusive film geometry and material disposed exactly once');
