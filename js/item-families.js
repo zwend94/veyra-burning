@@ -1,5 +1,6 @@
 // Production catalogue extension, original names grounded in the five-world art bible.
 // Each role changes an actual RPG stat vector; rarity and manufacturing quality are independent.
+import { UTILITY_PROGRESSION_GEAR } from './utility-progression-gear.js';
 export const QUALITIES = ['makeshift','standard','professional','advanced','masterwork'];
 export const QUALITY = Object.freeze(Object.fromEntries(QUALITIES.map((id,i)=>[id,{rank:i,improvement:[.9,1,1.08,1.15,1.22][i]}])));
 const WORLDS = [
@@ -171,7 +172,7 @@ for(const [id,slot,name,origin,quality,rarity,value,level,fx,desc,flag] of FIELD
   }));
 }
 export const REGIONAL_STOCK = new Map();
-for(const it of [...EXPANDED_GEAR,...EXPANDED_CONSUMABLES,...GROUND_GEAR]){
+for(const it of [...EXPANDED_GEAR,...EXPANDED_CONSUMABLES,...GROUND_GEAR,...UTILITY_PROGRESSION_GEAR]){
   if(!REGIONAL_STOCK.has(it.vendor))REGIONAL_STOCK.set(it.vendor,[]);
   REGIONAL_STOCK.get(it.vendor).push([it.id,it.slot?1:4,...(it.req?[it.weapon&&it.req.faction?{...it.req,rep:it.req.faction}:it.req]:[])]);
 }
