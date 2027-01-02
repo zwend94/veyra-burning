@@ -41,7 +41,7 @@ registerSavedTable('flightPower', cleanPower);
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
-const NEW_SLOTS = ['visor','boots','charm','rig','frame','head','neck','hands','legs','back','mainhand','offhand','ring','relic','utility'], LEGACY_SLOTS=['blade','grip','gun','coat','ship1','ship2'], GEAR_IDS=new Set(EXPANDED_GEAR.map(g=>g.id)), NEW_IDS = new Set([...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => d.id));
+const NEW_SLOTS = ['visor','boots','charm','rig','frame','head','neck','hands','legs','back','mainhand','offhand','ring','relic','utility','primary','sidearm','scattergun','longbolt'], LEGACY_SLOTS=['blade','grip','gun','coat','ship1','ship2'], GEAR_IDS=new Set(EXPANDED_GEAR.map(g=>g.id)), NEW_IDS = new Set([...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => d.id));
 const list = v => (Array.isArray(v) ? v : []), newGear = g => NEW_SLOTS.includes(g?.slot)||GEAR_IDS.has(g?.id), newItem = e => NEW_IDS.has(e?.id);
 const without = (a, test) => list(a).filter(e => !test(e)), only = (a, test) => list(a).filter(test);
 // Returns a copy of snapshot o laid out for storage; o and the live state it points into are left alone

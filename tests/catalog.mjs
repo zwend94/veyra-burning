@@ -21,8 +21,14 @@ const broken = defs.filter(d => !d.id || !d.name || !R.KINDS[d.kind] || !d.sub |
 check('every item has name, lore, kind, subcategory, rarity, stack and value', !broken.length, broken.map(d => d.id).join());
 check('no two items share a name', new Set(defs.map(d => d.name)).size === defs.length, defs.map(d => d.name).filter((n, i, a) => a.indexOf(n) !== i).join());
 const gear = Object.values(R.ITEMS);
-const badfx = gear.filter(g => !Object.keys(g.fx).length || Object.keys(g.fx).some(k => !R.STATS[k]));
-check('every piece of gear changes a real stat', !badfx.length, badfx.map(g => g.id).join());
+const {GROUND_WEAPON_SLOTS,WEAPON_SLOT_BY_INDEX,groundWeaponProfile}=await import('../js/ground-weapon-profiles.js');
+const badfx = gear.filter(g => !GROUND_WEAPON_SLOTS.includes(g.slot) && (!Object.keys(g.fx).length || Object.keys(g.fx).some(k => !R.STATS[k])));
+check('every nonweapon piece of gear changes a real stat', !badfx.length, badfx.map(g => g.id).join());
+const invalidWeapons=gear.filter(g=>GROUND_WEAPON_SLOTS.includes(g.slot)).filter(g=>{
+  const w=R.weaponItemInfo(g),profile=groundWeaponProfile(WEAPON_SLOT_BY_INDEX.indexOf(g.slot),w);
+  return !w||!profile||!Number.isFinite(profile.dmg)||!(profile.dmg>0)||!(profile.cd>0)||!(profile.heat>0)||Object.keys(g.fx).some(k=>!R.STATS[k])||R.def(g.id)?.weapon?.tier!==w.tier;
+});
+check('physical weapons use a real selected gameplay profile and canonical registry metadata',!invalidWeapons.length,invalidWeapons.map(g=>g.id).join());
 const badreq = defs.filter(d => d.req && Object.keys(d.req).some(k => !['level', 'flag', 'faction', 'skill'].includes(k)) || d.req?.faction && !R.FACTIONS.includes(d.req.faction[0]));
 check('requirements name real things', !badreq.length, badreq.map(d => d.id).join());
 check('every priced ship fitting is in the registry', Object.entries(MODS).filter(([, m]) => m.price).every(([id]) => Object.values(R.DEFS).some(d => d.kind === 'module' && d.mod === id)));
