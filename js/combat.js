@@ -15,7 +15,9 @@ import { guardBolt, guardStrike, BLADE_SLOT } from './melee.js';
 import * as Hunter from './silencer.js';
 import * as Foes from './foes.js';
 import { ACT1_DUELISTS } from './act1-canon.js';
-import { addXp, XP, lootKill, lean, stand, rpgState } from './rpg.js';
+import { addXp, XP, lootKill, rollCorpseLoot, lean, stand, rpgState } from './rpg.js';
+import { attachCorpse, retainCorpse, hasCorpse, syncCorpse, clearCorpseBodies, updateCorpseBodies } from './corpse-loot.js';
+import { corpseKey } from './corpse-loot-state.js';
 import { bump, unlock } from './journal.js';
 import { personOnRay, eachPerson, others } from './crowd.js';
 import { emit, damageFactor } from './combat-events.js';
@@ -94,7 +96,9 @@ function hitShip(e, dmg, own, ordnance) {
 }
 function killed(e, own) {
   const mate = !!own?.crew; if (own !== G.player && !mate || G.prologueActive) return; G.kills = (G.kills || 0) + 1; emit('kill', { e, by: mate ? 'crew' : G.strikeBy || 'other' }); // a friend's kill pays the player but never raises heat
-  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, hookman: 40, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const spoil = e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
+  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, hookman: 40, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const physical=e.kind==='troop'&&e.type!=='wisp'&&!e.act1Role&&!e.crew&&!orbitFor(G.zone)&&!['civil','kindling','player'].includes(e.faction);
+  const body=physical?attachCorpse(e,()=>rollCorpseLoot(e),e.corpseKey):null;
+  const spoil = physical || e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
   if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr${spoil ? `  (${spoil})` : ''}`, 'good'); } else say(spoil, 'good');
   if (e.faction === 'civil') harm(10, 6); else blood(e);
   if (e.faction === 'dominion') { G.rep = (G.rep || 0) + 1; if (G.zone === 'city' && !mate) addHeat(e.kind === 'troop' ? .4 : 1); }
@@ -104,11 +108,12 @@ function killed(e, own) {
     addXp(XP[xp], xp); bump(key); if (e.type === 'silencer') { addXp(XP.silencer, 'silencer'); bump('silencers'); unlock('silencer'); Hunter.fell(e); } if (pay) bump('earned', pay); if (e.kind === 'ship') unlock(e.type); if (e.faction === 'dominion') unlock('dominion');
   }
   if (e.kind === 'ship' && Math.random() < .3 && G.zone === 'space') ui.radio(pick(['Finch two', 'Deke', 'Finch four']), pick(G.joined ? RADIO.kill : RADIO.traffic));
+  if(body?.key)G.api?.save?.();
 }
 // removed marks a target taken away while still standing (a zone change, a death, a despawn), so it is not read as beaten
 const releaseAct1Rig=e=>{if(!e.act1Role||e.act1Released)return;e.act1Released=true;disposeHeroBlade(e.group);if(e.group?.userData.cloth)e.group.userData.j.hips.children[0]?.geometry?.dispose();};
-export function removeEnts(list) { for (const e of list) { releaseAct1Rig(e); if (e.alive) e.removed = true; e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
-export function clearZone() { report = null; removeEnts(G.ents.filter(e => e.kind !== 'sub' || true)); clearBolts(); }
+export function removeEnts(list) { for (const e of list) { const body=!e.alive&&retainCorpse(e); releaseAct1Rig(e); if (e.alive) e.removed = true; e.alive = false; if(!body)e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
+export function clearZone() { report = null; clearCorpseBodies(); removeEnts(G.ents.filter(e => e.kind !== 'sub' || true)); clearBolts(); }
 
 // At most two fighters press an attack on the player at once
 function turnToShoot(e, max = 2, hold = 1.2) { let n = 0; for (const o of G.ents) if (o !== e && o.shotAt > G.time - hold) n++; if (n >= max) return false; e.shotAt = G.time; return true; }
@@ -313,6 +318,7 @@ export function spawnTroops(looks, faction, at, o = {}) {
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (o.escort && faction === 'kindling') { e.escort = true; e.name = look === 'rebel' ? 'Kindling escort' : look[0].toUpperCase() + look.slice(1); }
     if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; if (look==='duelist' && named) { Object.assign(e.duel, {col:named.col,dmg:named.dmg,guard:named.guard,slow:named.slow}); e.name=named.name; e.act1Role=o.act1Role; } }
+    if(o.corpseKey)e.corpseKey=corpseKey('person',o.corpseKey,i);
     Foes.equip(e);
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
@@ -541,10 +547,13 @@ export function updateCombat(real) {
   for (let i = G.ents.length - 1; i >= 0; i--) {
     const e = G.ents[i];
     if (!inEncounter(e)) continue;
-    if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } releaseAct1Rig(e); e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
+    if (!e.alive) {
+      if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); if(hasCorpse(e))syncCorpse(e); continue; } }
+      const body=retainCorpse(e);releaseAct1Rig(e);if(!body)e.group?.removeFromParent();G.ents.splice(i,1);continue;
+    }
     if (e.crew) { e.crew.tick(e, dt); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 7000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.kind === 'beast') e.update(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
-  updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
+  updateCorpseBodies(dt); updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
 }
 export { reviveCap };

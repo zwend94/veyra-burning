@@ -1,5 +1,6 @@
 import { EXPANDED_GEAR, EXPANDED_CONSUMABLES, GROUND_GEAR } from './item-families.js';
 import { ALL_BLADE_FORMS as BLADE_FORMS, BLADE_COMPONENTS, FRAME_ID } from './stillblade-forms.js';
+import { UTILITY_PROGRESSION_GEAR } from './utility-progression-gear.js';
 // Item content beyond the first set: data only, no imports. inventory.js registers the pack items, trade goods and
 // outfits, rpg.js the gear, and commerce.js decides who sells what from the tags. Effects use rpg.js STATS keys only.
 
@@ -34,12 +35,13 @@ export const CONSUMABLES = [
 ];
 
 // ---------------------------------------------------------------- crafting components: stacks in the pack
-const P = (id, rarity, value, name, desc, tags) => ({ id, kind: 'part', sub: 'component', rarity, stack: 20, value, name, desc, tags });
+const P = (id, rarity, value, name, desc, tags, acquisition) => ({ id, kind: 'part', sub: 'component', rarity, stack: 20, value, name, desc, tags, ...(acquisition && { acquisition }) });
 export const PARTS = [
   P('weave_fibre', 0, 18, 'Weave fibre', 'Sail offcuts, good for coats and straps.', ['workshop', 'general']),
   P('dock_resin', 0, 22, 'Dock resin', 'Sets hard, smells for a week.', ['workshop', 'salvage']),
   P('circuit', 0, 32, 'Salvaged circuit', 'Scorched on one side, honest on the other.', ['salvage', 'workshop']),
   P('botanicals', 0, 26, 'Canopy botanicals', 'Leaves that medics pretend to understand.', ['medical']),
+  P('drainhound_hide', 0, 24, 'Drain-hound hide', 'Tough pale hide recovered from a fallen underworld hunter; traders can use it for straps.', [], 'corpse loot'),
   P('gun_coil', 1, 48, 'Gun coil', 'Wound copper with a licence number filed off.', ['outfitter', 'workshop']),
   P('key_blank', 2, 170, 'Keystone blank', 'Uncut stone that already wants to hum.', ['blade']),
   P('old_alloy', 2, 230, 'Listener alloy', 'Metal from before the Dominion. It does not rust and will not say why.', ['artifact']),
@@ -145,3 +147,4 @@ export const OUTFITS = [
 
 CONSUMABLES.push(...EXPANDED_CONSUMABLES);
 GEAR.push(...EXPANDED_GEAR, ...GROUND_GEAR);
+GEAR.push(...UTILITY_PROGRESSION_GEAR);

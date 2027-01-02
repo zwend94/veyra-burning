@@ -29,6 +29,7 @@ import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
+import {dressBrokenCompass} from './halden-compass-fidelity.js';
 import { haldenPad, haldenLampPost, haldenBench, haldenTree, buildHaldenTrees, haldenVending, haldenKiosk, haldenStall, haldenPlanter, haldenParkBush, haldenDoorPots, haldenCentre, haldenOverheadSpan } from './halden-kit.js';
 
 // Recovered from f63e42ed's industrial wayfinding sketch. The original
@@ -86,7 +87,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], haldenKioskSigns=[], nativeCounters=[], nativePortals=[], nativeCargoKiosks=[];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], haldenKioskSigns=[], nativeCounters=[], nativePortals=[], nativeCargoKiosks=[], nativeVending=[];
   const masses = [], haldenTrees=[]; // where the towers and halls stand, for district-facades.js; positions are local to the group
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
@@ -222,7 +223,13 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
   const C_LEAF = () => pk([0x4f8a4c, 0x6fae58, 0x3d7a5a]);
   function vending(F, x, z, ry) {
-    if (id === 'halden') { pk([0, 1, 2, 3]); pk(S.win); return haldenVending(F, x, z, ry, Math.floor(R3() * 3), frame0, S); }
+    if (id === 'halden') {
+      pk([0, 1, 2, 3]); pk(S.win); const variant=Math.floor(R3() * 3);
+      // Capture the already selected native prop, without consuming entropy or changing art/collision.
+      const k=frame0(F,x,z,ry), point=v=>{const [a,b]=k.at(0,v);return {x:ox+a,y:oy,z:oz+b};};
+      nativeVending.push({id:'halden-vending-'+nativeVending.length,variant,front:point(1.55),outer:point(3.8),centre:point(0),yaw:k.yaw});
+      return haldenVending(F, x, z, ry, variant, frame0, S);
+    }
     const dir = frame0(F, x, z, ry), col = pk([0xc4562a, 0x2b6e73, 0x4a2f48, 0x3a4a6a]);
     dir.solid(0, 0, 1.4, 0.9, 0, 2.3, col); dir.win(-0.15, 1.45, 0.46, 0.85, 1.2, pk(S.win), 0, { glow: 1 });
     dir.b(0.48, 0.47, 0.22, 0.03, 0.9, 1.5, 0x15161c); dir.b(0, 0.47, 0.9, 0.04, 0.35, 0.6, 0x15161c);
@@ -445,6 +452,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const PLACE = {
     a(F) { // cantina
       hall(F, 'THE BROKEN COMPASS', '#ffb45e', { wall: 0x8a4232, inner: 0x6f4a3c, light: 0xffa860 });
+      if(id==='halden')dressBrokenCompass(F);
       counter(F, -7, -6, 12); F.npc('brannik', -7, -6.5, 'bartender');
       shelves(F, -7, -11.8, 12, true, [0xd9a441, 0x4fb0a0, 0xc4562a, 0x9a6ad0, 0xe8dcc0]);
       for (let x = -12; x <= -2; x += 1.8) if (Math.abs(x + 7) > 1.6) { F.cyl(x, 0.4, -4.4, 0.34, 0.2, 0.8, 0x5a3a30); F.col(x, -4.4, 0.6, 0.6, 0, 0.8); }
@@ -763,7 +771,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     const live = DISTRICTS.find(q => q.id === def.id);
     if (live?.cx === def.cx && live.cz === def.cz && live.y === def.y) bindDistrictTowers(def, ox, oy, oz, masses);
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, nativeCargoKiosks, masses, screens, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, nativeCargoKiosks, nativeVending, masses, screens, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -1744,7 +1752,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, nativeCargoKiosks, masses, screens, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, nativeCargoKiosks, nativeVending, masses, screens, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
