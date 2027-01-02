@@ -2,7 +2,8 @@
 // movement and normal interaction with Brannik in both browser profiles.
 const assert=require('node:assert/strict'),path=require('node:path'),phone=process.argv.includes('phone'),before=process.argv.includes('baseline'),tag='halden-compass-'+(before?'baseline':'candidate')+'-'+(phone?'phone':'desktop');
 require('./lib.cjs').run(async p=>{
- await p.evaluate(()=>{VB.G.story=99;VB.missions.start();VB.G.flags.flown=1;VB.G.credits=500;VB.spawnAt('halden');const at=VB.G.api.spot('cantinaOut');VB.P.pos.copy(at);VB.step(1/30);});await p.settleScene();
+ await p.evaluate(async()=>{VB.G.story=99;VB.missions.start();VB.G.flags.flown=1;VB.G.credits=500;await VB.spawnAt('halden');});await p.settleScene();
+ await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js'),at=VB.G.api.spot('cantinaOut');placePlayer(at.x,at.y,at.z,0);for(let i=0;i<30;i++)VB.step(1/30);});
  if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
  for(const f of ['pilot.js','talkkit.js'])await p.addScriptTag({path:path.join(__dirname,f)});await p.waitForFunction(()=>window.H,null,{timeout:20000,polling:100});
  const metadata=await p.evaluate(()=>{
@@ -22,7 +23,7 @@ require('./lib.cjs').run(async p=>{
  const widePass=Object.keys(limits).every(k=>metadata[k]!=null&&metadata[k]<=limits[k]);console.log('COMPASS WIDE STRESS LIMIT',JSON.stringify({widePass,limits,metrics:metadata}));
  const metrics=()=>p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?performance.memory.usedJSHeapSize/1048576:null};});
  const ordinary=await p.evaluate(async({centre})=>{B.face(centre[0],centre[1]+2.5,centre[2],1);for(let i=0;i<30;i++)VB.step(1/30);return {pos:VB.P.pos.toArray(),cam:VB.cam.position.toArray(),fov:VB.cam.fov};},metadata);
- const ordinaryStats=await metrics();console.log('COMPASS DEFAULT CAMERA',JSON.stringify({ordinary,metrics:ordinaryStats}));
+ assert.ok(Math.hypot(ordinary.pos[0]-metadata.at[0],ordinary.pos[2]-metadata.at[2])<1.5,'actual native cantina approach, not landing pad');const ordinaryStats=await metrics();console.log('COMPASS DEFAULT CAMERA',JSON.stringify({ordinary,metrics:ordinaryStats}));
  await p.screenshot({path:'tests/shots/'+tag+'-ordinary-street.png'});
  const originalFov=ordinary.fov;
  await p.evaluate(({centre,mass})=>{const [x,y,z]=centre,s=Math.sin(mass.yaw),c=Math.cos(mass.yaw);VB.cam.position.set(x+s*35,y+4.9,z+c*35);VB.cam.lookAt(x+s*13,y+4.8,z+c*13);VB.cam.fov=42;VB.cam.updateProjectionMatrix();VB.cam.updateMatrixWorld();},metadata);
