@@ -125,6 +125,17 @@ for(const site of sites){
     check('native replay preserves paid cell count and cargo '+id,saved.credits===cr-cost&&R.itemCount('shield_cell')===prior+1&&!saved.cargo.lumen&&!saved.cargo.coolant);
     if(priorL)G.cargo.lumen=priorL; if(priorC)G.cargo.coolant=priorC;
   }
+  if (site.label==='STITCH & PATCH') {
+    const garment=R.give('work_coat'),uid=garment.uid;R.equip(uid,'coat');G.cargo.scrap=20;
+    const cr=G.credits,qty=G.cargo.scrap,quality=R.itemQuality(garment),quote=R.equipmentQuote(uid,'upgrade');
+    talk?.f();const service=dialogue.opts.find(o=>o.t==='Coat and boots alterations');
+    check('real alteration alongside wares '+id,!!service&&service.f()===true);
+    const alter=dialogue.opts[0];
+    check('exact existing owned garment quote '+id,quote.ok&&!alter.off&&alter.f()===true&&G.credits===cr-quote.cost&&G.cargo.scrap===qty-quote.scrap&&R.equippedItem('coat').uid===uid&&R.itemQuality(R.equippedItem('coat'))===quote.quality&&R.itemQuality(garment)!==quality);
+    check('stale quote cannot make another alteration '+id,alter.f()===false&&G.credits===cr-quote.cost);
+    check('Format-2 alteration saved '+id,disk.write(1,S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()})));
+    const saved=disk.read(1);RPGUI.rpgFromSave(saved.rpgx);check('saved same UID and improved stats '+id,R.equippedItem('coat').uid===uid&&R.itemQuality(R.equippedItem('coat'))===quote.quality&&saved.credits===cr-quote.cost&&saved.cargo.scrap===qty-quote.scrap);
+  }
   check('actual exit movement and fade releases transient room '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&!I.commerceInteriorView()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots);
   visited++;
 }

@@ -213,4 +213,31 @@ require('./lib.cjs').run(async p=>{
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
   p.ok(await p.evaluate(c=>VB.G.credits===c.cr-c.cost&&!VB.G.cargo.lumen&&!VB.G.cargo.coolant&&R.itemCount('shield_cell')===c.qty+1&&VB.G.last==='halden',cellCounter),'Continue preserves final paid cell, materials and credits');
 
+  // Real tailored apparel: one shutter plus market, equipped UID and quality
+  // survive. The fixtures seed only owned garments and materials.
+  const tailoring=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(c=>c.lot===8&&c.face===2);
+    if(q.label!=='STITCH & PATCH')throw Error('actual tailoring shutter identity mismatch');
+    const {placePlayer}=await import('/js/player.js');
+    const it=R.give('work_coat');R.equip(it.uid,'coat');VB.G.cargo.scrap=30;
+    const quote=R.equipmentQuote(it.uid,'upgrade');
+    placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    return {front:q.front,cr:VB.G.credits,scrap:VB.G.cargo.scrap,uid:it.uid,name:it.name,quote};
+  });
+  await p.sim(.2);await walk(tailoring.front);await use();
+  await p.waitForFunction(()=>I.commerceInteriorView()?.def.vendor==='s_halden_shutter_8_2',null,{polling:50,timeout:5000});await p.waitForTimeout(550);await p.sim(.3);
+  const tailoringRoom=await p.evaluate(()=>{const r=I.commerceInteriorView(),q=r.uses.find(x=>x.label.startsWith('Talk to ')).pos;return {counter:{x:q.x,y:q.y,z:q.z},exit:{x:r.spots.exit.x,y:r.spots.exit.y,z:r.spots.exit.z}};});
+  await walk(tailoringRoom.counter);await use();await openChoices('Coat and boots alterations');await p.shot(tag+'-tailoring-quote');await openChoices('Alter '+tailoring.name);
+  p.ok(await p.evaluate(c=>VB.G.credits===c.cr-c.quote.cost&&VB.G.cargo.scrap===c.scrap-c.quote.scrap&&R.equippedItem('coat')?.uid===c.uid&&R.itemQuality(R.equippedItem('coat'))===c.quote.quality,tailoring),'real tailor alters same coat and charges exact resources');
+  await walk(tailoringRoom.exit);await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
+  const bootCounter=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativeCounters.find(c=>c.anchor==='nativeMarket23_2');
+    const {placePlayer}=await import('/js/player.js'),it=R.give('work_boots');R.equip(it.uid,'boots');placePlayer(q.door.x,q.door.y,q.door.z,0);
+    return {front:q.front,cr:VB.G.credits,scrap:VB.G.cargo.scrap,uid:it.uid,name:it.name,quote:R.equipmentQuote(it.uid,'upgrade')};
+  });
+  await p.sim(.2);await walk(bootCounter.front);await use();await openChoices('Coat and boots alterations');await openChoices('Alter '+bootCounter.name);
+  p.ok(await p.evaluate(c=>VB.G.credits===c.cr-c.quote.cost&&VB.G.cargo.scrap===c.scrap-c.quote.scrap&&R.equippedItem('boots')?.uid===c.uid&&R.itemQuality(R.equippedItem('boots'))===c.quote.quality,bootCounter),'market tailor alters same owned boots for exact quoted fee');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(({a,b})=>VB.G.credits===b.cr-b.quote.cost&&VB.G.cargo.scrap===b.scrap-b.quote.scrap&&R.equippedItem('boots')?.uid===b.uid&&R.itemQuality(R.equippedItem('boots'))===b.quote.quality&&R.equippedItem('coat')?.uid===a.uid&&R.itemQuality(R.equippedItem('coat'))===a.quote.quality&&VB.G.last==='halden',{a:tailoring,b:bootCounter}),'Continue preserves both original equipped UIDs, altered quality and exact resources');
+
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
