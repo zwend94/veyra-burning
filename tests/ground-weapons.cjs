@@ -24,14 +24,19 @@ require('./lib.cjs').run(async p=>{
       const w=groundWeapon();if(w.tier!==2||w.variant!=='specialist')throw Error('wrong actual equipped profile '+JSON.stringify(w));
       tick(2); B.mouse(2,true);tick(.65);
       if(P.aim<.4||P.cd>0||P.hot)throw Error('ordinary aim/cooldown not ready');
-      const before=P.energy,old=new Set(bolts.filter(b=>b.on&&b.own===P));
+      const before=P.energy;
+      // A projectile can strike a nearby collider within this same real step.
+      // Witness the actual pool slot being written, even if on=false at return.
+      const signature=b=>[b.own===P,b.l,b.t,b.dmg,...b.p.toArray(),...b.v.toArray()].join('|');
+      const old=bolts.map(signature);
+      if(bolts.some(b=>b.on&&b.own===P))throw Error('prior shot still live after full cooldown');
       B.mouse(0,true);let fired=false;
       for(let i=0;i<30&&!fired;i++){VB.step(1/60);fired=P.cd>0;}
       B.mouse(0,false);B.mouse(2,false);
       if(!fired)throw Error('ordinary fire produced no cooldown');
-      const shots=bolts.filter(b=>b.on&&b.own===P&&!old.has(b));
+      const shots=bolts.filter((b,i)=>b.own===P&&signature(b)!==old[i]);
       const expected=R.stat(w.statKey,w.dmg*(1+.35*G.upgrades.blaster));
-      rows.push({index,id:w.id,family:w.family,cd:P.cd,expectedCd:w.cd,heat:P.energy,expectedHeat:w.heat/R.stat('heatCap',1),priorHeat:before,shots:shots.length,expectedShots:w.n,damage:shots.map(b=>b.dmg),expectedDamage:expected});
+      rows.push({index,id:w.id,family:w.family,cd:P.cd,expectedCd:w.cd,heat:P.energy,expectedHeat:w.heat/R.stat('heatCap',1),priorHeat:before,shots:shots.length,activeShots:shots.filter(b=>b.on).length,expectedShots:w.n,damage:shots.map(b=>b.dmg),expectedDamage:expected});
     }
     B.tap('KeyQ');tick(.2);const wrapped=P.weapon;
     R.unequip('primary');B.tap('KeyQ');tick(.2);B.tap('KeyQ');tick(.2);B.tap('KeyQ');tick(.2);
