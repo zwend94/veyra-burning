@@ -63,6 +63,7 @@ jobs:
           cd original
           node tests/halden-compass-fidelity.cjs ${{ matrix.profile }} baseline
           cd ..
+          mkdir -p tests/shots
           cp original/tests/shots/halden-compass-*.png tests/shots/
       - run: |
           git log -1 --format='%H %T'
