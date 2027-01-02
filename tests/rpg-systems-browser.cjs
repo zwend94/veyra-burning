@@ -78,10 +78,32 @@ require('./lib.cjs').run(async p=>{
  const credits=await p.evaluate(()=>VB.G.credits);await key('upgrade-equipment');p.ok(await p.evaluate(([uid,credits])=>R.itemQuality(R.rpgState().inventory.find(i=>i.uid===uid))==='professional'&&VB.G.credits<credits,[uid,credits]),'workshop uses actual credits and improves the selected piece');
  await p.shot('rpg-'+tag+'-workshop');
  await key('tab-buy');await key('row-veyra_local_0');const cr=await p.evaluate(()=>VB.G.credits);await key('do-buy');const sid=await p.evaluate(()=>R.rpgState().inventory.find(i=>i.id==='veyra_local_0')?.uid);
- p.ok(Number.isInteger(sid)&&await p.evaluate(c=>VB.G.credits<c,cr),'actual native vendor sells a new survey instrument');await key('close');
+ p.ok(Number.isInteger(sid)&&await p.evaluate(c=>VB.G.credits<c,cr),'actual native vendor sells a new survey instrument');
+ // Four real Tier I Quill catalogue entries, purchased through the same merchant
+ // UI (not a direct equipment grant). Fixture funds and scene are already declared.
+ const gunItems=[['primary','ground_pulse_t1_balanced'],['sidearm','ground_sidearm_t1_balanced'],['scattergun','ground_scattergun_t1_balanced'],['longbolt','ground_longbolt_t1_balanced']],gunUids={};
+ for(const [slot,id] of gunItems){const before=await p.evaluate(()=>VB.G.credits);await key('row-'+id);await key('do-buy');
+   const row=await p.evaluate(id=>{const it=R.rpgState().inventory.find(i=>i.id===id);return it&&{uid:it.uid,meta:R.weaponItemInfo(it),credits:VB.G.credits};},id);
+   p.ok(row&&row.meta.slot===slot&&row.meta.tier===1&&row.meta.variant==='balanced'&&row.credits<before,'real Quill purchase of '+slot);gunUids[slot]=row.uid;
+ }
+ await key('close');
  p.ok(await p.evaluate(()=>!document.querySelector('.gear-preview')&&!VB.G.frozen),'preview disposed and ordinary controls restored');
  async function openGear(){if(touch){await p.tap('[data-act="menu"]');await p.sim(.2);await p.waitForTimeout(220);await press('button:has-text("Character and pack")');}else{await p.keyboard.press('KeyI');await p.sim(.2);}await p.waitForSelector('.char');await p.waitForTimeout(260);await key('tab-gear');await p.waitForSelector('[data-k="slot-utility"]');}
- await openGear();await key('slot-utility');await key('item-'+sid);await key('clear-slot');await key('survey-cargo');
+ await openGear();
+ // Staged potentially owned higher-tier item to prove that UI does not hide incompatible requirements.
+ const lockedGun=await p.evaluate(()=>{const it=R.give('ground_pulse_t4_specialist');return {uid:it.uid,why:R.unmet(R.ITEMS[it.id].req)};});
+ p.ok(!!lockedGun.why,'fixture is owned but requirement-locked');
+ for(const [slot,id] of gunItems){await key('slot-'+slot);const panel=p.locator('#gear-matches'),uid=gunUids[slot];
+   const uids=await panel.locator('[data-gear-uid]').evaluateAll(rows=>rows.map(e=>Number(e.dataset.gearUid)).sort((a,b)=>a-b));
+   p.ok(JSON.stringify(uids)===JSON.stringify(slot==='primary'?[uid,lockedGun.uid].sort((a,b)=>a-b):[uid]),'all and only compatible '+slot+' items');
+   const card=panel.locator('[data-gear-uid="'+uid+'"]');p.ok((await card.innerText()).includes('Tier 1 · Balanced'),'canonical tier and variant visible '+slot);
+   if(slot==='primary'){const locked=panel.locator('[data-gear-uid="'+lockedGun.uid+'"]');p.ok((await locked.innerText()).includes(lockedGun.why),'exact locked weapon requirement visible');const denied=locked.locator('[data-k="item-'+lockedGun.uid+'"]');p.ok(await denied.getAttribute('aria-disabled')==='true','locked weapon cannot equip');await denied.scrollIntoViewIfNeeded();const hit=await denied.boundingBox();if(touch)await p.touchscreen.tap(hit.x+hit.width/2,hit.y+hit.height/2);else await p.mouse.click(hit.x+hit.width/2,hit.y+hit.height/2);await p.waitForTimeout(220);p.ok(await p.evaluate(()=>!R.equippedItem('primary')),'blocked owned weapon does not equip by direct native input');}
+   await key('item-'+uid);p.ok(await p.evaluate(([slot,uid])=>R.equippedItem(slot)?.uid===uid,[slot,uid]),'ordinary selected weapon equip '+slot);
+   p.ok((await panel.locator('[data-gear-uid="'+uid+'"]').innerText()).includes('equipped here'),'equipped marker '+slot);
+   await key('item-'+uid);p.ok(await p.evaluate(slot=>!R.equippedItem(slot),slot),'ordinary selected weapon unequip '+slot);await key('item-'+uid);
+ }
+ await p.shot('rpg-'+tag+'-weapon-slots');
+ await key('slot-utility');await key('item-'+sid);await key('clear-slot');await key('survey-cargo');
  p.ok((await p.locator('.char .body').innerText()).match(/Lost cargo|Marking on a rooftop|No ordinary salvage signals/),'survey tool shows actual discovery feedback, not placeholder text');
  await p.shot('rpg-'+tag+'-scanner');await key('close');
  await p.evaluate(()=>VB.G.api.save());await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
@@ -89,4 +111,5 @@ require('./lib.cjs').run(async p=>{
  await p.evaluate(async()=>{window.R=await import('/js/rpg.js')});
  p.ok(await p.evaluate(()=>R.equippedItem('coat')?.quality==='professional'&&R.equippedItem('utility')?.id==='veyra_local_0'&&R.rpgState().loadouts.some(l=>l.name==='Field')&&!!VB.P.rig.userData.equipment?.utility),'Continue restores upgraded equipment, scanner, loadout and articulated appearance');
  p.ok(await p.evaluate(({plate,jet,relic})=>R.equippedItem('ship1')?.uid===plate&&R.equippedItem('ship2')?.uid===jet&&R.equippedItem('relic')?.uid===relic,extra),'Continue restores the legitimately equipped relic and the exact two bay choices');
+ p.ok(await p.evaluate(uids=>Object.entries(uids).every(([slot,uid])=>R.equippedItem(slot)?.uid===uid),gunUids),'Continue restores all four legitimately purchased weapon slots');
 },touch?{w:390,h:844,touch:true,tap:true}:undefined).catch(e=>{console.error(e);process.exit(1);});
