@@ -93,7 +93,12 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
     merchant: new Set(inventory.nativeMerchants.map(r => r.id)),
   };
   assert.equal(recovered.length, 347, 'all prior recovery records remain represented');
-  assert.equal(all.size, 622, 'base and recovery refs remain stable');
+  assert.equal(all.size, 623, 'the explicitly added hide is the one new base registry ref');
+  assert.equal([...all.keys()].filter(ref=>ref!=='item:drainhound-hide').length,622,'all prior base and recovery refs remain represented');
+  const hide=all.get('item:drainhound-hide');
+  assert.ok(hide,'the corpse-only item is registered');
+  assert.deepEqual(hide.binding,{source:'js/catalog.js',key:'PARTS.drainhound_hide'});
+  assert.deepEqual(hide.data,{category:'part',acquisition:'corpse loot'});
   for (const r of recovered) {
     assert.ok(r.binding, `${r.ref} has source-reference evidence`);
     assert.ok(members[r.kind].has(r.sourceId), `${r.ref} exact source id is a member of the canonical historical registry`);
