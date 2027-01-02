@@ -42,6 +42,7 @@ function marketTheme(sign,slot){
   return ['food','salvage','textile','general','medical'][slot%5];
 }
 const COUNTER_SERVICE={
+  'CELLS CHARGED':['cells','Sealants and hardware for sale; charge a new shield cell with your own lumen and coolant.'],
   'PELL FREIGHT':['dispatch','Pell Freight courier dispatch and field maintenance supplies.'],
   'NIGHT BUNKS':['lodging','Night Bunks booking desk and overnight travel supplies.'],
   'KEYS CUT':['keys','Dockside key-cutting service and hardware spares.'],
@@ -124,6 +125,8 @@ export function initHallShops(open, choose=opts=>ui.choose(opts)) {
       ?{t:`Book Night Bunks rest (${NIGHT_BUNK_PRICE} cr)`,f:()=>{haldenServiceApi.offerNightBunkRest(def.keeper,def.name,serviceAvailable,choose);}}
       :serviceKind==='keys'
       ?{t:'Key-cutting service',f:()=>{haldenServiceApi.openKeysCutService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
+      :serviceKind==='cells'
+      ?{t:'Cell charging service',f:()=>{haldenServiceApi.offerCellCharge(def.keeper,def.name,serviceAvailable,choose,def.mul);}}
       :serviceKind==='wash'
       ?{t:'Steam-wash service',f:()=>{haldenServiceApi.openSteamWashService(def.keeper,def.name,serviceAvailable,choose,'counter');}}
       :null;

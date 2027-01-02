@@ -179,5 +179,38 @@ require('./lib.cjs').run(async p=>{
   await press('.talk .opts button:has-text("Deep decon & waxed seal")');await p.waitForTimeout(1150);
   p.ok(await p.evaluate(c=>VB.G.credits===c.cr-55&&VB.G.flags.haldenServices?.washTier===2,counterSite),'service-labelled market counter completes Deep decon & waxed seal');
 
+  // Real Cells Charged shutter and market counterpart use the existing recipe.
+  const openChoices=async label=>{
+    for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("'+label+'")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+    await press('.talk .opts button:has-text("'+label+'")');await p.waitForTimeout(250);
+  };
+  const cells=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(c=>c.lot===1&&c.face===0);
+    if(q.label!=='CELLS CHARGED')throw Error('actual shutter identity mismatch');
+    const {placePlayer}=await import('/js/player.js'),{merchant}=await import('/js/merchants.js');
+    VB.G.cargo.lumen=1;VB.G.cargo.coolant=1;
+    placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    return {front:q.front,cr:VB.G.credits,qty:R.itemCount('shield_cell'),cost:R.craftCost('cells',merchant('s_halden_shutter_1_0').mul)};
+  });
+  await p.sim(.2);await walk(cells.front);await use();
+  await p.waitForFunction(()=>I.commerceInteriorView()?.def.vendor==='s_halden_shutter_1_0',null,{polling:50,timeout:5000});
+  await p.waitForTimeout(550);await p.sim(.3);
+  const cellRoom=await p.evaluate(()=>{const r=I.commerceInteriorView(),q=r.uses.find(x=>x.label.startsWith('Talk to ')).pos;return {counter:{x:q.x,y:q.y,z:q.z},exit:{x:r.spots.exit.x,y:r.spots.exit.y,z:r.spots.exit.z}};});
+  await walk(cellRoom.counter);await use();await openChoices('Cell charging service');await p.shot(tag+'-cells-quote');await openChoices('Charge a shield cell');
+  p.ok(await p.evaluate(c=>VB.G.credits===c.cr-c.cost&&!VB.G.cargo.lumen&&!VB.G.cargo.coolant&&R.itemCount('shield_cell')===c.qty+1,cells),'shutter actual recipe charges materials and credits exactly once');
+  await p.sim(.2);await use();await openChoices('Cell charging service');
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Charge a shield cell")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  p.ok(await p.locator('.talk .opts button:has-text("Charge a shield cell")').isDisabled(),'missing materials disables stale repeat');
+  await openChoices('Not now');await walk(cellRoom.exit);await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
+  const cellCounter=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativeCounters.find(c=>c.anchor==='nativeMarket2_0');
+    const {placePlayer}=await import('/js/player.js'),{merchant}=await import('/js/merchants.js');placePlayer(q.door.x,q.door.y,q.door.z,0);
+    VB.G.cargo.lumen=1;VB.G.cargo.coolant=1;
+    return {front:q.front,cr:VB.G.credits,qty:R.itemCount('shield_cell'),cost:R.craftCost('cells',merchant('s_market_halden_2_0').mul)};
+  });
+  await p.sim(.2);await walk(cellCounter.front);await use();await openChoices('Cell charging service');await openChoices('Charge a shield cell');
+  p.ok(await p.evaluate(c=>VB.G.credits===c.cr-c.cost&&!VB.G.cargo.lumen&&!VB.G.cargo.coolant&&R.itemCount('shield_cell')===c.qty+1,cellCounter),'market counterpart charges real recipe exactly');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(c=>VB.G.credits===c.cr-c.cost&&!VB.G.cargo.lumen&&!VB.G.cargo.coolant&&R.itemCount('shield_cell')===c.qty+1&&VB.G.last==='halden',cellCounter),'Continue preserves final paid cell, materials and credits');
 
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
