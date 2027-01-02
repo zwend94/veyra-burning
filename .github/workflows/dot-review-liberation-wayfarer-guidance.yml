@@ -1,0 +1,50 @@
+name: Review only - Liberation Wayfarer guidance
+on:
+  push:
+    branches: [dot/review-liberation-wayfarer-guidance]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ce1451d2501cba66f934be3f5296060d0f2e78e9
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='%H %T'
+          node tests/wayfarer-codex.mjs
+          node tests/wayfarer-hierarchy.mjs
+          node tests/world-access.mjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ce1451d2501cba66f934be3f5296060d0f2e78e9
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          git log -1 --format='%H %T'
+          node tests/wayfarer-hierarchy.cjs ${{ matrix.profile }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: liberation-wayfarer-${{ matrix.profile }}
+          path: tests/shots/wayfarer-hierarchy-*
+          if-no-files-found: ignore
