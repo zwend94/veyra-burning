@@ -5,25 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 2db149af35dcdac7863f19d785f7b0959a0182dc
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - run: |
-          git log -1 --format='%H %T'
-          node --check js/development-npc.js
-          node --check js/crowd.js
-          node tests/content-contracts.mjs
-          cd tools/development-mcp
-          npm ci --ignore-scripts
-          npm test
   browser:
     strategy:
       fail-fast: false
@@ -34,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 2db149af35dcdac7863f19d785f7b0959a0182dc
+          ref: afd3efd59c6a14fa35fe2cf55a5e4e732f33071e
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

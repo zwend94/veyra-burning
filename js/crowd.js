@@ -79,7 +79,7 @@ const developmentStations = new Map();
 export function hasDevelopmentStation(id) { return developmentStations.has(id); }
 export function addDevelopmentStation(place, id, spec) {
   const loc=globalThis.location;
-  if(!loc||!['http:','https:'].includes(loc.protocol)||!['localhost','127.0.0.1','[::1]'].includes(loc.hostname)||!/^dev-npc:[a-z][a-z0-9-]{0,39}$/.test(id)||G.mode!=='foot'||G.player?.alive!==true||G.crossing)throw new Error('Development station requires a local live scene');
+  if(!loc||!['http:','https:'].includes(loc.protocol)||!['localhost','127.0.0.1','[::1]'].includes(loc.hostname)||!/^dev-npc:[a-z][a-z0-9-]{0,39}$/.test(id)||G.mode!=='foot'||G.player?.alive!==true||G.crossing||G.frozen||G.prologueActive||place.hidden||place.alive===false)throw new Error('Development station requires a local live scene');
   if (developmentStations.size>=10 || developmentStations.has(id) || active !== place || !G.places.includes(place))
     throw new Error('Development station id or scene is already in use');
   const person = addStation(place, spec);
@@ -98,7 +98,7 @@ export function addDevelopmentStation(place, id, spec) {
 }
 function pruneDevelopmentStations(place) {
   for(const entry of developmentStations.values())if(entry.place!==place||entry.zone!==G.zone||entry.scene!==G.sceneRoot||entry.flags!==G.flags||entry.player!==G.player||
-    G.mode!=='foot'||G.crossing||G.player?.alive!==true||!G.places.includes(entry.place)||entry.place.alive===false||!entry.place.people.includes(entry.person))entry.handle.remove();
+    G.mode!=='foot'||G.crossing||G.frozen||G.prologueActive||G.player?.alive!==true||!G.places.includes(entry.place)||entry.place.alive===false||entry.place.hidden||!entry.place.people.includes(entry.person))entry.handle.remove();
 }
 export function addNamed(pl) {
   for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(namedLook(n.id)); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id], (Math.abs(n.x) + Math.abs(n.z)) % 29); }

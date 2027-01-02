@@ -25,6 +25,7 @@ fs.mkdirSync(path.join(root,'tests/shots'),{recursive:true});
   const first=await show(def),second=await show(def);assert.equal(await page.locator('#stage').getAttribute('data-visible-instances'),'1');assert.deepEqual(first,second);assert.equal(first.name,'Nera');assert.ok(first.modules.includes('face'));
   await page.screenshot({path:path.join(root,'tests/shots/development-mcp-preview-'+(phone?'phone':'desktop')+'.png')});
   const tampered=structuredClone(def);tampered.integration.station.seed=43;await page.locator('#definition').fill(JSON.stringify(tampered));await showButton();assert.match(await page.locator('#status').textContent(),/Expected a matching/);await page.waitForFunction(()=>document.querySelector('#stage').dataset.visibleInstances==='0');assert.deepEqual(await page.locator('canvas').screenshot(),empty,'invalid input clears the previous figure');assert.deepEqual(errors,[]);
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));assert.equal(await page.locator('#stage').getAttribute('data-disposed'),'true');assert.equal(await page.locator('#stage').getAttribute('data-visible-instances'),'0');assert.equal(await page.locator('canvas').count(),0);assert.deepEqual(errors,[]);
   // Serve the same entry document under a synthetic nonlocal origin inside
   // Playwright. No external request is sent; importing any module is a failure.
   const remote=await browser.newPage(),requested=[];
