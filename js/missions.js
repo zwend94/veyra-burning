@@ -284,7 +284,7 @@ const STORY = [
   { title: 'First Blood', reward: 900, steps: () => [
     talk('deke', 'Join Deke on the flight deck', [
       ['Deke', 'Three civilian haulers are coming up from the Sump lift. Finch Two, Three and Four have volunteered as their escort. Families have been waiting to leave the lower city; Varro has cleared sleeping space on this deck for them.', 'What happens when they arrive?'],
-      ['Deke', 'Our berth crews will receive them. Launch from the Long Patience and follow the convoy marker. I’ll call the flight from here; keep an eye on the haulers and the Finch count. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
+      ['Deke', 'Our berth crews will receive them. When you are ready, launch from the Long Patience and follow the convoy marker. I’ll call the flight from here; keep an eye on the haulers and the Finch count. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
     step('Launch and keep the refugee convoy alive', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: off(posOf('patience'), 0, 40, -700), label: 'Convoy' }),
       tick: (s, b, dt) => {
