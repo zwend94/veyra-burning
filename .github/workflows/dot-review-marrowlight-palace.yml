@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop]
+        profile: [desktop, phone]
         source: [candidate, baseline]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -38,14 +38,41 @@ jobs:
           fi
       - run: |
           git log -1 --format='%H %T'
-          if [ "${{ matrix.source }}" = baseline ]; then node tests/habes-orbit-browser.cjs; else node tests/habes-orbit-browser.cjs earned; fi
-          git diff --exit-code -- tests/baseline.json
+          cat > tests/marrowlight-near-review.cjs <<'NEAR'
+          const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
+          const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly, profile]) => {
+            const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') G.mode = 'foot';
+            await VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
+            const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned);
+            const eye = new V(o.x + off[0], o.y + off[1], o.z + off[2]), look = new V(o.x + at[0], o.y + at[1], o.z + at[2]);
+            if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
+            env.t = t; VB.step(1 / 60);
+            if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V(), .1); }
+            // Opt-in (VB_BUDGET_PROFILE=<place>): who the draws belong to. It counts the renderer's own increments for the same frame, changes nothing and relaxes nothing.
+            const direct = renderer.renderBufferDirect, owners = new Map();
+            if (profile) {
+              const tags = new Map(G.places.filter(q => q.group).map(q => [q.group, 'place:' + q.id]));
+              for (const [id, n] of Object.entries(G.npcs)) if (n.group) tags.set(n.group, 'npc:' + id);
+              renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+                const before = renderer.info.render.calls, r = direct.call(this, camera, scene, geometry, material, object, group), n = renderer.info.render.calls - before;
+                if (n > 0) { let owner = 'scene'; for (let q = object; q; q = q.parent) if (tags.has(q)) { owner = tags.get(q); break; } const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type].join(' | '); owners.set(k, (owners.get(k) || 0) + n); }
+                return r;
+              };
+            }
+            try { VB.draw(); } finally { renderer.renderBufferDirect = direct; }
+            return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, ...(profile && { owners: [...owners].sort((a, b) => b[1] - a[1]).slice(0, 25) }) }; // null: this browser reports no heap
+          }, [place, t, off, at, fly, !!process.env.VB_BUDGET_PROFILE && process.env.VB_BUDGET_PROFILE === place]);
+          
+          (async()=>{const phone=process.argv.includes('phone'),[br,p]=await open(phone?{w:844,h:390,touch:true}:{w:960,h:540});
+          try {await p.startHalden();const metrics=await view(p,'marrowlight-exchange',.36,[260,165,420],[0,48,-20],true);
+          const state=await p.evaluate(()=>{const {G,cam}=VB,pl=G.places.find(q=>q.id==='marrowlight-exchange');let meshes=0;pl?.cap?.group?.traverse(o=>{if(o.isMesh)meshes++;});return {place:G.last,zone:G.zone,mode:G.mode,camera:cam.position.toArray(),station:pl?.cap?.pos?.toArray(),meshes};});assert.equal(state.place,'marrowlight-exchange');assert.equal(state.zone,'habes-orbit');assert.equal(state.mode,'fly');assert.ok(state.meshes>0);assert.equal(p.errs.length,0);console.log('matched actual near camera',JSON.stringify({state,metrics}));await p.screenshot({path:'tests/shots/marrowlight-near.png'});}finally{await br.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+          NEAR
+          node tests/marrowlight-near-review.cjs ${{ matrix.profile }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: art-${{ matrix.profile }}-${{ matrix.source }}
           path: |
-            tests/shots/habes-evidence-*/**
-            tests/shots/habes-*.png
+            tests/shots/marrowlight-near.png
           retention-days: 7
           if-no-files-found: ignore
