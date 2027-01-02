@@ -41,7 +41,7 @@ export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTim
     const apply=()=>{
       if(closed||token!==version)return false;
       cut.cue(page);update();
-      const scorePlace = page.shot === 'reveal' ? 'anchorage' : page.shot === 'arrival' ? 'hollow' : null;
+      const scorePlace = page.era === 'present' ? null : page.shot === 'reveal' ? 'anchorage' : page.shot === 'arrival' ? 'hollow' : null;
       try {
         if (scorePlace) audio.music('calm', { place: scorePlace });
         else if (scored) audio.music('off');
