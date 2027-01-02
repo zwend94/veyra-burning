@@ -12,18 +12,26 @@ require('./lib.cjs').run(async p=>{
  const prompt=()=>p.evaluate(()=>document.querySelector('.msgs .prompt')?.textContent||'');
  const stepTo=async(point,re,seconds=.8)=>{
   const before=await p.evaluate(at=>{B.face(at[0],at[1]+1,at[2],.6);return VB.P.pos.toArray();},point);
-  if(phone){const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,cdp=await p.context().newCDPSession(p);
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-48}]});
-   try{await p.sim(seconds);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
-  }else{await p.keyboard.down('KeyW');try{await p.sim(seconds);}finally{await p.keyboard.up('KeyW');}}
+  const move=async duration=>{
+   if(phone){const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2,cdp=await p.context().newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-48}]});
+    try{await p.sim(duration);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+   }else{await p.keyboard.down('KeyW');try{await p.sim(duration);}finally{await p.keyboard.up('KeyW');}}
+  };
+  await move(seconds);await p.sim(.1);
+  for(let i=0;re&&!re.test(await prompt())&&i<4;i++){
+   const d=await p.evaluate(at=>{B.face(at[0],at[1]+1,at[2],.6);return Math.hypot(VB.P.pos.x-at[0],VB.P.pos.z-at[2]);},point);
+   if(d<.8)break;
+   await move(.3);await p.sim(.1);
+  }
   const moved=await p.evaluate(a=>Math.hypot(VB.P.pos.x-a[0],VB.P.pos.z-a[2]),before);
-  assert.ok(moved>.25,'ordinary actual input moved player');await p.sim(.1);
-  if(re)assert.match(await prompt(),re);
+  assert.ok(moved>.25,'ordinary actual input moved player');
+  if(re){console.log('physical prompt',JSON.stringify({phone,expected:re.source,text:await prompt(),moved,pos:await p.evaluate(()=>VB.P.pos.toArray()),point}));assert.match(await prompt(),re);}
  };
  const walk=async(point,re)=>p.evaluate(async ([at,re])=>{const q=await PILOT,v=VB.P.pos.clone().fromArray(at);const ok=await q.walk(()=>v,()=>Math.hypot(VB.P.pos.x-v.x,VB.P.pos.z-v.z)<(re?2.8:1.8)&&(!re||new RegExp(re).test(B.prompt())),150);B.key('KeyW',false);B.key('ShiftLeft',false);return ok;},[point,re||'']);
  const stageMoth=async()=>{await p.evaluate(async()=>{await VB.spawnAt('sump','city');const q=VB.G.npcs.moth.pos,yaw=VB.G.npcs.moth.yaw||0;VB.G.api.placeAtPoint(q.x+Math.sin(yaw)*3.8,q.y+.1,q.z+Math.cos(yaw)*3.8);});await p.settleScene();await p.sim(.2);
-  const pt=await p.evaluate(()=>VB.G.npcs.moth.pos.toArray());await stepTo(pt,/Moth/,.7);await act();};
+  const pt=await p.evaluate(()=>VB.G.npcs.moth.pos.toArray());await stepTo(pt,/Talk to moth/i,.55);await act();};
  const atPoint=id=>p.evaluate(id=>Z.zenithPoint(id).toArray(),id);
  const local=id=>p.evaluate(id=>I.clearancePoint(id).toArray(),id);
  const objective=()=>p.evaluate(()=>VB.missions.jobObjective()?.text||'');
