@@ -28,7 +28,21 @@ function build(stage) {
   W = { name: NAME, group, pos: V3(LINE, height(z), z), vel: V3(), yaw: 0, t: 0, mode: stage < 2 ? 'drift' : 'wait', box: {}, clamps: CLAMPS.map((c, i) => { const mesh = clampMesh(); mesh.position.set(...c); if (i === 0) mesh.rotation.z = Math.PI / 2; mesh.visible = stage < 2; group.add(mesh); return { mesh, off: stage >= 2, at: V3(...c), pos: V3(), ent: null }; }) };
   G.hulk = W; roots.city.add(group); place();
 }
-function remove() { if (!W) return; for (const c of W.clamps) if (c.ent) G.api.removeEnts([c.ent]); W.group.removeFromParent(); W = G.hulk = null; }
+function remove() {
+  if (!W) return;
+  // The freighter uses shared hull geometry. Only the clamps and their
+  // targeting markers own geometry that must be released on each retry.
+  for (const { mesh, ent } of W.clamps) {
+    mesh.traverse(node => node.geometry?.dispose());
+    if (ent) {
+      if (G.target === ent) G.target = null;
+      G.api.removeEnts([ent]);
+      ent.group.traverse(node => node.geometry?.dispose());
+    }
+  }
+  W.group.removeFromParent();
+  W = G.hulk = null;
+}
 function place() {
   const g = W.group, loose = W.mode === 'drift' ? .07 : .02; g.position.copy(W.pos); g.rotation.set(0, W.yaw, Math.sin(W.t * .6) * loose);
   g.updateMatrix(); for (const c of W.clamps) { c.pos.copy(c.at).applyMatrix4(g.matrix); if (c.ent) { c.ent.pos.copy(c.pos); c.ent.vel.copy(W.vel); c.ent.group.position.copy(c.pos); } }
@@ -79,7 +93,7 @@ export function createDeadWeight({ step, stages, off, banner = () => {} }) {
   const need = n => { if (!W) build(n); };
   const wrecked = s => { if (W.pos.z > WRECK) return false; s.failed = 'She clipped the tower. Take it again.'; return true; };
   const tower = () => `Tower in ${Math.max(0, Math.round(W.pos.z - 23 - TOWER))} m`;
-  return stages([
+  const flight = stages([
     step(`Catch the ${NAME} and hold alongside`, { hot: true, hint: () => (G.veh?.pos.y < 120 ? 'lift' : 'match'), marker: mark,
       start: s => { need(0); s.d.hold = 0; },
       tick: (s, b, dt) => {
@@ -133,4 +147,18 @@ export function createDeadWeight({ step, stages, off, banner = () => {} }) {
       },
       sub: s => back() || (W.led ? `${Math.round(s.d.left || 0)} m to go. Stay ahead of her` : s.d.met ? 'She has lost your lights. Go back for her' : 'Fly ahead of her so she can see your lights') }),
   ], 'dw', { end: over => { if (!over) remove(); } });
+  flight.openingFlightRetry = openingFlightRetry;
+  return flight;
+}
+
+export function openingFlightRetry() {
+  const hull = W, flags = G.flags, craft = G.veh, stage = flags.dw ?? 0;
+  // The patrol checkpoint spawns ordinary enemies with kill rewards.
+  if (![0, 1, 3].includes(stage)) return null;
+  const z = START[stage];
+  const valid = () => hull && W === hull && G.story === 0 && G.flags === flags && (flags.dw ?? 0) === stage && !flags.ibb &&
+    !G.prologueActive && !G.crossing && !G.skip && G.player?.alive && G.veh === craft && craft?.owned &&
+    G.mode === 'fly' && G.zone === 'city' && G.heat === 0 &&
+    Math.hypot(craft.pos.x - LINE, craft.pos.y - height(z), craft.pos.z - z) > 45;
+  return valid() ? valid : null;
 }
