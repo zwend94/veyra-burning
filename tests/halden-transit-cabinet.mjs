@@ -58,9 +58,13 @@ const snapshot=()=>S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,cre
 G.api=new Proxy({playerPos:()=>P.P.pos.clone(),onFoot:()=>true,dockedAt:()=>arrived,place:id=>centres.get(id),capital:()=>null,radio:noop,save(){saves++;disk.write(1,snapshot());}},{get:(t,k)=>k in t?t[k]:()=>null});
 ui.choose=o=>{dialogue=o;};ui.isOpen=()=>false;missions.start(0);
 const { HALDEN_TRANSIT_STOPS,transitDestinations }=await import('../js/halden-activity-plan.js'),{isFree}=await import('../js/liberation.js');
-for(const id of ['legation','anchorage','glass']){
+for(const id of ['anchorage','glass']){
  const d=DISTRICTS.find(x=>x.id===id),b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});
 }
+// Legation is not a legacy district; the live metro builder consumes this
+// exact registered place/spawn/elevation. Mirror only that actual read model.
+const {METRO_PLACES,SPAWNS,DECK}=await import('../js/metro-plan.js'),legation=METRO_PLACES.find(p=>p.id==='legation'),legationSpawn=SPAWNS[legation.id];
+G.places.push({...legation,zone:'city',spots:{spawn:{x:legationSpawn[0],y:DECK,z:legationSpawn[1]}}});
 const count=G.handles.length,merchants=M.merchants().length,all=pl.nativeVending,sites=all.filter(s=>s.variant===2),handles=initHaldenTransitCabinets();
 check('exact single original transit map cabinet index1',all.length===8&&sites.length===1&&sites[0].id==='halden-vending-1'&&handles.length===1);
 const site=sites[0],h=handles[0],front=V3(site.front.x,site.front.y,site.front.z),outer=V3(site.outer.x,site.outer.y,site.outer.z);

@@ -69,6 +69,12 @@ require('./lib.cjs').run(async p=>{
   const c=p.getByRole('button',{name:'Continue',exact:true});await c.waitFor();await p.waitForTimeout(240);await (touch?c.tap():c.click());
   await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:20000});await pilot();await p.sim(.4);
   const restored=await snap();assert.equal(restored.credits,receipt.credits);assert.equal(restored.bundle,receipt.bundle);assert.equal(restored.cargo,receipt.cargo);
-  await go(site);const cancelled=await snap();await select('Leave');await p.sim(.1);assert.deepEqual(await snap(),cancelled);
+  await go(site);
+  // Stop and settle through ordinary released controls before the exact
+  // position comparison; the prior run snapped while body damping was
+  // still integrating the last 0.00072 m of walk motion.
+  await p.evaluate(()=>{for(const k of ['KeyW','KeyS','KeyA','KeyD','ShiftLeft'])B.key(k,false);B.mouse(0,false);B.mouse(2,false);});
+  await p.sim(3);assert.ok(await p.evaluate(()=>VB.P.body.v.length()<1e-7),'ordinary stationary cancellation fixture');
+  const cancelled=await snap();await select('Leave');await p.sim(.1);assert.deepEqual(await snap(),cancelled);
   console.log(JSON.stringify({site:site.id,nearest:nearest.id,walked,way,destination:destination.id,credits:[before.credits,receipt.credits,restored.credits],tag}));
 },touch?{w:844,h:390,touch:true,tap:true}:{w:960,h:540}).catch(e=>{console.error(e);process.exitCode=1;});
