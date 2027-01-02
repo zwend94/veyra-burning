@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: d33c5fd846dcbb6c9c920f77f7ad02eb582c6a93
+          ref: 26a2d3464898f231a4adee37f15308dddd69ddd2
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: d33c5fd846dcbb6c9c920f77f7ad02eb582c6a93
+          ref: 26a2d3464898f231a4adee37f15308dddd69ddd2
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -58,13 +58,18 @@ jobs:
           ref: bcbd2059eee1981533a8ad5236e47090eea61b14
           path: original
           persist-credentials: false
-      - run: |
+      - name: Original main comparison (failure never hides candidate)
+        id: original
+        continue-on-error: true
+        run: |
           cp tests/halden-compass-fidelity.cjs original/tests/
           cd original
-          node tests/halden-compass-fidelity.cjs ${{ matrix.profile }} baseline
+          status=0
+          node tests/halden-compass-fidelity.cjs ${{ matrix.profile }} baseline || status=$?
           cd ..
           mkdir -p tests/shots
-          cp original/tests/shots/halden-compass-*.png tests/shots/
+          cp original/tests/shots/halden-compass-*.png tests/shots/ || true
+          exit "$status"
       - run: |
           git log -1 --format='%H %T'
           node tests/halden-compass-fidelity.cjs ${{ matrix.profile }}
@@ -83,7 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: d33c5fd846dcbb6c9c920f77f7ad02eb582c6a93
+          ref: 26a2d3464898f231a4adee37f15308dddd69ddd2
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
