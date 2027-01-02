@@ -14,10 +14,13 @@
   let st = null; // the left thumb: walks on foot, steers in flight
   function stick(x, y) {
     const el = id('tl-stick'), b = el.getBoundingClientRect(), L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+    // A real modal/boarding transition releases game-owned touch IDs.
+    // The simulated thumb must reacquire a visible stick after cancellation.
+    if(st&&!el.classList.contains('on')){o.used.reacquireStick=(o.used.reacquireStick||0)+1;st=null;}
     if (L < .02) { if (st) { send(el, 'touchend', ...st, 9); st = null; } return; } if (!st) { st = [b.left + b.width * .4, b.bottom - 95]; o.used.stick = 1; send(el, 'touchstart', ...st, 9); }
     send(el, 'touchmove', st[0] + x * 46, st[1] + y * 46, 9);
   }
-  function lever(u) { const el = id('tl-thr'), b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.bottom - 14 - u * (b.height - 28); if (!held.thr) { const top = document.elementFromPoint(x, b.top + b.height / 2); if (!el.contains(top)) { o.blocked.thr = (o.blocked.thr || 0) + 1; return; } o.used.thr = 1; send(el, 'touchstart', x, y, 5); held.thr = [x, y]; } else send(el, 'touchmove', x, y, 5); }
+  function lever(u) { const el = id('tl-thr'), b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.bottom - 14 - u * (b.height - 28); if(held.thr&&!el.classList.contains('on')){o.used.reacquireThrottle=(o.used.reacquireThrottle||0)+1;held.thr=null;} if (!held.thr) { const top = document.elementFromPoint(x, b.top + b.height / 2); if (!el.contains(top)) { o.blocked.thr = (o.blocked.thr || 0) + 1; return; } o.used.thr = 1; send(el, 'touchstart', x, y, 5); held.thr = [x, y]; } else send(el, 'touchmove', x, y, 5); }
   const letGo = () => { if (held.thr) { send(id('tl-thr'), 'touchend', ...held.thr, 5); held.thr = null; } };
   const air = () => VB.G.mode !== 'foot';
   o.key = (c, on) => {

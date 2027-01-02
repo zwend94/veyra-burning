@@ -6,7 +6,8 @@
 // never edit a checkpoint to make it pass.
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),seconds=+process.argv[2]||900;
 const stop=+(process.env.VB_ACT1_STOP||8),resume=process.env.VB_ACT1_RESUME,shots=path.join(__dirname,'shots'),liberationWitness=process.env.VB_LIBERATION_WITNESS;
-const liberationTouch=process.env.VB_LIBERATION_TOUCH==='1';
+const liberationTouch=process.env.VB_LIBERATION_TOUCH==='1',intermediate=process.env.VB_LIBERATION_INTERMEDIATE==='1';
+if(intermediate&&!liberationTouch)throw Error('intermediate witness is for genuine failed touch segment only');
 if(liberationWitness&&(!resume||stop!==2))throw Error('Liberation witness requires authentic story1 continue to story2');
 if(liberationTouch&&!liberationWitness)throw Error('touch continuation requires the authentic Liberation witness');
 if(!Number.isInteger(stop)||stop<1||stop>8)throw Error('invalid Act I stop');
@@ -55,8 +56,20 @@ run(async p=>{
     earnedOpening=JSON.parse(fs.readFileSync(liberationWitness,'utf8'));
     const actual=await witnessState();
     // Compare the JSON wire witness, where undefined is represented by an absent key.
-    require('node:assert/strict').deepEqual(JSON.parse(JSON.stringify(actual)),earnedOpening,'official exported story1 restores exact natural witness');
-    p.ok(actual.story===1&&actual.credits>=10000400&&actual.access==='open-world'&&actual.preference===10000000&&actual.paid===10000000&&actual.grant?.amount===10000000&&actual.first!==true&&/Brannik/.test(actual.objective),'naturally earned tutorial, one-time grant and ordinary Veyra guidance persisted through official save import');
+    const assert=require('node:assert/strict');
+    if(intermediate){
+      // The first touch run genuinely reached the Sump calling before its
+      // cancelled-thumb adapter stalled. Continue its unmodified official
+      // export, preserving the original desktop tutorial funding witness.
+      assert.equal(incoming.story,1);assert.equal(incoming.step,3);
+      assert.equal(incoming.flags.act1.bladeStep,1);
+      assert.equal(actual.credits,incoming.credits);
+      assert.deepEqual(actual.grant,incoming.flags.startingCreditsGrant);
+      assert.deepEqual(actual.grant,earnedOpening.grant);
+      assert.equal(actual.chapters,earnedOpening.chapters);assert.equal(actual.earned,490);
+      assert.equal(actual.joined,false);assert.match(actual.objective,/Follow the sound to the edge of the Sump/);
+    }else assert.deepEqual(JSON.parse(JSON.stringify(actual)),earnedOpening,'official exported story1 restores exact natural witness');
+    p.ok(actual.story===1&&actual.credits>=10000400&&actual.access==='open-world'&&actual.preference===10000000&&actual.paid===10000000&&actual.grant?.amount===10000000&&actual.first!==true&&(intermediate?/Follow the sound to the edge of the Sump/:/Brannik/).test(actual.objective),'naturally earned tutorial, one-time grant and ordinary Veyra guidance persisted through official save import');
   }
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
   p.on('console',m=>{if(m.text().startsWith('ACT I LIVE'))console.log(m.text());});
