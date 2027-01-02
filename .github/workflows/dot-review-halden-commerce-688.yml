@@ -17,17 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3a46a09f9a8cbf75c1e0a3a8c657decdb79819b4
+          ref: 7273cd9241c7213aad628a582b49d4c9119edc07
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "3a46a09f9a8cbf75c1e0a3a8c657decdb79819b4"
-          test "$(git rev-parse HEAD^{tree})" = "a8343e89394fbef90144decf6b28ea03f19f81b6"
+          test "$(git rev-parse HEAD)" = "7273cd9241c7213aad628a582b49d4c9119edc07"
+          test "$(git rev-parse HEAD^{tree})" = "dd17d1073112c505132ac18d55f8048e901a136c"
           test "$(git rev-parse HEAD:js/odessa-workshop.js)" = "ab849fa2c5114031e5f6e735563840b5bd6cdbac"
-          test "$(git rev-parse HEAD:tests/odessa-dispatch.cjs)" = "04083f0379d46dfd4873823b127602e7263e97fb"
+          test "$(git rev-parse HEAD:tests/odessa-dispatch.cjs)" = "967065af7a942679df8895254cd33e34be130492"
           node --check js/odessa-workshop.js
           node --check tests/odessa-dispatch.cjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
