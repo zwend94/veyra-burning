@@ -12,11 +12,25 @@ const phone=process.argv.includes('phone'),tag='seven-tram-'+(phone?'phone':'des
  const act=async()=>{if(phone)await use(p.locator('#touch [data-act="act"]'));else await p.keyboard.press('KeyE');await p.sim(.22);};
  try{
   await continueSave('city');assert.equal(await p.evaluate(()=>VB.G.credits),100);
-  // Existing registered regional arrival after the lazy Chandra package
-  // is prepared by spawnAt; all local route/input and fare assertions
-  // below remain ordinary and are not seeded.
-  await p.evaluate(async()=>{await VB.spawnAt('chandra-sevenbridge','chandra');});
-  await p.waitForFunction(()=>VB.G.zone==='chandra'&&VB.G.last==='chandra-sevenbridge'&&VB.G.mode==='foot');await p.settleScene();
+  // The existing chandra-gfx actual ascent/Skip/descent route prepares and
+  // registers the lazy Chandra package before any local recovery arrival.
+  // Directly spawning an unvisited place cannot resolve its not-yet-listed ID.
+  const travel=await p.evaluate(async()=>{
+   const {G,enter,step}=VB,wait=ms=>new Promise(r=>setTimeout(r,ms));
+   const settle=async()=>{for(let i=0;i<300&&G.crossing;i++)await wait(20);if(G.crossing)throw Error('transition not settled');};
+   enter(G.vehicles.find(v=>v.owned));G.api.toSpace();await settle();G.api.openMap();await wait(250);
+   const row=[...document.querySelectorAll('.places li')].find(li=>li.querySelector('b')?.textContent==='Chandra'),btn=[...(row?.querySelectorAll('button')||[])].find(b=>/skip drive/i.test(b.textContent));
+   if(!btn)throw Error('no Chandra skip');btn.click();await wait(300);
+   for(let i=0;i<900&&G.skip;i++){step(1/60);if(i%30===0)await wait(0);}
+   if(G.zone!=='chandra-orbit')throw Error('Chandra skip failed '+G.zone);
+   const {surfaceFor}=await import('/js/universe.js'),planet=surfaceFor('chandra');
+   G.veh.pos.copy(planet.center);G.veh.pos.z+=planet.entryRadius-10;G.veh.vel.set(0,0,0);
+   for(let i=0;i<3&&!G.crossing;i++)step(1/60);await settle();if(G.zone!=='chandra')throw Error('descent failed '+G.zone);
+   for(let i=0;i<45;i++)step(1/30);
+   if(!G.places.some(q=>q.id==='chandra-sevenbridge'&&q.zone===G.zone))throw Error('Sevenbridge not registered after descent');
+   await VB.spawnAt('chandra-sevenbridge','chandra');return {zone:G.zone,mode:G.mode,last:G.last,credits:G.credits};
+  });
+  console.log('actual Chandra travel and registered local arrival',JSON.stringify(travel));assert.deepEqual(travel,{zone:'chandra',mode:'foot',last:'chandra-sevenbridge',credits:100});await p.settleScene();
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);
   const walk=async label=>p.evaluate(async({label,phone})=>{
    const {G,P,step}=VB,{height}=await import('/js/chandra-data.js'),{solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');
