@@ -1,27 +1,73 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - current fleet broadside baseline
+name: Review only - exact squadron pilot record and matched broadside
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  broadside:
-    name: Exact current main desktop fleet broadside
+  native:
+    name: Squadron actual native and save witness
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 8f8b44a3e16e23796f0cad238feb78be6cf07a61
+          ref: 34abcae4788e7fb846cd113070341c4b54ef1925
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact baseline
+      - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "8f8b44a3e16e23796f0cad238feb78be6cf07a61"
-          test "$(git rev-parse HEAD^{tree})" = "bae62ba8e64238fe4d2c602e50c1be7c8d50d1c5"
+          test "$(git rev-parse HEAD)" = "34abcae4788e7fb846cd113070341c4b54ef1925"
+          test "$(git rev-parse HEAD^{tree})" = "db33ca16dd3298aee54751f2d78a60983a93d6e5"
+          test "$(git rev-parse HEAD:js/squadron.js)" = "71951a03b2a8cb8b5de845eefd59d8e23172a392"
+          test "$(git rev-parse HEAD:js/fleet-command.js)" = "7074e0414780cabcefad75ddaf713fa879adc2f7"
+          test "$(git rev-parse HEAD:js/fleet-orders.js)" = "6bcd950b16d671126651430e61a4ef38469fa968"
+          test "$(git rev-parse HEAD:js/saves.js)" = "c50aafc73426a31aa69b1c3d66eea5c76045d66b"
+          test "$(git rev-parse HEAD:tests/squadron.mjs)" = "ac33238292877dfa737ed30f99a52e07dbf48a70"
+          test "$(git rev-parse HEAD:tests/fleet-actions.mjs)" = "3b90a27fb780231164ed050f6819b1eda7b2f782"
+          test "$(git rev-parse HEAD:tests/fleet-battle.cjs)" = "1152b25c537bf576c99d4a98a0f0f451daf14317"
+          test "$(git rev-parse HEAD:tests/suite.cjs)" = "1dee416ec470bcded44653c04ef5421b3b83d0b7"
+          test "$(git rev-parse HEAD:docs/CAPITAL_SHIPS.md)" = "3122e63890be46f3345e23234486e0263eb6b942"
+      - name: Native relevant checks
+        run: |
+          node tests/squadron.mjs
+          node tests/fleet-actions.mjs
+          node tests/fleet-command.mjs
+          node tests/saves.mjs
+          node tests/military-operations.mjs
+          node tests/campaign-persistence.mjs
+  browser:
+    name: Actual squadron fleet action and Continue (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 34abcae4788e7fb846cd113070341c4b54ef1925
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "34abcae4788e7fb846cd113070341c4b54ef1925"
+          test "$(git rev-parse HEAD^{tree})" = "db33ca16dd3298aee54751f2d78a60983a93d6e5"
+          test "$(git rev-parse HEAD:js/squadron.js)" = "71951a03b2a8cb8b5de845eefd59d8e23172a392"
+          test "$(git rev-parse HEAD:js/fleet-command.js)" = "7074e0414780cabcefad75ddaf713fa879adc2f7"
+          test "$(git rev-parse HEAD:js/fleet-orders.js)" = "6bcd950b16d671126651430e61a4ef38469fa968"
+          test "$(git rev-parse HEAD:js/saves.js)" = "c50aafc73426a31aa69b1c3d66eea5c76045d66b"
+          test "$(git rev-parse HEAD:tests/squadron.mjs)" = "ac33238292877dfa737ed30f99a52e07dbf48a70"
+          test "$(git rev-parse HEAD:tests/fleet-actions.mjs)" = "3b90a27fb780231164ed050f6819b1eda7b2f782"
+          test "$(git rev-parse HEAD:tests/fleet-battle.cjs)" = "1152b25c537bf576c99d4a98a0f0f451daf14317"
+          test "$(git rev-parse HEAD:tests/suite.cjs)" = "1dee416ec470bcded44653c04ef5421b3b83d0b7"
+          test "$(git rev-parse HEAD:docs/CAPITAL_SHIPS.md)" = "3122e63890be46f3345e23234486e0263eb6b942"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/ms-playwright
@@ -34,16 +80,61 @@ jobs:
             timeout 180s ./node_modules/.bin/playwright install-deps chromium
             timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
           fi
-      - name: Original desktop broadside baseline
+      - name: Original battle and new actual briefing/roster/debrief/Continue
         run: |
           set -o pipefail
-          node tests/fleet-battle.cjs desktop veyra-cordon 2>&1 | tee broadside-baseline.log
+          node tests/fleet-battle.cjs '${{ matrix.profile }}' veyra-cordon 2>&1 | tee squadron.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: fleet-broadside-baseline
+          name: squadron-${{ matrix.profile }}
           path: |
-            broadside-baseline.log
+            squadron.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
+  baseline:
+    name: Current main, actual advertised desktop broadside key
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 486d98ef65ec15fbcd0feb07ce776350c7dd5568
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact baseline and only approved input fixture correction
+        run: |
+          test "$(git rev-parse HEAD)" = "486d98ef65ec15fbcd0feb07ce776350c7dd5568"
+          test "$(git rev-parse HEAD^{tree})" = "85509a84c7bf65b2f41457265944c940d8777060"
+          test "$(git rev-parse HEAD:tests/fleet-battle.cjs)" = "067a02f05642ccebd7b88a54ac6163feb8d97889"
+          sed -i "s/Broadside: 'ControlLeft'/Broadside: 'Digit2'/" tests/fleet-battle.cjs
+          git diff -- tests/fleet-battle.cjs
+          test "$(git diff --name-only)" = tests/fleet-battle.cjs
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        run: |
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
+          fi
+      - name: Identical original broadside assertions with actual advertised input
+        run: |
+          set -o pipefail
+          node tests/fleet-battle.cjs desktop veyra-cordon 2>&1 | tee broadside-matched.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: broadside-corrected-baseline
+          path: |
+            broadside-matched.log
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
