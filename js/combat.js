@@ -96,8 +96,10 @@ function hitShip(e, dmg, own, ordnance) {
 }
 function killed(e, own) {
   const mate = !!own?.crew; if (own !== G.player && !mate || G.prologueActive) return; G.kills = (G.kills || 0) + 1; emit('kill', { e, by: mate ? 'crew' : G.strikeBy || 'other' }); // a friend's kill pays the player but never raises heat
-  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, hookman: 40, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const physical=e.kind==='troop'&&e.type!=='wisp'&&!e.act1Role&&!e.crew&&!orbitFor(G.zone)&&!['civil','kindling','player'].includes(e.faction);
-  const body=physical?attachCorpse(e,()=>rollCorpseLoot(e),e.corpseKey):null;
+  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, hookman: 40, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const physical=e.kind==='troop'&&e.type!=='wisp'&&!e.act1Role&&!e.crew&&!orbitFor(G.zone)&&!['kindling','player'].includes(e.faction);
+  // Civilian combat actors can genuinely die, but the existing civilian
+  // no-reward policy is intentional. They leave an inspectable empty body.
+  const body=physical?attachCorpse(e,()=>e.faction==='civil'?[]:rollCorpseLoot(e),e.faction==='civil'?null:e.corpseKey):null;
   const spoil = physical || e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
   if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr${spoil ? `  (${spoil})` : ''}`, 'good'); } else say(spoil, 'good');
   if (e.faction === 'civil') harm(10, 6); else blood(e);

@@ -78,7 +78,17 @@ for(let i=0;i<70&&!falling.b.ground;i++)L.updateCorpseBodies(.05);
 fb=body(falling);assert.ok(falling.b.ground&&fb?.handle);assert.equal(falling.b.p.x,2);assert.equal(falling.b.p.z,3);assert.ok(Math.abs(falling.b.p.y)<.1);
 C.clearZone();releaseFloor();
 
-for(const faction of ['civil','kindling']){const protectedActor=C.spawnTroops('trooper',faction,[{x:0,y:0,z:0}])[0];kill(protectedActor);assert.equal(body(protectedActor),undefined,'excluded faction does not generate corpse contents');}
+// The neighbourhood watch is an actual G.ents rebel/civil troop in territory.js,
+// unlike ordinary instanced pedestrians that only fall and are replaced.
+R.rpgState().align=0;R.rpgState().standing.traders=0;G.heat=0;
+const civil=C.spawnTroops('rebel','civil',[{x:0,y:0,z:0}])[0];civil.name='Neighbourhood watch';
+const civBefore={credits:G.credits,xp:R.rpgState().xp,cargo:{...G.cargo},count:R.rpgState().inventory.length,kills:G.kills||0};
+kill(civil);const cb=body(civil);assert.ok(cb&&cb.handle&&civil.group.parent===roots.city);
+assert.deepEqual(cb.record.drops,[]);assert.equal(G.credits,civBefore.credits);assert.equal(R.rpgState().xp,civBefore.xp);
+assert.deepEqual(G.cargo,civBefore.cargo);assert.equal(R.rpgState().inventory.length,civBefore.count);assert.equal(G.kills,civBefore.kills+1);
+assert.equal(R.rpgState().align,-10);assert.equal(R.rpgState().standing.traders,-6);assert.equal(G.heat,1.5);
+open(cb);assert.ok(!dialog.opts.some(o=>o.t==='Take all'));C.removeEnts([civil]);assert.ok(civil.group.parent===roots.city);
+const protectedActor=C.spawnTroops('trooper','kindling',[{x:0,y:0,z:0}])[0];kill(protectedActor);assert.equal(body(protectedActor),undefined,'excluded faction does not generate corpse contents');
 G.prologueActive=true;const historical=C.spawnTroops('trooper','dominion',[{x:0,y:0,z:0}])[0];historical.prologue=true;kill(historical);assert.equal(body(historical),undefined);G.prologueActive=false;C.clearZone();
 for(let i=0;i<30;i++){const q=C.spawnTroops('thug','pirate',[{x:i,y:0,z:0}])[0];const old=Math.random;Math.random=()=>.999;try{q.hit(1e6,player);}finally{Math.random=old;}}
 assert.equal(L.corpseBodies().length,L.MAX_CORPSE_BODIES);assert.equal(G.handles.length,L.MAX_CORPSE_BODIES);C.clearZone();assert.equal(G.handles.length,0);assert.equal(L.corpseBodies().length,0);
