@@ -1,3 +1,7 @@
+## Contemporary Veyra cinematic handoff (#709) — 2027-01-02
+
+The existing player-paced historical Kharuun arrival now has a single later Veyra reveal connecting the civilian manifest to present-day Halden/Odessa, without displaying the historical fleet. Same cue lifetime, checkpoint, Skip, Continue, historical equipment isolation, original Halden handoff and unchanged rendering ceilings; no new music, world gate, mission schema or assets. Native/ordinary desktop-touch and required predecessor acc2b9d5 verification passed; all four reviewed source/test blobs retained during current-base reconciliation. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#contemporary-veyra-reveal-after-the-historical-prologue-709--2027-01-02) · [QA](QA_REPORT.md#historical-to-contemporary-veyra-cinematic-bridge--2027-01-02-709). Inherited high-glare globe lighting remains a documented nonblocking visual follow-up. Current exact required validation remains release gate; no physical-device or comprehensive prologue/Liberation acceptance claimed.
+
 ## Post-release Anchorage regression handoff — 2027-01-02 (#701)
 
 Exact corrective candidate `5482e90c7ce1f533861d0deafddbf067534ccc66` / tree `ae8694af29e1b7855d342661455456825bfaeea4` on `029cfc6192da47d9b4adafac944b79ca12e402d0`. Main's validation failed three native witnesses (Rows, native city detail and native figure buffers); prior actual rooftop desktop 226/225 was explicitly unresolved. The Rows fixture now rejects the obstructed monument origin and tests all 15 routes from the supported east pad, preserving actual navigation. Independent full-scene attribution proves only the existing Anchorage roof antenna/dome relocation changed the exact corpus by -44 packed bytes, with all other 34 places, 48 named actors, triangles and interning savings unchanged. No runtime route/layout changes nor acceptance ceiling changes.
@@ -36,6 +40,10 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 ## Halden Terrace visual work, 2027-01-01
 
 Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
+## Named Marsh cast family (#708)
+
+Original four-tier named Marsh in Canopy retained existing actor identity/dialogue/services and procedural fallback; anonymous LOOKS.marsh consumers do not gain named markers. Native exact city and 48-actor corpus, generic 13→1 batching and model lease lifecycles unchanged. Corrected `6d6de8a1` [actual staged desktop/touch and complete budgets](https://github.com/zwend94/veyra-burning/actions/runs/53228744027) pass; final visuals independently inspected. Current-head CI and physical-device verification separate; no wider cast or world claim.
 
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 

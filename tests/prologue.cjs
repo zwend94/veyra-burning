@@ -379,6 +379,12 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await shot('valech-stinger');
     await click(btn('Watch the relief convoy arrive'));
     await p.sim(3); await shot('kharuun-flagship-arrival');
+    await click(btn('Years later · See Veyra'));await p.sim(3);await filmReady();
+    assert.match(await screen.innerText(),/Veyra.*Years later.*Halden Terrace/s);
+    assert.match(await screen.innerText(),/Ivo carried Mara’s manifest.*Odessa/s);
+    assert.equal(await stage(),'debrief','the contemporary page remains in the isolated historical checkpoint until Continue');
+    assert.equal((await local()).flags.prologue,'debrief');noMemoryGrants(await local());
+    await shot('contemporary-veyra-return');
     await click(btn('Continue to Halden Terrace'));
     await p.sim(.2);
     assert.equal(await stage(), null);

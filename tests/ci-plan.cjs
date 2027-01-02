@@ -13,6 +13,8 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+assert.ok(plan(['js/people.js']).browser.includes('marsh-character-'),'named cast changes retain Marsh actual acceptance');
+assert.ok(plan(['tests/marsh-character.cjs']).browser.includes('marsh-character-'),'Marsh test remains selected');
 for (const path of ['tools/forge/parts.mjs','tools/build-forge-assets.mjs','tools/registry/forge.mjs']) {
   const p = plan([path]); assert.notEqual(p.risk, 'broad', path); assert.ok(p.deterministic.includes('node-asset-forge') && p.browser.includes('asset-quality-visual-'), path);
 }
