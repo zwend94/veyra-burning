@@ -72,3 +72,26 @@ export function initHaldenFoodDispensers(){
   }
   return out;
 }
+
+// Variant 2 is information/wayfinding only. It never starts travel or sells
+// a fictitious advance ticket; actual payment/boarding remains at the stop.
+export function initHaldenTransitCabinets(){
+  const pl=G.places.find(p=>p.id==='halden'&&p.zone==='city');
+  if(!pl)return [];
+  const out=[];
+  for(const site of (pl.nativeVending||[]).filter(s=>s.variant===2)){
+    const old=G.handles.find(h=>h.transitCabinet===site.id);
+    if(old){out.push(old);continue;}
+    const pos=V3(site.front.x,site.front.y,site.front.z),r=1.75;let epoch=0;
+    const h={transitCabinet:site.id,get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos,r,label:'Use transit information',
+      f(){
+        const session=G.flags,valid=()=>G.flags===session&&G.handles.includes(h)&&G.zone==='city'&&G.mode==='foot'&&G.player?.alive!==false&&!!G.player?.pos&&!G.prologueActive&&!G.crossing&&!(G.heat>=1)&&Math.abs((G.player.body?.p?.y??G.player.pos.y)-pos.y)<=3.2&&Math.hypot(G.player.pos.x-pos.x,G.player.pos.z-pos.z)<=r;
+        if(!valid())return false;
+        const own=++epoch;return haldenServiceApi.offerTransitInformation?.(pos,()=>own===epoch&&valid())??false;
+      },
+      remove(){epoch++;const i=G.handles.indexOf(h);if(i>=0)G.handles.splice(i,1);}
+    };
+    G.handles.push(h);out.push(h);
+  }
+  return out;
+}
