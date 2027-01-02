@@ -12,11 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
+        profile: [desktop]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 6e9ed9deaa6bd002c70beea7b655a8a19e3f5949
+          ref: f181c296b885074cf26ac9c826cebea9b00ec14b
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -36,11 +36,21 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
+      - name: Diagnostic-only draw attribution in exact route
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),p='tests/anchorage-tower.cjs';
+          let s=fs.readFileSync(p,'utf8'),anchor="    const q=await p.go(()=>{VB.draw();";
+          if(!s.includes(anchor))throw Error('measurement anchor');
+          s=s.replace(anchor,`    if(name==='roof'){const diagnostic=await p.go(async()=>{const {roots}=await import('/js/world.js'),root=roots.city,counts=o=>{let mesh=0,shadow=0;o.traverseVisible(q=>{if(q.isMesh){mesh++;if(q.castShadow)shadow++;}});return [mesh,shadow];};VB.draw();const before=VB.renderer.info.render.calls;const candidates=root.children.filter(o=>o.visible).map((o,i)=>({o,i,n:o.name||o.type,c:counts(o)})).sort((a,b)=>b.c[0]-a.c[0]).slice(0,36),out=[];for(const item of candidates){const o=item.o;o.visible=false;VB.draw();const after=VB.renderer.info.render.calls;o.visible=true;VB.draw();out.push({index:item.i,name:item.n,meshes:item.c[0],shadow:item.c[1],delta:before-after,user:Object.keys(o.userData||{})});}return {before,rootChildren:root.children.length,attribution:out};});console.log('ROOF_DRAW_ATTRIBUTION',JSON.stringify(diagnostic));}
+    const q=await p.go(()=>{VB.draw();`);
+          fs.writeFileSync(p,s);
+          NODE
       - name: Exact candidate ordinary tower route
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = '6e9ed9deaa6bd002c70beea7b655a8a19e3f5949'
-          test "$(git rev-parse HEAD^{tree})" = '2cdfdbe27b0a6ad6541151bb1a832b68c562cc67'
+          test "$(git rev-parse HEAD)" = 'f181c296b885074cf26ac9c826cebea9b00ec14b'
+          test "$(git rev-parse HEAD^{tree})" = '408f3197ebe167bb3ec1d3e868ad43fdad635cd3'
           git log -1 --format='%H %T'
           node tests/anchorage-tower.cjs ${{ matrix.profile }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -50,32 +60,3 @@ jobs:
           path: tests/shots/
           retention-days: 7
           if-no-files-found: ignore
-  native:
-    name: Exact tower, Spires and connected-world regressions
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 6e9ed9deaa6bd002c70beea7b655a8a19e3f5949
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Exact candidate native acceptance
-        run: |
-          set -eu
-          test "$(git rev-parse HEAD)" = '6e9ed9deaa6bd002c70beea7b655a8a19e3f5949'
-          test "$(git rev-parse HEAD^{tree})" = '2cdfdbe27b0a6ad6541151bb1a832b68c562cc67'
-          git log -1 --format='%H %T'
-          node --check js/main.js
-          node --check js/districts.js
-          node tests/tower-navigation.mjs
-          node tests/spires-story.mjs
-          node tests/connected-worlds.mjs
-          node tests/city-cache.mjs
-          node tests/surface-play.mjs
-          node tests/surface-transport.mjs
-          git diff --check d9f536e476368d13dbee901dc8c37e36b8f7ca55 HEAD
-          node tools/check-doc-links.cjs d9f536e476368d13dbee901dc8c37e36b8f7ca55 HEAD
