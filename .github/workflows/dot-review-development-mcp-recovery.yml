@@ -1,38 +1,23 @@
-name: Review only - Development MCP local bounds and transient scene
+name: Review only - Combined exact MCP and Forge Mini factory
 on:
   push:
     branches: [dot/review-development-mcp-recovery]
 permissions:
   contents: read
 jobs:
-  browser:
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [desktop, phone]
+  combined-native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: bf1ca1d4641c7dfbb6fee773ec9aa570ce1321da
+          ref: 282c93974e3225f10c5033b4bd5276face6ef820
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - run: |
+          git log -1 --format='%H %T'
           cd tools/development-mcp
           npm ci --ignore-scripts
-          npm run build
-          cd ../..
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - run: |
-          git log -1 --format='%H %T'
-          node tests/development-mcp-game.cjs ${{ matrix.profile }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: development-mcp-${{ matrix.profile }}
-          path: tests/shots/development-mcp-*
-          if-no-files-found: ignore
+          npm test

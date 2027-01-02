@@ -1,7 +1,7 @@
 // Optional Forge Mini bridge. It imports only the factory in this checkout;
 // clients cannot supply a module path, endpoint, command or arbitrary tool name.
-import { existsSync, realpathSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { realpathSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assets, root } from './project.js';
 import { registry, validateCandidate } from './content.js';
@@ -9,13 +9,15 @@ import { registry, validateCandidate } from './content.js';
 type ForgeResult = {ok?:boolean;errors?:{path?:string;msg?:string}[];package?:{module:unknown};[key:string]:unknown};
 type Forge = {characters:Map<string,unknown>;callTool(name:string,input:object,scopes:string[]):Promise<unknown>};
 const path = resolve(root,'forge-mini/node-host.mjs');
-export function forgeAvailable():boolean {
-  try {
-    if (!existsSync(path)) return false;
-    const actual=realpathSync(path), rel=relative(realpathSync(root),actual);
-    return rel !== '..' && !rel.startsWith('../') && !isAbsolute(rel);
-  } catch { return false; }
+// Internal path check (exported for temporary-directory negative tests only).
+// The RPC surface still always loads the fixed host in this checkout.
+export function localForgeFileInside(repository:string,candidate:string):boolean {
+  try{
+    const actual=realpathSync(candidate),rel=relative(realpathSync(repository),actual);
+    return !!rel&&rel!=='..'&&!rel.startsWith('..'+sep)&&!isAbsolute(rel)&&statSync(actual).isFile();
+  }catch{return false;}
 }
+export function forgeAvailable():boolean { return localForgeFileInside(root,path); }
 const idOf = (name:string) => name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'person';
 const assertOk = (value:unknown):ForgeResult => {
   const result=value as ForgeResult;

@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {resolve,join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {mkdtemp,mkdir,writeFile,symlink,rm} from 'node:fs/promises';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport, getDefaultEnvironment} from '@modelcontextprotocol/sdk/client/stdio.js';
 const available=existsSync(resolve('../../forge-mini/node-host.mjs'));
@@ -34,4 +36,13 @@ test('Forge bridge builds and exports through the actual factory', {skip:!availa
   assert.equal((await call('veyra_registry_validate',{module})).structuredContent.data.valid,true);
  }finally{await c.close();}
  const next=await connect(true);try{assert.equal((await next.callTool({name:'veyra_forge_character_get',arguments:{id:'mcp-aven-korr'}})).isError,true);}finally{await next.close();}
+});
+
+test('fixed Forge host containment rejects escaped symlink, directory and absent file',async()=>{
+ const {localForgeFileInside}=await import('../dist/forge.js');
+ const temp=await mkdtemp(join(tmpdir(),'veyra-forge-host-')),repo=join(temp,'repo');
+ try{await mkdir(repo);const inside=join(repo,'host.mjs'),outside=join(temp,'outside.mjs'),link=join(repo,'escape.mjs');
+  await writeFile(inside,'export const ok=true');await writeFile(outside,'export const bad=true');await symlink(outside,link,'file');
+  assert.equal(localForgeFileInside(repo,inside),true);assert.equal(localForgeFileInside(repo,link),false);assert.equal(localForgeFileInside(repo,outside),false);assert.equal(localForgeFileInside(repo,repo),false);assert.equal(localForgeFileInside(repo,join(repo,'missing.mjs')),false);
+ }finally{await rm(temp,{recursive:true,force:true});}
 });
