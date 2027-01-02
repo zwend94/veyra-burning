@@ -434,7 +434,7 @@ const saves = {
   },
 };
 const wayfarer = createWayfarerTerminals({open:q=>openWayfarer(q)});
-const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,skillRanks:rpgState().skills,align:rpgState().align,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
+const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,worldAccess:G.worldAccess,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,skillRanks:rpgState().skills,align:rpgState().align,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
 function resolveWayfarer(q) {
   const w=q.waypoint;if(!w||w.zone!==G.zone||q.status!=='available')return null;
   const rows=codexMapRows(G.zone,G.places).filter(r=>r.id===w.id&&r.name===w.label&&r.kind==='place'&&!r.remote&&!r.under&&!r.hidden&&!r.secret&&!r.locked&&!r.access&&r.p?.isVector3&&[r.p.x,r.p.y,r.p.z].every(Number.isFinite));
@@ -1166,7 +1166,9 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     for(const a of ZENITH_PAVILIONS.filter(a=>a.deck===d.id)){const p=zenithPoint('pavilion-'+a.id);ps.push({id:'zenith:pavilion-'+a.id,name:a.label,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Visit this public station attraction.'});}
   }
   if(G.zone==='city'&&place('anchorage')?.spots.zenith){
-    const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});
+    const p=place('anchorage').spots.zenith;
+    const access=zenithTransitDecision({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit,worldAccess:G.worldAccess},ZENITH_ID);
+    ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:access.ok?'Walk to the cabin to ascend to the Zenith Exchange.':access.why});
   }
   for (const m of merchants()) {
     const at = m.zone === G.zone && commerce.discovered(m.id) && merchantSpot(m), pl = at && place(m.place); if (!pl) continue;
