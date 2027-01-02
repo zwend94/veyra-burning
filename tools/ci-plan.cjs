@@ -3,7 +3,7 @@
 const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
-  access: ['world-access-'],
+  access: ['world-access-','planet-world-access-'],
   galactic: [],
   content: [],
   territory: ['territory','liberation','saves'],
@@ -16,7 +16,7 @@ const areas = {
   portal: ['shop-portal-desktop','shop-portal-phone','market-rise-dispatch-desktop','market-rise-dispatch-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'],
   storefront: ['shop-accessibility-desktop','shop-accessibility-phone','shop','shop-touch','budget-phone','budget-desktop'],
   civilian: ['faction-work-journal-', 'animation-live-desktop','animation-live-phone','animation-player-desktop','animation-player-phone','animation-combat-desktop','animation-combat-phone','animation-ride-desktop','animation-ride-phone','halden-crowd-crossing-','halden-activity-','local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-','local-work-city'],
-  narrative: ['iron-meridian-docking-','prologue-desktop','prologue-phone','prologue-relief-','prologue-footwork-','prologue-hush-','prologue-rover-','prologue-projectile-','prologue-flight-practice-','prologue-shipboard-','convergence-','saga-','campaign-cinematics-','immersion-','prologue-motion-','open-road-desktop','open-muster-lifecycle','open-muster-desktop','open-muster-phone','opening-choice-torn','opening-choice-signed','onboarding'],
+  narrative: ['planet-world-access-prologue-','quest-investigation','resistance-flight-group-','patience-briefing-','iron-meridian-docking-','prologue-desktop','prologue-phone','prologue-relief-','prologue-footwork-','prologue-hush-','prologue-rover-','prologue-projectile-','prologue-flight-practice-','prologue-shipboard-','convergence-','saga-','campaign-cinematics-','immersion-','prologue-motion-','open-road-desktop','open-muster-lifecycle','open-muster-desktop','open-muster-phone','opening-choice-torn','opening-choice-signed','onboarding'],
   capital: ['wayfarer-capital-exercises-','wayfarer-fleet-exercises-','capital-attack-corvette-','capital-attack-capital-','capital-flagship-selection-','capital-lifecycle-','capital-crew-','fleet-detail-desktop','fleet-detail-phone','capital-fleet-desktop','capital-fleet-phone','capital-corvettes-desktop','capital-corvettes-phone','capital-locker-desktop','capital-locker-phone','capital-resolute-desktop','capital-resolute-phone','capital-large-desktop','capital-large-phone','capital-board-','capital-spatial-helm-', 'capital-helm-occupancy-', 'capital-combat-views-', 'flagship-ordnance-', 'capital-underway-','fleet-battle-','fleet-death','fleet-commissioning-', 'fleet-hangar-', 'fleet-yard-','fleet-load-','vehicle-visual-fidelity-desktop','vehicle-visual-fidelity-phone'],
   vehicles: ['animation-ride-desktop','animation-ride-phone','starfighter-yard','starfighter-fidelity-','vehicle-tiers-desktop','vehicle-tiers-phone','kharuun-wheel-instancing-phone','vehicle-visual-fidelity-desktop','vehicle-visual-fidelity-phone'],
   orbitalArt: ['native-orbital-flight-desktop','native-orbital-flight-phone'],
@@ -29,7 +29,7 @@ const areas = {
   assets: ['marsh-character-', 'character-marsh', 'asset-production-visual-','cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop', 'render-fidelity-desktop', 'render-fidelity-phone', 'render-lifecycle-desktop', 'render-lifecycle-phone','render-lifecycle-static-city-desktop','render-lifecycle-static-city-phone','city-detail-browser-desktop','city-detail-browser-phone', 'fleet-residency-desktop', 'fleet-residency-phone', 'material-production-desktop', 'material-production-phone'],
 };
 const groups = {
-  access: /^(?:js\/(?:access|ui|zenith|wayfarer-codex)\.js|tests\/world-access(?:-browser)?\.(?:mjs|cjs))$/,
+  access: /^(?:js\/(?:access|ui|zenith|wayfarer-codex|mapdata)\.js|tests\/(?:planet-)?world-access(?:-browser|-prologue)?\.(?:mjs|cjs))$/,
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
   content: /^(?:js\/content-(?:contracts|character)\.js|content\/|tools\/content\/|tests\/content-contracts\.mjs)/,
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
@@ -58,7 +58,7 @@ const groups = {
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
 // full Tier 1 plus all established browser smoke areas.
 const deterministic = {
-  access: ['node-world-access','node-zenith','node-wayfarer-codex','node-orbit-facilities','node-saves'],
+  access: ['node-planet-world-access','node-prologue','node-world-access','node-zenith','node-wayfarer-codex','node-orbit-facilities','node-saves'],
   content: ['node-content-contracts', 'node-galactic-expansions'],
   galactic: ['node-galactic-world-packages','node-galactic-expansions', 'node-galactic-resources', 'node-galactic-preservation',
     'node-galactic-campaign-catalogue', 'node-five-worlds', 'node-saves', 'node-convergence'],
@@ -72,7 +72,7 @@ const deterministic = {
   portal: ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'],
   storefront: ['node-shop-accessibility','node-commerce','node-saves','node-interiors'],
   civilian: ['node-faction-work-journal','node-animation','node-local-work','node-civilian-depth','node-halden-activity','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
-  narrative: ['node-convergence','node-saga','node-saga-company-muster','node-saga-lamps-company','node-saga-clock-passage','node-saga-heirs-clock','node-open-road','node-open-muster','node-open-muster-native','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-audio-immersion','node-immersion-presentation','node-prologue','node-prologue-shipboard','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
+  narrative: ['node-quest-feedback','node-resistance-flight-group','node-convergence','node-saga','node-saga-company-muster','node-saga-lamps-company','node-saga-clock-passage','node-saga-heirs-clock','node-open-road','node-open-muster','node-open-muster-native','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-audio-immersion','node-immersion-presentation','node-prologue','node-prologue-shipboard','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
   capital: ['node-capital-displays','node-fleet-detail','node-rock-collision','node-targeting','node-hull-boxes','node-capital-fleet','node-capital-worlds','node-capital-locker','node-capital-resolute','node-capital-hulls','node-attack-hull-art','node-attack-corvette-fitout','node-attack-capital-fitout','node-sovereign-carrier-art','node-capital-services','node-capital-roadmap','node-capital-helm','node-capital-helm-seat','node-capital-walking-view','node-capital-combat-views','node-capital-command','node-capital-frame','node-capital-lifecycle','node-capital-battle','node-fleet-command','node-fleet-packing','node-waterline-fleet','node-fleet-war','node-fleet-loss','node-fleet-actions','node-military-operations','node-fleet','node-hangar','node-orbital','node-saves','node-vehicle-capital-fidelity'],
   vehicles: ['node-starfighter-catalog','node-vehicle-tiers','node-vehicle-state','node-fleet','node-rover','node-saves','node-hangar','node-vehicle-tier-fidelity','node-vehicle-tier-ground-fidelity','node-vehicle-capital-fidelity','node-native-vehicle-buffers','node-vehicle-berths'],
   orbitalArt: ['node-native-orbital-art','node-celestial','node-universe','node-orbital','node-gpu-check'],

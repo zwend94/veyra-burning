@@ -79,6 +79,7 @@ LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
 // Living Galaxy work (docs/LIVING_GALAXY.md)
 LIST.push(['node-territory','territory.mjs'],['territory','territory.cjs','300'],['territory-input-desktop','territory-input.cjs','desktop','300'],['territory-input-phone','territory-input.cjs','phone','300']);
+LIST.push(['node-quest-feedback','quest-feedback.mjs'],['quest-investigation-covered','quests.cjs','investigation','--covered','300'],['quest-investigation-phone','quests.cjs','investigation','--phone','300'],['quest-investigation-phone-covered','quests.cjs','investigation','--phone','--covered','300']);
 LIST.push(['node-capital-displays','capital-displays.mjs']);
 LIST.push(['node-live-displays','live-displays.mjs'],['live-displays-desktop','live-displays-browser.cjs'],['live-displays-phone','live-displays-browser.cjs','phone']);
 LIST.push(['node-halden-public-bulletin','halden-public-bulletin.mjs'],['halden-public-bulletin-desktop','live-displays-browser.cjs','bulletin','240'],['halden-public-bulletin-phone','live-displays-browser.cjs','phone','bulletin','240']);
@@ -96,6 +97,7 @@ LIST.push(['node-rock-collision','rock-collision.mjs']);
 LIST.push(['node-targeting','targeting.mjs']);
 LIST.push(['node-hull-boxes','hull-boxes.mjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
+LIST.push(['node-resistance-flight-group','resistance-flight-group.mjs'],['resistance-flight-group-desktop','resistance-flight-group.cjs','desktop','300'],['resistance-flight-group-phone','resistance-flight-group.cjs','phone','relief','300'],['patience-briefing-desktop','patience-briefing.cjs','desktop','300'],['patience-briefing-phone','patience-briefing.cjs','phone','300']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-presentation','immersion-presentation.mjs']);
 for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device],['prologue-relief-'+device,'prologue-relief.cjs',device],['prologue-footwork-'+device,'prologue-footwork.cjs',device],['prologue-shipboard-'+device,'prologue-shipboard-fresh.cjs',device],['prologue-shipboard-practice-'+device,'prologue-shipboard-fresh.cjs',device,'practice']); }
@@ -179,6 +181,8 @@ LIST.push(...['desktop','phone'].map(profile=>['wayfarer-fleet-exercises-'+profi
 LIST.push(['node-wayfarer-hierarchy','wayfarer-hierarchy.mjs'],...['desktop','phone','portrait'].map(profile=>['wayfarer-hierarchy-'+profile,'wayfarer-hierarchy.cjs',profile]));
 LIST.push(['node-wayfarer-codex','wayfarer-codex.mjs'],['node-wayfarer-terminal','wayfarer-terminal.mjs'],...['desktop','phone'].map(profile=>['wayfarer-terminal-'+profile,'wayfarer-terminal-browser.cjs',profile]));
 LIST.push(['node-world-access','world-access.mjs'],...['desktop','phone'].map(profile=>['world-access-'+profile,'world-access-browser.cjs',profile,'240']));
+LIST.push(['node-planet-world-access','planet-world-access.mjs'],...['desktop','phone'].flatMap(profile=>['small','capital'].map(route=>['planet-world-access-'+profile+'-'+route,'planet-world-access-browser.cjs',profile,route,'300'])));
+LIST.push(['planet-world-access-prologue-desktop','planet-world-access-prologue.cjs','desktop','300'],['planet-world-access-prologue-phone','planet-world-access-prologue.cjs','phone','300']);
 LIST.push(['node-faction-work-journal','faction-work-journal.mjs'],...['desktop','phone'].map(profile=>['faction-work-journal-'+profile,'faction-work-journal.cjs',profile,'240']));
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);

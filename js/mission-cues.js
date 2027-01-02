@@ -16,10 +16,22 @@ const a = (id,npc,title,n,gate,lines,scenic=false) => row('veyra.'+id,'city',npc
 const u = (id,npc,title,n,gate,lines) => row('veyra.ug.'+id,'city',npc,title,s=>ug(s,n)&&gate(s),lines);
 const c = (speaker, line) => ({ who:speaker,line });
 const no = () => true;
+const PATIENCE_BRIEFING = 'veyra.act1.02.patience-briefing';
+function patienceBriefingEligible(s) {
+  if(s.story!==2 || (s.joined!==true&&s.joined!==1) || s.mode!=='foot' || s.api?.dockedAt?.()!=='patience')return false;
+  const me=s.api?.playerPos?.(),varro=s.api?.npcPos?.('varro');
+  return !!me&&!!varro&&[me.x,me.y,me.z,varro.x,varro.y,varro.z].every(Number.isFinite)&&Math.hypot(me.x-varro.x,me.y-varro.y,me.z-varro.z)<=5;
+}
 const CUES = [
   v('00.arrival','marsh','A garden delivered',1,[c('Canopy Gardens','The cargo reached the person named on the slip. From the beds above the city, the terraces below look impossibly close.'),c('Marsh','Somebody can sign that forty sprouts arrived. Whether the lamps stay on long enough for them to grow is another question.')],true),
   v('01.booth','tamsin','An ordinary booth',2,[c('Broken Compass','One table, an order of water, six empty chairs. The afternoon has become a political matter without the furniture changing.'),c('Tamsin','We will need people who can keep ordinary places open. A symbol cannot cook dinner.')]),
   v('02.patience','varro','The ship that came back',3,[c('Long Patience','A carrier’s long shadow reaches the curve of the city. Fuel lines and berth lights keep it a place where people can return.'),c('Varro','The difficult part of a flight order is accounting for the ship that does not return. I would rather have a short list tonight.')],true),
+  // Pre-acceptance briefing is separate from the earned after-report recap above.
+  row(PATIENCE_BRIEFING,'space','varro','The first operational briefing',patienceBriefingEligible,[
+    c('Long Patience · Flight deck','The berths are working places, not parade grounds. The crew prepares the carrier for people still waiting below Veyra’s landing lights.'),
+    c('Commander Varro','Three haulers are due from the lower city. Before we speak about what the Dominion has done, make room for the people who have to live with it.'),
+    c('Commander Varro','When you decide to fly, Deke will tell you what the next crews need. Until then, look around. A pilot who comes back with the passengers has done the job.')
+  ],true),
   v('03.convoy','deke','A receiving signature',4,[c('Long Patience','Surviving refugee haulers have returned. The flight deck is no longer just a place for aircraft.'),c('Deke','The ship came back. So did some people with nowhere else to be. Let us count the latter before the former.')],true),
   v('04.relays','varro','After the signals',5,[c('Long Patience','The relay reports are quiet. In a city below, a clerk is waiting for a dispatch that will not arrive.'),c('Varro','There are places we did not reach by cutting those reports off. We still have to go there ourselves.')],true),
   v('05.cargo','moth','One copy',6,[c('The Sump','Cargo can be put in a locker. A name on a page has a longer journey.'),c('Moth','The code is here. For once do not ask whether I bought the person who wrote it. I did not.')]),
@@ -188,14 +200,25 @@ function arrivalShots(api, camera) {
     look: [speaker.x, speaker.y + 1.54, speaker.z], fov: 40, seconds: 2.6 };
   return [{ at: 0, camera }, { at: 2.55, camera: close }];
 }
+function patienceViews(api) {
+  const me=api.playerPos?.(),speaker=api.npcPos?.('varro');
+  if(!me||!speaker)return [];
+  const dx=me.x-speaker.x,dz=me.z-speaker.z,span=Math.hypot(dx,dz);
+  if(!Number.isFinite(span)||span<.5)return [];
+  const x=dx/span,z=dz/span;
+  const frame=(distance,height,side)=>[speaker.x+x*distance-z*side,speaker.y+height,speaker.z+z*distance+x*side];
+  const close=(d0,d1,h,side,fov)=>({from:frame(d0,h,side),to:frame(d1,h,side*.7),look:[speaker.x,speaker.y+1.35,speaker.z],seconds:3.2,fov});
+  // Both live camera rails remain subject to the director's collision/visibility checks.
+  return [close(3.3,3.0,1.85,.55,52),close(2.65,2.45,1.65,.28,43)];
+}
 // Global Veyra jobs are suspended when another local planet owns the zone.
 // Do not use their hot flag to exclude a local planet's public completed scene.
 const safe = state => state?.mode==='foot' && !state.prologueActive && !(state.heat>0) && state.player?.alive!==false &&
   (!['city','space'].includes(state.zone) || state.api?.busy?.()!==true);
-export function missionCueOption(npc,state) {
+export function missionCueOption(npc,state,onlyId) {
   const api=state?.api, cinema=api?.cinematic;
   if (!cinema?.register || !cinema?.play || !cinema?.seen || !safe(state)) return [];
-  const cue=availableMissionCues(npc,state).find(q=>!cinema.seen(q.id));
+  const cue=availableMissionCues(npc,state).find(q=>(!onlyId||q.id===onlyId)&&!cinema.seen(q.id));
   if (!cue) return [];
   return [{t:'View story scene: '+cue.title,note:'Optional cinematic',f:()=>{
     // ui.choose synchronously closes its own stack after the handler returns.
@@ -204,13 +227,14 @@ export function missionCueOption(npc,state) {
       if (!safe(state) || !availableMissionCues(npc,state).some(q=>q.id===cue.id) || cinema.seen(cue.id)) return;
       const camera=cue.scenic?viewAt(api,npc):undefined;
       const shots=cue.id===ARRIVALS_SCENE?arrivalShots(api,camera):undefined;
+      const briefing=cue.id===PATIENCE_BRIEFING?patienceViews(api):null;
       const beats=cue.lines.map((line,i)=>({
         ...line,
-        ...(i===0&&camera?(shots?{shots}:{camera}):{}),
+        ...(briefing?(briefing[Math.min(i,briefing.length-1)]?{camera:briefing[Math.min(i,briefing.length-1)]}:{}):i===0&&camera?(shots?{shots}:{camera}):{}),
         ...(i===1&&shots?{camera:shots[1].camera}:{}),
         action:i+1===cue.lines.length?'Return to gameplay':'Continue',
       }));
-      cinema.register({id:cue.id,zone:cue.zone,title:cue.title,intro:cue.id===ARRIVALS_SCENE?'The Convergence':'An earned story moment',beats});
+      cinema.register({id:cue.id,zone:cue.zone,title:cue.title,intro:cue.id===ARRIVALS_SCENE?'The Convergence':cue.id===PATIENCE_BRIEFING?'Long Patience · Flight deck':'An earned story moment',beats});
       cinema.play(cue.id);
     });
   }}];
