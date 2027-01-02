@@ -88,7 +88,7 @@ for(const [i,site] of sites.entries()){
   const after=state();check('same purchase callback cannot repeat '+site.id,buy()===false&&same(after,state()));
 }
 const saved=disk.read(1),prior=state();check('Format2 exact payment and supplier receipt saved',saved.credits===G.credits&&JSON.stringify(saved.flags.shop)===JSON.stringify(G.flags.shop));
-R.rpgLoad(saved.rpgx.rpg);check('Format2 actual food/drink restored',prior.items.every((v,i)=>R.itemCount(allowed[i])===v));
+const unpacked=S.unstow(saved,R.CAP,e=>R.def(e?.id)?.kind!=='quest');G.flags=unpacked.flags;G.credits=unpacked.credits;RPGUI.rpgFromSave(unpacked.rpgx);C.clean(G.flags);check('Format2 actual food/drink restored through canonical unstow',prior.items.every((v,i)=>R.itemCount(allowed[i])===v)&&prior.stock.every((v,i)=>rows()[allowed[i]].left===v)&&G.credits===prior.cr);
 locate(sites[0].front);const h=handles[0];
 G.credits=0;h.f();let before=state();check('insufficient credits disabled no mutation',option('noodle_bowl').off===true&&option('noodle_bowl').f()===false&&same(before,state()));G.credits=2000;
 h.f();let stale=option('noodle_bowl').f;const direct=C.buy('pim','noodle_bowl',1);check('original vendor purchase consumes identical shelf',direct.ok&&rows().noodle_bowl.left===before.stock[0]-1);before=state();check('shared stock changed invalidates retained quote',stale()===false&&same(before,state()));

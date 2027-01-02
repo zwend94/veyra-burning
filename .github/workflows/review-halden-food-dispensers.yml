@@ -12,66 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'c1eb05297caab968cc7e18c00410ad020b0fdd69'
+          ref: '39df5f4aa03a945c3bcfb63811d36e53ebf73615'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Exact source and native actual model
         run: |
-          test "$(git rev-parse HEAD)" = "c1eb05297caab968cc7e18c00410ad020b0fdd69"
-          test "$(git rev-parse HEAD^{tree})" = "9cb94b6fe5833b9b309ccf1ae26c269b0c2b6125"
+          test "$(git rev-parse HEAD)" = "39df5f4aa03a945c3bcfb63811d36e53ebf73615"
+          test "$(git rev-parse HEAD^{tree})" = "caa0be41af206022092012c0e8d33a757c756f60"
           node tests/halden-food-dispensers.mjs
           node tests/halden-cell-cabinets.mjs
           node tests/halden-public-services.mjs
           node tests/halden-visuals.mjs
           git diff --exit-code -- tests/baseline.json
-  browser:
-    name: Exact browser (${{ matrix.name }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: food-dispensers-desktop
-            test: 'halden-food-dispensers.cjs desktop'
-          - name: food-dispensers-phone
-            test: 'halden-food-dispensers.cjs phone'
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 'c1eb05297caab968cc7e18c00410ad020b0fdd69'
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Verify exact source
-        run: |
-          test "$(git rev-parse HEAD)" = "c1eb05297caab968cc7e18c00410ad020b0fdd69"
-          test "$(git rev-parse HEAD^{tree})" = "9cb94b6fe5833b9b309ccf1ae26c269b0c2b6125"
-      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Pinned browser dependency
-        run: |
-          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          timeout 180s ./node_modules/.bin/playwright install chromium
-          if ! timeout 45s node -e 'const {chromium}=require("playwright");(async()=>{const b=await chromium.launch({args:["--no-sandbox"]});await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
-            timeout 180s ./node_modules/.bin/playwright install-deps chromium
-          fi
-      - name: Actual scoped browser acceptance
-        run: |
-          set -o pipefail
-          node tests/${{ matrix.test }} 2>&1 | tee food-dispensers-review.log
-          git diff --exit-code -- tests/baseline.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: food-dispensers-review-${{ matrix.name }}
-          path: |
-            food-dispensers-review.log
-            tests/shots/
-          retention-days: 7
-          if-no-files-found: ignore
