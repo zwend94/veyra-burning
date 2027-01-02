@@ -1,53 +1,38 @@
-# Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - exact civilian keyboard-fire witness
+# Diagnostic evidence only. Never merge this workflow.
+name: Review only - actual generated gear registry reconciliation
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  browser:
-    name: Civilian body ${{ matrix.profile }}
+  native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [desktop]
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 6df8d86b72cd747f783b53e303d3dba8ab980dbc
+          ref: 17db643e291b294460545c08449010d5120ccc34
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact candidate
+      - name: Regenerate from actual pure exported catalogue and preserve old prefix
         run: |
-          test "$(git rev-parse HEAD)" = "6df8d86b72cd747f783b53e303d3dba8ab980dbc"
+          set -e
+          test "$(git rev-parse HEAD)" = "17db643e291b294460545c08449010d5120ccc34"
           git rev-parse HEAD^{tree}
-      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned browser test dependency
+          cp content/base/base-items.json /tmp/previous-items.json
+          node tools/content/inventory.mjs
+          test "$(git diff --name-only -- content/base)" = "content/base/base-items.json"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const a=JSON.parse(fs.readFileSync("/tmp/previous-items.json")),b=JSON.parse(fs.readFileSync("content/base/base-items.json"));assert.deepEqual(b.records.slice(0,a.records.length),a.records);console.log("actual generated prefix",JSON.stringify({old:a.records.length,new:b.records.length,added:b.records.length-a.records.length}));'
+          node tools/content/inventory.mjs --check
+          git hash-object content/base/base-items.json
+          base64 -w 1000 content/base/base-items.json | sed 's/^/GEAR_FILE_B64:/'
+      - name: Actual helper, content contracts and SDK
         run: |
-          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          timeout 180s ./node_modules/.bin/playwright install chromium
-          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
-            timeout 180s ./node_modules/.bin/playwright install-deps chromium
-            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
-          fi
-      - name: Actual browser acceptance
-        run: |
-          set -o pipefail
-          node tests/civilian-corpse-browser.cjs "${{ matrix.profile }}" 2>&1 | tee civil-body.log
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: civil-body-${{ matrix.profile }}
-          path: |
-            civil-body.log
-            tests/shots/
-          retention-days: 7
-          if-no-files-found: ignore
+          node tests/gear-inventory.mjs
+          node tests/content-contracts.mjs
+          cd tools/development-mcp
+          timeout 180s npm ci --ignore-scripts
+          npm test
