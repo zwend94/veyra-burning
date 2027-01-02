@@ -40,4 +40,12 @@ require('./lib.cjs').run(async p=>{
   if(phone)p.ok(await p.evaluate(()=>B.used.stick>0),'coarse-touch movement uses the visible joystick');
   await map();await press('.map .layers button:text-is("All levels")');await choose('Tally Walk');
   p.ok((await p.locator('.map .pick .route').innerText()).includes('Legation service lift'),'route reopens after pad reentry');
+  // A Rows destination must use the very same supported origin and official
+  // street graph, not fabricate a route from the central monument.
+  await press('.map .pick button:text-is("Clear")');
+  await choose('The tally post');
+  const rowsSteps=await p.locator('.map .pick .route').innerText();
+  p.ok(rowsSteps.includes('Follow the Concord Road to Tally Foot'),'ordinary Rows marker uses the supported Halden-to-Rows route: '+rowsSteps);
+  await press('.map .pick button:text-is("Set waypoint")');await run(.2);
+  p.ok(await p.go(()=>!VB.ui.isOpen()&&VB.G.waypoint?.label==='The tally post'),'Rows waypoint uses the selected ordinary map marker');
 },{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1;});
