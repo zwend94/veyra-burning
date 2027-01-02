@@ -4,10 +4,12 @@
 const assert=require('node:assert/strict'),{open}=require('./lib.cjs'),phone=process.argv.includes('phone'),tag='ashwater-cistern-'+(phone?'phone':'desktop');
 (async()=>{
  const [b,p]=await open({w:phone?844:960,h:phone?390:540,touch:phone,tap:phone,freePointer:true,init:[()=>{
-  localStorage.setItem('veyra-burning-2-slot1',JSON.stringify({v:2,story:99,step:0,credits:1000,ship:'kestrel',owned:['kestrel'],last:'ashwater',lastZone:'kharuun',flags:{orbit:1,flown:1}}));
+  localStorage.setItem('veyra-burning-2-slot1',JSON.stringify({v:2,story:99,step:0,credits:1000,ship:'kestrel',owned:['kestrel'],last:'halden',lastZone:'city',flags:{orbit:1,flown:1}}));
  }]});
  try{
  const start=p.getByRole('button',{name:'Continue',exact:true});await start.waitFor();if(phone)await start.tap();else await start.click();await p.settleScene();
+ await p.evaluate(async()=>{VB.G.story=99;VB.G.flags.flown=1;await VB.spawnAt('ashwater','kharuun');});await p.settleScene();
+ await p.waitForFunction(()=>VB.G.zone==='kharuun'&&VB.G.mode==='foot'&&!VB.ui.isOpen()&&!VB.G.crossing);
  const at=await p.evaluate(async()=>{
  const {placePlayer}=await import('/js/player.js'),{height}=await import('/js/khland.js'),{KHARUUN_PLACES}=await import('/js/khdressing.js'),{solid}=await import('/js/world.js');
  const row=KHARUUN_PLACES.find(r=>r.id==='kharuun-cistern'),[x,z]=row.at;
@@ -15,7 +17,7 @@ const assert=require('node:assert/strict'),{open}=require('./lib.cjs'),phone=pro
  placePlayer(clear[0],height(...clear),clear[1],0);for(let i=0;i<30;i++)VB.step(1/30);
  const eye=VB.P.pos.clone(),target=[x,height(x,z)+1.5,z];return {position:eye.toArray(),target,row};
  });
- assert.deepEqual(at.row.at,[-45,42]);console.log('CISTERN APPROACH',JSON.stringify(at));
+ assert.deepEqual(at.row.at,[-45,42]);assert.ok(Math.hypot(at.position[0]-at.target[0],at.position[2]-at.target[2])<12&&Math.abs(at.position[1]-at.target[1])<6,'actual nearby grounded cistern approach');console.log('CISTERN APPROACH',JSON.stringify(at));
  const measure=async q=>{
   await p.evaluate(q=>{if(VB.G.quality!==q){VB.G.quality=q;VB.remake();}},q);
   const expected='kharuun-cistern'+(['','-medium','-high','-high'][q]);let found=null;
