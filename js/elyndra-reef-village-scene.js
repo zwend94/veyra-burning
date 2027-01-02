@@ -1,6 +1,7 @@
 // Original oceanic architecture: layered bent shells, buttressed tidal
 // roofs, sheltered public rooms and native durable surveyed collision.
 import {THREE,Kit} from './core.js';
+import {dressReefPlanter} from './elyndra-planter-art.js';
 import {REEF_VILLAGE,VILLAGE_SPOTS} from './elyndra-reef-village-data.js';
 export {VILLAGE_PROPS} from './elyndra-scene-data.js';
 const C={stone:0xe1d8b8,porcelain:0xe9e1c7,deep:0x29475a,blue:0x456f81,green:0x5faaa4,glass:0x8fc4bf,wood:0x95714d,bronze:0xc6a06b,plant:0x688e64};
@@ -79,8 +80,7 @@ export function buildReefVillage(mineral,boxes){
  // Native garden/bench assemblies outside all courtyard sightlines.
  for(const [x,z] of [[358,217],[362,239],[389,232],[335,218],[340,238]]){
   box(x,Y+.30,z,3.1,.60,2.0,C.stone);
-  for(let i=0;i<7;i++){const a=i*2.39996,r=.22+(i%3)*.39;
-   k.wedge(x+Math.cos(a)*r,Y+.94+(i%2)*.3,z+Math.sin(a)*r,.66,.21,1.62,.25,.68,i%2?C.plant:0x8daa6c,{ry:a,rx:-.50,flat:true});}
+  dressReefPlanter(k,x,Y,z,1919+x*17+z*7);
  }
  for(const [x,z] of [[356,206],[362,213],[369,211],[360,232],[381,232],[390,241]]){
   box(x,Y+.36,z,.8,.72,.8,C.deep);k.cyl(x,Y+1.8,z,.13,.24,3.5,C.stone,{seg:8,flat:true});
