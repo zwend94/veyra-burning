@@ -1,0 +1,83 @@
+name: Review only - Liberation First Blood and briefing
+on:
+  push:
+    branches: [dot/review-liberation-first-blood]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afcdfcd8cf72394d716b4685f29c04ba28b1499f
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact candidate scope and regression
+        run: |
+          git log -1 --format='%H %T'
+          git diff --stat HEAD^ HEAD
+          node tests/resistance-flight-group.mjs
+          node tests/act1-route.mjs
+          node tests/onboarding.mjs
+          node tests/mission-cues.mjs
+          node tests/mission-cinematic-integration.mjs
+          node tests/campaign-cinematics.mjs
+          node tests/first-watch.mjs
+          node --check js/missions.js
+          node --check tests/resistance-flight-group.cjs
+          node --check tests/patience-briefing.cjs
+  routes:
+    name: Actual Stage 5 (${{ matrix.route }}, ${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [convoy, briefing]
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afcdfcd8cf72394d716b4685f29c04ba28b1499f
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact actual desktop and touch
+        run: |
+          git log -1 --format='%H %T'
+          if [ '${{ matrix.route }}' = briefing ]; then
+            node tests/patience-briefing.cjs '${{ matrix.profile }}'
+          elif [ '${{ matrix.profile }}' = phone ]; then
+            node tests/resistance-flight-group.cjs phone relief
+          else
+            node tests/resistance-flight-group.cjs desktop
+          fi
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage5-${{ matrix.route }}-${{ matrix.profile }}
+          path: tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
