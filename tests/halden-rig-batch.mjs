@@ -25,8 +25,13 @@ const casters=g=>{let n=0;g.traverseVisible(m=>{if(m.isMesh&&m.castShadow)n++;})
 
 G.zone='city'; G.flags={}; G.mode='foot';
 const visibleMeshes=g=>{const a=[];g.traverseVisible(m=>{if(m.isMesh)a.push(m)});return a};
-for(const id of ['odessa','quill','brannik','ledger']){
-  const g=makePerson(LOOKS[id]||LOOKS.rebel);
+// These are the exact procedural cosmetics assigned by createHaldenSanctuary;
+// the actual browser witness also checks the live named actor instances.
+const named=[...['odessa','quill','brannik','ledger'].map(id=>[id,LOOKS[id]||LOOKS.rebel]),
+  ['halden-listener-neret',{...LOOKS.ilse,coat:0x53685f,coat2:0xb7c3b7,hair:0x776d58,skin:0xa77759}],
+  ['halden-listener-sivi',{...LOOKS.wenna,coat:0x456e73,coat2:0xc7ab73,skin:0x9fb4b3}]];
+for(const [id,look] of named){
+  const g=makePerson(look);
   g.position.set((Math.random()-.5)*3,0,(Math.random()-.5)*3);
   const before=visibleMeshes(g), bodyBefore=before.filter(m=>m.material===figureMat);
   assert.equal(bodyBefore.length,13,id+' has the named rigid body hierarchy');
@@ -74,6 +79,12 @@ for(const id of ['odessa','quill','brannik','ledger']){
 
 const unsupported=new THREE.Group();
 assert.equal(syncNamedCivilian(unsupported),null,'unknown rig falls back');
+for(const key of ['cloth','figure']){
+  const g=makePerson({...LOOKS.ilse});const before=visibleMeshes(g);g.userData[key]={};
+  assert.equal(syncNamedCivilian(g),null,'non-rigid '+key+' path stays unbatched');
+  assert.deepEqual(visibleMeshes(g),before,'ineligible original body stays visible');
+  delete g.userData[key];g.removeFromParent();
+}
 console.log('PASS Halden named rigs: 13-to-1 guarded body batching, repeat-safe activation, gear preserved, once-only cleanup');
 
 

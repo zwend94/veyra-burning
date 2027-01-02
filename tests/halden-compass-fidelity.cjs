@@ -25,6 +25,16 @@ require('./lib.cjs').run(async p=>{
  const ordinary=await p.evaluate(async({centre})=>{B.face(centre[0],centre[1]+2.5,centre[2],1);for(let i=0;i<30;i++)VB.step(1/30);return {pos:VB.P.pos.toArray(),cam:VB.cam.position.toArray(),fov:VB.cam.fov};},metadata);
  assert.ok(Math.hypot(ordinary.pos[0]-metadata.at[0],ordinary.pos[2]-metadata.at[2])<1.5,'actual native cantina approach, not landing pad');const ordinaryStats=await metrics();console.log('COMPASS DEFAULT CAMERA',JSON.stringify({ordinary,metrics:ordinaryStats}));
  await p.screenshot({path:'tests/shots/'+tag+'-ordinary-street.png'});
+ const actualCourtRigs=await p.evaluate(async()=>{const {G,P,renderer}=VB,{figureMat}=await import('/js/people.js'),ids=['halden-listener-neret','halden-listener-sivi'],rows=ids.map(id=>{const n=G.npcs[id],g=n.group;let visibleBody=0;g.traverseVisible(m=>{if(m.isMesh&&m.material===figureMat)visibleBody++;});return {id,name:n.name,dist:n.pos.distanceTo(P.pos),visible:g.visible,eligible:n.haldenRigBatch,shadow:!!g.getObjectByName('namedRigShadow'),visibleBody,color:0};});const direct=renderer.renderBufferDirect;
+   renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+     const before=renderer.info.render.calls,result=direct.call(this,camera,scene,geometry,material,object,group),inc=renderer.info.render.calls-before;
+     if(inc>0&&!material.isMeshDepthMaterial&&!material.isMeshDistanceMaterial){for(let a=object;a;a=a.parent){const row=rows.find(r=>G.npcs[r.id].group===a);if(row){row.color+=inc;break;}}}return result;
+   };
+   try{VB.draw();}finally{renderer.renderBufferDirect=direct;}
+   return {draws:renderer.info.render.calls,rows};
+ });console.log('COMPASS COURT BATCH EXACT '+JSON.stringify(actualCourtRigs));
+ assert.ok(actualCourtRigs.rows.every(q=>q.visible&&q.eligible&&q.shadow&&q.visibleBody===1&&q.dist>125&&q.dist<155),JSON.stringify(actualCourtRigs));
+ if(phone)assert.ok(actualCourtRigs.rows.every(q=>q.color>0&&q.color<=2)&&actualCourtRigs.draws<=210,'same camera native named actor batch removes excess submissions '+JSON.stringify(actualCourtRigs));
  const originalFov=ordinary.fov;
  await p.evaluate(({centre,mass})=>{const [x,y,z]=centre,s=Math.sin(mass.yaw),c=Math.cos(mass.yaw);VB.cam.position.set(x+s*35,y+4.9,z+c*35);VB.cam.lookAt(x+s*13,y+4.8,z+c*13);VB.cam.fov=42;VB.cam.updateProjectionMatrix();VB.cam.updateMatrixWorld();},metadata);
  const detail=await metrics();console.log('COMPASS DETAIL FRAME (visual only)',JSON.stringify(detail));
