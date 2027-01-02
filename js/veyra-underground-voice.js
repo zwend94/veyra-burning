@@ -23,10 +23,15 @@ export function undergroundVoice(record, scene) {
       kindling: 'Tace promised tools, not the Dominion stamp. The service aisle needs a quiet alarm; the signed papers still need tolerance or cover; the intake has guards.',
     }, 'There is a service aisle, signed relief papers if tolerance or cover permits, and a guarded intake. Which route do you accept?');
     case 'venn-evidence': return pick(u, 'evidence', {
-      schedule: 'The schedule tells you when the room runs. It tells you nothing about the person shut inside. That is why I kept both records, although the office asked for only one.',
-      subjects: 'The list gives you the names, not the right to repeat them. I signed those forms as volunteers. I never wrote down what the alternative to signing was.',
-      staff: 'The roster names every signature above mine. It does not excuse mine. I signed the forms as volunteers without recording what refusal would have cost.',
+      schedule: 'You brought the damper schedule, not the subject register. The times prove when the room was marked in use. They do not tell us who was in it or whether the door was open. That is why I kept separate records, although the office asked for only one.',
+      subjects: 'You brought the subjects’ list. The names help a willing household locate its own record; they are not permission to publish everyone’s. I signed those forms as volunteers. I never wrote down what the alternative to signing was.',
+      staff: 'You brought the staff roster. It identifies who signed in an office, not who gave every order. It includes my signature, which does not excuse me. I signed the forms as volunteers without recording what refusal would have cost.',
     }, 'The file says volunteers. A name, a room, a ration and a doctor. I recorded the signature, and not the alternative to signing.');
+    case 'venn-followup': return pick(u, 'evidence', {
+      schedule: 'Ask the lamp crews to compare their shift readings with these times. I recorded the signature, not the alternative to signing; the schedule cannot answer that for us.',
+      subjects: 'Keep the names with the people concerned. A private witness can correct an entry without putting another household at risk. I recorded the signature, not the alternative to signing.',
+      staff: 'A clerk can identify a signature and still dispute what was asked of her. Bring the roster to a hearing, not as a verdict. I recorded the signature, not the alternative to signing.',
+    }, 'I should have recorded that choice. I recorded the signature. The reports do not have a field for the street.');
     case 'hessel-custody': return pick(u, 'venn', {
       release: 'Venn can tell a hearing what she signed. The echo is a separate record. Do not use one account to put words into the other. Walk the hall and come back.',
       detain: 'You held the archivist for a hearing. The echo cannot be ordered to support a future witness. Walk the hall and come back.',

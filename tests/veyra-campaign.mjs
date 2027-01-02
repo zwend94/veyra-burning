@@ -9,11 +9,12 @@ Object.assign(globalThis, { document: any(), window: globalThis, localStorage: {
 const { G, V3 } = await import('../js/core.js'), { missions: M } = await import('../js/missions.js'), { ui } = await import('../js/ui.js');
 const R = await import('../js/rpg.js'), { upgrade, stow, unstow } = await import('../js/saves.js');
 const rel = await import('../js/relations.js');
+const F = await import('../js/factions.js');
 const { log, journalSave, journalLoad } = await import('../js/journal.js');
 const { campaignEndingOptions } = await import('../js/veyra-campaign-state.js');
 
 let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves, resumedRoom, valechIntro, keystoneGrants;
-let teachingLines, mandateLines;
+let teachingLines, mandateLines, intelligenceLines;
 const me = V3(0, 0, 0), player = { pos: me, camYaw: 0, pushCd: 0, pullCd: 0, focus: 100, alive: true };
 const by = new Map(), names = new Map(), np = new Map();
 const home = { odessa: 'halden', vane: 'tether', hessel: 'stillwater', hale: 'court', tamsin: 'halden', deke: 'patience', moth: 'sump',
@@ -56,7 +57,7 @@ const api = {
 };
 G.api = new Proxy(api, { get(t, k) { return Object.hasOwn(t, k) ? t[k] : () => null; } });
 function reset(flags = {}) {
-  teachingLines=[]; mandateLines=[]; dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set(); valechIntro = false; keystoneGrants = 0;
+  teachingLines=[]; mandateLines=[]; intelligenceLines=[]; dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set(); valechIntro = false; keystoneGrants = 0;
   Object.assign(G, { ents: [], vehicles: [], handles: [], npcs: {}, player, story: 8, flags: { won: true, hush: true, blade: true, hushQ: 2, ...flags }, zone: 'city', mode: 'foot', time: 8,
     credits: 1800, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel', owned: ['kestrel'] });
   R.rpgLoad(undefined); journalLoad(undefined);
@@ -99,6 +100,7 @@ function tick(kind, opts) {
     }
     if (/offered the safe cuts|kept the safe cuts/.test(dialog.text)) teachingLines.push(dialog.text);
     if (/carrier has promised open allocation|Floor delegate is collecting|Meter is keeping the allotments/.test(dialog.text)) mandateLines.push(dialog.text);
+    if (dialog.name==='Quiet Works files'||dialog.name==='Maren Venn') intelligenceLines.push(dialog.text);
     chooseTop(opts); return;
   }
   const o = kind === 'story' ? M.objective() : M.jobObjective();
@@ -292,6 +294,23 @@ for (const [ending, reply, ingress, path] of [
   assert.equal(G.flags['ug_ending_' + ending], 1);
   assert.equal(M.objective(), null, 'The City Beneath is independent of Acts II–III');
   console.log(`ok   City Beneath 2–12 via ${ingress}, ${ending} ending independently, with saved checkpoints`);
+}
+// Preserve the existing three complete underground routes above. Independently
+// play each evidence branch through the actual ug5/ug6 runner and reload.
+for (const [evidence,option,clue,follow,record] of [
+  ['schedule',/Take the damper schedule/,/times prove when the room was marked in use/,/lamp crews to compare their shift readings/,/retain the damper schedule/],
+  ['subjects',/Take the subjects’ list/,/names help a willing household/,/private witness can correct an entry/,/retain the list privately/],
+  ['staff',/Take the staff roster/,/who signed in an office/,/clerk can identify a signature/,/retain the signed staff roster/],
+]) {
+  reset({ug:{ch:4,done:1,holder:'floor',parley:'floor'}});
+  const before=G.credits, openChapter=(who,n)=>{M.talkTo(who);const row=dialog?.opts.find(o=>o.note==='The City Beneath');assert(row&&!row.off);dialog=null;row.f();chooseTop([/^Accept/]);assert.equal(M.jobState().kind,'ug'+n);return M.jobState().free;};
+  const free5=openChapter('dessa',5),pay5=470+(free5?F.jobBonus(470):0);drive('job',[/Use the service aisle/,option]);
+  assert.equal(G.flags.ug.ch,5);assert.equal(G.flags.ug.ingress,'service');assert.equal(G.flags.ug.evidence,evidence);assert.equal(G.credits,before+pay5);
+  assert.match(intelligenceLines.join(' '),/Each answers a different question/);assert.ok(log().some(x=>record.test(x.text)));const paid=G.credits;reload();assert.equal(G.flags.ug.evidence,evidence);assert.equal(G.credits,paid);
+  const free6=openChapter('lusk',6),pay6=410+(free6?F.jobBonus(410):0);drive('job',[/Release on condition of testimony/]);
+  assert.equal(G.flags.ug.ch,6);assert.equal(G.flags.ug.evidence,evidence);assert.equal(G.flags.ug.venn,'release');assert.equal(G.credits,paid+pay6);assert.match(intelligenceLines.join(' '),clue);assert.match(intelligenceLines.join(' '),follow);
+  const complete=snapshot();reload();assert.equal(G.flags.ug.evidence,evidence);assert.equal(G.flags.ug.venn,'release');assert.equal(G.credits,complete.credits);assert.equal(M.jobState(),null);
+  console.log('ok   Quiet Works actual chapter evidence '+evidence+', different Venn testimony, exact payouts, reload and no duplicate progress');
 }
 for (const [id, clues, desc] of [
   ['tamsin', [/Berth Four refusal/, /carrier manifest at Anchorage/], /rejected berth register/],
