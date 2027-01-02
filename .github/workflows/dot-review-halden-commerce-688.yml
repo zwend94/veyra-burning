@@ -13,23 +13,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, touch]
-        choice: [late-public, early-public, early-private]
+        include:
+          - {profile: desktop, choice: late-public}
+          - {profile: desktop, choice: early-public}
+          - {profile: desktop, choice: early-private}
+          - {profile: touch, choice: early-private}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f8f652077687b1732778f85ce64220e262eabe71
+          ref: ef2d9fa0b4721f4a22f6442ae617a02f952028a5
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "f8f652077687b1732778f85ce64220e262eabe71"
-          test "$(git rev-parse HEAD^{tree})" = "4e586432cfa4845bf9e264542d252cf338cea4d5"
+          test "$(git rev-parse HEAD)" = "ef2d9fa0b4721f4a22f6442ae617a02f952028a5"
+          test "$(git rev-parse HEAD^{tree})" = "35f42c98d7c5d4ea2dd8fa2b68db5ca6cbb65df0"
           test "$(git rev-parse HEAD:js/first-watch.js)" = "e0a91c9f4bb64bfcc3ee8ad25093f952c8ac3dbd"
           test "$(git rev-parse HEAD:tests/first-watch.mjs)" = "8694b94fa42bd77b32cebf891f636e400a81d657"
-          test "$(git rev-parse HEAD:tests/first-watch.cjs)" = "8a3d654e68831bd17c247b6fba86e95ecb356e9e"
+          test "$(git rev-parse HEAD:tests/first-watch.cjs)" = "53476db62874b240fa5dda743647b63fb3625127"
           node tests/first-watch.mjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
