@@ -1,7 +1,0 @@
-ok    one original projected actor, no accidental anchor NPCs
-ok    skip does not decide the story choice
-MALEK {"story":7,"pos":[-3008.05808507384,421.1,-2452.441211854652],"obj":"Break the Dominion screen","prompt":"","zone":"space","at":"patience","hp":100,"focus":100,"act1":{"route":1,"awake":1,"firstPush":1,"mentor":"listen","evidence":"witnesses","malek":"question","malekEncounter":1},"mark":[2800,1050,-1300],"film":null}
-ok    choosing after cinematic releases controls and advances to the original fleet finale
-ok    questioning Malek applies actual persistent faction standing only once
-ok    projection removed at checkpoint
-ok    no page errors

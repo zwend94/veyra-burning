@@ -1,3 +1,0 @@
-carnivorous [["low",7,1.75],["medium",7,1.75],["high",7,1.75],["ultra",7,1.75]]
-carnivorous mounts {"ok":true,"start":{"geometries":198,"textures":47,"leases":11},"end":{"geometries":198,"textures":47,"leases":11},"after":{"geometries":198,"textures":47,"leases":11},"shared":true,"kept":true,"frames":1}
-ok character models carnivorous

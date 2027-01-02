@@ -1,1 +1,0 @@
-{"who":"odessa","quality":3,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","height":1.72,"zone":"city","at":[284,0,160],"draws":13,"tris":3388,"geometry":365904,"tier":null,"asset":null,"memory":{"geometries":221,"textures":37}}

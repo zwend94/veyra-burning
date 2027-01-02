@@ -1,6 +1,0 @@
-blvd-corner          {"draws":317,"ktris":1192,"geometries":206,"textures":36}
-page.evaluate: Target crashed
-    at /home/claude/veyra-burning/tests/veyra-gfx.cjs:17:25 {
-  log: [],
-  name: 'Error'
-}

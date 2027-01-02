@@ -1,8 +1,0 @@
-ok   Act III local, independent field survey and spare strips choice, no Hush prerequisite, save/return, one-time payout
-ok   Act III shared, independent field survey and spare strips choice, no Hush prerequisite, save/return, one-time payout
-ok   Act III meter, independent field survey and spare strips choice, no Hush prerequisite, save/return, one-time payout
-{"reachTriangles":1912,"collisionBoxes":49,"corridorSamples":391,"maxGrade":0.07512558820040541,"checks":"passed"}
-THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
-ok   Dustrunner 700,120 to 785,-625, 658 frames
-ok   Dustrunner 785,-625 to 700,120, 657 frames
-ok   registered surface/chart, distinct orbit and real Reach landing site

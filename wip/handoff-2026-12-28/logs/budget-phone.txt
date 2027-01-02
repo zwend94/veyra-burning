@@ -1,9 +1,0 @@
-# phone budget after the #187 diff + Undercroft change (full run, exit 0)
-ok    phone   street:halden              draws  206  ktris   951  geo  194  tex  23  heap 242.2MB
-ok    phone   street:deeps               draws  170  ktris   337  geo  143  tex  17  heap 242.2MB
-EXIT 0
-
-# phone budget after the #187 diff only
-ok    phone   street:halden              draws  209  ktris   954  geo  197  tex  23  heap 242.2MB
-FAIL  phone   street:deeps               draws  213  ktris   648  geo  184  tex  22  heap 242.2MB  over: draws
-EXIT 1

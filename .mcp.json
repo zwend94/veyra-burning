@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "veyra-forge": {
-      "command": "node",
-      "args": ["forge-mini/mcp-server.mjs", "--scope", "core,character-designer"]
-    }
-  }
-}

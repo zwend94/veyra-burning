@@ -1,6 +1,0 @@
-Exact review-only run53090537831 job164400800446, source 5a8231d08cf0ab759e92a0899df31d034a140d42 tree 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc.
-2027-01-01T04:49:05.7091090Z commit 5a8231d08cf0ab759e92a0899df31d034a140d42, tree 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc
-2027-01-01T04:49:07.3009317Z PASS capital interior: fifteen hulls dressed room by room, props clear of the walking routes, 111 leases returned
-2027-01-01T04:49:08.0040722Z PASS all eighteen physical captain helms: live approach, furniture/viewport alignment, tier scale, bounded scene geometry and disposal
-2027-01-01T04:49:21.6832182Z PASS real portrait touch: bridge/outside/overhead targeting, lock, live projectiles, store use, fighter orders and Fleet menu, state preserved on camera changes
-2027-01-01T04:49:22.9252818Z Artifact review-sequenced-bridge-portrait-1.zip successfully finalized. Artifact ID 18381009215

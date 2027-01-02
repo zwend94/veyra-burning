@@ -1,5 +1,0 @@
-# deeps.cjs with the Undercroft change
-FAIL  nothing to use inside but the stair and the two Footings lifts: no echoes or crates
-EXIT 1
-# deeps.cjs without it
-FAIL  nothing to use inside but the stair and the two Footings lifts: no echoes or crates

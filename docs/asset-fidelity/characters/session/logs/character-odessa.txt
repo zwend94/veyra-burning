@@ -1,3 +1,0 @@
-odessa [["low",7,1.74],["medium",7,1.74],["high",7,1.74],["ultra",7,1.76]]
-odessa mounts {"ok":true,"start":{"geometries":212,"textures":47,"leases":11},"end":{"geometries":212,"textures":47,"leases":11},"after":{"geometries":212,"textures":47,"leases":11},"shared":true,"kept":true,"frames":1}
-ok character models odessa

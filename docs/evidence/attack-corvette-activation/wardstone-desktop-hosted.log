@@ -1,7 +1,0 @@
-Exact hosted job 164370743028, run 53081087292, success. Software rendered, staged prerequisites; no hardware claim. Actual touch menus/throttle/fire with keyboard walk helper.
-2027-01-01T03:17:40.2271500Z commit cf6fc4034c04117e893c60841b2168e6abd5dd3a, tree 6cf8ca5f321c73ce0254b10dd0c4c10aa2f1be96
-2027-01-01T03:18:09.4379434Z hangar {"draws":56,"ktris":439,"geometries":37,"textures":15,"heapMiB":202.2}
-2027-01-01T03:18:29.3855154Z helm combat {"draws":83,"ktris":477,"geometries":70,"textures":16,"heapMiB":202.2}
-2027-01-01T03:18:41.3013865Z Continue {"draws":69,"ktris":437,"geometries":114,"textures":29,"heapMiB":202.2}
-2027-01-01T03:18:41.9681052Z PASS attack corvette actual UI {"hull":"veyra-attack-corvette-b","profile":{"hull":"veyra-attack-corvette-b","rank":1,"length":253.5999984741211,"mods":["armour"],"fighters":1,"toughness":1.5694,"shield":1.1,"recharge":1,"reach":1,"heavy":1,"flak":0.95,"speed":0.792,"turn":0.9,"aim":1.05,"jam":1,"mends":false,"boarders":3},"max":47.52,"role":"Armored assault and sustained line pressure","crew":{"name":"Neris Tov","point":[-6784.099999999999,1800,-6338.75],"at":[-6784.099999999999,1800,-6340.75],"count":7},"restored":{"credits":98000,"stores":98,"mods":["armour"],"owned":["veyra-attack-corvette-a","veyra-attack-corvette-b"],"locker":[{"id":"medkit","n":1}],"active":"veyra-attack-corvette-b","crew":7},"touch":false}
-2027-01-01T03:18:41.9690456Z ok    no page errors

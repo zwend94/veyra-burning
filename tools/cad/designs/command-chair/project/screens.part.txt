@@ -1,8 +1,0 @@
-partdown 3
-part "Command chair screens" {
-  material "ABS"
-  made by machine
-  sketch f13_plan on xy(710 mm) { outline = polygon([[285 mm, -215 mm], [335 mm, -215 mm], [335 mm, -120 mm], [285 mm, -120 mm]]) }
-  f13 = extrude(f13_plan, 6 mm)
-  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
-}

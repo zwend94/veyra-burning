@@ -1,3 +1,0 @@
-ok    dock model transforms, scoped asset IDs, orbit radar profile and faction/independent access
-ok    actual lower orbital deck recovery threshold, true falls and cross-orbit isolation
-ok    exact capital geometry reuse; 57.88 → 34.29 MiB; independent tint, docking, transforms and GPU disposal
