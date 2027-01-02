@@ -11,6 +11,8 @@ import { ui } from './ui.js';
 import { openServiceInterior, serviceInteriorView, nearServicePoint } from './halden-service-interiors.js';
 import { NIGHT_BUNK_PRICE, haldenServiceApi } from './halden-service-api.js';
 import { missions } from './missions.js';
+import { isFree } from './liberation.js';
+import { HALDEN_TRANSIT_STOPS, transitDestinations } from './halden-activity-plan.js';
 
 export { NIGHT_BUNK_PRICE };
 export const SPARE_KEY_PRICE = 65;
@@ -398,4 +400,22 @@ export function offerVendingFood(available,choose){
   choose({name:'Food dispenser',sub:'Supplied by Pim’s Noodles',text:'Fresh noodle bowls and sealed Black Fizz. The dispenser shares stock and pricing with the original counter.',opts:[...opts,{t:'Not now',f:()=>{used=true;}}]});
   return true;
 }
-Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerCabinetCellCharge:available=>offerCellCharge('Cell charger','Halden public charging cabinet',available,o=>ui.choose(o),1,true), offerVendingFood:available=>offerVendingFood(available,o=>ui.choose(o)), offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
+// Read-only route information: the actual fare authority remains the
+// physical Halden Transit stop's existing travelTransit transaction.
+export function offerTransitInformation(origin,available,choose){
+  if(!available())return false;
+  const session=G.flags,dist=s=>Math.hypot(s.at[0]-origin.x,s.at[2]-origin.z);
+  const stops=[...HALDEN_TRANSIT_STOPS].sort((a,b)=>dist(a)-dist(b));
+  const nearest=stops[0],free=isFree('halden'),routes=transitDestinations(nearest.id,free).filter(d=>d.local||G.places?.some(p=>p.id===d.id&&p.zone==='city'&&p.spots?.spawn));
+  const fare=d=>d.cost===0?'Free':`${d.cost} cr`;
+  let used=false;
+  choose({name:'Transit information',sub:'Terrace Loop & Concord Shuttle',
+    text:`Nearest boarding stop: ${nearest.name} (${Math.round(dist(nearest))} m). From there: ${routes.map(d=>`${d.name} — ${fare(d)}`).join('; ')}. Pay at a physical boarding stop, not at this information cabinet.${G.api?.busy?.()?' Finish the active job before using fast transit.':''}`,
+    opts:[...stops.map(stop=>({t:`Track ${stop.name}`,note:`${Math.round(dist(stop))} m · ${stop.blurb}`,f(){
+      if(used||G.flags!==session||!available())return false;
+      used=true;const label='Halden Transit: '+stop.name;
+      G.waypoint={zone:'city',pos:V3(...stop.at),label,precision:3};ui.toast('Waypoint: '+label,'info');return true;
+    }})),{t:'Leave',f:()=>{used=true;}}]});
+  return true;
+}
+Object.assign(haldenServiceApi, { offerApparelAlteration, offerCellCharge, offerCabinetCellCharge:available=>offerCellCharge('Cell charger','Halden public charging cabinet',available,o=>ui.choose(o),1,true), offerVendingFood:available=>offerVendingFood(available,o=>ui.choose(o)), offerTransitInformation:(origin,available)=>offerTransitInformation(origin,available,o=>ui.choose(o)), offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
