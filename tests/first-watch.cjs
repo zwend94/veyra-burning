@@ -80,7 +80,7 @@ require('./lib.cjs').run(async p => {
   if(touch)await p.getByRole('button',{name:'Continue',exact:true}).tap();else await p.getByRole('button',{name:'Continue',exact:true}).click();
   await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});await p.sim(.3);
   p.ok(JSON.stringify(await state())===JSON.stringify(paid),'ordinary Continue preserves original settlement, story, standing and exact payment');
-  await p.addScriptTag({path:require('node:path').join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp);
+  await p.addScriptTag({path:require('node:path').join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50});
   await at('bar');await reply('Review Lift Nine record');const restored=await readLine();
   p.ok(restored===debrief,'same read-only debrief is available after Continue');await reply('Leave');
   p.ok(JSON.stringify(await state())===JSON.stringify(paid),'reloaded debrief cannot pay again');
