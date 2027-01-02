@@ -23,6 +23,8 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   assert.deepEqual((await call('preview_changes',{definition})).structuredContent.data.filesChanged,[]);
   const tampered=structuredClone(definition); tampered.asset.sha256='false';
   assert.equal((await call('validate_content',{definition:tampered})).isError,true);
+  const stationTampered=structuredClone(definition); stationTampered.integration.station.seed++;
+  assert.equal((await call('validate_content',{definition:stationTampered})).isError,true);
   assert.equal((await call('generate_npc',{...base,id:'../../bad'})).isError,true);
   assert.equal((await call('generate_npc',{...base,kind:'named'})).isError,true);
   const civilian=await call('generate_npc',{...base,id:'mechanic-1',kind:'civilian',occupation:'mechanic'}); assert.equal(civilian.structuredContent.ok,true);

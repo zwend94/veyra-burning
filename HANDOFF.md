@@ -1,6 +1,6 @@
 ## Development MCP candidate
 
-`tools/development-mcp` provides read-only asset discovery and NPC proposals using existing manifests. The proposal is not a playable NPC or a generated visual. Complete runtime integration and visual/performance acceptance before claiming Phase I complete. See its README and QA record.
+`tools/development-mcp` provides read-only asset discovery and seeded crowd-station definitions using existing manifests. A separate stage renders the generated individual; `js/development-npc.js` explicitly adds a reviewed station through the existing crowd API. No NPC is automatically placed or saved. Complete persistent integration and visual/performance acceptance before claiming Phase I complete. See its README and QA record.
 
 ## Consolidated engineering-policy and tooling change — 2027-01-01 (#699)
 

@@ -1,6 +1,6 @@
 ## Development MCP candidate
 
-`npm test --prefix tools/development-mcp` passes the SDK stdio discovery and invocation test, including asset discovery, three proposal kinds, deterministic repetition, schema failures and provenance tampering. `node tests/asset-library.mjs` also passes. No game placement, rendered preview, device performance or CI verification is claimed.
+`npm test --prefix tools/development-mcp` passes the SDK stdio discovery and invocation test, including asset discovery, three proposal kinds, deterministic repetition, schema failures and provenance tampering. `node tests/asset-library.mjs`, `crowd-outfits.mjs`, `character-lifetime.mjs`, `asset-shard.mjs` and `ci-plan.cjs` pass. Targeted software Chromium tests render a seeded station in the separate preview and add a generated station to the live Halden crowd; these do not establish permanent placement, physical-device performance, independent visual acceptance or CI results.
 
 # Market Rise Tariff Freight — focused candidate (2027-01-01)
 
