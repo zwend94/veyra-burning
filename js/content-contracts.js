@@ -54,6 +54,13 @@ export const isRef = ref => parseRef(ref) != null;
 const isInt = n => Number.isSafeInteger(n);
 const isText = (s, max = 200) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
 const version = v => typeof v === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v);
+// A binding names a repository file for tools to read: plain relative segments only, inside js/, expansions/ or assets/.
+// No absolute path, no . or .. segment, no backslash, no percent-encoding, no empty segment and no control character.
+export function isSourcePath(p) {
+  if (typeof p !== 'string' || p.length > 160 || !/^(?:js|expansions|assets)\//.test(p)) return false;
+  if (/[\\%\u0000-\u001f\u007f]/.test(p)) return false;
+  return p.split('/').every(seg => seg.length > 0 && seg !== '.' && seg !== '..' && /^[A-Za-z0-9._-]+$/.test(seg));
+}
 const refList = list => list == null || (Array.isArray(list) && list.every(isRef) && new Set(list).size === list.length);
 
 // ---------------------------------------------------------------- progression gates
@@ -138,8 +145,8 @@ export function validateContent(modules) {
       if (rec.order != null && !isInt(rec.order)) errors.push(`${path}: order must be a whole number`);
       if (!refList(rec.requires)) errors.push(`${path}: requires must be unique content refs`);
       if (rec.tags != null && !(Array.isArray(rec.tags) && rec.tags.every(isGalacticId))) errors.push(`${path}: tags must be ids`);
-      if (rec.binding != null && !(isRecord(rec.binding) && isText(rec.binding.source, 160) && /^(js|expansions|assets)\//.test(rec.binding.source) &&
-        (rec.binding.key == null || isText(rec.binding.key, 160)))) errors.push(`${path}: binding needs a source under js/, expansions/ or assets/`);
+      if (rec.binding != null && !(isRecord(rec.binding) && isSourcePath(rec.binding.source) &&
+        (rec.binding.key == null || isText(rec.binding.key, 160)))) errors.push(`${path}: binding needs a plain relative source path under js/, expansions/ or assets/`);
       if (rec.parent != null && !isRef(rec.parent)) errors.push(`${path}: parent must be a content ref`);
       if (rec.gate != null) gateProblems(rec.gate, `${path}.gate`, errors);
       dataProblems(rec.kind, rec.data, path, errors);

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, PROGRESSION_MODE, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
+import { CONTENT_KINDS, DEFAULT_OWNER_CONFIG, PROGRESSION_MODE, isSourcePath, createContentRegistry, parseRef, validateContent, validateOwnerConfig } from '../js/content-contracts.js';
 import { characterToLook, validateCharacter, LOOK_DEFAULTS } from '../js/content-character.js';
 
 const root = new URL('..', import.meta.url);
@@ -72,6 +72,19 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
   const twice = validateContent([mod([era]), mod([era], { id: 'other-pack' })]);
   assert.ok(twice.errors.some(e => /duplicate ref/.test(e)));
   assert.throws(() => createContentRegistry([mod([{ kind: 'act', id: 'x', name: 'x' }])]), /Invalid content/);
+}
+
+// ---------------------------------------------------------------- binding paths stay inside the repository folders
+{
+  const bad = ['js/../../outside.json', '../js/missions.js', '/js/missions.js', '/etc/passwd', 'js/./missions.js', 'js//missions.js', 'js/missions.js/',
+    'js\\missions.js', 'js/..\\..\\x', 'js/%2e%2e/x', 'js/%2E%2E%2Fx', 'js/mis\u0000sions.js', 'js/mis sions.js', 'tools/content/inventory.mjs',
+    'docs/HANDOFF.md', 'jsx/missions.js', 'js', 'js/', `js/${'a'.repeat(170)}`, 42, null];
+  for (const p of bad) assert.equal(isSourcePath(p), false, `rejects ${JSON.stringify(p)}`);
+  for (const p of ['js/missions.js', 'js/habes-data.js', 'expansions/contracts.js', 'assets/manifest-characters.json']) assert.equal(isSourcePath(p), true, p);
+  const one = source => validateContent([mod([{ kind: 'planet', id: 'x', name: 'X', binding: { source } }])]);
+  assert.ok(one('js/../../outside.json').errors.some(e => /plain relative source path/.test(e)));
+  assert.equal(one('js/missions.js').ok, true);
+  for (const rec of validateContent(base).records.values()) if (rec.binding) assert.ok(isSourcePath(rec.binding.source), `${rec.ref} keeps a legitimate binding`);
 }
 
 // ---------------------------------------------------------------- owner control: eras, campaigns, order, gates
