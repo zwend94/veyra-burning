@@ -1,34 +1,70 @@
-# Diagnostic evidence only; never merge this workflow.
-name: Review only - corpse acquisition and generated content correction
+# Diagnostic evidence only. Never merge this branch or workflow.
+name: Review only - exact Liberation Zenith intelligence
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
+  browser:
+    name: Zenith intelligence ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f39c3faeac110d6fc1fb4d92e56da82134be12cb
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "f39c3faeac110d6fc1fb4d92e56da82134be12cb"
+          git rev-parse HEAD^{tree}
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        run: |
+          timeout 180s npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          timeout 180s ./node_modules/.bin/playwright install chromium
+          if ! timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'; then
+            timeout 180s ./node_modules/.bin/playwright install-deps chromium
+            timeout 30s node -e 'require("playwright").chromium.launch({args:["--no-sandbox"]}).then(b=>b.close()).catch(e=>{console.error(e);process.exit(1)})'
+          fi
+      - name: Actual browser acceptance
+        run: |
+          set -o pipefail
+          node tests/zenith-intelligence.cjs "${{ matrix.profile }}" 2>&1 | tee zenith-intel.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: zenith-intel-${{ matrix.profile }}
+          path: |
+            zenith-intel.log
+            tests/shots/
+          retention-days: 7
+          if-no-files-found: ignore
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 543c3e4e344a085ccd386757ddec6663ab8c8d68
+          ref: f39c3faeac110d6fc1fb4d92e56da82134be12cb
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Regenerate canonical modules using exact source
+      - name: Native provider and preserved Water Under Seal
         run: |
-          test "$(git rev-parse HEAD)" = "543c3e4e344a085ccd386757ddec6663ab8c8d68"
+          test "$(git rev-parse HEAD)" = "f39c3faeac110d6fc1fb4d92e56da82134be12cb"
           git rev-parse HEAD^{tree}
-          node tools/content/inventory.mjs --check
-          node tools/content/inventory.mjs
-          git diff --exit-code -- content/base
-          node tools/content/inventory.mjs --check
-          git diff -- content/base
-          git diff --name-only -- content/base | while read -r p; do printf '%s ' "$p"; git hash-object "$p"; done
-      - name: Actual focused native commerce, content, corpse regression
-        run: |
-          node tests/commerce.mjs
-          node tests/content-contracts.mjs
-          node --input-type=module -e 'import("./tests/corpse-loot.mjs").catch(e=>{console.error(e.stack);process.exitCode=1})'
+          node tests/open-road.mjs
+          node tests/zenith-intelligence.mjs
