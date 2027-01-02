@@ -93,3 +93,22 @@ console.log('revised Act I memories: gated, exclusive and no legacy inference');
   state.flags.convergence={v:1,done:[]};
   assert(!ids('odessa').includes(id),'legacy saves retain their existing optional entry');
 }
+
+{
+  const id='veyra.act1.02.patience-briefing';
+  let dock='patience',player={x:2,y:0,z:0};
+  state={zone:'space',mode:'foot',story:2,joined:true,flags:{},api:{dockedAt:()=>dock,playerPos:()=>player,npcPos:()=>({x:0,y:0,z:0}),busy:()=>false,cinematic:{register:q=>records.push(q),play:k=>played.push(k),seen:k=>seen.has(k)}}};
+  assert.deepEqual(ids('varro'),[id]);assert(!ids('varro').includes('veyra.act1.02.patience'));
+  const last=played.length, before=JSON.stringify(state.flags);
+  const request=()=>missionCueOption('varro',state,id)[0];
+  assert(request());assert.deepEqual(missionCueOption('varro',state,'veyra.act1.02.patience'),[]);
+  request().f();dock='cinder';await Promise.resolve();assert.equal(played.length,last,'stale dock cannot start');dock='patience';
+  request().f();player={x:10,y:0,z:0};await Promise.resolve();assert.equal(played.length,last,'stale approach cannot start');player={x:2,y:0,z:0};
+  state.joined=false;assert.equal(request(),undefined);state.joined=true;
+  state.heat=1;assert.equal(request(),undefined);state.heat=0;
+  request().f();await Promise.resolve();assert.equal(played.at(-1),id);
+  const cue=records.at(-1);assert.equal(cue.id,id);assert.equal(cue.beats.length,3);assert(cue.beats.every(x=>x.camera&&x.camera.look[1]===1.35));assert.match(cue.beats[2].line,/Deke/);
+  assert.equal(JSON.stringify(state.flags),before);seen.add(id);assert.equal(request(),undefined);
+  state.story=3;assert(!ids('varro').includes(id));assert(ids('varro').includes('veyra.act1.02.patience'));
+  console.log('ok optional Varro briefing: real carrier/nearby caller gate, stale dock and approach refusal, original recap remains distinct, no reward or progression mutation');
+}
