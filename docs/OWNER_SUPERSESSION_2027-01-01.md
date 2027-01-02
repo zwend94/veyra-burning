@@ -1,30 +1,26 @@
-Owner Supersession Directive — January 1, 2027
+# Owner Supersession Directive — January 1, 2027 (current)
 
-This directive supersedes all conflicting previous narrative, campaign-ordering, planetary-access and gameplay-access requirements.
+This document is the current authority for narrative order and gameplay access. It supersedes every conflicting earlier directive, including the earlier January 1 permission to impose progression requirements by default. It is a development mandate, not evidence of a shipped campaign or permission to bypass acceptance.
 
-Narrative direction
+## Narrative direction — Liberation of Veyra
 
-* Veyra shall be the primary setting and operational center of the opening campaign.
-* The first major campaign will draw directly from the Rogue Squadron and Wraith Squadron Legends novels, covering their breadth of military operations, squadron development, espionage, infiltration, political intrigue and liberation warfare through original missions and characters.
-* This opening campaign may span multiple acts and chapters, utilizing existing planets, locations, characters, assets and gameplay systems wherever appropriate.
-* Additional planets may become accessible as the opening campaign requires them.
-* This creative direction applies specifically to the opening campaign, not the entire game or Galactic Roadmap.
-* The Convergence shall no longer be required as the first major campaign. It shall be reworked into a subsequent campaign of The Last of the Jedi Legends books.
-* Subsequent campaigns will draw from other Legends series independently.
-* Existing narratives, character identities, factions, dialogue and mission sequences will be revised to fit Legends characters.
-* Legends narrative development is required.
+- Veyra is the primary setting and operational center. The first major campaign after the preserved historical prologue and essential tutorial is **Liberation of Veyra**, a modular original campaign drawing thematic and structural inspiration from the nine classic X-Wing Legends novels: *Rogue Squadron*, *Wedge's Gamble*, *The Krytos Trap*, *The Bacta War*, *Wraith Squadron*, *Iron Fist*, *Solo Command*, *Isard's Revenge*, and *Starfighters of Adumar*.
+- Reference bibliography for structural inspiration only: [X-Wing Legends publisher series](https://www.penguinrandomhouse.com/series/SWX/star-wars-x-wing---legends/), [Wedge's Gamble publisher description](https://www.penguinrandomhouse.com/books/171509/wedges-gamble-star-wars-legends-rogue-squadron-by-michael-a-stackpole/), [Wraith Squadron Legends publisher series](https://www.penguinrandomhouse.com/series/E0R/star-wars-wraith-squadron---legends/). These are bibliographic descriptions, not full-text review or authorization to reproduce the books.
+- Cover the themes of squadron formation, civilian rescue, public resistance, political intrigue, reconnaissance, deception, liberation, reconstruction and post-liberation consequences using original Veyra Burning characters, factions, settings, dialogue, mission objectives, and cinematic staging. Do not reproduce the novels' expressive plots, distinctive scenes, dialogue, franchise character identities or assets. Reuse existing gameplay, environments and assets before expanding.
+- The Convergence is a separate later campaign, with original themes inspired by *The Last of the Jedi*. Preserve its existing mission/node identifiers, outcomes, rewards, saves, lore and independently playable content during the transition. Existing book numbers/IDs may remain compatibility identifiers; they are not the new player-facing opening order. Subsequent campaigns retain their distinct literary influences and the wider Galactic Roadmap.
+- Preserve The Uncounted Run, the historical evacuation and confrontation, approved characters and revelation boundaries. Keep the opening development modular; author content and cross-campaign bridges through stable registries/contracts, not hardcoded order dependencies. Unfinished content is neither deleted nor represented as complete.
 
-Gameplay and progression
+## Gameplay access — default Open World
 
-* Planetary access, campaigns and gameplay systems may be gated through progression or owner-controlled configuration.
-* Previous unlock-all and unrestricted open-world mandates are rescinded.
-* Unfinished content must be preserved, gated where necessary and transformed according to owner direction.
-* Reuse existing content and systems wherever practical.
+- **Open World (default for new and existing saves):** existing released planets, destinations, campaigns and gameplay systems remain freely accessible for development/playtesting. Recommend campaign order through guidance; do not enforce a mandatory narrative lock or force prior campaign completion. Retain normal local meaning, choice prerequisites and valid mission state rather than marking content complete or granting rewards automatically.
+- **Campaign Progression (optional):** separately configurable mode for owner-approved narrative access sequencing. Changes are reversible and preserve existing progress, saved identities and ownership. Do not automatically enable this mode or activate unimplemented gates.
+- **Developer Override (optional):** explicit owner/development override of narrative access for testability; never a bypass of technical safety, save validity, ownership, required resources/entitlement, dependency validation, inactive expansion isolation, collision or release gates. No unauthorized world activation, content acquisition, reward duplication or production safety bypass.
+- Historical/prologue isolated mechanics, genuine chapter prerequisites, scene/vehicle validity, assets and technical/resource safeguards remain in force. No save reset is authorized. Released content and isolated development fixtures retain their native lifecycle and compatibility.
 
-Engineering requirements
+## Engineering and evidence
 
-* Reconcile conflicting documentation, agent instructions, lore and roadmaps. Directly ￼ referencing Star Wars is now required.
-* Preserve existing testing, performance, architectural and save-compatibility requirements.
-* Historical creative decisions must not constrain newly authorized development.
+Reconcile active docs, architecture and routing to this policy through independently verified increments. Historical tests and implementation evidence remain historical facts even when they document obsolete opening guidance. Reuse existing content; no wholesale rewrites, weakened tests, relaxed budgets or unverifiable completion. Maintain stable IDs and Format-2 compatibility; report design, source, tested, merged and deployed separately.
 
-This directive takes precedence over all conflicting historical instructions.
+## Earlier January 1 directive — historical and superseded where conflicting
+
+The earlier directive is preserved verbatim in [repository history](https://github.com/zwend94/veyra-burning/blob/029cfc6192da47d9b4adafac944b79ca12e402d0/docs/OWNER_SUPERSESSION_2027-01-01.md). It established Veyra-centered Rogue/Wraith Squadron inspiration and Convergence as a later campaign; those compatible decisions remain active above. Its rescission of unrestricted Open World and suggestion of default narrative gating are superseded by the mode policy above. Earlier requirements to transplant franchise identities are replaced by original-IP literary inspiration.

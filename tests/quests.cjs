@@ -20,14 +20,14 @@ require('./lib.cjs').run(async p => {
     const run = s => { for (let i = 0; i < s * 30; i++) { if (!G.frozen) VB.step(1 / 30); } };
     const mark = () => VB.missions.markers().find(m => m.kind === 'job');
     const free = () => { for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft']) B.key(k, false); B.mouse(0, false); };
-    window.H = { run, prompt, mark, free,
+    window.H = { run, prompt, mark, free, fares:[],
       // walk to a surface point until the prompt matches, then press E
       async use(at, re, max = 90) {
         await pilot.walk(() => at, () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4, max);
         if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
       },
       // the same, at wherever the job's marker points; another district is reached by sky-taxi from the map, as a player would
-      async go(re, max) { const m = mark(); if (!m) return false; const there = G.api.placeAt(m.pos); if (there && G.mode === 'foot' && G.api.placeAt(P.pos) !== there) { await pilot.travel(there.name); run(.5); } return H.use({ x: m.pos.x, y: m.pos.y, z: m.pos.z }, re, max); },
+      async go(re, max) { const m = mark(); if (!m) return false; const there = G.api.placeAt(m.pos); if (there && G.mode === 'foot' && G.api.placeAt(P.pos) !== there) { const before=G.credits,from=G.api.placeAt(P.pos)?.id??null,travelled=await pilot.travel(there.name); run(.5); H.fares.push({from,to:there.id,travelled,debit:before-G.credits,arrived:G.api.placeAt(P.pos)?.id??null}); } return H.use({ x: m.pos.x, y: m.pos.y, z: m.pos.z }, re, max); },
       // options stay hidden until the speech is paged to its end (no typing animation in tests)
       async click(re) {
         await wait(250); for (let i = 0; i < 12; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); }
@@ -97,8 +97,9 @@ require('./lib.cjs').run(async p => {
       for (let i = 0; i < 3; i++) { asked.push(await H.go(/Question/)); await H.talkOut(); H.run(.3); }
       const crate = await H.go(/crate/); await H.talkOut();
       const named = await H.go(/Name the culprit/) && await H.click(/It was Anse/); await H.talkOut();
-      const fate = await H.go(/fate/), chose = await H.click(covered?/Cover it up, for a fee/:/Tell the whole ward/); await H.talkOut();
-      return { asked, crate, named, fate, chose };
+      const fate = await H.go(/fate/), beforeTurn=VB.G.credits;
+      const chose = await H.click(covered?/Cover it up, for a fee/:/Tell the whole ward/); await H.talkOut(); H.run(1);
+      return { asked, crate, named, fate, chose,beforeTurn,afterTurn:VB.G.credits,fares:H.fares.slice() };
     },
     escort: async () => {
       const boarded = await H.board(), arrived = await H.flight(() => /Set down at Halden/.test(VB.missions.jobObjective()?.text || '') || !VB.missions.jobTitle(), 400);
@@ -145,7 +146,10 @@ require('./lib.cjs').run(async p => {
   p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through it without a health refill');
   if(name==='investigation'){
     const completed=await p.go(()=>({credits:VB.G.credits,used:B.used??null,blocked:B.blocked??null}));
-    p.ok(completed.credits-investigationPay.before===investigationPay.due,'exact existing investigation reward and applicable bonus paid once: '+JSON.stringify({actual:completed.credits-investigationPay.before,...investigationPay}));
+    const paid=played.afterTurn-played.beforeTurn,fares=played.fares.reduce((n,f)=>n+f.debit,0);
+    p.ok(played.fate&&played.chose&&paid===investigationPay.due,'exact existing investigation payout immediately around actual choice: '+JSON.stringify({paid,beforeTurn:played.beforeTurn,afterTurn:played.afterTurn,due:investigationPay.due}));
+    p.ok(played.fares.every(f=>f.travelled&&f.debit===40&&f.arrived===f.to),'each ordinary map taxi charged its existing exact 40-credit fare: '+JSON.stringify(played.fares));
+    p.ok(played.beforeTurn===investigationPay.before-fares&&completed.credits===investigationPay.before+investigationPay.due-fares,'whole-route net ledger reconciles all actual travel charges plus one exact payout: '+JSON.stringify({actual:completed.credits-investigationPay.before,fares,...investigationPay}));
     if(phone)p.ok(completed.used?.stick>0&&completed.used?.act>0,'coarse touch stick and Use were exercised: '+JSON.stringify(completed.used));
     await p.shot('quest-investigation-'+Q.want+(phone?'-touch':'-desktop'));
     await p.evaluate(()=>VB.G.api.save());await p.reload();

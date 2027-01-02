@@ -335,7 +335,7 @@ Superseded on 2026-12-29 by the closeout. Ownership is in the [handoff](GALACTIC
 | Sagas are added over the ten families, not in place of them | Pack IDs contain the family name |
 | New data lives inside the existing catalogue file | One source, one validator |
 | 197 constituent entries need not all be campaigns | Many honest twenty-minute stories beat two hundred identical acts |
-| The Convergence stays the first major base-game campaign | Owner direction; its best scenes are left alone |
+| Liberation of Veyra becomes the first major base-game campaign; The Convergence is separate later content | Current owner direction; preserve existing scenes and IDs during modular adaptation |
 | Four mechanics are new, and no more without a slice that needs them | Attention belongs on the writing |
 
 ### Working assumptions, 2026-12-29
@@ -344,7 +344,7 @@ The owner asked for work to go on under these. They are assumptions, not approva
 
 | # | Assumption in use | What changes if the answer is no |
 | ---: | --- | --- |
-| 1 | Lantern Section is the first new slice, after The Convergence, which stays the first major campaign after the tutorial | The [frozen specification](LANTERN_SECTION_SPEC.md) waits; slice B or C needs the same treatment |
+| 1 | Liberation of Veyra is the first major campaign after the tutorial; evaluate Lantern Section as one reusable original squadron slice, without assuming mandatory order | Preserve the [frozen specification](LANTERN_SECTION_SPEC.md) and assess independent integration against current owner policy |
 | 2 | Fifty worlds are *additional* to the five shipped | Five proposals are dropped |
 | 3 | Stories may be set inside the Drowning if they never settle its ultimate cause | Shift of Borrowed Names moves to another flood |
 | 4 | Corin Asthe's Certain are a provisional canon addition | The Terms of Listening needs another opponent |
