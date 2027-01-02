@@ -49,7 +49,7 @@ import { createCompanions } from './companions.js';
 import { createSpires } from './spires.js';
 import { createOrbitBattles } from './orbit-battles.js';
 import { createConvergence } from './convergence.js';
-import { launchFinchEscort, assignFinchWave, finchSortieStatus } from './resistance-flight-group.js';
+import { launchFinchEscort, assignFinchWave, finchSortieStatus, finchSortieOutcome } from './resistance-flight-group.js';
 import { createSaga } from './saga.js';
 import { classifyJob, classifyStory } from './mission-presentation.js';
 const { addXp, XP } = R;
@@ -299,7 +299,11 @@ const STORY = [
           G.api.radio('Deke', G.flags.watchPublic === true ? 'Finch Two, Three and Four, Relief Finch has checked in from Sallow’s pledge. Three haulers in sight.' : 'Finch Two, Three and Four are on the channel. Three haulers in sight. Stay close.');
           return false;
         }
-        if (gone(d.convoy)) { s.failed = 'The convoy was lost.'; return false; }
+        const outcome = finchSortieOutcome(d.convoy, d.wing, d.foes);
+        if (outcome === 'lost') { s.failed = 'The convoy was lost.'; return false; }
+        // Zone teardown retires live mission actors; it is not a casualty.
+        // Like other transient encounters, re-enter at the existing wave-one checkpoint.
+        if (outcome === 'interrupted') { b.clear(); s.d = {}; return false; }
         if (!gone(d.foes)) { d.gap = 4; return false; }
         if (d.wave === 2) {
           const {haulers,haulersTotal,escorts,escortsTotal}=finchSortieStatus(d.convoy,d.wing);

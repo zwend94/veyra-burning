@@ -1,7 +1,7 @@
 // Bounded Finch flight adapter: names, actual existing spawn contract,
 // preferred wave targets, factual counts and no extra entities / ownership.
 import assert from 'node:assert/strict';
-import { finchRoster, launchFinchEscort, assignFinchWave, finchSortieStatus } from '../js/resistance-flight-group.js';
+import { finchRoster, launchFinchEscort, assignFinchWave, finchSortieStatus, finchSortieOutcome } from '../js/resistance-flight-group.js';
 const at={x:4,y:20,z:-700};
 function fixture(relief){
   const calls=[], scene={ships(type,faction,n,at,o){calls.push({type,faction,n,at,o});return [{kind:'ship',type,faction,zone:'space',name:o.name,alive:true,target:null}];}};
@@ -26,3 +26,15 @@ assignFinchWave(relief,wave1);assert.deepEqual(relief.map(s=>s.target),wave1);
 assert.deepEqual(finchSortieStatus([{alive:true},{alive:false},{alive:true}],wing),{haulers:2,haulersTotal:3,escorts:2,escortsTotal:3});
 assert.deepEqual(finchSortieStatus([{alive:true},{alive:true},{alive:true}],relief),{haulers:3,haulersTotal:3,escorts:4,escortsTotal:4});
 console.log('PASS Finch identities, original spawn bounds, existing live hostile target contract, losses and factual sortie counts');
+
+// Matched combat.removeEnts lifecycle: only a ship alive when retired gets
+// removed=true. Destroyed actors retain their actual casualty status.
+const live=()=>({alive:true}); const dead=()=>({alive:false});
+const retire=s=>{if(s.alive)s.removed=true;s.alive=false;return s;};
+assert.equal(finchSortieOutcome([live(),dead(),live()],[dead()],[dead()]),'active','partial genuine loss and defeated wave remain active');
+assert.equal(finchSortieOutcome([dead(),dead(),dead()],[retire(live())],[]),'lost','all real hauler deaths remain a loss even on later teardown');
+assert.equal(finchSortieOutcome([dead(),retire(live()),retire(live())],[retire(live())],[retire(live())]),'interrupted','retired survivors do not become casualties');
+assert.equal(finchSortieOutcome([live()],[live()],[retire(live())]),'interrupted','retired hostile cannot count as a defeated wave');
+assert.equal(finchSortieOutcome([live()],[retire(live())],[dead()]),'interrupted','retired escort cannot count as a real escort loss');
+assert.equal(finchSortieOutcome([live(),live(),live()],[live()],[live()]),'active','new actual encounter starts normally');
+console.log('PASS First Blood distinguishes genuine total loss from retired live convoy, escort and hostile actors');
