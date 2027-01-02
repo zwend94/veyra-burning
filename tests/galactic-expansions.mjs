@@ -435,11 +435,12 @@ const secondTick = processEvents(firstTick.flags, ['starter', 'starter'], 9);
 assert.deepEqual(secondTick.events.map(e => e.id), ['survey-window']);
 assert.deepEqual(processEvents(secondTick.flags, ['starter'], 9).events, []);
 // No production module may pull the dormant code into the normal module
-// graph before an authorized integration changes this contract.
+// graph before an authorized integration changes this contract. The content
+// contracts (docs/MODULAR_CONTENT_ARCHITECTURE.md) are dormant in the same way.
 const js = new URL('../js/', import.meta.url);
 for (const file of await readdir(js)) {
-  if (!file.endsWith('.js') || /^galactic-(?:events|expansions|geography|narrative|travel|world-packages)\.js$/.test(file)) continue;
+  if (!file.endsWith('.js') || /^(?:galactic-(?:events|expansions|geography|narrative|travel|world-packages)|content-(?:contracts|character))\.js$/.test(file)) continue;
   const code = await readFile(new URL(file, js), 'utf8');
-  assert.doesNotMatch(code, /['"][^'"]*galactic-(?:events|expansions|geography|narrative|travel|world-packages)\.js['"]/, file);
+  assert.doesNotMatch(code, /['"][^'"]*(?:galactic-(?:events|expansions|geography|narrative|travel|world-packages)|content-(?:contracts|character))\.js['"]/, file);
 }
 console.log('50 synthetic worlds, 10 regions, independent release gates, branching and Format-2 save continuity, skip recovery, and lazy lease disposal passed.');

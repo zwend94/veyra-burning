@@ -62,12 +62,27 @@
    "file": "manifest-lull.json",
    "bytes": 48306,
    "sha256": "e6d705d7247f45f7a3ddc07de91458f95d77069cf77e6d739bed941d0ddb5db7"
+  },
+  {
+   "file": "manifest-berth.json",
+   "bytes": 52908,
+   "sha256": "b5b29197c93a2823affc94d54b156b4fb128d89f4c47d1c043626d226350fa64"
+  },
+  {
+   "file": "manifest-convoy.json",
+   "bytes": 47161,
+   "sha256": "5ad3dd4d4b01f6a356492f78f0805977b8269ca987d97f84db5d6165d9bff918"
+  },
+  {
+   "file": "manifest-roost.json",
+   "bytes": 134986,
+   "sha256": "c9207135db1150d8ef78c2f971b6432859cf8df878d4af5fa62a94d4905a5075"
   }
  ],
  "index": {
   "file": "catalogue-index.json",
-  "bytes": 6277,
-  "sha256": "3722f666ea4ad0ca385d2f5e11b6162a87317d4180ab891ac9ea3e88f745fb7c"
+  "bytes": 8672,
+  "sha256": "977734ae7d2f7bc1de106480a668e90e6a7c6ecc94c9e1cf58dc1c0b5b56e464"
  },
  "assets": []
 }

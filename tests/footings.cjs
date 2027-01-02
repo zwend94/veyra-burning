@@ -75,8 +75,15 @@ require('./lib.cjs').run(async p => {
     const won = await H.fight(); H.run(2); return { got, won, left: VB.missions.jobTitle() || null };
   });
   p.ok(lamps.got === 'Lights out' && lamps.won && !lamps.left, `lamp job played to the end ${JSON.stringify(lamps)}`);
+  await p.emulateMedia({reducedMotion:'reduce'});
   const pump = await p.evaluate(async () => {
-    const got = await H.job('corm', /happened to the water/); await H.talkOut();
+    const {G}=VB,F=await import('/js/factions.js');
+    const say=()=>{const el=document.querySelector('.talk .say span:not(.ghost)');return el?.getBoundingClientRect().height>0?el.textContent:'';};
+    const pre=await H.use(H.npc('corm'), /Talk to Old Corm/);
+    const offered=pre&&await H.click(/happened to the water/),brief=say();
+    const base=Number(/It pays (\d+)\./.exec(brief)?.[1]),free=!F.members().length;
+    const taken=offered&&await H.click(/Take the job/);
+    H.run(.5);const got=taken?VB.missions.jobTitle():null;await H.talkOut();
     // Walk to actual encounter activation. The old impossible /nothing/
     // prompt consumed an arbitrary 25 simulated seconds, and fight() could
     // report success when the wave had not spawned at all.
@@ -103,10 +110,23 @@ require('./lib.cjs').run(async p => {
       if(!ready()||!P.alive)return false;B.tap('KeyE');H.run(.1);await new Promise(r=>setTimeout(r,700));H.run(.3);return true;
     })();
     const carrying = job()?.text === 'Carry it back to Corm';
-    const back = carrying && await H.use(H.npc('corm'), /pump head/i); await H.talkOut(); H.run(2);
-    return { got, engaged, won, cleared, lift, carrying, back, left: VB.missions.jobTitle() || null, failure:window.__footingUseFailure };
+    const before=G.credits,bonus=free?F.jobBonus(base):0,tip=G.flags.tip?Math.round(base*.05):0;
+    const back = carrying && await H.use(H.npc('corm'), /pump head/i), delivered=say();
+    const heard=await H.click(/Who gets the water/), priority=say();
+    await H.talkOut(); H.run(2);
+    const paid=G.credits-before;
+    const again=await H.use(H.npc('corm'), /Talk to Old Corm/);
+    const revisitBefore=G.credits,read=again&&await H.click(/How do the water queues work/),context=say();
+    await H.talkOut();H.run(.2);
+    const unchanged=G.credits===revisitBefore&&!VB.missions.jobTitle();
+    return { got, engaged, won, cleared, lift, carrying, back, left: VB.missions.jobTitle() || null, failure:window.__footingUseFailure,
+      brief,base,bonus,tip,paid,delivered,heard,priority,read,context,unchanged };
   });
   p.ok(pump.got === 'The pump head' && pump.engaged && pump.won && pump.cleared && pump.lift && pump.carrying && pump.back && !pump.left, `pump job played to the end ${JSON.stringify(pump)}`);
+  p.ok(/Dominion counts permits.*families down here queue for water.*Recover the actual fitting/.test(pump.brief),'actual occupation-era civilian recovery briefing');
+  p.ok(pump.base>0&&pump.paid===pump.base+pump.bonus+pump.tip,'existing exact pump reward, free agent bonus and tip only');
+  p.ok(/missing head.*check the seal/.test(pump.delivered)&&pump.heard&&/kitchen, the clinic.*No one ought to buy their place/.test(pump.priority),'actual delivery acknowledges returned part and civilian needs');
+  p.ok(pump.read&&/Dominion counts permits.*families down here queue for water/.test(pump.context)&&pump.unchanged,'ordinary read-only water context after settlement creates no new job or payout');
 
   const map = await p.evaluate(async () => { B.tap('KeyM'); H.run(.1); await new Promise(r => setTimeout(r, 400)); return { names: [...document.querySelectorAll('.places b')].filter(b => /Footings|Sump/.test(b.innerText)).map(b => b.innerText) }; });
   p.ok(map.names.length >= 2, `the map lists the Footings beside the Sump ${JSON.stringify(map)}`); await p.screenshot({ path: require('path').join(__dirname, 'shots', 'footings-map.png') });

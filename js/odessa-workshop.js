@@ -20,6 +20,41 @@ export { ODESSA_BAY_SOLIDS };
 const PI = Math.PI, C = P.PAL;
 const BUILD_AT = 110, DROP_AT = 150;
 
+// The existing small console by the projector is separate from ship services.
+// It reads the running campaign rather than creating another mission/dispatch state.
+const DISPATCH_AT = Object.freeze([3.15, -5.55]);
+const DISPATCH_LINES = Object.freeze({
+  brannik: 'Marsh has the seedlings. The next job is not going through the ordinary freight book. Brannik knows the pilots who kept the supply lanes open; ask him at the Broken Compass. No names in the repair ledger.',
+  tamsin: 'Brannik has sent you to his contact. Let Tamsin explain the work in person at the Broken Compass. We can keep the repair bay open without writing down who comes through it.',
+});
+function dispatchRoute(missions) {
+  if (G.story !== 1 || G.prologueActive || G.mode !== 'foot' || G.zone !== 'city') return null;
+  const journal = missions.journal();
+  const row = [...journal.active, ...journal.available].find(q => q.id === 'story' && q.zone === 'city' && q.pos);
+  if (!row) return null;
+  for (const id of Object.keys(DISPATCH_LINES)) {
+    const pos = G.api.npcPos(id);
+    if (pos && row.pos.distanceTo(pos) < .1) return { id, text: DISPATCH_LINES[id], label: row.giverName || row.place, pos: row.pos };
+  }
+  return null;
+}
+async function readWorkshopDispatch(pos) {
+  const local = () => G.story === 1 && !G.prologueActive && G.mode === 'foot' && G.zone === 'city' && G.api.playerPos().distanceTo(pos) < 2.5;
+  if (!local() || ui.isOpen()) return;
+  const { missions } = await import('./missions.js');
+  if (!local() || ui.isOpen()) return;
+  const route = dispatchRoute(missions);
+  if (!route) { ui.toast('No local contact dispatch is current. Check your existing mission journal.', 'info'); return; }
+  ui.choose({ name: 'Workshop dispatch', sub: 'Local contact · read only', text: route.text,
+    opts: [{ t: 'Track ' + route.label, f: () => {
+      const current = local() && dispatchRoute(missions);
+      if (!current || current.id !== route.id) return;
+      G.waypoint = { zone: 'city', pos: current.pos.clone(), label: current.label, precision: 3 };
+      ui.toast('Waypoint: ' + current.label, 'info');
+    } }, { t: 'Leave' }] });
+}
+
+
 // Where Odessa's counters stand, and what each opens through existing systems.
 export const ODESSA_BAY_USES = Object.freeze([
   { id: 'bench', label: 'Work at Odessa\'s bench', f: () => G.api.shop('odessa', 'bench') },
@@ -306,6 +341,9 @@ export function initOdessaWorkshop() {
     const [x, z] = use.at, pos = new THREE.Vector3(site.x + x * c + z * s, site.y, site.z - x * s + z * c);
     G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, footOnly: true, pos, r: 2.1, label: use.label, f: use.f, remove() { } });
   }
+  const [dx, dz] = DISPATCH_AT, dispatchPos = new THREE.Vector3(site.x + dx * c + dz * s, site.y, site.z - dx * s + dz * c);
+  G.handles.push({ get zone() { return G.story === 1 && !G.prologueActive && G.mode === 'foot' ? 'city' : ''; }, footOnly: true,
+    pos: dispatchPos, r: 1.7, label: 'Read workshop dispatch', f: () => readWorkshopDispatch(dispatchPos), remove() { } });
   initHaldenWork(G.places.find(p => p.id === 'halden'), site);
   return site;
 }
