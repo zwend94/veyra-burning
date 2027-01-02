@@ -46,7 +46,7 @@ const evidence=phone?'subjects':'schedule',ingress=phone?'service':'papers';
   await p.sim(.3);assert.ok((await state()).job,'ordinary job accepted '+title);
  };
  const nextObjective=async re=>{for(let i=0;i<25;i++){await p.sim(.12);const text=await objective();if(text&&re.test(text))return text;await wait();}throw Error('Missing next objective '+re+': '+await objective());};
- const enter=async()=>{await nextObjective(/^Enter the Quiet Works Annex/);await approach('marker','quietannex',/Enter.*Quiet Works Annex/i);await p.settleScene();assert.equal((await state()).dock,'quietannex');};
+ const enter=async()=>{await nextObjective(/^Enter the Quiet Works Annex/);await approach('marker','quietannex',/Go into Quiet Works Annex/i);await p.settleScene();assert.equal((await state()).dock,'quietannex');};
  const settleJob=async n=>{for(let i=0;i<40;i++){await p.sim(.12);const s=await state();if(s.ug.ch===n&&!s.job)return s;await wait();}throw Error('Job did not complete '+JSON.stringify(await state()));};
  try{
   await boot();let start=await state();assert.equal(start.ug.ch,4);
