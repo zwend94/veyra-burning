@@ -13,7 +13,7 @@ const phone=process.argv.includes('phone'), tag=phone?'phone':'desktop';
  const state=()=>p.evaluate(()=>JSON.stringify({story:VB.G.story,credits:VB.G.credits,flags:VB.G.flags,owned:VB.G.owned,ship:VB.G.ship,cargo:VB.G.cargo}));
  const mode=async(label,id)=>{await press(label);assert.equal(await button(label).getAttribute('aria-pressed'),'true');assert.equal((await preference()).mode,id);};
  const paused=async fn=>{if(phone)await p.tap('[data-act="menu"]');else await p.keyboard.press('KeyP');await p.sim(.2);await press('Settings');const before=await state();await fn();assert.equal(await state(),before,'changing access settings must not mutate current campaign');await press('Back');await press('Resume');await p.sim(.2);};
- const initPilot=async()=>{await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});};
+ const initPilot=async()=>{await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:15000});if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});};
  const walkCabin=async()=>{const result=await p.evaluate(async phone=>{
    const G=VB.G,P=VB.P,Q=await PILOT,pl=G.places.find(x=>x.zone==='city'&&x.id==='anchorage');
    const Z=await import('/js/zenith.js'),at=G.zone==='city'?pl?.spots.zenith:Z.zenithPoint('arrival');
