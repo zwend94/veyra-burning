@@ -133,6 +133,7 @@ LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','
 LIST.push(['node-chandra-seven','chandra-seven.mjs'],['chandra-seven-browser','chandra-seven-browser.cjs','','300'],['chandra-seven-browser-touch','chandra-seven-browser.cjs','touch','300']);
 LIST.push(['chandra-story-browser-desktop','chandra-story-browser.cjs','desktop'],['chandra-story-browser-touch','chandra-story-browser.cjs','touch'],['chandra-story-budget-desktop','chandra-story-budget.cjs','desktop'],['chandra-story-budget-phone','chandra-story-budget.cjs','phone']);
 LIST.push(['node-kharuun-irongrave-exteriors','kharuun-irongrave-exteriors.mjs']);
+LIST.push(['node-ashwater-ladle-fidelity','ashwater-ladle-fidelity.mjs'],['ashwater-ladle-desktop','ashwater-ladle-fidelity.cjs','desktop','300'],['ashwater-ladle-phone','ashwater-ladle-fidelity.cjs','phone','300']);
 LIST.push(['node-kharuun-cistern-fidelity','kharuun-cistern-fidelity.mjs'],['kharuun-cistern-desktop','kharuun-cistern-fidelity.cjs','desktop','300'],['kharuun-cistern-phone','kharuun-cistern-fidelity.cjs','phone','300']);
 LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-story','chandra-story.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['node-chandra-votive-exteriors','chandra-votive-exteriors.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
 LIST.push(['halden-navigation-desktop','halden-navigation.cjs','desktop'],['halden-navigation-phone','halden-navigation.cjs','phone']);
