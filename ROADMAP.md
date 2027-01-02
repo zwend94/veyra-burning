@@ -21,6 +21,12 @@ At that checkpoint: Zenith #149 implemented/tested deterministically, browser/bu
 
 # Veyra Burning — master development roadmap
 
+## Engineering tooling and observability checkpoint — 2027-01-01 (#699)
+
+- Synchronized engineering coordination, model selection, resource reuse, worker ownership, historical recovery and risk-based validation. Existing browser/Inspector tools and CI remain authoritative.
+- Project plugin routing prioritizes registered free assets, Blender/intake and native tooling; historical discovery is evidence, not a guarantee of live availability.
+- Basic Speed Insights stays opt-in and disabled unless the actual project tier, generated script path, duplicate instrumentation and billing are separately verified. No automatic activation or paid instrumentation is authorized.
+
 **Owner supersession on 2026-12-29.** Veyra Burning is the permanent base game of an original modular galactic RPG. The [expansion architecture and rollout](docs/GALACTIC_EXPANSIONS.md) authorizes dormant foundations for at least 50 planetary worlds, original literary-inspired narrative design and reassessment of all major existing campaigns with content preservation. It supersedes the former long-term planet-count and future campaign-order constraints. Existing routing, saves, performance budgets, original-IP requirements and release gates govern the shipped game until an independently authorized activation. The [creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md) sets the standard, sagas and recommended build order for that programme, and [ten flagships with three slice specifications](docs/GALACTIC_FLAGSHIPS.md) lead it. The [canonical handoff to Codex](docs/GALACTIC_CREATIVE_HANDOFF.md) and its [readiness register](docs/GALACTIC_IMPLEMENTATION_REGISTER.md) say what may be built and what blocks it. All of it is proposed; no expansion campaign has been implemented.
 
 The permanent base game opens on five interconnected starting planets. Expanded Universe-inspired political complexity, philosophical mystery, independent local campaigns, responsive flight and a living universe. Preserve original IP, established canon and Hush boundaries. Prioritize memorable playable depth, not more systems or planet count. [Current implementation](HANDOFF.md), [actual evidence](QA_REPORT.md), [detailed requirements and preserved decisions](docs/ROADMAP_REQUIREMENTS.md).
