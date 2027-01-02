@@ -17,3 +17,15 @@ export function createCycler() {
     return next?.e || null;
   };
 }
+
+// Seconds until a bolt of this speed meets a target that holds its velocity. rel: target minus gun.
+// With no meeting (a target faster than the bolt and opening) the straight flight time is used.
+export function leadTime(rel, vel, speed) {
+  const a = vel.x * vel.x + vel.y * vel.y + vel.z * vel.z - speed * speed;
+  const b = 2 * (rel.x * vel.x + rel.y * vel.y + rel.z * vel.z), c = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+  const straight = Math.sqrt(c) / speed;
+  if (Math.abs(a) < 1e-6) return b < 0 ? -c / b : straight;
+  const disc = b * b - 4 * a * c; if (disc < 0) return straight;
+  const roots = [(-b - Math.sqrt(disc)) / (2 * a), (-b + Math.sqrt(disc)) / (2 * a)].filter(t => t > 0);
+  return roots.length ? Math.min(...roots) : straight;
+}

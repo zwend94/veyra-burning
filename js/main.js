@@ -5,6 +5,7 @@ import {createPublicExhibition} from './public-exhibitions.js';
 import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
 import { gameplayMetrics } from './gameplay-metrics.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
+import { flightSystems } from './flight-systems.js';
 import { awaitInitialGpuFrame } from './frame-budget.js';
 import { createRenderService, createWebGLBackend } from './render-service.js';
 import { installSkyLight, skyLightSwitch, studioLight } from './sky-light.js';
@@ -45,7 +46,7 @@ import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, 
 import { crowdRoot, initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
 import { dedupeDestinations, missionColorInt, missionTrackingVisible } from './mission-presentation.js';
-import { P, initPlayer, updatePlayer, cockpitGlass, updateCockpit, seatCapitalPlayer, releaseCapitalPlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
+import { P, initPlayer, updatePlayer, cockpitGlass, updateCockpit, seatCapitalPlayer, releaseCapitalPlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, flightState, flightSystem, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
@@ -1325,7 +1326,7 @@ function hud(dt) {
   const T = G.target; if (T && (!T.alive || T.removed || T.zone !== G.zone || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on) { const existing=ms.find(m=>m.entity===T); if(existing){existing.importance='target';existing.label=T.name;} else if(claimEntityMarker(markedEntities,T,G.zone))ms.push({...q,label:T.name,dist:S.target.dist,kind:hostile(T,P)?'enemy':'ally',importance:'target'}); } } else S.target = S.lead = null;
   const coached = tips(dt); S.tip = prologue.active ? prologue.tip() : coached;
   const walking = aboard(); S.deck = walking ? deckMap.frame(onDeck(), h - deck.heading) : null; document.body.classList.toggle('aboard', walking);
-  if (hudN++ % 3 === 0) radar(deck.aboard && !deck.free ? h - deck.heading : h, pl); S.glass = cockpitGlass(); updateCockpit(dt, S); ui.hud(S);
+  if (hudN++ % 3 === 0) radar(deck.aboard && !deck.free ? h - deck.heading : h, pl); S.glass = cockpitGlass(); updateCockpit(dt, S); ui.hud(S); flightSystems(ui.isOpen() ? null : flightState(), flightSystem);
 }
 // The action being fought, while you are away from the wheel.
 function fleetMark() { const o = G.mode === 'fly' && fleet.objective(); return o ? { title: o.title, label: o.text, pos: o.pos } : null; }
@@ -1592,7 +1593,7 @@ async function boot() {
     .finally(() => clearTimeout(compileDeadline));
   draw();
   view.seed(await awaitInitialGpuFrame(renderer.getContext()));
-  showTitle(); ui.hud({ mode: 'title' });
+  showTitle(); ui.hud({ mode: 'title' }); flightSystems(null);
   initialLoadingMs = performance.now() - bootStarted;
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

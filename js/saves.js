@@ -18,6 +18,7 @@ import { cleanConvergence } from './convergence-state.js';
 import { cleanAct1 } from './act1-state.js';
 import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps, cleanOrbitalRuns } from './orbital-ledger.js';
+import { cleanPower } from './flight-power.js';
 import { EXPANDED_GEAR } from './item-families.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
@@ -34,6 +35,7 @@ export function registerSavedTable(name, clean) {
 }
 
 registerSavedTable('militaryOperations', cleanMilitaryOperations);
+registerSavedTable('flightPower', cleanPower);
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.

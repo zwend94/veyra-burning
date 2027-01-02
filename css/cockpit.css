@@ -32,3 +32,16 @@ body.touch #hud .bl .qk:not(.none) { display: none; }
   body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { padding-top: 4px; padding-bottom: 4px; }
   body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] p { margin: 0; line-height: 1.25; }
 }
+
+/* Flight systems strip: power pips, shield facing, flares and the missile warning. */
+#flightsys { position: fixed; left: 50%; bottom: calc(8px + var(--safe-b, 0px)); transform: translateX(-50%); z-index: 25; text-align: center; pointer-events: none; }
+#flightsys[hidden], #flightsys p[hidden] { display: none; }
+#flightsys > div { display: flex; gap: 4px; justify-content: center; }
+#flightsys button { pointer-events: auto; touch-action: none; font-family: inherit; font-size: 12px; line-height: 1.2; background: var(--noir-plate, rgba(8, 14, 20, .78)); border: 1px solid var(--noir-navigation, #6fc3df); border-radius: 6px; padding: 4px 8px; white-space: nowrap; color: #e8f1f6; }
+#flightsys button:disabled { opacity: .45; }
+#flightsys p { margin: 0 0 4px; display: inline-block; font-weight: 700; color: #fff; background: #a3271f; border-radius: 6px; padding: 3px 10px; }
+body.touch #flightsys > div { gap: 3px; }
+body.touch #flightsys button { min-height: 40px; min-width: 44px; font-size: 11px; padding: 2px 5px; }
+body.modal #flightsys { visibility: hidden; }
+/* Upright phones keep the whole lower third for the stick and buttons. */
+@media (orientation: portrait) { body.touch #flightsys { bottom: calc(290px + var(--safe-b, 0px)); } }

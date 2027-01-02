@@ -371,6 +371,10 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Existing small-craft flight power and screens (#714)
+
+Original #714 recovery: six neutral power pips, fore/aft/even directional screen, four flares and warning, actual fitted gun lead, crash direction, single native tap and optional normalized Format2 flag. Existing flight/primary/save/access, historical and capital scope unchanged. Corrected matched original Dustrunner async fixture passes both baseline/candidate; real actual both-profile power/collision/Continue and unchanged budget pass. [QA](QA_REPORT.md#small-craft-flight-power-and-directional-screens-714--2027-01-02); current mandatory and physical hardware separate.
+
 ## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
 
 Branch `claude/quirky-clarke-h9oy3x`; merged in #531. Implemented and integrated there: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
