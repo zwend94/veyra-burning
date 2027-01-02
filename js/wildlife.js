@@ -88,8 +88,8 @@ function makeHound(den, S) {
   };
   g.position.copy(p); g.rotation.y = e.yaw; roots.city.add(g); G.ents.push(e);
   const prior=savedCorpse(e.corpseKey);
-  if(prior?.type==='drainhound'&&prior.zone==='city'&&prior.drops.length){
-    e.alive=false;e.b.p.set(...prior.pos);e.pos.copy(e.b.p).add(V3(0,.6,0));g.position.copy(e.b.p);e.yaw=prior.yaw;g.rotation.y=e.yaw;
+  if(prior?.type==='drainhound'&&prior.zone==='city'&&!prior.unreachable&&prior.drops.length){
+    e.alive=false;e.b.ground=prior.grounded!==false;e.b.p.set(...prior.pos);e.pos.copy(e.b.p).add(V3(0,.6,0));g.position.copy(e.b.p);e.yaw=prior.yaw;g.rotation.y=e.yaw;
     attachCorpse(e,()=>[],e.corpseKey,{restoring:true});
   }
   return e;
