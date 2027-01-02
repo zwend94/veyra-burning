@@ -1,7 +1,7 @@
 # AGENTS.md
 ## Owner Policy — January 1, 2027
 
-All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01.md`. All agents must consult and comply with this directive before planning or implementing changes.
+The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World** preserves released-content access on new and existing saves; optional Campaign Progression and Developer Override never bypass technical safety. All agents must consult this directive before planning or implementation.
 
 Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short current rules). Fetch actual main and the task's existing PR; never infer release status from an old document.
 

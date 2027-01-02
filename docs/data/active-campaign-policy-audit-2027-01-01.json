@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "baseline": "029cfc6192da47d9b4adafac944b79ca12e402d0",
+  "ownerDirective": "docs/OWNER_SUPERSESSION_2027-01-01.md",
+  "scope": "Targeted review of the canonical instructions, active roadmap/index, campaign and lore authority, and preserved implementation handoff. Does not assert runtime enforcement, repository-wide historical cleanup or release acceptance.",
+  "policy": {
+    "opening": "Liberation of Veyra",
+    "later": "The Convergence",
+    "defaultMode": "Open World",
+    "optionalModes": [
+      "Campaign Progression",
+      "Developer Override"
+    ],
+    "mandatoryNarrativeLocks": false,
+    "technicalSafety": true,
+    "stableSaveIDs": true,
+    "dormantWorldActivation": false,
+    "originalIP": true
+  },
+  "changedDocuments": [
+    "docs/OWNER_SUPERSESSION_2027-01-01.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "ROADMAP.md",
+    "docs/DOCUMENTATION_INDEX.md",
+    "docs/lore/STORY.md",
+    "docs/lore/CANON.md",
+    "docs/CONVERGENCE.md",
+    "docs/GALACTIC_CAMPAIGNS.md",
+    "docs/GALACTIC_SAGA.md",
+    "docs/GALACTIC_CREATIVE_DIRECTION.md",
+    "docs/MISSION_CONVERSION_LEDGER.md",
+    "docs/ROADMAP_REQUIREMENTS.md",
+    "docs/GALACTIC_NARRATIVE_CINEMATICS.md",
+    "docs/lore/VALECH.md",
+    "docs/GALACTIC_EXPANSIONS.md",
+    "docs/PROLOGUE_HANDOFF.md"
+  ],
+  "findings": [
+    {
+      "path": "docs/OWNER_SUPERSESSION_2027-01-01.md",
+      "classification": "canonical policy replaced",
+      "resolution": "historical immutable original linked; default Open World + optional modes; Liberation first, Convergence later"
+    },
+    {
+      "path": "AGENTS.md",
+      "old": "All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01",
+      "resolution": "The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World**",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "CLAUDE.md",
+      "old": "All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01",
+      "resolution": "The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World**",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "ROADMAP.md",
+      "old": "All conflicting historical narrative, campaign-ordering, planetary-access and gameplay-access requirements are superseded by `docs/OWNER_SUPERSESSION_2027-01-01",
+      "resolution": "The [current owner supersession](docs/OWNER_SUPERSESSION_2027-01-01.md) controls narrative and access: **Liberation of Veyra** is the opening campaign; The Convergence is later. Default **Open World**",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "CLAUDE.md",
+      "old": "The five starting planets and existing [Convergence routing](docs/CONVERGENCE.md) describe the base game. For future expansion scope and dormant campaign restru",
+      "resolution": "The five starting planets and existing [Convergence implementation](docs/CONVERGENCE.md) remain compatible base-game content, not the prescribed opening order. For expansion scope and dormant restruct",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "ROADMAP.md",
+      "old": "**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. ",
+      "resolution": "**Current opening directive (January 1):** Develop the modular **Liberation of Veyra** campaign first, with original Rogue/Wraith Squadron-inspired content; preserve The Convergence for later *The Las",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "ROADMAP.md",
+      "old": "The Convergence (first campaign after the tutorial, by owner override 2026-12-28)",
+      "resolution": "The Convergence (separate later campaign; prior first-offer routing is historical)",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "ROADMAP.md",
+      "old": "World C + Lead QA; no local campaign lock",
+      "resolution": "World C + Lead QA; default Open World, optional progression sequencing",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/DOCUMENTATION_INDEX.md",
+      "old": "the first campaign, its contract, routing and evidence",
+      "resolution": "later campaign, existing contract, historical routing and evidence",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/lore/STORY.md",
+      "old": "Owner order since 2026-12-28: after the tutorial [The Convergence](../CONVERGENCE.md) is the intended first campaign. The planetary campaigns stay open througho",
+      "resolution": "Current [owner order](../OWNER_SUPERSESSION_2027-01-01.md): the first major campaign after the tutorial is Liberation of Veyra; [The Convergence](../CONVERGENCE.md) remains a later independent campaig",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/lore/CANON.md",
+      "old": "- **The Convergence** (provisional title) is a sixth, overarching campaign across all five planetary campaigns. Narrative architecture and consequence matrix au",
+      "resolution": "- **The Convergence** is an overarching existing five-world campaign; its initial first-offer implementation was authorized 2026-12-28, not the current chronology. The [current owner directive](../OWN",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/CONVERGENCE.md",
+      "old": "Owner directive 2026-12-28 (UTC): implementation is approved, and The Convergence is the **first major campaign** after the prologue and the essential tutorial.",
+      "resolution": "The [current owner directive](OWNER_SUPERSESSION_2027-01-01.md) makes The Convergence a separate later campaign after Liberation of Veyra, with *The Last of the Jedi* as thematic inspiration for futur",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/CONVERGENCE.md",
+      "old": "## Book I of the Long Lane",
+      "resolution": "## Existing Long Lane Book I (compatibility identity)",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/CONVERGENCE.md",
+      "old": "The Convergence is the first book of [the saga](GALACTIC_SAGA.md).",
+      "resolution": "The Convergence retains its existing Book I identity in [the saga](GALACTIC_SAGA.md) for saved-content compatibility, not the player-facing opening order.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/CONVERGENCE.md",
+      "old": "Owner decision 2026-12-28: the Convergence is the intended first campaign, with **no blanket campaign or planetary locks**. Guidance does the work; the only pre",
+      "resolution": "**Historical implemented routing:** the December 28 first-offer decision used guidance and only internal chapter prerequisites. The following table records existing compatibility behavior awaiting mod",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CAMPAIGNS.md",
+      "old": "**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. ",
+      "resolution": "**Current owner directive (January 1):** Liberation of Veyra is the Veyra-centered opening campaign. The Convergence is a separate later campaign. Default Open World preserves released-content access;",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CAMPAIGNS.md",
+      "old": "The Convergence later shipped as the first offered major campaign, as described above.",
+      "resolution": "The Convergence later shipped with first-offer guidance under the historical December 28 decision; the current owner policy supersedes that opening order.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CAMPAIGNS.md",
+      "old": "permits parallel development and this design now, not production release or Convergence implementation.",
+      "resolution": "permitted parallel development and the original design snapshot, not production release. Later shipped Convergence implementation is documented separately.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CAMPAIGNS.md",
+      "old": "| Convergence | This proposed narrative and consequence contract only | **No implementation now**. Revisit after all five planetary stories substantially comple",
+      "resolution": "| Convergence | Existing implemented campaign and historical consequence-contract design | Separate later campaign under current owner order; preserve existing content and verify any revised consequen",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CAMPAIGNS.md",
+      "old": "## Campaign 6 — The Convergence (design only)",
+      "resolution": "## Campaign 6 — The Convergence (historical design only)\n\nThe heading anchor is retained for existing documentation; the original design below is historical, with current shipped implementation and ro",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CAMPAIGNS.md",
+      "old": "**Gate:** five local stories substantially complete and independent, integrated local adapters demonstrated, stable registered travel and save lifecycle, commer",
+      "resolution": "**Historical proposed gate (superseded):** the original design awaited five local stories, adapters, travel/save acceptance and explicit authorization. This is not a current narrative access requireme",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_SAGA.md",
+      "old": "**Authority.** Owner directive of 31 Dec 2026: replace the disconnected narrative with one cohesive, playable saga modelled on the campaign structures named in ",
+      "resolution": "**Current authority.** The [January 1 owner directive](OWNER_SUPERSESSION_2027-01-01.md) sets Liberation of Veyra as the opening campaign and The Convergence as a separate later campaign. The December",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_SAGA.md",
+      "old": "| **The Convergence** | **Rewrite** | Y0: Book I |",
+      "resolution": "| **The Convergence** | **Rewrite; separate later campaign** | Historical compatibility Y0: Book I (not opening order) |",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CREATIVE_DIRECTION.md",
+      "old": "| The Convergence stays the first major base-game campaign | Owner direction; its best scenes are left alone |",
+      "resolution": "| Liberation of Veyra becomes the first major base-game campaign; The Convergence is separate later content | Current owner direction; preserve existing scenes and IDs during modular adaptation |",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_CREATIVE_DIRECTION.md",
+      "old": "| 1 | Lantern Section is the first new slice, after The Convergence, which stays the first major campaign after the tutorial | The [frozen specification](LANTER",
+      "resolution": "| 1 | Liberation of Veyra is the first major campaign after the tutorial; evaluate Lantern Section as one reusable original squadron slice, without assuming mandatory order | Preserve the [frozen spec",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/MISSION_CONVERSION_LEDGER.md",
+      "old": "| First offered after tutorial | The Convergence |",
+      "resolution": "| Historical first offer; current separate later campaign | The Convergence |",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/MISSION_CONVERSION_LEDGER.md",
+      "old": "Leave as it is. Three posters and one ship is a real hook. Keep it as the first major campaign.",
+      "resolution": "Preserve the existing hook and IDs. Three posters and one ship is a real hook for the separate later campaign; migrate only the opening recommendation under current owner policy.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/ROADMAP_REQUIREMENTS.md",
+      "old": "**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. ",
+      "resolution": "**Current owner directive (January 1):** Liberation of Veyra opens the major campaign sequence; The Convergence follows as separate later content. Default Open World retains released-content access fo",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/ROADMAP_REQUIREMENTS.md",
+      "old": "design now authorized, implementation gated",
+      "resolution": "implemented; later-campaign adaptation subject to normal acceptance",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/ROADMAP_REQUIREMENTS.md",
+      "old": "Continue the owner-approved sequence; no premature Convergence implementation.",
+      "resolution": "This is a historical checkpoint, not the current campaign sequence or implementation prohibition.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/ROADMAP_REQUIREMENTS.md",
+      "old": "narrative integration now and no Convergence implementation before its gate.",
+      "resolution": "narrative integration now under the historical amendment; subsequent implementation and the current owner order supersede its former Convergence gate.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/ROADMAP_REQUIREMENTS.md",
+      "old": "Convergence stays design-only until its gate.",
+      "resolution": "The then-design-only Convergence is historical status; subsequent implementation and current narrative order are tracked in ROADMAP and CONVERGENCE.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_NARRATIVE_CINEMATICS.md",
+      "old": "This document is coordinated with the dedicated cinematic infrastructure worker; no Convergence implementation or other planet merge is authorized.",
+      "resolution": "This historical design document records an earlier cinematic workstream, not permission or a prohibition on current Convergence implementation or planet merges; follow the current owner directive and ",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_NARRATIVE_CINEMATICS.md",
+      "old": "The ordinary player may visit all worlds in any order.",
+      "resolution": "Default Open World allows ordinary travel among released and technically eligible worlds; optional narrative progression may sequence approved campaign access.",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_NARRATIVE_CINEMATICS.md",
+      "old": "Only when the separate stories are substantially complete and dependency/release gates are met, the player may enter the proposed shared conference on common pa",
+      "resolution": "The existing Convergence becomes a separate later campaign about common passage, custody and authority; original proposed local-completion requirements are not mandatory in default Open World. Technic",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/lore/VALECH.md",
+      "old": "Only after all five planetary campaigns are substantially complete: coalition ask,",
+      "resolution": "As a separate later campaign (no mandatory local completion in Open World), coalition ask,",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/GALACTIC_EXPANSIONS.md",
+      "old": "The current release retains its existing routing including The Convergence until a separately verified cutover. Dot coordinates release decisions.",
+      "resolution": "Current released content and saved IDs remain preserved while the [owner's opening/access directive](OWNER_SUPERSESSION_2027-01-01.md) is implemented in verified increments. The Convergence is a separ",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/PROLOGUE_HANDOFF.md",
+      "old": "Existing present-day tutorial/Convergence routing remains intact; optional ordinary Wayfarer actual waypoint, equip/loadout, buy/sell/craft, skill, appearance, ",
+      "resolution": "Existing present-day tutorial and historical Convergence routing are preserved for compatibility pending the Liberation opening transition; optional ordinary Wayfarer actual waypoint, equip/loadout, b",
+      "classification": "active policy corrected"
+    },
+    {
+      "path": "docs/ROADMAP_REQUIREMENTS.md",
+      "classification": "active contradiction corrected",
+      "resolution": "two obsolete design-only/local-completion mandate lines expressly marked superseded"
+    }
+  ],
+  "remaining": "Historical QA, older saved source contracts, campaign identifiers, archival amendments, and technical/entitlement/scene prerequisites intentionally preserved. Runtime and existing-save verification owned by separate implementation workers; no claims here."
+}

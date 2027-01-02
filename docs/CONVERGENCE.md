@@ -2,13 +2,13 @@
 
 The 2026-12-29 owner galactic expansion directive authorizes the [dormant campaign conversion assessment](GALACTIC_EXPANSIONS.md). Current in-game routing, conditions, outcomes and saved state continue to follow this implemented contract until a separately approved activation.
 
-Owner directive 2026-12-28 (UTC): implementation is approved, and The Convergence is the **first major campaign** after the prologue and the essential tutorial. It is offered first and locks nothing. This supersedes the "design only / after the five local campaigns" gate in [Galactic campaigns](GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only); that section's politics, clauses, five resolutions and revelation limits remain the design source.
+The [current owner directive](OWNER_SUPERSESSION_2027-01-01.md) makes The Convergence a separate later campaign after Liberation of Veyra, with *The Last of the Jedi* as thematic inspiration for future original narrative development. Its prior first-offer guidance (authorized December 28) and exact implementation/evidence below are historical compatibility facts, not the new opening policy. Default Open World permits independently playing its released content; optional progression sequencing must preserve existing saves and IDs.
 
 Merged to main in PR #254 (`5943ffb`) from branch `feature/convergence-narrative`. It contains the persistence work of PR #253 (checkpoint `1426946`), whose separate contract note is folded into this page. One worker now owns both workstreams. Status and evidence: [bottom of this page](#status-and-evidence).
 
 ## Book I of the Long Lane
 
-The Convergence is the first book of [the saga](GALACTIC_SAGA.md). One conflict: five worlds each closed the file on the *New Hope*'s people (212, then 213) so as not to have to decide about them. The pilot's stake: the pilot carried the sealed satchel of receipts from Halden to Mas Eyesley, and the carrier's mark on the back of the clearing copy is theirs. It is found in Act I, Odessa and Solo name it, and at the end Wedge writes under it that the same hand brought the ship in.
+The Convergence retains its existing Book I identity in [the saga](GALACTIC_SAGA.md) for saved-content compatibility, not the player-facing opening order. One conflict: five worlds each closed the file on the *New Hope*'s people (212, then 213) so as not to have to decide about them. The pilot's stake: the pilot carried the sealed satchel of receipts from Halden to Mas Eyesley, and the carrier's mark on the back of the clearing copy is theirs. It is found in Act I, Odessa and Solo name it, and at the end Wedge writes under it that the same hand brought the ship in.
 
 | Chapter | What it is about, and where it points |
 |---|---|
@@ -66,7 +66,7 @@ Absent, damaged or unknown values read as undecided. `resolution` is only valid 
 
 ## Routing: it leads, it does not lock
 
-Owner decision 2026-12-28: the Convergence is the intended first campaign, with **no blanket campaign or planetary locks**. Guidance does the work; the only prerequisites are between its own chapters.
+**Historical implemented routing:** the December 28 first-offer decision used guidance and only internal chapter prerequisites. The following table records existing compatibility behavior awaiting modular reconciliation; do not use it to impose the new opening order. The current default Open World policy preserves released content while optional progression mode may sequence approved access.
 
 | Moment | What happens |
 |---|---|
