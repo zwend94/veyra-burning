@@ -1138,3 +1138,44 @@ body.touch.aboard .tb[data-act="fleet"] { right: 172px; }
 body.touch .fleet-line { bottom: auto; top: calc(88px + var(--safe-t)); }
 @media (orientation: landscape) and (max-height: 560px) { body.touch .tb[data-act="fleet"] { top: calc(58px + var(--safe-t)); } }
 body.has-fleet:not(.helming) #touch > .tb[data-act="fleet"] { display: block; }
+
+/* Portrait on-foot quick weapon selectors share the existing w1–w3 actions.
+   The standard radar ends at 5px + safe inset + 60px; leave six pixels beside
+   it, above the utility row. The deck's relocated map keeps its own buttons. */
+.tb[data-weapon-slot] { display:none; }
+@media (orientation:portrait) {
+  body.touch[data-mode="foot"]:not(.helming) .tb[data-weapon-slot] {
+    display:block; width:44px; height:44px; top:calc(13px + var(--safe-t)); bottom:auto;
+    right:calc(71px + env(safe-area-inset-right, 0px) + var(--weapon-offset,0px));
+    border-radius:7px; font-size:15px; border-color:var(--noir-navigation);
+  }
+  body.touch .tb[data-weapon-slot="1"] { --weapon-offset:96px; }
+  body.touch .tb[data-weapon-slot="2"] { --weapon-offset:48px; }
+  body.touch .tb[data-weapon-slot][aria-pressed="true"] { background:var(--noir-navigation);color:var(--noir-background); }
+}
+
+
+/* Dedicated on-foot blade gestures do not occupy camera look or movement stick. */
+#tl-blade-gesture { display:none; }
+body.touch[data-mode="foot"]:not(.helming) #tl-blade-gesture:not([hidden]) {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:100px;height:48px;right:196px;bottom:calc(12px + var(--safe-b));
+  border-radius:8px;border-color:var(--noir-navigation);font-size:13px;line-height:1.1;
+}
+#tl-blade-gesture small { font-size:11px; }
+#tl-blade-gesture[data-gesture="waiting"] { outline:1px dashed var(--noir-navigation); }
+#tl-blade-gesture[data-gesture="guard"], #tl-blade-gesture[data-gesture="strike"] { background:var(--noir-navigation);color:var(--noir-background); }
+@media (orientation:portrait) {
+  body.touch[data-mode="foot"]:not(.helming) #tl-blade-gesture:not([hidden]) {
+    right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(250px + var(--safe-b));width:104px;
+  }
+  body.touch.blade-gesture-on[data-mode="foot"] :is(.radio.subtitle,.prompt) {
+    left:calc(12px + env(safe-area-inset-left,0px));right:auto;transform:none;
+    max-width:calc(100vw - 136px - env(safe-area-inset-right,0px) - env(safe-area-inset-left,0px));
+  }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  body.touch.blade-gesture-on[data-mode="foot"] .prompt {
+    left:36%;max-width:max(120px,calc(100vw - 540px));
+  }
+}

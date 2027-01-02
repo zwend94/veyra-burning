@@ -149,9 +149,11 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
     const lost = manned && (facility.berth !== run?.berth || state.zone !== run.berth.pl.zone || state.player?.alive === false);
     if (lost) { if (facility.berth === run?.berth) { allStop(); keep(); } release(); onDone(false, true); }
     if (!follow() || state.zone !== run.berth.pl.zone) return false;
+    let wheel=0;
     if (manned) {
-      if (hit('act')) { finish(); return true; }
-      if (hit('jump')) allStop();
+      if (hit('act')) { input.takeThrottleWheel?.('capital');finish(); return true; }
+      const stopped=hit('jump');if(stopped)allStop();
+      wheel=input.takeThrottleWheel?.('capital')||0;if(stopped)wheel=0;
       if (hit('view')) setView();
       if (hit('flip')) setAxes();
       if (mode === 'bridge') { run.gaze.yaw = clamp(run.gaze.yaw - (input.lx || 0), -2.4, 2.4); run.gaze.pitch = clamp(run.gaze.pitch - (input.ly || 0), -.9, .9); }
@@ -169,7 +171,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
     const roll = (manned ? Number(held('al')) - Number(held('ar')) : 0) + (axes === 'attitude' ? -stickX : 0);
     const lateral = axes === 'thrusters' ? stickX : 0, vertical = axes === 'thrusters' ? stickY : 0;
     const drive = clamp(power(), 0, 1);
-    if (run.course && (stickX || stickY || pitch || roll)) run.course = null;
+    if (run.course && (stickX || stickY || pitch || roll || wheel)) run.course = null;
     let want, rate = run.ease, arrived = null, elevation = 0;
     if (run.course) {
       const dx = run.course.at.x - run.at.x, dz = run.course.at.z - run.at.z, dy = run.course.at.y - run.at.y, left = Math.hypot(dx, dz);
@@ -202,7 +204,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
       run.attitude.normalize();
       forward.set(0, 0, -1).applyQuaternion(run.attitude);
       if (Math.hypot(forward.x, forward.z) > .01) run.heading = Math.atan2(-forward.x, -forward.z);
-      run.throttle = clamp(run.throttle + lever * .7 * dt, REVERSE, 1);
+      run.throttle = clamp(run.throttle + lever * .7 * dt + wheel, REVERSE, 1);
       want = run.throttle * run.max * drive * (manned && boost() ? BOOST : 1);
     }
     run.speed += (want - run.speed) * (1 - Math.exp(-rate * dt));

@@ -1,6 +1,7 @@
 // Keyboard + mouse (pointer lock when allowed, drag/cursor fallback), gamepad, touch.
 import { G, clamp } from './core.js';
-import { hushAvailable } from './prologue-state.js';
+import { hushAvailable, bladeAvailable } from './prologue-state.js';
+import { createBladeGesture } from './blade-gesture.js';
 export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false, dev: 'keys' };
 const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'fire', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', Digit0: 'deck', Digit9: 'fleet', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyI: 'char', KeyT: 'cast', KeyZ: 'power', KeyV: 'view', KeyX: 'flip', KeyB: 'quick', Digit5: 'quick2', Digit6: 'quick3', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
 // Once the Hush is learned these mean something else on foot
@@ -25,8 +26,17 @@ function set(a, on, from = 'k') { const s = src[a] || (src[a] = {}); s[from] = o
 export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
-let touchResets = [];
-export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; for (const reset of touchResets) reset(); }
+let touchResets = [], wheelDelta=0, wheelContext=null, bladeGesture=null;
+const shiftSource=code=>code==='ShiftLeft'||code==='ShiftRight'?'k:'+code:'k';
+const throttleContext=(helming=false)=>helming?'capital':G.mode==='fly'&&G.veh?G.veh:null;
+const clearWheel=()=>{wheelDelta=0;wheelContext=null;};
+// One relative delta per game-frame; the actual flight or helm owner retains its own clamp/lever.
+inp.takeThrottleWheel=kind=>{
+  const context=kind==='capital'?'capital':throttleContext();
+  const out=context&&context===wheelContext&&live()&&!G.crossing&&!G.skip?wheelDelta:0;
+  clearWheel();return out;
+};
+export function releaseAll() { keyboardAimCode = null;clearWheel(); for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; for (const reset of touchResets) reset(); }
 let cv, ever = false, refused = false, cinematicExit = false, cinematicRestore = false, cinematicPointerActive = false;
 let modalExit = false, modalRestore = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more.
@@ -55,8 +65,8 @@ export function returnCinematicPointer(want) {
 }
 export function initInput(canvas, playing, helming = () => false) {
   cv = canvas; live = playing; inp.touch = matchMedia('(pointer:coarse)').matches;
-  addEventListener('keydown', e => { if (e.code === aimKey()) { if (playing() && G.mode === 'foot' && !helming()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) { keyboardAimCode=e.code; set('aim', true, 'keyboardAim'); } } return; } const a = helming() && e.code === 'KeyQ' ? 'cycleOrdnance' : G.mode === 'fly' && FLIGHT[e.code] || onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
-  addEventListener('keyup', e => { if (e.code === keyboardAimCode) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); } const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); if (FLIGHT[e.code]) set(FLIGHT[e.code], false); if (e.code === 'KeyQ') set('cycleOrdnance', false); });
+  addEventListener('keydown', e => { if (e.code === aimKey()) { if (playing() && G.mode === 'foot' && !helming()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) { keyboardAimCode=e.code; set('aim', true, 'keyboardAim'); } } return; } const a = helming() && e.code === 'KeyQ' ? 'cycleOrdnance' : G.mode === 'fly' && FLIGHT[e.code] || onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true, shiftSource(e.code)); } });
+  addEventListener('keyup', e => { if (e.code === keyboardAimCode) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); } const a = MAP[e.code]; if (a) set(a, false, shiftSource(e.code)); if (FOOT[e.code]) set(FOOT[e.code], false); if (FLIGHT[e.code]) set(FLIGHT[e.code], false); if (e.code === 'KeyQ') set('cycleOrdnance', false); });
   addEventListener('blur', releaseAll);
   document.addEventListener('pointerlockchange', () => {
     const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked;
@@ -91,11 +101,35 @@ export function initInput(canvas, playing, helming = () => false) {
     if (e.button === 2) { set('aim', false, 'm'); set('secondaryFire', false, 'm'); }
   });
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  // Only actual piloting consumes wheel; UI and ground scrolling retain their browser behavior.
+  cv.addEventListener('wheel',e=>{
+    const context=throttleContext(helming());
+    if(!context||!playing()||G.crossing||G.skip||G.player?.alive===false||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||!e.deltaY)return;
+    if(wheelContext!==context){clearWheel();wheelContext=context;}
+    const units=e.deltaMode===1?e.deltaY/3:e.deltaMode===2?e.deltaY:e.deltaY/100;
+    wheelDelta=clamp(wheelDelta+clamp(-units*.12,-.25,.25),-1,1);
+    inp.dev='keys';e.preventDefault();
+  },{passive:false});
   addEventListener('mousemove', e => { inp.cx = e.clientX / innerWidth * 2 - 1; inp.cy = e.clientY / innerHeight * 2 - 1; if (playing()) { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) inp.dev = 'keys'; inp.mx += clamp(e.movementX, -200, 200); inp.my += clamp(e.movementY, -200, 200); } });
-  if (inp.touch) initTouch();
+  if (inp.touch) initTouch(helming);
 }
-function initTouch() {
-  touchResets = [];
+function initTouch(helming) {
+  touchResets = [];bladeGesture=null;
+  // This pad owns one touch ID and a distinct input source. A swipe emits
+  // the existing fire edge without holding it; a stationary hold guards.
+  const bladePad=document.getElementById('tl-blade-gesture');
+  if(bladePad){
+    const gesture=bladeGesture=createBladeGesture({
+      enabled:()=>live()&&!helming()&&G.mode==='foot'&&G.player?.alive===true&&G.player.weapon===3&&bladeAvailable(G)&&!G.prologueActive,
+      strike:()=>{set('fire',true,'bladeGesture');set('fire',false,'bladeGesture');},
+      guard:on=>set('aim',on,'bladeGesture'),
+      state:phase=>bladePad.dataset.gesture=phase,
+    });
+    bladePad.addEventListener('touchstart',e=>{for(const t of e.changedTouches)gesture.start(t.identifier,t.clientX,t.clientY);e.preventDefault();},{passive:false});
+    bladePad.addEventListener('touchmove',e=>{for(const t of e.changedTouches)gesture.move(t.identifier,t.clientX,t.clientY);e.preventDefault();},{passive:false});
+    for(const type of ['touchend','touchcancel'])bladePad.addEventListener(type,e=>{for(const t of e.changedTouches)gesture.end(t.identifier);});
+    touchResets.push(()=>gesture.cancel());
+  }
   // Floating stick: the ring jumps to where the thumb lands, and the stick reads from there
   const st = document.getElementById('tl-stick'), ring = st?.firstElementChild; let id = null, ox = 0, oy = 0;
   if (st && ring) {
@@ -164,6 +198,8 @@ function releasePad() {
 }
 // Call once per frame before the game reads input
 export function pollInput(dt, flying, helming = false) {
+  bladeGesture?.step(dt);
+  if(wheelContext&&(!live()||G.crossing||G.skip||wheelContext!==throttleContext(helming)))clearWheel();
   if (G.mode !== 'foot' && src.aim?.keyboardAim) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); if (!down('aim')) edge.aim = false; }
   const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
   if (!g && inp.padOn) releasePad();
