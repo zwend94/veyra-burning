@@ -30,7 +30,7 @@ export function cleanCorpseLoot(input){
   if(Object.keys(out).length>=MAX_CORPSE_RECORDS)break;
   if(!validCorpseKey(key)||!plain(row)||!id(row.zone)||!id(row.type)||!Array.isArray(row.pos)||row.pos.length!==3||!row.pos.every(x=>finite(x,1000000))||!finite(row.yaw,1000))continue;
   // Empty drops is a durable tombstone: never reroll the same authored death.
-  out[key]={zone:row.zone,type:row.type,name:smallText(row.name,100),pos:row.pos.slice(),yaw:row.yaw,drops:cleanCorpseDrops(row.drops)};
+  out[key]={zone:row.zone,type:row.type,name:smallText(row.name,100),pos:row.pos.slice(),yaw:row.yaw,grounded:row.grounded!==false,...(row.unreachable===true?{unreachable:true}:{}),drops:cleanCorpseDrops(row.drops)};
  }
  return out;
 }
