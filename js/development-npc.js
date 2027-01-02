@@ -39,7 +39,7 @@ export function placeDevelopmentNpc(place,definition) {
  const me=G.api?.playerPos?.();
  if(!place||!Array.isArray(place.people)||!Array.isArray(place.nodes)||place.cap||place.alive===false||place.hidden||
    place.id!==request.location||place.zone!==G.zone||active!==place||!G.places.includes(place)||
-   G.mode!=='foot'||G.player?.alive!==true||G.crossing||G.frozen||G.heat>0||!me||
+   G.mode!=='foot'||G.player?.alive!==true||G.crossing||G.frozen||G.prologueActive||G.heat>0||!me||
    G.api?.placeAt?.(me)!==place||G.api?.placeAt?.(V3(p.x,p.y+1,p.z))!==place||
    Math.abs(me.y-(p.y+1.1))>2.5||Math.hypot(me.x-p.x,me.z-p.z)>25||Math.hypot(me.x-p.x,me.z-p.z)<1.25)
    throw new Error('Development station requires a current safe local ground scene and footprint');

@@ -460,8 +460,8 @@ export function interaction() {
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
   const liftEntrance = G.handles.some(h => h.noBoard && h.zone === G.zone && Math.abs(h.pos.y - P.body.p.y) <= 3.2 && Math.hypot(h.pos.x - p.x, h.pos.z - p.z) <= h.r);
   if (!liftEntrance) for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
-  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
-    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;if(q.crewTalk){document.exitPointerLock?.();q.crewTalk();}else G.api.talkCrowd(q);}};
+  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in && !q.developmentStation) {
+    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{if(q.developmentStation)return;q.talk=6;if(q.crewTalk){document.exitPointerLock?.();q.crewTalk();}else G.api.talkCrowd(q);}};
     consider(q,witness?3:2.1,witness?-3:.8,o);
     // Only candidates actually winning selection need a retained identity.
     if(best===o)Object.assign(o,{crowdRecipient:q,crowdPlace:pl,crowdName:q.name,crowdWitness:witness});
@@ -487,7 +487,7 @@ export function displayedInteraction(shown,fresh){
  const pl=G.crowdPlace?.(),witness=G.witness?.q===q;
  if(!P.alive||G.mode!=='foot'||pl!==shown.crowdPlace||pl?.zone!==G.zone||
     !pl.people.includes(q)||q.place!==pl.id||q.name!==shown.crowdName||
-    q.down||q.in||witness!==shown.crowdWitness||
+    q.down||q.in||q.developmentStation||witness!==shown.crowdWitness||
     Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>(witness?3:2.1)||Math.abs(q.y-P.body.p.y)>3.2)return null;
  return shown;
 }

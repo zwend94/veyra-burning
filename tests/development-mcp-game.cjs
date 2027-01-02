@@ -38,6 +38,7 @@ const phone=process.argv[2]==='phone';
    const deny=(f,re)=>{let e;try{f()}catch(x){e=x}assert(e&&re.test(String(e)),String(e)+' expected '+re);};
    const alter=(f)=>{const d=structuredClone(definition);f(d);return d;};
    const before=p.people.length,startState=save(),baseCount=render();
+   for(const key of ['prologueActive','frozen']){const old=G[key];G[key]=true;deny(()=>adapter.placeDevelopmentNpc(p,definition),/current safe local ground scene/);G[key]=old;}
    deny(()=>adapter.placeDevelopmentNpc({...p},definition),/current safe local ground scene/);
    deny(()=>adapter.placeDevelopmentNpc(p,alter(d=>{d.request.id='odessa'})),/id conflicts/);
    deny(()=>adapter.placeDevelopmentNpc(p,alter(d=>{d.request.placement.y+=1;d.integration.station.y+=1})),/floor/);
@@ -60,13 +61,37 @@ const phone=process.argv[2]==='phone';
    return {before,baseCount,afterCount,removedCount,id:a.id,stationary:a.person.stationary,preview:preview.name};
   },definition);
   console.log(JSON.stringify(state));await shot('added');
+  const near=await page.evaluate(async()=>{
+   const {G,P}=VB,person=window.devTest.handle.person,pl=window.devTest.place;
+   const player=await import('/js/player.js'),world=await import('/js/world.js');
+   // Move the test-local body to an ordinary interaction radius, without
+   // executing the station handler or modifying its identity/flags.
+   let spot=false;
+   for(let k=0;k<12;k++){const x=person.x+Math.sin(k*Math.PI/6)*1.55,z=person.z+Math.cos(k*Math.PI/6)*1.55,y=world.groundAt(x,person.y,z,.05);
+    if(!Number.isFinite(y)||Math.abs(y-person.y)>.16||world.solid(x,y+1,z,.34,.9).length||G.api.placeAt(new P.pos.constructor(x,y+1,z))!==pl)continue;
+    player.placePlayer(x,y,z,k*Math.PI/6);if(!player.interaction()){spot=true;break;}
+   }
+   if(!spot)throw Error('No unobstructed ordinary approach without unrelated prompt');
+   const ordinary=player.interaction(),stale=player.displayedInteraction({crowdRecipient:person,crowdPlace:pl,crowdName:person.name,crowdWitness:false,t:'Talk to '+person.name,f:()=>{throw Error('stale dev callback executed')}},ordinary);
+   const before=JSON.stringify({flags:G.flags,credits:G.credits,story:G.story,open:VB.ui.isOpen()});G.api.talkCrowd(person);const after=JSON.stringify({flags:G.flags,credits:G.credits,story:G.story,open:VB.ui.isOpen()});if(before!==after)throw Error('direct dev recipient mutated game state');
+   return {distance:Math.hypot(P.pos.x-person.x,P.pos.z-person.z),ordinary:ordinary?.t??null,stale:stale??null,flags:JSON.stringify(G.flags),credits:G.credits,story:G.story};
+  });
+  assert.ok(near.distance<2.1);assert.equal(near.ordinary,null);assert.equal(near.stale,null);
+  await page.sim(.15);assert.doesNotMatch(await page.locator('.prompt').innerText(),/Talk to Nera/);
+  if(phone){const use=page.locator('#touch [data-act="act"]');if(await use.isVisible())await use.tap();}else await page.keyboard.press('KeyE');
+  await page.sim(.2);const ordinaryAfter=await page.evaluate(()=>({flags:JSON.stringify(VB.G.flags),credits:VB.G.credits,story:VB.G.story,open:VB.ui.isOpen()}));
+  assert.deepEqual(ordinaryAfter,{flags:near.flags,credits:near.credits,story:near.story,open:false},'ordinary action cannot touch visual-only station or create campaign state');
   await page.evaluate(async()=>{await VB.spawnAt('glass','city');});await page.settleScene();
   const stale=await page.evaluate(async()=>{const c=await import('/js/crowd.js'),a=await import('/js/development-npc.js'),t=window.devTest;c.updateCrowd(VB.P.pos,0);VB.draw();let rejected=false;try{a.placeDevelopmentNpc(t.place,t.definition)}catch{rejected=true}return {active:t.handle.active,removed:!t.place.people.includes(t.handle.person),current:c.active?.id,own:t.place.id,rejected};});
   assert.equal(stale.active,false);assert.equal(stale.removed,true);assert.notEqual(stale.current,stale.own);assert.equal(stale.rejected,true);
   await page.evaluate(async()=>{await VB.spawnAt('halden','city');});await page.settleScene();
   const next=await findPosition();
   const reentry=await page.evaluate(async next=>{const a=await import('/js/development-npc.js'),c=await import('/js/crowd.js'),t=window.devTest,d=structuredClone(t.definition),{place,...coords}=next;d.request.location=place;d.request.placement=coords;Object.assign(d.integration.station,coords);const previous=t.place.people.includes(t.handle.person),fresh=a.placeDevelopmentNpc(c.active,d);c.updateCrowd(VB.P.pos,0);VB.draw();const id=fresh.id,removed=fresh.remove();c.updateCrowd(VB.P.pos,0);VB.draw();return {previous,id,removed,active:fresh.active};},next);
-  assert.deepEqual(reentry,{previous:false,id:'dev-npc:test-guard',removed:true,active:false});await shot('removed');assert.deepEqual(page.errs,[]);
-  console.log('PASS local station stable id, floor/collision guards, preview isolation, visible count removal, no interaction/save, scene departure and reentry / '+(phone?'phone':'desktop'));
+  assert.deepEqual(reentry,{previous:false,id:'dev-npc:test-guard',removed:true,active:false});await shot('removed');
+  const normal=await page.evaluate(async()=>{const c=await import('/js/crowd.js'),player=await import('/js/player.js'),world=await import('/js/world.js'),{G,P}=VB,pl=c.active;
+   for(const person of pl.people.filter(a=>!a.down&&!a.in&&!a.developmentStation))for(let k=0;k<8;k++){const yaw=k*Math.PI/4,x=person.x+Math.sin(yaw)*1.55,z=person.z+Math.cos(yaw)*1.55,y=world.groundAt(x,person.y,z,.05);if(!Number.isFinite(y)||Math.abs(y-person.y)>.25||world.solid(x,y+1,z,.34,.9).length||G.api.placeAt(new P.pos.constructor(x,y+1,z))!==pl)continue;player.placePlayer(x,y,z,yaw);const selected=player.interaction();if(selected?.crowdRecipient===person&&player.displayedInteraction(selected,null)===selected)return {name:person.name,prompt:selected.t};}throw Error('No reachable ordinary crowd recipient');});
+  assert.match(normal.prompt,/Talk to/);await page.sim(.04);if(phone)await page.tap('#touch [data-act="act"]');else await page.keyboard.press('KeyE');await page.sim(.2);await page.locator('.talk').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>VB.ui.isOpen()),true,'normal ordinary crowd dialogue still opens');
+  assert.deepEqual(page.errs,[]);
+  console.log('PASS local station stable id, floor/collision guards, preview isolation, visible count removal, ordinary/stale/direct interaction denied, normal dialogue preserved, no save mutation, scene departure and reentry / '+(phone?'phone':'desktop'));
  }finally{await browser.close();await client.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
