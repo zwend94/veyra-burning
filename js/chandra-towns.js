@@ -123,13 +123,28 @@ export function createChandraTowns(root) {
       talk('Open seminar', 'Civic College', (i === correct ? 'The room nods, and somebody writes it down. ' : 'A student disagrees with you, politely and at length. ') + why);
     }) })));
   });
-  // Notice boards report the ward's settled business. They read, and never write.
-  const notices = town => () => {
+  const noticeStops = {
+    votive: [['Track the Common Table', 'table'], ['Track Votive Post', 'post']],
+    orchard: [['Track the Orchard Press', 'press'], ['Track the Seed Library', 'seeds'], ['Track the study rooms', 'students']],
+  };
+  let noticeVisit = 0;
+  // The board gives directions to existing services. Work starts at the counter.
+  const notices = town => from => {
+    const visit = ++noticeVisit;
     const f = G.flags.chandra || {};
     const record = f.step === 9 ? (f.reform === 'review' ? 'ADOPTED: an independent review. Its first report is posted here when filed.' : 'ADOPTED: emergency authority with a published end date.') : 'BEFORE THE ASSEMBLY: a public commission on a duplicated receipt. Any resident may object.';
+    const directions = noticeStops[town].map(([t, id]) => ({
+      t, f: () => {
+        if (visit !== noticeVisit || G.crossing || !standing(from)) return;
+        const at = id === 'students' ? doorstep(id) : counterFront(id);
+        const label = building(id).name;
+        G.waypoint = { zone: ZONE, pos: ground(at), label, precision: 3 };
+        ui.toast('Waypoint: ' + label, 'info');
+      },
+    }));
     talk('Notice board', town === 'votive' ? 'Votive' : 'Orchard Rise', town === 'votive'
       ? [record, 'THE COMMON TABLE: supper for any resident, by the south walk.', 'VOTIVE POST: parcel rounds offered at the counter.', 'FOUND: one left glove, bronze button. Ask at Ruled Margin. Do not ask the auditor.'].join('\n\n')
-      : [record, 'ORCHARD PRESS: hands wanted for the raised beds.', 'SEED LIBRARY: return more than you borrow.', 'STUDY ROOMS TO LET: ask at the door.'].join('\n\n'));
+      : [record, 'ORCHARD PRESS: hands wanted for the raised beds.', 'SEED LIBRARY: return more than you borrow.', 'STUDY ROOMS TO LET: ask at the door.'].join('\n\n'), directions);
   };
   for (const [town, at] of Object.entries(NOTICES)) handle([at[0], at[1] + 1.3], 'Read the notice board', notices(town));
 

@@ -51,6 +51,21 @@ require('./lib.cjs').run(async p => {
   }
   await p.evaluate(async () => { await VB.spawnAt('chandra-votive', 'chandra'); VB.G.credits = 500; for (let i = 0; i < 40; i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 25)); } });
   const D = await p.evaluate(async () => { const D = await import('/js/chandra-towns-data.js'); return { door: D.doorstep('bakery'), counter: D.counterFront('bakery'), post: D.doorstep('post'), postCounter: D.counterFront('post') }; });
+  const notice = await p.evaluate(async () => (await import('/js/chandra-towns-scene.js')).NOTICES.votive);
+  const noticeFront = [notice[0], notice[1] + 1.3];
+  await settle([notice[0], notice[1] + 5]);
+  p.ok(await go(noticeFront, 1.6), 'walked to the public notice board');
+  await p.evaluate(([x, z]) => { B.face(x, VB.P.pos.y + 1, z, 1); B.sim(.1); }, noticeFront);
+  const beforeNotice = await p.evaluate(() => ({ credits: VB.G.credits, towns: VB.G.flags.chandraTowns }));
+  await act();
+  await pick('Track Votive Post', /parcel rounds offered at the counter/);
+  const waypoint = await p.evaluate(() => {
+    const q = VB.G.waypoint;
+    return q && { zone: q.zone, at: [q.pos.x, q.pos.z], label: q.label, precision: q.precision };
+  });
+  assert.deepEqual(waypoint, { zone: 'chandra', at: D.postCounter, label: 'Votive Post', precision: 3 });
+  assert.deepEqual(await p.evaluate(() => ({ credits: VB.G.credits, towns: VB.G.flags.chandraTowns })), beforeNotice);
+  await shut();
   await settle([D.door[0], D.door[1] - 5]);
   p.ok(await go(D.door) && await go(D.counter), 'walked from the south walk through the Tallyhouse door to the counter');
   await p.shot(tag + '-bakery');
