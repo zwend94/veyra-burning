@@ -5,7 +5,8 @@
 // save. A later run imports that unchanged file via Settings and Continue;
 // never edit a checkpoint to make it pass.
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),seconds=+process.argv[2]||900;
-const stop=+(process.env.VB_ACT1_STOP||8),resume=process.env.VB_ACT1_RESUME,shots=path.join(__dirname,'shots');
+const stop=+(process.env.VB_ACT1_STOP||8),resume=process.env.VB_ACT1_RESUME,shots=path.join(__dirname,'shots'),liberationWitness=process.env.VB_LIBERATION_WITNESS;
+if(liberationWitness&&(!resume||stop!==2))throw Error('Liberation witness requires authentic story1 continue to story2');
 if(!Number.isInteger(stop)||stop<1||stop>8)throw Error('invalid Act I stop');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 require('./lib.cjs').run(async p=>{
@@ -26,6 +27,14 @@ require('./lib.cjs').run(async p=>{
   console.log(resume?'CONTINUED ACT I':'FRESH ACT I',JSON.stringify(initial));
   p.ok(initial.story===expected&&initial.route===1&&initial.mode==='foot'&&(!incoming||(initial.credits===incoming.credits&&Object.entries(incoming.flags.act1).every(([k,v])=>initial.flags[k]===v))),resume?'authentic checkpoint imports and Continues with the original earned progress':'new-game revised route starts on Halden');
   if(initial.story!==expected||initial.route!==1)throw Error('not the requested revised route');
+  const witnessState=()=>p.evaluate(async()=>{const {rpgState}=await import('/js/rpg.js'),{journalState}=await import('/js/journal.js'),{G}=VB;return {story:G.story,credits:G.credits,access:G.worldAccess.mode,preference:G.startingCredits,grant:G.flags.startingCreditsGrant,paid:rpgState().stats['cr.starting-credits']||0,chapters:journalState().stats.chapters||0,earned:journalState().stats.earned||0,joined:G.joined,first:G.flags.convergence?.first,objective:VB.missions.objective()?.text,zone:G.zone,mode:G.mode};});
+  let earnedOpening=null;
+  if(liberationWitness){
+    earnedOpening=JSON.parse(fs.readFileSync(liberationWitness,'utf8'));
+    const actual=await witnessState();
+    require('node:assert/strict').deepEqual(actual,earnedOpening,'official exported story1 restores exact natural witness');
+    p.ok(actual.story===1&&actual.credits>=10000400&&actual.access==='open-world'&&actual.preference===10000000&&actual.paid===10000000&&actual.grant?.amount===10000000&&actual.first!==true&&/Brannik/.test(actual.objective),'naturally earned tutorial, one-time grant and ordinary Veyra guidance persisted through official save import');
+  }
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
   p.on('console',m=>{if(m.text().startsWith('ACT I LIVE'))console.log(m.text());});
   const r=await p.evaluate(async ({seconds,stop})=>{
@@ -45,6 +54,12 @@ require('./lib.cjs').run(async p=>{
   fs.mkdirSync(shots,{recursive:true});fs.writeFileSync(path.join(shots,'act1-full-'+expected+'-'+stop+'.json'),JSON.stringify(r));
   const f=r.final.flags||{},requiredByChapter=[['awake','firstPush'],['bladeCut','bladeGuard','commonFrame','bladeTone'],['mentor'],['hunter'],['sanctuaryPush','sanctuaryPull','sanctuary'],['evidence'],['apprentice'],['malek','malekEncounter','aftermath']],required=requiredByChapter.slice(0,stop).flat();
   p.ok(r.done&&r.final.story===stop&&(stop!==8||r.final.won)&&(stop<2||r.final.blade&&r.final.hushQ>=1)&&required.every(k=>!!f[k]),'ordinary input completes requested Act I chapters through '+stop+' with every applicable original/new history');
+  let completedOpening=null;
+  if(liberationWitness){
+    completedOpening=await witnessState();
+    console.log('NATURAL LIBERATION OPERATIONS',JSON.stringify(completedOpening));
+    p.ok(r.done&&completedOpening.story===2&&completedOpening.joined===true&&completedOpening.access==='open-world'&&completedOpening.first!==true&&completedOpening.grant?.amount===10000000&&completedOpening.paid===10000000&&completedOpening.chapters===earnedOpening.chapters+1&&completedOpening.earned>=earnedOpening.earned+300&&/orbit/i.test(completedOpening.objective),'authentic continuation completes the full resistance opening chapter, preserves one-time grant and records actual chapter plus any calling rewards');
+  }
   await p.shot('act1-full-'+expected+'-'+stop);
   // Preserve actual generated save evidence even at a failed time boundary.
   // Failure remains failure; this file is only for legitimate Continue.
@@ -53,5 +68,6 @@ require('./lib.cjs').run(async p=>{
   fs.writeFileSync(path.join(shots,'act1-continuation.json'),exported);console.log('EXPORTED ACT I CHECKPOINT',JSON.stringify({sha256:hash(exported),story:ex.story,step:ex.step,credits:ex.credits}));
   if(!r.done)return;
   await p.reload();await boot();await button('Continue');const saved=await p.evaluate(()=>({story:VB.G.story,flags:VB.G.flags.act1,won:VB.G.flags.won,credits:VB.G.credits}));
+  if(liberationWitness)require('node:assert/strict').deepEqual(await witnessState(),completedOpening,'actual Continue restores exact post-contact funding and objectives without duplicate award');
   p.ok(saved.story===stop&&saved.won===r.final.won&&saved.credits===r.final.credits&&required.every(k=>saved.flags[k]===f[k]),'actual Continue restores the revised history and one-time payout for this segment');
-}).catch(e=>{console.log(e);process.exit(1);});
+},liberationWitness?{w:1280,h:800,init:[()=>{if(!localStorage.getItem('veyra-burning-set'))localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));}]}:undefined).catch(e=>{console.log(e);process.exit(1);});

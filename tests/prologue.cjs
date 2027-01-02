@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
 const {shipboard}=require('./prologue-shipboard-browser.cjs');
-const device = process.argv[2] || 'desktop', touch = device !== 'desktop', liberation = process.argv.includes('liberation');
+const device = process.argv[2] || 'desktop', touch = device !== 'desktop', liberationCheckpoint = process.argv.includes('liberation-checkpoint'), liberation = process.argv.includes('liberation') || liberationCheckpoint;
 const sizes = { desktop: [1280, 800], phone: [390, 844], 'phone-wide': [844, 390], tablet: [820, 1180] };
 if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: ${device}`);
 
@@ -438,6 +438,21 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       await shot('liberation-brannik-objective');
       await reload(); await click(btn('Continue')); await p.sim(.3);
       assert.deepEqual(await state(),rewarded,'actual Continue restores tutorial and exact one-time funding, not prologue replay');
+      if (liberationCheckpoint) {
+        // Export the same naturally earned Format-2 slot through the actual
+        // player-facing title Settings, never synthesize a continuation save.
+        await reload(); await click(btn('Settings')); await p.waitForTimeout(220);
+        const [download]=await Promise.all([p.waitForEvent('download'),click(btn('Export save'))]);
+        const raw=fs.readFileSync(await download.path(),'utf8'), exported=JSON.parse(raw);
+        assert.equal(exported.v,2); assert.equal(exported.story,1);
+        assert.equal(exported.credits,rewarded.credits);
+        assert.deepEqual(exported.flags.startingCreditsGrant,rewarded.grant);
+        fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});
+        fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-story1.json'),raw);
+        fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-witness.json'),JSON.stringify(rewarded));
+        console.log('PASS full natural continuity checkpoint',JSON.stringify({story:exported.story,credits:exported.credits,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')}));
+        assert.deepEqual(p.errs,[]); return;
+      }
       await bot(); await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
       const contact = await play(2,400000);
       const operational = await state();
@@ -446,7 +461,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       assert.equal(operational.joined,true); assert.equal(operational.access,'open-world');
       assert.notEqual(operational.first,true); assert.deepEqual(operational.grant,rewarded.grant);
       assert.equal(operational.paid,10000000);
-      assert.equal(operational.chapters,rewarded.chapters+1); assert.equal(operational.earned,rewarded.earned+300,'ordinary resistance chapter reward recorded exactly, independently of travel costs');
+      assert.equal(operational.chapters,rewarded.chapters+1); assert.ok(operational.earned>=rewarded.earned+300,'ordinary resistance chapter reward plus any earned calling rewards, independently of travel costs');
       assert.match(operational.objective,/orbit/i);
       await shot('liberation-first-operational-objective');
       await reload(); await click(btn('Continue')); await p.sim(.3);

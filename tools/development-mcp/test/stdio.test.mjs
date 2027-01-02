@@ -10,7 +10,7 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/index.js')]}));
  try {
   const listed=await client.listTools();
-  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup'].sort());
+  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup','asset_quality_contract'].sort());
   const call=(name,args={})=>client.callTool({name,arguments:args});
   const capability=await call('veyra_platform_capabilities');assert.equal(capability.structuredContent.data.maximumPermission,0);assert.equal(capability.structuredContent.data.writes,false);
   const project=await call('inspect_project'); assert.equal(project.structuredContent.ok,true);
@@ -55,6 +55,27 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   assert.equal((await call('asset_placement_lookup',{assetId:'absent-mcp-asset'})).isError,true);
   assert.equal((await call('asset_placement_lookup',{assetId:'../js/catalog.js'})).isError,true);
   assert.equal((await call('asset_placement_lookup',{assetId:'ruin'})).isError,true);
+  const quality=await call('asset_quality_contract',{assetId:'table-set'});
+  assert.equal(quality.structuredContent.ok,true);
+  const q=quality.structuredContent.data,{ASSET_QUALITY,qualityAssetId,compatibleQualityAsset}=await import('../../../js/asset-quality.js');
+  assert.equal(q.canonicalId,'table-set');assert.equal(q.nearRangeM,ASSET_QUALITY['table-set'].range);assert.equal(q.actualRenderVerified,false);
+  const baseAsset=registered.find(a=>a.id==='table-set');
+  assert.deepEqual(q.rows.map(r=>r.tier),['low','medium','high','ultra']);
+  for(const [i,row] of q.rows.entries()){
+   const declared=registered.find(a=>a.id===row.declaredId);assert.ok(declared);
+   assert.equal(row.declared.uri,declared.path);assert.equal(row.declared.bytes,declared.bytes);
+   assert.equal(row.declared.triangles,declared.triangles);assert.deepEqual(row.declared.dimensionsM,declared.dimensionsM);
+   assert.equal(row.compatibleWithCanonical,i===0||compatibleQualityAsset(baseAsset,declared));
+   assert.equal(row.unconstrainedNearResolverId,qualityAssetId('table-set',i,0));
+  }
+  assert.equal((await call('asset_quality_contract',{assetId:'table-set-high'})).structuredContent.data.canonicalId,'table-set');
+  const fallback=(await call('asset_quality_contract',{assetId:'metro-corner-storefront'})).structuredContent.data.rows[3];
+  assert.equal(fallback.declaredId,null);assert.equal(fallback.declaration,'undeclared');assert.equal(fallback.nearFallback,true);
+  assert.equal(fallback.unconstrainedNearResolverId,'metro-corner-storefront-high');
+  const unchanged=(await call('asset_quality_contract',{assetId:'ruin-wall'})).structuredContent.data;
+  assert.equal(unchanged.mapped,false);assert.equal(unchanged.rows[3].unconstrainedNearResolverId,'ruin-wall');
+  assert.equal(unchanged.rows[3].declared,null);assert.equal(unchanged.rows[3].compatibleWithCanonical,null);
+  for(const assetId of ['missing-quality-id','table','../js/catalog.js']) assert.equal((await call('asset_quality_contract',{assetId})).isError,true);
   const proposal={id:'mcp_candidate_not_registered',name:'MCP proposal',slot:'primary',weapon:{family:'pulse',tier:1,variant:'balanced'}};
   const checkedWeapon=await call('validate_ground_weapon_metadata',proposal);
   if(!gear.structuredContent.data.weaponContract){
