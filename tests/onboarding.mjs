@@ -300,4 +300,60 @@ api.dockedAt=beforeDock;
   ok(G.credits===expected&&G.flags[k]?.amount===awarded,'Continue and changed preference do not repay '+awarded);
  }
 }
+// Dead Weight uses the same checkpoint restart for a defeat and the pause
+// action. This exercises the actual checkpoint, clamp combat and disposal.
+{
+  const { openingFlightRetry } = await import('../js/deadweight.js');
+  const oldOnFoot = api.onFoot, oldSave = api.save, oldPlayer = G.player, oldCraft = G.veh, oldCamera = G.cam;
+  let writes = 0;
+  try {
+    reset();
+    const craft = { owned: true, type: 'kestrel', pos: V3(400, 600, 2030), hull: 42 };
+    const player = { alive: true, pos: craft.pos };
+    Object.assign(G, { mode: 'fly', player, veh: craft, cam: { position: craft.pos }, credits: 612, cargo: { scrap: 3 }, flags: { dw: 1 } });
+    api.onFoot = () => false;
+    api.save = () => writes++;
+    missions.start(2, { step: 2 });
+    missions.update(.1);
+    const hull = G.hulk, clamp = G.ents.find(e => e.type === 'clamp');
+    const originalHull = hull.group.userData.lit.geometry;
+    let retired = 0, ownedGeometries = 0, retiredShared = false;
+    for (const mesh of [hull.clamps[0].mesh, clamp.group]) mesh.traverse(node => {
+      if (!node.geometry) return;
+      ownedGeometries++;
+      node.geometry.addEventListener('dispose', () => retired++);
+    });
+    originalHull.addEventListener('dispose', () => { retiredShared = true; });
+    const snapshot = () => JSON.stringify({ flags: G.flags, credits: G.credits, cargo: G.cargo, rpg: R.rpgSave() });
+    const before = snapshot();
+    clamp.hit(999, player);
+    G.target = clamp;
+    ok(!clamp.alive && hull.clamps[0].off && snapshot() === before, 'real clamp breaks without a permanent kill payout');
+    const guard = openingFlightRetry();
+    ok(!!guard && guard(), 'resumable clamp checkpoint offers its own restart');
+    G.crossing = true;
+    ok(!guard(), 'transition invalidates an offered restart');
+    G.crossing = false;
+    craft.pos.set(400, 575, 1850);
+    ok(!guard(), 'retry cannot spawn the scripted freighter inside the craft');
+    craft.pos.set(400, 600, 2030);
+    missions.onDeath(); // both paths use the mission runner’s original restart
+    ok(!guard() && G.hulk !== hull && !hull.group.parent && ownedGeometries > 0 && retired === ownedGeometries && !retiredShared && !G.target,
+      'retry retires only its own hull attachments and invalidates previous callbacks');
+    ok(writes === 0 && G.veh === craft && craft.hull === 42 && snapshot() === before,
+      'retry keeps current craft, damage, credits, cargo, skills and original Format-2 progress');
+    missions.update(.1);
+    ok(missions.step() === 2 && G.flags.dw === 1 && G.ents.filter(e => e.type === 'clamp' && e.alive).length === 3,
+      'retry remounts exactly three clamps in the same checkpoint');
+    G.flags.dw = 2;
+    missions.start(2, { step: 2 });
+    ok(!openingFlightRetry(), 'ordinary paid patrol combat cannot be restarted from Pause');
+    missions.start(3, { step: 3 });
+    ok(!openingFlightRetry(), 'later Canopy delivery does not expose the flight checkpoint');
+  } finally {
+    Object.assign(G, { player: oldPlayer, veh: oldCraft, cam: oldCamera, crossing: false });
+    api.onFoot = oldOnFoot;
+    api.save = oldSave;
+  }
+}
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
