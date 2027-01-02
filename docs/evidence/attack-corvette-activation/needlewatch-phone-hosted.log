@@ -1,0 +1,7 @@
+Exact hosted job 164370743097, run 53081087292, success. Software rendered, staged prerequisites; no hardware claim. Actual touch menus/throttle/fire with keyboard walk helper.
+2027-01-01T03:17:35.2891153Z commit cf6fc4034c04117e893c60841b2168e6abd5dd3a, tree 6cf8ca5f321c73ce0254b10dd0c4c10aa2f1be96
+2027-01-01T03:17:58.3466419Z hangar {"draws":56,"ktris":437,"geometries":37,"textures":15,"heapMiB":189.8}
+2027-01-01T03:18:18.0039433Z helm combat {"draws":83,"ktris":478,"geometries":73,"textures":16,"heapMiB":189.8}
+2027-01-01T03:18:28.3680745Z Continue {"draws":69,"ktris":435,"geometries":114,"textures":29,"heapMiB":189.8}
+2027-01-01T03:18:29.0685594Z PASS attack corvette actual UI {"hull":"veyra-attack-corvette-a","profile":{"hull":"veyra-attack-corvette-a","rank":1,"length":240.29000091552734,"mods":["engines"],"fighters":1,"toughness":0.92,"shield":0.9,"recharge":1,"reach":1,"heavy":1,"flak":1.25,"speed":1.38,"turn":1.4749999999999999,"aim":0.91,"jam":1,"mends":false,"boarders":3},"max":132.48,"role":"Rapid interception and offensive picket","crew":{"name":"Mara Tov","point":[-6784.099999999999,1800,-6338.75],"at":[-6784.099999999999,1800,-6340.75],"count":6},"restored":{"credits":102000,"stores":98,"mods":["engines"],"owned":["veyra-attack-corvette-a","veyra-attack-corvette-b"],"locker":[{"id":"medkit","n":1}],"active":"veyra-attack-corvette-a","crew":6},"touch":true}
+2027-01-01T03:18:29.0810135Z ok    no page errors

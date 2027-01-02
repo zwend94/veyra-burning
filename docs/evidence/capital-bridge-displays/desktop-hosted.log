@@ -1,0 +1,12 @@
+Selected exact hosted job 164397041368, run 53089354075. Software-rendered ordinary combat and native assertions only.
+2027-01-01T04:37:13.8175857Z commit 6e9faea9f42f9219aed22a1d0a2d158e8c8fdf77, tree e8df2775ed57d1d728ebcd8de69cf852474290b7
+2027-01-01T04:37:14.5224549Z capital displays: helm, shields, systems, guns, squadron and contacts are live on every hull
+2027-01-01T04:37:14.5385855Z actual hull local display frame, alternate view rejection and parent isolation verified
+2027-01-01T04:37:14.7420550Z live displays: pages follow the game, glass keeps to one draw
+2027-01-01T04:37:15.8315980Z PASS capital interior: fifteen hulls dressed room by room, props clear of the walking routes, 111 leases returned
+2027-01-01T04:37:16.6936116Z PASS all eighteen physical captain helms: live approach, furniture/viewport alignment, tier scale, bounded scene geometry and disposal
+2027-01-01T04:37:17.5483266Z CI path plan checks passed; configured prefixes resolve to real jobs
+2027-01-01T04:37:28.3469820Z {"mode":"bridge","screens":{"atlas":1,"deck":["deck:horizon:56","deck:horizon:57","deck:horizon:58"],"pages":["helm","systems","wings"],"onShip":true}}
+2027-01-01T04:37:31.9952646Z {"mode":"outside","screens":{"atlas":0,"deck":[],"pages":[],"onShip":false}}
+2027-01-01T04:37:33.9302088Z {"mode":"overhead","screens":{"atlas":0,"deck":[],"pages":[],"onShip":false}}
+2027-01-01T04:37:35.7196891Z PASS desktop mouse/keys: bridge/outside/overhead targeting, lock, live projectiles, store use, fighter orders and Fleet menu, state preserved on camera changes

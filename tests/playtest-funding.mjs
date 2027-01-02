@@ -1,0 +1,50 @@
+// The fleet seed and ordinary campaign use different slot, backup and last keys.
+import assert from 'node:assert/strict';
+import { imp } from './node-dom.mjs';
+const { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } = await imp('playtest-funding.js');
+const { createSaves, SLOT, LAST } = await imp('saves.js');
+const { VEH } = await imp('ships.js');
+const { buyCapital } = await imp('capital-state.js');
+const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v) };
+const open = enabled => createSaves({ ls: playtestStorage(storage, enabled), ships: VEH, accept: s => acceptsPlaytestSave(s, enabled) });
+
+assert.equal(fleetPlaytest('?playtest=fleet'), true);
+for (const query of ['', '?playtest', '?playtest=1', '?playtest=Fleet']) assert.equal(fleetPlaytest(query), false);
+
+const ordinary = open(false), test = open(true);
+const normal = { v: 2, story: 0, credits: 0, last: 'halden', lastZone: 'city', flags: {}, owned: ['kestrel'], ship: 'kestrel' };
+assert.ok(ordinary.write(1, normal));
+assert.equal(test.read(1), null);
+normal.credits = 4200;
+normal.flags.playtestFunding = true;
+assert.ok(ordinary.write(1, normal));
+ordinary.setLast(3);
+assert.equal(test.last(), 1);
+const seed = fleetPlaytestStart();
+assert.equal(seed.credits, 10000000);
+assert.equal(seed.last, 'cinder');
+assert.deepEqual(seed.owned, ['kestrel']);
+assert.equal(ordinary.parse(JSON.stringify(seed)), null);
+assert.equal(test.parse(JSON.stringify(normal)), null);
+assert.equal(ordinary.write(2, seed), false);
+assert.equal(test.write(2, normal), false);
+
+assert.ok(test.write(1, seed));
+test.setLast(1);
+test.keep(1);
+const yard = { id: 'cinder', zone: 'space' };
+for (const ship of ['sentinel', 'resolute', 'horizon', 'ark']) assert.ok(buyCapital(seed, ship, yard).ok, ship);
+assert.ok(seed.credits < 10000000);
+assert.ok(test.write(1, seed));
+const continueTest = open(true);
+assert.equal(continueTest.read(1).credits, seed.credits);
+assert.equal(continueTest.read(1).flags.capitalFleet.active, 'ark');
+assert.ok(continueTest.keep(1) === undefined);
+assert.ok(continueTest.restore(1));
+assert.equal(continueTest.read(1).credits, seed.credits);
+assert.equal(open(false).read(1).credits, 4200);
+assert.equal(open(false).read(1).flags.playtestFunding, true);
+assert.equal(open(false).last(), 3);
+assert.equal(JSON.parse(data.get(SLOT + 1)).credits, 4200);
+assert.equal(data.get(LAST), '3');
+console.log('PASS isolated 10,000,000-credit fleet start, normal campaign balance, cross-bank import, equipped fleet spending, Continue and backups');

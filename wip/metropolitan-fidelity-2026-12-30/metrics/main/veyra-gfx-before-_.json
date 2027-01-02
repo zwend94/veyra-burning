@@ -1,0 +1,26 @@
+{
+ "arrivals": {
+  "draws": 241,
+  "ktris": 1101,
+  "geometries": 180,
+  "textures": 38
+ },
+ "arrivals-inside": {
+  "draws": 187,
+  "ktris": 1122,
+  "geometries": 179,
+  "textures": 38
+ },
+ "gate-square": {
+  "draws": 207,
+  "ktris": 1136,
+  "geometries": 195,
+  "textures": 41
+ },
+ "port-low": {
+  "draws": 235,
+  "ktris": 1094,
+  "geometries": 193,
+  "textures": 43
+ }
+}

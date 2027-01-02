@@ -1,0 +1,2 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+{"gear":195,"use":35,"visuals":175,"shipTradeoffs":20,"failures":[],"failureCount":0}

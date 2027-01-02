@@ -1,23 +1,76 @@
-# Independent exact baseline diagnostics only, never merge.
-name: Review only - flight primary fire parity
+# Independent exact recovery acceptance only, never merge.
+name: Review only - flight systems combined acceptance
 on:
   push:
     branches: [dot/review-714-flight]
 permissions:
   contents: read
 jobs:
-  primary:
-    name: Exact primary-fire baseline (${{ matrix.kind }})
+  native:
+    name: Native flight, save, access and historical regressions
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact tree and native checks
+        run: |
+          test "$(git rev-parse HEAD)" = "5c08c5ae1bc77360084f670c013d10a5ad0cdf35"
+          test "$(git rev-parse HEAD^{tree})" = "86daddb58b51715591494fa4111c633ee6e884ef"
+          node --check js/player.js
+          node --check js/main.js
+          node --check js/ui.js
+          node --check js/saves.js
+          node tests/flight-power.mjs
+          node tests/saves.mjs
+          node tests/planet-world-access.mjs
+          node tests/prologue.mjs
+          node tests/input-aim.mjs
+  browser:
+    name: Exact browser (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - kind: main
-            sha: '805105fe858168b1019d335c167e2543c3ae2e21'
-          - kind: branch
-            sha: '4d35461052f03a35d4a974552b4535eee50d838f'
+          - name: baseline-primary
+            sha: 'a9b1d98682795d07cf080bdb2b054651b5a505c1'
+            tree: '296dae99e8a9d1094ba96575f1c2cf6e9336e37e'
+            test: 'primary-fire.cjs'
+          - name: combined-primary
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'primary-fire.cjs'
+          - name: power-desktop
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'flight-systems.cjs'
+          - name: power-phone
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'flight-systems.cjs phone'
+          - name: budget-desktop
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'budget.cjs desktop'
+          - name: budget-phone
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'budget.cjs phone'
+          - name: flight-layout
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'mobile-flight-layout.cjs'
+          - name: historical-phone
+            sha: '5c08c5ae1bc77360084f670c013d10a5ad0cdf35'
+            tree: '86daddb58b51715591494fa4111c633ee6e884ef'
+            test: 'planet-world-access-prologue.cjs phone'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -26,11 +79,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact commit and original test
+      - name: Verify exact source
         run: |
           test "$(git rev-parse HEAD)" = "${{ matrix.sha }}"
-          test "$(git hash-object tests/primary-fire.cjs)" = "344c0ab0d39331716bfe97d93192dba9456622de"
-          git rev-parse HEAD^{tree}
+          test "$(git rev-parse HEAD^{tree})" = "${{ matrix.tree }}"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/ms-playwright
@@ -42,29 +94,17 @@ jobs:
           if ! timeout 45s node -e 'const {chromium}=require("playwright");(async()=>{const b=await chromium.launch({args:["--no-sandbox"]});await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
             timeout 180s ./node_modules/.bin/playwright install-deps chromium
           fi
-      - name: Original primary-fire route and failure-state witness
+      - name: Exact scoped browser acceptance
         run: |
-          set +e
-          node tests/primary-fire.cjs > primary-original.log 2>&1
-          status=$?
-          cat primary-original.log
-          if [ "$status" != 0 ]; then
-            node <<'NODE'
-          const fs=require('node:fs');let s=fs.readFileSync('tests/primary-fire.cjs','utf8');
-          s=s.replace('  try {','  page.on("console",m=>{if(m.text().startsWith("DUST "))console.log(m.text());});\n  try {');
-          s=s.replace("      VB.spawnAt('ashwater');","      const transition=VB.spawnAt('ashwater');console.log('DUST before', JSON.stringify({zone:G.zone,mode:G.mode,pending:!!transition?.then,alive:P.alive,crossing:G.crossing}));");
-          s=s.replace('      enterRover(rover);','      enterRover(rover);console.log("DUST enter",JSON.stringify({zone:G.zone,mode:G.mode,roverZone:rover?.zone,ground:rover?.ground,parked:rover?.parked,same:G.veh===rover}));');
-          s=s.replace('      const throttle = rover.thr;','      const throttle = rover.thr;console.log("DUST throttle before",JSON.stringify({mode:G.mode,zone:G.zone,throttle,forward:down("fwd"),same:G.veh===rover}));');
-          s=s.replace("      checks['The unarmed Dustrunner still drives while fire is held']", "      console.log('DUST throttle after',JSON.stringify({mode:G.mode,zone:G.zone,before:throttle,after:rover.thr,forward:down('fwd'),fire:down('fire'),same:G.veh===rover}));\n      checks['The unarmed Dustrunner still drives while fire is held']");
-          fs.writeFileSync('tests/review-primary-fire.cjs',s);
-          NODE
-            node tests/review-primary-fire.cjs > primary-witness.log 2>&1
-            cat primary-witness.log
-          fi
-          exit "$status"
+          set -o pipefail
+          node tests/${{ matrix.test }} 2>&1 | tee flight-review.log
+          git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: primary-fire-${{ matrix.kind }}
-          path: primary-*.log
+          name: flight-review-${{ matrix.name }}
+          path: |
+            flight-review.log
+            tests/shots/
           retention-days: 7
+          if-no-files-found: ignore

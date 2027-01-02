@@ -1,0 +1,179 @@
+> Historical snapshot at main `586a4cf`; not current instructions or acceptance. Original text preserved; relative links relocated. Current authority: [handoff](../../HANDOFF.md), [QA](../../QA_REPORT.md), [working rules](../../CLAUDE.md).
+
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, models, textures, sound and music generated in code today, with licensed asset files allowed under `assets/`. Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
+
+**Documents** (each fact lives in one place; update that one):
+- `HANDOFF.md`: active branch, implementation status and next steps. Read it first.
+- `AGENT_WORKFLOW.md`: how work is delegated to subagents, and how sessions hand over context.
+- `QA_REPORT.md`: the only authority for test results and measurements. Mark nothing passed that was not seen to pass.
+- `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
+- `CONTRACT.md`: data shapes passed between modules, axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
+- `docs/COMMERCIAL_STRATEGY.md`: the business model. `docs/VISUAL_STANDARDS.md`: how visual work is judged; `docs/ART_BIBLE.md`: the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
+- `docs/lore/CANON.md`: the universe bible's index (history, factions, characters, the Hush, story architecture, secrets). The canon of the fiction, labelled established, proposed, disputed or open; read it before writing any dialogue, codex entry, place or character name. The campaign designs it serves are `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md`.
+
+## Working rules
+
+- **Branches.** Resume an active task on its existing work branch and PR, as listed in `HANDOFF.md`. For new work, branch from the latest appropriate `origin/main` revision. `main` is the source for the live site: nothing is pushed or merged without owner authorization. Main and production may diverge; confirm the deployed commit and READY alias. Delete a branch once it is merged; do not start new work on an old one.
+- **Testing.** Follow the tiers in `AGENT_WORKFLOW.md`. While changing code, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. Record verification limits in `QA_REPORT.md` and link them from the handoff.
+- **Agents.** See "Delegation".
+- **Session continuity.** Substantial, Duet, parallel-agent, QA, architectural and long-running sessions keep a compact session record, reconciled with Git and test results; trivial fixes and simple queries skip it. See `AGENT_WORKFLOW.md`, "Session continuity".
+- **Scope.** No unasked extras, no emoji, no console logging, no build step (`CONTRACT.md`). Asset files only under `assets/`, by the rules in `assets/CREDITS.md`.
+- **Zenith gameplay integration.** Every new gameplay PR must assess its mechanic against the source-backed `HUB_COVERAGE` registry in `js/zenith-hub.js`: add a live shared API entry to a compatible district, an explicit-state practice fixture where safe, or a reasoned external/planet-exclusive exception with prerequisite and verification reference. Use the Grand Concourse desks for future unmatched systems; do not bypass canonical progression or duplicate engines. See [Zenith Exchange](../ZENITH_EXCHANGE.md#permanent-gameplay-integration-hub).
+- **Direction and order.** `ROADMAP.md`, "Master development sequence", is the owner's priority order (revised 2026-12-27 master amendment in `docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md`; previous 2026-12-26 amendments remain historical). Keep shared systems separate from planet content and add planet content by registration, not new hardcoded branches (`CONTRACT.md`, "Universe modularity"). The later [five-world owner amendment](../ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) expands initial scope to five and authorizes Elyndra, Chandra and Habes parallel local development and galactic narrative design now. The Convergence remains design only until its implementation gate.
+- **Releasing.** `main` requests production deployment (`Publishing`). Obtain owner authorization or follow an active owner-authorized autonomous release assignment, run the applicable verification gates first, and record the release in `CHANGELOG.md` and the evidence in `QA_REPORT.md`.
+- **Vercel preview rejection is not a release veto.** If Vercel rejects or cannot build a preview for an infrastructure, authorization, or quota reason, use the established GPT development site when it can serve the exact candidate, or available isolated/browser/automated verification. Proceed with the authorized merge to `main` when the exact reconciled candidate has passed its applicable mandatory automated checks, independent review and targeted regressions and no known critical/high-severity defect remains. Record unavailable preview/browser/hardware evidence as outstanding; never claim it passed, weaken a test, or bypass a provider limit. A real gameplay, save, security, performance or mandatory test failure still blocks the affected release. Confirm deployed READY alias and Git SHA separately; a merge does not prove deployment. Any explicitly required preview-first safety/activation check still applies to that specific feature.
+
+## Delegation
+
+Roles, models, the brief, file ownership, integration and escalation are in `AGENT_WORKFLOW.md`.
+
+- **Direct by default.** Before spawning, decide whether delegating offers a real advantage (independent parallel work, a broad search, an independent review). Small tasks, and anything a script can check, are done directly.
+- **Limits.** At most three agents at once and three per implementation milestone, unless the user authorizes more. No nested delegation. No two agents on the same question or files.
+- **Models.** Haiku for discovery, documentation, inventories, logs and simple research; Sonnet for implementation, debugging, graphics, gameplay and testing; Opus only on the escalation criteria.
+- **Ownership.** Implementing agents work in their own git worktree. Only the lead edits shared modules, reconciles interfaces, integrates, merges and deploys.
+- **Review.** Substantial gameplay changes get an independent `qa-engineer`, substantial graphical changes an independent `visual-critic`.
+
+## Commands
+
+```bash
+# Serve (modules do not load from file://), then open http://localhost:8000
+python3 -m http.server 8000
+
+# Syntax check every module; prints nothing when clean
+for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; done
+
+# Everything, three at a time, on a snapshot, compared with tests/baseline.json
+node tests/suite.cjs --tier=1 node-rover --json  # syntax and selected Node jobs
+node tests/suite.cjs --tier=2 primary-fire      # selected browser jobs
+node tests/suite.cjs --tier=3                   # full release suite, compare with baseline
+node tests/infra.cjs            # the suite's own machinery against hung, killed, flaky and malformed fixtures; no browser; add --e2e for the real suite on a copy
+
+# Playtests (need `playwright` with Chromium; each takes up to about a minute, prints ok/FAIL, exits 1 on failure)
+node tests/cantina.cjs          # one test: mission 1's fight
+node tests/opening.cjs          # talk to Odessa, board, fly the rings, land at the Canopy
+node tests/flight.cjs           # handling numbers, then a 4v1 dogfight
+node tests/campaign.cjs 6       # play a whole mission (1-8) through input only; per-objective times and deaths
+node tests/gfx.cjs sunset       # fixed scenes by name: screenshots plus brightness, contrast, draw calls
+node tests/enemies.cjs          # shield trooper, marksman and gun drone behaviour
+node tests/weapons.cjs          # keys 1-3 and Q, and what each gun fires
+node tests/shop.cjs             # buy, wear, sell, stow, reload and compare two districts, by input; `touch` for a phone screen
+node tests/quality.cjs          # all three graphics settings draw without shader errors
+node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
+node tests/nolock.cjs           # mouse look when pointer lock is refused
+node tests/onboarding.cjs      # walk, look, talk, board, Continue and Settings; also phone and phone-wide
+node tests/opening-choice.cjs torn    # Marsh through Continue from the landing checkpoint; also signed
+node tests/orbitrespawn.cjs    # capital subsystems through repeated orbital respawn, checkpoint fixture
+node tests/live.cjs desktop     # the game on its own frame loop in real time: loop, clock, input, pictures, pause; also phone; VB_LIVE_FAULT=noloop|noinput|norender|pageerror must fail
+node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
+node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
+node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
+# Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
+# One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
+# Registered travel boundaries and lifecycle: node tests/planet-travel.cjs
+# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors,liftmarks,factions,relations,orbital,mapdata,onboarding,rover}.mjs
+# Job logic without a browser (page and engine stubbed, not playtests): node tests/jobflight.mjs (fights are not won by leaving), node tests/jobplay.mjs (faction, tier and arc jobs, every approach and ending)
+# QA_REPORT.md records test results and verification gaps.
+```
+
+Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
+
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop (`open({ live: true })` keeps it, for `tests/live.cjs`), and fails any process whose page raised an uncaught error; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite (`tests/runner.cjs`) bounds every job, reruns a failed job once to show whether it is intermittent and reports a pass on the retry as FLAKY, which fails the suite; time, death and stuck regressions fail too. Every attempt's log is in `tests/shots/logs/`. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
+
+Traps when writing more of these, each of which has produced a wrong conclusion before:
+
+- To judge gameplay, drive it with input events only (`story.cjs` does not). Teleporting and calling `ent.hit(9999)` completed the whole story while mission 1's troopers never attacked.
+- With the pointer locked, `page.mouse.move` yields movement that cancels to zero. Dispatch `MouseEvent('mousemove', { movementX, movementY })` on `window` instead.
+- A long synchronous loop inside one `evaluate` never lets promises settle, so pointer lock, `ui.fade` and the city/space crossing do not finish. Yield with `setTimeout` between steps.
+- `waitForFunction` polls on `requestAnimationFrame` by default, which the harness disables. Pass `polling`.
+- `VB.G.frozen = true` also turns input off.
+- A dialogue pages its text before showing options: click `button.next` until `button.opt` appears. Menus and dialogues ignore input for their first 180 ms.
+- `campaign.cjs` numbers missions 1-8 as players see them; `G.story` and `story.cjs` count from 0.
+- A rendering change that looks right at quality 2 can be broken at 1 (it once drew a black screen, hidden by MSAA). Run `quality.cjs`.
+
+## Architecture
+
+**Layers.** `core.js` is the kernel: the global state object `G`, maths, the seeded `rng`, the `Kit` mesh builder and shared materials. Content modules (`ships`, `capitals`, `districts`, `people`, `lines`, `audio`) build things and know nothing about the running game. Engine modules (`world`, `city`, `space`, `weather`, `post`, `fx`, `combat`, `crowd`, `input`, `player`) run it. `missions.js` reaches the engine only through `G.api`, which `main.js` assembles along with boot, zones, saving, the map, the HUD feed and the frame loop. Keep new story or job code behind `G.api` rather than importing engine modules (`journey.js`, `trials.js`, `deadweight.js` and `silencer.js` already import `world.js`, `fx.js` or `city.js`; do not copy that).
+
+**State.** `G.zone` is a registered surface or orbit ID (Veyra uses `city` and `space`); `G.mode` is `title`, `foot`, `fly`, `drive` (Kharuun's ground vehicle) or `auto` (scripted docking or landing). `P` in `player.js` (also `G.player`) is the player. An open dialog keeps the world running with input zeroed and the player invulnerable (`G.safe`); pause and map stop `step` altogether (`G.frozen`).
+
+**Zones and planetary travel.** Registered surfaces and orbits have separate coordinates and roots in `world.js`. Veyra, Kharuun, Elyndra, Chandra and Habes register via their content modules and `universe.js`; main assembles lifecycle and transitions. The flight controller reads the registered altitude and descent bounds. The orbital chart uses the registered skip destination and optional arrival heading. `main.js` runs the transition callbacks, clears departing entities, switches root visibility and calls surface lifecycle hooks. The city still streams in 320 m chunks and its hand-built districts sit on that grid. The [interface contract](../../CONTRACT.md#planetary-registration) describes the registration. Remaining work is in [HANDOFF.md](../../HANDOFF.md).
+
+**Shared sky.** `celestial.js` (pure; `node tests/celestial.mjs`) reads each planet's `celestial` entry and `celestial-view.js` draws the other worlds in every orbit; `STAR` is the one sun there. Add a world by registration (`docs/FLEET_ORBIT.md`, "Shared sky").
+
+**Collision.** Everything solid is an axis-aligned box returned by a per-zone provider registered with `addProvider`; `solid`, `raycast`, `groundAt`, `moveBody` and `pushOut` all query those. `solid()` returns one of six pooled arrays that later calls reuse: read it at once, never keep it. A mesh without a box is walk-through. Traffic is instanced and is not in the providers: ships test it through `carAt` in `city.js`.
+
+**Entities.** `G.ents` mixes `ship`, `troop` and `sub` (capital ship parts) entries, all with `hit(dmg, owner)`. `hostile(a, b)` in `combat.js` decides who fights. The Dominion attacks the player only if the entity is `angry`, `G.heat > 0`, or in space once `G.joined`. Mission troops are made angry by `bag().troops`; `bag().ships` does not do this, so Dominion ships spawned by a mission in the city stay passive until provoked. `clearHeat()` clears patrol aggression and leaves mission troops at their scripted hostility.
+
+**Ground enemies.** `spawnTroops(look, ...)` in `combat.js` takes one look or a list that it cycles through. `bulwark` (front shield, uses the `dir` passed to `hit`), `marksman` (aimed shot after a sight line) and `wisp` (flying drone with its own `wispAI`) behave differently from ordinary troopers.
+
+**Guns on foot.** `WEAPONS` in `player.js`; all three share `P.energy` as heat. Q is `missile` in flight and weapon swap on foot.
+
+**Detail that must not move things.** Facade detail in `city.js` and street life in `districts.js` draw from their own `rng` streams. Keep it that way: an extra call to the layout's stream moves every later building or prop.
+
+**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `board`, `kill`, `interact`, `escape`, `loseHeat`, `stages`). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`, as do board jobs on death (not street one-offs, the pit or warrants); a running job is saved as `job` (kind, seed, checkpoint and optional independent bonus eligibility) and the calling's checkpoint as `hstep`; `hot: true` suppresses random world events. Saves (format 2, three slots) hold the chapter and its last checkpoint step: `snapshot` in `js/main.js` says what goes in, `js/saves.js` reads, checks, backs up and restores. Stay on format 2 and add optional fields only, since builds in use refuse other numbers. A page reload in a test saves first. `G.api.spot(name)` searches a fixed list of places in `main.js` (not glass, canopy, collegium, ward or keelside): add a new place there if a mission needs its spots.
+
+**Jobs.** One runs at a time: `{ title, reward, desc, steps(), bonus?, win?, keep?, begin?, drop? }`, to which `makeJob` adds `kind`, `seed` and `at`. Job modules are `createX(helpers)` factories returning `jobs`, `deeds` and usually `npc`, which `missions.js` merges. Restarting a step runs its `end()` and `start()` but not `steps()`: `s.d` is reset, while variables closed over in `steps()` survive a death and are lost on reload. `sub`, `onTalk` and a `marker` passed to `step()` receive the step.
+
+**Rewards.** Chapters (`finishStory`), jobs (`endJob`) and calling chapters (`hush`) pay credits, add XP, `bump` journal statistics and call `lootJob(kind)`; alignment and standing come from `JOB_DEEDS[kind]` or `CHAPTER_STANDING`. A kind with no `JOBLOOT` or `JOBFINDS` row in `rpg.js` leaves no materials or pack item. Contracts count the journal statistics, so new activity counts toward them only if it `bump`s them.
+
+**What a save holds.** `snapshot` in `js/main.js` writes it. `begin` copies the `FIELDS` list back into `G` and applies `step`, `job`, `hstep`, `heat` and `t`; `rpgx` (role-playing and journal) goes through `rpgui.js`. `G.flags` is saved whole, so new persistent state belongs there; a flag holding a table is listed in `TABLES` in `js/saves.js`, and `upgrade` there cleans optional fields.
+
+**District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
+
+**Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`.
+
+**Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
+
+**Walk graph.** District and dock `nodes` are linked where straight lines are clear (`linkNodes`, then `prunePaths`). Crowds wander on it, and troopers without line of sight path over it.
+
+**Input.** `input.js` merges keyboard, mouse, gamepad and touch into actions. `down(action)` is held state; `hit(action)` consumes a press, so a second caller in the same frame sees nothing. Pointer lock can be refused in an embedded page, so mouse look must keep working without it.
+
+**Heat.** Patrols hunt by sight (`heatTick` in `combat.js`). `G.hidden` is set after 2.5 s unseen; hunters then search `G.hunt`, the last seen position, no new waves spawn, and heat fades. Rain shortens their sight.
+
+**Blade, powers and role-playing.** `melee.js` (stillblade) and `powers.js` (the Hush) are locked behind `G.flags.blade` and `G.flags.hush`. `rpg.js` holds experience, skills, gear, alignment, standing and crafting as logic only; `rpgui.js` draws the character screen; `journal.js` holds the codex, statistics and achievements. Read every number a skill or item can change through `stat(key, base)`. A new district needs a codex entry and a place in `DISTRICTS` in `journal.js`, or visiting it gives no experience.
+
+**Things in the districts.** `finds.js` (echoes, lost crates), `loose.js` (crates and wreckage the Hush lifts and throws) and `liberation.js` (Dominion posts) each place their items with their own `rng` beside reachable walk nodes. Posts appear once `G.joined`, are solid, and are kept as bits in `G.flags.posts[place]`; guards are not placed while `missions.hot()`. `checks.js` holds dialogue checks. Encounters are in `encounters.js`.
+
+**Upper air and orbit traffic.** `aloft.js` builds the four sky platforms (city zone, up to 4750 m), `aloftjobs.js` their people and jobs. `orbittraffic.js` draws lanes, the docking queue and the Spindle.
+
+**Fleet and hangar.** `fleet.js` (pure logic) holds `G.fleet` (per owned ship: preset, pattern, colours, a module per slot) and `G.mods` (modules bought). `spec(VEH[type], fitting)` gives an owned vehicle its `D`, so flight code reads guns (`D.gun`), boost time, regen, lock, patch and hold from it; `rpg.js setHoldBonus` follows the active ship. `hangar.js` draws the hangar (terminal beside each place's first pad, or via Odessa and Cassius): switch ships, paint, fit, buy hulls. `inventory.js` holds the pack (48 slots) and items, `invui.js` its screen. Node checks without a browser: `node tests/fleet.mjs`, `node tests/hangar.mjs`, `node tests/items.mjs` (pack and items), `node tests/saves.mjs`.
+
+**Screens.** `sheet.js` is the shell for full-screen pages (hangar, safehouse, cards): `openSheet({ title, tabs, show, onClose })`, buttons with a `data-k` key, keyboard, gamepad and touch navigation.
+
+**Minimap and map.** `radar()` in `js/main.js` fills `S.radar` every third frame and `drawRadar` in `ui.js` draws it: `blips` are `{x, y, kind}` already turned to the view; `rects` are `[minX, minZ, w, d, tier]` in the same units on world axes, turned by the heading when drawn. Footprints are collision boxes near the player (at most 220, tier by height), so anything without a box does not show. The map screen (M) is `js/mapui.js`, opened by `ui.map()` with what `openMap` in `js/main.js` assembles; its data comes from `js/mapdata.js` (pure, `node tests/mapdata.mjs`): height layers (`LAYERS`: upper air, elevated, street, underground, the Footings; one each in orbit and on Kharuun; a room at y 6000 is shown at its street door), each place's decks, buildings and pads from its boxes (`placeGeo`, once per place), the streamed city's towers from `chunk()` (`towers`, a few chunks a call), lifts and stairs from handles that carry `peer` (the other end's front) and `kind` (`connections`), places joined on foot (`walkJoins`), routes over walk graphs and lifts (`plan`), the view maths and label placement, and Kharuun's shaded ground from `khland.js`. It draws only when something changes. A new lift or stair handle needs `peer` and `kind` or the map will not show it. `tests/map.cjs` depends on `.map .places li` (one `<b>` name, an `<em>` distance), `.chart` with `data-marks`, `data-layer`, `data-zoom` and `data-you`, and `aria-pressed` on the filter and level buttons.
+
+**Commerce.** `commerce.js` is the only way credits and possessions change hands; data shapes are in `CONTRACT.md`. `merchants.js` is the registry, `shop.js` the one merchant screen (opened from dialogue through `G.api.shop(merchantId, tab)` or from a stall), `storefronts.js` the street stalls (placed with its own `rng`), `catalog.js` item data. Never add a second shop list or a direct `G.credits -=` for goods. Checks: `node tests/commerce.mjs`, `catalog.mjs`, `items.mjs`; `node tests/shop.cjs` (add `touch`) plays the whole loop.
+
+**Kept side work.** A job with `keep: true` (only `journey.js` so far) is saved in `G.flags.trip`, rewinds to its last `cp` step on death or failure instead of ending, and resumes in `missions.start`. Jobs the board must not offer are named in `offBoard` in `missions.js`.
+
+**The Footings** (`footings.js`, `footlife.js`): the ground level, a walled district at y -899 in the Sump's cell (already cleared of towers), round the foot of the Sump's central pillar, built with the Silt's `builder`. `pl.floor` lifts the -860 fall rescue there and blocks ship calls and taxis; the map shows it on its own level, under the Sump. Five lifts (`initFootLifts`): one from the Sump, two from the Silt, two from the Undercroft. Inside the walls other places are not drawn, to hold the phone draw budget. Walk-through: `node tests/footings.cjs`.
+
+**The Silt** (`silt.js`, `siltlife.js`) is built outside `DISTRICTS`; its city block is cleared by an extra entry in `dset` in `city.js`. Putting it in `DISTRICTS` would shift the skyline around it.
+
+**Touch flight.** `inp.thr` is the slider (0 to 1, null when untouched). `v.hand` is set once the player has chosen a throttle; until then steering eases to cruise.
+
+**Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
+
+**Opening, trade and side quests.** `deadweight.js` is the opening flight (with `hints.js`, control prompts in the player's input style); `coach.js` the tips for a new player on foot (pure; `G.flags.tips`; `main.js tips` feeds it, `coachDid` marks what was done); `economy.js` (pure logic) and `trade.js` are the six markets; `quests.js` holds the five side quests; `contracts.js` the daily and weekly contracts (drawn from the UTC date); `photo.js` photo mode. `crowd.js` also holds routines, witnesses and who is out of doors.
+
+**Deep levels** (`deeplevels.js`, `deeplife.js`): three `under` places along the long drain south of the Undercroft at y -848 (Sumpward Reach, Culvert Cross, Stillwater), joined to the Undercroft by a culvert through a gap in its south wall, with lifts to the Sump, Keelside and Halden. Two syndicate dens (the Brass Hand, the Gutter Choir), the Listener hall gated on `G.flags.hush` (push, pull and leap puzzle; jetpack off inside), jobs `deepdebt` and `deepflood`. State in `G.flags.deepl`.
+
+**Interiors** (`interiors.js`, `interiorlife.js`): eleven sealed rooms at y 6000 over their districts (three cantinas, two shops, an apartment behind each safehouse door, the Ward garrison), `under` places entered by street doors. While indoors the city's top-level objects are hidden; `indoorLight` (end of `relight`) and `indoorPost` (around `cine.aim` options) remove sun, fog and weather. Clearing the garrison calls `liberation.js takePost('ward', 2)`.
+
+**Kharuun.** `khland.js` supplies terrain, collision height and the playable boundary. `khscene.js` owns scene resources, `khrover.js` describes the Dustrunner, and `khstory.js` and `khact2.js` own the local acts. On main, `kharuun.js` registers its settlements, environment lifecycle and local campaign update, objective and marker hooks. The registered local campaign suspends Veyra mission updates for the active zone. Local progress remains under `G.flags.kharuun`. See [Kharuun’s design](../KHARUUN.md) for content and [browser verification](../BROWSER_VERIFICATION.md) for applicable checks.
+
+The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`home: 'silt'`), reached by a stair from the Silt; `padAt` in `main.js` falls back to the home place's pad. `finds.js`, `loose.js` and `missions.js` each check `under` to keep street events, finds and loose objects out of such places (deep levels and interiors are `under` places too).
+
+**Improving the game.** Iterate with the jobs that cover the changed gameplay. Follow the release tier when verifying a release. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
+
+**Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
+
+## Publishing
+
+**Pushing to `main` requests a production deployment**, https://veyra-burning.vercel.app (static, no build). Run the suite first and verify the READY alias and Git SHA independently; quotas can leave production behind main. `.vercelignore` keeps the tests and Markdown files off it.
+
+The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. When an artifact update is explicitly authorized, use that artifact and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/`, `js/` and `assets/`, including any new module.

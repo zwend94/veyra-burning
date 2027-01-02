@@ -1,0 +1,434 @@
+[
+ {
+  "branch": "claude/wip-territory",
+  "sha": "dfad1f074b43dc86d4aa0faadde399d72c180e2e",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "js/territory.js (299 lines) + js/territory-lines.js: standing arrangements (watch/market/cell), Dominion retake warnings, two-wave defence jobs turf_<town>, officer choice, post loss; flags.turf",
+   "losePost() and turf-lost handling in js/liberation.js",
+   "tests/territory.mjs, tests/territory.cjs",
+   "small companions/signatures/combat adjustments on branch (likely stale relative to main; unverified)"
+  ],
+  "present_in_main": [
+   "Liberation posts and isFree (main:js/liberation.js:30)",
+   "Wiring already on main: main:js/missions.js:40,700-701,1084,1133,1143,1158"
+  ],
+  "evidence": [
+   "lead run: tests/territory.mjs and tests/territory.cjs pass at dfad1f07",
+   "lead run: both pass with territory.js + territory-lines.js + merged liberation.js overlaid on main 2d43b3b",
+   "independent reviewer: CONFIRMED",
+   "main:js/territory.js:1-4 empty createTerritory stub",
+   "main:js/missions.js:700 calls it",
+   "dfad1f0:js/territory.js:85-299",
+   "dfad1f0:js/liberation.js:117-140",
+   "main:docs/LIVING_GALAXY.md (territory.mjs passed; territory.cjs rerun stopped)"
+  ],
+  "completeness": "Feature-complete per branch handoff; syntax-clean; in-game not verified; reload mid-defence and death untested; not in suite.cjs",
+  "integration_risks": "merge-tree conflicts in territory.js (take branch), missions.js, combat.js, companions.js, player.js, signatures.js, orbit-battles.js. Port territory*.js + liberation.js hunk + tests",
+  "dependencies": [
+   "liberation.js",
+   "factionlife spots",
+   "main missions.js turf hooks"
+  ],
+  "complexity": "M",
+  "notes": "Main ships a dangling wired stub; highest-priority recovery.",
+  "disposition": "Recover first: port files, do not merge branch"
+ },
+ {
+  "branch": "claude/wip-muster",
+  "sha": "aad368be4bc7c4a77cc3c42a0ad1f9c0e5eeae4a",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "js/open-muster.js (505 lines): jobs road_muster (inspect warship, recruit Varro/Hale/Hadda by history, Cinder Dock table, warn or not) and road_bridge (fleet fight vs The Writ drive/gun subsystems, boarding, Captain Orrin yields, choose tow/holds/trade, farewell); persistent hull mount, price hooks, street talk, deflector module reward",
+   "5-line wiring in js/open-road.js (import + merge of jobs/services/greet/talk/update)",
+   "tests/open-muster.mjs, tests/open-muster.cjs"
+  ],
+  "present_in_main": [
+   "Water Under Seal js/open-road.js (identical to branch except muster wiring), step helpers, companions, orbital battles, signatures (merged as #196 a65464b)",
+   "ownedBastion hull, makeDockPlace, priceHooks, CREW"
+  ],
+  "evidence": [
+   "lead run x2 at aad368be: tests/open-muster.cjs FAILS at \"the drive goes and she is open to board\"",
+   "lead throwaway patch (count a subsystem as missing only if e.alive) on main overlay: both failures clear, 6 ok; next failure is \"beaten, not killed\": the Draw choice was not offered in the boarding confrontation (cause undiagnosed)",
+   "cause: js/open-muster.js:285 restarts the fight when a destroyed subsystem has been culled from G.ents (js/combat.js:404)",
+   "open-muster.mjs and open-road.mjs pass overlaid on main",
+   "independent reviewer: MODIFIED: outstanding, with a must-fix defect",
+   "aad368b:js/open-muster.js:153-505",
+   "diff main..aad368b js/open-road.js",
+   "main:docs/LIVING_GALAXY.md (muster: node tests passed; open-muster.cjs failed at Hadda, fix not rerun; battle/boarding/ending never run in game)"
+  ],
+  "completeness": "Code-complete, wired, syntax-clean, imports point to existing main modules (spot-checked). Last WIP commit (tests + fork d getter) is coherent. In-game behaviour unverified. Tests not registered in suite.cjs. On main the arc ends at the seals choice (Ngozi radio line); no explicit on-screen hook dangles",
+  "integration_risks": "153 behind. merge-tree conflicts: open-road.js (both added; take branch version after checking), orbit-battles.js, districts.js, player.js, suite.cjs, LIVING_GALAXY.md - mostly from stale branch base; porting only open-muster.js + open-road.js hunk + 2 tests is low risk. open-muster.js not registered for Zenith coverage",
+  "dependencies": [
+   "main open-road.js",
+   "companion-lines.js",
+   "orbit-battles.js read()",
+   "capitals/orbit-facilities/crowd"
+  ],
+  "complexity": "M",
+  "notes": "Best ready-to-finish group after territory. Do not merge branch wholesale.",
+  "disposition": "Recover after territory; fix the line 285 restart defect first"
+ },
+ {
+  "branch": "claude/wip-foes",
+  "sha": "bf72b29b5aa236817523ffe34181c20f6fd42004",
+  "verdict": "BROKEN_OR_INCOMPLETE",
+  "confidence": "high",
+  "absent_from_main": [
+   "js/foes.js hookman (tether-thrower that drags hero/companion; blade/gun/Hush/dash counters), combat.js Foes hooks, people.js look, rpg.js loot, tests/foes.cjs",
+   "sapper and standard-bearer planned (referenced by test) but not written"
+  ],
+  "present_in_main": [
+   "Existing main enemy types in combat.js (trooper, officer, thug, bulwark, marksman, wisp, baton, silencer); no tether enemy"
+  ],
+  "evidence": [
+   "lead run: tests/foes.cjs passes 12/12 at bf72b29b (fixture only)",
+   "independent reviewer: CONFIRMED incomplete, not corrupt: mix() has no caller",
+   "bf72b29:js/foes.js:12-18,70,144",
+   "bf72b29:js/combat.js:14,192 (equip/hurt/tick wired; no Foes.mix call, so never spawned)",
+   "main:docs/LIVING_GALAXY.md (companion drag check failed; fix unverified)"
+  ],
+  "completeness": "Partial: one enemy, not reachable by a player",
+  "integration_risks": "combat.js, missions.js, player.js, orbit-battles.js conflicts; mobile draw budget",
+  "dependencies": [
+   "companions.js",
+   "combat.js"
+  ],
+  "complexity": "M",
+  "notes": "Needs mix() call into spawn sites plus rerun of foes.cjs.",
+  "disposition": "Finish (spawn wiring) or drop; owner choice"
+ },
+ {
+  "branch": "codex/veyra-first-watch",
+  "sha": "079aa21b9d6ac3543bd267cc1d56283d9e199109",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "js/first-watch.js: Halden fountain slip -> Zenith directory census puzzle (answer 300) -> Sallow settlement, public (120cr, +1 convoy escort) or families (260cr); flags watchSlip/watchChart/watchPublic, grant key watchManifest",
+   "Act chapter rewrite around Lift Nine: Odessa spare-circuit choice (watchKit), two distress-echo fixes, hold-the-booth 18s defence (watchBooth), Deke convoy cell choice (watchCover, watchSaved), optional relay list copies (watchCopy1-3), Court keys silent/warn (watchAlert), hold the lift (watchLift), Varro wing reserve (watchReserve) and consequence dialogue",
+   "dispatch prints assets/first-watch/{0,1}.webp and ui.choose print option; audio receiver sfx; Halden ambient crowd lines and neighbour acknowledgement; mission-cues earned gating",
+   "Halden exterior additions workshopSide()/loft()/pier detail and fountain copper tabs",
+   "tests/first-watch.cjs, tests/halden-batches.mjs"
+  ],
+  "present_in_main": [
+   "Same eight STORY chapter titles/step skeleton (main:js/missions.js:240-330); main has its own Ibb-form choice (main:js/missions.js:395-434) and Act1 revised overlay (js/act1-campaign.js, js/act1-state.js) which is a different storyline (Hush/Malek), not a replacement of these choices",
+   "Halden batching is SOURCE_EQUIVALENT: main indexes static batches via js/static-buffers.js indexStaticBatch, enabled for districts at main:js/districts.js:138 (staticBuffers:true); branch indexFacade not needed"
+  ],
+  "evidence": [
+   "lead run: tests/veyra-campaign.mjs and halden-batches.mjs pass at 079aa21b",
+   "independent reviewer: CONFIRMED: no recorded decision to drop it; both it and main edit the same Act 1 steps",
+   "assets carry a \"check plan terms before commercial release\" note",
+   "079aa21:js/first-watch.js (fountainSlip, census, manifestOptions)",
+   "079aa21 diff 586a4cf.. js/missions.js (dispatch, fix, relayWatch, holdBooth)",
+   "main grep for Lift Nine/watchKit/fountainSlip/workshopSide: no hits"
+  ],
+  "completeness": "Appears feature-complete and wired (main.js interactable, zenith-ui census, missions imports); never run by this audit",
+  "integration_risks": "492 commits behind; merge-tree conflicts in missions.js, main.js, districts.js, crowd.js, ui.js, zenith-ui.js, css and docs. Saves store chapter step indices; inserted stages would shift saved step numbers (branch uses stages() for some; save compatibility unverified). Must be re-ported, not merged; needs owner decision vs current Act 1 canon",
+  "dependencies": [
+   "grant() (main:js/commerce.js:355)",
+   "Zenith directory UI",
+   "Act 1 canon decision"
+  ],
+  "complexity": "L",
+  "notes": "Halden batching part should be dropped.",
+  "disposition": "Owner canon decision, then re-port selected scenes; do not merge"
+ },
+ {
+  "branch": "feature/fractured-routes",
+  "sha": "9b771d612c3186e8a829d97dc6efbe32af94cbb5",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "Empty-launch witness consent (sealed/limited) flags.fracturedRoutes",
+   "Two Listener schools Watch of the Main / Order of the Measure with permanent +1 focusRegen or +12 focusMax (flags.courtSchool)",
+   "Four-world passage terms via a new shop Passage tab (js/passage-counter.js, shop.js), Zenith docket stamp, hearing resolution local/joint with rewards",
+   "js/court-hearing.js, js/fractured-routes.js, tests/fractured-routes.mjs"
+  ],
+  "present_in_main": [
+   "PR #244 (a8113ea) landed a different story under the same name: js/halden-sanctuary-story.js Empty Launch (flags.courtStudy): witness consent anonymous/public-only, record compare, finding hold/correct/compare, then Fractured Routes opening = Anchorage clerk -> Zenith receiving ledger -> Neret hearing local/joint (+40 XP); routeUpdate hook in main.js; tests/halden-sanctuary.{mjs,cjs} extensions",
+   "The Listening Court itself and three-chime practice"
+  ],
+  "evidence": [
+   "lead run: tests/fractured-routes.mjs passes at head and overlaid on main",
+   "independent reviewer: MODIFIED: its Empty Launch opening is superseded by #244; schools, port terms and Passage tab are unique",
+   "scope self-described as Galactic Convergence, deferred by docs/ROADMAP_REQUIREMENTS.md:314",
+   "9b771d6:js/fractured-routes.js:1-121",
+   "9b771d6:js/court-hearing.js",
+   "9b771d6:js/shop.js:15-57,219",
+   "main:js/halden-sanctuary-story.js:28-55,75-90",
+   "main grep courtSchool/passageCounter/fracturedRoutes: no hits"
+  ],
+  "completeness": "Wired (halden-sanctuary.js imports court-hearing; shop.js imports passage modules); single checkpoint commit; browser behaviour unverified; no browser test; not in suite.cjs",
+  "integration_risks": "Direct merge conflict in halden-sanctuary.js. Narrative collision: two competing Empty Launch / Fractured Routes versions with incompatible state (courtStudy vs fracturedRoutes), both offering a witness-consent and hearing choice. Needs owner/canon reconciliation; new flag not in saves.js TABLES",
+  "dependencies": [
+   "halden-sanctuary.js",
+   "shop.js",
+   "rpg.extraBonus (main:js/rpg.js:347)",
+   "commerce.grant"
+  ],
+  "complexity": "M",
+  "notes": "Unique mechanics (schools, shop passage, 4-world terms) are separable from the duplicate opening. Also check Zenith coverage and UI tab on phone.",
+  "disposition": "Owner decision; if approved port only the unique parts"
+ },
+ {
+  "branch": "fix/halden-crowd-crossing",
+  "sha": "8e7ac4979180b0ece6dea81cb8050d3905f48adf",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "js/capitals.js: indexStaticBatch for UNIQUE_STATIC_HULLS (dreadnought, carrier, wreck)",
+   "js/crowd.js: instanceCounts reuse, Halden haldenShadowBatch hysteresis (100/125 m), prepareHaldenShadows()",
+   "js/main.js: import and 2 prepareHaldenShadows() calls before render",
+   "js/rig-shadow.js: compactSource bit-equal weld, indexed dynamic proxy, retireGpuResource",
+   "tests/city-cache.mjs shadow asserts, tests/fleet-detail.mjs hull byte-equivalence, tests/halden-crowd-crossing.cjs (file absent on main), suite.cjs/ci-plan.cjs registration"
+  ],
+  "present_in_main": [
+   "Core crowd crossing (#195, 93c4b4f): js/civilian-routines.js blob cb06e28 identical; tests/civilian-depth.mjs",
+   "retireGpuResource exists in js/gpu.js:33 and is used by fleet-detail.js, but NOT by main's rig-shadow.js",
+   "indexStaticBatch helper exists (js/static-buffers.js), not applied to capital hulls"
+  ],
+  "evidence": [
+   "lead paired run, tests/budget.cjs phone: street:halden 230 draws on main (233 in an earlier run; limit 210, FAIL) vs 206 on main + #187 (pass); street:deeps 213 on both (still FAIL)",
+   "merge with main: conflicts only in QA_REPORT.md and tools/ci-plan.cjs",
+   "lead run: city-cache.mjs and fleet-detail.mjs pass at head and on the merged tree",
+   "hosted check at 8e7ac497: Integration validation cancelled",
+   "independent reviewer: CONFIRMED",
+   "js/capitals.js, js/crowd.js, js/rig-shadow.js on main are blob-identical to the PR base 4e5ad84 (11d2495, f607a8d, b399fa7): no equivalent rewrite reached main",
+   "js/rig-shadow.js@2d43b3b is the 3113-byte unindexed version with geometry.dispose()",
+   "Check runs at 8e7ac49: Integration validation=cancelled, Software rendering diagnostics=skipped; Veyra validation run 52226973673 cancelled",
+   "PR body: measured at bd313ce (main 97700459) via run 52226430997 (head fe07e77, conclusion failure) vs baseline 52226439908 (head a41d792, failure)",
+   "PR #187 open, draft, mergeable_state dirty; comment 2026-12-28T13:22 reports conflicts in QA_REPORT.md and tools/ci-plan.cjs"
+  ],
+  "completeness": "Source complete; acceptance not met. Unmet: phone ordinary heap 272.8 MB > 260; desktop fixed camera 256.5 MB > 245 (both measured at bd313ce, not at head 8e7ac49 or current main). No exact-current-tree render, no physical device.",
+  "integration_risks": [
+   "main.js has changed heavily since base: hand-apply the 3 lines",
+   "ci-plan.cjs/suite.cjs/QA conflicts",
+   "Heap ceilings may still fail on current main (unverified)"
+  ],
+  "dependencies": [
+   "js/gpu.js, js/static-buffers.js (both on main)"
+  ],
+  "complexity": "M",
+  "notes": "Cheapest recovery: take capitals.js, crowd.js, rig-shadow.js blobs verbatim from 8e7ac49 (main unchanged there), reapply main.js lines, merge tests. Tests not run by me.",
+  "disposition": "Recover from this branch, not from the perf-187 replacement"
+ },
+ {
+  "branch": "feature/perf-187-memory-reconcile",
+  "sha": "eb1cd36566971a8e861fcd817f06d7bea28b35e5",
+  "verdict": "BROKEN_OR_INCOMPLETE",
+  "confidence": "high",
+  "absent_from_main": [
+   "Nothing usable beyond #187; omits crowd.js, main.js, tests/fleet-detail.mjs, tests/halden-crowd-crossing.cjs, tests/suite.cjs, tools/ci-plan.cjs, QA_REPORT.md, and capitals.js change"
+  ],
+  "present_in_main": [
+   "city-cache.mjs is rebased on current main (LEGACY_DISTRICTS, ALL_COMPACT_PARCELS)"
+  ],
+  "evidence": [
+   "js/capitals.js at eb1cd365 is the literal 11 bytes PLACEHOLDER; main has 69,486 bytes",
+   "lead run: fleet-detail.mjs crashes with ReferenceError at js/capitals.js:1",
+   "tests/city-cache.mjs is now real, and passes despite the broken source, so its pass proves nothing about capitals.js",
+   "merges into main WITHOUT a text conflict, so git will not stop it",
+   "independent reviewer: CONFIRMED: none of its 7 commits holds a complete packed capitals.js",
+   "js/capitals.js@eb1cd36 = 11 bytes 'PLACEHOLDER' (blob 311c8dd); would break every importer (game boot) if merged",
+   "No commit holds the packed capitals.js: 62629d6 and 0fd40e5 have the unchanged 69486-byte main version; 9ce6088..eb1cd36 have 11 bytes",
+   "js/rig-shadow.js@eb1cd36 byte-identical to 8e7ac49 (debe70f)",
+   "tests/city-cache.mjs 2e39eb7 differs from #187's 093909f (main base drift plus removed comment); intermediate 9ce6088 version was a 12-byte placeholder",
+   "docs/handoffs/GROK_BUILD_HANDOFF.md claims capitals.js has indexStaticBatch packing and that fleet-detail/city-cache PASSED: capitals claim is false; test claims unverified and cannot reflect this head's capitals.js",
+   "docs/handoffs/PERF187_RESTORE_MARKER.txt = 'restore-in-progress'"
+  ],
+  "completeness": "Incomplete",
+  "integration_risks": [
+   "Merging ships a non-functional game"
+  ],
+  "dependencies": [
+   "#187 for real source"
+  ],
+  "complexity": "S",
+  "notes": "Only reusable item: tests/city-cache.mjs as a current-main-adapted port of #187's asserts (pass status unverified by me). No PR found for this head branch.",
+  "disposition": "NEVER MERGE: would replace capitals.js with a placeholder. Use #187"
+ },
+ {
+  "branch": "feature/graphics-pipeline-enhancement",
+  "sha": "998cea5fb5a63efc2f9268745c9122d6c24e3ab8",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "js/surface-detail.js (SURFACE_PRESETS, addSurfaceDetail, setDetailLevel, LIGHTING_PROFILES, lightingEnvironment)",
+   "wiring in main.js (mats.lit, mats.hull, environment), city.js (bmat)",
+   "post.js distance-separation line",
+   "tests/gfx.cjs ashwater-day scene",
+   "docs/GRAPHICS_PIPELINE_HANDOFF.md"
+  ],
+  "present_in_main": [
+   "js/surface-finish.js on main (aea1426) covers a different scope: rigid native GLBs only; main.js still uses the old inline studio environment"
+  ],
+  "evidence": [
+   "hosted check at 998cea5f: Integration validation cancelled",
+   "merge conflict: js/main.js import line only",
+   "independent reviewer: CONFIRMED absent",
+   "git grep on 2d43b3b: no LIGHTING_PROFILES / addSurfaceDetail / surface-detail",
+   "js/surface-detail.js@998cea5:1-85",
+   "docs/GRAPHICS_PIPELINE_HANDOFF.md@998cea5 states no visible difference in 5 scenes (mean ~1/765 per pixel)",
+   "Check runs at 998cea5: Integration validation cancelled; software diagnostics skipped",
+   "PR comment: integration hold; js/main.js conflicts"
+  ],
+  "completeness": "Wired for veyra profile only; kharuun/orbital profiles never applied; 'edge' preset unused; stone/glass presets unused. Visual benefit unproven by author; quality/phone-budget passes are claims; desktop budget not run.",
+  "integration_risks": [
+   "Shader cost on every lit/hull material for no demonstrated gain",
+   "Overlaps looks.js district surface treatment and surface-finish.js (visual interaction unverified)",
+   "Global post tint follows per-district fog colour; night/rain/interiors unchecked"
+  ],
+  "dependencies": [
+   "main.js, post.js hooks"
+  ],
+  "complexity": "M",
+  "notes": "Present but optional; recommend not recovering without an owner decision. No direct code conflict with looks.js tables.",
+  "disposition": "Owner decision; the author found no visible gain"
+ },
+ {
+  "branch": "claude/wip-street-visuals",
+  "sha": "f63e42ed691c0c2e594fc7e2985be59035e05ead",
+  "verdict": "OUTSTANDING_IMPLEMENTATION",
+  "confidence": "high",
+  "absent_from_main": [
+   "looks.js: court night/fog/hemi/exposure/pool lift; canopy sunDay 1.05, hemiDay 1.02, exposure .94; foundry hemi/exposure/fill lift and moss .35",
+   "districts.js: lighter court/foundry/canopy palettes; court pilasters to ground + lit slits; canopy glazed unlit windows and street-level vine strips; foundry painted haul lanes and pad colour; ward wall plinth/pilasters/lamps; keelside companionway paint, hatches, stern ribs"
+  ],
+  "present_in_main": [
+   "Base work of the branch: js/looks.js on main is blob-identical (32f2257) to f63e42e^ (arrived with #196, a65464b)"
+  ],
+  "evidence": [
+   "independent reviewer: MODIFIED: also adds meshes and replaces a Court kiosk with a solid post, so collision and draw budget are affected",
+   "js/looks.js@2d43b3b = parent blob, so every looks hunk is absent",
+   "Sampled strings (0x666472, 0x6c6864, 0x46444a, 'painted haul lanes', 'companionway', 0x5a5868, 0x7fb4b0) absent from js/districts.js@2d43b3b",
+   "Commit message: 'Unverified: after-pictures not reviewed; capture, gfx, quality and budget not run'"
+  ],
+  "completeness": "WIP, unverified",
+  "integration_risks": [
+   "districts.js on main has since changed (c5f708f vs 458804e); git merge-tree of branch exited non-zero (lead to confirm)",
+   "Added geometry may affect draw/triangle budgets",
+   "tests/zz-dump.cjs, zz-street.cjs are scratch tools with hard-coded scratchpad paths; do not recover",
+   "Connected Worlds II may have superseded some legacy district geometry on screen (unverified)"
+  ],
+  "dependencies": [
+   "#196 district identities (on main)"
+  ],
+  "complexity": "S",
+  "notes": "Art-direction change needs screenshot review before merge.",
+  "disposition": "Hold until the phone draw budget passes and screenshots are reviewed"
+ },
+ {
+  "branch": "fix/listening-court-phone-ordinary",
+  "sha": "f759720c8bd8607b10e09bb2ac9461737e811492",
+  "verdict": "BROKEN_OR_INCOMPLETE",
+  "confidence": "medium",
+  "recoverable": [
+   "tests/halden-sanctuary.cjs phone fixture: touch face steering (B.face on phone too) and phone walk tolerance 3.1m/2.0m; candidate correction, needs a browser run to confirm"
+  ],
+  "evidence": [
+   "lead A/B on main 2d43b3b, one run each: main fixture = 2 FAIL then map-button timeout; branch fixture = those 2 pass, same timeout remains",
+   "test file only",
+   "Main still has desktop-only B.face steering (if(!phone)) and 1.65m tolerance; branch changes only the phone walk fixture. Story acceptance on #246 was still iterating per docs/grok handoff, so benefit is unverified."
+  ],
+  "read_closely": true,
+  "absent_from_main": [
+   "tests/halden-sanctuary.cjs avatar-yaw steering on phone"
+  ],
+  "disposition": "Take the steering change; fix the map-button timeout"
+ },
+ {
+  "branch": "audit/living-counter-approach",
+  "sha": "6525b90bebd6c9e7c8f21857bc952c1ab574ba1a",
+  "verdict": "SUPERSEDED",
+  "confidence": "medium",
+  "recoverable": [],
+  "evidence": [
+   "tests/local-counter-context.cjs was committed to main later (e531edf, 2026-12-27T17:47 -06:00) in a stronger form; only the earlier draft is novel",
+   "tests/local-counter-context.cjs removes main's swept-body clearance sampler (main is stronger) and moves ngozi place glass->canopy; main keeps glass in civilian-routines.js and factions/merchants refer to glass; which is canonical is not settled here."
+  ],
+  "read_closely": true,
+  "absent_from_main": [],
+  "disposition": "Do not merge; keep as history"
+ },
+ {
+  "branch": "audit/living-local-counter-evidence",
+  "sha": "df86f71ea05212b61b70b82b07cf9c74e12396c3",
+  "verdict": "SUPERSEDED",
+  "confidence": "medium",
+  "recoverable": [],
+  "evidence": [
+   "tests/local-counter-context.cjs was committed to main later (e531edf, 2026-12-27T17:47 -06:00) in a stronger form; only the earlier draft is novel",
+   "Same tests/local-counter-context.cjs change as living-counter-approach (ngozi glass->canopy; main clearance sampler removed); workflow is one-off evidence."
+  ],
+  "read_closely": true,
+  "absent_from_main": [],
+  "disposition": "Do not merge; keep as history"
+ },
+ {
+  "branch": "integration/review-110-111",
+  "sha": "3eb49d6b438adc0181ee6fc4daf0e7eaff244e1f",
+  "verdict": "SUPERSEDED",
+  "confidence": "high",
+  "recoverable": [
+   "tests/suite.cjs: register node-sentry-config (tests/sentry-config.cjs) and stage tools/sentry-config.cjs + vercel.json for it; main leaves tests/sentry-config.cjs unregistered"
+  ],
+  "evidence": [
+   ".github/workflows/validation.yml:92 on main already runs tests/sentry-config.cjs, so the missing suite registration is not a gap",
+   "Branch LIST is an older snapshot (removes many main registrations) so only the sentry-config registration and its file staging are worth taking; docs/ASSET_UTILIZATION.md here is older than main (main says verified #175 for witness-terminal)."
+  ],
+  "read_closely": true,
+  "absent_from_main": [],
+  "disposition": "Do not merge; keep as history"
+ },
+ {
+  "branch": "verify/sentry-browser-once",
+  "sha": "d5b8bfe38a3ee811010fd872dacf6847237d012a",
+  "verdict": "DIAGNOSTIC_ONLY",
+  "confidence": "medium",
+  "recoverable": [
+   ".github/sentry-test/browser.cjs as tests/sentry-browser-receipt.cjs: real-browser Sentry receipt harness (generalise hard-coded release SHA fc91fbfd and development env; do not carry temporary-client-dsn.txt)"
+  ],
+  "evidence": [
+   "one-off receipt test pinned to an old release",
+   "Main has only node-level telemetry/sentry-config tests and no real-browser receipt test; browser.cjs serves a localhost checkout and asserts a single ingest POST. Branch also commits a Sentry client DSN file (public key, hygiene issue) and a vercel.json deploy block."
+  ],
+  "read_closely": true,
+  "absent_from_main": [
+   "optional: .github/sentry-test/browser.cjs as a starting point for a real-browser Sentry receipt test"
+  ],
+  "disposition": "Evidence only; do not merge"
+ },
+ {
+  "branch": "audit/ci-focused-corrections",
+  "sha": "d54a7d25af9a9ab8442ad2461d7470e1293bfc18",
+  "verdict": "DIAGNOSTIC_ONLY",
+  "confidence": "medium",
+  "recoverable": [
+   "tests/budget.cjs opt-in diagnostics: VB_BUDGET_PROFILE draw-dispatch breakdown by owner/pass and VB_HEAP_PROFILE passive CDP Runtime.getHeapUsage sample (default path unchanged); a zenith assetNode filter change is not recommended"
+  ],
+  "evidence": [
+   "main tests/budget.cjs has neither VB_BUDGET_PROFILE nor VB_HEAP_PROFILE",
+   "tests/budget.cjs adds env-gated renderBufferDirect draw-attribution profiler and passive CDP heap sampling; validation.yml adds a one-off browser job; vercel.json blocks builds."
+  ],
+  "read_closely": true,
+  "absent_from_main": [
+   "optional: opt-in draw and heap attribution in tests/budget.cjs, useful for the phone draw failure"
+  ],
+  "disposition": "Lift the two opt-in profilers when working on the draw budget"
+ },
+ {
+  "branch": "docs/release-reconciliation-2203",
+  "sha": "3e186e386763cd93f66c7f51725e85906bfb1b28",
+  "verdict": "DOCUMENTATION_ONLY",
+  "confidence": "high",
+  "recoverable": [],
+  "evidence": [
+   "its own diff from merge base is 98 insertions, 4 deletions in 7 docs; it does not delete the plugin inventory (first-pass claim corrected)",
+   "Open PR #193. docs/RELEASE_RECONCILIATION_2026-12-27.md (66 lines vs main 24) and HANDOFF/QA/ROADMAP edits describe released main eaf475e5 (stale). Branch is behind main: diff vs main deletes main content (e.g. docs/PLUGIN_INVENTORY.md ~2357 lines), so merging would revert main. Recommend close without merge."
+  ],
+  "read_closely": true,
+  "disposition": "PR #193 is stale; owner to close or refresh"
+ }
+]

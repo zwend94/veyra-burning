@@ -1,0 +1,38 @@
+{
+ "rise-lower": {
+  "draws": 155,
+  "ktris": 1037,
+  "geometries": 130,
+  "textures": 32
+ },
+ "rise-bend": {
+  "draws": 320,
+  "ktris": 1178,
+  "geometries": 217,
+  "textures": 39
+ },
+ "rise-upper": {
+  "draws": 244,
+  "ktris": 1197,
+  "geometries": 254,
+  "textures": 46
+ },
+ "under": {
+  "draws": 260,
+  "ktris": 1144,
+  "geometries": 212,
+  "textures": 47
+ },
+ "glass-air": {
+  "draws": 332,
+  "ktris": 1214,
+  "geometries": 250,
+  "textures": 47
+ },
+ "core-night": {
+  "draws": 354,
+  "ktris": 1238,
+  "geometries": 253,
+  "textures": 47
+ }
+}

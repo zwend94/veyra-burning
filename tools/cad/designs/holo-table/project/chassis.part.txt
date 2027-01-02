@@ -1,0 +1,8 @@
+partdown 3
+part "Holographic command table chassis" {
+  material "ABS"
+  made by machine
+  sketch f1_plan on xy(0 mm) { outline = polygon([[-1280 mm, -700 mm], [1280 mm, -700 mm], [1500 mm, -480 mm], [1500 mm, 480 mm], [1280 mm, 700 mm], [-1280 mm, 700 mm], [-1500 mm, 480 mm], [-1500 mm, -480 mm]]) }
+  f1 = extrude(f1_plan, 90 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

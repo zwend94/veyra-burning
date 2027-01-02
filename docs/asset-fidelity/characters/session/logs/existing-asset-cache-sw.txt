@@ -1,0 +1,1 @@
+{"checks":"passed","firstNetworkRequests":1,"repeatNetworkRequests":0,"versionCap":2,"entryCap":256,"offlineLegacy":true,"corruptRecovery":true}

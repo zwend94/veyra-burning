@@ -1,0 +1,56 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+ok   thugs: the fight starts at the spot
+ok   thugs: leaving by zone does not finish the job
+ok   thugs: the targets are back on return
+ok   thugs: beating them finishes and pays
+ok   thugs: paid once
+ok   thugs: the fight starts at the spot
+ok   thugs: leaving by kharuun does not finish the job
+ok   thugs: the targets are back on return
+ok   thugs: beating them finishes and pays
+ok   thugs: paid once
+ok   scrappers: the fight starts at the spot
+ok   scrappers: leaving by zone does not finish the job
+ok   scrappers: the targets are back on return
+ok   scrappers: beating them finishes and pays
+ok   scrappers: paid once
+ok   scrappers: the fight starts at the spot
+ok   scrappers: leaving by kharuun does not finish the job
+ok   scrappers: the targets are back on return
+ok   scrappers: beating them finishes and pays
+ok   scrappers: paid once
+ok   relay: the fight starts at the spot
+ok   relay: leaving by zone does not finish the job
+ok   relay: the targets are back on return
+ok   relay: beating them finishes and pays
+ok   relay: paid once
+ok   relay: the fight starts at the spot
+ok   relay: leaving by kharuun does not finish the job
+ok   relay: the targets are back on return
+ok   relay: beating them finishes and pays
+ok   relay: paid once
+ok   convoy: the fight starts at the spot
+ok   convoy: leaving by zone does not finish the job
+ok   convoy: the targets are back on return
+ok   convoy: beating them finishes and pays
+ok   convoy: paid once
+ok   convoy: the fight starts at the spot
+ok   convoy: leaving by kharuun does not finish the job
+ok   convoy: the targets are back on return
+ok   convoy: beating them finishes and pays
+ok   convoy: paid once
+ok   clearing heat keeps objective troops angry and calms unrelated aggression
+ok   reload after resigning preserves enlisted contract pay
+ok   reload preserves the independent bonus for eligible contracts
+ok   reload after a reputation change preserves the accepted contract reward
+ok   fac_kin2: a Kharuun trip does not burn the hauler
+ok   thugs: beaten in place, finishes
+ok   thugs: a death sets the job back, unpaid
+ok   rivalry step 1: Vantry takes off
+ok   rivalry step 1: leaving cannot advance the quest
+ok   rivalry step 1: a fresh Vantry returns
+ok   rivalry step 2: Vantry takes off
+ok   rivalry step 2: leaving cannot advance the quest
+ok   rivalry step 2: a fresh Vantry returns
+ok   rivalry duel: half hull still makes Vantry yield
+all passed

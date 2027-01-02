@@ -1,0 +1,8 @@
+ok    phone default quality 0, expected 0
+ok    phone   street:halden              draws  206  ktris   954  geo  194  tex  23  heap 242.2MB
+ok    phone   street:glass               draws  210  ktris   886  geo  176  tex  22  heap 242.2MB
+ok    phone   street:anchorage           draws  189  ktris   935  geo  177  tex  28  heap 242.2MB
+FAIL  phone   street:pier                draws  215  ktris   863  geo  185  tex  29  heap 242.2MB  over: draws
+ok    phone   street:collegium           draws  124  ktris   799  geo  191  tex  33  heap 242.2MB
+ok    phone   street:legation            draws  155  ktris   859  geo  191  tex  33  heap 242.2MB
+ok    phone no page errors

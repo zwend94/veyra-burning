@@ -1,0 +1,14 @@
+gait 0,5: mid-stance horizontal ankle travel 0.0% of root travel (reference 0.0%)
+gait 0,8.6: mid-stance horizontal ankle travel 0.2% of root travel (reference 0.2%)
+gait 2.6,0: mid-stance horizontal ankle travel 0.0% of root travel (reference 132.9%)
+gait 0,-2.6: mid-stance horizontal ankle travel 0.3% of root travel (reference 187.5%)
+ok: clips fit the rig and blend; feet, root and combat are unchanged; crowd layer bounded
+Halden test position [284.0127412233319,0,152.00001014617968]
+ok    move {"air":false,"land":0,"speed":4.999999937653737,"side":1.2246467934382303e-16,"reverse":0,"dash":0,"cpuMs":3,"distance":6.692718185945665,"ankles":true,"gait":true}
+ok    sprint {"air":false,"land":0,"speed":8.599999892764425,"side":1.2246467934382305e-16,"reverse":0,"dash":0,"cpuMs":3,"distance":11.511475279826612,"ankles":true,"gait":true}
+ok    strafe {"air":false,"land":0,"speed":2.599999967579943,"side":1,"reverse":0,"dash":0,"cpuMs":2.8000000000029104,"distance":3.4802134566917857,"ankles":true,"gait":true}
+ok    reverse {"air":false,"land":0,"speed":2.599999967579943,"side":0,"reverse":-1,"dash":0,"cpuMs":2.3000000000029104,"distance":3.480213456691814,"ankles":true,"gait":true}
+ok    jump {"air":true,"land":0.2963952176028819,"speed":4.9999748477219645,"side":1.2246467934382303e-16,"reverse":-1,"dash":0,"cpuMs":2.7999999999883585,"distance":6.173140144085295,"ankles":true,"gait":true}
+ok    dodge {"air":false,"land":0.000026209336545813603,"speed":19,"side":0.010329230348894339,"reverse":0,"dash":0.9951720500061686,"cpuMs":2.599999999991269,"distance":10.193369891908048,"ankles":true,"gait":true}
+render counters {"geometries":154,"textures":55,"calls":169,"triangles":1131548,"quality":1}
+ok    no page errors

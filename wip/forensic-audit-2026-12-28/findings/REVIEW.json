@@ -1,0 +1,251 @@
+{
+ "claims": [
+  {
+   "id": 1,
+   "branch": "claude/wip-territory",
+   "result": "CONFIRMED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "main js/territory.js is a 4-line stub from a65464b (#196); missions.js:40,700 wires it",
+    "main liberation.js has only taking posts (guards, isFree); no retake, loss or arrangement gameplay found",
+    "LIVING_GALAXY.md:92 on main lists it as work to finish and merge",
+    "lead logs: territory.cjs and territory.mjs all ok at branch head"
+   ],
+   "notes": "territory.mjs also passed in the overlay (o_terr.territory.log). A note that the browser test was never rerun is now out of date."
+  },
+  {
+   "id": 2,
+   "branch": "claude/wip-muster",
+   "result": "MODIFIED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "js/open-muster.js fight() tick resets the battle when d.subs.some(e=>!G.ents.includes(e))",
+    "js/combat.js:404 splices every dead non-troop from G.ents at the start of updateCombat; main.js calls updateCombat (877) before missions.update (879)",
+    "Node one-off /tmp/claude-0/s/597543302358/scratchpad/rev/m.mjs (real open-muster fight/begin; stubbed bag and scene; cull copied by hand). A: drive killed between frames as the test does -> reset, 6 escorts, drive 100%, broken=false (same as browser log). B: drive killed after the cull, where bolts land -> completes. C: one gun mount killed after the cull -> whole battle restarts with 6 escorts and 2 new guns",
+    "Guns exist only when Hale did not join (begin(): who.includes(hale) ? [] : ...)"
+   ],
+   "notes": "Cause of the browser FAIL: game reset condition, exposed by the test calling hit() between frames. Reproduced in node; not instrumented in the browser. Drive kills by ordinary bolts should work. Separate player-facing defect: without Hale, destroying a gun restarts the fight. The later Deke-only troop failure and TypeError follow from broken never being set, since board() never starts. Suggested fix, untested: treat a sub as lost only if it is alive and missing from G.ents. Feature code is complete, so OUTSTANDING with a must-fix defect; boarding and ending remain unverified in the game."
+  },
+  {
+   "id": 3,
+   "branch": "claude/wip-foes",
+   "result": "CONFIRMED",
+   "corrected_verdict": "BROKEN_OR_INCOMPLETE",
+   "evidence": [
+    "Foes.mix defined at foes.js:18; no caller found in js/",
+    "hookman appears only in rpg.js, foes.js, combat.js, people.js; no spawn list",
+    "KINDS={hookman}; sapper/banner only named in the test",
+    "lead log br.foes.log: all checks ok, rc=0"
+   ],
+   "notes": "INCOMPLETE rather than broken: the one enemy passes its own browser test. LIVING_GALAXY.md:95 says \"Finish or drop\"."
+  },
+  {
+   "id": 4,
+   "branch": "codex/veyra-first-watch",
+   "result": "CONFIRMED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "no hits for \"first watch\" or \"lift nine\" in any file at main; watchSlip never in main history",
+    "no drop decision found in main docs or CREDITS",
+    "main act1-campaign.js wrap() keeps the legacy STORY steps and nests extra stages by fixed index, so revised Act I extends the chapters First Watch edits",
+    "lead log fwat.veyra-campaign.log passes on the branch",
+    "branch CREDITS: two Magnific free-plan images, \"check plan terms before commercial release\""
+   ],
+   "notes": "No explicit canon contradiction found in the text I searched; not a full canon review. Real conflict is structural: both edit the same steps, and wrap() depends on step indices. Image licence needs an owner check."
+  },
+  {
+   "id": 5,
+   "branch": "feature/fractured-routes",
+   "result": "MODIFIED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "branch commit 9b771d6 (2026-12-28 06:37Z) predates #244 a8113ea (14:42Z)",
+    "overlap with main halden-sanctuary-story.js: Empty Launch, Sivi consent, Neret local/joint hearing, Zenith stop",
+    "unique: two Listener schools with permanent focus bonus (courtSchool), port terms on four worlds, shop Passage tab, 180 cr + item reward",
+    "fractured-routes.mjs passes at branch and overlay (lead logs)"
+   ],
+   "notes": "Partly superseded alternative: do not merge as is, it would give two Empty Launch stories. Recover only schools and port terms, if the owner wants them. ROADMAP_REQUIREMENTS.md:314 defers the Convergence, described there as an arc of fractured routes, and the branch header calls itself \"Galactic Convergence, Fractured Routes\"."
+  },
+  {
+   "id": 6,
+   "branch": "fix/halden-crowd-crossing",
+   "result": "CONFIRMED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "capitals.js, crowd.js, rig-shadow.js blobs on main equal merge base 4e5ad84",
+    "absent: UNIQUE_STATIC_HULLS indexing; compactSource/indexed proxy and retireGpuResource in rig-shadow; crowd shadow batching; 2 prepareHaldenShadows() calls in main.js",
+    "lead logs: city-cache and fleet-detail pass at head"
+   ],
+   "notes": "Heap ceilings not re-measured by me."
+  },
+  {
+   "id": "6b",
+   "branch": "feature/perf-187-memory-reconcile",
+   "result": "CONFIRMED",
+   "corrected_verdict": "BROKEN_OR_INCOMPLETE",
+   "evidence": [
+    "eb1cd365:js/capitals.js is 11 bytes, PLACEHOLDER",
+    "all 7 commits not on main: capitals.js is 69486 bytes without indexStaticBatch (2) or 11 bytes (5); no packed version",
+    "tests/city-cache.mjs at head is real: 249 lines, 16348 bytes, parses; it was 12 bytes in 4 earlier commits",
+    "p187 logs: city-cache passes, fleet-detail dies with ReferenceError: PLACEHOLDER is not defined"
+   ],
+   "notes": "A city-cache pass does not show the branch works: that test passed with the broken capitals.js in place."
+  },
+  {
+   "id": 7,
+   "branch": "feature/graphics-pipeline-enhancement",
+   "result": "CONFIRMED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "no surface-detail, LIGHTING_PROFILES or addSurfaceDetail at main",
+    "surface-finish.js on main is called from asset-library.js for selected GLB profiles; #207 patches shared mats.lit, mats.hull and city bmat",
+    "also changes the environment map (intensity .38 to .46) and adds distance grading in post.js"
+   ],
+   "notes": "Similar aim, different materials. Optional: author reports no visible gain (first-pass finding, not rechecked)."
+  },
+  {
+   "id": 8,
+   "branch": "claude/wip-street-visuals",
+   "result": "MODIFIED",
+   "corrected_verdict": "OUTSTANDING_IMPLEMENTATION",
+   "evidence": [
+    "looks.js on main equals f63e42e^ blob, so its tuning is absent",
+    "2 of 33 added js lines over 12 chars exist in main js",
+    "districts.js adds geometry: pilasters, ward wall lamps, vine strips, hatches, ribs, painted lanes; one court prop changes from kiosk to solid post plus banner"
+   ],
+   "notes": "Not only colour/light tuning: it adds meshes and changes one collider, so draw budget and collision need checks. Commit says unverified."
+  },
+  {
+   "id": 9,
+   "branch": "feature/kharuun-highwater-forum-art",
+   "result": "CONFIRMED",
+   "corrected_verdict": "SOURCE_EQUIVALENT",
+   "evidence": [
+    "full diff main..85781295 of khgreen-geometry.js read: only comments, plus a0=0 added to one const",
+    "Carved, Dome, pylons, spillways, step-up are words in those comments; the matching geometry code is on main"
+   ],
+   "notes": "review/ branch: ref f6e1b0e0 confirmed, its workflow change not re-read by me."
+  },
+  {
+   "id": 10,
+   "branch": "refs/pull/25,31,32,35",
+   "result": "CONFIRMED",
+   "corrected_verdict": "SUPERSEDED",
+   "evidence": [
+    "#25: 11 added lines in invui/main/saves/shop never on main verbatim; main saves.js has a later unstow/homeGear version",
+    "#31: every added line over 12 chars in urban/looks/districts was on main; 1 main.js line differs",
+    "#32: coach.js tip ids fight, hurt, level, full, jobs, side all exist in main coach.js; tips is in main saves TABLES",
+    "#35 coach/saves/rpg/ui identical to #32"
+   ],
+   "notes": "Compared by source, not run. tests/coach.cjs is not on main as that blob."
+  },
+  {
+   "id": 11,
+   "branch": "fix/sky-zero-contribution",
+   "result": "CONFIRMED",
+   "corrected_verdict": "FULLY_INTEGRATED",
+   "evidence": [
+    "c60d209 subject: shader already exact in main",
+    "47105be sky hunk read; sky-compare has no hits on main"
+   ],
+   "notes": "I relied on the first pass for the byte-identical shader comparison. Test and doc are absent from main."
+  },
+  {
+   "id": "11b",
+   "branch": "audit/render-bottleneck-diagnosis",
+   "result": "CONFIRMED",
+   "corrected_verdict": "DIAGNOSTIC_ONLY",
+   "evidence": [
+    "product change is 47105be js/city.js; other listed recent commits are docs, tests or review merges"
+   ],
+   "notes": "Checked the last 4 commits only."
+  }
+ ],
+ "sample": [
+  {
+   "branch": "feature/veyra-orbital-expansion",
+   "result": "CONFIRMED",
+   "evidence": "merge-base --is-ancestor main: true"
+  },
+  {
+   "branch": "feature/valech-hero-model",
+   "result": "CONFIRMED",
+   "evidence": "merge-base --is-ancestor main: true"
+  },
+  {
+   "branch": "fix/iron-meridian-docking-recovery",
+   "result": "CONFIRMED",
+   "evidence": "merge-base --is-ancestor main: true"
+  },
+  {
+   "branch": "docs/automation-coordination",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 2 at tip, 1 in history; PR merge in main"
+  },
+  {
+   "branch": "fix/mobile-flight-layout",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 0 at tip, 8 in history; PR merge in main"
+  },
+  {
+   "branch": "fix/early-browser-progression",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 0 at tip, 2 in history; PR merge in main"
+  },
+  {
+   "branch": "feature/asset-native-placement",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 1 at tip, 10 in history; PR merge in main"
+  },
+  {
+   "branch": "docs/repository-reconciliation",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 10 at tip, 23 in history; PR merge in main"
+  },
+  {
+   "branch": "feature/asset-integration",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 2 at tip, 12 in history; PR merge in main"
+  },
+  {
+   "branch": "feature/urban-densification",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 4 at tip, 33 in history; PR merge in main"
+  },
+  {
+   "branch": "feature/player-intelligence-pilot",
+   "result": "CONFIRMED",
+   "evidence": "all changed-file blobs on main: 6 at tip, 5 in history; PR merge in main"
+  },
+  {
+   "branch": "fix/opening-stillblade-hush",
+   "result": "CONFIRMED",
+   "evidence": "blob not in main history only for js/main.js, js/prologue.js, js/ui.js; no line the branch added there is missing at its PR merge commit or from main first-parent history of that file; other blobs on main"
+  },
+  {
+   "branch": "feature/habes-immersion",
+   "result": "CONFIRMED",
+   "evidence": "blob not in main history only for QA_REPORT.md; no line the branch added there is missing at its PR merge commit or from main first-parent history of that file; other blobs on main"
+  },
+  {
+   "branch": "feature/kharuun-green-market-detail",
+   "result": "CONFIRMED",
+   "evidence": "blob not in main history only for tests/kharuun-frontier.mjs; no line the branch added there is missing at its PR merge commit or from main first-parent history of that file; other blobs on main"
+  },
+  {
+   "branch": "feature/duet-roadmap-sprint",
+   "result": "CONFIRMED",
+   "evidence": "blob not in main history only for tests/suite.cjs; no line the branch added there is missing at its PR merge commit or from main first-parent history of that file; other blobs on main"
+  },
+  {
+   "branch": "feature/immersive-opening-malek",
+   "result": "CONFIRMED",
+   "evidence": "blob not in main history only for js/main.js; no line the branch added there is missing at its PR merge commit or from main first-parent history of that file; other blobs on main"
+  },
+  {
+   "branch": "feature/metro-kit-models",
+   "result": "CONFIRMED",
+   "evidence": "blob not in main history only for QA_REPORT.md; no line the branch added there is missing at its PR merge commit or from main first-parent history of that file; other blobs on main"
+  }
+ ]
+}

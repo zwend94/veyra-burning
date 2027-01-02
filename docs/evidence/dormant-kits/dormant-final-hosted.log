@@ -1,0 +1,11 @@
+Exact review-only hosted job 164406322921; see recorded commit/tree and actual assertions.
+2027-01-01T05:06:11.4881266Z Complete job name: dormant-final
+2027-01-01T05:06:22.6908276Z HEAD is now at 3a8622c Reconcile verified final dormant expansion assets and append canonical QA evidence
+2027-01-01T05:06:23.3699189Z [36;1m  dormant) sh tools/setup/test-install.sh && node tests/expansion-kits.mjs ;;[0m
+2027-01-01T05:06:23.3751475Z   KIND: dormant
+2027-01-01T05:06:23.3857200Z commit 3a8622cb60cd0761a3e47c3092a104b28e8c8bdf, tree 26ba99dd6d5f06fba924f58bae6d5eaf6b87506a
+2027-01-01T05:06:23.5343343Z install.sh: 8 places refused with nothing written, 4 accepted
+2027-01-01T05:06:32.0403782Z 91 kit models in 12 families, 273 files, 12.5 MiB; 12 dormant environments
+2027-01-01T05:06:32.0776015Z   name: review-dormant-final-1
+2027-01-01T05:06:33.0127132Z Artifact review-dormant-final-1.zip successfully finalized. Artifact ID 18382363590
+2027-01-01T05:06:33.0128320Z Artifact review-dormant-final-1 has been successfully uploaded! Final size is 947 bytes. Artifact ID is 18382363590

@@ -1,0 +1,6 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+ok    seeded geometry/collision parity, bounded caches, mobile rebuild/unload, traffic slots and shared rig geometry
+ok    static indexed geometry exact expanded bytes and triangle counts; unlit normal omission only
+ok    elapsed-time adaptive resolution, severe emergency and recovery, no preset change on title or cinematic
+ok    actual title-camera stream completes before the menu
+ok    initial GPU readiness fence is bounded and seeds only actual severe live adaptation

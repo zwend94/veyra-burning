@@ -1,0 +1,13 @@
+ok   every draw uses real statistics and items, without repeats
+ok   the same date gives the same contracts
+ok   weeks turn over on Monday
+ok   three daily and one weekly, starting from nothing
+ok   an unfinished contract pays nothing
+ok   a finished one pays credits and an item
+ok   and only once
+ok   a clock set back pays nothing twice
+ok   the claim survives a save
+ok   the next day brings new, unclaimed work from a new baseline
+ok   and going back again does not reopen yesterday
+ok   a full pack pays nothing and keeps the claim
+all passed

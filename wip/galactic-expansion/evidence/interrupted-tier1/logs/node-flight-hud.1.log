@@ -1,0 +1,4 @@
+ok    compact touch flight diamond, arrow and label; shared desktop/enemy compaction, distinct hostile silhouette preserved
+ok    mobile flight marker projection, clipped lane and safe-area rules
+ok    bounded local public scenic labels, mission exclusion and five-world datum display
+ok    4 secondary destinations prioritized by relevance/proximity, critical icons/locked target retained, non-overlapping shared label bounds

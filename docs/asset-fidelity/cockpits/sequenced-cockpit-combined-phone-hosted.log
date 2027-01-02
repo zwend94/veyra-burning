@@ -1,0 +1,16 @@
+Exact review-only run53090537831 job164400800551, source 5a8231d08cf0ab759e92a0899df31d034a140d42 tree 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc.
+2027-01-01T04:49:13.5758122Z commit 5a8231d08cf0ab759e92a0899df31d034a140d42, tree 8fb0df18a3d2e6c02e09de26e0c39ea95fa463dc
+2027-01-01T04:49:27.5392468Z ok    the chase view keeps its panels {".bl":true,".br":true,".radar":true,".ret":true,"#tl-thr":true,".tl .obj":false}
+2027-01-01T04:49:27.6864972Z ok    View is a full-size touch control {"x":662,"y":326,"width":46,"height":46}
+2027-01-01T04:49:27.6982197Z ok    View overlaps no other control []
+2027-01-01T04:49:27.8782049Z ok    seated, with the dash in front {"shown":true,"hull":true}
+2027-01-01T04:49:27.8801522Z ok    panels the dash repeats are gone; collision radar remains if needed; sight and controls stay {"inn":{".bl":false,".br":false,".radar":true,".ret":true,"#tl-thr":true,".tl .obj":false},"needsRadar":true}
+2027-01-01T04:49:27.9135604Z ok    native flight speed control is visible
+2027-01-01T04:49:28.4069003Z ok    native Target selects a real eligible orbital contact {"id":null,"eligible":3}
+2027-01-01T04:49:28.4176929Z ok    native Fire is visible and usable
+2027-01-01T04:49:28.4727292Z ok    native Fire advances actual hardpoint counter and heat {"beforeFire":{"gi":0,"heat":0,"cd":-4.049999999999993},"fired":{"gi":2,"heat":0.0010000000000000009,"cd":0.005000000000000011}}
+2027-01-01T04:49:28.5032604Z ok    the dash is redrawn as speed and hull change {"a":17,"b":50,"c":63,"fast":189}
+2027-01-01T04:49:30.8513931Z ok    leaving the seat brings the panels back
+2027-01-01T04:49:30.8514852Z ok    no page errors
+2027-01-01T04:49:43.1443963Z PASS fighter launch, reverse thrust, lateral translation and return to standard flight controls
+2027-01-01T04:49:44.2543657Z Artifact review-sequenced-cockpit-combined-phone-1.zip successfully finalized. Artifact ID 18381763749
