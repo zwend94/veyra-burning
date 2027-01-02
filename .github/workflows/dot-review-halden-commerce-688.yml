@@ -17,14 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: e73ef9dc723d10ebb034401bd381178cd6f48d02
+          ref: 1a307885e366b04c20d3f9bd122718627167142a
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact candidate
         run: |
-          test "$(git rev-parse HEAD)" = "e73ef9dc723d10ebb034401bd381178cd6f48d02"
+          test "$(git rev-parse HEAD)" = "1a307885e366b04c20d3f9bd122718627167142a"
           git rev-parse HEAD^{tree}
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
