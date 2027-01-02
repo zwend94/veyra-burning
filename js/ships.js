@@ -7,6 +7,7 @@ import { mountStarfighters } from './starfighter-models.js';
 import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
 import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
 import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
+import {mountPassengerFidelity} from './vehicle-passenger-fidelity.js';
 import {buildMuleBody} from './mule-model.js';
 import {createFigureBufferPool} from './figure-buffer-pool.js';
 import { craftMaterial } from './ship-finish.js';
@@ -558,7 +559,8 @@ build.shuttle = (k) => {
 mountTierBuilders(build,{hull,nozzle,skid,GL,BK,LAMP,C});
 mountStarfighters(build, { hull, nozzle, skid, gun, C });
 mountLegacyFidelity(build,{hull,C});
-const DETAIL_TYPES = new Set(['mule',...TIER_HULL_FIDELITY,...Object.keys(STARFIGHTERS),...LEGACY_SHIP_DETAIL_TYPES]);
+mountPassengerFidelity(build,{C});
+const DETAIL_TYPES = new Set(['mule','shuttle',...TIER_HULL_FIDELITY,...Object.keys(STARFIGHTERS),...LEGACY_SHIP_DETAIL_TYPES]);
 export const vehicleVisualQuality = q => Math.max(0,Math.min(2,(q ?? G.quality ?? 1)|0));
 
 // ---------------------------------------------------------------- build
