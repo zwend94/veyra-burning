@@ -582,20 +582,23 @@ export function buildShip(type, opt = {}) {
   const base = paint === 0 && VEH[type]?.factoryPaint || PAINT[paint];
   const custom = own && (opt.colors || (opt.pattern | 0) > 0);
   const cols = custom ? perm.map(i => (opt.colors && i < 3 ? opt.colors[i] : base[i])) : base;
-  const quality = DETAIL_TYPES.has(type) ? vehicleVisualQuality(opt.quality) : null;
+  // Non-interactive Veyra panorama traffic uses a distinct fixed authored
+  // coarse freighter mesh; no resident/controllable craft quality is changed.
+  const panorama = type === 'freighter' && opt.panorama === true;
+  const quality = !panorama && DETAIL_TYPES.has(type) ? vehicleVisualQuality(opt.quality) : null;
   // fitted parts are drawn too; they share the bounded cache with custom paint
   const fit = own ? visibleFit(opt.mods) : null, temp = custom || !!fit;
-  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality) + (fit ? ':' + Object.values(fit).join('.') : '');
+  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (panorama ? ':panorama' : quality === null ? '' : ':q'+quality) + (fit ? ':' + Object.values(fit).join('.') : '');
   let geo = cache.get(key);
   if (geo && temp) { cache.delete(key); cache.set(key, geo); }
   if (!geo) {
-    const k = new Kit(); build[type](k, cols, custom ? 1 : paint, quality ?? undefined);
+    const k = new Kit(); build[type](k, cols, custom ? 1 : paint, panorama ? -1 : quality ?? undefined);
     if (fit) dressFittings(k, VEH[type], fit, buildShip(type, { ...opt, mods: null }).userData.lit.geometry);
     geo = { ...internVehicleGeometry(k), custom: temp }; cache.set(key, geo);
     if (temp) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
   const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : own ? craftMaterial : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
-  lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow, ...(quality === null ? {} : {quality}) };
+  lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow, ...(panorama ? {panorama:true} : quality === null ? {} : {quality}) };
   return g;
 }
 
