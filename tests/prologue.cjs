@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
 const {shipboard}=require('./prologue-shipboard-browser.cjs');
-const device = process.argv[2] || 'desktop', touch = device !== 'desktop', liberationCheckpoint = process.argv.includes('liberation-checkpoint'), liberation = process.argv.includes('liberation') || liberationCheckpoint;
+const device = process.argv[2] || 'desktop', touch = device !== 'desktop', liberationCheckpoint = process.argv.includes('liberation-checkpoint');
 const sizes = { desktop: [1280, 800], phone: [390, 844], 'phone-wide': [844, 390], tablet: [820, 1180] };
 if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: ${device}`);
 
@@ -408,7 +408,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
 
     // Opt-in extended continuity witness: the same naturally completed
     // historical slot, without Skip, test flags, direct movement or new save.
-    if (liberation) {
+    if (liberationCheckpoint) {
       const state = () => p.evaluate(async () => {
         const {rpgState}=await import('/js/rpg.js'), {journalState}=await import('/js/journal.js'), {G}=VB;
         return {story:G.story,credits:G.credits,access:G.worldAccess.mode,preference:G.startingCredits,
@@ -438,35 +438,19 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       await shot('liberation-brannik-objective');
       await reload(); await click(btn('Continue')); await p.sim(.3);
       assert.deepEqual(await state(),rewarded,'actual Continue restores tutorial and exact one-time funding, not prologue replay');
-      if (liberationCheckpoint) {
-        // Export the same naturally earned Format-2 slot through the actual
-        // player-facing title Settings, never synthesize a continuation save.
-        await reload(); await click(btn('Settings')); await p.waitForTimeout(220);
-        const [download]=await Promise.all([p.waitForEvent('download'),click(btn('Export save'))]);
-        const raw=fs.readFileSync(await download.path(),'utf8'), exported=JSON.parse(raw);
-        assert.equal(exported.v,2); assert.equal(exported.story,1);
-        assert.equal(exported.credits,rewarded.credits);
-        assert.deepEqual(exported.flags.startingCreditsGrant,rewarded.grant);
-        fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});
-        fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-story1.json'),raw);
-        fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-witness.json'),JSON.stringify(rewarded));
-        console.log('PASS full natural continuity checkpoint',JSON.stringify({story:exported.story,credits:exported.credits,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')}));
-        assert.deepEqual(p.errs,[]); return;
-      }
-      await bot(); await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
-      const contact = await play(2,400000);
-      const operational = await state();
-      console.log('NATURAL LIBERATION CONTACT',JSON.stringify({operational,result:contact}));
-      assert.ok(contact.done,JSON.stringify(contact.now)); assert.equal(operational.story,2);
-      assert.equal(operational.joined,true); assert.equal(operational.access,'open-world');
-      assert.notEqual(operational.first,true); assert.deepEqual(operational.grant,rewarded.grant);
-      assert.equal(operational.paid,10000000);
-      assert.equal(operational.chapters,rewarded.chapters+1); assert.ok(operational.earned>=rewarded.earned+300,'ordinary resistance chapter reward plus any earned calling rewards, independently of travel costs');
-      assert.match(operational.objective,/orbit/i);
-      await shot('liberation-first-operational-objective');
-      await reload(); await click(btn('Continue')); await p.sim(.3);
-      assert.deepEqual(await state(),operational,'actual Continue retains resistance contact and exact balance without a duplicate grant');
-      console.log('PASS full historical continuity to contemporary Liberation opening, default Open World, tutorial and contact rewards persist');
+      // Export the same naturally earned Format-2 slot through the actual
+      // player-facing title Settings, never synthesize a continuation save.
+      await reload(); await click(btn('Settings')); await p.waitForTimeout(220);
+      const [download]=await Promise.all([p.waitForEvent('download'),click(btn('Export save'))]);
+      const raw=fs.readFileSync(await download.path(),'utf8'), exported=JSON.parse(raw);
+      assert.equal(exported.v,2); assert.equal(exported.story,1);
+      assert.equal(exported.credits,rewarded.credits);
+      assert.deepEqual(exported.flags.startingCreditsGrant,rewarded.grant);
+      fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});
+      fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-story1.json'),raw);
+      fs.writeFileSync(path.join(__dirname,'shots','natural-liberation-witness.json'),JSON.stringify(rewarded));
+      console.log('PASS full natural continuity checkpoint',JSON.stringify({story:exported.story,credits:exported.credits,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')}));
+      assert.deepEqual(p.errs,[]); return;
     }
 
     if (touch) {
@@ -491,7 +475,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await p.waitForTimeout(220); await click(btn('Skip to Halden Terrace'));
     assert.equal(await stage(), null, 'skip of the whole prologue goes to the normal campaign');
     assert.equal((await local(2)).flags.prologue, undefined);
-    assert.equal((await local(1)).story, liberation?2:0);
+    assert.equal((await local(1)).story, 0);
     await reload(); assert.equal(await btn('New game').count(),0,'no redundant New game option'); await click(btn('Begin story')); await p.waitForTimeout(220); await pickSlot(3);
     await filmReady(); assert.equal(await stage(),'briefing','sole new-story entry opens full cinematic'); await p.skipStory();
     assert.equal(await stage(), null, 'explicit prologue skip preserves other slots');

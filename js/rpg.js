@@ -8,7 +8,7 @@ import { GROUND_WEAPON_SLOTS, WEAPON_SLOT_BY_INDEX, groundWeaponMetadata } from 
 export { QUALITIES, QUALITY };
 import { GEAR } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
-import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
+import { ALL_BLADE_FORMS as BLADE_FORMS, BLADE_COMPONENTS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
 export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
@@ -587,6 +587,7 @@ export const RECIPES = Object.fromEntries([
   R('gun_roll', 'Tinker a gun part', 'quill', { ore: 4, plating: 2, coolant: 1 }, 400, { roll: ['gun', 2] }, 'Quill will not promise which part.'),
   R('key_roll', 'Cut a keystone', 'odessa', { lumen: 4, ore: 3 }, 600, { roll: ['blade', 2] }, 'Cut it once. Listen. Cut it again.'),
   ...BLADE_FORMS.filter(f => f.id !== 'standard').map(f => ({ ...R('form_' + f.id, 'Assemble ' + f.name, 'odessa', { scrap: 2 + f.rarity, lumen: f.rarity + 1, ore: f.rarity + 1 }, Math.ceil(f.value * .65), { item: FRAME_ID(f) }, f.desc), req: { flag: 'blade', level: f.level } })),
+  ...BLADE_COMPONENTS.map(d=>({ ...R('tune_'+d.id, 'Assemble '+d.name, d.recipe.at, d.recipe.needs, d.recipe.cost, {item:d.id}, d.desc),req:d.req })),
   ...BLADE_COLORS.filter(c => c.src === 'bench').map(c => ({ ...R('tone_' + c.id, 'Tune ' + c.name + ' lens', c.at, { lumen: 2 + (c.level > 5) }, c.cost, { tone: c.id }, 'A blade tone for any frame you own. Colour never changes the frame\u2019s tier or statistics.'), req: { flag: 'blade', level: c.level } })),
   R('module_roll', 'Rebuild a module', 'odessa', { plating: 4, coolant: 2, scrap: 4 }, 500, { roll: ['ship', 2] }, 'Salvage with ambitions.'),
   { ...R('sig_tolling', 'Tune a tolling stone', 'odessa', { lumen: 6, ore: 2 }, 700, { item: 'tolling_key' }, 'Odessa strikes it, waits, and strikes it again.'), req: { level: 8 } },

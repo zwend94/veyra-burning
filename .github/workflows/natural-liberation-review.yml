@@ -6,17 +6,17 @@ permissions:
   contents: read
   actions: read
 jobs:
-  continuation:
+  touch:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4ccb9ba7bd9d62e8910aab651f441d8b1ae052a7
+          ref: c03c56bb96bda2924edab0c5b1b2f68d36cc2f52
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: git log -1 --format='%H %T' && node --check tests/act1-full.cjs
+      - run: git log -1 --format='%H %T' && node --check tests/act1-full.cjs && node --check tests/prologue.cjs
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -31,8 +31,9 @@ jobs:
           VB_ACT1_STOP: '2'
           VB_ACT1_RESUME: /tmp/natural-checkpoint/natural-liberation-story1.json
           VB_LIBERATION_WITNESS: /tmp/natural-checkpoint/natural-liberation-witness.json
+          VB_LIBERATION_TOUCH: '1'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: natural-liberation-continuation
+          name: natural-liberation-touch-continuation
           path: tests/shots/

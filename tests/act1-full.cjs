@@ -6,12 +6,23 @@
 // never edit a checkpoint to make it pass.
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),seconds=+process.argv[2]||900;
 const stop=+(process.env.VB_ACT1_STOP||8),resume=process.env.VB_ACT1_RESUME,shots=path.join(__dirname,'shots'),liberationWitness=process.env.VB_LIBERATION_WITNESS;
+const liberationTouch=process.env.VB_LIBERATION_TOUCH==='1';
 if(liberationWitness&&(!resume||stop!==2))throw Error('Liberation witness requires authentic story1 continue to story2');
+if(liberationTouch&&!liberationWitness)throw Error('touch continuation requires the authentic Liberation witness');
 if(!Number.isInteger(stop)||stop<1||stop>8)throw Error('invalid Act I stop');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-require('./lib.cjs').run(async p=>{
+const lib=require('./lib.cjs');
+// Mobile continuation begins at the title and imports directly; no throwaway
+// keyboard-driven prologue is needed. Other existing lib.run routes unchanged.
+const run=liberationTouch?async(fn,o)=>{
+  const [b,p]=await lib.open(o);let bad=0;
+  p.ok=(v,label)=>{console.log((v?'ok    ':'FAIL  ')+label);if(!v)bad++;};
+  try{await fn(p);p.ok(!p.errs.length,'no page errors');}finally{await b.close();}
+  if(bad)process.exitCode=1;
+}:lib.run;
+run(async p=>{
   const boot=async()=>{await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.waitForTimeout(240);};
-  const button=async t=>{await p.waitForTimeout(240);await p.getByRole('button',{name:t,exact:true}).click();};
+  const button=async t=>{await p.waitForTimeout(240);const el=p.getByRole('button',{name:t,exact:true});await el.scrollIntoViewIfNeeded();if(liberationTouch)await el.tap();else await el.click();};
   let expected=0,incoming=null;
   if(resume){
     const raw=fs.readFileSync(resume,'utf8'),s=JSON.parse(raw);if(s.v!==2||s.flags?.act1?.route!==1||!Number.isInteger(s.story)||s.story<0||s.story>=stop||(s.story===0&&!s.step&&!s.flags.act1.awakeningStep))throw Error('not an authentic prior revised Act I checkpoint in range');
@@ -22,6 +33,17 @@ require('./lib.cjs').run(async p=>{
     const [fc]=await Promise.all([p.waitForEvent('filechooser'),button('Import save')]);await fc.setFiles({name:'act1-continuation.json',mimeType:'application/json',buffer:Buffer.from(raw)});
     await p.waitForTimeout(500);await p.reload();await boot();await button('Continue');await p.waitForTimeout(500);await p.sim(.2);
     await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:10000});
+    if(liberationTouch){
+      await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+      // Landscape touch selects the blade through the drawn Swap control
+      // rather than abstract keyboard indices. Each regular simulation
+      // step may cycle one slot, just as the original pilot selects by input.
+      await p.evaluate(()=>{const tap=B.tap;B.tap=key=>{
+        const desired=key==='Digit1'?0:key==='Digit4'?3:null;
+        if(desired!==null){if(VB.P.weapon!==desired)tap('KeyQ');return;}
+        return tap(key);
+      };});
+    }
   }
   const initial=await p.evaluate(()=>({story:VB.G.story,route:VB.G.flags.act1?.route,zone:VB.G.zone,mode:VB.G.mode,credits:VB.G.credits,flags:VB.G.flags.act1}));
   console.log(resume?'CONTINUED ACT I':'FRESH ACT I',JSON.stringify(initial));
@@ -48,6 +70,7 @@ require('./lib.cjs').run(async p=>{
     });
     return {...result,chapters,final:{story:G.story,flags:G.flags.act1,won:G.flags.won,hushQ:G.flags.hushQ,blade:G.flags.blade,credits:G.credits}};
   },{seconds,stop});
+  if(liberationTouch){const controls=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));console.log('NATURAL LIBERATION TOUCH',JSON.stringify(controls));p.ok(['stick','act','map','fire','aim','missile'].every(k=>controls.used[k]>0),'actual drawn touch walk, use, map, combat and Swap exercised');}
   for(const l of r.log)console.log('ACT I',l.s+'s',l.step,'HP',l.hp,'hull',l.hull,'deaths',l.deaths);
   for(const c of r.chapters)console.log('CHAPTER',JSON.stringify(c));
   if(!r.done){for(const lock of r.freezeLog||[])console.log('FREEZE OWNER',JSON.stringify(lock));for(const stall of r.stalls?.slice(-15)||[])console.log('STUCK',JSON.stringify(stall));console.log('STOPPED AT',JSON.stringify(r.now));}
@@ -71,4 +94,4 @@ require('./lib.cjs').run(async p=>{
   await p.reload();await boot();await button('Continue');const saved=await p.evaluate(()=>({story:VB.G.story,flags:VB.G.flags.act1,won:VB.G.flags.won,credits:VB.G.credits}));
   if(liberationWitness)require('node:assert/strict').deepEqual(await witnessState(),completedOpening,'actual Continue restores exact post-contact funding and objectives without duplicate award');
   p.ok(saved.story===stop&&saved.won===r.final.won&&saved.credits===r.final.credits&&required.every(k=>saved.flags[k]===f[k]),'actual Continue restores the revised history and one-time payout for this segment');
-},liberationWitness?{w:1280,h:800,init:[()=>{if(!localStorage.getItem('veyra-burning-set'))localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));}]}:undefined).catch(e=>{console.log(e);process.exit(1);});
+},liberationWitness?{w:liberationTouch?844:1280,h:liberationTouch?390:800,touch:liberationTouch,tap:liberationTouch,init:[()=>{if(!localStorage.getItem('veyra-burning-set'))localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));}]}:undefined).catch(e=>{console.log(e);process.exit(1);});
