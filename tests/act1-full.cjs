@@ -32,7 +32,8 @@ require('./lib.cjs').run(async p=>{
   if(liberationWitness){
     earnedOpening=JSON.parse(fs.readFileSync(liberationWitness,'utf8'));
     const actual=await witnessState();
-    require('node:assert/strict').deepEqual(actual,earnedOpening,'official exported story1 restores exact natural witness');
+    // Compare the JSON wire witness, where undefined is represented by an absent key.
+    require('node:assert/strict').deepEqual(JSON.parse(JSON.stringify(actual)),earnedOpening,'official exported story1 restores exact natural witness');
     p.ok(actual.story===1&&actual.credits>=10000400&&actual.access==='open-world'&&actual.preference===10000000&&actual.paid===10000000&&actual.grant?.amount===10000000&&actual.first!==true&&/Brannik/.test(actual.objective),'naturally earned tutorial, one-time grant and ordinary Veyra guidance persisted through official save import');
   }
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
