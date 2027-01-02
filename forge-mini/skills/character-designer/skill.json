@@ -1,0 +1,10 @@
+{
+  "id": "character-designer",
+  "version": 1,
+  "title": "Character Designer",
+  "summary": "Turns one plain instruction into game-ready people built from Veyra's existing looks and wardrobe.",
+  "entry": "designer.js",
+  "prompt": "prompt.md",
+  "commands": ["character create", "character wardrobe"],
+  "tools": ["asset_search", "character_create", "character_wardrobe", "validate_character"]
+}
