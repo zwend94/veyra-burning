@@ -29,7 +29,7 @@ export function buildFreightModule(k,{hull,C},x,y,z,c,s,index,q){
    k.box(x+s*2.24,y,z+e*2.04,.13,1.5,.24,SEAL,FLAT);
   }
   if(kind==='plant')for(let n=0;n<5;n++)k.box(x+s*2.28,y+.14,z-.88+n*.42,.09,.86,.15,STEEL,FLAT);
-  else if(kind==='pressure')k.cyl(x+s*1.91,y+.39,z,.22,.65,'x'==='x'?CREAM:C.dark,{rz:Math.PI/2,seg:8,...FLAT});
+  else if(kind==='pressure')k.cyl(x+s*1.91,y+.39,z,.22,.22,.65,CREAM,{rz:Math.PI/2,seg:8,...FLAT});
   else k.box(x+s*2.27,y-.72,z,.08,.34,1.6,C.dark,FLAT);
  }
  if(q>=2){
