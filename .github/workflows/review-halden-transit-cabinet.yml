@@ -12,15 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'f81c7e52c1698855ee3820b1afdf050503f592fe'
+          ref: 'fa6238a0c84a5e79cd1717aa7d3dd792de781b8c'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Exact source and native actual model
         run: |
-          test "$(git rev-parse HEAD)" = "f81c7e52c1698855ee3820b1afdf050503f592fe"
-          test "$(git rev-parse HEAD^{tree})" = "e5785b1e298a3ad4f7f00abc49ec39694293762e"
+          test "$(git rev-parse HEAD)" = "fa6238a0c84a5e79cd1717aa7d3dd792de781b8c"
+          test "$(git rev-parse HEAD^{tree})" = "d1f69636b17cbf5e38d2e7e8d03998f26f781a42"
           node tests/halden-transit-cabinet.mjs
           node tests/halden-activity.mjs
           node tests/halden-food-dispensers.mjs
@@ -43,15 +43,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'f81c7e52c1698855ee3820b1afdf050503f592fe'
+          ref: 'fa6238a0c84a5e79cd1717aa7d3dd792de781b8c'
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Verify exact source
         run: |
-          test "$(git rev-parse HEAD)" = "f81c7e52c1698855ee3820b1afdf050503f592fe"
-          test "$(git rev-parse HEAD^{tree})" = "e5785b1e298a3ad4f7f00abc49ec39694293762e"
+          test "$(git rev-parse HEAD)" = "fa6238a0c84a5e79cd1717aa7d3dd792de781b8c"
+          test "$(git rev-parse HEAD^{tree})" = "d1f69636b17cbf5e38d2e7e8d03998f26f781a42"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ~/.cache/ms-playwright
