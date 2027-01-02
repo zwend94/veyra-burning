@@ -29,7 +29,7 @@
 <main>
   <h1>Owner content panel</h1>
   <p class="note">Local development tool: it runs only from a local server (python3 -m http.server) and the game does not read it yet. It writes an owner config file
-    (docs/MODULAR_CONTENT_ARCHITECTURE.md). The game stays open world; switching on progression gates is not offered here.</p>
+    (docs/MODULAR_CONTENT_ARCHITECTURE.md). The player's World Access mode stays in the game's Settings, not here.</p>
   <div class="bar row">
     <button id="save">Save in this browser</button>
     <button id="export">Export config</button>
@@ -63,7 +63,7 @@ async function load() {
 function check() {
   const problems = validateOwnerConfig(config, records);
   if (problems.length) return status(problems.join('\n'), false), null;
-  try { const reg = createContentRegistry(modules, config); status(`Config is valid. ${records.size} records in ${modules.length} modules. Access: open world.`, true); return reg; }
+  try { const reg = createContentRegistry(modules, config); status(`Config is valid. ${records.size} records in ${modules.length} modules.`, true); return reg; }
   catch (e) { status(e.message, false); return null; }
 }
 
