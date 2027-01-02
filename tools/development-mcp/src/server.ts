@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { assets, components, root } from './project.js';
-import { npcRequest, npcDefinition, resultSchema } from './contracts.js';
+import { npcRequest, npcDefinition, missionDraftRequest, resultSchema } from './contracts.js';
 import { registry, validateCandidate } from './content.js';
 import { gearSlotCoverage, assetGeometryCoverage, validateGroundWeapon } from './coverage.js';
 import { assetPlacementLookup } from './asset-usage.js';
@@ -74,6 +74,23 @@ export function createServer(){
  s.registerTool('veyra_registry_list',{...config,description:'List stable content references from the existing project content registry; results are bounded.',inputSchema:{kind:z.string().min(1).max(40),query,limit:z.number().int().min(1).max(100).optional()}},wrap(0,async p=>{const {api,registry:r,moduleCount}=await registry();if(!api.KIND_NAMES.includes(p.kind))throw new Error('Unknown content kind');const found=r.list(p.kind).filter(x=>match({ref:x.ref,name:x.name},p.query)),n=Math.min(p.limit??limit,limit);return response({moduleCount,total:found.length,records:found.slice(0,n).map(x=>({ref:x.ref,name:x.name,parent:x.parent??null,status:x.status??null})),truncated:found.length>n});}));
  s.registerTool('veyra_registry_inspect',{...config,description:'Inspect one stable content reference, its declared dependencies and existing bindings.',inputSchema:{ref:z.string().min(3).max(150)}},wrap(0,async p=>{const {registry:r}=await registry(),record=r.get(p.ref);if(!record)throw new Error('Content reference not found');const children=r.children(p.ref),ancestors=r.ancestors(p.ref),dependents=r.dependents(p.ref);return response({record,children:children.slice(0,limit),ancestors:ancestors.slice(0,limit),dependents:dependents.slice(0,limit),counts:{children:children.length,ancestors:ancestors.length,dependents:dependents.length}});}));
  s.registerTool('veyra_registry_validate',{...config,description:'Validate a candidate content module against existing modules and their dependency graph without writing.',inputSchema:{module:z.unknown()}},wrap(0,async p=>{const result=await validateCandidate(p.module);return response(result,['Validation checks content contracts and declared references, not source bindings, asset licences, runtime integration or visual quality.']);}));
+ s.registerTool('veyra_workflow_mission_draft',{
+  ...config,
+  description:'Assemble an unbound, disabled mission module under an exact campaign, act or chapter, validate its registry references, and return objective notes for review.',
+  inputSchema:missionDraftRequest.shape,
+ },wrap(0,async p=>{
+  const {id,name,parent,requires,objectives}=p;
+  const ref=`mission:${id}`;
+  const module={
+   format:1,id:`draft-${id}`,version:'1.0.0',title:name,
+   records:[{kind:'mission',id,name,parent,requires,status:'disabled'}],
+  };
+  const validation=await validateCandidate(module);
+  if(!validation.valid)return response({status:'invalid_draft',ref,validation});
+  return response({status:'review_required',ref,module,authoringNotes:{objectives},validation},[
+   'Objectives are review notes. Gameplay steps, rewards, access and a compatible runtime binding require implementation and verification.',
+  ]);
+ }));
  if(forge){
   const sessionConfig={outputSchema:resultSchema,annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false}};
   s.registerTool('veyra_forge_search',{...sessionConfig,description:'Search Forge Mini’s existing looks, items and models; no model or network call.',inputSchema:{query:z.string().max(100),kind:z.enum(['look','item','model']).optional()}},wrap(1,async p=>response({results:await forge.search(p.query,p.kind)})));

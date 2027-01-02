@@ -10,7 +10,7 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/index.js')]}));
  try {
   const listed=await client.listTools();
-  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup','asset_quality_contract','mission_source_lookup','gear_registry_reconciliation'].sort());
+  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','veyra_workflow_mission_draft','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup','asset_quality_contract','mission_source_lookup','gear_registry_reconciliation'].sort());
   const call=(name,args={})=>client.callTool({name,arguments:args});
   const capability=await call('veyra_platform_capabilities');assert.equal(capability.structuredContent.data.maximumPermission,0);assert.equal(capability.structuredContent.data.writes,false);
   const project=await call('inspect_project'); assert.equal(project.structuredContent.ok,true);
@@ -100,6 +100,34 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   assert.equal(limitedMission.sourceEvidence.resultsTruncated,true);
   for(const id of ['../js/missions.js','mission:','mission:../bad'])assert.equal((await call('mission_source_lookup',{id})).isError,true);
   assert.equal((await call('mission_source_lookup',{id:'cv_arrivals',limit:101})).isError,true);
+  const draftTool='veyra_workflow_mission_draft';
+  const draftInput={id:'mcp-courier-test',name:'Courier field notes',parent:'chapter:act-one-4-first-blood',
+   requires:['npc:odessa','district:halden'],objectives:['Meet the dispatcher','Return with a signed receipt']};
+  const draft=(await call(draftTool,draftInput)).structuredContent.data;
+  assert.equal(draft.status,'review_required');
+  assert.deepEqual(draft.authoringNotes.objectives,draftInput.objectives);
+  assert.deepEqual(draft.module.records,[{kind:'mission',id:draftInput.id,name:draftInput.name,parent:draftInput.parent,
+   requires:draftInput.requires,status:'disabled'}]);
+  assert.deepEqual((await call('veyra_registry_validate',{module:draft.module})).structuredContent.data,draft.validation);
+  assert.equal(draft.validation.valid,true);
+  const {contentModules}=await import('../dist/content.js');
+  const {createContentRegistry}=await import('../../../js/content-contracts.js');
+  const staged=createContentRegistry([...(await contentModules()),draft.module]);
+  assert.equal(staged.access(draft.ref).ok,false);
+  assert.equal(staged.access(draft.ref,{mode:'campaign-progression',complete:()=>true}).ok,false);
+  assert.deepEqual((await call(draftTool,draftInput)).structuredContent.data,draft);
+  assert.equal((await call('veyra_registry_inspect',{ref:draft.ref})).isError,true);
+  for(const invalid of [{parent:'chapter:mcp-absent'},{requires:['npc:mcp-absent']},
+   {requires:['npc:odessa','npc:odessa']},{id:'quest-investigation'}]){
+   const failed=(await call(draftTool,{...draftInput,...invalid})).structuredContent.data;
+   assert.equal(failed.status,'invalid_draft');
+   assert.equal(failed.validation.valid,false);
+   assert.ok(failed.validation.errors.length);
+   assert.equal(failed.module,undefined);
+  }
+  for(const invalid of [{id:'../mission'},{objectives:[]},{objectives:['   ']},{parent:'district:halden'}]) {
+   assert.equal((await call(draftTool,{...draftInput,...invalid})).isError,true);
+  }
   const coverage=(await call('gear_registry_reconciliation',{limit:100})).structuredContent.data;
   assert.equal(coverage.registered,GEAR.length);assert.equal(Object.values(coverage.counts).reduce((a,b)=>a+b,0),GEAR.length);
   const legacyGear=(await call('gear_registry_reconciliation',{id:'dust_goggles'})).structuredContent.data;
