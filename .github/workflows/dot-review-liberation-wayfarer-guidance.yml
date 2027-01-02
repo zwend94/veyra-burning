@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ce1451d2501cba66f934be3f5296060d0f2e78e9
+          ref: fa67bc85ac7657f5eedeceb4be607704ef732903
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -21,6 +21,7 @@ jobs:
           node tests/wayfarer-codex.mjs
           node tests/wayfarer-hierarchy.mjs
           node tests/world-access.mjs
+          node tests/planet-world-access.mjs
   browser:
     strategy:
       fail-fast: false
@@ -31,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ce1451d2501cba66f934be3f5296060d0f2e78e9
+          ref: fa67bc85ac7657f5eedeceb4be607704ef732903
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

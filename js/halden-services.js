@@ -93,6 +93,32 @@ if (!bonusRegistered) {
   });
 }
 
+// The actual existing RPG recipe is the sole authority for cost, capacity,
+// materials and output. There is no empty-cell inventory/durability simulation.
+export function offerCellCharge(keeper, name, available, choose, mul = 1) {
+  if (!available()) return false;
+  const recipe = 'cells', session = G.flags;
+  const cost = R.craftCost(recipe, mul), quote = R.canCraft(recipe, mul), state = G.rpg;
+  let used = false;
+  choose({name:keeper, sub:name, text:'The charging bench makes a ready-to-use shield cell from one lumen and one coolant. Bring both materials, or buy sealed supplies at the counter.', opts:[
+    {t:`Charge a shield cell (${cost} cr)`,
+      note:quote.ok?'Uses 1 lumen + 1 coolant; grants 1 shield cell.':quote.why,
+      off:!quote.ok,
+      f(){
+        if (used || G.flags !== session || G.rpg !== state || !available() || !R.canCraft(recipe, mul).ok) return false;
+        const made = R.craft(recipe, mul);
+        if (!made.ok) return false;
+        used = true;
+        audio.sfx('buy');
+        G.api?.save?.();
+        ui.toast(`Shield cell charged. −${cost} cr (1 lumen + 1 coolant)`, 'good');
+        return true;
+      }},
+    {t:'Not now'}
+  ]});
+  return true;
+}
+
 export function openKeysCutService(keeper, name, available, choose, pointName = 'counter') {
   if (!available()) return false;
   const st = haldenServiceStatus();
@@ -318,4 +344,4 @@ export function makeSteamWashPortal(site, id, variant, choose, near) {
   };
 }
 
-Object.assign(haldenServiceApi, { offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
+Object.assign(haldenServiceApi, { offerCellCharge, offerNightBunkRest, openKeysCutService, openSteamWashService, offerCourier: (...args) => missions.offerCourier(...args) });
