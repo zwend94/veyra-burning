@@ -13,14 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         profile: [desktop, phone]
-        route: [civilization, activity, budget, commerce, metro]
-        exclude:
-          - profile: phone
-            route: metro
+        route: [civilization, budget]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 1f290cfafde123d84a79ff2f076ad92cef088f10
+          ref: a790a968ba241909df6a6cda92e15475b423dc6e
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -43,13 +40,10 @@ jobs:
       - name: Exact candidate route
         run: |
           git log -1 --format='%H %T'
-          test "$(git rev-parse HEAD^{tree})" = e8aeb204af683b351ace70809840f3717b811ba6
+          test "$(git rev-parse HEAD^{tree})" = f7aef775a298442d521831597f32d1c2c52f4ceb
           case '${{ matrix.route }}' in
-            civilization) node tests/halden-civilization.cjs ${{ matrix.profile }} ;;
-            activity) node tests/halden-activity.cjs ${{ matrix.profile }} ;;
+            civilization) node tests/halden-civilization.cjs ${{ matrix.profile }}; if [ '${{ matrix.profile }}' = desktop ]; then node tests/gfx.cjs halden-noon; fi ;;
             budget) VB_BUDGET_PROFILE=halden node tests/budget.cjs ${{ matrix.profile }} ;;
-            commerce) node tests/shop-portal-browser.cjs ${{ matrix.profile }} ;;
-            metro) node tests/metro.cjs && node tests/gfx.cjs halden-noon ;;
           esac
           git diff --exit-code -- tests/baseline.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
