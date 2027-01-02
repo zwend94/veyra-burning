@@ -10,7 +10,8 @@ if (argv[0] !== 'generate') { for (const line of argv) console.log((await forge.
 const { createModelAdapter } = await import('./js/adapter.js');
 const model = createModelAdapter({ base: opt('base', 'http://127.0.0.1:11434'), model: opt('model', 'qwen2.5:1.5b'), api: opt('api', 'ollama'), ctx: +opt('ctx', 4096) });
 const count = +opt('count', 10), instruction = argv[1];
-const r = await forge.run(`/character create "${instruction.replace(/"/g, "'")}" --count ${count} --seed ${+opt('seed', 1)}`, { model, progress: p => process.stderr.write(`${p.step}${p.index ? ' ' + p.index + '/' + p.of : ''}${p.attempt ? ' repair' : ''}\n`) });
+let r; try { r = await forge.run(`/character create "${instruction.replace(/"/g, "'")}" --count ${count} --seed ${+opt('seed', 1)}`, { model, progress: p => process.stderr.write(`${p.step}${p.index ? ' ' + p.index + '/' + p.of : ''}${p.attempt ? ' repair' : ''}\n`) }); }
+catch (e) { console.error(`Could not reach the model at ${model.info.base} (${e.cause?.code || e.message}). Is Ollama running, and is ${model.info.model} pulled?`); process.exit(1); }
 console.log(r.text);
 const out = REPO + 'forge-mini/out/', stamp = new Date().toISOString().replace(/[:.]/g, '-');
 await mkdir(out, { recursive: true });
