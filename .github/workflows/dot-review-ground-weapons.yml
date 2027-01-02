@@ -1,51 +1,25 @@
-name: Review only - ground weapon loadouts
+name: Review only - exact ground metadata MCP
 on:
   push:
     branches: [dot/review-ground-weapons]
 permissions:
   contents: read
 jobs:
-  routes:
-    name: ordinary (${{ matrix.profile }})
+  ground-metadata:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [phone]
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 902ca2ddbee5beca3f69e05cf264a8efc55a4128
+          ref: 2e838ad26177bce510058b05305a3963d56520e7
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
-        id: pw
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned browser dependency
-        env:
-          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          if [ "$CACHE_HIT" = true ]; then
-            ./node_modules/.bin/playwright install-deps chromium
-          else
-            ./node_modules/.bin/playwright install --with-deps chromium
-          fi
-      - name: Ordinary actual weapon selection and shots, unchanged old controls
+      - name: Exact positive canonical metadata and existing guards
         run: |
           git log -1 --format='%H %T'
-          node tests/ground-weapons.cjs ${{ matrix.profile }}
-          if [ "${{ matrix.profile }}" = desktop ]; then node tests/primary-fire.cjs; fi
-          git diff --exit-code -- tests/baseline.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: ground-weapons-${{ matrix.profile }}
-          path: tests/shots/
-          retention-days: 7
-          if-no-files-found: ignore
+          test -f js/ground-weapon-profiles.js
+          cd tools/development-mcp
+          npm ci --ignore-scripts
+          npm test
