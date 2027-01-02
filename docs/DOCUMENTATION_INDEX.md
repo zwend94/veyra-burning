@@ -69,6 +69,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
 - [Liberation of Veyra source recovery register](data/liberation-recovery-register-2027-01-01.json): original role mapping, 112 source mission mappings, bounded placement and system inventory; distributed NPC coverage is partial. Source evidence only, not gameplay, acceptance or implementation completion.
+- [Liberation Stage 2 cast and distributed source inventory](LIBERATION_STAGE2_CAST.md): source-only character/identity and commerce assignment extension; not implementation or acceptance.
 - [The Long Lane: saga chronology, cast, book outlines, authoring rules and narrative conversion register](GALACTIC_SAGA.md)
 - [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
 - [Modular content architecture: content modules, character definitions, owner panel](MODULAR_CONTENT_ARCHITECTURE.md)
