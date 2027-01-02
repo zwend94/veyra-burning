@@ -1,0 +1,32 @@
+name: Review exact ordinary merchant to weapon Gear UI
+on:
+  push:
+    branches: [dot/review-ground-weapon-gear-ui]
+permissions:
+  contents: read
+jobs:
+  actual:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 79409df9b85f617f9d751638d166e59ca223ff80
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: |
+          git log -1 --format='%H %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/rpg-systems-browser.cjs ${{ matrix.profile }}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: weapon-gear-ui-${{ matrix.profile }}
+          path: tests/shots/
+          if-no-files-found: ignore
