@@ -1,31 +1,30 @@
 # Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - read-only MCP asset usage SDK
+name: Review only - exact physical corpse native
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  sdk:
+  native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f5fe4e0d06580e9a0c90172b4d875d93931ed8bd
+          ref: 6eb639cf19eaf5ef930376698d7c05f3f6810d33
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact current candidate and run actual pinned SDK checks
+      - name: Verify exact source and syntax
         run: |
-          test "$(git rev-parse HEAD)" = "f5fe4e0d06580e9a0c90172b4d875d93931ed8bd"
+          test "$(git rev-parse HEAD)" = "6eb639cf19eaf5ef930376698d7c05f3f6810d33"
           git rev-parse HEAD^{tree}
-          test "$(git rev-parse HEAD:tools/development-mcp/src/coverage.ts)" = "8c2dd9187913fbf2e75cdab4e56042b24c27679a"
-          test "$(git rev-parse HEAD:tools/development-mcp/src/server.ts)" = "aa0c1ecd5e505d7e77dce32ad019231250c3136b"
-          test "$(git rev-parse HEAD:tools/development-mcp/test/stdio.test.mjs)" = "d599f004afba7d67d0d68079babda1382e2d58df"
-          test "$(git rev-parse HEAD:tools/development-mcp/src/asset-usage.ts)" = "fcfa713c4e3885e5e63ee89ef843038c8a40399c"
-          test "$(git rev-parse HEAD:tools/development-mcp/src/project.ts)" = "70cde6d3ff59bbef6073fa430d2c420f42a1b3a1"
-          cd tools/development-mcp
-          timeout 180s npm ci --ignore-scripts
-          npm test
+          for f in js/corpse-loot-state.js js/corpse-loot.js js/rpg.js js/combat.js js/wildlife.js js/saves.js js/missions.js js/catalog.js; do node --check --input-type=module < "$f"; done
+      - name: Actual native corpse, legacy RPG, save and signature checks
+        run: |
+          node --input-type=module -e 'import("./tests/corpse-loot.mjs").catch(e=>{console.error(e.stack);process.exitCode=1})'
+          node tests/items.mjs
+          node tests/signatures.mjs
+          node tests/saves.mjs
