@@ -11,11 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: e8727bba3a628a5a90143f434ceda70818113879
+          ref: f815947ab04dfaa239fbbaecb13e5c37cb7424ca
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: git log -1 --format='%H %T' && node --check tests/touchfly.cjs
+      - run: git log -1 --format='%H %T' && node --check tests/touchfly.cjs && node --check tests/touchbot.js
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: node tests/touchfly.cjs ownership-review

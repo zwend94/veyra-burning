@@ -10,7 +10,7 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/index.js')]}));
  try {
   const listed=await client.listTools();
-  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup','asset_quality_contract','mission_source_lookup'].sort());
+  assert.deepEqual(listed.tools.map(t=>t.name).sort(),['find_reusable_components','generate_npc','inspect_project','inspect_registry','list_assets','preview_changes','validate_content','veyra_registry_list','veyra_registry_inspect','veyra_registry_validate','veyra_platform_capabilities','veyra_workflow_npc_station','gear_slot_coverage','asset_geometry_coverage','validate_ground_weapon_metadata','asset_placement_lookup','asset_quality_contract','mission_source_lookup','gear_registry_reconciliation'].sort());
   const call=(name,args={})=>client.callTool({name,arguments:args});
   const capability=await call('veyra_platform_capabilities');assert.equal(capability.structuredContent.data.maximumPermission,0);assert.equal(capability.structuredContent.data.writes,false);
   const project=await call('inspect_project'); assert.equal(project.structuredContent.ok,true);
@@ -100,6 +100,28 @@ test('stdio discovery, NPC proposals, validation and safe failures', async () =>
   assert.equal(limitedMission.sourceEvidence.resultsTruncated,true);
   for(const id of ['../js/missions.js','mission:','mission:../bad'])assert.equal((await call('mission_source_lookup',{id})).isError,true);
   assert.equal((await call('mission_source_lookup',{id:'cv_arrivals',limit:101})).isError,true);
+  const coverage=(await call('gear_registry_reconciliation',{limit:100})).structuredContent.data;
+  assert.equal(coverage.registered,GEAR.length);assert.equal(Object.values(coverage.counts).reduce((a,b)=>a+b,0),GEAR.length);
+  const legacyGear=(await call('gear_registry_reconciliation',{id:'dust_goggles'})).structuredContent.data;
+  assert.equal(legacyGear.filtered,1);assert.equal(legacyGear.rows[0].status,'exact_binding');
+  assert.equal(legacyGear.rows[0].exactBindingMatches[0].bindingKey,'GEAR.dust_goggles');
+  const items=JSON.parse(await readFile(new URL('../../../content/base/base-items.json',import.meta.url),'utf8')).records;
+  const directIds=new Set(items.filter(r=>r.binding?.source==='js/catalog.js'&&r.binding?.key?.startsWith('GEAR.')).map(r=>r.binding.key.slice(5)));
+  const runtimeMissing=GEAR.find(g=>!directIds.has(g.id));
+  if(runtimeMissing){
+   const missing=(await call('gear_registry_reconciliation',{id:runtimeMissing.id})).structuredContent.data;
+   assert.equal(missing.filtered,1);assert.equal(missing.rows[0].id,runtimeMissing.id);assert.equal(missing.rows[0].exactBindingCount,0);
+   assert.ok(['missing','source_alias_review','slug_collision','ambiguous'].includes(missing.rows[0].status),'do not manufacture an exact binding');
+   console.log('GEAR registry actual witness',JSON.stringify({registered:coverage.registered,counts:coverage.counts,missingExample:missing.rows[0].id,status:missing.rows[0].status}));
+  }else assert.equal(coverage.counts.missing+coverage.counts.source_alias_review+coverage.counts.slug_collision,0,'a future complete direct registry no longer reports missing IDs');
+  const pageOne=(await call('gear_registry_reconciliation',{limit:1})).structuredContent.data;
+  assert.equal(pageOne.rows.length,1);assert.equal(pageOne.nextOffset,1);
+  const pageTwo=(await call('gear_registry_reconciliation',{offset:1,limit:1})).structuredContent.data;
+  assert.notEqual(pageOne.rows[0].id,pageTwo.rows[0].id);assert.equal(pageTwo.nextOffset,2);
+  const filtered=(await call('gear_registry_reconciliation',{status:'missing',limit:1})).structuredContent.data;
+  assert.equal(filtered.filtered,coverage.counts.missing);assert.ok(filtered.rows.every(r=>r.status==='missing'));
+  assert.equal((await call('gear_registry_reconciliation',{id:'mcp_absent_gear'})).structuredContent.data.filtered,0);
+  for(const invalid of [{id:'../js/catalog.js'},{offset:-1},{offset:10001},{status:'approved'},{limit:101}])assert.equal((await call('gear_registry_reconciliation',invalid)).isError,true);
   const proposal={id:'mcp_candidate_not_registered',name:'MCP proposal',slot:'primary',weapon:{family:'pulse',tier:1,variant:'balanced'}};
   const checkedWeapon=await call('validate_ground_weapon_metadata',proposal);
   if(!gear.structuredContent.data.weaponContract){

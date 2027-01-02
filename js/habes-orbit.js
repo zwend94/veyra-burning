@@ -14,6 +14,7 @@ import {addXp,addStanding} from './rpg.js';
 import {CODEX,note,unlock} from './journal.js';
 import {ui} from './ui.js';
 import {HORBIT,HPOS,HR} from './habes-data.js';
+import {dressMarrowlightExterior} from './habes-palace-art.js';
 import {royalHull,buildRoyalFleet} from './habes-fleet.js';
 import {buildHabesMists,tickHabesMists} from './habes-mists.js';
 import {tickHabesGlobe} from './habes-globe.js';
@@ -69,15 +70,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
   }
   else if(id===PALACE){
     reception(add,SPOT,pos);reception(add,DESK,pos);reception(add,PASSAGE_BOARD.pos,pos);
-    add(0,62,-60,96,18,150,IV);K.box(0,71.6,-60,100,1.4,154,BR,o);add(0,80,-70,60,18,90,IV);K.box(0,89.6,-70,64,1.4,94,BR,o);
-    for(let k=-4;k<=4;k++){K.box(k*10.5,62,15.3,7,7,.4,JL,{glow:1.4});K.box(k*6.5,80,-24.7,4.5,6,.4,JL,{glow:1.4});}
-    K.cyl(0,118,-70,9,12,58,IV,{seg:16,flat:true});K.cyl(0,152,-70,.6,11,12,JD,{seg:16,flat:true});K.cyl(0,166,-70,.2,.9,16,BR,{seg:6,flat:true});
-    boxes.push({x0:pos.x-12,x1:pos.x+12,y0:pos.y+89,y1:pos.y+158,z0:pos.z-82,z1:pos.z-58});
-    for(const s of [-1,1]){
-      add(s*87,0,-50,16,34,190,IV);K.box(s*95.3,0,-50,.4,8,170,JL,{glow:1.3});K.box(s*87,17.6,-50,18,1.2,192,BR,o);
-      for(const z of [-140,40]){K.cyl(s*87,48,z,7,8,62,IV,{seg:12,flat:true});K.cyl(s*87,84,z,.4,8,12,JD,{seg:12,flat:true});for(const y of [30,50,66])K.cyl(s*87,y,z,8.4,8.4,1.2,BR,{seg:12,flat:true});
-        boxes.push({x0:pos.x+s*87-8,x1:pos.x+s*87+8,y0:pos.y+17,y1:pos.y+90,z0:pos.z+z-8,z1:pos.z+z+8});}
-    }
+    dressMarrowlightExterior(K,(x,y,z,w,h,d)=>boxes.push({x0:pos.x+x-w/2,x1:pos.x+x+w/2,y0:pos.y+y-h/2,y1:pos.y+y+h/2,z0:pos.z+z-d/2,z1:pos.z+z+d/2}));
   } else {
     reception(add,PASSAGE_DESKS[1].pos,pos);
     add(0,31,-80,62,14,118,IV);K.box(0,38.6,-80,66,1.2,122,BR,o);K.sph(0,40,-96,26,14,34,0xa9e2d6,{glow:1.05});

@@ -30,24 +30,22 @@ async function ownershipReview(){
     const first=await state();assert.ok(/Land/.test(first.prompt),JSON.stringify(first));
     await action('act');await p.sim(3);assert.equal((await state()).mode,'foot','ordinary Land exits owned craft');
     await board();assert.equal((await state()).same,true,'same owned craft reboarded');
+    await p.evaluate(()=>{window.ownershipStarts=[];for(const id of ['tl-stick','tl-thr']){const el=document.getElementById(id);el.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const top=document.elementFromPoint(t.clientX,t.clientY);ownershipStarts.push({control:id,id:t.identifier,x:t.clientX,y:t.clientY,reachable:!!top&&el.contains(top)});}},true);}});
     // Existing adapter holds both real drawn controls. Target is relative
     // to current real pose and does not mutate the vehicle or mission.
     const hold=async(throttle,offset)=>p.evaluate(([throttle,offset])=>{const v=VB.G.veh;B.flyTo(v.pos.clone().add(new VB.P.pos.constructor(...offset).applyQuaternion(v.q)),throttle);VB.step(.1);},[throttle,offset]);
     await hold(.45,[250,100,-500]);const held=await state();
     assert.ok(held.stickOn&&held.leverOn&&Math.abs(held.tx)+Math.abs(held.ty)>.05&&Math.abs(held.thr-.45)<.04,JSON.stringify(held));
+    const originalIDs=await p.evaluate(()=>ownershipStarts.slice());
+    assert.equal(originalIDs.length,2);assert.ok(originalIDs.every(x=>x.reachable),'actual drawn starts are reachable');
     await p.shot('touch-ownership-held');
     // Real Pause is a legitimate production releaseAll transition.
     await action('menu');let cancelled=await state();
     assert.ok(cancelled.ui&&cancelled.frozen&&!cancelled.stickOn&&!cancelled.leverOn&&cancelled.tx===0&&cancelled.ty===0&&cancelled.thr===null,JSON.stringify(cancelled));
     await tap(button('Resume'));const resumed=await state();assert.equal(resumed.mode,'fly');assert.equal(resumed.same,true);assert.equal(resumed.ui,false);
-    // Same unchanged test adapter next flight command: classify whether
-    // engine accepted stale moves or correctly requires a fresh contact.
-    await hold(.8,[-250,80,-500]);const stale=await state();
-    const staleReproduced=!stale.stickOn&&!stale.leverOn&&stale.tx===0&&stale.ty===0&&stale.thr===null;
-    console.log('TOUCH OWNERSHIP STALE',JSON.stringify({first,held,cancelled,resumed,stale,staleReproduced}));
-    await p.shot('touch-ownership-stale-adapter');
-    // A new real-world finger after modal cancellation. Dispatch only
-    // events at actual visible controls; no reassignment of engine input.
+    // Hit-test the real drawn controls before asking the ordinary adapter
+    // to re-acquire. The prior diagnostic proved the old 40%-width guess
+    // hit the separate slider; visible ring/lever were all reachable.
     const geometry=await p.evaluate(()=>{
       const st=document.getElementById('tl-stick'),ring=st.querySelector('i'),th=document.getElementById('tl-thr');
       const r=st.getBoundingClientRect(),g=ring.getBoundingClientRect(),l=th.getBoundingClientRect();
@@ -62,29 +60,27 @@ async function ownershipReview(){
       return {stickRect:box(r),visibleRing:box(g),leverRect:box(l),stick,lever,oldPoint,point:point||null,target:target||null};
     });
     console.log('TOUCH REACHABILITY MAP',JSON.stringify(geometry));
-    require('node:fs').writeFileSync(path.join(__dirname,'shots','touch-ownership-preflight.json'),JSON.stringify({first,held,cancelled,resumed,stale,staleReproduced,geometry}));
-    assert.ok(geometry.point&&geometry.target,'fresh visible stick or throttle lacks a reachable drawn point');
-    const fresh=await p.evaluate(({point,target})=>{
-      const st=document.getElementById('tl-stick'),th=document.getElementById('tl-thr');
-      const {x,y}=point,tx=target.x,ty=target.y;
-      const reach=(el,x,y)=>el.contains(document.elementFromPoint(x,y));
-      if(!reach(st,x,y)||!reach(st,x-25,y-15)||!reach(th,tx,ty))throw Error('fresh drawn control changed coverage');
-      const send=(el,type,x,y,id)=>{const e=new Event(type,{bubbles:true,cancelable:true});e.changedTouches=[{identifier:id,clientX:x,clientY:y}];el.dispatchEvent(e);};
-      const v=VB.G.veh, q0=v.q.clone(),p0=v.pos.clone();
-      send(st,'touchstart',x,y,293);send(st,'touchmove',x-25,y-15,293);send(th,'touchstart',tx,ty,294);
-      for(let i=0;i<36;i++)VB.step(1/60);
-      const current={stickOn:st.classList.contains('on'),leverOn:th.classList.contains('on'),tx:B.inp.tx,ty:B.inp.ty,thr:B.inp.thr,vehicleThr:v.thr,turn:v.q.angleTo(q0),movement:v.pos.distanceTo(p0)};
-      send(st,'touchend',x-25,y-15,293);send(th,'touchend',tx,ty,294);
-      return current;
-    },geometry);
-    const ended=await state();await p.shot('touch-ownership-fresh-resumed');
-    const result={first,held,cancelled,resumed,stale,staleReproduced,geometry,fresh,ended};
+    assert.ok(geometry.stick.every(x=>x.reachable)&&geometry.lever.every(x=>x.reachable)&&geometry.point&&geometry.target,'all sampled visible ring and lever points remain reachable');
+    // Same adapter now sends new actual touchstart IDs, not stale moves.
+    await hold(.8,[-250,80,-500]);await p.sim(.6);
+    const fresh=await state(),freshIDs=await p.evaluate(()=>ownershipStarts.slice());
+    const counts=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));
+    const motion=await p.evaluate(before=>{const v=VB.G.veh;return {turn:v.q.angleTo(v.q.clone().fromArray(before.q)),movement:v.pos.distanceTo(v.pos.clone().fromArray(before.pos))};},resumed);
+    await p.shot('touch-ownership-adapter-reacquired');
+    const newIDs=freshIDs.slice(originalIDs.length);
+    assert.equal(newIDs.length,2,'one actual new finger per drawn control');
+    assert.ok(newIDs.every(x=>x.reachable)&&newIDs.every(x=>!originalIDs.some(y=>y.id===x.id)),'new reachable touchstart identities, not stale moves');
+    assert.ok(fresh.stickOn&&fresh.leverOn&&Math.abs(fresh.tx)+Math.abs(fresh.ty)>.05&&Math.abs(fresh.thr-.8)<.03&&Math.abs(fresh.vehicleThr-.8)<.03&&motion.turn>.005&&motion.movement>.1,'ordinary adapter reacquires actual throttle and attitude');
+    assert.ok(counts.used.reacquireStick>0&&counts.used.reacquireThrottle>0,'observed both real engine-owned releases and renewed controls');
+    await p.evaluate(()=>B.releaseFlightTouch());
+    const ended=await state();await p.shot('touch-ownership-adapter-released');
+    const result={first,held,cancelled,resumed,geometry,originalIDs,newIDs,fresh,motion,counts,ended};
     require('node:fs').writeFileSync(path.join(__dirname,'shots','touch-ownership-review.json'),JSON.stringify(result));
-    console.log('TOUCH OWNERSHIP DIAGNOSTIC',JSON.stringify(result));
-    assert.ok(fresh.stickOn&&fresh.leverOn&&Math.abs(fresh.tx)+Math.abs(fresh.ty)>.05&&Math.abs(fresh.thr-.25)<.03&&Math.abs(fresh.vehicleThr-.25)<.03&&fresh.turn>.005&&fresh.movement>.1,'fresh visible touch reacquires actual throttle and attitude');
-    assert.ok(!ended.stickOn&&!ended.leverOn,'real touch release returns controls to idle');
+    console.log('TOUCH OWNERSHIP ADAPTER REGRESSION',JSON.stringify(result));
+    assert.ok(!ended.stickOn&&!ended.leverOn&&ended.tx===0&&ended.ty===0&&ended.thr===null&&Math.abs(ended.vehicleThr-.8)<.03,'actual new touch release returns controls to idle and retains set throttle');
+    assert.equal(Object.values(counts.blocked).reduce((a,b)=>a+b,0),0,'no blocked drawn controls');
     assert.deepEqual(p.errs,[]);
-    console.log('PASS actual board/exit/reboard/pause cancellation/fresh touch; stale adapter reproduced='+staleReproduced);
+    console.log('PASS actual touch Board/Land/reboard/Pause/Resume, new reachable adapter IDs, throttle/steering and release');
   }finally{await b.close();}
 }
 if(process.argv.includes('ownership-review'))ownershipReview().catch(e=>{console.error(e);process.exit(1);});
