@@ -28,6 +28,7 @@ assert.equal(wayfarerTopic(get('guide:starting-credits')),'economy/funding');
 assert.equal(wayfarerTopic(get('lore:odessa')),'galactic-lore/people');
 assert.equal(get('lore:odessa').status,'undiscovered');assert.deepEqual(wayfarerRelated(get('lore:odessa'),rows),[]);
 const related=wayfarerRelated(get('guide:start'),rows);
+assert.ok(related.some(r=>r.id==='guide:legacy-story'));assert.ok(related.some(r=>r.id==='guide:world-access'));assert.equal(wayfarerTopic(get('guide:legacy-story')),'missions-campaigns/campaigns');assert.equal(wayfarerTopic(get('guide:world-access')),'getting-started/first-journey');
 assert.ok(related.some(r=>r.id==='guide:flight'));assert.ok(related.some(r=>r.id==='guide:convergence'));assert.ok(related.every(r=>r.status!=='undiscovered'&&r.id!=='guide:start'));
 assert.ok(wayfarerRelated(get('guide:flight'),rows).some(r=>r.id==='guide:start'));
 assert.ok(queryWayfarerCodex({query:'throttle',context}).some(r=>r.id==='guide:flight'));

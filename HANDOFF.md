@@ -81,6 +81,16 @@ Merged. Nearby named Halden actors draw their thirteen opaque body pieces as one
 
 Branch `feat/ambient-banners-machinery`, not merged or deployed. `js/ambient-motion.js` draws data rows from `js/ambient-sites.js`: one draw per site, motion in the vertex shader, dropped beyond range, no shadows. Placed on Halden's arrival gate (`js/districts.js`) and two Ashwater sites (`js/kharuun-runtime.js`, with collision boxes). No gameplay or save change. Hosted checks and physical devices remain open. [Evidence](QA_REPORT.md#moving-banners-and-machinery--2027-01-01).
 
+## Stage 6 relay intelligence and Court withdrawal (#725)
+
+Canonical #725 also preserves the independent #715 Sallow read-only debrief and all exact earlier actual/native witnesses; combined only to serialize shared registration/docs, without changing either runtime.
+
+Original Acts 4–5, relay/Moth gates, two existing earned recaps, mission/checkpoint/save/reward IDs remain unchanged. Corrected existing actual input pilot waits through native heat decay only while hidden/no visible hostile; no game-state injection. Native and actual staged chapter5/6 desktop/touch all pass, zero deaths/errors. [QA](QA_REPORT.md#stage-6-relay-intelligence-and-court-withdrawal-725--2027-01-02); current mandatory and physical-device/full fresh campaign acceptance separate.
+
+## First Watch Lift Nine debrief (#715)
+
+Existing Sallow one-time settlement, early public fourth Finch pledge/private family copy, late Kindling support and original 120/260 grants unchanged. New paid menu is a read-only record only; never invents flight/arrival, no new flags or repeat grant. All six staged ordinary desktop/touch profile witnesses passed across exact unchanged runtime [prior](https://github.com/zwend94/veyra-burning/actions/runs/53230050363) and [corrected](https://github.com/zwend94/veyra-burning/actions/runs/53230708886); current mandatory gate separate. Physical device and fresh complete campaign unverified.
+
 ## Working hands at Halden, 2027-01-01
 
 Branch `feat/halden-living-work`, not merged or deployed. `js/halden-work.js` places a mechanic, porter and warden around Odessa's bay (mounted by `js/odessa-workshop.js`); street-stall keepers in every district restock and turn to serve. The mechanic opens Odessa's existing Services tab for a damaged ship. Nothing new is saved. Open: hosted checks, physical devices, night look, warden visibility, phone draws at the mechanic close-up (208 → 212, ceiling 210). [Evidence](QA_REPORT.md#working-hands-at-halden--2027-01-01).
@@ -281,6 +291,10 @@ Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged d
 ## Elyndra: Emberstrand review fixes, merged PR #558, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Exact hosted and combined native acceptance passed; merged at 112dcd8f and production READY.
+
+## Odessa contact dispatch (#720)
+
+Optional current story1 console reads existing primary journal Brannik/Tamsin and applies the actual shared waypoint, no new mission, save, funding or geometry. Prior fixture failures retained; final exact desktop/touch both passed actual context/stale refusal, initial grant and whole-campaign Continue with modeled ordinary elapsed ticks, original workshop services and lifecycle. [QA](QA_REPORT.md#odessa-contact-dispatch-720--2027-01-02); current mandatory gate and fresh full campaign/hardware remain separate.
 
 ## Odessa's workshop interior, merged PR #556, 2026-12-30
 
@@ -499,6 +513,10 @@ Existing optional four-step quest is now aligned with occupied Veyra civilian me
 ## Halden CELLS CHARGED service (#722, merged)
 
 Merged f719a344: five existing service sites now use actual existing RPG `cells` recipe (one lumen, one coolant and rounded 60-credit merchant multiplier) in addition to unchanged merchandise. Native all five, ordinary staged shutter and market desktop/touch recipe, missing-material rejection and Continue pass [53234184730](https://github.com/zwend94/veyra-burning/actions/runs/53234184730); exact required 53234093372 passed, all six source files matched main and automatic production was READY. No new save, asset, merchant or fake service. Physical device remains unverified.
+
+## Two public Halden Cargo Dispatch kiosks (#728)
+
+Existing two authored kiosks now actual guarded on-foot access to the unchanged courier authority, shared active job/busy refusal, original reward/save. Existing geometry/RNG/collision/other merchants unchanged. Exact native and ordinary desktop plus prior identical runtime phone passed; staged real interdistrict arrivals not full natural flight. [QA](QA_REPORT.md#two-public-halden-cargo-dispatch-kiosks-728--2027-01-02); current mandatory and physical device separate.
 
 ## Shared desktop commerce pointer handoff
 

@@ -322,15 +322,15 @@ const STORY = [
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
     talk('varro', 'Get your orders from Varro', [
-      ['Varro', 'Three relay masts. They are how the Meridian sees. Finch Flight is staying with the relief crews. Your next assignment is the relay line; take the dishes offline.', 'And the guards?'],
-      ['Varro', 'They will object. Object back.', 'My specialty.']]),
+      ['Varro', 'Deke is checking the berth reports from the convoy; Finch Flight is staying with the relief crews. Three relay masts are how the Meridian sees Veyra’s sky. Your next assignment is the relay line; take the three marked dishes offline.', 'And the guards?'],
+      ['Varro', 'They will object. Our report is about those three dishes, not the people below them. Bring me a true account of what happened, and leave the rest to the crews tending the arrivals.', 'I’ll report what I see.']]),
     ...[1, 2, 3].map(n => kill(`Destroy the dishes of relay ${n} of 3`, { cp: true, zone: 'space', range: 1400, label: `Relay ${n}`,
       at: () => posOf('relay' + n),
       spawn: b => { open('relay' + n); b.ships('lancet', 'dominion', 1 + n, off(posOf('relay' + n), 0, 120, 0), { spread: 150 }); return subs('relay' + n, 'dish'); } })),
     talk('varro', 'Report to Varro', [
-      ['Varro', 'The Meridian is half blind. She is furious. Good.', 'Ships can be furious?'],
-      ['Varro', 'Hers can. Eat something. You have the look.', 'What look?'],
-      ['Varro', 'The one that precedes insubordination.', 'Fair.', 'relays']]),
+      ['Varro', 'All three relays are down. That is a flight report, not a victory declaration. Deke is still checking which people reached the carrier, and the Meridian is still there.', 'What comes next?'],
+      ['Varro', 'The Court terminal has the ship’s access record. Moth asked for its codes; he can tell us what the record actually means. Finch Flight will remain with the relief crews.', 'Where can I find him?'],
+      ['Varro', 'In the Sump. Bring him the copied access codes, not a list of the people we mean to protect. We have learned what a careless record can cost.', 'I’ll take the record to Moth.', 'relays']]),
   ] },
   { title: 'Black Cargo', reward: 1400, steps: () => [
     step('Break the Meridian codes out of the Court terminal', { cp: true, hot: true,
@@ -345,10 +345,10 @@ const STORY = [
       } }),
     loseHeat('Lose the heat'),
     talk('moth', 'Take the codes to Moth in the Sump', [
-      ['Moth', 'Dominion access keys, still warm. You could have knocked first.', 'They were not receiving.'],
-      ['Moth', 'These open the little locks. The shield generators you must break the old way, from outside.', 'And then?'],
-      ['Moth', 'Then you dock in the belly of the thing and do something I will deny suggesting.', 'Does it have a canteen?'],
-      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.', 'codes']], { cp: true }),
+      ['Moth', 'Dominion access keys, still warm. Varro’s report says three relay dishes are silent. That tells us something about the network, not what is hidden aboard the Meridian.', 'What do these keys tell you?'],
+      ['Moth', 'These open the little locks. The shield generators are a separate system. The access record cannot lower them, and it cannot tell us who built the ship’s secrets.', 'And then?'],
+      ['Moth', 'Then there is a dock inside the Meridian. Deke and Finch Flight have their own work with the relief crews; they are counting passengers, not certifying our guesses.', 'And the record you have?'],
+      ['Moth', 'The access keys are useful. They are not witness testimony. Keep the two things separate; there are people here who depend on that distinction.', 'Understood. I’ll keep the distinction.', 'codes']], { cp: true }),
   ] },
   { title: 'Belly of the Beast', reward: 2500, steps: () => [
     kill('Destroy the four shield generators on the Iron Meridian', { cp: true, hot: true, zone: 'space', range: 2200, label: 'Generators',

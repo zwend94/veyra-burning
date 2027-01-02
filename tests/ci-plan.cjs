@@ -365,6 +365,7 @@ assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow.replace('300','30')));
 for(const path of ['js/mission-cues.js']){const p=plan([path]);assert.ok(p.deterministic.includes('node-resistance-flight-group')&&p.browser.includes('resistance-flight-group-')&&p.browser.includes('patience-briefing-'),path+' retains Stage5 actual witnesses');}
 for(const path of ['js/missions.js','js/resistance-flight-group.js','tests/pilot.js','tests/resistance-flight-group.mjs','tests/resistance-flight-group.cjs','tests/patience-briefing.cjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves conservative fallback');assert.ok(p.browser.includes('resistance-flight-group-')&&p.browser.includes('patience-briefing-'),path);}
+for(const path of ['js/mission-cues.js','tests/campaign.cjs','tests/mission-cues.mjs']){const p=plan([path]);assert.ok(p.browser.includes('m5')&&p.browser.includes('m6')&&p.deterministic.includes('node-act1-route'),path+' retains chapter5/6 desktop and touch coverage');}
 const qualityPlan=plan(['js/asset-quality.js','js/asset-places.js','tools/build-cast-assets.mjs','tools/build-cinder-cast.mjs','tools/build-kit-assets.mjs','tools/registry/quality-variants.mjs','tools/update-asset-manifest.mjs','tests/asset-quality-visual.cjs','tests/suite.cjs'],false,{registryOnly:true});
 assert.ok(qualityPlan.browser.includes('asset-quality-visual-')&&qualityPlan.browser.includes('budget-phone')&&qualityPlan.deterministic.includes('node-asset-library'));
 assert.notEqual(qualityPlan.risk,'broad');
@@ -397,7 +398,11 @@ const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-p
 assert.equal(portalPlan.risk,'targeted');
 for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
 for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
+for(const path of ['js/odessa-workshop.js','tests/odessa-workshop.cjs','tests/odessa-dispatch.cjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves existing conservative workshop acceptance');assert.ok(p.browser.includes('odessa-workshop')&&p.browser.includes('odessa-dispatch-'),path);}
+for(const path of ['js/districts.js','js/storefronts.js','js/halden-service-api.js']){const p=plan([path]);assert.ok(p.deterministic.includes('node-halden-public-services')&&p.browser.includes('halden-public-services-'),path+' retains actual public dispatch');}
+for(const path of ['js/halden-public-services.js','tests/halden-public-services.cjs','tests/halden-public-services.mjs']){const p=plan([path]);assert.equal(p.risk,'broad',path);assert.ok(p.browser.includes('halden-public-services-'),path);}
 assert.equal(plan(['js/interiors.js']).risk,'broad');
+for(const path of ['js/first-watch.js','tests/first-watch.mjs','tests/first-watch.cjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' preserves existing conservative acceptance');assert.ok(p.browser.includes('first-watch'),path);}
 for(const path of ['js/quests.js','js/quest-lines.js','tests/quests.cjs','tests/quest-feedback.mjs']){const p=plan([path]);assert.equal(p.risk,'broad',path+' retains conservative shared quest scope');assert.ok(p.deterministic.includes('node-')&&p.browser.includes('quest-investigation'),path);}
 
 // Dormant content inventory uses the exact registration and existing native isolation.

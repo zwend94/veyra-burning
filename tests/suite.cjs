@@ -59,6 +59,7 @@ LIST.push(['node-playtest-funding', 'playtest-funding.mjs'], ['node-starting-cre
 LIST.push(['mission-live', 'mission-live.cjs'], ['node-mission-presentation', 'mission-presentation.mjs'], ...['desktop', 'phone', 'phone-wide'].map(n => ['mission-hud-' + n, 'mission-hud.cjs', n]));
 LIST.push(['node-deeds', 'deeds.mjs'], ['node-approaches', 'approaches.mjs'], ['node-assist', 'assist.mjs'], ['node-crisis', 'crisis.mjs'], ['node-calls', 'calls.mjs'], ['depth', 'depth.cjs'], ['crisis-phone', 'crisis-phone.cjs']);
 LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);
+LIST.push(['first-watch-early-public-desktop','first-watch.cjs','early','300'],['first-watch-early-private-desktop','first-watch.cjs','early','private','300'],['first-watch-early-public-touch','first-watch.cjs','touch','early','300'],['first-watch-early-private-touch','first-watch.cjs','touch','early','private','300']);
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
 LIST.push(['node-expansion-kits','expansion-kits.mjs']);
 LIST.push(['node-asset-forge','asset-forge.mjs'],['node-vendor-generator','vendor-generator-recovery.mjs']);
@@ -158,6 +159,7 @@ LIST.push(['node-ashwater-life','ashwater-life.mjs']);
 LIST.push(['node-npc-map','npc-map.mjs'], ['npc-map-desktop','npc-map.cjs','desktop','300'], ['npc-map-phone','npc-map.cjs','phone','300']);
 LIST.push(['node-asset-index','asset-index.mjs'],['node-public-exhibitions','public-exhibitions.mjs'],['public-exhibition-desktop','public-exhibition-browser.cjs','desktop'],['public-exhibition-phone','public-exhibition-browser.cjs','phone']);
 LIST.push(['node-hush-disciplines', 'hush-disciplines.mjs'], ['node-stillblade-forms','stillblade-forms.mjs'],['node-workshop','workshop.mjs'], ['node-act1-route','act1-route.mjs'], ['stillblade-forms-desktop','stillblade-forms.cjs'],['stillblade-workshop-desktop','stillblade-workshop.cjs','desktop'],['stillblade-workshop-touch','stillblade-workshop.cjs','touch'],['stillblade-workshop-phone','stillblade-workshop.cjs','phone'], ['stillblade-forms-touch','stillblade-forms.cjs','touch'],['act1-mentor','act1-chapters.cjs','mentor','300'],['act1-memories','act1-chapters.cjs','memories','300'],['act1-sanctuary','act1-chapters.cjs','sanctuary','300'],['act1-sanctuary-touch','act1-chapters.cjs','sanctuary','300','touch'],['act1-sanctuary-save','act1-chapters.cjs','sanctuary','300','resume'],['act1-malek','act1-chapters.cjs','malek','300'],['act1-malek-touch','act1-chapters.cjs','malek','300','touch'],['act1-malek-save','act1-chapters.cjs','malek','300','resume'],['act1-duels','act1-chapters.cjs','duels','300'],['act1-first-blade','act1-chapters.cjs','blade','300'],['act1-first-blade-touch','act1-chapters.cjs','blade','300','touch'], ['hush-revised-first','hush.cjs','1','300','revised'],['act1-chapter7-revised','campaign.cjs','7','420','revised'],['act1-chapter8-revised','campaign.cjs','8','420','revised']);
+LIST.push(['m5-phone','campaign.cjs','5','300','phone'],['m6-phone','campaign.cjs','6','300','phone']);
 LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop','300'],['iron-meridian-docking-phone','iron-meridian-docking.cjs','touch','300']);
 // Full revised fresh-route acceptance is opt-in via direct act1-full.cjs;
 // routine suites retain bounded chapter-specific jobs rather than repeating it.
@@ -194,10 +196,12 @@ LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildl
 LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 LIST.push(['node-halden-services','halden-services.mjs']);
+LIST.push(['node-halden-public-services','halden-public-services.mjs'],['halden-public-services-desktop','halden-public-services.cjs','desktop','300'],['halden-public-services-phone','halden-public-services.cjs','phone','300']);
 LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','phone'].map(n=>['shop-accessibility-'+n,'shop-accessibility-browser.cjs',n,'300']));
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
 LIST.push(...['desktop','phone'].map(n=>['market-rise-dispatch-'+n,'market-rise-dispatch.cjs',n,'300']));
 LIST.push(['node-odessa-bay', 'odessa-bay.mjs'], ['odessa-workshop', 'odessa-workshop.cjs'], ['odessa-workshop-phone', 'odessa-workshop.cjs', 'phone']);
+LIST.push(['odessa-dispatch-desktop','odessa-dispatch.cjs','desktop','300'],['odessa-dispatch-touch','odessa-dispatch.cjs','touch','300']);
 LIST.push(['touch-pulse-charge','touch-pulse-charge.cjs']);
 LIST.push(['node-halden-rig-batch','halden-rig-batch.mjs']);
 const softwareRelease=args.includes('--software-release');

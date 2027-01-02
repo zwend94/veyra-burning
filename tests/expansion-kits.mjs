@@ -11,7 +11,7 @@ import { createExpansionWorldPackages } from '../js/galactic-world-packages.js';
 import { isCatalogId } from '../js/asset-catalog.js';
 import { CONTRACTS } from '../expansions/contracts.js';
 import { createExpansionLibrary } from '../expansions/library.js';
-import { assetsOf, layout, modelsOf, placeKit, worldBoxes } from '../expansions/place.js';
+import { assetsOf, layout, modelsOf, placeKit, worldBoxes, residents } from '../expansions/place.js';
 import { CAMPAIGNS, KITS, REUSE, WORLDS } from '../expansions/roadmap.js';
 import { FAMILIES, RECIPES } from '../tools/expansion/index.mjs';
 import { peakBytes } from '../tools/expansion/budget.mjs';
@@ -83,14 +83,14 @@ for (const [id, { bounds: [lo, hi], boxes, openings = [], tile = {} }] of Object
 
 // Environments: known models, no model inside another, every spot standable and
 // reachable on foot from the arrival point by half-metre steps, as the player walks.
-function walk({ rows, spots, bounds: [x0, z0, x1, z1] }, name) {
+function walk({ rows, spots, bounds: [x0, z0, x1, z1], ground = true }, name) {
   const solid = layout(rows).flatMap(r => r.boxes), cell = .5, R = .4, TALL = 1.8, STEP = .5;
   const nx = Math.round((x1 - x0) / cell) + 1, nz = Math.round((z1 - z0) / cell) + 1, px = i => x0 + i * cell, pz = j => z0 + j * cell;
   const near = new Map(); solid.forEach(b => { for (let i = Math.floor((b.x0 - R - x0) / 4); i <= (b.x1 + R - x0) / 4; i++) for (let j = Math.floor((b.z0 - R - z0) / 4); j <= (b.z1 + R - z0) / 4; j++) { const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push(b); } });
   // Highest floor within a step of `from` with room for a person, or null.
   const stand = (x, z, from) => {
     const here = (near.get(Math.floor((x - x0) / 4) + ',' + Math.floor((z - z0) / 4)) ?? []).filter(b => b.x0 - R < x && b.x1 + R > x && b.z0 - R < z && b.z1 + R > z);
-    const floors = [0, ...here.map(b => b.y1)].filter(y => y <= from + STEP + 1e-6).sort((a, b) => b - a);
+    const floors = [...(ground ? [0] : []), ...here.filter(b => ground || (b.x0 <= x && b.x1 >= x && b.z0 <= z && b.z1 >= z)).map(b => b.y1)].filter(y => y <= from + STEP + 1e-6).sort((a, b) => b - a);
     for (const y of floors) if (!here.some(b => b.y0 < y + TALL && b.y1 > y + 1e-6)) return y;
     return null;
   };
@@ -135,6 +135,14 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
     assert.ok(!o.every(v => v > .13), `${environment.id}: ${placed[i].id} at ${placed[i].at} runs into ${placed[j].id} at ${placed[j].at}`);
   }
   const reached = walk(environment, environment.id);
+
+  // Everyone has a floor under them and nothing through them.
+  const solid = placed.flatMap(p => p.boxes), people = residents(environment.rows);
+  for (const { at: from, job, x, y, z } of people) {
+    const here = solid.filter(b => b.x0 - .22 < x && b.x1 + .22 > x && b.z0 - .22 < z && b.z1 + .22 > z);
+    assert.ok(Math.abs(y) < .02 || here.some(b => Math.abs(b.y1 - y) < .02), `${environment.id}: the ${job} in ${from} stands on a floor`);
+    assert.ok(!here.some(b => b.y0 < y + 1.75 && b.y1 > y + .05), `${environment.id}: the ${job} in ${from} at ${[x, y, z]} stands clear`);
+  }
 
   // Through the real expansion registry: refused while dormant, whole when released.
   const range = { min: '1.0.0', before: '2.0.0' }, pack = 'fixture-' + environment.id, world = pack + '-world', assets = assetsOf(environment.rows);

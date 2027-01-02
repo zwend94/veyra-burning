@@ -71,7 +71,7 @@ for (const family of Object.keys(FAMILIES)) {
         status: 'dormant: not registered with the game, not placed in any world' });
     }
     contracts[id] = { family, category: row.category, title: row.title, use: row.use, facing: row.facing ?? '+Z', bounds, boxes: row.boxes, range: row.range,
-      ...(row.tile ? { tile: row.tile } : {}), ...(row.openings ? { openings: row.openings } : {}), ...(row.sockets ? { sockets: row.sockets } : {}),
+      ...(row.tile ? { tile: row.tile } : {}), ...(row.openings ? { openings: row.openings } : {}), ...(row.sockets ? { sockets: row.sockets } : {}), ...(row.posts ? { posts: row.posts } : {}),
       tiers: [0, 1, 2].map(tier => tierId(id, tier)) };
   }
   rows.sort((a, b) => a.qualityTier - b.qualityTier);

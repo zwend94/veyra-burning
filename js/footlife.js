@@ -28,6 +28,11 @@ const NPC = {
   dessa: ['Dessa Korl', 'Lamplighter', 'footings', 'Watch the gutter. It is deeper than it looks and it looks deep.', 'You fly for the Kindling? I light for whoever walks. Same trade, smaller.', 'Lamps out on three streets this week. Not an accident.', 'They say it is daylight upstairs for everyone now. I will keep the lamps on, in case.'],
   corm: ['Old Corm', 'Pump keeper', 'footings', 'Do not drink it. I have not finished apologising for it.', 'A rebel, is it? Can a rebel carry a pump head? That is the test I have.', 'The water goes down to the floor and there is no further. So it stays.', 'Clean water and no patrols. I have had to find new things to complain of.'],
 };
+// Pump recovery is repeatable. There is no dedicated saved completion flag;
+// do not infer that a pump was repaired from unrelated reputation or campaign state.
+const waterContext = () => G.flags.won
+  ? 'The relay war is over, but a family downstairs still needs water in the morning. I keep a repair queue for the fittings people bring back.'
+  : 'The Dominion counts permits upstairs while families down here queue for water. The Ratchets take advantage of the shortage. A pump keeper has to account for the fittings, not the flags.';
 const DEEDS = { foot_lamps: [2, ['traders', 3]], foot_pump: [3, ['traders', 2], ['syndicate', -3]] };
 
 export function createFoot(H) {
@@ -52,11 +57,11 @@ export function createFoot(H) {
           fight('See off the fuse thieves', 'lamp3', ['thug', 'baton', 'thug'], 'Ratchets')] };
     },
     foot_pump() {
-      return { title: 'The pump head', reward: worth(260, 1100), desc: 'The Ratchets took the head off Corm\'s water pump. It is in their yard, south west. They are using it as a stool.',
+      return { title: 'The pump head', reward: worth(260, 1100), desc: 'The Ratchets took the head off Corm\'s water pump. It is in their yard, south west. Recover the actual fitting so Corm can put the water supply back into service.',
         steps: () => [
           fight('Clear the Ratchet yard', 'den', ['thug', 'thug', 'baton', 'marksman'], 'Ratchet yard'),
           use('Take the pump head from behind the shack', () => spot('pump'), 'Lift the pump head', 'Pump head'),
-          use('Carry it back to Corm', () => npcOf('corm'), 'Hand over the pump head', 'Old Corm', () => converse([['Old Corm', 'Look at that. Somebody has sat on it. It will forgive them before I do.', 'Glad to help.']]))] };
+          use('Carry it back to Corm', () => npcOf('corm'), 'Hand over the pump head', 'Old Corm', () => converse([['Old Corm', 'That is the missing head. I can check the seal and put it back on the pump. You have brought me a part, not a promise, and that matters down here.', 'Who gets the water?'], ['Old Corm', 'The queues get it first: the kitchen, the clinic, the people carrying buckets upstairs. No one ought to buy their place in the line. Thank you for bringing the fitting home.', 'Glad to help.']]))] };
     },
   };
   function services(id, fee, work) {
@@ -68,7 +73,7 @@ export function createFoot(H) {
       ]; }
       case 'mabry': return [fee('A hot bowl', 12, 'Restores some health', () => G.api.heal(45))];
       case 'dessa': return [work('Why are the lamps out?', 'foot_lamps', 'Fuses. Pulled, not blown.')];
-      case 'corm': return [work('What happened to the water?', 'foot_pump', 'The Ratchets happened.')];
+      case 'corm': return [work('What happened to the water?', 'foot_pump', waterContext()), { t: 'How do the water queues work?', f: () => converse([['Old Corm', waterContext(), 'And the pump?'], ['Old Corm', 'I check the seals before I let anything into the public supply. The kitchen and the clinic cannot run on speeches. When a fitting is missing, somebody has to bring it home.', 'Understood.']]) }];
       default: return null;
     }
   }
