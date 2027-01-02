@@ -337,7 +337,10 @@ check('Revised and legacy chapter labels stay consistent across HUD, parked jour
       const route=revised?{act1:{route:1,awake:1,firstPush:1,mentor:'listen'},hush:1,blade:1,hushQ:1}:{};
       const label=(prefix,legacy)=>revised?prefix+' · '+legacy:legacy;
       const doneBefore=[{id:'done:story:0',cls:'main',title:label('Awakening','Grease and Gravity')},{id:'done:story:1',cls:'main',title:label('The First Blade','The Broken Compass')}];
-      reset(2,structuredClone(route),2,true);G.zone='space';here='patience';G.joined=true;
+      // Legacy has no intermediate checkpoint here: advance both actual
+      // travel goals before talking, rather than staging an invalid report step.
+      reset(2,structuredClone(route),0,true);G.zone='space';here='patience';G.joined=true;
+      M.update(.1);M.update(.1);assert.match(M.objective().text,/Report to Commander Varro/);
       const model=()=>M.journal(), activeTitle=label('The Mentor','Break Atmosphere');
       assert.equal(M.objective().title,activeTitle);
       assert.equal(model().active.find(row=>row.id==='story')?.title,activeTitle);
