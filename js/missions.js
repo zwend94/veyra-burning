@@ -47,6 +47,7 @@ import { createCompanions } from './companions.js';
 import { createSpires } from './spires.js';
 import { createOrbitBattles } from './orbit-battles.js';
 import { createConvergence } from './convergence.js';
+import { launchFinchEscort, assignFinchWave, finchSortieStatus } from './resistance-flight-group.js';
 import { createSaga } from './saga.js';
 import { classifyJob, classifyStory } from './mission-presentation.js';
 const { addXp, XP } = R;
@@ -282,8 +283,8 @@ const STORY = [
   ] },
   { title: 'First Blood', reward: 900, steps: () => [
     talk('deke', 'Join Deke on the flight deck', [
-      ['Deke', 'Three civilian haulers are coming up from the Sump lift. Families have been waiting for a chance to leave the lower city; Varro has cleared sleeping space on this deck for them.', 'What happens when they arrive?'],
-      ['Deke', 'Our berth crews will receive them. When you are ready, launch from the Long Patience and follow the convoy marker. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
+      ['Deke', 'Three civilian haulers are coming up from the Sump lift. Finch Two, Three and Four have volunteered as their escort. Families have been waiting to leave the lower city; Varro has cleared sleeping space on this deck for them.', 'What happens when they arrive?'],
+      ['Deke', 'Our berth crews will receive them. Launch from the Long Patience and follow the convoy marker. I’ll call the flight from here; keep an eye on the haulers and the Finch count. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
     step('Launch and keep the refugee convoy alive', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: off(posOf('patience'), 0, 40, -700), label: 'Convoy' }),
       tick: (s, b, dt) => {
@@ -291,28 +292,37 @@ const STORY = [
         if (!d.convoy) {
           if (G.zone !== 'space' || !flying()) return false;
           d.convoy = b.ships('freighter', 'civil', 3, at, { spread: 90, name: 'Refugee hauler' });
-          b.ships('finch', 'kindling', G.flags.watchPublic === true ? 4 : 3, off(at, 40, 20, 60), { spread: 40, name: 'Finch' }); // Sallow's pledged pilot (first-watch.js)
+          d.wing = launchFinchEscort(b, off(at, 40, 20, 60), G.flags.watchPublic === true); // existing Sallow relief pledge
           d.wave = 0; d.foes = []; d.gap = 6;
-          G.api.radio('Deke', G.flags.watchPublic === true ? 'Sallow’s relief pilot just checked in. There’s a bar tab I’ll happily pay.' : 'Haulers in sight. Stay close and stay rude.');
+          G.api.radio('Deke', G.flags.watchPublic === true ? 'Finch Two, Three and Four, Relief Finch has checked in from Sallow’s pledge. Three haulers in sight.' : 'Finch Two, Three and Four are on the channel. Three haulers in sight. Stay close.');
           return false;
         }
         if (gone(d.convoy)) { s.failed = 'The convoy was lost.'; return false; }
         if (!gone(d.foes)) { d.gap = 4; return false; }
-        if (d.wave === 2) return true;
+        if (d.wave === 2) {
+          const {haulers,haulersTotal,escorts,escortsTotal}=finchSortieStatus(d.convoy,d.wing);
+          G.api.radio('Deke', `Both waves are clear. ${haulers} of ${haulersTotal} haulers and ${escorts} of ${escortsTotal} Finch escorts remain on our instruments. Return to the carrier; the berth crew will verify arrivals.`);
+          return true;
+        }
         if ((d.gap -= dt) > 0) return false;
         d.wave++;
         d.foes = b.ships('lancet', 'dominion', d.wave === 1 ? 4 : 6, off(at, d.wave === 1 ? 900 : -900, 100, -500), { spread: 120, target: d.convoy.find(e => e.alive) });
+        assignFinchWave(d.wing,d.foes);
         G.api.radio('Deke', d.wave === 1 ? 'Violet lights, high and ugly. Here they come.' : 'Second wave. Of course there is a second wave.');
         return false;
       },
-      sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
+      sub: s => {
+      if (!s.d.convoy) return '';
+      const {haulers,haulersTotal,escorts,escortsTotal}=finchSortieStatus(s.d.convoy,s.d.wing);
+      return `Wave ${s.d.wave} of 2. Haulers ${haulers}/${haulersTotal}. Finch escorts ${escorts}/${escortsTotal}`;
+    } }),
     talk('deke', 'Return to the Long Patience and talk to Deke', [
       ['Deke', 'The people who made it are settling in the hangar. The berth crew is taking names and finding places to sleep. We won’t claim a safe arrival for anyone we haven’t accounted for.', 'How can I help the arrivals?', 'haulers'],
       ['Deke', 'One of the passengers left a jar of pickles for you. The gift is theirs, not the Kindling’s. I only tested one. Or two.', 'Tell them they’re welcome.']]),
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
     talk('varro', 'Get your orders from Varro', [
-      ['Varro', 'Three relay masts. They are how the Meridian sees. Break the dishes and the Dominion squints.', 'And the guards?'],
+      ['Varro', 'Three relay masts. They are how the Meridian sees. Finch Flight is staying with the relief crews. Your next assignment is the relay line; take the dishes offline.', 'And the guards?'],
       ['Varro', 'They will object. Object back.', 'My specialty.']]),
     ...[1, 2, 3].map(n => kill(`Destroy the dishes of relay ${n} of 3`, { cp: true, zone: 'space', range: 1400, label: `Relay ${n}`,
       at: () => posOf('relay' + n),
@@ -456,8 +466,9 @@ function reportVarro(s) {
   const ask = pages => later(() => { if (live()) converse(pages, menu); });
   const menu = () => {
     if (!live()) return;
-    choose('Commander Varro', 'Long Patience · Flight deck', 'The water was good? Then Tamsin sent you. This carrier has become a place for people with nowhere safe to go. Deke is arranging the next refugee arrivals; he needs pilots who know Veyra.', [
+    choose('Commander Varro', 'Long Patience · Flight deck', 'The water was good? Then Tamsin sent you. This carrier has become a place for people with nowhere safe to go. Deke is arranging the next refugee arrivals with Finch Two, Three and Four; their next flight needs a pilot who knows Veyra.', [
       { t: 'I’ll speak to Deke.', f: later(() => { if (!live()) return; closed = true; s.done = true; }) },
+      ...missionCueOption('varro',G,'veyra.act1.02.patience-briefing'),
       { t: 'Who needs the Long Patience?', f: ask([
         ['Varro', 'People from the lower city. A family can have its papers in order and still find a berth closed. We try to keep a place ready even when it costs us.', 'What can a pilot do for them?'],
         ['Varro', 'Ask Deke about the incoming haulers. The people aboard have names, not just a number on a dispatch.', 'I understand.']]) },
