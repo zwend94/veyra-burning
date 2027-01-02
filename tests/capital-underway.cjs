@@ -21,6 +21,18 @@ require('./lib.cjs').run(async p => {
   await input('KeyE', 'act');
   p.ok(await p.evaluate(() => document.body.classList.contains('helming')), 'at the wheel');
   await p.shot(tag + '-bridge');
+  if(!touch){
+    await p.mouse.move(640,400);await run(.1);
+    const throttle=async()=>{await p.evaluate(()=>VB.draw());return Number((await p.locator('.helm-gauges > div').nth(1).locator('strong').innerText()).replace('%',''));};
+    const wheel=async delta=>{await p.mouse.wheel(0,delta);await pause(70);await run(.1);};
+    const start=await throttle();
+    for(const mode of ['Steer','Pitch & roll','Thrusters']){
+      await wheel(-100);p.ok((await throttle())>start,'capital wheel increases throttle in '+mode);
+      await wheel(100);p.ok((await throttle())===start,'capital wheel decreases throttle in '+mode);
+      await p.keyboard.press('KeyX');await run(.1);
+    }
+    p.ok((await p.locator('.helm-panel .helm-keys').innerText()).includes('Controls: Steer'),'all original helm axes restored');
+  }
   if (touch) {
     const box = await p.locator('#tl-stick').boundingBox(), x = box.x + box.width * .5, y = box.y + box.height * .55, cdp = await p.context().newCDPSession(p);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 25, y: y - 50 }] });
