@@ -1,5 +1,5 @@
-# Diagnostic evidence only. Never merge this branch or workflow.
-name: Review only - exact gear registry reconciliation SDK
+# Diagnostic evidence only. Never merge this workflow.
+name: Review only - pure gear inventory generation proof
 on:
   push:
     branches: [dot/review-halden-commerce-688]
@@ -12,15 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5d9055c4e6fe66b14c0bc58f9c24781020294f2c
+          ref: 0777133967509da0a6cb34995b20b11cada00842
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact local SDK and actual source reconciliation
+      - name: Exact actual pure gear inventory proof
         run: |
-          test "$(git rev-parse HEAD)" = "5d9055c4e6fe66b14c0bc58f9c24781020294f2c"
+          test "$(git rev-parse HEAD)" = "0777133967509da0a6cb34995b20b11cada00842"
           git rev-parse HEAD^{tree}
-          cd tools/development-mcp
-          timeout 180s npm ci --ignore-scripts
-          npm test
+          node tests/gear-inventory.mjs
+          git diff --exit-code
