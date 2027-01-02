@@ -9813,6 +9813,114 @@
       "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
+      "id": "kharuun-cistern-medium",
+      "path": "assets/props/kharuun-cistern-medium.glb",
+      "format": "glb",
+      "title": "Kharuun metered cistern — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater metered waterworks, authored formed metal hoops, meter bezel, service panel and roof relief, same original canonical footprint and regional finish.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-assets.mjs",
+      "bytes": 30560,
+      "sha256": "3b08d5e1c99223bc42c1870b99a8456be5ee4295afa08fca6b882d4105966952",
+      "triangles": 882,
+      "draws": 3,
+      "dimensionsM": [
+        5.602,
+        3.2,
+        6.281
+      ],
+      "boundsM": [
+        [
+          -2.801,
+          0,
+          -2.801
+        ],
+        [
+          2.801,
+          3.2,
+          3.479
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.801,
+          0,
+          -2.801
+        ],
+        "max": [
+          2.801,
+          3.2,
+          3.479
+        ]
+      },
+      "variantOf": "kharuun-cistern",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original kharuun-cistern remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "kharuun-cistern-high",
+      "path": "assets/props/kharuun-cistern-high.glb",
+      "format": "glb",
+      "title": "Kharuun metered cistern — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater metered waterworks, authored formed metal hoops, meter bezel, service panel and roof relief, same original canonical footprint and regional finish.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-assets.mjs",
+      "bytes": 55732,
+      "sha256": "c00ea44d01bb6e0ede1255f41de3212e26d036b951a4da2200b64e8d6f965b05",
+      "triangles": 1610,
+      "draws": 3,
+      "dimensionsM": [
+        5.602,
+        3.2,
+        6.281
+      ],
+      "boundsM": [
+        [
+          -2.801,
+          0,
+          -2.801
+        ],
+        [
+          2.801,
+          3.2,
+          3.479
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.801,
+          0,
+          -2.801
+        ],
+        "max": [
+          2.801,
+          3.2,
+          3.479
+        ]
+      },
+      "variantOf": "kharuun-cistern",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original kharuun-cistern remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "market-arcade-medium",
       "path": "assets/buildings/market-arcade-medium.glb",
       "format": "glb",
