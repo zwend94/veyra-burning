@@ -1071,6 +1071,22 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of mara; same joints, bounds and draw count"
   },
+  "marsh": {
+    "status": "Mounted",
+    "locations": "Canopy Gardens named grower via people.js FIGURES; compiled, browser acceptance pending"
+  },
+  "marsh-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of marsh; same joints, bounds and draw count"
+  },
+  "marsh-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of marsh; same joints, bounds and draw count"
+  },
+  "marsh-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of marsh; same joints, bounds and draw count"
+  },
   "townsfolk": {
     "status": "Mounted",
     "locations": "crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"

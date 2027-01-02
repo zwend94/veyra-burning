@@ -1,0 +1,673 @@
+{
+ "format": 1,
+ "version": "1.0.0",
+ "generated": "tools/content/inventory.mjs",
+ "id": "base-people",
+ "title": "Base game named people and looks",
+ "records": [
+  {
+   "kind": "npc",
+   "id": "odessa",
+   "name": "Odessa",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.odessa"
+   },
+   "data": {
+    "identity": {
+     "name": "Odessa",
+     "role": "Shipwright",
+     "home": "district:halden"
+    },
+    "look": "odessa"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "marsh",
+   "name": "Marsh",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.marsh"
+   },
+   "data": {
+    "identity": {
+     "name": "Marsh",
+     "role": "Grower",
+     "home": "district:canopy"
+    },
+    "look": "marsh"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "anwe",
+   "name": "Registrar Anwe",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.anwe"
+   },
+   "data": {
+    "identity": {
+     "name": "Registrar Anwe",
+     "role": "Assembly registry"
+    },
+    "look": "anwe"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "sarrow",
+   "name": "Speaker Sarrow",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.sarrow"
+   },
+   "data": {
+    "identity": {
+     "name": "Speaker Sarrow",
+     "role": "Speaker of the Assembly of Measures"
+    },
+    "look": "sarrow"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "ilse",
+   "name": "Keeper Ilse",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.ilse"
+   },
+   "data": {
+    "identity": {
+     "name": "Keeper Ilse",
+     "role": "Caretaker of the Tacet House"
+    },
+    "look": "ilse"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "quellan",
+   "name": "Envoy Quellan",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.quellan"
+   },
+   "data": {
+    "identity": {
+     "name": "Envoy Quellan",
+     "role": "Legation of the dry worlds"
+    },
+    "look": "quellan"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "ressa-race",
+   "name": "Ressa Venn",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.ressa-race"
+   },
+   "data": {
+    "identity": {
+     "name": "Ressa Venn",
+     "role": "Saltwind charter steward",
+     "home": "district:halden"
+    },
+    "look": "ressa-race"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "brannik",
+   "name": "Brannik",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.brannik"
+   },
+   "data": {
+    "identity": {
+     "name": "Brannik",
+     "role": "Keeper of the Broken Compass",
+     "home": "district:halden"
+    },
+    "look": "brannik"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "tamsin",
+   "name": "Tamsin",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.tamsin"
+   },
+   "data": {
+    "identity": {
+     "name": "Tamsin",
+     "role": "Kindling organiser",
+     "home": "district:halden"
+    },
+    "look": "tamsin"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "varro",
+   "name": "Commander Varro",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.varro"
+   },
+   "data": {
+    "identity": {
+     "name": "Commander Varro",
+     "role": "Long Patience"
+    },
+    "look": "varro"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "deke",
+   "name": "Deke",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.deke"
+   },
+   "data": {
+    "identity": {
+     "name": "Deke",
+     "role": "Wing leader"
+    },
+    "look": "deke"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "quartermaster",
+   "name": "Quartermaster",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.quartermaster"
+   },
+   "data": {
+    "identity": {
+     "name": "Quartermaster",
+     "role": "Long Patience stores"
+    },
+    "look": "quartermaster"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "moth",
+   "name": "Moth",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.moth"
+   },
+   "data": {
+    "identity": {
+     "name": "Moth",
+     "role": "Sump fixer",
+     "home": "district:sump"
+    },
+    "look": "moth"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "ledger",
+   "name": "Ledger",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.ledger"
+   },
+   "data": {
+    "identity": {
+     "name": "Ledger",
+     "role": "Job broker",
+     "home": "district:halden"
+    },
+    "look": "ledger"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "quill",
+   "name": "Quill",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.quill"
+   },
+   "data": {
+    "identity": {
+     "name": "Quill",
+     "role": "Gunsmith",
+     "home": "district:halden"
+    },
+    "look": "quill"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "cassius",
+   "name": "Cassius",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.cassius"
+   },
+   "data": {
+    "identity": {
+     "name": "Cassius",
+     "role": "Vehicle dealer",
+     "home": "district:glass"
+    },
+    "look": "cassius"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "ngozi",
+   "name": "Ngozi",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.ngozi"
+   },
+   "data": {
+    "identity": {
+     "name": "Ngozi",
+     "role": "Market trader",
+     "home": "district:canopy"
+    },
+    "look": "ngozi"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "trader",
+   "name": "Station Trader",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.trader"
+   },
+   "data": {
+    "identity": {
+     "name": "Station Trader",
+     "role": "Cinder Dock exchange"
+    },
+    "look": "trader"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "bar",
+   "name": "Sallow",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.bar"
+   },
+   "data": {
+    "identity": {
+     "name": "Sallow",
+     "role": "Cinder Dock bar"
+    },
+    "look": "bar"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "pim",
+   "name": "Pim",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.pim"
+   },
+   "data": {
+    "identity": {
+     "name": "Pim",
+     "role": "Noodle cart",
+     "home": "district:sump"
+    },
+    "look": "pim"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "fennimore",
+   "name": "Fennimore",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.fennimore"
+   },
+   "data": {
+    "identity": {
+     "name": "Fennimore",
+     "role": "Dice",
+     "home": "district:sump"
+    },
+    "look": "fennimore"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "sable",
+   "name": "Sable",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.sable"
+   },
+   "data": {
+    "identity": {
+     "name": "Sable",
+     "role": "Medic",
+     "home": "district:halden"
+    },
+    "look": "sable"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "hale",
+   "name": "Inspector Hale",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.hale"
+   },
+   "data": {
+    "identity": {
+     "name": "Inspector Hale",
+     "role": "Dominion liaison",
+     "home": "district:court"
+    },
+    "look": "hale"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "grist",
+   "name": "Grist",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.grist"
+   },
+   "data": {
+    "identity": {
+     "name": "Grist",
+     "role": "Scrap merchant",
+     "home": "district:sump"
+    },
+    "look": "grist"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "hob",
+   "name": "Hob",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.hob"
+   },
+   "data": {
+    "identity": {
+     "name": "Hob",
+     "role": "Dockmaster"
+    },
+    "look": "hob"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "contact",
+   "name": "The Contact",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.contact"
+   },
+   "data": {
+    "identity": {
+     "name": "The Contact",
+     "role": "Nobody in particular"
+    },
+    "look": "contact"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "oriel",
+   "name": "Dean Oriel",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.oriel"
+   },
+   "data": {
+    "identity": {
+     "name": "Dean Oriel",
+     "role": "Orrery Collegium",
+     "home": "district:collegium"
+    },
+    "look": "oriel"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "wenna",
+   "name": "Wenna",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.wenna"
+   },
+   "data": {
+    "identity": {
+     "name": "Wenna",
+     "role": "Archivist, the Long Library",
+     "home": "district:collegium"
+    },
+    "look": "wenna"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "tobin",
+   "name": "Tobin",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.tobin"
+   },
+   "data": {
+    "identity": {
+     "name": "Tobin",
+     "role": "Student, seventh year",
+     "home": "district:collegium"
+    },
+    "look": "tobin"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "ossel",
+   "name": "Warden Ossel",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.ossel"
+   },
+   "data": {
+    "identity": {
+     "name": "Warden Ossel",
+     "role": "The Quiet Ward",
+     "home": "district:ward"
+    },
+    "look": "ossel"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "rusk",
+   "name": "Rusk",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.rusk"
+   },
+   "data": {
+    "identity": {
+     "name": "Rusk",
+     "role": "Prisoner, Block A",
+     "home": "district:ward"
+    },
+    "look": "rusk"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "mirel",
+   "name": "Mirel",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.mirel"
+   },
+   "data": {
+    "identity": {
+     "name": "Mirel",
+     "role": "Waiting at the gate",
+     "home": "district:ward"
+    },
+    "look": "mirel"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "brisk",
+   "name": "Auntie Brisk",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.brisk"
+   },
+   "data": {
+    "identity": {
+     "name": "Auntie Brisk",
+     "role": "Soup deck, Keelside",
+     "home": "district:keelside"
+    },
+    "look": "brisk"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "cobb",
+   "name": "Cobb",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.cobb"
+   },
+   "data": {
+    "identity": {
+     "name": "Cobb",
+     "role": "Breaker",
+     "home": "district:keelside"
+    },
+    "look": "cobb"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "ames",
+   "name": "Purser Ames",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.ames"
+   },
+   "data": {
+    "identity": {
+     "name": "Purser Ames",
+     "role": "Grand Tamarind",
+     "home": "district:keelside"
+    },
+    "look": "ames"
+   }
+  },
+  {
+   "kind": "npc",
+   "id": "jinx",
+   "name": "Jinx",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "NPC.jinx"
+   },
+   "data": {
+    "identity": {
+     "name": "Jinx",
+     "role": "Race marshal",
+     "home": "district:glass"
+    },
+    "look": "jinx"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "hero",
+   "name": "hero look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.hero"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "trooper",
+   "name": "trooper look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.trooper"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "officer",
+   "name": "officer look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.officer"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "rebel",
+   "name": "rebel look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.rebel"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "thug",
+   "name": "thug look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.thug"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "hookman",
+   "name": "hookman look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.hookman"
+   }
+  },
+  {
+   "kind": "wardrobe",
+   "id": "mara",
+   "name": "mara look",
+   "binding": {
+    "source": "js/people.js",
+    "key": "LOOKS.mara"
+   }
+  }
+ ]
+}
