@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
 const {shipboard}=require('./prologue-shipboard-browser.cjs');
-const device = process.argv[2] || 'desktop', touch = device !== 'desktop';
+const device = process.argv[2] || 'desktop', touch = device !== 'desktop', liberation = process.argv.includes('liberation');
 const sizes = { desktop: [1280, 800], phone: [390, 844], 'phone-wide': [844, 390], tablet: [820, 1180] };
 if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: ${device}`);
 
@@ -406,6 +406,54 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), null);
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
 
+    // Opt-in extended continuity witness: the same naturally completed
+    // historical slot, without Skip, test flags, direct movement or new save.
+    if (liberation) {
+      const state = () => p.evaluate(async () => {
+        const {rpgState}=await import('/js/rpg.js'), {journalState}=await import('/js/journal.js'), {G}=VB;
+        return {story:G.story,credits:G.credits,access:G.worldAccess.mode,preference:G.startingCredits,
+          grant:G.flags.startingCreditsGrant,paid:rpgState().stats['cr.starting-credits']||0,
+          chapters:journalState().stats.chapters||0,earned:journalState().stats.earned||0,
+          joined:G.joined,first:G.flags.convergence?.first,objective:VB.missions.objective()?.text,
+          zone:G.zone,mode:G.mode};
+      });
+      const begin = await state();
+      assert.equal(begin.story,0); assert.equal(begin.credits,0);
+      assert.equal(begin.access,'open-world'); assert.equal(begin.preference,10000000);
+      assert.deepEqual(begin.grant,{pending:true}); assert.equal(begin.paid,0);
+      await bot(); await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+      const play = async (until,ms) => p.evaluate(async ([n,ms]) => {
+        const L=await PILOT; L.T.careful=true;
+        return L.play(n,ms,2200);
+      },[until,ms]);
+      const tutorial = await play(1,400000);
+      const rewarded = await state();
+      console.log('NATURAL CONTEMPORARY TUTORIAL',JSON.stringify({rewarded,result:tutorial}));
+      assert.ok(tutorial.done,JSON.stringify(tutorial.now)); assert.equal(rewarded.story,1);
+      assert.equal(rewarded.access,'open-world'); assert.notEqual(rewarded.first,true);
+      assert.deepEqual(rewarded.grant,{amount:10000000}); assert.equal(rewarded.paid,10000000);
+      assert.ok(rewarded.credits>=10000400);
+      assert.equal(rewarded.chapters,begin.chapters+1); assert.equal(rewarded.earned,begin.earned+400);
+      assert.match(rewarded.objective,/Brannik/);
+      await shot('liberation-brannik-objective');
+      await reload(); await click(btn('Continue')); await p.sim(.3);
+      assert.deepEqual(await state(),rewarded,'actual Continue restores tutorial and exact one-time funding, not prologue replay');
+      await bot(); await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+      const contact = await play(2,400000);
+      const operational = await state();
+      console.log('NATURAL LIBERATION CONTACT',JSON.stringify({operational,result:contact}));
+      assert.ok(contact.done,JSON.stringify(contact.now)); assert.equal(operational.story,2);
+      assert.equal(operational.joined,true); assert.equal(operational.access,'open-world');
+      assert.notEqual(operational.first,true); assert.deepEqual(operational.grant,rewarded.grant);
+      assert.equal(operational.paid,10000000);
+      assert.equal(operational.chapters,rewarded.chapters+1); assert.equal(operational.earned,rewarded.earned+300,'ordinary resistance chapter reward recorded exactly, independently of travel costs');
+      assert.match(operational.objective,/orbit/i);
+      await shot('liberation-first-operational-objective');
+      await reload(); await click(btn('Continue')); await p.sim(.3);
+      assert.deepEqual(await state(),operational,'actual Continue retains resistance contact and exact balance without a duplicate grant');
+      console.log('PASS full historical continuity to contemporary Liberation opening, default Open World, tutorial and contact rewards persist');
+    }
+
     if (touch) {
       for (const k of ['thr', 'stick', 'fire', 'target', 'map']) assert.ok(dogfight.used?.[k] || landed.used?.[k] || drones.used?.[k], k + ' used by touch');
     }
@@ -428,7 +476,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await p.waitForTimeout(220); await click(btn('Skip to Halden Terrace'));
     assert.equal(await stage(), null, 'skip of the whole prologue goes to the normal campaign');
     assert.equal((await local(2)).flags.prologue, undefined);
-    assert.equal((await local(1)).story, 0);
+    assert.equal((await local(1)).story, liberation?2:0);
     await reload(); assert.equal(await btn('New game').count(),0,'no redundant New game option'); await click(btn('Begin story')); await p.waitForTimeout(220); await pickSlot(3);
     await filmReady(); assert.equal(await stage(),'briefing','sole new-story entry opens full cinematic'); await p.skipStory();
     assert.equal(await stage(), null, 'explicit prologue skip preserves other slots');
