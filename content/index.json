@@ -12,6 +12,7 @@
   "base/base-quests.json",
   "recovered/recovered-people.json",
   "recovered/recovered-jobs.json",
-  "recovered/recovered-merchants.json"
+  "recovered/recovered-merchants.json",
+  "liberation/zenith-intelligence.json"
  ]
 }

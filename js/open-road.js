@@ -12,6 +12,7 @@ import { CODEX, unlock, note } from './journal.js';
 import { KPOS, SITES } from './khland.js';
 import { audio } from './audio.js';
 import { createOpenMuster, musterSpent } from './open-muster.js';
+import { createZenithIntelligence } from './zenith-intelligence.js';
 
 export const WAYS = ['papers', 'force', 'fee'], ENDS = ['well', 'counter', 'split'], KEPT = ['room', 'grist', 'aboard'];
 export const COST = { papers: 250, fee: 500, grist: 80 };
@@ -162,14 +163,14 @@ export function createOpenRoad(H) {
   }
 
   // the arc goes on from here: "The Muster" and "The Writ" (js/open-muster.js)
-  const muster = createOpenMuster(H);
+  const muster = createOpenMuster(H), intelligence=createZenithIntelligence(H);
   let tick = 0, calm = 0;
   return {
     // Read-only, for the journal: Ngozi's chapter while it is open or being worked, and once it has ended
-    offers: () => (open() && !G.prologueActive ? [{ kind: 'road_seals', title: 'Water Under Seal', who: 'ngozi', hint: 'Forty cistern seals for Ashwater, on Kharuun' }] : []),
-    finished: () => (road().end ? [{ kind: 'road_seals', title: 'Water Under Seal' }] : []),
-    jobs: { ...jobs, ...muster.jobs }, spent:musterSpent, deeds: { road_seals: [0], ...muster.deeds },
-    services: (id, busy) => [...(id === 'ngozi' && open() ? [{ t: road().way ? 'The seals for Ashwater' : 'Ask about work off-world', note: 'Water Under Seal', off: busy, f: later(offer) }] : []), ...muster.services(id, busy)],
+    offers: () => [...(open() && !G.prologueActive ? [{ kind: 'road_seals', title: 'Water Under Seal', who: 'ngozi', hint: 'Forty cistern seals for Ashwater, on Kharuun' }] : []), ...intelligence.offers()],
+    finished: () => [...(road().end ? [{ kind: 'road_seals', title: 'Water Under Seal' }] : []), ...intelligence.finished()],
+    jobs: { ...jobs, ...muster.jobs, ...intelligence.jobs }, spent:kind=>musterSpent(kind)||intelligence.spent(kind), deeds: { road_seals: [0], ...muster.deeds, ...intelligence.deeds },
+    services: (id, busy) => [...(id === 'ngozi' && open() ? [{ t: road().way ? 'The seals for Ashwater' : 'Ask about work off-world', note: 'Water Under Seal', off: busy, f: later(offer) }] : []), ...muster.services(id, busy), ...intelligence.services(id,busy)],
     greet: id => muster.greet(id) ?? (id === 'ngozi' ? GREET[road().end] : undefined),
     talk: place => [...(TALK[road().end]?.[place] || []), ...muster.talk(place)],
     update(dt, quiet) {
