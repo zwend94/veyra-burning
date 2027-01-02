@@ -383,6 +383,11 @@ assert.ok(registrationOnly(portalDiff));
 assert.ok(!registrationOnly(portalDiff+'\n+// unrelated edit'));
 const haldenServiceRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-halden-services'"));
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+haldenServiceRow));
+for(const path of ['js/halden-public-bulletin.js','js/world-screens.js','js/liberation.js','js/territory.js','tests/halden-public-bulletin.mjs','tests/live-displays-browser.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-halden-public-bulletin')&&p.browser.includes('halden-public-bulletin-'),path+' retains civic board coverage');}
+assert.ok(plan(['js/main.js']).browser.includes('halden-public-bulletin-'),'shared main retains civic board smoke');
+const civicBulletinRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-halden-public-bulletin'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+civicBulletinRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+civicBulletinRow+'\n+// unrelated edit'));
 const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-portal-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:registrationOnly(portalDiff)});
 assert.equal(portalPlan.risk,'targeted');
 for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);

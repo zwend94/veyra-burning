@@ -27,6 +27,10 @@ Focused branch `feat/market-rise-tariff-dispatch`; no merge or deployment. The e
 - Unchanged phone and desktop `tests/budget.cjs` suites passed. Anchorage measured 167 draws / 189.8 MiB in phone Low and 193 draws / 242.2 MiB in desktop High; the sign uses the existing batch, with no new draw, limit or quality-policy change.
 - This is software Chromium evidence only. Physical-device, full natural multi-district courier travel and hosted exact-head checks remain separate.
 
+## Halden civic board (#713)
+
+The existing two-sided public board now rotates one state-derived, spoiler-safe local bulletin; no new flags, completion writes, placement, collision, atlas or journal changes. Original `efbccd84` [actual desktop and touch](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) passed ordinary approach, both faces, five staged variants, existing pages and offworld atlas cleanup. Current-head required CI pending; no physical-device claim.
+
 # Halden living-civilization integration candidate (#692)
 
 Existing branch `integration/halden-reconcile-0575` is the sole civilian/transport consolidation of #671, #674, #675 and equivalent #683. Keeps the original scheduler, animation, garage/transport, existing Concord Line and Format-2 save authorities. Recovery adds immediate private passenger disposal and fresh provider/visit/actor/fare/scene validation, retaining worker and garage transactions.

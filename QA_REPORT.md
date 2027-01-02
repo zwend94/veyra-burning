@@ -47,6 +47,10 @@ These are software-rendered local results. No physical-device, hardware-GPU, ful
 
 Owner frozen `#706 9e43f0a8` + stacked `#711 4c1aa089` inventory: 275 references in eight source modules, exact source keys and IDs; 21 malformed path cases and four valid cases, generator check/no drift, owner-policy/access mode exclusivity, character look conversion, galactic/dormant import guard, and native save assertions independently reported by owner. Latest `#703` World Access owns player mode; no active content loader, no boot import, no save schema change or additional planet activation. Current exact combined mandatory native gate required. Incomplete inventory: scene-sourced NPCs, other regional towns, buildings/rooms, Convergence/Long Lane chapters, blade frames, vehicles and merchants. Do not interpret registry count as implemented gameplay.
 
+## Halden civic board #713 — 2027-01-01
+
+Exact original `efbccd84` native all eight local post masks, early membership, legitimate arrangements, threat/loss, malformed/old flags and independent global ending; live display native unchanged. [Software-rendered ordinary desktop/touch 53227989831](https://github.com/zwend94/veyra-burning/actions/runs/53227989831) approached 9.03/7.70m; five staged local labels on both faces, one atlas/one display draw, unchanged jobs/trade/notices/ways and journal. Total scene 196/163 desktop, 189/145 touch; Cinder cleared Halden board; no page errors or ledger writes. Images independently reviewed for readable correctly oriented rows. Physical device and exact current-base gate remain open.
+
 ## Halden living civilization — 2027-01-01
 
 Focused implementation `a9a1214077dfcf4269398d4c6e3a1b2ca51e073b` reconciles the reusable runtime from #671, #674 and #675 without changing roads, interiors, missions or the save schema. It adds bounded occupational and passenger behavior through the existing crowd, animation, traffic, garage, interaction and save systems.
