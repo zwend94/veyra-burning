@@ -333,7 +333,9 @@ function fly(dt) {
       : 'Vector: A and D strafe. S reverses. Space and C translate vertically.') : 'Cruise controls', 'info');
   }
   const vector = v.vector && D.space && !busy;
-  v.thr = clamp(v.thr + inp.y * dt * .8, vector ? -VECTOR_REVERSE : 0, vector ? VECTOR_FORWARD : 1);
+  const wheel=busy?0:inp.takeThrottleWheel?.('craft')||0;
+  v.thr = clamp(v.thr + inp.y * dt * .8 + wheel, vector ? -VECTOR_REVERSE : 0, vector ? VECTOR_FORWARD : 1);
+  if(wheel)v.hand=1;
   if (inp.touch && inp.y) v.hand = 1;
   if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = vector ? vectorLever(inp.thr) : inp.thr; }
   else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); }

@@ -3,12 +3,12 @@ const assert = require('node:assert/strict');
 const { open } = require('./lib.cjs');
 (async()=>{
   const [b,p] = await open({w:390,h:844,touch:true,tap:true});
-  const more = p.getByRole('button',{name:'More touch controls'});
+  const more = p.getByRole('button',{name:'More touch controls'}),sys=p.getByRole('button',{name:'Flight systems',exact:true});
   const controls = async () => p.evaluate(()=>{
     const r=e=>{const q=e.getBoundingClientRect();return {x:q.x,y:q.y,w:q.width,h:q.height}};
     const visible=e=>!e.hidden&&getComputedStyle(e).display!=='none';
     const c={};
-    for(const e of document.querySelectorAll('#touch .tb,#tl-thr,#tl-stick i')) if(visible(e)) c[e.dataset.act||e.id||e.className||'stick']=r(e);
+    for(const e of document.querySelectorAll('#touch .tb,#tl-thr,#tl-stick i,#flightsys:not([hidden]) #flightsys-toggle')) if(visible(e)) c[e.dataset.act||e.id||e.className||'stick']=r(e);
     c.lane=r(document.querySelector('.flight-markers'));
     return c;
   });
@@ -71,10 +71,24 @@ const { open } = require('./lib.cjs');
     await p.startHalden();
     await p.evaluate(()=>VB.enter(VB.G.vehicles.find(v=>v.owned))); await p.sim(.2);
     assert.equal(await p.locator('#hud .alt').getAttribute('hidden'),null,'surface altitude shown');
-    for(const [w,h] of [[390,844],[320,568],[844,390],[568,320]]){
+    for(const [w,h] of [[390,844],[320,568],[430,932],[844,390],[568,320]]){
       await p.setViewportSize({width:w,height:h}); await p.sim(.12);
-      await check(w,h,false); await p.shot('flight-layout-'+w+'x'+h);
+      await check(w,h,false);assert.equal(await sys.getAttribute('aria-expanded'),'false');assert.equal(await p.locator('#flight-system-actions').isVisible(),false);await p.shot('flight-layout-'+w+'x'+h);
       await more.tap(); await p.sim(.12); await check(w,h,true); await p.shot('flight-layout-'+w+'x'+h+'-more');
+      await sys.tap();await p.sim(.12);assert.equal(await more.getAttribute('aria-expanded'),'false','systems and secondary controls do not compete');
+      assert.equal(await sys.getAttribute('aria-expanded'),'true');assert.ok(await p.locator('#flight-system-actions').isVisible());
+      const boxes=await p.evaluate(()=>{
+        const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,r:b.right,b:b.bottom,w:b.width,h:b.height};};
+        const visible=e=>e&&!e.closest('[hidden]')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0;
+        const row=document.querySelector('#flight-system-actions'),panel=r(row),overlap=(a,b)=>a.x<b.r-.5&&a.r>b.x+.5&&a.y<b.b-.5&&a.b>b.y+.5;
+        const blockers=[...document.querySelectorAll('#touch .tb,#tl-thr,#tl-thr span,#tl-stick i,#hud .radar,#hud .ret,.prompt,#hud .tl,#flightsys-toggle')].filter(visible);
+        return {panel,overlaps:blockers.filter(e=>overlap(panel,r(e))).map(e=>e.dataset.act||e.id||e.className),controls:[...row.querySelectorAll('button')].map(e=>{const b=r(e);return {key:e.dataset.sys,w:b.w,h:b.h};}),lane:r(document.querySelector('.flight-markers'))};
+      });
+      assert.deepEqual(boxes.overlaps,[],JSON.stringify({w,h,boxes}));assert.ok(boxes.panel.x>w/2&&boxes.panel.r<=w&&boxes.panel.b<=h,JSON.stringify(boxes));
+      assert.equal(boxes.controls.length,5);assert.ok(boxes.controls.every(b=>b.w>=44&&b.h>=44),JSON.stringify(boxes));
+      assert.ok(boxes.lane.r<=boxes.panel.x+1,'marker lane clears the opened system controls');
+      await p.shot('flight-layout-'+w+'x'+h+'-systems');
+      await more.tap();await p.sim(.12);assert.equal(await sys.getAttribute('aria-expanded'),'false');assert.equal(await p.locator('#flight-system-actions').isVisible(),false);await check(w,h,true);
       await more.tap();
     }
     await p.evaluate(()=>VB.G.api.toSpace());
@@ -91,7 +105,7 @@ const { open } = require('./lib.cjs');
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.deepEqual(await state(),[false,false]);
     assert.equal(p.errs.length,0);
-    console.log('ok    mobile flight four viewports, expanded controls, orbit and simultaneous touches');
+    console.log('ok    mobile flight five viewports, mutually exclusive systems/expanded controls, orbit and simultaneous touches');
   }finally{await b.close()}
   // Fresh authored flight coaching is an additional actual-input geometry regression.
   const guideCoach=require('./flight-coach-visibility.cjs');
