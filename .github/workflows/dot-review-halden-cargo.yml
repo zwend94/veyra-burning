@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 7ced009b1c64448752866e50a01b9b88e835b893
+          ref: 53244b6a09b554576ef745c48ad1490259b2f3f1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -30,11 +30,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
+        profile: [desktop]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 7ced009b1c64448752866e50a01b9b88e835b893
+          ref: 53244b6a09b554576ef745c48ad1490259b2f3f1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

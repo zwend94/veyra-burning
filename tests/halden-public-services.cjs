@@ -44,7 +44,7 @@ require('./lib.cjs').run(async p=>{
   };
   await go(sites[0]);await p.shot(tag+'-first-kiosk');
   for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Take the job")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
-  const quoted=+(await p.locator('.talk .say').innerText()).match(/It pays (\d+)\./)?.[1],before=await p.evaluate(()=>({cr:VB.G.credits,cargo:JSON.stringify(VB.G.cargo)}));
+  const quoteText=await p.locator('.talk .say').innerText(),quoted=+quoteText.match(/It pays (\d+)\./)?.[1],before=await p.evaluate(()=>({cr:VB.G.credits,cargo:JSON.stringify(VB.G.cargo)}));
   await select('Take the job');
   const accepted=await p.evaluate(()=>VB.missions.jobState());
   p.ok(accepted?.kind==='courier'&&accepted.reward===quoted&&await p.evaluate(o=>VB.G.credits===o.cr&&JSON.stringify(VB.G.cargo)===o.cargo,before),'actual existing job accepted once; no cargo/advance payment');
@@ -57,10 +57,20 @@ require('./lib.cjs').run(async p=>{
   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
   p.ok(await p.evaluate(j=>JSON.stringify(VB.missions.jobState())===JSON.stringify(j)&&VB.G.last==='halden'&&VB.G.lastZone==='city',accepted),'Continue restores exact original courier seed and reward');
   const destination=()=>p.evaluate(()=>{const m=VB.missions.markers().find(q=>q.kind==='job');return m?.pos?VB.G.places.find(pl=>pl.zone==='city'&&pl.pos?.distanceTo(m.pos)<.01)?.id:null;});
-  const pickup=await destination();p.ok(!!pickup,'canonical courier pick-up names an actual urban district');
-  await p.evaluate(id=>VB.spawnAt(id,'city'),pickup);await p.sim(.8);
-  const delivery=await destination(),objective=await p.evaluate(()=>VB.missions.jobObjective()?.text);
-  p.ok(!!delivery&&delivery!==pickup&&objective?.startsWith('Deliver'),'staged real district arrival advances canonical job to delivery');
+  const resume=await p.evaluate(()=>({objective:VB.missions.jobObjective()?.text,dock:VB.G.api.dockedAt(),cr:VB.G.credits}));
+  let pickup=await destination(),delivery=null,objective=resume.objective;
+  if(objective?.startsWith('Deliver')){
+    // A random courier whose pickup is Halden may collect automatically when
+    // Continue settles in Halden; require genuine original quote and arrival.
+    delivery=pickup;pickup='halden';
+    p.ok(/ from Halden to /.test(quoteText)&&resume.dock==='halden'&&resume.cr===before.cr&&!!delivery&&delivery!==pickup,'ordinary Continue collected at the real Halden pickup without premature payout');
+  }else{
+    p.ok(!!pickup&&objective?.startsWith('Collect'),'canonical courier pick-up names an actual urban district');
+    await p.evaluate(id=>VB.spawnAt(id,'city'),pickup);await p.sim(.8);
+    delivery=await destination();objective=await p.evaluate(()=>VB.missions.jobObjective()?.text);
+    p.ok(!!delivery&&delivery!==pickup&&objective?.startsWith('Deliver'),'staged real district arrival advances canonical job to delivery');
+  }
+  p.ok(!!delivery&&delivery!==pickup&&objective?.startsWith('Deliver')&&await p.evaluate(x=>VB.G.credits===x,before.cr),'canonical pickup completed before delivery, no premature payment '+JSON.stringify({pickup,delivery,objective,quoteText}));
   const expected=await p.evaluate(q=>q.reward+(q.free?F.jobBonus(q.reward):0)+(VB.G.flags.tip?Math.round(q.reward*.05):0),accepted);
   await p.evaluate(id=>VB.spawnAt(id,'city'),delivery);await p.sim(1);
   p.ok(await p.evaluate(x=>!VB.missions.jobState()&&VB.G.credits===x,before.cr+expected),'real authored arrival completes exactly one payout');
