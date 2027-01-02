@@ -55,7 +55,7 @@ Any other module, or a new one, can be assigned to one implementing agent at a t
 - Parallelize only independent files and questions. Keep one implementation owner per module, one lead for shared integration, and no nested delegation.
 - Run browser suites in GitHub Actions for routine regression. Locally run only a targeted fixture for debugging or uncovered CI. Do not duplicate CI, compete for browser slots or poll during a run.
 - Use existing browser devtools/Inspector-style console, network and layout inspection for a specific rendering or interaction defect. Do not add a second Inspector or analytics pipeline.
-- Optimize for verified player-facing progress, then elapsed time, then credits. Reuse handoff evidence and valid exact-tree test results instead of replaying unrelated campaigns.
+- Apply the synchronized permanent policy: optimize credits, elapsed time and verified player-facing progress in that order of practical efficiency, without relaxing acceptance. Reuse handoff evidence and valid exact-tree test results instead of replaying unrelated campaigns.
 - Preserve session and historical context: start from live `HEAD`, the active handoff and PR, reconcile `git`/QA over any stale session record, and move lasting facts into the authoritative document. Archives explain history; they do not override current source or gates.
 
 ## Integration
