@@ -22,7 +22,9 @@ import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
 import { bladeAvailable, memoryKit } from './prologue-state.js';
 import { tickPowers, updatePowers, tryLeap, soak, hushFootPace, hushFallFloor } from './powers.js';
-import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedItem, ITEMS } from './rpg.js';
+import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedItem, equippedGroundWeapon, ITEMS } from './rpg.js';
+import { WEAPONS, groundWeaponProfile, groundWeaponIndices, cycleGroundWeapon } from './ground-weapon-profiles.js';
+import { syncGroundWeaponAppearance, disposeGroundWeaponAppearance } from './hero-gun-appearance.js';
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf, plumeColor, TUNING } from './fleet.js';
@@ -39,12 +41,17 @@ const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3()
 const impactForward=V3(); // keep collision direction independent of shared a/b scratch
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
-export const WEAPONS = [
-  { name: 'Sidearm', cd: .17, heat: .085, dmg: 24, n: 1, spread: 0, speed: 210, w: .07, len: 1.3, life: 1.2, kick: .006, pitch: 1 },
-  { name: 'Scattergun', cd: .8, heat: .27, dmg: 11, n: 8, spread: .045, speed: 170, w: .05, len: .7, life: .22, kick: .022, pitch: .65 },
-  { name: 'Longbolt', cd: 1.15, heat: .4, dmg: 95, n: 1, spread: 0, speed: 420, w: .11, len: 4, life: 1, kick: .03, pitch: .5 },
-  { name: 'Stillblade' },
-];
+export { WEAPONS };
+let groundLoadoutRev=-1, groundLoadoutOwner=null, groundHistorical=false, groundProfiles=[], groundHasPrimary=false;
+function updateGroundLoadout() {
+  const owner=rpgState(),rev=equipmentRevision(),historical=!!G.prologueActive;
+  if(owner===groundLoadoutOwner&&rev===groundLoadoutRev&&historical===groundHistorical)return;
+  groundLoadoutOwner=owner;groundLoadoutRev=rev;groundHistorical=historical;
+  groundProfiles=WEAPONS.map((_,index)=>groundWeaponProfile(index,equippedGroundWeapon(index)));
+  groundHasPrimary=!!groundProfiles[4];
+}
+export const groundWeapon = (index=P.weapon) => {updateGroundLoadout();return groundProfiles[index]||WEAPONS[0];};
+const availableGroundWeapons=()=>{updateGroundLoadout();return groundWeaponIndices(bladeAvailable(G),groundHasPrimary);};
 export const P = {
   faction: 'player', kind: 'player', name: 'Carnivorous', alive: true, hp: 100, maxHp: 100, pos: V3(), vel: V3(), r: .6,
   body: { p: V3(), v: V3(), w: .36, h: 1.8, ground: true, land: 0 }, yaw: 0, camYaw: 0, camPitch: -.08, pack: 1, energy: 0, hot: false, charges: 3, chargeT: 0, weapon: 0, cd: 0, since: 9, aim: 0, coyote: 0, buf: 0, step: 0, shootT: 0,
@@ -57,7 +64,7 @@ export function initPlayer(camera, scene) { cam = camera; rig = makePerson(heroL
 // The hero in other colours: a new rig takes the old one's place
 export function dressHero(look = {}) {
   const old = rig, n = makePerson(heroLook({ ...look, blade: true })); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
-  old.parent?.add(n); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
+  old.parent?.add(n); disposeGroundWeaponAppearance(old); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
 }
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
@@ -420,7 +427,8 @@ function skipTick(dt) {
 // ------------------------------------------------------------ on foot
 function foot(dt) {
   const B = P.body, u = G.upgrades; P.camYaw -= inp.lx * (P.aim > .5 ? .6 : 1); P.camPitch = clamp(P.camPitch - inp.ly * (P.aim > .5 ? .6 : 1), -1.25, 1.15);
-  if (P.weapon === BLADE_SLOT && !bladeAvailable(G)) P.weapon = 0;
+  const available=availableGroundWeapons();
+  if (!available.includes(P.weapon)) P.weapon = 0;
   const bladed = P.weapon === BLADE_SLOT;
   P.shootT -= dt; const aiming = !bladed && (down('aim') || P.shootT > 0); P.aim = damp(P.aim, aiming ? 1 : 0, 14, dt);
   const sy = Math.sin(P.camYaw), cy = Math.cos(P.camYaw); a.set(-sy * inp.y + cy * inp.x, 0, -cy * inp.y - sy * inp.x); const m = Math.min(1, a.length()); if (m > .01) a.normalize();
@@ -442,17 +450,17 @@ function foot(dt) {
   P.pos.copy(B.p).y += 1.1; P.vel.copy(B.v); P.r = .5;
   updatePowers();
   const turn = meleeYaw() ?? (P.castT > 0 ? P.camYaw + Math.PI : null), face = turn ?? (aiming ? P.camYaw + Math.PI : v > .4 ? Math.atan2(B.v.x, B.v.z) : P.yaw); P.yaw += angDelta(P.yaw, face) * Math.min(1, dt * (aiming || turn != null ? 18 : 11));
-  rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = !bladed && P.aim > .15; animatePerson(rig, { speed: v, air: !B.ground, aim: bladed ? 0 : P.aim, pitch: P.camPitch, blade: bladed ? 1 : 0, swing: swingPose(), block: P.block, cast: P.castT > 0 ? 1 : 0 }, dt);
+  rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = !bladed && P.aim > .15; syncGroundWeaponAppearance(rig,G.prologueActive||bladed?null:groundWeapon(),G.quality); animatePerson(rig, { speed: v, air: !B.ground, aim: bladed ? 0 : P.aim, pitch: P.camPitch, blade: bladed ? 1 : 0, swing: swingPose(), block: P.block, cast: P.castT > 0 ? 1 : 0 }, dt);
   P.since > 5 && (P.hp = Math.min(P.maxHp, P.hp + stat('hpRegen', 14) * dt));
   P.cd -= dt; P.energy = Math.max(0, P.energy - dt * stat('heatCool', .42)); if (P.hot && P.energy < .3) P.hot = false; if (P.charges < stat('pulseCharges', 3)) { P.chargeT += dt; if (P.chargeT > stat('pulseRecharge', 14)) { P.charges++; P.chargeT = 0; } }
-  { let w = P.weapon; const n = bladeAvailable(G) ? WEAPONS.length : BLADE_SLOT; if (hit('missile')) w = memoryKit(G) ? (w === BLADE_SLOT ? 0 : BLADE_SLOT) : (w + 1) % n; /* the opening swaps blade and gun only */ for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) { if (i < n) w = i; else ui.toast('You have nothing in that slot yet', 'info'); } if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
+  { let w = P.weapon; if (hit('missile')) w=cycleGroundWeapon(w,available,memoryKit(G)); /* Q / touch Swap; Digit5 remains quick item. */ for (let i=0;i<4;i++) if(hit('w'+(i+1))){if(available.includes(i))w=i;else ui.toast('You have nothing in that slot yet','info');} if(w!==P.weapon){P.weapon=w;P.cd=Math.max(P.cd,.25);audio.sfx('empty',{vol:.35,pitch:1.6});ui.toast(groundWeapon(w).name,'info');syncGroundWeaponAppearance(rig,G.prologueActive||w===BLADE_SLOT?null:groundWeapon(w),G.quality);} }
   const shot = P.weapon !== BLADE_SLOT && down('fire'); if (shot) P.shootT = .9;
   if (shot && P.cd <= 0 && P.aim > .4) {
     if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
-      const W = WEAPONS[P.weapon], spread = stat('gunSpread', W.spread); P.cd = W.cd; P.energy += W.heat / stat('heatCap', 1); if (P.energy >= 1) { if (!P.hot && !G.prologueActive) emit('overheat', { weapon: P.weapon }); P.hot = true; } cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
+      const W = groundWeapon(), spread = stat('gunSpread', W.spread); P.cd = W.cd; P.energy += W.heat / stat('heatCap', 1); if (P.energy >= 1) { if (!P.hot && !G.prologueActive) emit('overheat', { weapon: P.weapon }); P.hot = true; } cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
       for (const e of G.ents) { if (!e.alive || !(hostile(e, P) || e.faction !== 'kindling')) continue; a.copy(e.pos).sub(o); const t = a.dot(d); if (t < 1.5 || t > L) continue; const off = a.addScaledVector(d, -t).length(); if (off < e.r + t * .02) { L = t; d.copy(e.pos).sub(o).normalize(); break; } }
       const who = personOnRay(o, d, L, 0, camS.d + .7); if (who) L = who.t;
-      b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); for (let i = 0; i < W.n; i++) { c.copy(b); if (spread) { c.x += rand(-spread, spread); c.y += rand(-spread, spread); c.z += rand(-spread, spread); c.normalize(); } bolt(a, c, W.speed, { dmg: stat(['sidearmDmg', 'scatterDmg', 'longboltDmg'][P.weapon], W.dmg * (1 + .35 * u.blaster)), own: P, fac: 'player', col: COL.player, w: W.w, len: W.len, life: W.life }); } particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7, pitch: W.pitch }); P.camPitch += W.kick; scare(P.pos);
+      b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); for (let i = 0; i < W.n; i++) { c.copy(b); if (spread) { c.x += rand(-spread, spread); c.y += rand(-spread, spread); c.z += rand(-spread, spread); c.normalize(); } bolt(a, c, W.speed, { dmg: stat(W.statKey, W.dmg * (1 + .35 * u.blaster)), own: P, fac: 'player', col: COL.player, w: W.w, len: W.len, life: W.life }); } particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7, pitch: W.pitch }); P.camPitch += W.kick; scare(P.pos);
     }
   }
   if (hit('charge')) { if (P.charges > 0) { P.charges--; cam.getWorldDirection(d); d.y += .22; a.set(B.p.x, B.p.y + 1.6, B.p.z); bolt(a, d.normalize(), 22, { dmg: 90, own: P, fac: 'player', col: 0xffa53d, w: .16, len: .16, life: 1.5, grav: 16, boom: 6 }); audio.sfx('jump'); scare(P.pos); P.shootT = .5; } else audio.sfx('empty'); }
