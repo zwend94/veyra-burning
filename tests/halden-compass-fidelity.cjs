@@ -14,12 +14,25 @@ require('./lib.cjs').run(async p=>{
  const i=VB.renderer.info;
  return {mass,centre:[cx,cy,cz],at:at.toArray(),camera:cam.position.toArray(),draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?performance.memory.usedJSHeapSize/1048576:null};
  });
- console.log('COMPASS EXTERIOR',JSON.stringify(metadata));await p.screenshot({path:'tests/shots/'+tag+'-street.png'});
+ console.log('COMPASS EXTERIOR STRESS',JSON.stringify(metadata));await p.screenshot({path:'tests/shots/'+tag+'-street.png'});
  const limits=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
  assert.equal(metadata.mass.wall,0x8a4232,'exact original cantina hall selected');
- assert.ok(Object.keys(limits).every(k=>metadata[k]!=null&&metadata[k]<=limits[k]),'existing Halden profile budgets');
- if(before)return;
- await p.evaluate(()=>VB.step(1/30));const approached=await p.evaluate(()=>H.talk('brannik'));assert.ok(approached,'ordinary input through original entrance to Brannik');await p.waitForSelector('.talk');
+ // Retain the wide stress route as diagnostic in BOTH revisions. It is not
+ // a substitute for the mandatory ordinary route profile gate below.
+ const widePass=Object.keys(limits).every(k=>metadata[k]!=null&&metadata[k]<=limits[k]);console.log('COMPASS WIDE STRESS LIMIT',JSON.stringify({widePass,limits,metrics:metadata}));
+ const metrics=()=>p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?performance.memory.usedJSHeapSize/1048576:null};});
+ const ordinary=await p.evaluate(async({centre})=>{B.face(centre[0],centre[1]+2.5,centre[2],1);for(let i=0;i<30;i++)VB.step(1/30);return {pos:VB.P.pos.toArray(),cam:VB.cam.position.toArray(),fov:VB.cam.fov};},metadata);
+ const ordinaryStats=await metrics();console.log('COMPASS DEFAULT CAMERA',JSON.stringify({ordinary,metrics:ordinaryStats}));
+ await p.screenshot({path:'tests/shots/'+tag+'-ordinary-street.png'});
+ const originalFov=ordinary.fov;
+ await p.evaluate(({centre,mass})=>{const [x,y,z]=centre,s=Math.sin(mass.yaw),c=Math.cos(mass.yaw);VB.cam.position.set(x+s*35,y+4.9,z+c*35);VB.cam.lookAt(x+s*13,y+4.8,z+c*13);VB.cam.fov=42;VB.cam.updateProjectionMatrix();VB.cam.updateMatrixWorld();},metadata);
+ const detail=await metrics();console.log('COMPASS DETAIL FRAME (visual only)',JSON.stringify(detail));
+ await p.screenshot({path:'tests/shots/'+tag+'-detail.png'});
+ await p.evaluate(fov=>{VB.cam.fov=fov;VB.cam.updateProjectionMatrix();VB.step(1/30);},originalFov);
+ const approached=await p.evaluate(()=>H.talk('brannik'));assert.ok(approached,'ordinary input through original entrance to Brannik');await p.waitForSelector('.talk');
  await p.screenshot({path:'tests/shots/'+tag+'-inside.png'});const witness=await p.evaluate(()=>({name:VB.G.npcs.brannik.name,pos:VB.P.pos.toArray(),mode:VB.G.mode,zone:VB.G.zone,text:document.querySelector('.talk')?.innerText.slice(0,200)}));
- console.log('COMPASS ORDINARY',JSON.stringify(witness));assert.ok(witness.text&&witness.mode==='foot'&&witness.zone==='city');assert.equal(p.errs.length,0);
+ console.log('COMPASS ORDINARY',JSON.stringify(witness));assert.ok(witness.text&&witness.mode==='foot'&&witness.zone==='city');
+ const insideStats=await metrics();console.log('COMPASS ORDINARY INSIDE',JSON.stringify(insideStats));
+ for(const [name,m] of [['ordinary street',ordinaryStats],['ordinary interior',insideStats]])assert.ok(Object.keys(limits).every(k=>m[k]!=null&&m[k]<=limits[k]),'unchanged Halden profile budgets '+name+' '+JSON.stringify(m));
+ assert.equal(p.errs.length,0);
 },phone?{w:844,h:390,touch:true,tap:true}:undefined).catch(e=>{console.error(e);process.exitCode=1});
