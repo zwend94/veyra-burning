@@ -4,14 +4,18 @@
  "version": "1.0.0",
  "title": "Merchants from the distributed recovery inventory",
  "generated": "tools/content/import-recovered.mjs from 029cfc6 inventory",
+ "sourceBaseline": "029cfc6192da47d9b4adafac944b79ca12e402d0",
+ "inventory": "docs/data/liberation-recovery-distributed-2027-01-01.json",
  "records": [
   {
    "kind": "merchant",
    "id": "s-zenith-provisions",
+   "sourceId": "s_zenith_provisions",
    "name": "Arrival Provisions",
    "binding": {
     "source": "js/playtest-funding.js",
-    "key": "s_zenith_provisions"
+    "key": "s_zenith_provisions",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Arrival steward",
@@ -23,10 +27,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-outfitter",
+   "sourceId": "s_zenith_outfitter",
    "name": "Gallery Outfitters",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_zenith_outfitter"
+    "key": "s_zenith_outfitter",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Outfitter",
@@ -38,10 +44,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-salvage",
+   "sourceId": "s_zenith_salvage",
    "name": "Tether Salvage Exchange",
    "binding": {
     "source": "js/zenith.js",
-    "key": "s_zenith_salvage"
+    "key": "s_zenith_salvage",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Salvage clerk",
@@ -53,10 +61,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-atelier",
+   "sourceId": "s_zenith_atelier",
    "name": "Violet Atelier",
    "binding": {
     "source": "js/zenith.js",
-    "key": "s_zenith_atelier"
+    "key": "s_zenith_atelier",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Atelier attendant",
@@ -68,10 +78,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-dining",
+   "sourceId": "s_zenith_dining",
    "name": "Horizon Table",
    "binding": {
     "source": "js/zenith.js",
-    "key": "s_zenith_dining"
+    "key": "s_zenith_dining",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Dining host",
@@ -83,10 +95,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-copper-pantry",
+   "sourceId": "s_zenith_copper_pantry",
    "name": "Undercurrent Provisions",
    "binding": {
     "source": "js/zenith-pavilions.js",
-    "key": "s_zenith_copper_pantry"
+    "key": "s_zenith_copper_pantry",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Copper market steward",
@@ -98,10 +112,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-copper-works",
+   "sourceId": "s_zenith_copper_works",
    "name": "Copperworks Fabrication",
    "binding": {
     "source": "js/zenith-pavilions.js",
-    "key": "s_zenith_copper_works"
+    "key": "s_zenith_copper_works",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Copperworks fabricator",
@@ -113,10 +129,12 @@
   {
    "kind": "merchant",
    "id": "s-zenith-jade-salon",
+   "sourceId": "s_zenith_jade_salon",
    "name": "Jade Salon",
    "binding": {
     "source": "js/zenith-pavilions.js",
-    "key": "s_zenith_jade_salon"
+    "key": "s_zenith_jade_salon",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Jade salon stylist",
@@ -128,10 +146,12 @@
   {
    "kind": "merchant",
    "id": "s-exchange-provisions",
+   "sourceId": "s_exchange_provisions",
    "name": "Exchange Provisions",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_exchange_provisions"
+    "key": "s_exchange_provisions",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Meri Voss",
@@ -143,10 +163,12 @@
   {
    "kind": "merchant",
    "id": "s-glassway-provisions",
+   "sourceId": "s_glassway_provisions",
    "name": "Glassway Provisions",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_glassway_provisions"
+    "key": "s_glassway_provisions",
+    "evidence": "literal-reference"
    },
    "parent": "district:glass",
    "data": {
@@ -159,10 +181,12 @@
   {
    "kind": "merchant",
    "id": "s-still-table",
+   "sourceId": "s_still_table",
    "name": "The Still Table",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_still_table"
+    "key": "s_still_table",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Host Oren",
@@ -174,10 +198,12 @@
   {
    "kind": "merchant",
    "id": "s-envoy-tailor",
+   "sourceId": "s_envoy_tailor",
    "name": "Envoy Tailoring",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_envoy_tailor"
+    "key": "s_envoy_tailor",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Tailor Ysolt",
@@ -189,10 +215,12 @@
   {
    "kind": "merchant",
    "id": "s-nine-bells",
+   "sourceId": "s_nine_bells",
    "name": "Nine Bells Tea",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_nine_bells"
+    "key": "s_nine_bells",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Nine Bells counter",
@@ -204,10 +232,12 @@
   {
    "kind": "merchant",
    "id": "s-count-kiosk",
+   "sourceId": "s_count_kiosk",
    "name": "Count Kiosk",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_count_kiosk"
+    "key": "s_count_kiosk",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Kiosk clerk",
@@ -219,10 +249,12 @@
   {
    "kind": "merchant",
    "id": "s-lamp-stall",
+   "sourceId": "s_lamp_stall",
    "name": "Lamp Stall",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_lamp_stall"
+    "key": "s_lamp_stall",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Lamp seller",
@@ -234,10 +266,12 @@
   {
    "kind": "merchant",
    "id": "odessa",
+   "sourceId": "odessa",
    "name": "Odessa's Repair Bay",
    "binding": {
     "source": "js/merchants.js",
-    "key": "odessa"
+    "key": "odessa",
+    "evidence": "literal-reference"
    },
    "parent": "district:halden",
    "data": {
@@ -249,10 +283,12 @@
   {
    "kind": "merchant",
    "id": "brannik",
+   "sourceId": "brannik",
    "name": "The Broken Compass",
    "binding": {
     "source": "js/merchants.js",
-    "key": "brannik"
+    "key": "brannik",
+    "evidence": "literal-reference"
    },
    "parent": "district:halden",
    "data": {
@@ -264,10 +300,12 @@
   {
    "kind": "merchant",
    "id": "quill",
+   "sourceId": "quill",
    "name": "Quill Arms",
    "binding": {
     "source": "js/merchants.js",
-    "key": "quill"
+    "key": "quill",
+    "evidence": "literal-reference"
    },
    "parent": "district:halden",
    "data": {
@@ -279,10 +317,12 @@
   {
    "kind": "merchant",
    "id": "sable",
+   "sourceId": "sable",
    "name": "Sable Clinic",
    "binding": {
     "source": "js/merchants.js",
-    "key": "sable"
+    "key": "sable",
+    "evidence": "literal-reference"
    },
    "parent": "district:halden",
    "data": {
@@ -294,10 +334,12 @@
   {
    "kind": "merchant",
    "id": "s-halden",
+   "sourceId": "s_halden",
    "name": "Croy's Corner Store",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_halden"
+    "key": "s_halden",
+    "evidence": "literal-reference"
    },
    "parent": "district:halden",
    "data": {
@@ -310,10 +352,12 @@
   {
    "kind": "merchant",
    "id": "ngozi",
+   "sourceId": "ngozi",
    "name": "Ngozi Trading Co",
    "binding": {
     "source": "js/merchants.js",
-    "key": "ngozi"
+    "key": "ngozi",
+    "evidence": "literal-reference"
    },
    "parent": "district:glass",
    "data": {
@@ -325,10 +369,12 @@
   {
    "kind": "merchant",
    "id": "pim",
+   "sourceId": "pim",
    "name": "Pim's Noodles",
    "binding": {
     "source": "js/merchants.js",
-    "key": "pim"
+    "key": "pim",
+    "evidence": "literal-reference"
    },
    "parent": "district:glass",
    "data": {
@@ -340,10 +386,12 @@
   {
    "kind": "merchant",
    "id": "cassius",
+   "sourceId": "cassius",
    "name": "Cassius Motors",
    "binding": {
     "source": "js/merchants.js",
-    "key": "cassius"
+    "key": "cassius",
+    "evidence": "literal-reference"
    },
    "parent": "district:glass",
    "data": {
@@ -355,10 +403,12 @@
   {
    "kind": "merchant",
    "id": "s-boutique",
+   "sourceId": "s_boutique",
    "name": "The Gilt Hanger",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_boutique"
+    "key": "s_boutique",
+    "evidence": "literal-reference"
    },
    "parent": "district:glass",
    "data": {
@@ -371,10 +421,12 @@
   {
    "kind": "merchant",
    "id": "marsh",
+   "sourceId": "marsh",
    "name": "The Glasshouse",
    "binding": {
     "source": "js/merchants.js",
-    "key": "marsh"
+    "key": "marsh",
+    "evidence": "literal-reference"
    },
    "parent": "district:canopy",
    "data": {
@@ -386,10 +438,12 @@
   {
    "kind": "merchant",
    "id": "s-canopy",
+   "sourceId": "s_canopy",
    "name": "Terrace Provisions",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_canopy"
+    "key": "s_canopy",
+    "evidence": "literal-reference"
    },
    "parent": "district:canopy",
    "data": {
@@ -402,10 +456,12 @@
   {
    "kind": "merchant",
    "id": "grist",
+   "sourceId": "grist",
    "name": "Grist's Scrap",
    "binding": {
     "source": "js/merchants.js",
-    "key": "grist"
+    "key": "grist",
+    "evidence": "literal-reference"
    },
    "parent": "district:sump",
    "data": {
@@ -417,10 +473,12 @@
   {
    "kind": "merchant",
    "id": "moth",
+   "sourceId": "moth",
    "name": "Moth's Exchange",
    "binding": {
     "source": "js/merchants.js",
-    "key": "moth"
+    "key": "moth",
+    "evidence": "literal-reference"
    },
    "parent": "district:sump",
    "data": {
@@ -432,10 +490,12 @@
   {
    "kind": "merchant",
    "id": "s-sump",
+   "sourceId": "s_sump",
    "name": "Penny's Barrow",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_sump"
+    "key": "s_sump",
+    "evidence": "literal-reference"
    },
    "parent": "district:sump",
    "data": {
@@ -448,10 +508,12 @@
   {
    "kind": "merchant",
    "id": "brine",
+   "sourceId": "brine",
    "name": "The Choir's Table",
    "binding": {
     "source": "js/merchants.js",
-    "key": "brine"
+    "key": "brine",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -462,10 +524,12 @@
   {
    "kind": "merchant",
    "id": "pellam",
+   "sourceId": "pellam",
    "name": "Pellam's Tea and Lamps",
    "binding": {
     "source": "js/merchants.js",
-    "key": "pellam"
+    "key": "pellam",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -476,10 +540,12 @@
   {
    "kind": "merchant",
    "id": "tibbet",
+   "sourceId": "tibbet",
    "name": "The Brass Hand Back Table",
    "binding": {
     "source": "js/merchants.js",
-    "key": "tibbet"
+    "key": "tibbet",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -490,10 +556,12 @@
   {
    "kind": "merchant",
    "id": "vessa",
+   "sourceId": "vessa",
    "name": "Dredge Stores",
    "binding": {
     "source": "js/merchants.js",
-    "key": "vessa"
+    "key": "vessa",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -504,10 +572,12 @@
   {
    "kind": "merchant",
    "id": "sprat",
+   "sourceId": "sprat",
    "name": "Sprat's Sorting Tin",
    "binding": {
     "source": "js/merchants.js",
-    "key": "sprat"
+    "key": "sprat",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -518,10 +588,12 @@
   {
    "kind": "merchant",
    "id": "lusk",
+   "sourceId": "lusk",
    "name": "Lusk's Counter",
    "binding": {
     "source": "js/merchants.js",
-    "key": "lusk"
+    "key": "lusk",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -532,10 +604,12 @@
   {
    "kind": "merchant",
    "id": "mabry",
+   "sourceId": "mabry",
    "name": "Mabry's Stall",
    "binding": {
     "source": "js/merchants.js",
-    "key": "mabry"
+    "key": "mabry",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -546,10 +620,12 @@
   {
    "kind": "merchant",
    "id": "cobb",
+   "sourceId": "cobb",
    "name": "Cobb's Spares",
    "binding": {
     "source": "js/merchants.js",
-    "key": "cobb"
+    "key": "cobb",
+    "evidence": "literal-reference"
    },
    "parent": "district:keelside",
    "data": {
@@ -561,10 +637,12 @@
   {
    "kind": "merchant",
    "id": "brisk",
+   "sourceId": "brisk",
    "name": "Brisk's Soup Deck",
    "binding": {
     "source": "js/merchants.js",
-    "key": "brisk"
+    "key": "brisk",
+    "evidence": "literal-reference"
    },
    "parent": "district:keelside",
    "data": {
@@ -576,10 +654,12 @@
   {
    "kind": "merchant",
    "id": "s-workshop",
+   "sourceId": "s_workshop",
    "name": "Tapping Floor Workshop",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_workshop"
+    "key": "s_workshop",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Tamber Oss",
@@ -591,10 +671,12 @@
   {
    "kind": "merchant",
    "id": "s-chandler",
+   "sourceId": "s_chandler",
    "name": "Berth Seven Chandlery",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_chandler"
+    "key": "s_chandler",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Bosun Reddy",
@@ -606,10 +688,12 @@
   {
    "kind": "merchant",
    "id": "s-pier",
+   "sourceId": "s_pier",
    "name": "Lulu's Sweet Booth",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_pier"
+    "key": "s_pier",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Lulu Vantry",
@@ -621,10 +705,12 @@
   {
    "kind": "merchant",
    "id": "wenna",
+   "sourceId": "wenna",
    "name": "Long Library Desk",
    "binding": {
     "source": "js/merchants.js",
-    "key": "wenna"
+    "key": "wenna",
+    "evidence": "literal-reference"
    },
    "parent": "district:collegium",
    "data": {
@@ -636,10 +722,12 @@
   {
    "kind": "merchant",
    "id": "s-ward",
+   "sourceId": "s_ward",
    "name": "Visitors' Commissary",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_ward"
+    "key": "s_ward",
+    "evidence": "literal-reference"
    },
    "parent": "district:ward",
    "data": {
@@ -652,10 +740,12 @@
   {
    "kind": "merchant",
    "id": "s-court",
+   "sourceId": "s_court",
    "name": "Carraway and Daughters",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_court"
+    "key": "s_court",
+    "evidence": "literal-reference"
    },
    "parent": "district:court",
    "data": {
@@ -668,10 +758,12 @@
   {
    "kind": "merchant",
    "id": "s-hollow",
+   "sourceId": "s_hollow",
    "name": "The Offering Bowl",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_hollow"
+    "key": "s_hollow",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "The Bowl Keeper",
@@ -683,10 +775,12 @@
   {
    "kind": "merchant",
    "id": "orlo",
+   "sourceId": "orlo",
    "name": "Orlo's Barge",
    "binding": {
     "source": "js/merchants.js",
-    "key": "orlo"
+    "key": "orlo",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -697,10 +791,12 @@
   {
    "kind": "merchant",
    "id": "vane",
+   "sourceId": "vane",
    "name": "Tether Pad Stores",
    "binding": {
     "source": "js/merchants.js",
-    "key": "vane"
+    "key": "vane",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -711,10 +807,12 @@
   {
    "kind": "merchant",
    "id": "kettle",
+   "sourceId": "kettle",
    "name": "Skein Rig Stores",
    "binding": {
     "source": "js/merchants.js",
-    "key": "kettle"
+    "key": "kettle",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -725,10 +823,12 @@
   {
    "kind": "merchant",
    "id": "s-earshot",
+   "sourceId": "s_earshot",
    "name": "Static Joss",
    "binding": {
     "source": "js/merchants.js",
-    "key": "s_earshot"
+    "key": "s_earshot",
+    "evidence": "literal-reference"
    },
    "data": {
     "keeper": "Joss",
@@ -740,10 +840,12 @@
   {
    "kind": "merchant",
    "id": "trader",
+   "sourceId": "trader",
    "name": "Cinder Dock Exchange",
    "binding": {
     "source": "js/merchants.js",
-    "key": "trader"
+    "key": "trader",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -754,10 +856,12 @@
   {
    "kind": "merchant",
    "id": "bar",
+   "sourceId": "bar",
    "name": "Sallow's Bar",
    "binding": {
     "source": "js/merchants.js",
-    "key": "bar"
+    "key": "bar",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -768,10 +872,12 @@
   {
    "kind": "merchant",
    "id": "hob",
+   "sourceId": "hob",
    "name": "Dockmaster's Locker",
    "binding": {
     "source": "js/merchants.js",
-    "key": "hob"
+    "key": "hob",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -782,10 +888,12 @@
   {
    "kind": "merchant",
    "id": "capital-stores",
+   "sourceId": "capital_stores",
    "name": "Ship's Stores",
    "binding": {
     "source": "js/merchants.js",
-    "key": "capital_stores"
+    "key": "capital_stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -796,10 +904,12 @@
   {
    "kind": "merchant",
    "id": "quartermaster",
+   "sourceId": "quartermaster",
    "name": "Long Patience Stores",
    "binding": {
     "source": "js/merchants.js",
-    "key": "quartermaster"
+    "key": "quartermaster",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -810,10 +920,12 @@
   {
    "kind": "merchant",
    "id": "crown-ledger-supply",
+   "sourceId": "crown-ledger-supply",
    "name": "Crown Ledger Chandlery",
    "binding": {
     "source": "js/veyra-orbital-expansion.js",
-    "key": "crown-ledger-supply"
+    "key": "crown-ledger-supply",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "veyra",
@@ -824,10 +936,12 @@
   {
    "kind": "merchant",
    "id": "glass-supply",
+   "sourceId": "glass_supply",
    "name": "Glass Expanse Supply",
    "binding": {
     "source": "js/bonds.js",
-    "key": "glass_supply"
+    "key": "glass_supply",
+    "evidence": "literal-reference"
    },
    "parent": "district:glass",
    "data": {
@@ -839,10 +953,12 @@
   {
    "kind": "merchant",
    "id": "redscar-supply",
+   "sourceId": "redscar_supply",
    "name": "Redscar Canyon Supply",
    "binding": {
     "source": "js/bonds.js",
-    "key": "redscar_supply"
+    "key": "redscar_supply",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -853,10 +969,12 @@
   {
    "kind": "merchant",
    "id": "irongrave-supply",
+   "sourceId": "irongrave_supply",
    "name": "Irongrave Supply",
    "binding": {
     "source": "js/khact45.js",
-    "key": "irongrave_supply"
+    "key": "irongrave_supply",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -867,10 +985,12 @@
   {
    "kind": "merchant",
    "id": "nim",
+   "sourceId": "nim",
    "name": "Tarry's Counter",
    "binding": {
     "source": "js/bonds.js",
-    "key": "nim"
+    "key": "nim",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -881,10 +1001,12 @@
   {
    "kind": "merchant",
    "id": "reach-market",
+   "sourceId": "reach_market",
    "name": "The Wind Ledger",
    "binding": {
     "source": "js/bonds.js",
-    "key": "reach_market"
+    "key": "reach_market",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -895,10 +1017,12 @@
   {
    "kind": "merchant",
    "id": "sera",
+   "sourceId": "sera",
    "name": "Quillon & Daughters",
    "binding": {
     "source": "js/bonds.js",
-    "key": "sera"
+    "key": "sera",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -909,10 +1033,12 @@
   {
    "kind": "merchant",
    "id": "ashwater-ladle",
+   "sourceId": "ashwater_ladle",
    "name": "The Last Ladle",
    "binding": {
     "source": "js/khashwater.js",
-    "key": "ashwater_ladle"
+    "key": "ashwater_ladle",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -923,10 +1049,12 @@
   {
    "kind": "merchant",
    "id": "ashwater-clinic",
+   "sourceId": "ashwater_clinic",
    "name": "Ashwater Clinic",
    "binding": {
     "source": "js/khashwater.js",
-    "key": "ashwater_clinic"
+    "key": "ashwater_clinic",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -937,10 +1065,12 @@
   {
    "kind": "merchant",
    "id": "ashwater-goods",
+   "sourceId": "ashwater_goods",
    "name": "Ashwater Dry Goods",
    "binding": {
     "source": "js/khashwater.js",
-    "key": "ashwater_goods"
+    "key": "ashwater_goods",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -951,10 +1081,12 @@
   {
    "kind": "merchant",
    "id": "ashwater-stall",
+   "sourceId": "ashwater_stall",
    "name": "West Street Stall",
    "binding": {
     "source": "js/khashwater.js",
-    "key": "ashwater_stall"
+    "key": "ashwater_stall",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -965,10 +1097,12 @@
   {
    "kind": "merchant",
    "id": "ashwater-parts",
+   "sourceId": "ashwater_parts",
    "name": "Karsh Yard Parts",
    "binding": {
     "source": "js/khashwater.js",
-    "key": "ashwater_parts"
+    "key": "ashwater_parts",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -979,10 +1113,12 @@
   {
    "kind": "merchant",
    "id": "copper-ledger-stores",
+   "sourceId": "copper_ledger_stores",
    "name": "Copper Ledger Stores",
    "binding": {
     "source": "js/item-families.js",
-    "key": "copper_ledger_stores"
+    "key": "copper_ledger_stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -993,10 +1129,12 @@
   {
    "kind": "merchant",
    "id": "sundial-supply",
+   "sourceId": "sundial_supply",
    "name": "Sundial Supply",
    "binding": {
     "source": "js/kharuun-orbit-survey.js",
-    "key": "sundial_supply"
+    "key": "sundial_supply",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "kharuun",
@@ -1007,10 +1145,12 @@
   {
    "kind": "merchant",
    "id": "elyndra-pelagic-outfitters",
+   "sourceId": "elyndra-pelagic-outfitters",
    "name": "Pelagic Outfitters",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-pelagic-outfitters"
+    "key": "elyndra-pelagic-outfitters",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "elyndra",
@@ -1021,10 +1161,12 @@
   {
    "kind": "merchant",
    "id": "crownwater-stores",
+   "sourceId": "crownwater-stores",
    "name": "Crownwater Stores",
    "binding": {
     "source": "js/bonds.js",
-    "key": "crownwater-stores"
+    "key": "crownwater-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "elyndra",
@@ -1035,10 +1177,12 @@
   {
    "kind": "merchant",
    "id": "verdant-reach-stores",
+   "sourceId": "verdant-reach-stores",
    "name": "Verdant Reach Stores",
    "binding": {
     "source": "js/item-families.js",
-    "key": "verdant-reach-stores"
+    "key": "verdant-reach-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "elyndra",
@@ -1049,10 +1193,12 @@
   {
    "kind": "merchant",
    "id": "shattered-coast-stores",
+   "sourceId": "shattered-coast-stores",
    "name": "Shattered Coast Stores",
    "binding": {
     "source": "js/bonds.js",
-    "key": "shattered-coast-stores"
+    "key": "shattered-coast-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "elyndra",
@@ -1063,10 +1209,12 @@
   {
    "kind": "merchant",
    "id": "skyroot-highlands-stores",
+   "sourceId": "skyroot-highlands-stores",
    "name": "Skyroot Highlands Stores",
    "binding": {
     "source": "js/bonds.js",
-    "key": "skyroot-highlands-stores"
+    "key": "skyroot-highlands-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "elyndra",
@@ -1077,10 +1225,12 @@
   {
    "kind": "merchant",
    "id": "elyndra-strand-chandlery",
+   "sourceId": "elyndra-strand-chandlery",
    "name": "Strand Chandlery",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-strand-chandlery"
+    "key": "elyndra-strand-chandlery",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "elyndra",
@@ -1091,10 +1241,12 @@
   {
    "kind": "merchant",
    "id": "chandra-lantern-stalls",
+   "sourceId": "chandra-lantern-stalls",
    "name": "Lantern Market",
    "binding": {
     "source": "js/chandra-seven-catalog.js",
-    "key": "chandra-lantern-stalls"
+    "key": "chandra-lantern-stalls",
+    "evidence": "literal-reference"
    },
    "parent": "district:chandra-lantern-market",
    "data": {
@@ -1106,10 +1258,12 @@
   {
    "kind": "merchant",
    "id": "chandra-mirabel-tea",
+   "sourceId": "chandra-mirabel-tea",
    "name": "The Upstream Tea House",
    "binding": {
     "source": "js/chandra-seven-catalog.js",
-    "key": "chandra-mirabel-tea"
+    "key": "chandra-mirabel-tea",
+    "evidence": "literal-reference"
    },
    "parent": "district:chandra-sevenbridge",
    "data": {
@@ -1121,10 +1275,12 @@
   {
    "kind": "merchant",
    "id": "chandra-osk-tiles",
+   "sourceId": "chandra-osk-tiles",
    "name": "Osk Tileworks",
    "binding": {
     "source": "js/chandra-seven-catalog.js",
-    "key": "chandra-osk-tiles"
+    "key": "chandra-osk-tiles",
+    "evidence": "literal-reference"
    },
    "parent": "district:chandra-kilnside",
    "data": {
@@ -1136,10 +1292,12 @@
   {
    "kind": "merchant",
    "id": "chandra-quist-boats",
+   "sourceId": "chandra-quist-boats",
    "name": "Quist Boats",
    "binding": {
     "source": "js/chandra-seven-catalog.js",
-    "key": "chandra-quist-boats"
+    "key": "chandra-quist-boats",
+    "evidence": "literal-reference"
    },
    "parent": "district:chandra-sevenbridge",
    "data": {
@@ -1151,10 +1309,12 @@
   {
    "kind": "merchant",
    "id": "chandra-watershed-provisions",
+   "sourceId": "chandra-watershed-provisions",
    "name": "Watershed Refuge Supplies",
    "binding": {
     "source": "js/chandra-northern-catalog.js",
-    "key": "chandra-watershed-provisions"
+    "key": "chandra-watershed-provisions",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1165,10 +1325,12 @@
   {
    "kind": "merchant",
    "id": "kite-harbour-loft",
+   "sourceId": "kite-harbour-loft",
    "name": "The Sail Loft",
    "binding": {
     "source": "js/chandra-kite-harbour.js",
-    "key": "kite-harbour-loft"
+    "key": "kite-harbour-loft",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1179,10 +1341,12 @@
   {
    "kind": "merchant",
    "id": "chandra-parallax-store",
+   "sourceId": "chandra-parallax-store",
    "name": "Parallax Chandlery",
    "binding": {
     "source": "js/chandra-orbit.js",
-    "key": "chandra-parallax-store"
+    "key": "chandra-parallax-store",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1193,10 +1357,12 @@
   {
    "kind": "merchant",
    "id": "chandra-margin-exchange",
+   "sourceId": "chandra-margin-exchange",
    "name": "Margin Refuge Provisions",
    "binding": {
     "source": "js/chandra-civic-catalog.js",
-    "key": "chandra-margin-exchange"
+    "key": "chandra-margin-exchange",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1207,10 +1373,12 @@
   {
    "kind": "merchant",
    "id": "chandra-ceramics",
+   "sourceId": "chandra-ceramics",
    "name": "Ceramic Exchange",
    "binding": {
     "source": "js/bonds.js",
-    "key": "chandra-ceramics"
+    "key": "chandra-ceramics",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1221,10 +1389,12 @@
   {
    "kind": "merchant",
    "id": "chandra-garden-store",
+   "sourceId": "chandra-garden-store",
    "name": "Garden Museum Shop",
    "binding": {
     "source": "js/bonds.js",
-    "key": "chandra-garden-store"
+    "key": "chandra-garden-store",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1235,10 +1405,12 @@
   {
    "kind": "merchant",
    "id": "chandra-lakecrest-market",
+   "sourceId": "chandra-lakecrest-market",
    "name": "Lakecrest Public Market",
    "binding": {
     "source": "js/chandra-campaign.js",
-    "key": "chandra-lakecrest-market"
+    "key": "chandra-lakecrest-market",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1249,10 +1421,12 @@
   {
    "kind": "merchant",
    "id": "chandra-clearwater-dispensary",
+   "sourceId": "chandra-clearwater-dispensary",
    "name": "Clear Water Dispensary",
    "binding": {
     "source": "js/chandra-towns-data.js",
-    "key": "chandra-clearwater-dispensary"
+    "key": "chandra-clearwater-dispensary",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1263,10 +1437,12 @@
   {
    "kind": "merchant",
    "id": "chandra-tallyhouse",
+   "sourceId": "chandra-tallyhouse",
    "name": "The Tallyhouse",
    "binding": {
     "source": "js/chandra-towns-data.js",
-    "key": "chandra-tallyhouse"
+    "key": "chandra-tallyhouse",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1277,10 +1453,12 @@
   {
    "kind": "merchant",
    "id": "chandra-ruled-margin",
+   "sourceId": "chandra-ruled-margin",
    "name": "Ruled Margin Supply",
    "binding": {
     "source": "js/chandra-towns-data.js",
-    "key": "chandra-ruled-margin"
+    "key": "chandra-ruled-margin",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1291,10 +1469,12 @@
   {
    "kind": "merchant",
    "id": "chandra-orchard-press",
+   "sourceId": "chandra-orchard-press",
    "name": "Orchard Press",
    "binding": {
     "source": "js/chandra-towns-data.js",
-    "key": "chandra-orchard-press"
+    "key": "chandra-orchard-press",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1305,10 +1485,12 @@
   {
    "kind": "merchant",
    "id": "chandra-boathouse-tea",
+   "sourceId": "chandra-boathouse-tea",
    "name": "Boathouse Tea",
    "binding": {
     "source": "js/chandra-towns-data.js",
-    "key": "chandra-boathouse-tea"
+    "key": "chandra-boathouse-tea",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "chandra",
@@ -1319,10 +1501,12 @@
   {
    "kind": "merchant",
    "id": "habes-glassmere-stores",
+   "sourceId": "habes-glassmere-stores",
    "name": "Glassmere Atelier",
    "binding": {
     "source": "js/bonds.js",
-    "key": "habes-glassmere-stores"
+    "key": "habes-glassmere-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1333,10 +1517,12 @@
   {
    "kind": "merchant",
    "id": "habes-quay-stores",
+   "sourceId": "habes-quay-stores",
    "name": "Tessivar Passenger Stores",
    "binding": {
     "source": "js/bonds.js",
-    "key": "habes-quay-stores"
+    "key": "habes-quay-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1347,10 +1533,12 @@
   {
    "kind": "merchant",
    "id": "habes-aulren-garden",
+   "sourceId": "habes-aulren-garden",
    "name": "Aulren Public Garden Supply",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-aulren-garden"
+    "key": "habes-aulren-garden",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1361,10 +1549,12 @@
   {
    "kind": "merchant",
    "id": "habes-quiet-isle-salon",
+   "sourceId": "habes-quiet-isle-salon",
    "name": "Quiet Isle Resort Stores",
    "binding": {
     "source": "js/bonds.js",
-    "key": "habes-quiet-isle-salon"
+    "key": "habes-quiet-isle-salon",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1375,10 +1565,12 @@
   {
    "kind": "merchant",
    "id": "habes-lanthorn-chandlery",
+   "sourceId": "habes-lanthorn-chandlery",
    "name": "Corrow Chandlery",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-lanthorn-chandlery"
+    "key": "habes-lanthorn-chandlery",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1389,10 +1581,12 @@
   {
    "kind": "merchant",
    "id": "habes-roll-and-kettle",
+   "sourceId": "habes-roll-and-kettle",
    "name": "The Roll and Kettle",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-roll-and-kettle"
+    "key": "habes-roll-and-kettle",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1403,10 +1597,12 @@
   {
    "kind": "merchant",
    "id": "habes-sallow-cellar",
+   "sourceId": "habes-sallow-cellar",
    "name": "Sallow Cellar",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-sallow-cellar"
+    "key": "habes-sallow-cellar",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1417,10 +1613,12 @@
   {
    "kind": "merchant",
    "id": "threadneedle-stores",
+   "sourceId": "threadneedle-stores",
    "name": "Threadneedle Stores",
    "binding": {
     "source": "js/habes-drift-station.js",
-    "key": "threadneedle-stores"
+    "key": "threadneedle-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",
@@ -1431,10 +1629,12 @@
   {
    "kind": "merchant",
    "id": "marrowlight-passenger-stores",
+   "sourceId": "marrowlight-passenger-stores",
    "name": "Marrowlight Passenger Stores",
    "binding": {
     "source": "js/habes-orbit.js",
-    "key": "marrowlight-passenger-stores"
+    "key": "marrowlight-passenger-stores",
+    "evidence": "literal-reference"
    },
    "data": {
     "world": "habes",

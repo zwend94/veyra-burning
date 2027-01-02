@@ -4,14 +4,18 @@
  "version": "1.0.0",
  "title": "People from the distributed recovery inventory",
  "generated": "tools/content/import-recovered.mjs from 029cfc6 inventory",
+ "sourceBaseline": "029cfc6192da47d9b4adafac944b79ca12e402d0",
+ "inventory": "docs/data/liberation-recovery-distributed-2027-01-01.json",
  "records": [
   {
    "kind": "npc",
    "id": "tollo",
+   "sourceId": "tollo",
    "name": "Tollo",
    "binding": {
     "source": "js/act1-campaign.js",
-    "key": "tollo"
+    "key": "tollo",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -26,10 +30,12 @@
   {
    "kind": "npc",
    "id": "cv-ines",
+   "sourceId": "cv-ines",
    "name": "Wedge Antlers",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-ines"
+    "key": "cv-ines",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -44,10 +50,12 @@
   {
    "kind": "npc",
    "id": "cv-brume",
+   "sourceId": "cv-brume",
    "name": "Captain Kierten Lore",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-brume"
+    "key": "cv-brume",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -61,10 +69,12 @@
   {
    "kind": "npc",
    "id": "cv-jorren",
+   "sourceId": "cv-jorren",
    "name": "Jayna Blolo",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-jorren"
+    "key": "cv-jorren",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -79,10 +89,12 @@
   {
    "kind": "npc",
    "id": "cv-hadda",
+   "sourceId": "cv-hadda",
    "name": "Warden Hadda Roun",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-hadda"
+    "key": "cv-hadda",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -97,10 +109,12 @@
   {
    "kind": "npc",
    "id": "cv-tove",
+   "sourceId": "cv-tove",
    "name": "Observer Andorstra Thumb",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-tove"
+    "key": "cv-tove",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -115,10 +129,12 @@
   {
    "kind": "npc",
    "id": "cv-maren",
+   "sourceId": "cv-maren",
    "name": "Clerk Maulgus Dark",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-maren"
+    "key": "cv-maren",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -133,10 +149,12 @@
   {
    "kind": "npc",
    "id": "cv-aster",
+   "sourceId": "cv-aster",
    "name": "Hal Horne",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-aster"
+    "key": "cv-aster",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -151,10 +169,12 @@
   {
    "kind": "npc",
    "id": "cv-varrow",
+   "sourceId": "cv-varrow",
    "name": "Landar Gargorian",
    "binding": {
     "source": "js/convergence.js",
-    "key": "cv-varrow"
+    "key": "cv-varrow",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -169,10 +189,12 @@
   {
    "kind": "npc",
    "id": "sg-corrin",
+   "sourceId": "sg-corrin",
    "name": "Corrin Rael",
    "binding": {
     "source": "js/convergence.js",
-    "key": "sg-corrin"
+    "key": "sg-corrin",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -186,10 +208,12 @@
   {
    "kind": "npc",
    "id": "sg-iva",
+   "sourceId": "sg-iva",
    "name": "Iva Rael",
    "binding": {
     "source": "js/convergence.js",
-    "key": "sg-iva"
+    "key": "sg-iva",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -203,10 +227,12 @@
   {
    "kind": "npc",
    "id": "sg-sceld",
+   "sourceId": "sg-sceld",
    "name": "Marshal Oriane Sceld",
    "binding": {
     "source": "js/convergence.js",
-    "key": "sg-sceld"
+    "key": "sg-sceld",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -220,10 +246,12 @@
   {
    "kind": "npc",
    "id": "sg-alis",
+   "sourceId": "sg-alis",
    "name": "Alis Denn",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-alis"
+    "key": "sg-alis",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -237,10 +265,12 @@
   {
    "kind": "npc",
    "id": "sg-perr",
+   "sourceId": "sg-perr",
    "name": "Perr Voss",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-perr"
+    "key": "sg-perr",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -254,10 +284,12 @@
   {
    "kind": "npc",
    "id": "sg-mera",
+   "sourceId": "sg-mera",
    "name": "Mera Pacht",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-mera"
+    "key": "sg-mera",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -271,10 +303,12 @@
   {
    "kind": "npc",
    "id": "sg-tova",
+   "sourceId": "sg-tova",
    "name": "Tova Hern",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-tova"
+    "key": "sg-tova",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -288,10 +322,12 @@
   {
    "kind": "npc",
    "id": "sg-nella",
+   "sourceId": "sg-nella",
    "name": "Nella Rusk",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-nella"
+    "key": "sg-nella",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -305,10 +341,12 @@
   {
    "kind": "npc",
    "id": "sg-orim",
+   "sourceId": "sg-orim",
    "name": "Orim Day",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-orim"
+    "key": "sg-orim",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -322,10 +360,12 @@
   {
    "kind": "npc",
    "id": "sg-irin",
+   "sourceId": "sg-irin",
    "name": "Irin Lase",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-irin"
+    "key": "sg-irin",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -339,10 +379,12 @@
   {
    "kind": "npc",
    "id": "sg-lera",
+   "sourceId": "sg-lera",
    "name": "Lera Osset",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-lera"
+    "key": "sg-lera",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -356,10 +398,12 @@
   {
    "kind": "npc",
    "id": "sg-harr",
+   "sourceId": "sg-harr",
    "name": "Harr Pell",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-harr"
+    "key": "sg-harr",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -373,10 +417,12 @@
   {
    "kind": "npc",
    "id": "sg-runa",
+   "sourceId": "sg-runa",
    "name": "Runa Selv",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-runa"
+    "key": "sg-runa",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -390,10 +436,12 @@
   {
    "kind": "npc",
    "id": "sg-tirin",
+   "sourceId": "sg-tirin",
    "name": "Tirin Malk",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-tirin"
+    "key": "sg-tirin",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -407,10 +455,12 @@
   {
    "kind": "npc",
    "id": "sg-asthe",
+   "sourceId": "sg-asthe",
    "name": "Asthe",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-asthe"
+    "key": "sg-asthe",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -424,10 +474,12 @@
   {
    "kind": "npc",
    "id": "sg-eira",
+   "sourceId": "sg-eira",
    "name": "Eira Veld",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-eira"
+    "key": "sg-eira",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -441,10 +493,12 @@
   {
    "kind": "npc",
    "id": "sg-jori",
+   "sourceId": "sg-jori",
    "name": "Jori Fael",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-jori"
+    "key": "sg-jori",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -458,10 +512,12 @@
   {
    "kind": "npc",
    "id": "sg-tavri",
+   "sourceId": "sg-tavri",
    "name": "Tavri Elt",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-tavri"
+    "key": "sg-tavri",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -475,10 +531,12 @@
   {
    "kind": "npc",
    "id": "sg-ro",
+   "sourceId": "sg-ro",
    "name": "Ro Senal",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-ro"
+    "key": "sg-ro",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -492,10 +550,12 @@
   {
    "kind": "npc",
    "id": "sg-imka",
+   "sourceId": "sg-imka",
    "name": "Imka Rool",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-imka"
+    "key": "sg-imka",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -509,10 +569,12 @@
   {
    "kind": "npc",
    "id": "sg-elais",
+   "sourceId": "sg-elais",
    "name": "Elais Torne",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-elais"
+    "key": "sg-elais",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -526,10 +588,12 @@
   {
    "kind": "npc",
    "id": "sg-nem",
+   "sourceId": "sg-nem",
    "name": "Nem Rell",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-nem"
+    "key": "sg-nem",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -543,10 +607,12 @@
   {
    "kind": "npc",
    "id": "sg-oma",
+   "sourceId": "sg-oma",
    "name": "Oma Dell",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-oma"
+    "key": "sg-oma",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -560,10 +626,12 @@
   {
    "kind": "npc",
    "id": "sg-noem",
+   "sourceId": "sg-noem",
    "name": "Noem Vaska",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-noem"
+    "key": "sg-noem",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -577,10 +645,12 @@
   {
    "kind": "npc",
    "id": "sg-isolt",
+   "sourceId": "sg-isolt",
    "name": "Isolt Sarr",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-isolt"
+    "key": "sg-isolt",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -594,10 +664,12 @@
   {
    "kind": "npc",
    "id": "sg-sor",
+   "sourceId": "sg-sor",
    "name": "Sor Pell",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-sor"
+    "key": "sg-sor",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -611,10 +683,12 @@
   {
    "kind": "npc",
    "id": "sg-nuri",
+   "sourceId": "sg-nuri",
    "name": "Old Nuri",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-nuri"
+    "key": "sg-nuri",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -628,10 +702,12 @@
   {
    "kind": "npc",
    "id": "sg-stell",
+   "sourceId": "sg-stell",
    "name": "Stell Orr",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-stell"
+    "key": "sg-stell",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -645,10 +721,12 @@
   {
    "kind": "npc",
    "id": "sg-quienna",
+   "sourceId": "sg-quienna",
    "name": "Quienna Vos",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-quienna"
+    "key": "sg-quienna",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -662,10 +740,12 @@
   {
    "kind": "npc",
    "id": "sg-ockry",
+   "sourceId": "sg-ockry",
    "name": "Toll Captain Corvo Ockry",
    "binding": {
     "source": "js/saga-books.js",
-    "key": "sg-ockry"
+    "key": "sg-ockry",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -679,10 +759,12 @@
   {
    "kind": "npc",
    "id": "kharuun-vela",
+   "sourceId": "kharuun-vela",
    "name": "Merchant representative Vela Norr",
    "binding": {
     "source": "js/kharuun-green-catalog.js",
-    "key": "kharuun-vela"
+    "key": "kharuun-vela",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -697,10 +779,12 @@
   {
    "kind": "npc",
    "id": "kharuun-oren",
+   "sourceId": "kharuun-oren",
    "name": "Civic Custodian Oren Vale",
    "binding": {
     "source": "js/kharuun-green-catalog.js",
-    "key": "kharuun-oren"
+    "key": "kharuun-oren",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -715,10 +799,12 @@
   {
    "kind": "npc",
    "id": "glass-clerk",
+   "sourceId": "glass_clerk",
    "name": "Salvage clerk Lio Venn",
    "binding": {
     "source": "js/kharuun-catalog.js",
-    "key": "glass_clerk"
+    "key": "glass_clerk",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -733,10 +819,12 @@
   {
    "kind": "npc",
    "id": "redscar-witness",
+   "sourceId": "redscar_witness",
    "name": "Route witness Ressa Darr",
    "binding": {
     "source": "js/kharuun-catalog.js",
-    "key": "redscar_witness"
+    "key": "redscar_witness",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -751,10 +839,12 @@
   {
    "kind": "npc",
    "id": "irongrave-verifier",
+   "sourceId": "irongrave_verifier",
    "name": "Yard verifier Cato Merr",
    "binding": {
     "source": "js/kharuun-catalog.js",
-    "key": "irongrave_verifier"
+    "key": "irongrave_verifier",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -769,10 +859,12 @@
   {
    "kind": "npc",
    "id": "elyndra-nera-sen",
+   "sourceId": "elyndra-nera-sen",
    "name": "Assembly Keeper Nera Sen",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-nera-sen"
+    "key": "elyndra-nera-sen",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -787,10 +879,12 @@
   {
    "kind": "npc",
    "id": "elyndra-tovin-arel",
+   "sourceId": "elyndra-tovin-arel",
    "name": "Instrument Attendant Tovin Arel",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-tovin-arel"
+    "key": "elyndra-tovin-arel",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -805,10 +899,12 @@
   {
    "kind": "npc",
    "id": "elyndra-mira-voss",
+   "sourceId": "elyndra-mira-voss",
    "name": "Kitchen Steward Mira Voss",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-mira-voss"
+    "key": "elyndra-mira-voss",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -823,10 +919,12 @@
   {
    "kind": "npc",
    "id": "elyndra-ria-lom",
+   "sourceId": "elyndra-ria-lom",
    "name": "Cartographer Ria Lom",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-ria-lom"
+    "key": "elyndra-ria-lom",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -841,10 +939,12 @@
   {
    "kind": "npc",
    "id": "elyndra-tal-vesk",
+   "sourceId": "elyndra-tal-vesk",
    "name": "Warden Tal Vesk",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-tal-vesk"
+    "key": "elyndra-tal-vesk",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -859,10 +959,12 @@
   {
    "kind": "npc",
    "id": "elyndra-ivo-sel",
+   "sourceId": "elyndra-ivo-sel",
    "name": "Surveyor Ivo Sel",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-ivo-sel"
+    "key": "elyndra-ivo-sel",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -877,10 +979,12 @@
   {
    "kind": "npc",
    "id": "elyndra-dana-myr",
+   "sourceId": "elyndra-dana-myr",
    "name": "Thermal Keeper Dana Myr",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-dana-myr"
+    "key": "elyndra-dana-myr",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -895,10 +999,12 @@
   {
    "kind": "npc",
    "id": "elyndra-sal",
+   "sourceId": "elyndra-sal",
    "name": "Instrument Keeper Sal Tiran",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-sal"
+    "key": "elyndra-sal",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -913,10 +1019,12 @@
   {
    "kind": "npc",
    "id": "elyndra-orla",
+   "sourceId": "elyndra-orla",
    "name": "Deck Dispatcher Orla Verr",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-orla"
+    "key": "elyndra-orla",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -931,10 +1039,12 @@
   {
    "kind": "npc",
    "id": "elyndra-fara",
+   "sourceId": "elyndra-fara",
    "name": "Shift Lead Fara Menn",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-fara"
+    "key": "elyndra-fara",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -949,10 +1059,12 @@
   {
    "kind": "npc",
    "id": "elyndra-pell",
+   "sourceId": "elyndra-pell",
    "name": "Tea Steward Pell Tove",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-pell"
+    "key": "elyndra-pell",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -967,10 +1079,12 @@
   {
    "kind": "npc",
    "id": "elyndra-mera",
+   "sourceId": "elyndra-mera",
    "name": "Hydrographer Mera Senn",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-mera"
+    "key": "elyndra-mera",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -985,10 +1099,12 @@
   {
    "kind": "npc",
    "id": "elyndra-iren",
+   "sourceId": "elyndra-iren",
    "name": "Witness Iren Voss",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-iren"
+    "key": "elyndra-iren",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1003,10 +1119,12 @@
   {
    "kind": "npc",
    "id": "elyndra-nera",
+   "sourceId": "elyndra-nera",
    "name": "Heat Steward Nera Aven",
    "binding": {
     "source": "js/elyndra-catalog.js",
-    "key": "elyndra-nera"
+    "key": "elyndra-nera",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1021,10 +1139,12 @@
   {
    "kind": "npc",
    "id": "chandra-ottoline",
+   "sourceId": "chandra-ottoline",
    "name": "Ottoline Crake",
    "binding": {
     "source": "js/chandra-seven.js",
-    "key": "chandra-ottoline"
+    "key": "chandra-ottoline",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1039,10 +1159,12 @@
   {
    "kind": "npc",
    "id": "chandra-cosimo",
+   "sourceId": "chandra-cosimo",
    "name": "Cosimo Hallander",
    "binding": {
     "source": "js/chandra-seven.js",
-    "key": "chandra-cosimo"
+    "key": "chandra-cosimo",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1057,10 +1179,12 @@
   {
    "kind": "npc",
    "id": "chandra-anselm",
+   "sourceId": "chandra-anselm",
    "name": "Anselm Tidewell",
    "binding": {
     "source": "js/chandra-seven.js",
-    "key": "chandra-anselm"
+    "key": "chandra-anselm",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1075,10 +1199,12 @@
   {
    "kind": "npc",
    "id": "chandra-wren",
+   "sourceId": "chandra-wren",
    "name": "Wren Alcott",
    "binding": {
     "source": "js/chandra-seven.js",
-    "key": "chandra-wren"
+    "key": "chandra-wren",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1093,10 +1219,12 @@
   {
    "kind": "npc",
    "id": "chandra-north-mira",
+   "sourceId": "chandra-north-mira",
    "name": "Mira Solen",
    "binding": {
     "source": "js/chandra-northern-catalog.js",
-    "key": "chandra-north-mira"
+    "key": "chandra-north-mira",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1111,10 +1239,12 @@
   {
    "kind": "npc",
    "id": "chandra-ondine",
+   "sourceId": "chandra-ondine",
    "name": "Ondine Farrow",
    "binding": {
     "source": "js/chandra-kite-harbour.js",
-    "key": "chandra-ondine"
+    "key": "chandra-ondine",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1129,10 +1259,12 @@
   {
    "kind": "npc",
    "id": "habes-dara",
+   "sourceId": "habes-dara",
    "name": "Dara Vos",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-dara"
+    "key": "habes-dara",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1147,10 +1279,12 @@
   {
    "kind": "npc",
    "id": "habes-sena",
+   "sourceId": "habes-sena",
    "name": "Archivist Sena Rell",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-sena"
+    "key": "habes-sena",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1165,10 +1299,12 @@
   {
    "kind": "npc",
    "id": "habes-mirren",
+   "sourceId": "habes-mirren",
    "name": "Regent Mirren Ashvale",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-mirren"
+    "key": "habes-mirren",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1183,10 +1319,12 @@
   {
    "kind": "npc",
    "id": "habes-vey",
+   "sourceId": "habes-vey",
    "name": "Envoy Vey Arlan",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-vey"
+    "key": "habes-vey",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1201,10 +1339,12 @@
   {
    "kind": "npc",
    "id": "habes-neris",
+   "sourceId": "habes-neris",
    "name": "Envoy Neris Venn",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-neris"
+    "key": "habes-neris",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1219,10 +1359,12 @@
   {
    "kind": "npc",
    "id": "habes-ansa",
+   "sourceId": "habes-ansa",
    "name": "Ansa Corrow",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-ansa"
+    "key": "habes-ansa",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1237,10 +1379,12 @@
   {
    "kind": "npc",
    "id": "habes-perrin",
+   "sourceId": "habes-perrin",
    "name": "Perrin Lathe",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-perrin"
+    "key": "habes-perrin",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1255,10 +1399,12 @@
   {
    "kind": "npc",
    "id": "habes-imre",
+   "sourceId": "habes-imre",
    "name": "Doctor Imre Sallow",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-imre"
+    "key": "habes-imre",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1273,10 +1419,12 @@
   {
    "kind": "npc",
    "id": "habes-cathal",
+   "sourceId": "habes-cathal",
    "name": "Cathal Ashvale",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-cathal"
+    "key": "habes-cathal",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1291,10 +1439,12 @@
   {
    "kind": "npc",
    "id": "habes-juno",
+   "sourceId": "habes-juno",
    "name": "Juno Tarrant",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-juno"
+    "key": "habes-juno",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1309,10 +1459,12 @@
   {
    "kind": "npc",
    "id": "habes-vesna",
+   "sourceId": "habes-vesna",
    "name": "Vesna Holt",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-vesna"
+    "key": "habes-vesna",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1327,10 +1479,12 @@
   {
    "kind": "npc",
    "id": "habes-tully",
+   "sourceId": "habes-tully",
    "name": "Tully Marr",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-tully"
+    "key": "habes-tully",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1345,10 +1499,12 @@
   {
    "kind": "npc",
    "id": "habes-ines",
+   "sourceId": "habes-ines",
    "name": "Ines Roake",
    "binding": {
     "source": "js/habes-catalog.js",
-    "key": "habes-ines"
+    "key": "habes-ines",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1363,10 +1519,12 @@
   {
    "kind": "npc",
    "id": "habes-wenna",
+   "sourceId": "habes-wenna",
    "name": "Wenna Aulren",
    "binding": {
     "source": "js/habes-court-state.js",
-    "key": "habes-wenna"
+    "key": "habes-wenna",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1381,10 +1539,12 @@
   {
    "kind": "npc",
    "id": "habes-tarn",
+   "sourceId": "habes-tarn",
    "name": "Tarn Tessivar",
    "binding": {
     "source": "js/habes-court-state.js",
-    "key": "habes-tarn"
+    "key": "habes-tarn",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1399,10 +1559,12 @@
   {
    "kind": "npc",
    "id": "habes-odile",
+   "sourceId": "habes-odile",
    "name": "Harbour master Odile Varre",
    "binding": {
     "source": "js/habes-court-state.js",
-    "key": "habes-odile"
+    "key": "habes-odile",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1417,10 +1579,12 @@
   {
    "kind": "npc",
    "id": "habes-halric",
+   "sourceId": "habes-halric",
    "name": "Steward Halric Aulren",
    "binding": {
     "source": "js/habes-court-state.js",
-    "key": "habes-halric"
+    "key": "habes-halric",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1435,10 +1599,12 @@
   {
    "kind": "npc",
    "id": "habes-corvane",
+   "sourceId": "habes-corvane",
    "name": "Lady Corvane Tessivar",
    "binding": {
     "source": "js/habes-court-state.js",
-    "key": "habes-corvane"
+    "key": "habes-corvane",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1453,10 +1619,12 @@
   {
    "kind": "npc",
    "id": "habes-ellin",
+   "sourceId": "habes-ellin",
    "name": "Ellin Varo",
    "binding": {
     "source": "js/habes-passage.js",
-    "key": "habes-ellin"
+    "key": "habes-ellin",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1471,10 +1639,12 @@
   {
    "kind": "npc",
    "id": "habes-brae",
+   "sourceId": "habes-brae",
    "name": "Brae Corrow",
    "binding": {
     "source": "js/habes-drift-station.js",
-    "key": "habes-brae"
+    "key": "habes-brae",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1489,10 +1659,12 @@
   {
    "kind": "npc",
    "id": "halden-listener-neret",
+   "sourceId": "halden-listener-neret",
    "name": "Keeper Neret",
    "binding": {
     "source": "js/halden-sanctuary-story.js",
-    "key": "halden-listener-neret"
+    "key": "halden-listener-neret",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1507,10 +1679,12 @@
   {
    "kind": "npc",
    "id": "halden-listener-sivi",
+   "sourceId": "halden-listener-sivi",
    "name": "Sivi",
    "binding": {
     "source": "js/halden-sanctuary-story.js",
-    "key": "halden-listener-sivi"
+    "key": "halden-listener-sivi",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1525,10 +1699,12 @@
   {
    "kind": "npc",
    "id": "sefna-arel",
+   "sourceId": "sefna-arel",
    "name": "Sefna Arel",
    "binding": {
     "source": "js/cinder-crew.js",
-    "key": "sefna-arel"
+    "key": "sefna-arel",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1543,10 +1719,12 @@
   {
    "kind": "npc",
    "id": "ilan-oss",
+   "sourceId": "ilan-oss",
    "name": "Ilan Oss",
    "binding": {
     "source": "js/cinder-crew.js",
-    "key": "ilan-oss"
+    "key": "ilan-oss",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1561,10 +1739,12 @@
   {
    "kind": "npc",
    "id": "hadda",
+   "sourceId": "hadda",
    "name": "Warden Hadda",
    "binding": {
     "source": "js/bonds.js",
-    "key": "hadda"
+    "key": "hadda",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1579,10 +1759,12 @@
   {
    "kind": "npc",
    "id": "elyndra-sere",
+   "sourceId": "elyndra-sere",
    "name": "Keeper Sere Iral",
    "binding": {
     "source": "js/bonds.js",
-    "key": "elyndra-sere"
+    "key": "elyndra-sere",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
@@ -1597,10 +1779,12 @@
   {
    "kind": "npc",
    "id": "elyndra-tessa",
+   "sourceId": "elyndra-tessa",
    "name": "Broker Tessa Rill",
    "binding": {
     "source": "js/bonds.js",
-    "key": "elyndra-tessa"
+    "key": "elyndra-tessa",
+    "evidence": "literal-reference"
    },
    "data": {
     "identity": {
