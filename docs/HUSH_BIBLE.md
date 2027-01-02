@@ -32,7 +32,7 @@ Three ranks strengthen each newly added technique. Existing keys T/Z, gamepad an
 
 ## Checkpoint B: six original stillblade forms
 
-The common ribbon remains the default for legacy saves; existing blade and grip slots continue to hold keystones and interchangeable grip fittings. The optional equipment **frame** adds a mechanical form; frames are physical items in the existing pack, purchase, crafting, storage and persistence systems. They are stocked at the native Sump, Foundry and Collegium merchants and the established Zenith Gallery Outfitters after the blade is earned. Odessa's existing bench offers the five additional frame recipes, with level and story requirements.
+The present-day Common Frame now appears as forged steel on the Hollow plinth after all three completed Echo conversations; the same model is used in hand and Gear. Legacy saves retain their earned blade and equipped forms; alternate or historical ribbon forms remain unchanged. In the original frame system, existing blade and grip slots continue to hold keystones and interchangeable grip fittings. The optional equipment **frame** adds a mechanical form; frames are physical items in the existing pack, purchase, crafting, storage and persistence systems. They are stocked at the native Sump, Foundry and Collegium merchants and the established Zenith Gallery Outfitters after the blade is earned. Odessa's existing bench offers the five additional frame recipes, with level and story requirements.
 
 | Form | Game identity | Frame visual |
 |---|---|---|
