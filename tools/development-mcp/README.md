@@ -25,6 +25,7 @@ Configure a stdio MCP client with the absolute path to Node and `tools/developme
 | Forge Mini character factory | `veyra_forge_search`, `veyra_forge_create_from_look`, `veyra_forge_character_create`, `veyra_forge_character_wardrobe`, `veyra_forge_character_list`, `veyra_forge_character_get`, `veyra_forge_character_validate`, `veyra_forge_export` | Available only when Forge Mini is present and L1 is enabled. Invokes the existing factory and checks exports against the current content registry; no disk writes or model calls. |
 | NPC station workflow | `veyra_workflow_npc_station`, prompt `veyra_npc_station_workflow` | Executes asset selection and proposal validation, then returns preview instructions with `review_required`; rendering, placement and acceptance are separate. |
 | Mission draft workflow | `veyra_workflow_mission_draft` | Returns a disabled Format-1 content module and objective notes after checking the parent, dependencies, and ID against the current registry. |
+| Forge geometry preview | `forge_geometry_preview` | L0 local build of one existing Forge recipe and regional profile. Reports the generated bounds, material bucket count, coplanar overlaps and pre-encoding triangle count alongside the registered tier metadata. |
 
 Other requested namespaces and skills are planned, not implemented or exposed. No capability here is production-ready. Indexed content is currently a dormant development registry, not proof that any record is active in the game. Candidate validation is bounded to 100 records, 256 KiB, 20,000 JSON nodes and 24 nested levels; it performs no write. Registry reads constrain paths to `content/` and to declared asset manifest shards; each file is capped at 4 MiB, each read set at 24 MiB, content reads are serialized with at most four pending requests, and result and candidate limits remain enforced. These limits are not a general execution timeout or resource sandbox.
 
@@ -45,6 +46,10 @@ For a mission draft, find an exact campaign, act or chapter reference using `vey
 ```
 
 `review_required` returns a module that also passes `veyra_registry_validate` and a separate set of objective notes. `invalid_draft` returns the registry errors for duplicate IDs, missing references or other contract failures. Review the notes and author the steps and runtime binding using the existing mission system before proposing activation. The tool does not write the module, award rewards or change player access.
+
+### Forge geometry workflow
+
+Call `forge_geometry_preview` without arguments to list recipe and profile IDs. Pass an exact canonical asset ID, optional `medium` or `high` tier, and optional regional profile to run the existing Forge generator and geometry finish in memory. For example, `{"assetId":"cargo-tug","tier":"medium","profile":"kharuun"}` compares that recipe and regional profile to the registered cargo tug. Only one geometry request is admitted at a time. The preview checks the original envelope and number of material buckets and reports unresolved coplanar overlaps. Finish the work through the [existing Forge workflow](../../docs/asset-fidelity/forge/README.md) for GLB generation, budget validation and visual review.
 
 ### NPC workflow
 
