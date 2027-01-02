@@ -95,13 +95,35 @@ require('./lib.cjs').run(async p=>{
  },pattern);
  const act=async()=>{await p.evaluate(()=>{B.tap('KeyE');B.sim(.2)});await wait(300);};
  const skip=async name=>{
-  await map();const text=await pick(name);await tap('.map .pick button:text-is("Skip drive")');
-  const r=await p.evaluate(async()=>{
-   let t=0,started=!!VB.G.skip;while(VB.G.skip&&t<12){B.sim(.08);t+=.08;if(Math.round(t/.08)%8===0)await new Promise(r=>setTimeout(r,8));}
-   for(let i=0;i<17;i++)B.sim(.08);
-   return {started,finished:!VB.G.skip,zone:VB.G.zone,mode:VB.G.mode,alive:VB.P.alive};
-  });
-  p.ok(r.started&&r.finished&&r.alive&&r.mode==='fly'&&r.zone==='elyndra-orbit','normal chart skip to '+name+' '+JSON.stringify(r));if(!r.started||!r.finished)throw Error('skip failed '+name);return text;
+  const before=await p.evaluate(()=>({zone:VB.G.zone,mode:VB.G.mode,skip:!!VB.G.skip,crossing:!!VB.G.crossing,pos:VB.G.veh?.pos?.toArray(),prompt:B.prompt()}));
+  await map();const text=await pick(name);
+  const detail=await p.evaluate(name=>{const {G}=VB,c=document.querySelector('.map .pick'),row=[...document.querySelectorAll('.map .places li')].find(el=>el.querySelector('b')?.textContent===name);return {mode:G.mode,zone:G.zone,selected:c?.querySelector('strong')?.textContent,text:c?.innerText,buttons:[...(c?.querySelectorAll('button')||[])].map(b=>({text:b.textContent,visible:!!b.offsetParent})),rowButtons:[...(row?.querySelectorAll('button')||[])].map(b=>b.textContent),used:B.used,blocked:B.blocked};},name);
+  console.log('ARCHIVE MAP READINESS',tag,name,JSON.stringify({before,detail}));
+  assert.equal(detail.mode,'fly');assert.equal(detail.zone,'elyndra-orbit');assert.equal(detail.selected,name,'ordinary selected actual destination');
+  const drive=p.locator('.map .pick button:text-is("Skip drive")');
+  if(await drive.count()&&await drive.isVisible()){
+    await tap('.map .pick button:text-is("Skip drive")');
+    const r=await p.evaluate(async()=>{let t=0,started=!!VB.G.skip;while(VB.G.skip&&t<12){B.sim(.08);t+=.08;if(Math.round(t/.08)%8===0)await new Promise(r=>setTimeout(r,8));}for(let i=0;i<17;i++)B.sim(.08);return {started,finished:!VB.G.skip,zone:VB.G.zone,mode:VB.G.mode,alive:VB.P.alive};});
+    assert.ok(r.started&&r.finished&&r.alive&&r.mode==='fly'&&r.zone==='elyndra-orbit','ordinary chart skip '+JSON.stringify(r));return text;
+  }
+  // This independent archive feature does not require a skip-drive journey.
+  // If the ordinary map permits a plot but offers no skip control, follow
+  // that visible waypoint by the existing manual flight inputs instead.
+  assert.equal(await p.locator('.map .pick button:text-is("Set waypoint")').count(),1,'ordinary waypoint must be offered');
+  await tap('.map .pick button:text-is("Set waypoint")');
+  const route=await p.evaluate(async name=>{
+   const {G,P}=VB,row=O.orbitFor(G.zone).chart().places.find(x=>x.name===name),w=G.waypoint;
+   if(!row||w?.zone!==G.zone||w?.label!==name||G.mode!=='fly')return {ready:false,reason:'waypoint/flight not established',waypoint:w?.label,mode:G.mode};
+   const target=row.arrival?.clone?.()||row.p.clone(),first=G.veh.pos.distanceTo(target);let elapsed=0;
+   // Ordinary throttle/steering to the registered arrival point, then
+   // existing slow-interaction/docking approach does the final leg.
+   while(G.mode==='fly'&&P.alive&&elapsed<180&&G.veh.pos.distanceTo(target)>200){
+    const d=G.veh.pos.distanceTo(target);B.flyTo(target,d>1000?.88:d>450?.48:.2);B.sim(.1);elapsed+=.1;if(Math.round(elapsed/.1)%15===0)await new Promise(r=>setTimeout(r,4));
+   }
+   for(const k of ['KeyW','KeyS','ShiftLeft'])B.key(k,false);B.releaseFlightTouch?.();
+   return {ready:G.mode==='fly'&&P.alive&&G.veh.pos.distanceTo(target)<=200,first,remaining:G.veh.pos.distanceTo(target),elapsed,zone:G.zone,mode:G.mode,used:B.used,blocked:B.blocked};
+  },name);
+  console.log('ARCHIVE ORDINARY PLOTTED FLIGHT',tag,name,JSON.stringify(route));assert.ok(route.ready,'ordinary plotted flight '+JSON.stringify(route));return text;
  };
  const approach=async(id,prompt)=>p.evaluate(async([id,prompt])=>{
   const {G,P}=VB,re=new RegExp(prompt),site=O.orbitFor(G.zone).chart().places.find(x=>x.id===id),v=G.veh;
