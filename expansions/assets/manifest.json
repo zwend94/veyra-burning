@@ -72,12 +72,17 @@
    "file": "manifest-convoy.json",
    "bytes": 47161,
    "sha256": "5ad3dd4d4b01f6a356492f78f0805977b8269ca987d97f84db5d6165d9bff918"
+  },
+  {
+   "file": "manifest-roost.json",
+   "bytes": 134986,
+   "sha256": "c9207135db1150d8ef78c2f971b6432859cf8df878d4af5fa62a94d4905a5075"
   }
  ],
  "index": {
   "file": "catalogue-index.json",
-  "bytes": 7541,
-  "sha256": "287aa0103aa25f6e88c0cffde1821dff41697f7331319a5089081f0d63bca7a1"
+  "bytes": 8672,
+  "sha256": "977734ae7d2f7bc1de106480a668e90e6a7c6ecc94c9e1cf58dc1c0b5b56e464"
  },
  "assets": []
 }

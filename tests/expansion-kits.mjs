@@ -11,7 +11,7 @@ import { createExpansionWorldPackages } from '../js/galactic-world-packages.js';
 import { isCatalogId } from '../js/asset-catalog.js';
 import { CONTRACTS } from '../expansions/contracts.js';
 import { createExpansionLibrary } from '../expansions/library.js';
-import { assetsOf, layout, modelsOf, placeKit, worldBoxes } from '../expansions/place.js';
+import { assetsOf, layout, modelsOf, placeKit, worldBoxes, residents } from '../expansions/place.js';
 import { CAMPAIGNS, KITS, REUSE, WORLDS } from '../expansions/roadmap.js';
 import { FAMILIES, RECIPES } from '../tools/expansion/index.mjs';
 import { peakBytes } from '../tools/expansion/budget.mjs';
@@ -135,6 +135,14 @@ for (const file of readdirSync(at('expansions/environments/')).sort()) {
     assert.ok(!o.every(v => v > .13), `${environment.id}: ${placed[i].id} at ${placed[i].at} runs into ${placed[j].id} at ${placed[j].at}`);
   }
   const reached = walk(environment, environment.id);
+
+  // Everyone has a floor under them and nothing through them.
+  const solid = placed.flatMap(p => p.boxes), people = residents(environment.rows);
+  for (const { at: from, job, x, y, z } of people) {
+    const here = solid.filter(b => b.x0 - .22 < x && b.x1 + .22 > x && b.z0 - .22 < z && b.z1 + .22 > z);
+    assert.ok(Math.abs(y) < .02 || here.some(b => Math.abs(b.y1 - y) < .02), `${environment.id}: the ${job} in ${from} stands on a floor`);
+    assert.ok(!here.some(b => b.y0 < y + 1.75 && b.y1 > y + .05), `${environment.id}: the ${job} in ${from} at ${[x, y, z]} stands clear`);
+  }
 
   // Through the real expansion registry: refused while dormant, whole when released.
   const range = { min: '1.0.0', before: '2.0.0' }, pack = 'fixture-' + environment.id, world = pack + '-world', assets = assetsOf(environment.rows);

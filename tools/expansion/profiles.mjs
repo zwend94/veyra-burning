@@ -32,4 +32,6 @@ export const LOOKS = Object.freeze({
   lull: look({ hull: 0xd9cdb6, hullB: 0xb19f8a, trim: 0xb96e58, accent: 0xc98a6a, second: 0x4c6874, dark: 0x2f343a, deck: 0x8d8375, wood: 0x8a6f5a, cloth: 0xe6dcc8, warm: 0xffc890, leaf: 0x6f8a86, leafB: 0x8aa39c }),
   // Orbital docks: pale panel, graphite, harbour teal, amber where people wait.
   berth: look({ hull: 0xcfd2d0, hullB: 0x7f878c, trim: 0x4c555c, accent: 0xd2803a, second: 0x2f6a72, dark: 0x252a30, deck: 0x5d656b, wood: 0x6f5a48, cloth: 0x8c9aa0 }),
+  // Lived-in towers: worn plaster, warm boards, brass; somebody has painted one wall.
+  roost: look({ hull: 0xc4baa6, hullB: 0x8d8678, trim: 0x8a6d42, accent: 0xb4583a, second: 0x3f6f73, dark: 0x2c2a2b, deck: 0x8a8272, wood: 0x7d5a3c, cloth: 0xd9c9a2, leaf: 0x567a3e, leafB: 0x76964e }),
 });
