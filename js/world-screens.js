@@ -7,10 +7,14 @@ import { addDisplay, updateLiveDisplays, clearLiveDisplays } from './live-displa
 import { hangarPage, marketPage, jobsPage, noticesPage, shopPage, trafficPage, orbitPorts, waysPage } from './display-pages.js';
 import { merchants } from './merchants.js';
 import { signMesh } from './urban.js';
+import { haldenBulletin } from './halden-public-bulletin.js';
 
 let model = null, ship = () => null, open = null;
 const jobs = pl => jobsPage(model?.(), pl), shops = pl => merchants().filter(m => m.place === pl.id && (m.zone ?? 'city') === pl.zone && !m.hidden).slice(0, 2).map(m => shopPage(m.id));
 const publicPages = pl => [jobs(pl), marketPage(pl), noticesPage(pl), waysPage(pl), ...shops(pl)];
+// Only the existing Halden public stand (both faces) adds this local bulletin.
+// Fixed district screens and every other planet retain their exact pages.
+const boardPages = pl => pl.zone === 'city' && pl.id === 'halden' ? [...publicPages(pl), haldenBulletin(G.flags, G.joined)] : publicPages(pl);
 
 // The pad terminal's own glass: hangar.js builds the stand and says where the glass is.
 export const padScreen = (pl, pos, yaw) => addDisplay({ id: 'pad:' + pl.zone + ':' + pl.id, zone: pl.zone, pos, yaw, w: .76, h: .40, pages: () => { const v = ship(); return [hangarPage(v?.zone === pl.zone && v.pos && pl.pads?.some(p => Math.hypot(p.x - v.pos.x, p.y - v.pos.y, p.z - v.pos.z) < 20) ? v : null)]; } });
@@ -66,7 +70,7 @@ function drop() { if (!up) return; for (const d of up.glass) d.remove(); up.hand
 function raise(pl, at) {
   const group = stand(), face = s => V3(at.x + Math.sin(at.yaw) * .1 * s, at.y + 1.72, at.z + Math.cos(at.yaw) * .1 * s); group.position.set(at.x, at.y, at.z); group.rotation.y = at.yaw; group.name = 'public board'; zoneRoot(pl.zone).add(group);
   const dropStandby = pl.id === 'halden' ? haldenBoardStandby(group) : null;
-  const glass = [1, -1].map(s => addDisplay({ id: `board:${pl.zone}:${pl.id}:${s}`, zone: pl.zone, pos: face(s), yaw: at.yaw + (s < 0 ? Math.PI : 0), w: W, h: H, pages: () => { const p = publicPages(pl); return s > 0 ? p : [...p.slice(1), p[0]]; } }));
+  const glass = [1, -1].map(s => addDisplay({ id: `board:${pl.zone}:${pl.id}:${s}`, zone: pl.zone, pos: face(s), yaw: at.yaw + (s < 0 ? Math.PI : 0), w: W, h: H, pages: () => { const p = boardPages(pl); return s > 0 ? p : [...p.slice(1), p[0]]; } }));
   const c = Math.abs(Math.cos(at.yaw)), q = Math.abs(Math.sin(at.yaw)), hx = 1.5 * c + .2 * q, hz = 1.5 * q + .2 * c, box = { x0: at.x - hx, x1: at.x + hx, y0: at.y, y1: at.y + 2.6, z0: at.z - hz, z1: at.z + hz, noland: true };
   const clear = addProvider(pl.zone, (x, z, r, out) => { if (Math.abs(x - at.x) < r + 2 && Math.abs(z - at.z) < r + 2) out.push(box); });
   const handle = G.api.interact({ zone: pl.zone, pos: V3(at.x, at.y + 1, at.z), r: 2.9, footOnly: true, kind: 'board', label: 'Read the public board', f: () => open?.() });
