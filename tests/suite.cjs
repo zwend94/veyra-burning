@@ -72,7 +72,8 @@ LIST.push(...['desktop','phone'].map(n=>['material-production-'+n,'material-prod
 LIST.push(['node-crowd-outfits','crowd-outfits.mjs'],['crowd-figures-desktop','crowd-figures.cjs','desktop'],['crowd-figures-phone','crowd-figures.cjs','phone'],['crowd-worlds-desktop','crowd-worlds.cjs','desktop'],['crowd-worlds-phone','crowd-worlds.cjs','phone']);
 LIST.push(['node-asset-shard','asset-shard.mjs'],['node-character-lifetime','character-lifetime.mjs']);
 LIST.push(['node-animation','animation.mjs'],['animation-live-desktop','animation-live.cjs','desktop'],['animation-live-phone','animation-live.cjs','phone'],['animation-player-desktop','animation-player.cjs','desktop'],['animation-player-phone','animation-player.cjs','phone'],['animation-combat-desktop','animation-player.cjs','desktop','combat'],['animation-combat-phone','animation-player.cjs','phone','combat'],['animation-ride-desktop','animation-ride.cjs','desktop'],['animation-ride-phone','animation-ride.cjs','phone']);
-LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik','sable','varro','mara'].map(who => ['character-'+who,'character-models.cjs',who]));
+LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik','sable','varro','mara','marsh'].map(who => ['character-'+who,'character-models.cjs',who]));
+LIST.push(['marsh-character-desktop','marsh-character.cjs','desktop','300'],['marsh-character-phone','marsh-character.cjs','phone','300']);
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
@@ -170,6 +171,7 @@ LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','z
 LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
+LIST.push(['node-content-contracts','content-contracts.mjs']);
 LIST.push(['node-wayfarer-exercises','tutorial-exercises.mjs'],...['desktop','phone'].map(profile=>['wayfarer-services-save-'+profile,'wayfarer-services-save.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-capital-exercises-'+profile,'wayfarer-capital-exercises.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-travel-exercises-'+profile,'wayfarer-travel-exercises.cjs',profile,'240']));
@@ -250,6 +252,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-content-contracts')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-saga') && !files.includes('docs/data')) files.push('docs/data'); // the conversion register
     if (selected.some(([name]) => name === 'node-capital-roadmap') && !files.includes('docs/data')) files.push('docs/data/galactic-campaign-catalogue.json');
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');

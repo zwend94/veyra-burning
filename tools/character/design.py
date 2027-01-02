@@ -68,4 +68,21 @@ def mara(human, head, pal, D):
     out += P.forearm_slate('L', pal, D) + P.belt(S, pal, D) + P.pouches(S, pal, D, ((1.05, .955), (-1.15, .955), (-1.75, .950))) + P.trousers(human, pal, D)
     out += head.hair_long(pal, D, S, end=1.515) + head.headset(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
     return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': .95 if D['brow'] else 1.4})]
-DESIGNS = {'varro': varro, 'mara': mara, 'sable': sable, 'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}
+def marsh(human, head, pal, D):
+    """Canopy grower: olive long coat, tan work shirt, broad brown hat, gray beard."""
+    from worlds import hat
+    from types import SimpleNamespace
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y))
+    coat, S = P.tailcoat(pal, D, 1.02, .21, hem=.59, lap=False, trim='cloth')
+    out = [*coat] + P.open_front(S, pal, D) + P.stand_collar(neck, pal, D, .65, 1.480, 1.524) + P.chest_pockets(S, pal, D)
+    for s in 'LR':
+        out += P.sleeve(s, pal, D, 1.00, trim='cloth', under=pal['front']) + P.boots(s, pal, D)
+    out += P.belt(S, pal, D) + P.pouches(S, pal, D, ((1.45, .955), (-1.35, .955))) + P.trousers(human, pal, D)
+    if D['tier']: out += P.buttons(S, pal, D, 3, .36, -.34, 1.08, 1.30)
+    # Reuse the existing curved brim construction, which clears the hair at every tier.
+    a = SimpleNamespace(PAL=pal, dirs=lambda a,e: np.stack([np.sin(a)*np.cos(e), np.sin(e), np.cos(a)*np.cos(e)], -1))
+    out += head.hair_crop(pal, D, crown=(.18, .55, -.76), body=.008, reach=.24) + hat(a, head, D, .038, lambda f: .083 + .013*np.cos(f), lambda f: .018 + .009*np.cos(f)) + head.eyes(pal, D) + [head.mouth_bag()]
+    face = head.beard(pal, D) + [head.brows(pal, {**D, 'brow': D['brow'] or 10, 'brow_size': 1.1 if D['brow'] else 1.6})]
+    return [p for p in out if p], face
+
+DESIGNS = {'marsh': marsh, 'varro': varro, 'mara': mara, 'sable': sable, 'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}

@@ -13,6 +13,8 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+assert.ok(plan(['js/people.js']).browser.includes('marsh-character-'),'named cast changes retain Marsh actual acceptance');
+assert.ok(plan(['tests/marsh-character.cjs']).browser.includes('marsh-character-'),'Marsh test remains selected');
 for (const path of ['tools/forge/parts.mjs','tools/build-forge-assets.mjs','tools/registry/forge.mjs']) {
   const p = plan([path]); assert.notEqual(p.risk, 'broad', path); assert.ok(p.deterministic.includes('node-asset-forge') && p.browser.includes('asset-quality-visual-'), path);
 }
@@ -381,14 +383,19 @@ assert.ok(registrationOnly(portalDiff));
 assert.ok(!registrationOnly(portalDiff+'\n+// unrelated edit'));
 const haldenServiceRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-halden-services'"));
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+haldenServiceRow));
+for(const path of ['js/halden-public-bulletin.js','js/world-screens.js','js/liberation.js','js/territory.js','tests/halden-public-bulletin.mjs','tests/live-displays-browser.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-halden-public-bulletin')&&p.browser.includes('halden-public-bulletin-'),path+' retains civic board coverage');}
+assert.ok(plan(['js/main.js']).browser.includes('halden-public-bulletin-'),'shared main retains civic board smoke');
+const civicBulletinRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-halden-public-bulletin'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+civicBulletinRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+civicBulletinRow+'\n+// unrelated edit'));
 const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-portal-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:registrationOnly(portalDiff)});
 assert.equal(portalPlan.risk,'targeted');
 for(const test of ['node-shop-portal','node-halden-services','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
 for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
 assert.equal(plan(['js/interiors.js']).risk,'broad');
 
-for(const path of ['js/halden-public-bulletin.js','js/world-screens.js','js/liberation.js','js/territory.js','tests/halden-public-bulletin.mjs','tests/live-displays-browser.cjs']){const p=plan([path]);assert.ok(p.deterministic.includes('node-halden-public-bulletin')&&p.browser.includes('halden-public-bulletin-'),path+' retains civic board coverage');}
-assert.ok(plan(['js/main.js']).browser.includes('halden-public-bulletin-'),'shared main retains civic board smoke');
-const civicBulletinRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-halden-public-bulletin'"));
-assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+civicBulletinRow));
-assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+civicBulletinRow+'\n+// unrelated edit'));
+// Dormant content inventory uses the exact registration and existing native isolation.
+for(const path of ['js/content-contracts.js','js/content-character.js','content/index.json','tools/content/inventory.mjs','tests/content-contracts.mjs']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-content-contracts')&&p.deterministic.includes('node-galactic-expansions'),path);assert.equal(p.browser.length,0,path);}
+const dormantRegistration=source.split('\n').filter(l=>l.startsWith("LIST.push(['node-content-contracts'")||l.includes("selected.some(([name]) => name === 'node-content-contracts')"));
+assert.equal(dormantRegistration.length,2);assert.ok(registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n'+dormantRegistration.map(l=>'+'+l).join('\n')+'\n+// unrelated edit'));

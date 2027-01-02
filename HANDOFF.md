@@ -51,9 +51,17 @@ Owner approved proceeding to merge after applicable final verification 2027-01-0
 
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Dormant modular content contracts (#706/#711)
+
+The original owner-frozen two-PR stack is consolidated in one candidate, preserving 275 bound records across eight modules, character definitions, deterministic inventory and local-only owner panel. Path hardening rejects invalid absolute/traversal/control/bad-segment paths. No game boot import, live world activation, save change or owner-panel deployment; current World Access remains sole player mode authority, default Open World. Exact current required inventory/drift/isolation gate pending; unlisted content remains explicitly incomplete. [Contracts](docs/MODULAR_CONTENT_ARCHITECTURE.md).
+
 ## Halden Terrace visual work, 2027-01-01
 
 Canonical PR #693 consolidates source from #686/#698, preserving all historical branches/evidence. Distinct nonoverlapping deck families, native organic tree batch with refined canopy, furniture/stalls, Orrery-Beacon, sparse lit-window variation, CC0 fitting cache, truthful signs and Ultra-only camera-near registered asset leases. Exact native layout and collision fingerprint retained; all source tests and figure interning controls measured. Current gate and storefront Low captures accepted independently; park canopy needed the final bounded tree-only correction, pending targeted render. #688 commerce and #697 navigation reconciled; #692 performance/ambient scope remains separate. See [QA](QA_REPORT.md#halden-terrace-visual-overhaul--2027-01-01). Earlier images in `docs/evidence/halden-visuals/` are historical, not exact final release evidence. No merge or deployment claimed.
+
+## Named Marsh cast family (#708)
+
+Original four-tier named Marsh in Canopy retained existing actor identity/dialogue/services and procedural fallback; anonymous LOOKS.marsh consumers do not gain named markers. Native exact city and 48-actor corpus, generic 13→1 batching and model lease lifecycles unchanged. Corrected `6d6de8a1` [actual staged desktop/touch and complete budgets](https://github.com/zwend94/veyra-burning/actions/runs/53228744027) pass; final visuals independently inspected. Current-head CI and physical-device verification separate; no wider cast or world claim.
 
 ## Named Halden rig batching, 2027-01-01 (PR #667)
 
