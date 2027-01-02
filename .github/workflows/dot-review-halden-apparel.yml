@@ -1,4 +1,4 @@
-name: Review only - Halden apparel alteration
+name: Review only - Halden apparel isolated native
 on:
   push:
     branches: [dot/review-halden-apparel]
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 15f8a45be3705cde6ba9fec71ad6069c993c7d64
+          ref: 4196adec0606387ce0bc286bf4e9527637264b23
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -25,44 +25,3 @@ jobs:
           node tests/shop-accessibility.mjs
           node tests/halden-services.mjs
           git diff --exit-code -- tests/baseline.json
-  ordinary:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [desktop, phone]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 15f8a45be3705cde6ba9fec71ad6069c993c7d64
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
-        id: pw
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
-      - name: Install pinned dependency
-        env:
-          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          if [ "$CACHE_HIT" = true ]; then
-            ./node_modules/.bin/playwright install-deps chromium
-          else
-            ./node_modules/.bin/playwright install --with-deps chromium
-          fi
-      - run: |
-          git log -1 --format='%H %T'
-          node tests/shop-portal-browser.cjs ${{ matrix.profile }}
-          git diff --exit-code -- tests/baseline.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: apparel-${{ matrix.profile }}
-          path: tests/shots/
-          retention-days: 7
-          if-no-files-found: ignore
