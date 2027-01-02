@@ -10,7 +10,7 @@ pg.setAttribute('position', new THREE.BufferAttribute(P.p, 3)); pg.setAttribute(
 const pm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { h: { value: 800 } },
   vertexShader: 'attribute vec3 color; attribute float aS,aA; varying vec4 v; uniform float h; void main(){v=vec4(color,aA); vec4 q=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*q; gl_PointSize=min(420.,aS*h/max(.1,-q.z));}',
   fragmentShader: 'varying vec4 v; void main(){float d=length(gl_PointCoord-.5)*2.; if(d>1.)discard; float a=pow(1.-d,1.7); gl_FragColor=vec4(v.rgb*a*v.a,1.);}' });
-const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; fxRoot.add(pts); fxRoot.userData.h = pm.uniforms.h;
+const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.visible = false; fxRoot.add(pts); fxRoot.userData.h = pm.uniforms.h;
 const _c = new THREE.Color();
 export function particle(x, y, z, vx, vy, vz, col, size, life, o = 0, drag = 0) {
   const i = head = (head + 1) % N, k = i * 3; P.p[k] = x; P.p[k + 1] = y; P.p[k + 2] = z; P.v[k] = vx; P.v[k + 1] = vy; P.v[k + 2] = vz;
@@ -24,7 +24,7 @@ const SM = 520, M = { p: new Float32Array(SM * 3), v: new Float32Array(SM * 3), 
 let mh = 0; const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(M.p, 3)); mg.setAttribute('color', new THREE.BufferAttribute(M.c, 3)); mg.setAttribute('aS', new THREE.BufferAttribute(M.z, 1)); mg.setAttribute('aA', new THREE.BufferAttribute(M.a, 1));
 const mm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: pm.uniforms.h }, vertexShader: pm.vertexShader.replace('min(420.', 'min(300.'),
   fragmentShader: 'varying vec4 v; void main(){vec2 q=gl_PointCoord-.5; float d=length(q)*2.; if(d>1.)discard; float n=.75+.25*sin(q.x*17.+v.a*9.)*sin(q.y*15.-v.a*7.); gl_FragColor=vec4(v.rgb,v.a*n*(1.-d)*(1.-d*.4));}' });
-const smp = new THREE.Points(mg, mm); smp.frustumCulled = false; fxRoot.add(smp);
+const smp = new THREE.Points(mg, mm); smp.frustumCulled = false; smp.visible = false; fxRoot.add(smp);
 export function smoke(x, y, z, vx, vy, vz, col, size, life, op = .5) {
   const i = mh = (mh + 1) % SM, k = i * 3; M.p[k] = x; M.p[k + 1] = y; M.p[k + 2] = z; M.v[k] = vx; M.v[k + 1] = vy; M.v[k + 2] = vz; _c.set(col); M.c[k] = _c.r; M.c[k + 1] = _c.g; M.c[k + 2] = _c.b; M.s[i] = size; M.l[i] = M.m[i] = life; M.o[i] = op;
 }
@@ -77,6 +77,11 @@ export function updateFx(dt) {
   for (let i = later.length - 1; i >= 0; i--) { const e = later[i]; if ((e.t -= dt) > 0) continue; later.splice(i, 1); flash(e.p, 9 * e.s, 0xffb060, .3); flash(e.p, 15 * e.s, 0xff5a1e, .4); sparks(e.p, 16, 0xffa050, 30 * e.s, 1.6 * e.s, 1); smoke(e.p.x, e.p.y, e.p.z, 0, 4, 0, 0x2c2624, 8 * e.s, 2.4, .6); }
   const cp = G.cam?.position; if (cp && G.zone === 'city') for (const v of vents) if (Math.abs(v[0] - cp.x) < 90 && Math.abs(v[2] - cp.z) < 90 && Math.random() < dt * 5) smoke(v[0] + rand(-.4, .4), v[1], v[2] + rand(-.4, .4), rand(-.2, .4), rand(1, 1.9), rand(-.2, .2), 0x9a9490, 2.6, rand(2, 3.6), .2);
   for (let i = 0; i < SM; i++) { if (M.l[i] <= 0) { M.a[i] = M.z[i] = 0; continue; } const k = i * 3, dr = Math.exp(-1.1 * dt); M.l[i] -= dt; const u = Math.max(0, M.l[i] / M.m[i]); M.v[k] *= dr; M.v[k + 2] *= dr; M.p[k] += M.v[k] * dt; M.p[k + 1] += M.v[k + 1] * dt; M.p[k + 2] += M.v[k + 2] * dt; M.a[i] = M.o[i] * u * Math.min(1, (1 - u) * 6 + .15); M.z[i] = M.s[i] * (1.7 - u); }
+  // A zero-alpha particle submits no pixels in either existing shader (and
+  // neither pool writes depth). Keep every nonzero alpha, even subpixel
+  // particles; only retire the whole fully transparent draw.
+  pts.visible = P.a.some(a => a !== 0);
+  smp.visible = M.a.some(a => a !== 0);
   for (const a of ['position', 'color', 'aS', 'aA']) mg.attributes[a].needsUpdate = true;
   let dn = 0; for (const d of deb) { if (d.l <= 0) continue; d.l -= dt; if (G.zone === 'city') d.v.y -= 18 * dt; d.p.addScaledVector(d.v, dt); d.a += d.w * dt; if (Math.random() < dt * 16) particle(d.p.x, d.p.y, d.p.z, 0, 0, 0, 0xff7a2a, d.s * 1.6, .5); _m.compose(d.p, _dq.setFromAxisAngle(d.ax, d.a), _s.setScalar(d.s * Math.min(1, d.l * 3))); dm.setMatrixAt(dn++, _m); } dm.count = dn; dm.instanceMatrix.needsUpdate = true;
   for (const a of ['position', 'color', 'aS', 'aA']) pg.attributes[a].needsUpdate = true;

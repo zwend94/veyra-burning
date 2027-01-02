@@ -406,8 +406,11 @@ function instancedSet(meshes) {
   for (const o of meshes) {
     o.updateWorldMatrix(true, false);
     const inst = new THREE.InstancedMesh(o.geometry, o.material, road.length);
-    inst.userData.base = o.matrixWorld.clone(); inst.frustumCulled = false; group.add(inst);
+    inst.userData.base = o.matrixWorld.clone(); group.add(inst);
   }
+  // The lease may settle outside the active road range. Only the next road
+  // tick publishes valid actor matrices and refreshed conservative bounds.
+  group.visible = false;
   root.add(group); return group;
 }
 function loadCar(quality) {
@@ -426,7 +429,13 @@ function dropCar() {
   if (carModel) { carModel.removeFromParent(); carModel.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); carModel = null; }
   carLease?.release(); carLease = null; carPending = false; carEpoch++;
 }
-function parkTraffic() { for (const c of road) c.on = false; }
+function parkTraffic() {
+  for (const c of road) c.on = false;
+  // Retire stale submissions together with the logical actors. Their existing
+  // leases, poses and held identities are unchanged for the next active tick.
+  if (carBody) carBody.visible = false;
+  if (carModel) carModel.visible = false;
+}
 const carM = new THREE.Matrix4(), partM = new THREE.Matrix4(), carQ = new THREE.Quaternion(), carAt = V3(), carScale = V3(), ONE = V3(1, 1, 1), HIDE = V3();
 function tickTraffic(dt, quality) {
   carBody ||= carPlaceholder();
@@ -452,8 +461,12 @@ function tickTraffic(dt, quality) {
   road.forEach((c, i) => {
     carQ.setFromAxisAngle(UP, Math.atan2(-c.pose.dx, -c.pose.dz));
     carM.compose(carAt.set(c.pose.x, P.DECK, c.pose.z), carQ, c.on ? ONE : HIDE);
-    for (const inst of shown.children) { inst.setMatrixAt(i, partM.multiplyMatrices(carM, inst.userData.base)); inst.instanceMatrix.needsUpdate = true; }
+    for (const inst of shown.children) inst.setMatrixAt(i, partM.multiplyMatrices(carM, inst.userData.base));
   });
+  // Bounds are derived from every submitted matrix, including promoted/held
+  // actors' zero-scale slots. The normal renderer frustum can now reject whole
+  // off-camera parts without changing their geometry, pose or simulation.
+  for (const inst of shown.children) { inst.instanceMatrix.needsUpdate = true; inst.computeBoundingSphere(); }
 }
 // Transport promotion (transport-city.js): lend one lane car to the player's drivable copy, then take it back.
 export function nearestRoadCar(x, z, r) {
@@ -467,7 +480,7 @@ export const trafficState = () => road.filter(c => c.on).map(c => ({ x: c.pose.x
 let cars = null;
 function airCars() {
   const geos = trafficGeos().slice(0, 2), out = geos.map(g => [new THREE.InstancedMesh(g.lit, mats.lit, 6), new THREE.InstancedMesh(g.glow, mats.glow, 6)]);
-  for (const [lit, glowing] of out) { lit.frustumCulled = glowing.frustumCulled = false; for (let i = 0; i < 6; i++) lit.setColorAt(i, new THREE.Color([0x2e3140, 0x8a889c, 0x45217a, 0x3a3d4c, 0xc4304a, 0xdfe2ff][i])); root.add(lit, glowing); }
+  for (const [lit, glowing] of out) { for (let i = 0; i < 6; i++) lit.setColorAt(i, new THREE.Color([0x2e3140, 0x8a889c, 0x45217a, 0x3a3d4c, 0xc4304a, 0xdfe2ff][i])); root.add(lit, glowing); }
   return out;
 }
 const B = P.BLOCK, lap = [[B.x0 - 30, B.z0 - 30], [B.x1 + 30, B.z0 - 30], [B.x1 + 30, B.z1 + 30], [B.x0 - 30, B.z1 + 30]];
@@ -484,6 +497,7 @@ function tickCars() {
       lit.setMatrixAt(i, m4); glowing.setMatrixAt(i, m4);
     }
     lit.instanceMatrix.needsUpdate = glowing.instanceMatrix.needsUpdate = true;
+    lit.computeBoundingSphere(); glowing.computeBoundingSphere();
   });
 }
 

@@ -41,7 +41,7 @@ export function initLoose() {
   });
   for (const geo of shapes()) {
     const mesh = new THREE.InstancedMesh(geo, mats.lit, Math.max(1, items.filter(it => it.shape === meshes.length).length));
-    mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.count = 0; mesh.visible = false; roots.city.add(mesh); meshes.push(mesh);
+    mesh.receiveShadow = true; mesh.count = 0; mesh.visible = false; roots.city.add(mesh); meshes.push(mesh);
   }
 }
 
@@ -145,7 +145,13 @@ export function updateLoose(dt) {
     else if (it.state === 'gone') { it.t = Math.max(0, it.t - dt); if (!it.t && city && P.pos.distanceTo(it.home) > AWAY) goHome(it); }
     if (it.state !== 'gone' && city && P.pos.distanceToSquared(it.pos) < SHOW * SHOW) meshes[it.shape].setMatrixAt(n[it.shape]++, m.compose(it.pos, it.q.setFromEuler(it.rot), one));
   }
-  meshes.forEach((mesh, i) => { mesh.count = n[i]; mesh.visible = n[i] > 0; if (n[i]) mesh.instanceMatrix.needsUpdate = true; });
+  // Packed slots are the actual nearby props. Refresh their conservative
+  // bounds after all current transforms so normal frustum checks can skip
+  // off-camera meshes without touching collision, state or visible detail.
+  meshes.forEach((mesh, i) => {
+    mesh.count = n[i]; mesh.visible = n[i] > 0;
+    if (n[i]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); }
+  });
 }
 
 // Read-only view for tests

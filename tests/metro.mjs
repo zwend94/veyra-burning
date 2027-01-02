@@ -399,7 +399,27 @@ assert.ok(moved>3000,'traffic keeps moving: '+moved);
   assert.ok(after.v===0&&Math.hypot(after.x-sx,after.z-sz)>2.5,'a car stops short of someone in its lane');
   const body=walker(after.x+after.dz*3.5,P.DECK,after.z-after.dx*3.5);walkTo(body,after.x-after.dz*3.5,after.z+after.dx*3.5,4);
   assert.ok(Math.hypot(body.p.x-after.x,body.p.z-after.z)>.9,'and cannot be walked through');}
+// Moving instanced road/air actors must have conservative current bounds:
+const metroRoot=W.roots.city.getObjectByName('dominion-quarter'),airGeometry=(await imp('ships.js')).trafficGeos().slice(0,2).flatMap(g=>[g.lit,g.glow]);
+const roadGroups=()=>metroRoot.children.filter(g=>g.children.some(o=>o.isInstancedMesh&&o.userData.base));
+const trafficParts=()=>[...roadGroups().filter(g=>g.visible).flatMap(g=>g.children),...metroRoot.children.filter(o=>o.isInstancedMesh&&airGeometry.includes(o.geometry)&&o.visible)];
+const verifyTrafficBounds=()=>{
+  const parts=trafficParts();assert.ok(parts.length>=5,'active road and all air submissions are present');
+  for(const inst of parts){
+    assert.ok(inst.frustumCulled&&inst.boundingSphere,'moving parts use explicit conservative frustum bounds');
+    inst.geometry.computeBoundingSphere();const m=new THREE.Matrix4();
+    for(let i=0;i<inst.count;i++){
+      inst.getMatrixAt(i,m);const part=inst.geometry.boundingSphere.clone().applyMatrix4(m);
+      assert.ok(inst.boundingSphere.center.distanceTo(part.center)+part.radius<=inst.boundingSphere.radius+.01,'every submitted actor part lies within the current bound');
+    }
+  }
+};
+verifyTrafficBounds();
 M.updateMetro(centre,.05,0);assert.equal(M.trafficState().length,3,'fewer cars on low quality');
+verifyTrafficBounds();
+M.updateMetro(V3(20000,30,20000),.05,0);assert.equal(M.trafficState().length,0,'out-of-range logical road actors retire');
+assert.ok(roadGroups().every(g=>!g.visible),'out-of-range road batches cannot submit stale poses');
+M.updateMetro(centre,.05,2);assert.equal(M.trafficState().length,9,'all original high-tier road actors return');verifyTrafficBounds();
 M.releaseMetro();G.player.body.p.set(-1440,P.DECK,-1440);assert.equal(M.trafficState().length,0);
 report.traffic={metres:Math.round(moved)};
 
