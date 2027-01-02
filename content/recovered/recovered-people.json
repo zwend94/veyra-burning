@@ -1612,5 +1612,37 @@
     "contact"
    ]
   }
+ ],
+ "pending": [
+  {
+   "ref": "npc:chandra-berit",
+   "sourceId": "chandra-berit",
+   "name": "Berit Osk",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "npc:chandra-nela",
+   "sourceId": "chandra-nela",
+   "name": "Nela Quist",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "npc:chandra-hestia",
+   "sourceId": "chandra-hestia",
+   "name": "Hestia Moor",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "npc:chandra-mirabel",
+   "sourceId": "chandra-mirabel",
+   "name": "Mirabel Shaw",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "npc:chandra-teodor",
+   "sourceId": "chandra-teodor",
+   "name": "Teodor Finch",
+   "reason": "id built from a template at run time; no source file names it"
+  }
  ]
 }

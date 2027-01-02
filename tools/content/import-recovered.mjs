@@ -50,10 +50,22 @@ function bindGenerated(id, files) {
 }
 
 const report = { kept: {}, skipped: { duplicate: [], unbound: [] } };
+// An NPC whose name is already held under another ref may be the same person: keep both ids and link them
+const byName = new Map([...known.records.values()].filter(r => r.kind === 'npc').map(r => [r.name.toLowerCase(), r.ref]));
 function keep(mod, rec) {
   const ref = `${rec.kind}:${rec.id}`;
   if (taken.has(ref)) return report.skipped.duplicate.push(ref);
-  if (!rec.binding) return report.skipped.unbound.push(ref);
+  if (!rec.binding) {
+    report.skipped.unbound.push(ref);
+    // Explicit pending coverage: the id is built from a template at run time, so nothing in source names it yet
+    (mod.pending ??= []).push({ ref, sourceId: rec.sourceId, name: rec.name, reason: 'id built from a template at run time; no source file names it' });
+    return;
+  }
+  delete rec.sourceId;
+  if (rec.kind === 'npc') {
+    const same = byName.get(rec.name.toLowerCase());
+    if (same) rec.data = { ...rec.data, sameAs: same }; else byName.set(rec.name.toLowerCase(), ref);
+  }
   taken.add(ref); mod.records.push(rec); report.kept[rec.kind] = (report.kept[rec.kind] ?? 0) + 1;
 }
 const mod = (id, title) => ({ format: 1, id, version: '1.0.0', title, generated: `tools/content/import-recovered.mjs from ${inv.sourceBaseline?.slice(0, 7) ?? 'unknown'} inventory`, records: [] });
@@ -62,13 +74,13 @@ const mod = (id, title) => ({ format: 1, id, version: '1.0.0', title, generated:
 const people = mod('recovered-people', 'People from the distributed recovery inventory');
 for (const n of inv.missionNPCs ?? []) {
   const id = slug(n.id);
-  keep(people, { kind: 'npc', id, name: n.name, binding: bind(n.id, [...(n.source ?? []), n.module ?? '']),
+  keep(people, { kind: 'npc', id, sourceId: n.id, name: n.name, binding: bind(n.id, [...(n.source ?? []), n.module ?? '']),
     data: { identity: { name: n.name, ...(n.role ? { role: n.role } : {}), ...(districts.has(n.place) ? { home: `district:${n.place}` } : {}) } },
     tags: ['mission-npc'] });
 }
 for (const c of inv.relationContacts ?? []) {
   const id = slug(c.id), world = slug(c.world ?? '');
-  keep(people, { kind: 'npc', id, name: c.name, binding: bind(c.id, c.source ?? []),
+  keep(people, { kind: 'npc', id, sourceId: c.id, name: c.name, binding: bind(c.id, c.source ?? []),
     data: { identity: { name: c.name, ...(planets.has(world) ? { home: `planet:${world}` } : {}) } }, tags: ['contact'] });
 }
 
@@ -77,7 +89,7 @@ const jobs = mod('recovered-jobs', 'Job kinds from the distributed recovery inve
 for (const j of inv.jobKinds ?? []) {
   const files = [...(j.source ?? []), j.module ?? ''];
   const literal = bind(j.id, files), built = literal ? null : bindGenerated(j.id, files);
-  keep(jobs, { kind: 'mission', id: `job-${slug(j.id)}`, name: j.id, binding: literal ?? built, tags: ['job'],
+  keep(jobs, { kind: 'mission', id: `job-${slug(j.id)}`, sourceId: j.id, name: j.id, binding: literal ?? built, tags: ['job'],
     data: { kind: j.id, ...(built ? { generated: true } : {}), ...(boundTo.has(j.id) ? { sameAs: boundTo.get(j.id) } : {}), proposed: { disposition: j.disposition, destination: j.destination } } });
 }
 
@@ -87,7 +99,7 @@ const keepers = new Map((inv.commerceKeeperAssignments?.rows ?? []).map(r => [r.
 for (const m of inv.nativeMerchants ?? []) {
   const row = keepers.get(m.id), place = slug(m.place ?? '');
   const files = [...(row?.source ? [row.source] : []), 'js/merchants.js'];
-  keep(shops, { kind: 'merchant', id: slug(m.id), name: m.name, binding: bind(m.id, files),
+  keep(shops, { kind: 'merchant', id: slug(m.id), sourceId: m.id, name: m.name, binding: bind(m.id, files),
     ...(districts.has(place) ? { parent: `district:${place}` } : {}),
     data: { ...(m.keeper ? { keeper: m.keeper } : {}), world: m.world, ...(m.zone ? { zone: m.zone } : {}), ...(m.place ? { place: m.place } : {}) } });
 }

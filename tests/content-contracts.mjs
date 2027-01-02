@@ -90,8 +90,20 @@ const camp = (id, extra = {}) => ({ kind: 'campaign', id, name: id, parent: 'era
     if (r.data?.generated) assert.ok(r.data.kind.startsWith(r.binding.key), `${r.ref} is built from its bound prefix`);
     if (r.data?.proposed) assert.equal(r.gate, undefined, `${r.ref}: a proposed placement gates nothing`);
   }
+  // Two ids may be one person under different names in the code; a shared name must be linked, not renamed away
   const names = new Map();
-  for (const r of all.values()) if (r.kind === 'npc') { const k = r.name.toLowerCase(); assert.ok(!names.has(k), `${r.ref} shares a name with ${names.get(k)}`); names.set(k, r.ref); }
+  for (const r of all.values()) if (r.kind === 'npc') {
+    const k = r.name.toLowerCase();
+    if (names.has(k)) assert.ok(r.data?.sameAs === names.get(k) || all.get(names.get(k)).data?.sameAs === r.ref, `${r.ref} shares a name with ${names.get(k)} without sameAs`);
+    else names.set(k, r.ref);
+  }
+  // Rows that could not be bound are recorded as explicit pending coverage, never as records
+  for (const f of index.modules.filter(m => m.startsWith('recovered/'))) {
+    for (const p of JSON.parse(read(`content/${f}`)).pending ?? []) {
+      assert.ok(parseRef(p.ref) && !all.has(p.ref), `${p.ref} is pending, not a record`);
+      assert.ok(p.sourceId && p.name && p.reason, `${p.ref} says what is pending and why`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- binding paths stay inside the repository folders

@@ -1442,5 +1442,79 @@
     "place": "marrowlight-exchange"
    }
   }
+ ],
+ "pending": [
+  {
+   "ref": "merchant:s-zenith-market-provisions",
+   "sourceId": "s_zenith_market_provisions",
+   "name": "Spindle Pantry",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:s-zenith-market-clinic",
+   "sourceId": "s_zenith_market_clinic",
+   "name": "Skyline Clinic",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:s-zenith-market-workshop",
+   "sourceId": "s_zenith_market_workshop",
+   "name": "Tether Fabrication",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:s-zenith-market-chandler",
+   "sourceId": "s_zenith_market_chandler",
+   "name": "Orbital Chandlery",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:s-zenith-market-vehicle",
+   "sourceId": "s_zenith_market_vehicle",
+   "name": "Horizon Motor Gallery",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:s-zenith-market-collectibles",
+   "sourceId": "s_zenith_market_collectibles",
+   "name": "Nocturne Collectibles",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:aureate-terrace-supply",
+   "sourceId": "aureate-terrace-supply",
+   "name": "Aureate Terrace Provisions",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:highwater-court-supply",
+   "sourceId": "highwater-court-supply",
+   "name": "Highwater Court Provisions",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:open-water-station-supply",
+   "sourceId": "open-water-station-supply",
+   "name": "Open Water Observatory Supply",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:chart-assembly-supply",
+   "sourceId": "chart-assembly-supply",
+   "name": "Chart Assembly Supply",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:silent-basin-stores",
+   "sourceId": "silent-basin-stores",
+   "name": "Silent Basin Stores",
+   "reason": "id built from a template at run time; no source file names it"
+  },
+  {
+   "ref": "merchant:drowned-archive-stores",
+   "sourceId": "drowned-archive-stores",
+   "name": "Drowned Archive Stores",
+   "reason": "id built from a template at run time; no source file names it"
+  }
  ]
 }
