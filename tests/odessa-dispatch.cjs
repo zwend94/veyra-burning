@@ -19,10 +19,13 @@ require('./lib.cjs').run(async p=>{
   });await p.sim(.5);assert.equal(result.solid,0,'console front is a clear playable position');};
   const prompt=()=>p.evaluate(()=>document.querySelector('.prompt:not([hidden])')?.innerText||'');
   const open=async()=>{await go();p.ok((await prompt()).includes('Read workshop dispatch'),'actual visible workshop console prompt');await act();
-    await p.getByText('Workshop dispatch',{exact:true}).waitFor({state:'visible'});};
+    await p.getByText('Workshop dispatch',{exact:true}).waitFor({state:'visible'});
+    // ui.open deliberately ignores pointer events for its first 180ms.
+    // A visible heading alone is not a ready-to-use choice.
+    await p.waitForTimeout(240);};
   const route=()=>p.evaluate(()=>{const j=VB.missions.journal(),q=[...j.active,...j.available].find(x=>x.id==='story');return {zone:q.zone,pos:q.pos.toArray(),label:q.giverName||q.place};});
   const way=()=>p.evaluate(()=>{const w=VB.G.waypoint;return w&&{zone:w.zone,pos:w.pos.toArray(),label:w.label,precision:w.precision};});
-  const select=()=>tap('.talk .opt:has-text("Track Brannik")');
+  const select=async()=>{await tap('.talk .opt:has-text("Track Brannik")');await p.waitForFunction(()=>!VB.ui.isOpen(),null,{polling:50});};
   await p.evaluate(()=>VB.spawnAt('halden'));
   await stage(0);await go();p.ok(!(await prompt()).includes('Read workshop dispatch'),'no premature story0 dispatch');
   await stage(1);await open();
@@ -30,7 +33,9 @@ require('./lib.cjs').run(async p=>{
   const state=await snapshot(), target=await route();
   p.ok(target.label==='Brannik'&&target.zone==='city','authoritative current existing campaign identifies Brannik');
   await select();
-  p.ok(JSON.stringify(await way())===JSON.stringify({...target,precision:3}),'console sets the real existing journal destination in the shared waypoint');
+  const tracked=await way();console.log('dispatch target',JSON.stringify(target),'waypoint',JSON.stringify(tracked));
+  assert.deepEqual(tracked,{...target,precision:3},'console must set the exact real journal destination');
+  p.ok(true,'console sets the real existing journal destination in the shared waypoint');
   p.ok(await snapshot()===state,'read-only console does not grant credits, advance missions or write flags');
   await p.shot('odessa-dispatch-'+(touch?'touch':'desktop'));
   // A choice held open across a changed route must not overwrite the prior waypoint.
