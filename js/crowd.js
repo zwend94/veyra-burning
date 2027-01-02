@@ -234,13 +234,15 @@ export function updateCrowd(p, dt) {
 }
 // Current pose is needed once per actually rendered scene, not per catch-up
 // simulation tick. Keep the exact existing idle/dialogue animation state.
-let prepareStreetStallShadows = () => {};
+let prepareStreetStallShadows = () => {}, preparePostGuardShadows = () => {};
 // Registered by storefront initialization to avoid eagerly importing commerce
 // interiors back through the crowd's boot dependency graph.
 export function bindStreetStallShadows(prepare) { prepareStreetStallShadows = prepare; }
+export function bindPostGuardShadows(prepare) { preparePostGuardShadows = prepare; }
 export function prepareHaldenShadows() {
   prepareHallShopShadows();
   prepareStreetStallShadows();
+  preparePostGuardShadows();
   if(G.zone!=='city')return;
   for(const id in G.npcs) {
     const q=G.npcs[id];
