@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {matchesDestination,normalizeSearch} from '../js/destination-search.js';
+const d={name:'Orrery Collegium',group:'Academic institutions',what:'Public institution',blurb:'unread secret'};
+assert.equal(normalizeSearch('  ÉLYNDRA  Water  '),'elyndra water');
+for(const q of ['','orrery','COLLEGIUM','academic orrery','public institution'])assert.ok(matchesDestination(d,q),q);
+for(const q of ['unknown','secret','orrery water','__proto__'])assert.equal(matchesDestination(d,q),false,q);
+assert.equal(matchesDestination({name:'Council Table',group:'Civic'},'cívic table'),true);
+assert.equal(matchesDestination(null,'table'),false);
+assert.equal(normalizeSearch({invalid:true}),'');
+assert.ok(normalizeSearch('x'.repeat(120)).length<=96);
+console.log('ok destination search across existing names/groups, normalized tokens, no undisclosed details');

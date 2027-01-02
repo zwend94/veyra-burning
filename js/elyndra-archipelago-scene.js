@@ -1,0 +1,135 @@
+import {buildReefVillage} from './elyndra-reef-village-scene.js';
+export {ARCHIPELAGO_PROPS} from './elyndra-scene-data.js';
+import {VILLAGE_ROUTE,villageFootprint} from './elyndra-reef-village-data.js';
+// Bounded landscape dressing: terrain is the actual authored archipelago,
+// these native trails, shelters, woodlands and water-side platforms provide
+// physical access and a coherent regional visual language.
+import {THREE,Kit,rng,mats} from './core.js';
+import {groundHeight} from './elyndra-data.js';
+import {GEOGRAPHIC_TRAILS,GEOGRAPHIC_SITES,geographicTrail,LAGOON_PLATFORM,ARCH_CALDERA} from './elyndra-archipelago.js';
+const C={ivory:0xddd9bd,seaglass:0x4e9292,green:0x46795c,teal:0x68c2bb,wood:0x77614b,basalt:0x433944,ash:0x65545a,amber:0xf2994d,dark:0x242733,stone:0xa69c83};
+const flat={flat:true};
+const roofPos=q=>[q.x+5,q.z+4];
+function trailGeometry(renderedHeight){
+ const g=new THREE.BufferGeometry(),a=[],uv=[],colors=[],c=new THREE.Color();
+ const push=(p,u,v,col)=>{a.push(...p);uv.push(u,v);c.set(col);colors.push(c.r,c.g,c.b);};
+ for(const r of [...GEOGRAPHIC_TRAILS,VILLAGE_ROUTE]){const dark=r.id.startsWith('cinder'),forest=r.id.startsWith('verdant');let along=0;
+  for(let i=1;i<r.points.length;i++){
+   const [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len,n=Math.ceil(len/2.1);
+   const at=(t,s)=>{const x=ax+dx*t,z=az+dz*t,w=2.0+.65*Math.sin((x+z)*.08);const X=x+nx*w*s,Z=z+nz*w*s;return [X,renderedHeight(X,Z)+.045,Z];};
+   // Continuous weathered dirt; the finer terrain-matched ribbon, not
+   // discrete alternating square paving. Soft irregular shoulders.
+   const col=dark?0x68564c:forest?0x908a64:0xb2a584;
+   for(let j=0;j<n;j++){const p=at(j/n,-1),q=at(j/n,1),s=at((j+1)/n,-1),t=at((j+1)/n,1),u=along+j*len/n,v=along+(j+1)*len/n;
+    for(const [o,cross,dist] of [[p,0,u],[q,1,u],[s,0,v],[q,1,u],[t,1,v],[s,0,v]])push(o,cross,dist,col);}
+   along+=len;
+  }
+ }
+ g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
+}
+// Verdant Reach's upper woods. The scene's one natural set grows them (near trees leafed, distant ones a few faces).
+function woodland(boxes,woods){
+ const rr=rng(777);
+ for(const [cx,cz,n] of [[-935,-539,44],[-1005,-655,42],[-1100,-696,44],[-1130,-520,35],[-980,-455,35],[-1160,-730,22]]){
+  for(let i=0;i<n;i++){const a=i*2.39996,d=12+rr()*64,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,y=groundHeight(x,z);
+   if(y<15||geographicTrail(x,z).distance<13||GEOGRAPHIC_SITES.some(q=>Math.hypot(q.x-x,q.z-z)<19)||Math.abs(groundHeight(x+3,z)-y)>3.2||Math.abs(groundHeight(x,z+3)-y)>3.2)continue;
+   const h=5.5+rr()*9;rr();woods.add('tree',i%5?'tidecrown':'saltpalm',x,y-.15,z,h/(i%5?7.6:7),a,(i%4)/3);
+   boxes.push({x0:x-.43,x1:x+.43,y0:y,y1:y+h*.9,z0:z-.43,z1:z+.43});
+  }
+ }
+}
+export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight,woods){
+ const group=new THREE.Group(),siteMeshes=[],matsOwned=[];const village=buildReefVillage(mineral,boxes);group.add(village.group);
+ const trailMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});matsOwned.push(trailMat);
+ trailMat.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 trailUv;').replace('#include <uv_vertex>','#include <uv_vertex>\ntrailUv=uv;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 trailUv;').replace('#include <color_fragment>',`#include <color_fragment>
+   float edge=abs(trailUv.x-.5)*2.;
+   float wiggle=.08*sin(trailUv.y*1.1)+.045*sin(trailUv.y*4.8);
+   float mask=1.-smoothstep(.62,.96,edge+wiggle);
+   float grit=sin(trailUv.y*8.73+trailUv.x*54.)*sin(trailUv.y*17.13-trailUv.x*71.);
+   diffuseColor.rgb*=.92+.065*grit+.075*sin(trailUv.y*.84);
+   diffuseColor.a*=mask;`);
+ };trailMat.customProgramCacheKey=()=> 'elyndra-continuous-field-trail-v1';
+ const trail=new THREE.Mesh(trailGeometry(renderedHeight),trailMat);trail.name='Native graded coastal and volcanic walking trails';trail.receiveShadow=true;group.add(trail);
+ const box=(k,x,cy,z,w,h,d,c,solid=true)=>{k.box(x,cy,z,w,h,d,c,flat);if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:cy-h/2,y1:cy+h/2,z0:z-d/2,z1:z+d/2});};
+ for(const q of GEOGRAPHIC_SITES){
+  const k=new Kit(),{x,z,y}=q,[cx,cz]=roofPos(q),dark=q.kind==='volcanic',tone=dark?C.basalt:C.ivory,trim=dark?C.ash:C.seaglass;
+  // Native landing-free shelter integrated in a real level geographic
+  // pocket. Clear approach and viewing axis; nearest managed model above.
+  box(k,cx,y-.08,cz,9,.16,6,tone,false);
+  for(const ax of [-3.6,3.6])for(const az of [-2.1,2.1]){
+   k.cyl(cx+ax,y+1.65,cz+az,.12,.15,3.3,tone,{seg:6,flat:true});
+   boxes.push({x0:cx+ax-.29,x1:cx+ax+.29,y0:y,y1:y+3.4,z0:cz+az-.29,z1:cz+az+.29});
+  }
+  for(let i=0;i<7;i++){const dx=-3.15+i*1.05;k.box(cx+dx,y+3.38+Math.sin((i+.5)*Math.PI/7)*.28,cz,.97,.15,4.55,trim,flat);}
+  if(q.kind==='reef'){
+   box(k,cx,y+.6,cz-.6,5.8,1.2,1.8,trim);k.box(cx,y+1.25,cz-.6,5.6,.08,1.6,C.teal,flat);
+   for(let j=0;j<4;j++){const a=(j-1.5)*.7;box(k,x+Math.sin(a)*6,y+.4,z-7+Math.cos(a),.32,.8,.32,tone);}
+   k.box(x,y+.91,z-6.8,5.4,.15,.28,trim,flat);
+  }else if(q.kind==='forest'){
+   box(k,cx,y+.5,cz-.6,3.6,1,1.4,C.wood);k.box(cx,y+1.05,cz-.6,3.4,.1,1.35,trim,flat);
+   for(let i=0;i<4;i++)k.cyl(x-5+i*.85,y+.35,z+5,.25,.43,.65,C.green,{seg:7,flat:true});
+  }else if(q.kind==='salvage'){
+   box(k,cx,y+.54,cz-.6,4.8,1.08,3.6,trim);
+   for(let j=0;j<4;j++)k.taper(cx-1.65+j*1.1,y+1.15,cz-.6,.86,.35,1.15,.65,.78,C.stone,flat);
+   for(const o of [-1,1]){box(k,x+o*7,y+.38,z-4,1.2,.76,1.2,C.stone);k.box(x+o*7,y+.82,z-4,.85,.17,.85,C.amber,{glow:.75});}
+  }else{
+   box(k,cx,y+.60,cz-.6,2.2,1.2,.9,C.dark);
+   for(const s of [-1,1]){box(k,x+s*5,y+.55,z-5,1.6,1.1,.8,C.basalt);k.box(x+s*5,y+1.15,z-5,1.4,.12,.72,C.amber,{glow:.75});}
+  }
+  // Native signpost and low stone seat visibly locate the survey.
+  box(k,x-4,y+.36,z+3,3.6,.72,.85,tone);
+  k.cyl(x-4,y+1.6,z-2,.14,.23,2.5,trim,{seg:6,flat:true});k.box(x-4,y+2.67,z-2,1.4,.32,.13,dark?C.amber:C.teal,{glow:.65});
+  // Low native visible weathered rocks follow coastline shoulders outside
+  // the surveyed trail; larger rocks receive actual collision.
+  const rr=rng(300+Math.round(q.x));
+  for(let i=0;i<22;i++){const angle=i*2.39996,d=22+rr()*36,rx=x+Math.cos(angle)*d,rz=z+Math.sin(angle)*d,h=groundHeight(rx,rz);if(h<2||geographicTrail(rx,rz).distance<11||villageFootprint(rx,rz))continue;const w=1.1+rr()*2.9,t=1+rr()*2.8;box(k,rx,h+t*.35,rz,w,t*.7,w*.72,dark?C.basalt:C.stone);k.taper(rx,h+t*.75,rz,w*.94,t*.70,w*.65,.24,.48,dark?C.ash:C.stone,{ry:angle,flat:true});}
+  const local=k.build({cast:true,receive:true,mat:mineral,staticBuffers:true,pack:true});local.name=q.name+' field shelter';group.add(local);siteMeshes.push({q,local});
+ }
+ // A physical offshore deck and graded plank segments float over the
+ // shallow lagoon. The ordinary support provider uses these exact top
+ // surfaces; no invisible reset barrier or teleport.
+ const wk=new Kit(),p=LAGOON_PLATFORM;
+ for(let i=0;i<7;i++){
+  const x=371-i*3.25,y=2.6-i*.13,z=p.z;box(wk,x,y-.17,z,3.45,.34,5.8,C.ivory);for(const s of [-1,1]){box(wk,x,y+.45,z+s*2.9,.55,.9,.32,C.seaglass);wk.box(x,y+.93,z+s*2.90,3.3,.18,.25,C.seaglass,flat);}
+ }
+ box(wk,p.x,p.y-.22,p.z,13,.44,12,C.ivory);
+ for(const s of [-1,1]){
+  for(const x of [p.x-5.8,p.x-1.8,p.x+2.2])box(wk,x,p.y+.46,p.z+s*5.9,.47,.92,.35,C.seaglass);
+  wk.box(p.x-1.3,p.y+.97,p.z+s*5.9,10.4,.16,.25,C.seaglass,flat);
+  wk.cyl(p.x-3,-.2,p.z+s*4.8,.95,1.35,3.3,C.seaglass,{seg:9,flat:true});
+ }
+ box(wk,p.x-6.0,p.y+.5,p.z,.35,1,11,C.seaglass);
+ for(const s of [-1,1]){box(wk,p.x-2,p.y+.36,p.z+s*3.8,4,.72,.9,C.stone);wk.box(p.x-2,p.y+.76,p.z+s*3.8,3.8,.12,.85,C.ivory,flat);}
+ wk.cyl(p.x-2,p.y+1.65,p.z,.18,.26,3.3,C.seaglass,{seg:8,flat:true});wk.tor(p.x-2,p.y+3.37,p.z,3.5,.13,C.teal,{rx:Math.PI/2,seg:24,rs:5,glow:.8});
+ const deck=wk.build({cast:true,receive:true,mat:mineral,staticBuffers:true,pack:true});deck.name='Pelagic physical floating lagoon platform';group.add(deck);
+ woodland(boxes,woods);
+ const {x:fx,z:fz}=ARCH_CALDERA;
+ // Lava is evaluated on the actual terrain material (elyndra-look.js);
+ // no separate floating ribbons or intersecting overlay triangles.
+ // Five cross-plane mineral vents in one translucent, distance-scoped
+ // mesh; animated with the existing scene clock rather than NPC updates.
+ const vents=[],uv=[];
+ for(let i=0;i<5;i++){const a=i*2.39996+.8,r=47+i*8,x=fx+Math.cos(a)*r,z=fz+Math.sin(a)*r,y=groundHeight(x,z),h=13+(i%3)*6,w=2.4+i*.4;
+  for(const phi of [a,a+Math.PI/2]){const X=Math.cos(phi)*w,Z=Math.sin(phi)*w,pts=[[x-X,y,z-Z],[x+X,y,z+Z],[x+X,y+h,z+Z],[x-X,y+h,z-Z]];for(const j of [0,1,2,0,2,3]){vents.push(...pts[j]);uv.push(j===1||j===2?1:0,j>=2?1:0);}}
+ }
+ const ventGeo=new THREE.BufferGeometry();ventGeo.setAttribute('position',new THREE.Float32BufferAttribute(vents,3));ventGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ const ventMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},
+  vertexShader:'varying vec2 q;uniform float clock;void main(){q=uv;vec3 p=position;p.x+=sin(clock*.45+uv.y*5.)*uv.y*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader:'varying vec2 q;uniform float clock;void main(){float x=q.x-.5-.13*sin(q.y*9.-clock*.6),a=exp(-x*x/(.03+.09*q.y))*(1.-smoothstep(.15,1.,q.y))*smoothstep(0.,.07,q.y);a*=.55+.45*sin(q.y*13.-clock*.45+sin(q.x*11.));gl_FragColor=vec4(.77,.70,.68,max(0.,a)*.44);\n#include <colorspace_fragment>\n}'});
+ const steam=new THREE.Mesh(ventGeo,ventMat);steam.name='Secondary caldera geothermal vents';steam.renderOrder=1;group.add(steam);matsOwned.push(ventMat);
+ // Distant ocean cloud banks are soft local atmospheric sheets, one
+ // mesh with shared shader. They stay above the landscape and are not
+ // collision or weather simulation. Aerial silhouettes gain depth.
+ const clouds=[],cu=[];
+ for(const [x,z,h,w,d] of [[-800,-770,220,430,115],[460,80,255,560,140],[950,410,235,430,120],[-940,930,245,420,100],[-200,-1180,280,510,130]]){
+  const pts=[[x-w/2,h,z-d/2],[x+w/2,h,z-d/2],[x+w/2,h,z+d/2],[x-w/2,h,z+d/2]];for(const j of [0,1,2,0,2,3]){clouds.push(...pts[j]);cu.push(j===1||j===2?1:0,j>=2?1:0);}
+ }
+ const cloudGeo=new THREE.BufferGeometry();cloudGeo.setAttribute('position',new THREE.Float32BufferAttribute(clouds,3));cloudGeo.setAttribute('uv',new THREE.Float32BufferAttribute(cu,2));
+ const cloudMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;uniform float clock;void main(){vec2 a=abs(q-.5)*2.;float w=1.-smoothstep(.45,1.,max(a.x,a.y));float n=.46+.28*sin(q.x*16.+q.y*9.+clock*.018)+.16*sin(q.x*35.-q.y*28.);gl_FragColor=vec4(.87,.91,.9,.22*w*smoothstep(.12,.65,n));\n#include <colorspace_fragment>\n}'});
+ const cloud=new THREE.Mesh(cloudGeo,cloudMat);cloud.name='Elyndra high ocean cloud bands';cloud.renderOrder=2;group.add(cloud);matsOwned.push(cloudMat);
+ for(const m of matsOwned)owned.add(m);
+ function update(cam,time=0){village.update(cam);const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
+ return {group,update,siteMeshes,deck,village};
+}

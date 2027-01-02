@@ -1,0 +1,271 @@
+{
+  "testedRuntimeTree": "783b61af3b75a6ab4b08e61ea3b6f1438afee41b",
+  "desktop": {
+    "groups": 4,
+    "rows": [
+      {
+        "name": "room",
+        "optimized": {
+          "draws": 124,
+          "triangles": 1206832,
+          "geometries": 70,
+          "textures": 27,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 4,
+          "restored": true,
+          "pixelPngSha256": "51c07df52f1b7b7b95fe8f2c2ea0187a2f5d6305fe52b7ac7f3e0f548fbc3bbd"
+        },
+        "control": {
+          "draws": 150,
+          "triangles": 1461776,
+          "pixelPngSha256": "51c07df52f1b7b7b95fe8f2c2ea0187a2f5d6305fe52b7ac7f3e0f548fbc3bbd"
+        }
+      },
+      {
+        "name": "back",
+        "optimized": {
+          "draws": 110,
+          "triangles": 1212304,
+          "geometries": 118,
+          "textures": 34,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "d04b680d98904fc003e9ccdc8577568e77e4443cb0623c3e0142437ee38b85a7"
+        },
+        "control": {
+          "draws": 110,
+          "triangles": 1212304,
+          "pixelPngSha256": "d04b680d98904fc003e9ccdc8577568e77e4443cb0623c3e0142437ee38b85a7"
+        }
+      },
+      {
+        "name": "left",
+        "optimized": {
+          "draws": 103,
+          "triangles": 1191770,
+          "geometries": 112,
+          "textures": 35,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 4,
+          "restored": true,
+          "pixelPngSha256": "9f6cb21632cf714fbf69d06fe92b62a25bcb781bc08699878b498abf2973fde9"
+        },
+        "control": {
+          "draws": 138,
+          "triangles": 1372392,
+          "pixelPngSha256": "9f6cb21632cf714fbf69d06fe92b62a25bcb781bc08699878b498abf2973fde9"
+        }
+      },
+      {
+        "name": "right",
+        "optimized": {
+          "draws": 93,
+          "triangles": 1194604,
+          "geometries": 135,
+          "textures": 36,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 4,
+          "restored": true,
+          "pixelPngSha256": "cce2ee02fa922f08868f494fc351cbc9ea0e2da33180fe61b51bde0925c10c85"
+        },
+        "control": {
+          "draws": 93,
+          "triangles": 1194604,
+          "pixelPngSha256": "cce2ee02fa922f08868f494fc351cbc9ea0e2da33180fe61b51bde0925c10c85"
+        }
+      },
+      {
+        "name": "doorway",
+        "optimized": {
+          "draws": 107,
+          "triangles": 1237012,
+          "geometries": 143,
+          "textures": 36,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "f9568a98e83a349b7518860962c6cc998b8fa64c0061dd7a8d3c87502acd907b"
+        },
+        "control": {
+          "draws": 107,
+          "triangles": 1237012,
+          "pixelPngSha256": "f9568a98e83a349b7518860962c6cc998b8fa64c0061dd7a8d3c87502acd907b"
+        }
+      },
+      {
+        "name": "hangar",
+        "optimized": {
+          "draws": 162,
+          "triangles": 1406086,
+          "geometries": 136,
+          "textures": 36,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "179b84bac3c75350b6ea3754454804712d34ecf583ed26cfc24dce86263c04e0"
+        },
+        "control": {
+          "draws": 162,
+          "triangles": 1406086,
+          "pixelPngSha256": "179b84bac3c75350b6ea3754454804712d34ecf583ed26cfc24dce86263c04e0"
+        }
+      },
+      {
+        "name": "corridor",
+        "optimized": {
+          "draws": 132,
+          "triangles": 1381356,
+          "geometries": 128,
+          "textures": 36,
+          "heap": 189.78118896484375,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "5dbf60482aeef116d10435a3c9ea3b68d30ce7b4b9003104bf6895355c0e760d"
+        },
+        "control": {
+          "draws": 132,
+          "triangles": 1381356,
+          "pixelPngSha256": "5dbf60482aeef116d10435a3c9ea3b68d30ce7b4b9003104bf6895355c0e760d"
+        }
+      }
+    ],
+    "errors": []
+  },
+  "phone": {
+    "groups": 0,
+    "rows": [
+      {
+        "name": "room",
+        "optimized": {
+          "draws": 44,
+          "triangles": 121743,
+          "geometries": 41,
+          "textures": 14,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "462d26bed473bf9d522f5240e850c534e351d3f49383786e8a6591c42ea2024c"
+        },
+        "control": {
+          "draws": 44,
+          "triangles": 121743,
+          "pixelPngSha256": "462d26bed473bf9d522f5240e850c534e351d3f49383786e8a6591c42ea2024c"
+        }
+      },
+      {
+        "name": "back",
+        "optimized": {
+          "draws": 57,
+          "triangles": 125795,
+          "geometries": 43,
+          "textures": 16,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "ce9fb9ee62d71789490663289919330b4319431445002b6ccebcd33f51d72ded"
+        },
+        "control": {
+          "draws": 57,
+          "triangles": 125795,
+          "pixelPngSha256": "ce9fb9ee62d71789490663289919330b4319431445002b6ccebcd33f51d72ded"
+        }
+      },
+      {
+        "name": "left",
+        "optimized": {
+          "draws": 49,
+          "triangles": 124103,
+          "geometries": 47,
+          "textures": 16,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "45f0f76f6d8cfef9ceab83a260c8517743500d05a60294280af2bbea809920e7"
+        },
+        "control": {
+          "draws": 49,
+          "triangles": 124103,
+          "pixelPngSha256": "45f0f76f6d8cfef9ceab83a260c8517743500d05a60294280af2bbea809920e7"
+        }
+      },
+      {
+        "name": "right",
+        "optimized": {
+          "draws": 44,
+          "triangles": 121743,
+          "geometries": 46,
+          "textures": 16,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "5ef13cbd66ed0f03086a8e8b05a99190292c90ef72c623f153783db635ea9a84"
+        },
+        "control": {
+          "draws": 44,
+          "triangles": 121743,
+          "pixelPngSha256": "5ef13cbd66ed0f03086a8e8b05a99190292c90ef72c623f153783db635ea9a84"
+        }
+      },
+      {
+        "name": "doorway",
+        "optimized": {
+          "draws": 61,
+          "triangles": 126643,
+          "geometries": 50,
+          "textures": 16,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "1e3e009e680e9c4c693a6dd6cbe79d0dd7dc48c4cc4a3c3d9a1bfcb80d6da749"
+        },
+        "control": {
+          "draws": 61,
+          "triangles": 126643,
+          "pixelPngSha256": "1e3e009e680e9c4c693a6dd6cbe79d0dd7dc48c4cc4a3c3d9a1bfcb80d6da749"
+        }
+      },
+      {
+        "name": "hangar",
+        "optimized": {
+          "draws": 57,
+          "triangles": 145055,
+          "geometries": 50,
+          "textures": 16,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "f4b18444ceeb2237257853fb44efec4af8f4e1bb9a0df71945dcbd1843bf38a1"
+        },
+        "control": {
+          "draws": 57,
+          "triangles": 145055,
+          "pixelPngSha256": "f4b18444ceeb2237257853fb44efec4af8f4e1bb9a0df71945dcbd1843bf38a1"
+        }
+      },
+      {
+        "name": "corridor",
+        "optimized": {
+          "draws": 45,
+          "triangles": 133783,
+          "geometries": 45,
+          "textures": 16,
+          "heap": 141.143798828125,
+          "hiddenDuring": 0,
+          "restored": true,
+          "pixelPngSha256": "6fa0f8fd550d95736a7e690b3fb92658993e72328ecb32485d8efbb5d1bfe64e"
+        },
+        "control": {
+          "draws": 45,
+          "triangles": 133783,
+          "pixelPngSha256": "6fa0f8fd550d95736a7e690b3fb92658993e72328ecb32485d8efbb5d1bfe64e"
+        }
+      }
+    ],
+    "errors": []
+  },
+  "softwareDeviceProfiles": {
+    "desktop": "960\u00d7540 High software Chromium",
+    "phone": "844\u00d7390 Low software landscape touch Chromium"
+  }
+}

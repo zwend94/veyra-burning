@@ -1,0 +1,40 @@
+ok   new game starts with two medkits
+ok   one slot used
+ok   item table complete, gear registered
+ok   every usable has an effect
+ok   add tops up then opens a stack
+ok   unknown and hold kinds refused
+ok   medkit heals 45 and is spent
+ok   used from the smallest stack
+ok   medkit refused at full health, not spent
+ok   coolant gel clears heat
+ok   pulse cell adds a charge
+ok   tonic refused before the Hush
+ok   tonic restores focus once the Hush is known
+ok   shield cell on foot gives a shell
+ok   patch kit repairs 40% of the owned ship
+ok   shield cell at the helm refills the shield
+ok   nothing left to use
+ok   quest item takes no slot and is unique
+ok   quest item cannot be dropped or sold
+ok   take removes a quest item
+ok   valuable sells for credits
+ok   drop removes from the pack
+ok   supplies always sell under their price
+ok   buy charges and adds
+ok   sort merges and orders by kind and rarity
+ok   overflow adds only what fits
+ok   full pack refuses gear and more stacks
+ok   full pack still takes a quest item
+ok   bench refuses when the pack is full
+ok   save and load keep the pack
+ok   save from before the pack: gear kept, two medkits added
+ok   bad entries dropped, stacks clamped
+ok   a full stash loads with no room for stacks but keeps quest items
+ok   a full stash from before the pack gets no medkits
+ok   a kill can leave a pack item
+ok   an unlucky kill leaves none
+ok   a chapter always leaves a pack item
+ok   the bench makes medkits
+ok   every supply and find names a real item
+all passed

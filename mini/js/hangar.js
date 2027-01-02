@@ -1,0 +1,237 @@
+// The hangar: owned ships and their numbers, which one waits on the pad, paint, modules and the shipyard.
+// Reached from a terminal beside the first pad of every district and station, or from Odessa and Cassius.
+import { THREE, G, V3, Kit, mats, clamp } from './core.js';
+import { roots, addProvider, groundAt, solid } from './world.js';
+import { VEH, PAINT, buildShip } from './ships.js';
+import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
+import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating } from './fleet.js';
+import { stat, vendorMul } from './rpg.js';
+import { unlock } from './journal.js';
+import { audio } from './audio.js';
+import { ui } from './ui.js';
+import * as Cars from './garage.js';
+import { $, button, openSheet } from './sheet.js';
+
+const hex = n => '#' + n.toString(16).padStart(6, '0');
+const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
+const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
+const ROLE = ['Primary', 'Secondary', 'Accent'];
+const yard = () => Object.keys(VEH).filter(k => VEH[k].price > 0 && VEH[k].space);
+const shipPrice = k => Math.ceil(VEH[k].price * vendorMul('cassius')), modPrice = id => Math.ceil(MODS[id].price * vendorMul('odessa')), paintPrice = () => Math.ceil(PAINT_PRICE * vendorMul('odessa'));
+const numbers = (k, c) => rating(spec(VEH[k], c), G.upgrades, stat);
+const owns = k => G.owned.includes(k);
+const spend = n => { if (G.credits < n) { audio.sfx('deny'); return false; } G.credits -= n; audio.sfx('buy'); return true; };
+const here = () => G.api.place?.(G.api.dockedAt?.());
+
+// ---------------------------------------------------------------- the parked ship
+// Rebuild the active ship where it stands, keeping its damage and spent missiles
+function refit() {
+  const o = myShip(); if (!o) return; const frac = o.hull / o.hullMax, mis = o.missiles;
+  setShip(G.ship); const n = myShip(); if (n && n !== o) { n.hull = n.hullMax * frac; n.missiles = Math.min(n.missiles, mis); }
+}
+// Put ship k on this place's first pad, the way a spawn does, and store the one it replaces
+function activate(k) {
+  const o = myShip(), was = fitOf(G, G.ship); if (o && o.hull < o.hullMax) was.wear = Math.max(.05, o.hull / o.hullMax); else delete was.wear;
+  G.ship = k; const c = fitOf(G, k); if (!c.colors && !c.pattern) G.paint = c.preset;
+  const pl = here(), p = pl?.pads?.[0];
+  if (p) { if (o) removeVehicle(o); makeVehicle(k, pl.zone, V3(p.x, p.y + VEH[k].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); } else setShip(k);
+  const n = myShip(); if (n && c.wear) n.hull = n.hullMax * c.wear; delete c.wear;
+  unlock(k); audio.sfx('dock'); ui.toast(`${VEH[k].name} is on the pad`, 'good'); G.api.save();
+}
+
+// ---------------------------------------------------------------- preview
+// A small second renderer for the ship being looked at, made when the screen opens and dropped when it closes
+function preview(canvas) {
+  let r; try { r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); } catch { return null; }
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1.6, .5, 500), sun = new THREE.DirectionalLight(0xfff0dc, 2.6), rim = new THREE.DirectionalLight(0x8fd8ff, 1.2);
+  sun.position.set(5, 9, 6); rim.position.set(-7, 2, -6); scene.add(new THREE.HemisphereLight(0xffeedd, 0x2a2026, 1.5), sun, rim);
+  let ship = null, key = '', raf = 0, yaw = .7, t0 = 0, W = 0, H = 0;
+  const loop = t => {
+    raf = requestAnimationFrame(loop); const dt = t0 ? Math.min(.05, (t - t0) / 1000) : 0; t0 = t; if (!canvas.isConnected) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; if (w !== W || h !== H) { W = w; H = h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    if (ship) { yaw += dt * .35; ship.rotation.y = yaw; } r.render(scene, cam);
+  };
+  raf = requestAnimationFrame(loop);
+  return {
+    show(type, lk) {
+      const k = type + JSON.stringify(lk); if (k === key) return; key = k; if (ship) scene.remove(ship);
+      ship = buildShip(type, lk); ship.rotation.y = yaw; scene.add(ship); const R = VEH[type].r;
+      cam.position.set(0, R * .95, R * 2.9); cam.lookAt(0, -R * .05, 0);
+    },
+    dispose() { cancelAnimationFrame(raf); if (ship) scene.remove(ship); r.dispose(); r.forceContextLoss(); },
+  };
+}
+
+// ---------------------------------------------------------------- terminals
+// A kiosk beside each place's first pad, a short way toward where people arrive. One lit and one glow mesh per place, hidden with the district's far detail.
+const where = {};
+function terminals() {
+  const boxes = { city: [], space: [] };
+  for (const pl of G.places) {
+    const p = pl.pads?.[0], s = pl.spots?.spawn; if (!p || pl.cap?.faction === 'dominion') continue;
+    const dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 1, L = Math.hypot(dx, dz) || 1, was = G.zone; G.zone = pl.zone;
+    let spot = null;
+    for (const d of [clamp(L * .6, 9, 12), 13, 9, L - 3]) {
+      if (d < 8) continue; const x = p.x + dx / L * d, z = p.z + dz / L * d;
+      if (Math.abs(groundAt(x, p.y + 2, z) - p.y) < .3 && !solid(x, p.y + 1, z, .8, .8).some(k => !k.foot)) { spot = { x, z }; break; }
+    }
+    G.zone = was;
+    const k = new Kit(), yaw = Math.atan2(dx, dz), zn = pl.zone;
+    if (spot) {
+      const { x, z } = spot, y = p.y, o = { ry: yaw, flat: true };
+      k.box(x, y + .09, z, 1.0, .18, .7, 0x2e303a, o); k.box(x, y + .7, z, .32, 1.1, .3, 0x7d8590, o);
+      k.box(x + Math.sin(yaw) * .1, y + 1.3, z + Math.cos(yaw) * .1, .92, .56, .1, 0x24262e, o);
+      k.box(x + Math.sin(yaw) * .16, y + 1.3, z + Math.cos(yaw) * .16, .78, .42, .02, 0xffa53d, { ry: yaw, glow: 2 });
+      k.box(x, y + 1.7, z, .5, .06, .06, 0x2f8f8a, { ry: yaw, glow: 3 });
+      boxes[zn].push({ x0: x - .5, x1: x + .5, y0: y, y1: y + 1.6, z0: z - .5, z1: z + .5 });
+      const lit = new THREE.Mesh(k.litGeo(), mats.lit), glow = new THREE.Mesh(k.glowGeo(), mats.glow); lit.receiveShadow = true; pl.group?.userData.far?.push(lit, glow);
+      if (pl.cap?.fore) for (const m of [lit, glow]) { m.position.copy(pl.cap.pos).negate(); pl.cap.fore.add(m); } else roots[zn].add(lit, glow);   // a station's kiosk goes where its hull goes
+    }
+    const pos = spot ? V3(spot.x, p.y + .5, spot.z) : s ? V3(s.x, s.y + .5, s.z) : V3(p.x, p.y + .5, p.z);
+    // only on foot: flying past a pad should still offer a landing
+    where[pl.id] = pos;
+    G.handles.push({ get zone() { return G.mode === 'foot' ? zn : ''; }, pos, r: 2.6, label: 'Open the hangar', f: () => openHangar(), remove() { } });
+  }
+  for (const zn of ['city', 'space']) { const B = boxes[zn]; if (B.length) addProvider(zn, (x, z, r, out) => { for (const b of B) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); }); }
+}
+export function initHangar() {
+  G.api.hangar = tab => setTimeout(() => openHangar(tab), 40);   // after the dialogue that asked has closed
+  G.api.terminalAt = id => where[id] || null;
+  G.api.presetPaint = n => { const c = fitOf(G, G.ship); c.preset = n; c.colors = null; c.pattern = 0; };
+  terminals();
+}
+
+// ---------------------------------------------------------------- screen
+const SCALE = (() => { const m = {}; for (const k of ['kestrel', ...yard()]) { const r = numbers(k, null); for (const [key] of ROWS) m[key] = Math.max(m[key] || 0, r[key] * 1.6); } return m; });
+
+export function openHangar(tab = 'fleet') {
+  if (G.mode !== 'foot') return;
+  const pv = { r: null }, sh = openSheet({ title: 'Hangar', tabs: TABS, tab: TABS[tab] ? tab : 'fleet', show: t => show(t), onClose: () => { pv.r?.dispose(); G.hangarSeen = (G.hangarSeen || 0) + 1; G.api.save(); } }); if (!sh) return;
+  fitOf(G, G.ship); const scale = SCALE(), pl = here(), { box, sub, find } = sh;
+  const view = { get tab() { return sh.tab; }, sel: tab === 'yard' ? (yard().find(k => !owns(k)) || G.ship) : G.ship, draft: null };
+  const main = $('div', 'main', box), side = $('div', 'side', main), body = $('div', 'body', main);
+  const canvas = $('canvas', 'view', side); canvas.setAttribute('aria-hidden', 'true'); const stats = $('div', '', side);
+  pv.r = preview(canvas); if (!pv.r) canvas.remove();
+  const cfg = () => owns(view.sel) ? fitOf(G, view.sel) : null;
+  // the paint being tried: a copy of the fitting until applied
+  const draft = () => { const c = cfg(); if (!c) return null; if (!view.draft || view.draft.k !== view.sel) view.draft = { k: view.sel, preset: c.preset, pattern: c.pattern, colors: c.colors && [...c.colors] }; return view.draft; };
+  const same = (d, c) => d.preset === c.preset && d.pattern === c.pattern && JSON.stringify(d.colors) === JSON.stringify(c.colors);
+
+  function side_() {
+    const k = view.sel, c = cfg(), d = view.tab === 'paint' ? draft() : null;
+    pv.r?.show(k, d ? look(d) : c ? look(c) : { paint: 0 });
+    stats.textContent = ''; const r = numbers(k, view.try || c), base = view.try ? numbers(k, c) : null;
+    $('h3', '', stats, `${VEH[k].name}${k === G.ship ? ' (on the pad)' : owns(k) ? '' : ' (for sale)'}`);
+    $('p', 'note', stats, VEH[k].desc);
+    for (const [key, name, unit] of ROWS) {
+      const row = $('div', 'bar', stats); $('span', '', row, name);
+      $('i', 'fill', $('span', 'trk', row)).style.transform = `scaleX(${clamp(r[key] / (scale[key] || 1), 0, 1)})`;
+      const val = $('span', 'val', row, `${r[key]}${unit}`); row.title = name;
+      if (base && base[key] !== r[key]) val.className = 'val ' + (r[key] > base[key] ? 'up' : 'down');
+    }
+    if (c) $('p', 'note', stats, `Fitted: ${Object.keys(SLOTS).map(s => MODS[c.mods[s]].name).join(', ')}`);
+  }
+  // what fitting module id would change, as text
+  const delta = (k, id) => {
+    const c = fitOf(G, k), now = numbers(k, c), then = numbers(k, { ...c, mods: { ...c.mods, [MODS[id].slot]: id } });
+    return ROWS.filter(([key]) => then[key] !== now[key]).map(([key, name]) => `${name} ${now[key]} to ${then[key]}`).join(', ');
+  };
+
+  function fleet() {
+    $('h3', '', body, 'Your ships');
+    const list = $('div', 'list', body);
+    for (const k of G.owned) {
+      if (!VEH[k]) continue; const r = numbers(k, fitOf(G, k)), card = $('div', 'card' + (k === view.sel ? ' on' : ''), list);
+      const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, k === G.ship ? 'On the pad' : 'Stored');
+      $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, hold ${r.hold}`);
+      const acts = $('div', 'sw', card);
+      button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
+      const go = button(acts, k === G.ship ? 'Active' : 'Fly this one', 'btn small', 'fly-' + k, () => { if (go.disabled) return; activate(k); view.sel = k; draw(); });
+      go.disabled = k === G.ship || (!VEH[k].space && G.zone === 'space');
+    }
+    $('p', 'note', body, pl ? `Ships you are not flying stay in storage and can be brought to ${pl.name} from any hangar.` : 'Ships you are not flying stay in storage. Switching needs a landing pad: use a hangar terminal.');
+  }
+  function paint() {
+    const c = cfg(); if (!c) { $('p', 'note', body, 'Buy this ship before painting it.'); return; }
+    const d = draft(), price = paintPrice(), cur = d.colors || PAINT[d.preset].slice(0, 3);
+    $('h3', '', body, `Paint the ${VEH[view.sel].name}`);
+    $('p', 'note', body, 'Try schemes on the model, then apply. The yard charges once per repaint.');
+    $('span', '', body, 'Factory schemes');
+    const sch = $('div', 'sw', body);
+    PAINT.forEach((p, i) => { const b = button(sch, null, 'btn scheme', 'scheme-' + i, () => { d.preset = i; d.colors = null; draw(); }); b.setAttribute('aria-label', `Scheme ${i + 1}`); b.setAttribute('aria-pressed', !d.colors && d.preset === i); for (const n of p.slice(0, 3)) $('i', '', b).style.background = hex(n); });
+    ROLE.forEach((role, j) => {
+      $('span', '', body, role); const sw = $('div', 'sw', body);
+      for (const [name, n] of PALETTE) { const b = button(sw, null, 'btn chip', `c${j}-${n}`, () => { d.colors = [...cur]; d.colors[j] = n; draw(); }); b.style.background = hex(n); b.title = name; b.setAttribute('aria-label', `${role}: ${name}`); b.setAttribute('aria-pressed', cur[j] === n); }
+    });
+    $('span', '', body, 'Pattern'); const pt = $('div', 'sw', body);
+    PATTERNS.forEach(([name], i) => button(pt, name, 'btn seg', 'pat-' + i, () => { d.pattern = i; draw(); }).setAttribute('aria-pressed', d.pattern === i));
+    const acts = $('div', 'sw', body), changed = !same(d, c);
+    const ok = button(acts, changed ? `Apply (${price} cr)` : 'Applied', 'btn primary', 'apply', () => {
+      if (ok.disabled || !spend(price)) return; c.preset = d.preset; c.pattern = d.pattern; c.colors = d.colors && [...d.colors]; if (view.sel === G.ship) { if (!c.colors && !c.pattern) G.paint = c.preset; refit(); } G.api.save(); ui.toast('Fresh paint', 'good'); draw();
+    });
+    ok.disabled = !changed || G.credits < price;
+    button(acts, 'Undo', 'btn', 'undo', () => { view.draft = null; draw(); }).disabled = !changed;
+  }
+  function mods() {
+    const c = cfg(); if (!c) { $('p', 'note', body, 'Buy this ship before fitting it.'); return; }
+    $('p', 'note', body, `Fitting the ${VEH[view.sel].name}. A module bought once fits any of your ships. Workshop tiers from Odessa still apply on top.`);
+    for (const [slot, title] of Object.entries(SLOTS)) {
+      $('h3', '', body, title); const list = $('div', 'list', body);
+      for (const id of Object.keys(MODS).filter(id => MODS[id].slot === slot)) {
+        const m = MODS[id], on = c.mods[slot] === id, have = !m.price || G.mods.includes(id), price = modPrice(id), card = $('div', 'card' + (on ? ' on' : ''), list);
+        const b = $('b', '', card); $('span', '', b, m.name); $('span', '', b, on ? 'Fitted' : have ? 'Owned' : `${price} cr`);
+        $('p', '', card, m.desc); const dl = !on && delta(view.sel, id); if (dl) $('small', 'delta', card, dl);
+        const act = button(card, on ? 'Fitted' : have ? 'Fit' : 'Buy and fit', 'btn small', 'mod-' + id, () => {
+          if (act.disabled) return; if (!have) { if (!spend(price)) return; G.mods.push(id); } else audio.sfx('ui');
+          c.mods[slot] = id; if (view.sel === G.ship) refit(); G.api.save(); draw();
+        });
+        act.disabled = on || (!have && G.credits < price);
+        act.onfocus = act.onpointerenter = () => { view.try = { ...c, mods: { ...c.mods, [slot]: id } }; side_(); }; act.onblur = act.onpointerleave = () => { view.try = null; side_(); };
+      }
+    }
+  }
+  function shipyard() {
+    $('h3', '', body, 'Shipyard'); $('p', 'note', body, 'New hulls come with stock fittings and a factory scheme. Ships bought here wait in storage until you fly them.');
+    const list = $('div', 'list', body);
+    for (const k of yard()) {
+      const own = owns(k), price = shipPrice(k), card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
+      const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : `${price} cr`);
+      $('p', '', card, VEH[k].desc); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
+      const acts = $('div', 'sw', card);
+      button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
+      const buy = button(acts, own ? 'Owned' : 'Buy', 'btn small', 'buy-' + k, () => {
+        if (buy.disabled || !spend(price)) return; G.owned.push(k); fitOf(G, k); unlock(k); view.sel = k; G.api.save(); ui.toast(`${VEH[k].name} bought. Fly it from the Fleet page.`, 'good'); draw();
+      });
+      buy.disabled = own || G.credits < price;
+    }
+  }
+  function garage() {
+    const g = Cars.garage(), v = Cars.waiting(), done = (ok, words) => { audio.sfx(ok ? 'buy' : 'deny'); if (ok) { G.api.save(); if (words) ui.toast(words, 'good'); } draw(); };
+    $('h3', '', body, `Garage: ${g.cars.length} of ${g.bays} bays`);
+    $('p', 'note', body, 'Hijack a car, set it down near any hangar, and give it new plates. A kept car is yours: call it from here, or with the call key when your ship is already beside you.');
+    if (v) {
+      const name = Cars.carName({ m: v.car.model }), card = $('div', 'card on', body), b = $('b', '', card); $('span', '', b, `${name} outside`); $('span', '', b, 'Stolen');
+      const why = Cars.full() ? 'No bay free.' : G.heat >= 1 ? 'Not while a patrol is looking for it.' : ''; $('small', '', card, why || 'New plates, new papers, a new and blameless past.');
+      button(card, `Keep it (${Cars.PLATES} cr)`, 'btn small', 'keep', () => done(Cars.keepCar(v), `The ${name.toLowerCase()} is yours`)).disabled = !!why || G.credits < Cars.PLATES;
+    }
+    if (!g.cars.length) $('p', 'note', body, 'Nothing kept yet.');
+    g.cars.forEach((car, i) => {
+      const o = Cars.outside(car), card = $('div', 'card', body), b = $('b', '', card), near = o && o.pos.distanceTo(P.pos) < 45; $('span', '', b, Cars.carName(car)); $('span', '', b, o ? near ? 'Outside' : 'Left in the city' : 'In its bay');
+      const acts = $('div', 'sw', card);
+      button(acts, 'Bring it here', 'btn small', 'car-' + i, () => { sh.close(); setTimeout(() => { if (!Cars.callCar(car)) audio.sfx('deny'); }, 60); }).disabled = near || G.zone !== 'city';
+      button(acts, `Sell (${Cars.salePrice(car)} cr)`, 'btn small', 'sell-' + i, () => done(Cars.sellCar(car), 'Sold. Nobody asked where it came from.'));
+      const sw = $('div', 'sw', card); $('small', '', card, `Respray ${Cars.RESPRAY} cr`);
+      for (const [name, n] of PALETTE) { const c = button(sw, null, 'btn chip', `r${i}-${n}`, () => done(Cars.respray(car, n))); c.style.background = hex(n); c.title = name; c.setAttribute('aria-label', name); c.setAttribute('aria-pressed', car.c === n); c.disabled = G.credits < Cars.RESPRAY; }
+    });
+    if (g.bays < Cars.BAYS[1]) button($('div', 'sw', body), `Rent another bay (${Cars.bayPrice()} cr)`, 'btn', 'bay', () => done(Cars.addBay())).disabled = G.credits < Cars.bayPrice();
+  }
+  const draw = () => sh.redraw(body, () => {
+    sub.textContent = `${pl ? pl.name + '. ' : ''}${G.credits} cr`;
+    view.try = null;
+    ({ fleet, paint, mods, yard: shipyard, garage })[view.tab]();
+    side_();
+  });
+  const show = t => { if (t !== 'yard' && !owns(view.sel)) view.sel = G.ship; body.scrollTop = 0; draw(); };
+  sh.start();
+}

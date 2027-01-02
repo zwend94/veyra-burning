@@ -1,0 +1,215 @@
+{
+ "instruction": "Ten original starfighter squadron people for Veyra: a veteran wing commander, a cocky ex-security pilot, a quiet pilot under suspicion, a nonhuman marksman, a mechanic, an intelligence officer and four more pilots, each different in look and voice",
+ "requested": 10,
+ "made": [
+  "vex",
+  "gage",
+  "liam",
+  "rai",
+  "jax",
+  "tara",
+  "axel",
+  "kira",
+  "zane",
+  "eva"
+ ],
+ "failures": [
+  {
+   "stage": "plan-set",
+   "msg": "Zane matches Jax (human, hat band, accent sash, coat black); Eva matches Tara (human, hat goggles, accent none, coat steel-blue)"
+  },
+  {
+   "stage": "plan-set",
+   "msg": "Zane matches Jax (human, hat band, accent sash, coat black)"
+  },
+  {
+   "stage": "set",
+   "person": "Zane",
+   "attempt": 0,
+   "errors": [
+    {
+     "path": "look",
+     "msg": "reads as the same figure as Kira",
+     "clash": "kira"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "kind": "plan",
+   "ms": 51512,
+   "promptTokens": 417,
+   "outputTokens": 655,
+   "parsed": true
+  },
+  {
+   "kind": "plan-repair",
+   "ms": 51677,
+   "promptTokens": 1074,
+   "outputTokens": 587,
+   "parsed": true
+  },
+  {
+   "kind": "plan-repair",
+   "ms": 52138,
+   "promptTokens": 1716,
+   "outputTokens": 599,
+   "parsed": true
+  },
+  {
+   "kind": "person",
+   "ms": 14080,
+   "promptTokens": 763,
+   "outputTokens": 150,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 14704,
+   "promptTokens": 777,
+   "outputTokens": 154,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 14959,
+   "promptTokens": 808,
+   "outputTokens": 152,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 16127,
+   "promptTokens": 812,
+   "outputTokens": 168,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 16650,
+   "promptTokens": 834,
+   "outputTokens": 169,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 15972,
+   "promptTokens": 850,
+   "outputTokens": 155,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 17855,
+   "promptTokens": 873,
+   "outputTokens": 174,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 18383,
+   "promptTokens": 893,
+   "outputTokens": 170,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 16503,
+   "promptTokens": 909,
+   "outputTokens": 128,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": false,
+    "stage": "set"
+   }
+  },
+  {
+   "kind": "repair",
+   "ms": 9298,
+   "promptTokens": 1105,
+   "outputTokens": 93,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  },
+  {
+   "kind": "person",
+   "ms": 16382,
+   "promptTokens": 925,
+   "outputTokens": 157,
+   "parsed": true,
+   "tool": {
+    "name": "character_create",
+    "ok": true,
+    "stage": "ok"
+   }
+  }
+ ],
+ "metrics": {
+  "model": {
+   "base": "http://127.0.0.1:8088",
+   "model": "qwen2.5-1.5b-instruct",
+   "api": "openai",
+   "ctx": 4096
+  },
+  "totalMs": 326392,
+  "modelMs": 326240,
+  "calls": 14,
+  "promptTokens": 12756,
+  "outputTokens": 3511,
+  "largestPrompt": 1716,
+  "contextShare": 0.565,
+  "jsonReplies": "14/14",
+  "toolCallsFirstTry": "9/10",
+  "planRepairs": 2,
+  "toolCallsOk": "10/11",
+  "validationFailures": 1,
+  "repairs": 1,
+  "valid": 10
+ }
+}

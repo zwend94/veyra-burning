@@ -1,0 +1,128 @@
+GitHub Actions run 53087747696, job 164391959050, success; exact command output excerpt.
+2027-01-01T04:22:02.1906280Z commit b01489043599d8e54ff6c99e5186b4ccdc58a5e9, tree b75d13b6cc05b9bbebbb3e0670f0af3f995d2f3e
+2027-01-01T04:22:02.3440370Z Faction contract discovery: all four factions / five ranks, menu/title/rank parity, busy and membership gates, zero saved or RNG mutation.
+2027-01-01T04:22:02.5199938Z THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+2027-01-01T04:22:02.6061233Z ok   orbital zones dispatch their own campaigns
+2027-01-01T04:22:02.6063264Z ok   registered zones get independent roots, terrain, collision and orbital map layers
+2027-01-01T04:22:02.6064131Z ok   departing environments can remove their terrain and collision registrations
+2027-01-01T04:22:02.6064899Z ok   orbit maps and surface lookups use the same registered planet
+2027-01-01T04:22:02.6065648Z ok   descent uses the registered physical boundary in the correct orbit
+2027-01-01T04:22:02.6066462Z ok   height bands: platforms aloft, raised districts, Halden, the Sump and deep levels, the Footings
+2027-01-01T04:22:02.6067094Z ok   one layer each in orbit and on Kharuun
+2027-01-01T04:22:02.6067533Z ok   above, below or on your level
+2027-01-01T04:22:02.6068248Z ok   indoors you stand at the room's street door on its district's level ({"x":30,"z":12,"layer":"street"})
+2027-01-01T04:22:02.6068989Z ok   a room belongs to its district's level, not to y 6000
+2027-01-01T04:22:03.6251752Z ok   every place has walkable ground or walk routes (all have decks)
+2027-01-01T04:22:03.6252517Z ok   every district shows its buildings (fewest 36)
+2027-01-01T04:22:03.6253448Z ok   every outline stays within the 156 m a place reaches
+2027-01-01T04:22:03.6254523Z ok   a place's geography is worked out once and kept
+2027-01-01T04:22:03.6255383Z ok   pads come from the place (4 at Halden)
+2027-01-01T04:22:03.6256022Z ok   buildings are what stands on the deck, with their heights
+2027-01-01T04:22:03.6262156Z ok   a city chunk gives tower footprints (16)
+2027-01-01T04:22:03.6263412Z ok   none where a district stands
+2027-01-01T04:22:03.6267069Z ok   a wide first look works out a few chunks a call (395 left for later)
+2027-01-01T04:22:03.6267878Z ok   chunks already seen cost nothing
+2027-01-01T04:22:03.6410591Z ok   every lift and stair handle names its other end (20)
+2027-01-01T04:22:03.6433980Z ok   walk joins: deeps-cross, sumpward-cross, cross-stillwater
+2027-01-01T04:22:03.6435673Z ok   10 connections, each joining two places (silt-sump, silt-deeps, sumpward-sump, sumpward-keelside, stillwater-halden, sump-footings, silt-footings, deeps-footings)
+2027-01-01T04:22:03.6436816Z ok   five lifts reach the Footings
+2027-01-01T04:22:03.6437457Z ok   the Sump to the Footings: one lift ("Lift down to the Footings")
+2027-01-01T04:22:03.6438259Z ok   Halden Terrace to Stillwater: the freight lift
+2027-01-01T04:22:03.6439054Z ok   the Footings to Halden Terrace on foot and by lift: deeps > cross > stillwater > halden
+2027-01-01T04:22:03.6439870Z ok   no lift joins two raised districts, so no walking route is claimed
+2027-01-01T04:22:03.6440777Z ok   the walk from the Sump's spawn to the lift uses only linked nodes (2 nodes, 14 m)
+2027-01-01T04:22:03.6442909Z ok   the Sump to the Footings: Lift down to the Footings (The Sump to The Footings). Walk on to The Footings.
+2027-01-01T04:22:03.6444034Z ok   Halden to the Glass Market: Fly there, or take a sky-taxi.
+2027-01-01T04:22:03.6447086Z ok   the Footings (no pad) to the Glass Market: Lift up to the Sump (The Footings to The Sump). Fly there, or take a sky-taxi.
+2027-01-01T04:22:03.6449483Z ok   inside Halden: Walk about 160 m.
+2027-01-01T04:22:03.6451879Z ok   Halden to Culvert Cross, underground: Freight lift down to Stillwater (Halden Terrace to Stillwater). Walk on to Culvert Cross (Stillwater to Culvert Cross). Walk on to Culvert Cross.
+2027-01-01T04:22:03.6452986Z ok   screen and world points convert both ways
+2027-01-01T04:22:03.6454261Z ok   the view centre is the middle of the part no panel covers
+2027-01-01T04:22:03.6455011Z ok   zooming keeps the point under the finger in place
+2027-01-01T04:22:03.6455691Z ok   fitting puts the whole area in the open part
+2027-01-01T04:22:03.6456357Z ok   panning and zoom stop where the map runs out (1978, 18, k 4)
+2027-01-01T04:22:03.6457509Z ok   labels never overlap each other or a kept box (bac placed)
+2027-01-01T04:22:03.6458325Z ok   labels stay on the canvas
+2027-01-01T04:22:03.8498829Z ok   the ground fills a few rows at a time (10 calls)
+2027-01-01T04:22:03.8499330Z ok   Kharuun's ground covers every site, once (263 x 182 samples)
+2027-01-01T04:22:03.8500113Z ok   the Wells' terraces read green, the dunes sand (115,142,80 / 142,98,66)
+2027-01-01T04:22:03.8600285Z ok   19 rows, one name each
+2027-01-01T04:22:03.8600820Z ok   every row has its distance; places shown, shops behind their filter
+2027-01-01T04:22:03.8601508Z ok   a row keeps its sky-taxi button
+2027-01-01T04:22:03.8601868Z ok   the chart counts what it draws ("18 places, 2 objectives")
+2027-01-01T04:22:03.8608437Z ok   it opens on your level, and that level's button says so
+2027-01-01T04:22:03.8609120Z ok   it drew the city (403 filled shapes)
+2027-01-01T04:22:03.8611915Z ok   objective list starts compact with an accessible toggle
+2027-01-01T04:22:03.8620162Z ok   keyboard-focusable buttons expose only the two already-visible objective markers
+2027-01-01T04:22:03.8650636Z ok   opening an objective card reveals its correct level and moves focus to the existing waypoint action
+2027-01-01T04:22:03.8651342Z ok   opening an objective card cannot travel or set a waypoint automatically
+2027-01-01T04:22:03.8726602Z ok   side objective can be selected without finding its tiny canvas symbol
+2027-01-01T04:22:03.8736928Z ok   the strip says where you are: "You are hereHalden TerraceVeyra · Street level · Alt 900 m · On foot"
+2027-01-01T04:22:03.8764009Z ok   the wheel zooms in (0.288 to 0.413)
+2027-01-01T04:22:03.8780192Z ok   pinching in zooms out (0.413 to 0.207)
+2027-01-01T04:22:03.8813807Z ok   Center on me works
+2027-01-01T04:22:03.8820851Z ok   the Shops filter lists and draws shops, and the choice is kept
+2027-01-01T04:22:03.8829574Z ok   Objectives off keeps the active one
+2027-01-01T04:22:03.8830755Z ok   disabled Objectives filter clears selected side objective and retains only the active list marker
+2027-01-01T04:22:03.8832832Z ok   a filtered-out side objective cannot be selected by a stale button
+2027-01-01T04:22:03.8840542Z ok   a level button shows that level
+2027-01-01T04:22:03.8851255Z ok   picking a row shows its details and route: "Glass Market2.1 kmAbove you, 60 m (Elevated)bFly there, or take a sky-taxi.Set waypointTake a sky-taxi, 40 crClear"
+2027-01-01T04:22:03.8866672Z ok   the Footings from Halden: "Freight lift down to Stillwater (Halden Terrace to Stillwater).Walk on to Culvert Cross (Stillwater to Culvert Cross).Walk on to The Undercroft (Culvert Cross to The Undercroft).Lift down to the Footings (The Undercroft to The Footings).Walk on to The Footings."
+2027-01-01T04:22:03.8870357Z ok   Clear puts the details away
+2027-01-01T04:22:04.0566116Z ok   tapping the objective on the chart picks it and shows its card
+2027-01-01T04:22:04.0569539Z ok   a waypoint can be set on something that is not a row, and that closes the map
+2027-01-01T04:22:04.0594527Z ok   it opens again
+2027-01-01T04:22:04.0622640Z ok   a row's sky-taxi button still travels
+2027-01-01T04:22:04.0629145Z ok   phones get a bottom sheet, half open ("Destinations (18)")
+2027-01-01T04:22:04.0629808Z ok   the phone map frames you (zoom 0.951)
+2027-01-01T04:22:04.0630234Z ok   the grip opens it further
+2027-01-01T04:22:04.0630615Z ok   and shuts it
+2027-01-01T04:22:04.0634520Z ok   closed mobile sheet hides objective controls
+2027-01-01T04:22:04.0654280Z ok   and back
+2027-01-01T04:22:04.0680331Z ok   on phone the objective list opens the existing larger sheet
+2027-01-01T04:22:04.0681318Z ok   phone-sized fixture opens the same side objective card
+2027-01-01T04:22:04.0692564Z ok   side objective uses exact previously-disclosed coordinates and closes through the original waypoint action
+2027-01-01T04:22:04.0693796Z ok   no objective navigation UI for chart with no disclosed markers
+2027-01-01T04:22:04.0694585Z ok   remote row distinguishes passage from local waypoint
+2027-01-01T04:22:04.0697631Z ok   remote detail gives actual civic destination and safe travel guidance
+2027-01-01T04:22:04.0698449Z ok   remote travel action still invokes existing skip drive
+2027-01-01T04:22:04.0704429Z ok   unavailable interplanetary passage remains informative but cannot travel
+2027-01-01T04:22:04.0740143Z ok   compact chart opens the focused mission card: 390x844
+2027-01-01T04:22:04.0741078Z ok   portrait mission selection opens its larger sheet
+2027-01-01T04:22:04.0747814Z ok   Clear restores the priority mission list
+2027-01-01T04:22:04.0759550Z ok   turning Missions off restores ordinary destinations
+2027-01-01T04:22:04.0766160Z ok   turning Missions on restores the scrollable mission list mode
+2027-01-01T04:22:04.0776215Z ok   reselecting from the existing mission list restores card priority
+2027-01-01T04:22:04.0777803Z ok   mission pin retains exact coordinates and closes via the ordinary waypoint action
+2027-01-01T04:22:04.0791246Z ok   compact chart opens the focused mission card: 844x390
+2027-01-01T04:22:04.0796166Z ok   Clear restores the priority mission list
+2027-01-01T04:22:04.0804880Z ok   turning Missions off restores ordinary destinations
+2027-01-01T04:22:04.0809653Z ok   turning Missions on restores the scrollable mission list mode
+2027-01-01T04:22:04.0815353Z ok   reselecting from the existing mission list restores card priority
+2027-01-01T04:22:04.0816814Z ok   mission pin retains exact coordinates and closes via the ordinary waypoint action
+2027-01-01T04:22:04.0817285Z all passed
+2027-01-01T04:22:18.1546327Z ok    a clear native approach to Ngozi at the real registered giver
+2027-01-01T04:22:18.2884868Z ok    only the two rank-eligible Trader contracts at the actual native giver are offered
+2027-01-01T04:22:19.1375349Z ok    ordinary Journal shows actual giver and repeatable status
+2027-01-01T04:22:19.4994925Z ok    Show on map selects this exact mission pin
+2027-01-01T04:22:19.7665180Z ok    the waypoint control is visible and physically hittable
+2027-01-01T04:22:19.8021539Z {"waypoint":{"zone":"city","label":"The stall round","pos":[-1168,60,-1494.5]},"expectedGiver":[-1168,60,-1494.5],"actualGiver":[-1168,60,-1494.5]}
+2027-01-01T04:22:19.8023409Z ok    ordinary map action tracks the native giver coordinate
+2027-01-01T04:22:19.8054500Z ok    journal and waypoint do not accept, reward or change membership
+2027-01-01T04:22:19.8079962Z ok    repeated journal reads change no saved flag
+2027-01-01T04:22:19.8937800Z ok    nearby ordinary waypoint clears on arrival after the next frame
+2027-01-01T04:22:19.8989479Z ok    resuming advances only the exact normal market clock, not faction/economic/progression rewards
+2027-01-01T04:22:20.8402318Z {"walked":{"found":true,"distance":3.9977656520808784,"from":[-1163.0502525316942,60,-1489.5502525316942],"pos":[-1166.0421026619254,61.1,-1492.201848844709],"target":[-1168,60,-1494.5],"touchStick":false,"touchAct":false,"blocked":{},"prompt":"","dialog":true,"frozen":false,"mode":"foot","facing":0.8623981633974481}}
+2027-01-01T04:22:20.8407084Z ok    ordinary walk reaches the real physical Talk prompt and activates the existing giver
+2027-01-01T04:22:21.4639495Z {"choosing":"Faction work","options":[{"text":"Browse wares","number":"1","disabled":false,"inner":"1\nBrowse wares\nBuy and sell"},{"text":"Ask about work off-world","number":"2","disabled":false,"inner":"2\nAsk about work off-world\nWater Under Seal"},{"text":"Report in","number":"3","disabled":false,"inner":"3\nReport in\nFactor"},{"text":"Faction work","number":"4","disabled":false,"inner":"4\nFaction work"},{"text":"Leave the Traders","number":"5","disabled":false,"inner":"5\nLeave the Traders"},{"text":"Why the long face?","number":"6","disabled":false,"inner":"6\nWhy the long face?\nA longer job"},{"text":"Heard anything?","number":"7","disabled":false,"inner":"7\nHeard anything?"},{"text":"Leave","number":"8","disabled":false,"inner":"8\nLeave"}]}
+2027-01-01T04:22:21.4734918Z ok    actual native dialogue offers enabled Faction work
+2027-01-01T04:22:22.3840533Z {"choosing":"The stall round","options":[{"text":"The stall round","number":"1","disabled":false,"inner":"1\nThe stall round"},{"text":"See the hauler home","number":"2","disabled":false,"inner":"2\nSee the hauler home"},{"text":"Not today","number":"3","disabled":false,"inner":"3\nNot today"}]}
+2027-01-01T04:22:22.3909586Z ok    actual native dialogue offers enabled The stall round
+2027-01-01T04:22:23.2774824Z {"choosing":"Take the job","options":[{"text":"Take the job","number":"1","disabled":false,"inner":"1\nTake the job"},{"text":"Not today","number":"2","disabled":false,"inner":"2\nNot today"}]}
+2027-01-01T04:22:23.2824462Z ok    actual native dialogue offers enabled Take the job
+2027-01-01T04:22:23.5860878Z ok    real native acceptance removes the matching offer, marks other work busy
+2027-01-01T04:22:23.5863388Z ok    discovery and acceptance do not pay a contract prematurely
+2027-01-01T04:22:32.4278631Z ok    ordinary Continue restores membership, job, busy discovery, and unchanged credits
+2027-01-01T04:22:32.7575399Z ok    abandon restores repeatable offers without reward or duplicate completion
+2027-01-01T04:22:32.7577785Z {"profile":"desktop","approach":{"start":[-1163.0502525316942,60,-1489.5502525316942],"target":[-1168,60,-1494.5],"distance":7,"place":"glass"},"waypoint":{"zone":"city","label":"The stall round","pos":[-1168,60,-1494.5]},"initial":[{"id":"offer:fac_traders1","title":"The stall round","who":"ngozi","busy":false,"pos":[-1168,60,-1494.5]},{"id":"offer:fac_traders2","title":"See the hauler home","who":"ngozi","busy":false,"pos":[-1168,60,-1494.5]}],"accepted":"fac_traders1","continued":"fac_traders1","abandoned":2}
+2027-01-01T04:22:32.7579989Z ok    no page errors

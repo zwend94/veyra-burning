@@ -1,0 +1,2 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+ok    metropolitan fabric {"boxes":1332,"sampled":18900,"walks":1360,"masses":1159,"lights":1490,"massTriangles":43092,"cloth":942,"street":true,"streetTriangles":26968,"models":9,"modelDraws":0,"skyline":{"box":7605,"taper":139,"oct":501,"cone":151,"glow":3609}}

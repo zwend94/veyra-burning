@@ -1,0 +1,10 @@
+partdown 3
+part "Pump skid deck" {
+  material "ABS"
+  made by machine
+  sketch f2_plan on yz(-900 mm) { outline = polygon([[340 mm, 560 mm], [294.449 mm, 730 mm], [170 mm, 854.449 mm], [0 mm, 900 mm], [-170 mm, 854.449 mm], [-294.449 mm, 730 mm], [-340 mm, 560 mm], [-294.449 mm, 390 mm], [-170 mm, 265.551 mm], [-0 mm, 220 mm], [170 mm, 265.551 mm], [294.449 mm, 390 mm]]) }
+  f2 = extrude(f2_plan, 1100 mm)
+  sketch f15_plan on xy(880 mm) { outline = polygon([[-460 mm, -80 mm], [-300 mm, -80 mm], [-300 mm, 80 mm], [-460 mm, 80 mm]]) }
+  f15 = extrude(f15_plan, 320 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

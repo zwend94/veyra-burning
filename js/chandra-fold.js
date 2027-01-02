@@ -1,0 +1,78 @@
+// A new independent, post-hearing investigation preserves the civic campaign.
+// This is dialogue and public practice, not revelation or unearned Hush power.
+import {G,V3} from './core.js';
+import {makePerson,animatePerson,LOOKS} from './people.js';
+import {ui} from './ui.js';
+import {grant} from './commerce.js';
+import {addXp,addStanding} from './rpg.js';
+import {note} from './journal.js';
+import {nudge} from './relations.js';
+import {lasting} from './economy.js';
+import {visitRegisteredResidence} from './safehouse.js';
+import {WILD_SITES as S} from './chandra-wilds-data.js';
+import {height} from './chandra-data.js';
+import {foldState,foldAct,foldObjective} from './chandra-fold-state.js';
+import {WORLD,MARKET,HOME,PEOPLE} from './chandra-civic-catalog.js';
+const at=k=>V3(S[k][0],height(...S[k]),S[k][1]);
+const read=()=>foldState(G.flags.chandra?.fold),day=()=>Math.floor(Date.now()/86400000),ready=()=>G.flags.chandra?.step===9;
+const verdict={commons:'The hall belongs to public visitors; the custodians publish separate uncertainties.',supervised:'The hall opens by supervised visits, the observations remain public.',deferred:'The hall stays as it was pending an independent survey. No religious conclusion was entered.'};
+export function createFold(root){
+ let disposed=false;
+ const handles=[],cast=[],ambient=[],near=k=>!disposed&&G.zone===WORLD&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(at(k))<4.2;
+ const handle=(k,label,fn)=>{const h=G.api.interact({zone:WORLD,footOnly:true,pos:at(k),r:3.1,label,f:()=>{if(near(k))fn();}});handles.push(h);};
+ const action=(k,kind,arg,on)=>{if(!near(k)||(kind==='daily'&&arg!==day()))return false;const s=foldAct(read(),kind,arg,G.flags.chandra?.step);if(!s)return false;G.flags.chandra.fold=s;on?.(s);G.api.save();return true;};
+ const reply=(name,sub,text,opts=[])=>ui.choose({name,sub,text,opts:[...opts,{t:'Leave'}]});
+ const talk=(k,text,opts=[])=>reply(PEOPLE[k].name,k==='reader'?'Public field archive':k==='keeper'?'Keeper of the Folded Sky':'Independent field survey',text,opts);
+ // Actions apply to the exact local record and save that displayed the
+ // choice, not a newly loaded slot or a later version of its public hearing.
+ const yes=(k,kind,arg,t,fn)=>{const session=G.flags,record=session.chandra?.fold;return {t,f:()=>{if(G.flags===session&&session.chandra?.fold===record&&near(k))action(k,kind,arg,fn);}};};
+ const rel=(k,n,key)=>nudge(PEOPLE[k].id,n,key);
+ function reader(){
+  const s=read();
+  if(!ready())return talk('reader','“I have a quarrel for you, and it can wait. The Assembly has not ratified its own yet. Finish that hearing first; I do not like to share a witness.”');
+  if(s.step===0)return talk('reader','“The Listening Margin scholars and the Folded Sky keepers agree on exactly one thing: somebody moved a marker, years ago. Ask who remembers it properly and they stop speaking to each other, and then to me. Vel made two rubbings. Look at them before you like either side.”',[yes('reader','start',null,'Open The Unwritten Margin',()=>{rel('reader',5,'fold-start');note('Isha requests a fresh examination of two copies.');})]);
+  if(s.step===2)return talk('reader','“Same grooves, two dates. One keeper will not put a name to the copy, and the people who reset the stones are day labourers who would like to keep being hired. Nobody here is an impostor. Do we print the witnesses’ names, or seal the workers’ accounts and print only the measurements?”',[
+   yes('reader','testimony','public','Publish the signed witness accounts',()=>{rel('reader',13,'fold-testimony');rel('keeper',-4,'fold-testimony');}),
+   yes('reader','testimony','protected','Seal workers’ identities, retain public measurements',()=>{rel('keeper',13,'fold-testimony');rel('reader',6,'fold-testimony');})
+  ]);
+  if(s.step===5)return talk('reader','Your account distinguishes what we can measure from what each group has experienced. '+(s.testimony==='protected'?'The protected testimony will stay sealed. ':'The named witnesses agreed to publication. ')+(s.practice==='silence'?'You brought an account of silent attention.':'You brought a counted practice record.')+' How should the institutions manage the visitation path?',[
+   ...[['commons','Maintain a public commons path'],['supervised','Open scheduled supervised visits'],['deferred','Keep limits pending an independent survey']].map(([v,t])=>yes('reader','access',v,t,()=>{
+    if(grant({credits:690,items:[['quiet_salts',2]]},'chandra-folded-sky').ok){addXp(170,'The Unwritten Margin');addStanding('traders',3);}
+    rel('reader',v==='commons'?14:8,'fold-resolution');rel('keeper',v==='supervised'?15:8,'fold-resolution');rel('recorder',v==='deferred'?15:7,'fold-resolution');
+    lasting(G.flags,'chandra-fold-access',MARKET,'medgel',v==='commons'?.93:v==='supervised'?.97:1);
+    note('The Unwritten Margin: '+verdict[v]);ui.banner('The Unwritten Margin complete','The record retains both observations.','mission-completed');
+   }))
+  ]);
+  if(s.step===6)return talk('reader',verdict[s.access]+' '+(s.adviser?'Isha has agreed to keep a copy of your field notes for recurring visits.':'The archive will retain your field notes.'),[yes('reader','adviser',!s.adviser,s.adviser?'Release Isha as your field adviser':'Invite Isha as your recurring field adviser',()=>rel('reader',s.adviser?0:5,'fold-adviser'))]);
+  return talk('reader','“You have your next step. I will be here, keeping both traditions in separate drawers.”');
+ }
+ function recorder(){
+  const s=read();
+  if(s.step===1)return talk('recorder','Twin ink impressions. One was made after a storm and the other before the recent terrace was laid. The indentation widths are identical; the sheet labels conflict. This is not proof of age or who moved a stone.',[yes('recorder','observe',null,'Record the indistinguishable grooves and conflicting dates',()=>{rel('recorder',8,'fold-observation');note('The rubbings match in spacing, but dates on the sheets differ.');})]);
+  return talk('recorder',s.step===6?verdict[s.access]:'The record table is open. We measure surfaces independently of preferred interpretations.');
+ }
+ function keeper(){
+  const s=read();
+  if(s.step===4){
+   const opts=[];
+   if(!(s.reflections&1))opts.push(yes('keeper','reflect',1,'Observe the eastern light through the ribs',()=>note('Eastern rib: the sliver of sky changes with time, not according to one witness.')));
+   if(!(s.reflections&2))opts.push(yes('keeper','reflect',2,'Compare the empty place where a marker once stood',()=>note('West recess: water marks could be contemporary. No founding date was established.')));
+   if(s.reflections===3)for(const [v,t] of [['silence','Choose a silent practice of attention'],['count','Choose a counted observation practice']])opts.push(yes('keeper','practice',v,t,()=>{rel('keeper',v==='silence'?12:6,'fold-practice');rel('recorder',v==='count'?10:4,'fold-practice');}));
+   return talk('keeper','“I do not need the archive to be wrong. Look at both things with your own eyes first. Then choose how you keep them: sitting quiet, or counting. Neither will make you able to do anything you could not do this morning.”',opts);
+  }
+  if(s.step===6){const opts=[];if(s.last===null||day()>s.last){const d=day();opts.push(yes('keeper','daily',d,'Complete a daily reflection at the hall',()=>{grant({credits:80});addXp(20,'Folded Sky daily reflection');note('Repeated visit: '+verdict[s.access]);}));}return talk('keeper',verdict[s.access],opts);}
+  return talk('keeper','“People need somewhere to practise and somewhere to disagree. We were short of roofs, so it is one place. If the archive sends you, look at the new markers on the path.”');
+ }
+ for(const [k,fn] of [['reader',reader],['recorder',recorder],['keeper',keeper]]){const p=PEOPLE[k],g=makePerson({...LOOKS.rebel,coat:p.coat,coat2:0xc4b5ac,trousers:0x393444});g.position.copy(at(k)).add(V3(0,0,-1.25));root.add(g);cast.push(g);handle(k,'Talk to '+p.name,fn);}
+ // Two occupational locals use existing rig and deterministic motion,
+ // staying in their own hall perimeter. Named interaction targets never move.
+ for(const q of [{x:-404,z:-139,span:5,coat:0x7d6885},{x:-441.6,z:-260,span:5,coat:0x63586b}]){
+  const g=makePerson({...LOOKS.rebel,coat:q.coat,coat2:0xc4b5ac,trousers:0x393444});
+  g.position.set(q.x,height(q.x,q.z),q.z);root.add(g);ambient.push({g,...q,t:0});
+ }
+ handle('sanctuary','Inspect the contemporary path markers',()=>reply('Hall of the Folded Sky','Witness markers','An old sleeve encloses a newly dated peg. The keeper records when the peg was replaced, not when the stone was laid.',read().step===3?[yes('sanctuary','trace',null,'Trace the modern markers',()=>note('A modern marker replaces a weathered piece; the archive cannot infer its origin.'))]:[]));
+ for(const [site,bit,title,body] of [['cache',1,'Read the weathered field cache','A shallow niche holds a dry folded cloth and a modern route slip. Nothing dates the older stone.'],['rubbing',2,'Read the unmarked edge rubbing','A note records alternate positions for an old terrace. No tradition claims all of the marks.']])handle(site,title,()=>reply('Western uplands','Unmarked field record',body,ready()&&!(read().seen&bit)?[yes(site,'find',bit,'Record this unmarked observation',()=>{if(grant({credits:55},'chandra-fold-find-'+bit).ok)addXp(25,'Western field discovery');note(body);})]:[]));
+ handle('market','Browse Margin Refuge Provisions',()=>G.api.shop(MARKET));
+ handle('lodge','Visit Margin Refuge Lodge',()=>{const pl=G.places.find(p=>p.id==='chandra-orchard'&&p.zone===WORLD);if(pl)visitRegisteredResidence(HOME,pl,at('lodge'));});
+ return {update(dt){for(const g of cast){const me=G.api.playerPos?.();g.visible=!!me&&g.position.distanceToSquared(me)<190**2;if(g.visible)animatePerson(g,{talk:0},dt);}for(const q of ambient){const me=G.api.playerPos?.();q.g.visible=!!me&&q.g.position.distanceToSquared(me)<130**2;if(q.g.visible){q.t=(q.t+dt)%24;const a=q.t<12?q.t:24-q.t,z=q.z+(a/12-.5)*q.span;q.g.position.set(q.x,height(q.x,z),z);q.g.rotation.y=q.t<12?Math.PI:0;animatePerson(q.g,{speed:.44},dt);}}},dispose(){disposed=true;for(const h of handles)h.remove();for(const g of [...cast,...ambient.map(q=>q.g)]){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const q=ready()?foldObjective(read()):null;return q?{title:q.title,text:q.text}:null;},marker(){const q=ready()?foldObjective(read()):null;return q?{pos:at(q.site),label:q.title}:null;}};
+}

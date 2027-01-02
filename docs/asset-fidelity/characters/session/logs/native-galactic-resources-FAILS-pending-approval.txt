@@ -1,0 +1,46 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'lord-malek: source has no scoped asset approval',
++   'lord-malek-medium: source has no scoped asset approval',
++   'lord-malek-high: source has no scoped asset approval',
++   'lord-malek-ultra: source has no scoped asset approval',
++   'carnivorous: source has no scoped asset approval',
++   'carnivorous-medium: source has no scoped asset approval',
++   'carnivorous-high: source has no scoped asset approval',
++   'carnivorous-ultra: source has no scoped asset approval',
++   'odessa: source has no scoped asset approval',
++   'odessa-medium: source has no scoped asset approval',
++   'odessa-high: source has no scoped asset approval',
++   'odessa-ultra: source has no scoped asset approval'
++ ]
+- []
+
+    at file://REPO/tests/galactic-resources.mjs:10:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'lord-malek: source has no scoped asset approval',
+    'lord-malek-medium: source has no scoped asset approval',
+    'lord-malek-high: source has no scoped asset approval',
+    'lord-malek-ultra: source has no scoped asset approval',
+    'carnivorous: source has no scoped asset approval',
+    'carnivorous-medium: source has no scoped asset approval',
+    'carnivorous-high: source has no scoped asset approval',
+    'carnivorous-ultra: source has no scoped asset approval',
+    'odessa: source has no scoped asset approval',
+    'odessa-medium: source has no scoped asset approval',
+    'odessa-high: source has no scoped asset approval',
+    'odessa-ultra: source has no scoped asset approval'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0

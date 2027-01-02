@@ -1,0 +1,20 @@
+ok    relief-shuttle tier 0 native GLB {"bytes":9324,"triangles":352,"draws":3,"expectedTriangles":352,"expectedDraws":3,"geometryBytes":null,"textureBytes":null,"compressedMaps":0}
+ok    relief-shuttle tier 0 existing scene ceilings {"draws":63,"triangles":72860,"geometries":124,"textures":27,"heapMiB":207.59709644317627}
+ok    relief-shuttle tier 0 canonical collision
+FAIL  relief-shuttle tier 1 native GLB {"bytes":19764,"triangles":352,"draws":3,"expectedTriangles":968,"expectedDraws":3,"geometryBytes":17248,"textureBytes":0,"compressedMaps":0}
+ok    relief-shuttle tier 1 existing scene ceilings {"draws":63,"triangles":72860,"geometries":124,"textures":27,"heapMiB":218.432599067688}
+ok    relief-shuttle tier 1 canonical collision
+FAIL  relief-shuttle tier 2 native GLB {"bytes":18804,"triangles":352,"draws":3,"expectedTriangles":2112,"expectedDraws":3,"geometryBytes":36592,"textureBytes":0,"compressedMaps":0}
+ok    relief-shuttle tier 2 existing scene ceilings {"draws":63,"triangles":72860,"geometries":124,"textures":27,"heapMiB":209.1085443496704}
+ok    relief-shuttle tier 2 canonical collision
+FAIL  relief-shuttle tier 3 native GLB {"bytes":64884,"triangles":352,"draws":3,"expectedTriangles":5640,"expectedDraws":3,"geometryBytes":108192,"textureBytes":349536,"compressedMaps":0}
+ok    relief-shuttle tier 3 existing scene ceilings {"draws":63,"triangles":72860,"geometries":124,"textures":27,"heapMiB":207.55314350128174}
+ok    relief-shuttle tier 3 canonical collision
+FAIL  real KTX2 texture transcoded on the native shuttle
+ok    relief-shuttle tier 0 native GLB {"bytes":9324,"triangles":352,"draws":3,"expectedTriangles":352,"expectedDraws":3,"geometryBytes":null,"textureBytes":null,"compressedMaps":0}
+ok    relief-shuttle tier 0 existing scene ceilings {"draws":63,"triangles":72860,"geometries":124,"textures":27,"heapMiB":210.46856784820557}
+ok    relief-shuttle tier 0 canonical collision
+FAIL  relief-shuttle increasing authored tiers, mobile policy and return to Low
+ok    relief-shuttle releases the Ultra placement on departure
+ok    no shader/WebGL errors
+ok    no page errors

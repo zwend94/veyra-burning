@@ -1,0 +1,75 @@
+ok   four factions, each complete
+ok   a new game has no memberships
+ok   reading factions writes nothing to the save
+ok   the Kindling wait for the campaign
+ok   standing short of the terms is refused
+ok   joining at the terms gives rank 1
+ok   joining twice is refused
+ok   Dominion and Kindling exclude each other
+ok   a second membership is allowed
+ok   a third is refused
+ok   the Dominion takes anyone not yet against it
+ok   and advances them some standing
+ok   but not twice
+ok   but not someone who is
+ok   promotion needs service
+ok   rank 2 at standing 25 and service 2
+ok   promotion pays its reward
+ok   what the next rank needs is listed
+ok   rank 3 needs level 6
+ok   rank 3 at level 6
+ok   Kindling rank 4 waits for the arc
+ok   rank 4 after the arc
+ok   other factions reach rank 4 without an arc
+ok   service counts only for members
+ok   leaving costs 20 standing and the service
+ok   leaving what you never joined is refused
+ok   a deserter needs standing 30
+ok   and is taken back at 30
+ok   a rank reward is paid once only
+ok   a member above -15 stays
+ok   at -15 a member is expelled, once
+ok   wary is not hostile
+ok   amends cost credits and lift hostility to -40 alone
+ok   amends are refused when broke, and nothing changes
+ok   rank 1 has no perk
+ok   rank 2 perk
+ok   rank 3 perk
+ok   perks end with membership
+ok   a free agent earns a tenth more
+ok   a member does not
+ok   no free agent rate before the factions open
+ok   a neutral stranger gets the usual line
+ok   Moth has a hostile line
+ok   Moth has a wary line
+ok   Moth has a trusted line
+ok   Moth has a sworn line
+ok   a member is greeted by rank
+ok   a hostile faction's shop refuses
+ok   a hostile medic still serves, a quarter dearer
+ok   a campaign-essential shop is never shut
+ok   issue stock is for rank 2
+ok   and sells to a member who holds it
+ok   leaving keeps faction gear, worn, with its own numbers
+ok   leaving ends the rank perk on top of it
+ok   leaving shuts the member stock
+ok   expulsion leaves the gear too
+ok   every faction has gear to issue and to sell
+ok   a Factor pays less
+ok   junk 5 is harmless
+ok   junk "x" is harmless
+ok   junk [] is harmless
+ok   junk {"in":7,"service":"a","out":null} is harmless
+ok   junk {"in":{"kindling":"high","nobody":3}} is harmless
+ok   factions.js player text keeps the revelation order
+ok   factionlife.js player text keeps the revelation order
+ok   kindling.js player text keeps the revelation order
+ok   tamsin.js player text keeps the revelation order
+ok   tierjobs.js player text keeps the revelation order
+ok   relations.js player text keeps the revelation order
+ok   no specialisation at the start
+ok   five points are not yet a specialisation
+ok   six points make a specialist, with its perk
+ok   twelve make a master
+ok   two started trees make a hybrid
+ok   hazard work opens at 6 and elite at 12

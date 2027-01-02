@@ -1,0 +1,3403 @@
+{
+ "format": 1,
+ "id": "recovered-jobs",
+ "version": "1.0.0",
+ "title": "Job kinds from the distributed recovery inventory",
+ "generated": "tools/content/import-recovered.mjs from 029cfc6 inventory",
+ "sourceBaseline": "029cfc6192da47d9b4adafac944b79ca12e402d0",
+ "inventory": "docs/data/liberation-recovery-distributed-2027-01-01.json",
+ "records": [
+  {
+   "kind": "mission",
+   "id": "job-courier",
+   "sourceId": "courier",
+   "name": "courier",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "courier",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "courier",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fare",
+   "sourceId": "fare",
+   "name": "fare",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "fare",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fare",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-thugs",
+   "sourceId": "thugs",
+   "name": "thugs",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "thugs",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "thugs",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-scrappers",
+   "sourceId": "scrappers",
+   "name": "scrappers",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "scrappers",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "scrappers",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-race",
+   "sourceId": "race",
+   "name": "race",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "race",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "race",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-smuggle",
+   "sourceId": "smuggle",
+   "name": "smuggle",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "smuggle",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "smuggle",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-relay",
+   "sourceId": "relay",
+   "name": "relay",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "relay",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "relay",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-mine",
+   "sourceId": "mine",
+   "name": "mine",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "mine",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "mine",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-salvage",
+   "sourceId": "salvage",
+   "name": "salvage",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "salvage",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "salvage",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-convoy",
+   "sourceId": "convoy",
+   "name": "convoy",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "convoy",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "convoy",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-distress",
+   "sourceId": "distress",
+   "name": "distress",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "distress",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "distress",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-skyrace",
+   "sourceId": "skyrace",
+   "name": "skyrace",
+   "binding": {
+    "source": "js/aloftjobs.js",
+    "key": "skyrace",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "skyrace",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-skimmer",
+   "sourceId": "skimmer",
+   "name": "skimmer",
+   "binding": {
+    "source": "js/aloftjobs.js",
+    "key": "skimmer",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "skimmer",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-earshot",
+   "sourceId": "earshot",
+   "name": "earshot",
+   "binding": {
+    "source": "js/aloftjobs.js",
+    "key": "earshot",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "earshot",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-adrift",
+   "sourceId": "adrift",
+   "name": "adrift",
+   "binding": {
+    "source": "js/aloftjobs.js",
+    "key": "adrift",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "adrift",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-hunters",
+   "sourceId": "hunters",
+   "name": "hunters",
+   "binding": {
+    "source": "js/aloftjobs.js",
+    "key": "hunters",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "hunters",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sluice",
+   "sourceId": "sluice",
+   "name": "sluice",
+   "binding": {
+    "source": "js/siltlife.js",
+    "key": "sluice",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sluice",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sift",
+   "sourceId": "sift",
+   "name": "sift",
+   "binding": {
+    "source": "js/siltlife.js",
+    "key": "sift",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sift",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-drowned",
+   "sourceId": "drowned",
+   "name": "drowned",
+   "binding": {
+    "source": "js/siltlife.js",
+    "key": "drowned",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "drowned",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-damp",
+   "sourceId": "damp",
+   "name": "damp",
+   "binding": {
+    "source": "js/deepslife.js",
+    "key": "damp",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "damp",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-parcel",
+   "sourceId": "parcel",
+   "name": "parcel",
+   "binding": {
+    "source": "js/deepslife.js",
+    "key": "parcel",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "parcel",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-hall",
+   "sourceId": "hall",
+   "name": "hall",
+   "binding": {
+    "source": "js/deepslife.js",
+    "key": "hall",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "hall",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-deepdebt",
+   "sourceId": "deepdebt",
+   "name": "deepdebt",
+   "binding": {
+    "source": "js/deeplife.js",
+    "key": "deepdebt",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "deepdebt",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-deepflood",
+   "sourceId": "deepflood",
+   "name": "deepflood",
+   "binding": {
+    "source": "js/deeplife.js",
+    "key": "deepflood",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "deepflood",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-foot-lamps",
+   "sourceId": "foot_lamps",
+   "name": "foot_lamps",
+   "binding": {
+    "source": "js/footlife.js",
+    "key": "foot_lamps",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "foot_lamps",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-foot-pump",
+   "sourceId": "foot_pump",
+   "name": "foot_pump",
+   "binding": {
+    "source": "js/footlife.js",
+    "key": "foot_pump",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "foot_pump",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug1",
+   "sourceId": "ug1",
+   "name": "ug1",
+   "binding": {
+    "source": "js/underground.js",
+    "key": "ug1",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug1",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-vc-tamsin",
+   "sourceId": "vc_tamsin",
+   "name": "vc_tamsin",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "vc_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "vc_tamsin",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-vc-deke",
+   "sourceId": "vc_deke",
+   "name": "vc_deke",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "vc_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "vc_deke",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-vc-moth",
+   "sourceId": "vc_moth",
+   "name": "vc_moth",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "vc_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "vc_moth",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-vc-vane",
+   "sourceId": "vc_vane",
+   "name": "vc_vane",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "vc_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "vc_vane",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug2",
+   "sourceId": "ug2",
+   "name": "ug2",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug2",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug3",
+   "sourceId": "ug3",
+   "name": "ug3",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug3",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug4",
+   "sourceId": "ug4",
+   "name": "ug4",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug4",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug5",
+   "sourceId": "ug5",
+   "name": "ug5",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug5",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug6",
+   "sourceId": "ug6",
+   "name": "ug6",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug6",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug7",
+   "sourceId": "ug7",
+   "name": "ug7",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug7",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug8",
+   "sourceId": "ug8",
+   "name": "ug8",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug8",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug9",
+   "sourceId": "ug9",
+   "name": "ug9",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug9",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug10",
+   "sourceId": "ug10",
+   "name": "ug10",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug10",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug11",
+   "sourceId": "ug11",
+   "name": "ug11",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug11",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug12",
+   "sourceId": "ug12",
+   "name": "ug12",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug12",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-ug-sprat",
+   "sourceId": "ug_sprat",
+   "name": "ug_sprat",
+   "binding": {
+    "source": "js/veyra-underground.js",
+    "key": "ug_sprat",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "ug_sprat",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-quest-heist",
+   "sourceId": "quest_heist",
+   "name": "quest_heist",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "quest_heist",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "quest_heist",
+    "sameAs": "mission:quest-heist",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-quest-rescue",
+   "sourceId": "quest_rescue",
+   "name": "quest_rescue",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "quest_rescue",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "quest_rescue",
+    "sameAs": "mission:quest-rescue",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-quest-investigation",
+   "sourceId": "quest_investigation",
+   "name": "quest_investigation",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "quest_investigation",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "quest_investigation",
+    "sameAs": "mission:quest-investigation",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-quest-escort",
+   "sourceId": "quest_escort",
+   "name": "quest_escort",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "quest_escort",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "quest_escort",
+    "sameAs": "mission:quest-escort",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-quest-rivalry",
+   "sourceId": "quest_rivalry",
+   "name": "quest_rivalry",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "quest_rivalry",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "quest_rivalry",
+    "sameAs": "mission:quest-rivalry",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–III optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-trial-terrace",
+   "sourceId": "trial_terrace",
+   "name": "trial_terrace",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "trial_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "trial_terrace",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-trial-scholar",
+   "sourceId": "trial_scholar",
+   "name": "trial_scholar",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "trial_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "trial_scholar",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-trial-anchor",
+   "sourceId": "trial_anchor",
+   "name": "trial_anchor",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "trial_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "trial_anchor",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-trial-pier",
+   "sourceId": "trial_pier",
+   "name": "trial_pier",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "trial_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "trial_pier",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-trial-violet",
+   "sourceId": "trial_violet",
+   "name": "trial_violet",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "trial_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "trial_violet",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-trial-scrap",
+   "sourceId": "trial_scrap",
+   "name": "trial_scrap",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "trial_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "trial_scrap",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-journey",
+   "sourceId": "journey",
+   "name": "journey",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "journey",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "journey",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-spire-op",
+   "sourceId": "spire_op",
+   "name": "spire_op",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "spire_op",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "spire_op",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-spire-shift",
+   "sourceId": "spire_shift",
+   "name": "spire_shift",
+   "binding": {
+    "source": "js/spires.js",
+    "key": "spire_shift",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "spire_shift",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–III"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-duel",
+   "sourceId": "duel",
+   "name": "duel",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "duel",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "duel",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-act-bounty0",
+   "sourceId": "act_bounty0",
+   "name": "act_bounty0",
+   "binding": {
+    "source": "js/bounties.js",
+    "key": "act_bounty0",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "act_bounty0",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-act-bounty1",
+   "sourceId": "act_bounty1",
+   "name": "act_bounty1",
+   "binding": {
+    "source": "js/bounties.js",
+    "key": "act_bounty1",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "act_bounty1",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-act-bounty2",
+   "sourceId": "act_bounty2",
+   "name": "act_bounty2",
+   "binding": {
+    "source": "js/bounties.js",
+    "key": "act_bounty2",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "act_bounty2",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-act-pit0",
+   "sourceId": "act_pit0",
+   "name": "act_pit0",
+   "binding": {
+    "source": "js/arena.js",
+    "key": "act_pit0",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "act_pit0",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-act-pit1",
+   "sourceId": "act_pit1",
+   "name": "act_pit1",
+   "binding": {
+    "source": "js/arena.js",
+    "key": "act_pit1",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "act_pit1",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-act-pit2",
+   "sourceId": "act_pit2",
+   "name": "act_pit2",
+   "binding": {
+    "source": "js/arena.js",
+    "key": "act_pit2",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "act_pit2",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-kindling1",
+   "sourceId": "fac_kindling1",
+   "name": "fac_kindling1",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_kindling1",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-kindling2",
+   "sourceId": "fac_kindling2",
+   "name": "fac_kindling2",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_kindling2",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-dominion1",
+   "sourceId": "fac_dominion1",
+   "name": "fac_dominion1",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_dominion1",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-dominion2",
+   "sourceId": "fac_dominion2",
+   "name": "fac_dominion2",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_dominion2",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-syndicate1",
+   "sourceId": "fac_syndicate1",
+   "name": "fac_syndicate1",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_syndicate1",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-syndicate2",
+   "sourceId": "fac_syndicate2",
+   "name": "fac_syndicate2",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_syndicate2",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-traders1",
+   "sourceId": "fac_traders1",
+   "name": "fac_traders1",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_traders1",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-traders2",
+   "sourceId": "fac_traders2",
+   "name": "fac_traders2",
+   "binding": {
+    "source": "js/factionlife.js",
+    "key": "fac_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_traders2",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-kin1",
+   "sourceId": "fac_kin1",
+   "name": "fac_kin1",
+   "binding": {
+    "source": "js/kindling.js",
+    "key": "fac_kin1",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_kin1",
+    "proposed": {
+     "disposition": "rewrite",
+     "destination": "I–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-kin2",
+   "sourceId": "fac_kin2",
+   "name": "fac_kin2",
+   "binding": {
+    "source": "js/kindling.js",
+    "key": "fac_kin2",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_kin2",
+    "proposed": {
+     "disposition": "rewrite",
+     "destination": "I–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-kin3",
+   "sourceId": "fac_kin3",
+   "name": "fac_kin3",
+   "binding": {
+    "source": "js/kindling.js",
+    "key": "fac_kin3",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_kin3",
+    "proposed": {
+     "disposition": "rewrite",
+     "destination": "I–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-kin4",
+   "sourceId": "fac_kin4",
+   "name": "fac_kin4",
+   "binding": {
+    "source": "js/kindling.js",
+    "key": "fac_kin4",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_kin4",
+    "proposed": {
+     "disposition": "rewrite",
+     "destination": "I–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-fac-names",
+   "sourceId": "fac_names",
+   "name": "fac_names",
+   "binding": {
+    "source": "js/tamsin.js",
+    "key": "fac_names",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "fac_names",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-crew-bowl",
+   "sourceId": "crew_bowl",
+   "name": "crew_bowl",
+   "binding": {
+    "source": "js/companions.js",
+    "key": "crew_bowl",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "crew_bowl",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "I–IV optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sky-convoy",
+   "sourceId": "sky_convoy",
+   "name": "sky_convoy",
+   "binding": {
+    "source": "js/orbit-battles.js",
+    "key": "sky_convoy",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sky_convoy",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sky-line",
+   "sourceId": "sky_line",
+   "name": "sky_line",
+   "binding": {
+    "source": "js/orbit-battles.js",
+    "key": "sky_line",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sky_line",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sky-wreck",
+   "sourceId": "sky_wreck",
+   "name": "sky_wreck",
+   "binding": {
+    "source": "js/orbit-battles.js",
+    "key": "sky_wreck",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sky_wreck",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-road-seals",
+   "sourceId": "road_seals",
+   "name": "road_seals",
+   "binding": {
+    "source": "js/open-road.js",
+    "key": "road_seals",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "road_seals",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV when Kharuun access opens"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-road-muster",
+   "sourceId": "road_muster",
+   "name": "road_muster",
+   "binding": {
+    "source": "js/open-muster.js",
+    "key": "road_muster",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "road_muster",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV when Kharuun access opens"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-road-bridge",
+   "sourceId": "road_bridge",
+   "name": "road_bridge",
+   "binding": {
+    "source": "js/open-muster.js",
+    "key": "road_bridge",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "road_bridge",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "II–IV when Kharuun access opens"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-halden",
+   "sourceId": "turf_halden",
+   "name": "turf_halden",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_halden",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-glass",
+   "sourceId": "turf_glass",
+   "name": "turf_glass",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_glass",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-canopy",
+   "sourceId": "turf_canopy",
+   "name": "turf_canopy",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_canopy",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-sump",
+   "sourceId": "turf_sump",
+   "name": "turf_sump",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_sump",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-anchorage",
+   "sourceId": "turf_anchorage",
+   "name": "turf_anchorage",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_anchorage",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-foundry",
+   "sourceId": "turf_foundry",
+   "name": "turf_foundry",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_foundry",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-pier",
+   "sourceId": "turf_pier",
+   "name": "turf_pier",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_pier",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-collegium",
+   "sourceId": "turf_collegium",
+   "name": "turf_collegium",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_collegium",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-keelside",
+   "sourceId": "turf_keelside",
+   "name": "turf_keelside",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_keelside",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-turf-ward",
+   "sourceId": "turf_ward",
+   "name": "turf_ward",
+   "binding": {
+    "source": "js/territory.js",
+    "key": "turf_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "turf_ward",
+    "generated": true,
+    "proposed": {
+     "disposition": "retain",
+     "destination": "III–IV territory recovery"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-arrivals",
+   "sourceId": "cv_arrivals",
+   "name": "cv_arrivals",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_arrivals",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_arrivals",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-kharuun",
+   "sourceId": "cv_kharuun",
+   "name": "cv_kharuun",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_kharuun",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_kharuun",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-elyndra",
+   "sourceId": "cv_elyndra",
+   "name": "cv_elyndra",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_elyndra",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_elyndra",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-chandra",
+   "sourceId": "cv_chandra",
+   "name": "cv_chandra",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_chandra",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_chandra",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-habes",
+   "sourceId": "cv_habes",
+   "name": "cv_habes",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_habes",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_habes",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-margin",
+   "sourceId": "cv_margin",
+   "name": "cv_margin",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_margin",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_margin",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-table",
+   "sourceId": "cv_table",
+   "name": "cv_table",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_table",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_table",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-cv-lane",
+   "sourceId": "cv_lane",
+   "name": "cv_lane",
+   "binding": {
+    "source": "js/convergence.js",
+    "key": "cv_lane",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "cv_lane",
+    "proposed": {
+     "disposition": "relocate",
+     "destination": "Later Convergence campaign"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lanterns1",
+   "sourceId": "sg_lanterns1",
+   "name": "sg_lanterns1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lanterns1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lanterns2",
+   "sourceId": "sg_lanterns2",
+   "name": "sg_lanterns2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lanterns2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lanterns3",
+   "sourceId": "sg_lanterns3",
+   "name": "sg_lanterns3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lanterns3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lanterns4",
+   "sourceId": "sg_lanterns4",
+   "name": "sg_lanterns4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lanterns4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lanterns5",
+   "sourceId": "sg_lanterns5",
+   "name": "sg_lanterns5",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lanterns5",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-rooms1",
+   "sourceId": "sg_rooms1",
+   "name": "sg_rooms1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_rooms1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-rooms2",
+   "sourceId": "sg_rooms2",
+   "name": "sg_rooms2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_rooms2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-rooms3",
+   "sourceId": "sg_rooms3",
+   "name": "sg_rooms3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_rooms3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-shift1",
+   "sourceId": "sg_shift1",
+   "name": "sg_shift1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_shift1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-shift2",
+   "sourceId": "sg_shift2",
+   "name": "sg_shift2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_shift2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-shift3",
+   "sourceId": "sg_shift3",
+   "name": "sg_shift3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_shift3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-fleet1",
+   "sourceId": "sg_fleet1",
+   "name": "sg_fleet1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_fleet1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-fleet2",
+   "sourceId": "sg_fleet2",
+   "name": "sg_fleet2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_fleet2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-fleet3",
+   "sourceId": "sg_fleet3",
+   "name": "sg_fleet3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_fleet3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-fleet4",
+   "sourceId": "sg_fleet4",
+   "name": "sg_fleet4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_fleet4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-fleet5",
+   "sourceId": "sg_fleet5",
+   "name": "sg_fleet5",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_fleet5",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-school1",
+   "sourceId": "sg_school1",
+   "name": "sg_school1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_school1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-school2",
+   "sourceId": "sg_school2",
+   "name": "sg_school2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_school2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-school3",
+   "sourceId": "sg_school3",
+   "name": "sg_school3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_school3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-school4",
+   "sourceId": "sg_school4",
+   "name": "sg_school4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_school4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lastlamps1",
+   "sourceId": "sg_lastlamps1",
+   "name": "sg_lastlamps1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lastlamps1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lastlamps2",
+   "sourceId": "sg_lastlamps2",
+   "name": "sg_lastlamps2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lastlamps2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lastlamps3",
+   "sourceId": "sg_lastlamps3",
+   "name": "sg_lastlamps3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lastlamps3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-roads1",
+   "sourceId": "sg_roads1",
+   "name": "sg_roads1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_roads1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-roads2",
+   "sourceId": "sg_roads2",
+   "name": "sg_roads2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_roads2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-roads3",
+   "sourceId": "sg_roads3",
+   "name": "sg_roads3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_roads3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-seat1",
+   "sourceId": "sg_seat1",
+   "name": "sg_seat1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_seat1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-seat2",
+   "sourceId": "sg_seat2",
+   "name": "sg_seat2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_seat2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-seat3",
+   "sourceId": "sg_seat3",
+   "name": "sg_seat3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_seat3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lull1",
+   "sourceId": "sg_lull1",
+   "name": "sg_lull1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lull1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lull2",
+   "sourceId": "sg_lull2",
+   "name": "sg_lull2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lull2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lull3",
+   "sourceId": "sg_lull3",
+   "name": "sg_lull3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lull3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lull4",
+   "sourceId": "sg_lull4",
+   "name": "sg_lull4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lull4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lull5",
+   "sourceId": "sg_lull5",
+   "name": "sg_lull5",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lull5",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-company1",
+   "sourceId": "sg_company1",
+   "name": "sg_company1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_company1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-company2",
+   "sourceId": "sg_company2",
+   "name": "sg_company2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_company2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-company3",
+   "sourceId": "sg_company3",
+   "name": "sg_company3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_company3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-company4",
+   "sourceId": "sg_company4",
+   "name": "sg_company4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_company4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lamps1",
+   "sourceId": "sg_lamps1",
+   "name": "sg_lamps1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lamps1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lamps2",
+   "sourceId": "sg_lamps2",
+   "name": "sg_lamps2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lamps2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lamps3",
+   "sourceId": "sg_lamps3",
+   "name": "sg_lamps3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lamps3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lamps4",
+   "sourceId": "sg_lamps4",
+   "name": "sg_lamps4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lamps4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-lamps5",
+   "sourceId": "sg_lamps5",
+   "name": "sg_lamps5",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_lamps5",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-clock1",
+   "sourceId": "sg_clock1",
+   "name": "sg_clock1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_clock1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-clock2",
+   "sourceId": "sg_clock2",
+   "name": "sg_clock2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_clock2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-clock3",
+   "sourceId": "sg_clock3",
+   "name": "sg_clock3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_clock3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-clock4",
+   "sourceId": "sg_clock4",
+   "name": "sg_clock4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_clock4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-heirs1",
+   "sourceId": "sg_heirs1",
+   "name": "sg_heirs1",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_heirs1",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-heirs2",
+   "sourceId": "sg_heirs2",
+   "name": "sg_heirs2",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_heirs2",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-heirs3",
+   "sourceId": "sg_heirs3",
+   "name": "sg_heirs3",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_heirs3",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-sg-heirs4",
+   "sourceId": "sg_heirs4",
+   "name": "sg_heirs4",
+   "binding": {
+    "source": "js/saga.js",
+    "key": "sg_",
+    "evidence": "generated-inventory-member"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "sg_heirs4",
+    "generated": true,
+    "proposed": {
+     "disposition": "defer",
+     "destination": "Later Long Lane"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-hz-cull",
+   "sourceId": "hz_cull",
+   "name": "hz_cull",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "hz_cull",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "hz_cull",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "Later tier-gated optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-hz-strike",
+   "sourceId": "hz_strike",
+   "name": "hz_strike",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "hz_strike",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "hz_strike",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "Later tier-gated optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-el-siege",
+   "sourceId": "el_siege",
+   "name": "el_siege",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "el_siege",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "el_siege",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "Later tier-gated optional"
+    }
+   }
+  },
+  {
+   "kind": "mission",
+   "id": "job-el-tender",
+   "sourceId": "el_tender",
+   "name": "el_tender",
+   "binding": {
+    "source": "js/missions.js",
+    "key": "el_tender",
+    "evidence": "literal-reference"
+   },
+   "tags": [
+    "job"
+   ],
+   "data": {
+    "kind": "el_tender",
+    "proposed": {
+     "disposition": "retain",
+     "destination": "Later tier-gated optional"
+    }
+   }
+  }
+ ]
+}

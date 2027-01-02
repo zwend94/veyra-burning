@@ -1,0 +1,84 @@
+ok    phone default quality 0, expected 0
+ok    Zenith hangar loaded bounded actual GLB dressing
+ok    Zenith dining loaded bounded actual GLB dressing
+ok    Zenith market0 loaded bounded actual GLB dressing
+ok    Zenith market5 loaded bounded actual GLB dressing
+ok    Zenith hub-bench loaded bounded actual GLB dressing
+ok    Zenith hub-contracts loaded bounded actual GLB dressing
+ok    Zenith hub-coverage loaded bounded actual GLB dressing
+ok    phone   street:halden              draws  209  ktris   956  geo  197  tex  23  heap 202.2MB
+ok    phone   street:glass               draws  210  ktris   886  geo  176  tex  22  heap 202.2MB
+ok    phone   street:court               draws  144  ktris   734  geo  163  tex  24  heap 202.2MB
+ok    phone   street:canopy              draws  134  ktris   744  geo  170  tex  26  heap 202.2MB
+ok    phone   street:sump                draws  160  ktris   729  geo  146  tex  20  heap 202.2MB
+ok    phone   street:anchorage           draws  189  ktris   933  geo  173  tex  25  heap 202.2MB
+ok    phone   street:hollow              draws   89  ktris   453  geo   87  tex  13  heap 202.2MB
+ok    phone   street:foundry             draws  102  ktris   541  geo   97  tex  18  heap 202.2MB
+ok    phone   street:pier                draws  202  ktris   850  geo  154  tex  27  heap 202.2MB
+ok    phone   street:collegium           draws  118  ktris   795  geo  163  tex  32  heap 202.2MB
+ok    phone   street:ward                draws   76  ktris   534  geo  147  tex  32  heap 202.2MB
+ok    phone   street:keelside            draws  118  ktris   785  geo  110  tex  21  heap 202.2MB
+ok    phone   street:tether              draws  126  ktris   325  geo   92  tex  22  heap 202.2MB
+ok    phone   street:drift               draws  101  ktris   337  geo   85  tex  20  heap 202.2MB
+ok    phone   street:skein               draws  140  ktris   441  geo  106  tex  19  heap 202.2MB
+ok    phone   street:earshot             draws  108  ktris   273  geo   83  tex  21  heap 202.2MB
+ok    phone   street:silt                draws  108  ktris   362  geo   98  tex  19  heap 202.2MB
+ok    phone   street:deeps               draws  157  ktris   332  geo  136  tex  22  heap 202.2MB
+ok    phone   street:sumpward            draws  115  ktris   486  geo  104  tex  23  heap 202.2MB
+ok    phone   street:cross               draws  173  ktris   326  geo  150  tex  31  heap 202.2MB
+ok    phone   street:stillwater          draws  188  ktris   316  geo  169  tex  31  heap 202.2MB
+ok    phone   street:hawser              draws   91  ktris    73  geo   76  tex  12  heap 202.2MB
+ok    phone   street:kettles             draws   86  ktris    68  geo   77  tex  11  heap 202.2MB
+ok    phone   street:drip                draws   90  ktris    64  geo   79  tex  11  heap 202.2MB
+ok    phone   street:gristshed           draws   62  ktris    61  geo   51  tex  11  heap 202.2MB
+ok    phone   street:cobbspares          draws   59  ktris    52  geo   50  tex  11  heap 202.2MB
+ok    phone   street:home_sump           draws   32  ktris    38  geo   26  tex  10  heap 202.2MB
+ok    phone   street:home_halden         draws   34  ktris    40  geo   28  tex  10  heap 202.2MB
+ok    phone   street:home_anchorage      draws   32  ktris    40  geo   26  tex  10  heap 202.2MB
+ok    phone   street:home_canopy         draws   32  ktris    41  geo   26  tex  10  heap 202.2MB
+ok    phone   street:home_glass          draws   34  ktris    41  geo   28  tex  10  heap 202.2MB
+ok    phone   street:garrison            draws   92  ktris    57  geo   58  tex  11  heap 202.2MB
+ok    phone   street:counterhall         draws   36  ktris    36  geo   63  tex  10  heap 202.2MB
+ok    phone   street:quietannex          draws   34  ktris    37  geo   61  tex  10  heap 202.2MB
+ok    phone   street:footings            draws  157  ktris   651  geo  168  tex  22  heap 202.2MB
+ok    phone   street:concord             draws  140  ktris   732  geo  163  tex  26  heap 202.2MB
+ok    phone   street:tacet               draws  130  ktris   606  geo  165  tex  26  heap 202.2MB
+ok    phone   street:legation            draws  151  ktris   860  geo  175  tex  27  heap 202.2MB
+ok    phone   street:rows-tally          draws  141  ktris   671  geo  152  tex  18  heap 202.2MB
+ok    phone   street:rows-kettle         draws  132  ktris   683  geo  152  tex  18  heap 202.2MB
+ok    phone   street:rows-rivet          draws  135  ktris   583  geo  152  tex  18  heap 202.2MB
+ok    phone   street:rows-lamp           draws  133  ktris   596  geo  148  tex  18  heap 202.2MB
+ok    phone   street:rows-paper          draws  132  ktris   578  geo  146  tex  18  heap 202.2MB
+ok    phone   street:drain-road          draws  110  ktris   320  geo  136  tex  23  heap 202.2MB
+ok    phone   hangar:dry-measure         draws   39  ktris    84  geo   66  tex  15  heap 202.2MB
+ok    phone   hangar:copper-ledger       draws   55  ktris    97  geo   75  tex  15  heap 202.2MB
+ok    phone   hangar:sundial-works       draws   61  ktris   173  geo   81  tex  15  heap 202.2MB
+ok    phone   chandra:assembly           draws  102  ktris   107  geo  111  tex  15  heap 202.2MB
+ok    phone   chandra:academy            draws   57  ktris    91  geo   84  tex  15  heap 202.2MB
+ok    phone   chandra:culture            draws   78  ktris    94  geo   99  tex  15  heap 202.2MB
+ok    phone   chandra:shore              draws   71  ktris   103  geo   95  tex  15  heap 202.2MB
+ok    phone   hangar:parallax            draws   55  ktris   100  geo   77  tex  16  heap 202.2MB
+ok    phone   hangar:commonwater         draws   53  ktris    90  geo   75  tex  16  heap 202.2MB
+ok    phone   habes-palace               draws   38  ktris    51  geo   64  tex  16  heap 202.2MB
+ok    phone   habes-retreat              draws   38  ktris    51  geo   64  tex  16  heap 202.2MB
+ok    phone   hangar:marrowlight         draws   58  ktris   124  geo   78  tex  15  heap 202.2MB
+ok    phone   hold:red-lintel            draws   44  ktris    63  geo   74  tex  16  heap 202.2MB
+ok    phone   zenith:hangar              draws  159  ktris  1411  geo  154  tex  17  heap 202.2MB
+ok    phone   zenith:dining              draws  150  ktris  1408  geo  150  tex  17  heap 202.2MB
+ok    phone   zenith:market0             draws  162  ktris  1411  geo  153  tex  17  heap 202.2MB
+ok    phone   zenith:market5             draws  151  ktris  1405  geo  149  tex  17  heap 202.2MB
+ok    phone   zenith:hub-bench           draws  154  ktris  1402  geo  150  tex  17  heap 202.2MB
+ok    phone   zenith:hub-contracts       draws  157  ktris  1402  geo  150  tex  17  heap 202.2MB
+ok    phone   zenith:hub-coverage        draws  162  ktris  1403  geo  153  tex  17  heap 202.2MB
+ok    phone   fly:skyline-dusk           draws  129  ktris   523  geo  165  tex  28  heap 202.2MB
+ok    phone   fly:orbit                  draws   80  ktris  1235  geo  108  tex  11  heap 202.2MB
+ok    phone   fly:kharuun-orbit          draws   34  ktris    48  geo   77  tex  12  heap 202.2MB
+ok    phone   fly:copper-ledger-orbit    draws   31  ktris    46  geo   74  tex  12  heap 202.2MB
+ok    phone   fly:chandra-parallax-orbit draws   31  ktris    46  geo   76  tex  12  heap 202.2MB
+ok    phone   fly:chandra-observatory-orbit draws   28  ktris    44  geo   73  tex  12  heap 202.2MB
+ok    phone   fly:chandra-surface        draws   54  ktris   114  geo   93  tex  12  heap 202.2MB
+ok    phone   fly:habes-orbit            draws   32  ktris    77  geo   77  tex  11  heap 202.2MB
+ok    phone   fly:habes-surface          draws   74  ktris   194  geo   99  tex  20  heap 202.2MB
+ok    phone   fly:sundial-orbit          draws   38  ktris    96  geo   81  tex  12  heap 202.2MB
+ok    phone   fly:spindle                draws  135  ktris  1356  geo  135  tex  13  heap 202.2MB
+ok    phone no page errors

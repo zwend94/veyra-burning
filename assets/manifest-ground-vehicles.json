@@ -1,0 +1,2568 @@
+{
+  "version": 1,
+  "unit": "metre",
+  "up": "+Y",
+  "assets": [
+    {
+      "id": "ground-courier-van",
+      "path": "assets/vehicles/ground-courier-van.glb",
+      "format": "glb",
+      "title": "Courier van",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Closed civilian van parked at courts, wharves and freight shelters. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+      "sourceSha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+      "sourceFiles": [
+        {
+          "filename": "van.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+          "sha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+          "bytes": 175664
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 31776,
+      "sha256": "6bb41f4236c72d22e8fd7dcfdbb5d30464d28e2a9ebf83396970e89090f77da5",
+      "triangles": 698,
+      "draws": 1,
+      "geometryBytes": 46476,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.338
+        ],
+        [
+          1.275,
+          2.295,
+          2.338
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.295,
+        4.675
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.338
+        ],
+        "max": [
+          1.275,
+          2.295,
+          2.338
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-courier-van-medium",
+      "path": "assets/vehicles/ground-courier-van-medium.glb",
+      "format": "glb",
+      "title": "Courier van — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-courier-van inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+      "sourceSha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+      "sourceFiles": [
+        {
+          "filename": "van.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+          "sha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+          "bytes": 175664
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 50660,
+      "sha256": "0908eb3cd2a75a93a79887c32d33ad48379d2016c8e3383ac1651248039ac7fc",
+      "triangles": 1298,
+      "draws": 1,
+      "geometryBytes": 81660,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.338
+        ],
+        [
+          1.275,
+          2.295,
+          2.338
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.295,
+        4.675
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.338
+        ],
+        "max": [
+          1.275,
+          2.295,
+          2.338
+        ]
+      },
+      "variantOf": "ground-courier-van",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-courier-van remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-courier-van-high",
+      "path": "assets/vehicles/ground-courier-van-high.glb",
+      "format": "glb",
+      "title": "Courier van — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-courier-van inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+      "sourceSha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+      "sourceFiles": [
+        {
+          "filename": "van.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+          "sha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+          "bytes": 175664
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 75844,
+      "sha256": "a967f0f165b5b67ba6d728d3087046c980f7dcb03e687d80116149ad7277bfd7",
+      "triangles": 2075,
+      "draws": 1,
+      "geometryBytes": 134706,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.338
+        ],
+        [
+          1.275,
+          2.295,
+          2.338
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.295,
+        4.675
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.338
+        ],
+        "max": [
+          1.275,
+          2.295,
+          2.338
+        ]
+      },
+      "variantOf": "ground-courier-van",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-courier-van remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-flatbed",
+      "path": "assets/vehicles/ground-flatbed.glb",
+      "format": "glb",
+      "title": "Flatbed truck",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Open flatbed for hauling crates and ore between depots. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/truck-flat.glb",
+      "sourceSha256": "4279862f2442e96c6603c514edf50bfb932707545695d8c4747611cd3796cf3b",
+      "sourceFiles": [
+        {
+          "filename": "truck-flat.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/truck-flat.glb",
+          "sha256": "4279862f2442e96c6603c514edf50bfb932707545695d8c4747611cd3796cf3b",
+          "bytes": 207424
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 32804,
+      "sha256": "509a220576e86872f2ee1d0a57c5d3e595dc3727c4751e9d63b9362dfae456c8",
+      "triangles": 691,
+      "draws": 1,
+      "geometryBytes": 47682,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.333
+        ],
+        [
+          1.275,
+          2.21,
+          2.333
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.21,
+        4.667
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.333
+        ],
+        "max": [
+          1.275,
+          2.21,
+          2.333
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-flatbed-medium",
+      "path": "assets/vehicles/ground-flatbed-medium.glb",
+      "format": "glb",
+      "title": "Flatbed truck — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-flatbed inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/truck-flat.glb",
+      "sourceSha256": "4279862f2442e96c6603c514edf50bfb932707545695d8c4747611cd3796cf3b",
+      "sourceFiles": [
+        {
+          "filename": "truck-flat.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/truck-flat.glb",
+          "sha256": "4279862f2442e96c6603c514edf50bfb932707545695d8c4747611cd3796cf3b",
+          "bytes": 207424
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 51664,
+      "sha256": "4ab5fc57b5d086338dbf5c69c9f5b40e4124fb24494539979c1667ee3694e892",
+      "triangles": 1291,
+      "draws": 1,
+      "geometryBytes": 82218,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.333
+        ],
+        [
+          1.275,
+          2.21,
+          2.333
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.21,
+        4.667
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.333
+        ],
+        "max": [
+          1.275,
+          2.21,
+          2.333
+        ]
+      },
+      "variantOf": "ground-flatbed",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-flatbed remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-flatbed-high",
+      "path": "assets/vehicles/ground-flatbed-high.glb",
+      "format": "glb",
+      "title": "Flatbed truck — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-flatbed inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/truck-flat.glb",
+      "sourceSha256": "4279862f2442e96c6603c514edf50bfb932707545695d8c4747611cd3796cf3b",
+      "sourceFiles": [
+        {
+          "filename": "truck-flat.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/truck-flat.glb",
+          "sha256": "4279862f2442e96c6603c514edf50bfb932707545695d8c4747611cd3796cf3b",
+          "bytes": 207424
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 86336,
+      "sha256": "f4b0f5f9416785612b6ac631ac040e1278c2bff616194fdbdd49795ccaf4268e",
+      "triangles": 2467,
+      "draws": 1,
+      "geometryBytes": 154986,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.333
+        ],
+        [
+          1.275,
+          2.21,
+          2.333
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.21,
+        4.667
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.333
+        ],
+        "max": [
+          1.275,
+          2.21,
+          2.333
+        ]
+      },
+      "variantOf": "ground-flatbed",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-flatbed remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-delivery-box",
+      "path": "assets/vehicles/ground-delivery-box.glb",
+      "format": "glb",
+      "title": "Delivery box truck",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Box truck serving market streets and warehouse yards. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/delivery.glb",
+      "sourceSha256": "426a3e3a2c242c05c889b1445ba02ef95b2c8b7cd6f597e1275ef736a826014b",
+      "sourceFiles": [
+        {
+          "filename": "delivery.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/delivery.glb",
+          "sha256": "426a3e3a2c242c05c889b1445ba02ef95b2c8b7cd6f597e1275ef736a826014b",
+          "bytes": 240264
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 33356,
+      "sha256": "7144387a5e0312ac48268560bee6d1080d4d6600f51cc466b833fe35d8d99d6e",
+      "triangles": 695,
+      "draws": 1,
+      "geometryBytes": 48474,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.763
+        ],
+        [
+          1.275,
+          2.805,
+          2.763
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.805,
+        5.525
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.763
+        ],
+        "max": [
+          1.275,
+          2.805,
+          2.763
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-delivery-box-medium",
+      "path": "assets/vehicles/ground-delivery-box-medium.glb",
+      "format": "glb",
+      "title": "Delivery box truck — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-delivery-box inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/delivery.glb",
+      "sourceSha256": "426a3e3a2c242c05c889b1445ba02ef95b2c8b7cd6f597e1275ef736a826014b",
+      "sourceFiles": [
+        {
+          "filename": "delivery.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/delivery.glb",
+          "sha256": "426a3e3a2c242c05c889b1445ba02ef95b2c8b7cd6f597e1275ef736a826014b",
+          "bytes": 240264
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 51952,
+      "sha256": "d279360a47032910df5f1c665f91aef3e898eb6e8dd85880da21d7c4d5e5b177",
+      "triangles": 1294,
+      "draws": 1,
+      "geometryBytes": 83124,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.763
+        ],
+        [
+          1.275,
+          2.805,
+          2.763
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.805,
+        5.525
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.763
+        ],
+        "max": [
+          1.275,
+          2.805,
+          2.763
+        ]
+      },
+      "variantOf": "ground-delivery-box",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-delivery-box remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-delivery-box-high",
+      "path": "assets/vehicles/ground-delivery-box-high.glb",
+      "format": "glb",
+      "title": "Delivery box truck — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-delivery-box inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/delivery.glb",
+      "sourceSha256": "426a3e3a2c242c05c889b1445ba02ef95b2c8b7cd6f597e1275ef736a826014b",
+      "sourceFiles": [
+        {
+          "filename": "delivery.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/delivery.glb",
+          "sha256": "426a3e3a2c242c05c889b1445ba02ef95b2c8b7cd6f597e1275ef736a826014b",
+          "bytes": 240264
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 86144,
+      "sha256": "2b69822b7f8187d62247222f2a0012cf984835d2009000bb4dc0be9ed2ef2b56",
+      "triangles": 2460,
+      "draws": 1,
+      "geometryBytes": 155616,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.763
+        ],
+        [
+          1.275,
+          2.805,
+          2.763
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.805,
+        5.525
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.763
+        ],
+        "max": [
+          1.275,
+          2.805,
+          2.763
+        ]
+      },
+      "variantOf": "ground-delivery-box",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-delivery-box remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-field-tractor",
+      "path": "assets/vehicles/ground-field-tractor.glb",
+      "format": "glb",
+      "title": "Field tractor",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Tractor for orchards, gardens and the green cities. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/tractor.glb",
+      "sourceSha256": "48b30b3e4bb0adb48378c473dc27ee5ae4d9296ec758c85816f17121a3ce8371",
+      "sourceFiles": [
+        {
+          "filename": "tractor.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/tractor.glb",
+          "sha256": "48b30b3e4bb0adb48378c473dc27ee5ae4d9296ec758c85816f17121a3ce8371",
+          "bytes": 175960
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 33292,
+      "sha256": "9832493d5d1705569611ff59d2f33c25a6c3ef8b0c96dac348c8db04e30abc9c",
+      "triangles": 698,
+      "draws": 1,
+      "geometryBytes": 48588,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.141,
+          0,
+          -1.871
+        ],
+        [
+          1.141,
+          2.723,
+          1.871
+        ]
+      ],
+      "dimensionsM": [
+        2.282,
+        2.723,
+        3.743
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.141,
+          0,
+          -1.871
+        ],
+        "max": [
+          1.141,
+          2.723,
+          1.871
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-field-tractor-medium",
+      "path": "assets/vehicles/ground-field-tractor-medium.glb",
+      "format": "glb",
+      "title": "Field tractor — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-field-tractor inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/tractor.glb",
+      "sourceSha256": "48b30b3e4bb0adb48378c473dc27ee5ae4d9296ec758c85816f17121a3ce8371",
+      "sourceFiles": [
+        {
+          "filename": "tractor.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/tractor.glb",
+          "sha256": "48b30b3e4bb0adb48378c473dc27ee5ae4d9296ec758c85816f17121a3ce8371",
+          "bytes": 175960
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 51344,
+      "sha256": "a0a832786a50d047b4ad6c2a7a534df41a817e437b7da6ed9648e9f086a61ab6",
+      "triangles": 1298,
+      "draws": 1,
+      "geometryBytes": 81108,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.141,
+          0,
+          -1.871
+        ],
+        [
+          1.141,
+          2.723,
+          1.871
+        ]
+      ],
+      "dimensionsM": [
+        2.282,
+        2.723,
+        3.743
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.141,
+          0,
+          -1.871
+        ],
+        "max": [
+          1.141,
+          2.723,
+          1.871
+        ]
+      },
+      "variantOf": "ground-field-tractor",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-field-tractor remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-field-tractor-high",
+      "path": "assets/vehicles/ground-field-tractor-high.glb",
+      "format": "glb",
+      "title": "Field tractor — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-field-tractor inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/tractor.glb",
+      "sourceSha256": "48b30b3e4bb0adb48378c473dc27ee5ae4d9296ec758c85816f17121a3ce8371",
+      "sourceFiles": [
+        {
+          "filename": "tractor.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/tractor.glb",
+          "sha256": "48b30b3e4bb0adb48378c473dc27ee5ae4d9296ec758c85816f17121a3ce8371",
+          "bytes": 175960
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 71852,
+      "sha256": "25fa1002ed627468860badaac247ba0a491b4a717e803448a32860da22736911",
+      "triangles": 2040,
+      "draws": 1,
+      "geometryBytes": 126000,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.141,
+          0,
+          -1.871
+        ],
+        [
+          1.141,
+          2.723,
+          1.871
+        ]
+      ],
+      "dimensionsM": [
+        2.282,
+        2.723,
+        3.743
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.141,
+          0,
+          -1.871
+        ],
+        "max": [
+          1.141,
+          2.723,
+          1.871
+        ]
+      },
+      "variantOf": "ground-field-tractor",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-field-tractor remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-refuse-truck",
+      "path": "assets/vehicles/ground-refuse-truck.glb",
+      "format": "glb",
+      "title": "Refuse truck",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Municipal refuse truck at street depots. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/garbage-truck.glb",
+      "sourceSha256": "6f2943e0ba4c6d86eb69a9243224259d6e0f169f474228439cda0579d49d3509",
+      "sourceFiles": [
+        {
+          "filename": "garbage-truck.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/garbage-truck.glb",
+          "sha256": "6f2943e0ba4c6d86eb69a9243224259d6e0f169f474228439cda0579d49d3509",
+          "bytes": 268224
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 37224,
+      "sha256": "8352c92f7d3018e6ed7d5b97a3cf692b1ba982def2eedcdaa53f6200a79fc593",
+      "triangles": 694,
+      "draws": 1,
+      "geometryBytes": 51564,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.36,
+          0,
+          -2.932
+        ],
+        [
+          1.36,
+          2.72,
+          2.932
+        ]
+      ],
+      "dimensionsM": [
+        2.72,
+        2.72,
+        5.865
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.36,
+          0,
+          -2.932
+        ],
+        "max": [
+          1.36,
+          2.72,
+          2.932
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-refuse-truck-medium",
+      "path": "assets/vehicles/ground-refuse-truck-medium.glb",
+      "format": "glb",
+      "title": "Refuse truck — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-refuse-truck inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/garbage-truck.glb",
+      "sourceSha256": "6f2943e0ba4c6d86eb69a9243224259d6e0f169f474228439cda0579d49d3509",
+      "sourceFiles": [
+        {
+          "filename": "garbage-truck.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/garbage-truck.glb",
+          "sha256": "6f2943e0ba4c6d86eb69a9243224259d6e0f169f474228439cda0579d49d3509",
+          "bytes": 268224
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 58160,
+      "sha256": "321bee94d58ac0b77d489ef44cde45ecd0c107fa39613229b5a1d951bdf9eea7",
+      "triangles": 1294,
+      "draws": 1,
+      "geometryBytes": 88644,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.36,
+          0,
+          -2.932
+        ],
+        [
+          1.36,
+          2.72,
+          2.932
+        ]
+      ],
+      "dimensionsM": [
+        2.72,
+        2.72,
+        5.865
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.36,
+          0,
+          -2.932
+        ],
+        "max": [
+          1.36,
+          2.72,
+          2.932
+        ]
+      },
+      "variantOf": "ground-refuse-truck",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-refuse-truck remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-refuse-truck-high",
+      "path": "assets/vehicles/ground-refuse-truck-high.glb",
+      "format": "glb",
+      "title": "Refuse truck — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-refuse-truck inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/garbage-truck.glb",
+      "sourceSha256": "6f2943e0ba4c6d86eb69a9243224259d6e0f169f474228439cda0579d49d3509",
+      "sourceFiles": [
+        {
+          "filename": "garbage-truck.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/garbage-truck.glb",
+          "sha256": "6f2943e0ba4c6d86eb69a9243224259d6e0f169f474228439cda0579d49d3509",
+          "bytes": 268224
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 111404,
+      "sha256": "8a9a4540b6302432656dbca4d5b5c45637d32a4b0bab980a81a38ef590d1cb32",
+      "triangles": 3107,
+      "draws": 1,
+      "geometryBytes": 198762,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.36,
+          0,
+          -2.932
+        ],
+        [
+          1.36,
+          2.72,
+          2.932
+        ]
+      ],
+      "dimensionsM": [
+        2.72,
+        2.72,
+        5.865
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.36,
+          0,
+          -2.932
+        ],
+        "max": [
+          1.36,
+          2.72,
+          2.932
+        ]
+      },
+      "variantOf": "ground-refuse-truck",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-refuse-truck remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-street-taxi",
+      "path": "assets/vehicles/ground-street-taxi.glb",
+      "format": "glb",
+      "title": "Street taxi",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Hire car waiting at public squares. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/taxi.glb",
+      "sourceSha256": "3803539718ffd3b84b515dbce8ed6b489f1ff5be58edb1903d2c5db5c584bdc7",
+      "sourceFiles": [
+        {
+          "filename": "taxi.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/taxi.glb",
+          "sha256": "3803539718ffd3b84b515dbce8ed6b489f1ff5be58edb1903d2c5db5c584bdc7",
+          "bytes": 175608
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 33220,
+      "sha256": "d4b8e55ed07a4cae1af9ab1aae7007347dc7ee7d20ec9e036785d4c13eeac7ce",
+      "triangles": 696,
+      "draws": 1,
+      "geometryBytes": 49104,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.338
+        ],
+        [
+          1.275,
+          2.55,
+          2.338
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.55,
+        4.675
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.338
+        ],
+        "max": [
+          1.275,
+          2.55,
+          2.338
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-street-taxi-medium",
+      "path": "assets/vehicles/ground-street-taxi-medium.glb",
+      "format": "glb",
+      "title": "Street taxi — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-street-taxi inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/taxi.glb",
+      "sourceSha256": "3803539718ffd3b84b515dbce8ed6b489f1ff5be58edb1903d2c5db5c584bdc7",
+      "sourceFiles": [
+        {
+          "filename": "taxi.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/taxi.glb",
+          "sha256": "3803539718ffd3b84b515dbce8ed6b489f1ff5be58edb1903d2c5db5c584bdc7",
+          "bytes": 175608
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 49640,
+      "sha256": "bce5a5d2bf4373ad43031e441fdeb3ebc6bbcf2f9a9e40d38f1a9bfe72d8873b",
+      "triangles": 1296,
+      "draws": 1,
+      "geometryBytes": 80568,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.338
+        ],
+        [
+          1.275,
+          2.55,
+          2.338
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.55,
+        4.675
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.338
+        ],
+        "max": [
+          1.275,
+          2.55,
+          2.338
+        ]
+      },
+      "variantOf": "ground-street-taxi",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-street-taxi remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-street-taxi-high",
+      "path": "assets/vehicles/ground-street-taxi-high.glb",
+      "format": "glb",
+      "title": "Street taxi — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-street-taxi inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/taxi.glb",
+      "sourceSha256": "3803539718ffd3b84b515dbce8ed6b489f1ff5be58edb1903d2c5db5c584bdc7",
+      "sourceFiles": [
+        {
+          "filename": "taxi.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/taxi.glb",
+          "sha256": "3803539718ffd3b84b515dbce8ed6b489f1ff5be58edb1903d2c5db5c584bdc7",
+          "bytes": 175608
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 71624,
+      "sha256": "b3b47a8c95f6d8d4b9db05560c40383e65c76c7935264bccee593f3abe72f2d1",
+      "triangles": 2066,
+      "draws": 1,
+      "geometryBytes": 129036,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.275,
+          0,
+          -2.338
+        ],
+        [
+          1.275,
+          2.55,
+          2.338
+        ]
+      ],
+      "dimensionsM": [
+        2.55,
+        2.55,
+        4.675
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.275,
+          0,
+          -2.338
+        ],
+        "max": [
+          1.275,
+          2.55,
+          2.338
+        ]
+      },
+      "variantOf": "ground-street-taxi",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-street-taxi remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-circuit-racer",
+      "path": "assets/vehicles/ground-circuit-racer.glb",
+      "format": "glb",
+      "title": "Circuit racer",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Low sports racer parked at race and trial grounds. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/race-future.glb",
+      "sourceSha256": "869e2a58d2c12de474e824aff137334491b8f234b97127cf23f1ea04e42deec6",
+      "sourceFiles": [
+        {
+          "filename": "race-future.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/race-future.glb",
+          "sha256": "869e2a58d2c12de474e824aff137334491b8f234b97127cf23f1ea04e42deec6",
+          "bytes": 173164
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 33968,
+      "sha256": "a889c5979cc7f9e9a98d75da7c50ab879fbad5cc9e71567c9b63032174c1ad04",
+      "triangles": 696,
+      "draws": 1,
+      "geometryBytes": 50256,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.02,
+          0,
+          -2.261
+        ],
+        [
+          1.02,
+          1.415,
+          2.261
+        ]
+      ],
+      "dimensionsM": [
+        2.04,
+        1.415,
+        4.522
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.02,
+          0,
+          -2.261
+        ],
+        "max": [
+          1.02,
+          1.415,
+          2.261
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-circuit-racer-medium",
+      "path": "assets/vehicles/ground-circuit-racer-medium.glb",
+      "format": "glb",
+      "title": "Circuit racer — medium detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ground-circuit-racer inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/race-future.glb",
+      "sourceSha256": "869e2a58d2c12de474e824aff137334491b8f234b97127cf23f1ea04e42deec6",
+      "sourceFiles": [
+        {
+          "filename": "race-future.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/race-future.glb",
+          "sha256": "869e2a58d2c12de474e824aff137334491b8f234b97127cf23f1ea04e42deec6",
+          "bytes": 173164
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 52076,
+      "sha256": "80a5b616a13f534a5aec0bed615977d21bfa74cea40cbbd63abfe6a51fbd6566",
+      "triangles": 1293,
+      "draws": 1,
+      "geometryBytes": 83550,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.02,
+          0,
+          -2.261
+        ],
+        [
+          1.02,
+          1.415,
+          2.261
+        ]
+      ],
+      "dimensionsM": [
+        2.04,
+        1.415,
+        4.522
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.02,
+          0,
+          -2.261
+        ],
+        "max": [
+          1.02,
+          1.415,
+          2.261
+        ]
+      },
+      "variantOf": "ground-circuit-racer",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ground-circuit-racer remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ground-circuit-racer-high",
+      "path": "assets/vehicles/ground-circuit-racer-high.glb",
+      "format": "glb",
+      "title": "Circuit racer — high detail",
+      "family": "ground-vehicle",
+      "facing": "+Z",
+      "use": "Near-field high detail for ground-circuit-racer inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/race-future.glb",
+      "sourceSha256": "869e2a58d2c12de474e824aff137334491b8f234b97127cf23f1ea04e42deec6",
+      "sourceFiles": [
+        {
+          "filename": "race-future.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/race-future.glb",
+          "sha256": "869e2a58d2c12de474e824aff137334491b8f234b97127cf23f1ea04e42deec6",
+          "bytes": 173164
+        },
+        {
+          "filename": "Textures/colormap.png",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+          "bytes": 12371
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/car-kit",
+      "bytes": 73948,
+      "sha256": "b41babf41363b11af4404113751e73c8ffe9d65edb8c0fe0fd46649fcbdc4f1f",
+      "triangles": 2059,
+      "draws": 1,
+      "geometryBytes": 131946,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.02,
+          0,
+          -2.261
+        ],
+        [
+          1.02,
+          1.415,
+          2.261
+        ]
+      ],
+      "dimensionsM": [
+        2.04,
+        1.415,
+        4.522
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.02,
+          0,
+          -2.261
+        ],
+        "max": [
+          1.02,
+          1.415,
+          2.261
+        ]
+      },
+      "variantOf": "ground-circuit-racer",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ground-circuit-racer remains canonical",
+      "optimization": "Joined and scaled in Blender; cut to three tiers; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-runabout",
+      "path": "assets/vehicles/speeder-runabout.glb",
+      "format": "glb",
+      "title": "Runabout speeder",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Open two-seat speeder parked at public landings. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+      "sourceSha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+          "sha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+          "bytes": 20496
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 13536,
+      "sha256": "7a3f0bcb08aa357e50c2a2bfe350e66258bc607f8b3c72353d4bf5da303a4997",
+      "triangles": 371,
+      "draws": 2,
+      "geometryBytes": 16770,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -1.68
+        ],
+        [
+          1.6,
+          1.28,
+          1.68
+        ]
+      ],
+      "dimensionsM": [
+        3.2,
+        1.28,
+        3.36
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -1.68
+        ],
+        "max": [
+          1.6,
+          1.28,
+          1.68
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-runabout-medium",
+      "path": "assets/vehicles/speeder-runabout-medium.glb",
+      "format": "glb",
+      "title": "Runabout speeder — medium detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field medium detail for speeder-runabout inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+      "sourceSha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+          "sha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+          "bytes": 20496
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 15432,
+      "sha256": "894caafe94a93a3ee83a625a2964a1e7521ea32bb2b583304af4a70a3d184be1",
+      "triangles": 431,
+      "draws": 2,
+      "geometryBytes": 20010,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -1.68
+        ],
+        [
+          1.6,
+          1.28,
+          1.68
+        ]
+      ],
+      "dimensionsM": [
+        3.2,
+        1.28,
+        3.36
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -1.68
+        ],
+        "max": [
+          1.6,
+          1.28,
+          1.68
+        ]
+      },
+      "variantOf": "speeder-runabout",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; speeder-runabout remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-runabout-high",
+      "path": "assets/vehicles/speeder-runabout-high.glb",
+      "format": "glb",
+      "title": "Runabout speeder — high detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field high detail for speeder-runabout inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+      "sourceSha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+          "sha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+          "bytes": 20496
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 20652,
+      "sha256": "eca20fa81f42c687b905f4ab2b0eadefef2441b217543b9ac546248a8084a53b",
+      "triangles": 591,
+      "draws": 2,
+      "geometryBytes": 28674,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -1.68
+        ],
+        [
+          1.6,
+          1.28,
+          1.68
+        ]
+      ],
+      "dimensionsM": [
+        3.2,
+        1.28,
+        3.36
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -1.68
+        ],
+        "max": [
+          1.6,
+          1.28,
+          1.68
+        ]
+      },
+      "variantOf": "speeder-runabout",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; speeder-runabout remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-wing",
+      "path": "assets/vehicles/speeder-wing.glb",
+      "format": "glb",
+      "title": "Wing speeder",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Slim courier speeder parked at street landings. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederB.glb",
+      "sourceSha256": "146aa14e340bf3d1884d184fe58dc65d367a8a8974faa8a953b8680abc310314",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederB.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederB.glb",
+          "sha256": "146aa14e340bf3d1884d184fe58dc65d367a8a8974faa8a953b8680abc310314",
+          "bytes": 19140
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 10084,
+      "sha256": "7e06c7a09bf4239739612f3dee7b131d1a1efb2f3fd95f8e128c85d95acb8b38",
+      "triangles": 261,
+      "draws": 2,
+      "geometryBytes": 10950,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -1.621
+        ],
+        [
+          1.6,
+          0.96,
+          1.621
+        ]
+      ],
+      "dimensionsM": [
+        3.2,
+        0.96,
+        3.241
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -1.621
+        ],
+        "max": [
+          1.6,
+          0.96,
+          1.621
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-twin",
+      "path": "assets/vehicles/speeder-twin.glb",
+      "format": "glb",
+      "title": "Twin-boom speeder",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Wide twin-boom speeder for canal and plain runs. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederC.glb",
+      "sourceSha256": "ed009e13d8ef649d26ec0215f20c2f600cc35dc4b52deea1cb8cfe5bd11ee084",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederC.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederC.glb",
+          "sha256": "ed009e13d8ef649d26ec0215f20c2f600cc35dc4b52deea1cb8cfe5bd11ee084",
+          "bytes": 20528
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 11200,
+      "sha256": "e64d911c019d33493d32dca6b3a1757810fb2fdebefc4b4bdd24fc06a015f9be",
+      "triangles": 280,
+      "draws": 2,
+      "geometryBytes": 12336,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.24,
+          0,
+          -1.541
+        ],
+        [
+          2.24,
+          0.96,
+          1.541
+        ]
+      ],
+      "dimensionsM": [
+        4.48,
+        0.96,
+        3.081
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.24,
+          0,
+          -1.541
+        ],
+        "max": [
+          2.24,
+          0.96,
+          1.541
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-heavy",
+      "path": "assets/vehicles/speeder-heavy.glb",
+      "format": "glb",
+      "title": "Heavy speeder",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Heavy utility speeder for survey crews. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederD.glb",
+      "sourceSha256": "a5780b9f6cc40d6f348f4211bb43c9501fa199729197361be6bfb522a42c56ad",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederD.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederD.glb",
+          "sha256": "a5780b9f6cc40d6f348f4211bb43c9501fa199729197361be6bfb522a42c56ad",
+          "bytes": 22876
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 12068,
+      "sha256": "6345928b0bb1dc7e99977b1232cd60cbab783a9b3f22a4ae5b3766286a8065ee",
+      "triangles": 314,
+      "draws": 2,
+      "geometryBytes": 13884,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.24,
+          0,
+          -1.781
+        ],
+        [
+          2.24,
+          1.44,
+          1.781
+        ]
+      ],
+      "dimensionsM": [
+        4.48,
+        1.44,
+        3.561
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.24,
+          0,
+          -1.781
+        ],
+        "max": [
+          2.24,
+          1.44,
+          1.781
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-dart",
+      "path": "assets/vehicles/speeder-dart.glb",
+      "format": "glb",
+      "title": "Dart racer",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Narrow single-seat racer for trial grounds. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+      "sourceSha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+      "sourceFiles": [
+        {
+          "filename": "craft_racer.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+          "sha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+          "bytes": 19228
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 15040,
+      "sha256": "db3ab8a4a02201ba6da0c4e847dea592c0aed23204c7a33868f9e2310da17a85",
+      "triangles": 417,
+      "draws": 2,
+      "geometryBytes": 19686,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.96,
+          0,
+          -1.621
+        ],
+        [
+          0.96,
+          1.2,
+          1.621
+        ]
+      ],
+      "dimensionsM": [
+        1.92,
+        1.2,
+        3.242
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.96,
+          0,
+          -1.621
+        ],
+        "max": [
+          0.96,
+          1.2,
+          1.621
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-dart-medium",
+      "path": "assets/vehicles/speeder-dart-medium.glb",
+      "format": "glb",
+      "title": "Dart racer — medium detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field medium detail for speeder-dart inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+      "sourceSha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+      "sourceFiles": [
+        {
+          "filename": "craft_racer.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+          "sha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+          "bytes": 19228
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 19124,
+      "sha256": "580cd9c343f328d072b80f26c321afe59d4ab2ac51c351fd1b10aa35d24228f5",
+      "triangles": 547,
+      "draws": 2,
+      "geometryBytes": 26706,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.96,
+          0,
+          -1.621
+        ],
+        [
+          0.96,
+          1.2,
+          1.621
+        ]
+      ],
+      "dimensionsM": [
+        1.92,
+        1.2,
+        3.242
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.96,
+          0,
+          -1.621
+        ],
+        "max": [
+          0.96,
+          1.2,
+          1.621
+        ]
+      },
+      "variantOf": "speeder-dart",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; speeder-dart remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-dart-high",
+      "path": "assets/vehicles/speeder-dart-high.glb",
+      "format": "glb",
+      "title": "Dart racer — high detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field high detail for speeder-dart inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+      "sourceSha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+      "sourceFiles": [
+        {
+          "filename": "craft_racer.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+          "sha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+          "bytes": 19228
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 23660,
+      "sha256": "91743691813a47e9621d7a4928092193b442ede81a8b7be8cd881d34cfd5e6ca",
+      "triangles": 697,
+      "draws": 2,
+      "geometryBytes": 34806,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.96,
+          0,
+          -1.621
+        ],
+        [
+          0.96,
+          1.2,
+          1.621
+        ]
+      ],
+      "dimensionsM": [
+        1.92,
+        1.2,
+        3.242
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.96,
+          0,
+          -1.621
+        ],
+        "max": [
+          0.96,
+          1.2,
+          1.621
+        ]
+      },
+      "variantOf": "speeder-dart",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; speeder-dart remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-cargo",
+      "path": "assets/vehicles/speeder-cargo.glb",
+      "format": "glb",
+      "title": "Cargo skiff",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Small hover cargo skiff for dock and yard work. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+      "sourceSha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+      "sourceFiles": [
+        {
+          "filename": "craft_cargoA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+          "sha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+          "bytes": 18964
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 14244,
+      "sha256": "28f793565a57992af7b7f49a44816bddb5851959fcc3b2d8297f94a3e93cdfb5",
+      "triangles": 390,
+      "draws": 2,
+      "geometryBytes": 18108,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.28,
+          0,
+          -1.96
+        ],
+        [
+          1.28,
+          1.28,
+          1.96
+        ]
+      ],
+      "dimensionsM": [
+        2.56,
+        1.28,
+        3.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.28,
+          0,
+          -1.96
+        ],
+        "max": [
+          1.28,
+          1.28,
+          1.96
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-cargo-medium",
+      "path": "assets/vehicles/speeder-cargo-medium.glb",
+      "format": "glb",
+      "title": "Cargo skiff — medium detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field medium detail for speeder-cargo inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+      "sourceSha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+      "sourceFiles": [
+        {
+          "filename": "craft_cargoA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+          "sha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+          "bytes": 18964
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 17272,
+      "sha256": "4947a76bcf523ef1961338a98ad34aa25762dfd47fc5155f18bf8e9a67edaa4c",
+      "triangles": 490,
+      "draws": 2,
+      "geometryBytes": 23508,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.28,
+          0,
+          -1.96
+        ],
+        [
+          1.28,
+          1.28,
+          1.96
+        ]
+      ],
+      "dimensionsM": [
+        2.56,
+        1.28,
+        3.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.28,
+          0,
+          -1.96
+        ],
+        "max": [
+          1.28,
+          1.28,
+          1.96
+        ]
+      },
+      "variantOf": "speeder-cargo",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; speeder-cargo remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-cargo-high",
+      "path": "assets/vehicles/speeder-cargo-high.glb",
+      "format": "glb",
+      "title": "Cargo skiff — high detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field high detail for speeder-cargo inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+      "sourceSha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+      "sourceFiles": [
+        {
+          "filename": "craft_cargoA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+          "sha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+          "bytes": 18964
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 21348,
+      "sha256": "c2b30a61da8cc5e160f3ceb4a0c8d417732c3157101b20febc30475654670dd2",
+      "triangles": 630,
+      "draws": 2,
+      "geometryBytes": 31068,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.28,
+          0,
+          -1.96
+        ],
+        [
+          1.28,
+          1.28,
+          1.96
+        ]
+      ],
+      "dimensionsM": [
+        2.56,
+        1.28,
+        3.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.28,
+          0,
+          -1.96
+        ],
+        "max": [
+          1.28,
+          1.28,
+          1.96
+        ]
+      },
+      "variantOf": "speeder-cargo",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; speeder-cargo remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-freighter",
+      "path": "assets/vehicles/speeder-freighter.glb",
+      "format": "glb",
+      "title": "Cargo hopper",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Hover hopper for bulk loads. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoB.glb",
+      "sourceSha256": "8da33a720ed3b208938a969864d6b0a64a51b7715f71d102ecad0a5f71412b8c",
+      "sourceFiles": [
+        {
+          "filename": "craft_cargoB.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoB.glb",
+          "sha256": "8da33a720ed3b208938a969864d6b0a64a51b7715f71d102ecad0a5f71412b8c",
+          "bytes": 26308
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 12552,
+      "sha256": "33fc08f5572cfab3a42a0c5ea0f238e0bcfeda10beb4da8412da307642d29664",
+      "triangles": 365,
+      "draws": 2,
+      "geometryBytes": 15822,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.2,
+          0,
+          -2
+        ],
+        [
+          1.2,
+          1.44,
+          2
+        ]
+      ],
+      "dimensionsM": [
+        2.4,
+        1.44,
+        4
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          0,
+          -2
+        ],
+        "max": [
+          1.2,
+          1.44,
+          2
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-miner",
+      "path": "assets/vehicles/speeder-miner.glb",
+      "format": "glb",
+      "title": "Mining skiff",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Ore skiff working the Kharuun basins. Visual vehicle; the placement row owns collision.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_miner.glb",
+      "sourceSha256": "de32320578886d2e73b1cd24b6161c9bd855e3a172bc2abcc8cb7bdd46352348",
+      "sourceFiles": [
+        {
+          "filename": "craft_miner.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_miner.glb",
+          "sha256": "de32320578886d2e73b1cd24b6161c9bd855e3a172bc2abcc8cb7bdd46352348",
+          "bytes": 26672
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 13336,
+      "sha256": "34959ccfbc0a279b1f66d0289da51fec9452e9250e67f5d3f2da537d72eb9b68",
+      "triangles": 380,
+      "draws": 2,
+      "geometryBytes": 16296,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.44,
+          0,
+          -2.08
+        ],
+        [
+          1.44,
+          1.12,
+          2.08
+        ]
+      ],
+      "dimensionsM": [
+        2.88,
+        1.12,
+        4.16
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.44,
+          0,
+          -2.08
+        ],
+        "max": [
+          1.44,
+          1.12,
+          2.08
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    }
+  ]
+}

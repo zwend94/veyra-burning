@@ -1,0 +1,80 @@
+// The player's fleet: each owned ship's paint, pattern and fitted modules, and the flight numbers they give. Pure logic, no engine imports.
+
+// Colours a ship can be painted, as [name, hex]
+export const PALETTE = [
+  ['Cream', 0xe8dcc0], ['Bone', 0xc9c2b4], ['Sand', 0xb59a78], ['Rust', 0x8a4a32], ['Ember', 0xe0622d], ['Amber', 0xf08a2a], ['Gold', 0xd9a441], ['Oxblood', 0x8e2a2e],
+  ['Teal', 0x2b6e73], ['Sea', 0x46688c], ['Moss', 0x55613c], ['Jade', 0x2f8f8a], ['Plum', 0x4a2f48], ['Slate', 0x30323c], ['Chalk', 0xe6e4dc], ['Soot', 0x1d1e25],
+];
+// How the three paint roles land on a hull: an index into [primary, secondary, accent, trim] for each role the builders use
+export const PATTERNS = [['Factory', [0, 1, 2, 3]], ['Inverted', [1, 0, 2, 3]], ['Solid', [0, 0, 2, 3]], ['Striped', [0, 2, 1, 3]], ['Low-vis', [1, 1, 3, 3]]];
+export const SLOTS = { weapon: 'Guns', engine: 'Engine', armour: 'Shield and armour', utility: 'Utility' };
+// Stock guns every hull starts with. dmg is a multiplier on the laser's 11 per bolt; cd seconds between shots; heat per shot
+export const GUN = { cd: .105, heat: .035, dmg: 1, n: 1, spread: 0, speed: 1000, w: .3, len: 11, life: 1.4, col: 0, pitch: 1 };
+const M = (slot, name, price, desc, o = {}) => ({ slot, name, price, desc, mul: {}, add: {}, ...o });
+export const MODS = {
+  pulse: M('weapon', 'Pulse lasers', 0, 'Stock paired lasers. Even heat, even temper.'),
+  needle: M('weapon', 'Needle repeater', 2400, 'Fires half again as fast, each bolt lighter. Runs a little hot.', { gun: { cd: .07, dmg: .7, heat: .026, w: .2, len: 8, speed: 1150, pitch: 1.3 } }),
+  lance: M('weapon', 'Lance driver', 3600, 'One heavy, very fast bolt every third of a second. Reaches further.', { gun: { cd: .3, dmg: 3.1, heat: .09, w: .55, len: 20, speed: 1600, life: 1.15, col: 0xfff0c0, pitch: .6 } }),
+  flak: M('weapon', 'Flak spreader', 3000, 'Three-pellet bursts. Brutal up close, nothing past half a kilometre.', { gun: { cd: .26, dmg: .9, n: 3, spread: .035, heat: .075, w: .35, len: 5, speed: 800, life: .7, col: 0xff9a4a, pitch: .8 } }),
+  drive: M('engine', 'Stock drive', 0, 'Whatever the last owner could afford.'),
+  sprint: M('engine', 'Sprint burners', 2600, 'Higher top and boost speed, quicker off the line. Boost burns sooner.', { mul: { max: 1.08, boost: 1.12, accel: 1.12, boostTime: .85 } }),
+  longburn: M('engine', 'Long-burn cells', 2200, 'Boost lasts half again as long.', { mul: { boostTime: 1.6, boost: 1.03 } }),
+  vanes: M('engine', 'Vector vanes', 2800, 'Turns tighter, rolls sooner, picks up speed faster.', { mul: { turn: 1.15, accel: 1.15, roll: .7 } }),
+  guard: M('armour', 'Stock plating', 0, 'Paint and good intentions.'),
+  deflector: M('armour', 'Deflector lattice', 2500, 'A third more shield, and it comes back faster.', { mul: { shield: 1.35, regen: 1.25 } }),
+  plating: M('armour', 'Slab plating', 2300, 'Half again the hull. Heavier, so slower to turn and accelerate.', { mul: { hull: 1.5, accel: .9, turn: .94 } }),
+  ablative: M('armour', 'Ablative skin', 2000, 'A fifth more hull and a little more shield, for a touch of top speed.', { mul: { hull: 1.2, shield: 1.15, max: .97 } }),
+  bay: M('utility', 'Empty bay', 0, 'Room for a sandwich.'),
+  cargo: M('utility', 'Cargo pod', 1800, 'Eight more units of trade goods in the hold.', { add: { hold: 8 } }),
+  scanner: M('utility', 'Long scanner', 2100, 'Missile lock comes faster and from further away.', { mul: { lock: .55, lockRange: 1.45 } }),
+  rack: M('utility', 'Extra missile rack', 2400, 'Four more missiles.', { add: { missiles: 4 } }),
+  patcher: M('utility', 'Field patcher', 1900, 'Out of a fight the hull mends itself to four fifths, not half.', { add: { patch: .3 } }),
+};
+export const STOCK = { weapon: 'pulse', engine: 'drive', armour: 'guard', utility: 'bay' };
+export const PAINT_PRICE = 150;
+
+const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+export const blank = (preset = 0) => ({ preset: int(preset, 0, 4) ? preset : 0, pattern: 0, colors: null, mods: { ...STOCK } });
+// One fitting, cleaned: anything unknown, the wrong slot or not unlocked falls back to stock, so a bad save never breaks a ship
+export function cleanShip(c, unlocked = [], preset = 0) {
+  const o = blank(preset); if (!c || typeof c !== 'object' || Array.isArray(c)) return o;
+  if (int(c.preset, 0, 4)) o.preset = c.preset;
+  if (int(c.pattern, 0, PATTERNS.length - 1)) o.pattern = c.pattern;
+  if (Array.isArray(c.colors) && c.colors.length === 3 && c.colors.every(v => int(v, 0, 0xffffff))) o.colors = [...c.colors];
+  if (typeof c.wear === 'number' && c.wear > 0 && c.wear <= 1) o.wear = c.wear;
+  const m = c.mods && typeof c.mods === 'object' ? c.mods : {};
+  for (const s in SLOTS) { const d = MODS[m[s]]; if (d && d.slot === s && (!d.price || unlocked.includes(m[s]))) o.mods[s] = m[s]; }
+  return o;
+}
+export const cleanMods = l => (Array.isArray(l) ? [...new Set(l.filter(k => typeof k === 'string' && MODS[k]?.price > 0))] : []);
+// Saves made before fleets existed have one paint scheme for every ship: each owned ship keeps it
+export function cleanFleet(f, owned = [], preset = 0, unlocked = []) {
+  const o = {}, src = f && typeof f === 'object' && !Array.isArray(f) ? f : {};
+  for (const k of owned) o[k] = cleanShip(src[k], unlocked, src[k] ? 0 : preset);
+  return o;
+}
+// The fitting of a ship in state g ({fleet, mods, paint}), made on first use
+export function fitOf(g, type) { g.fleet ||= {}; g.mods ||= []; return (g.fleet[type] ||= blank(g.paint | 0)); }
+export const look = c => ({ paint: c?.preset | 0, colors: c?.colors || null, pattern: c?.pattern | 0 });
+
+// Flight and combat numbers of hull `base` (a VEH entry) with fitting c (or none, for stock)
+export function spec(base, c) {
+  const s = { ...base, gun: { ...GUN, n: base.twin || 1 }, boostTime: 6.5, regen: .11, roll: 1.6, lock: 1.3, lockRange: 2200, patch: .5, hold: base.hold || 0 };
+  if (!c) return s;
+  for (const slot in SLOTS) {
+    const m = MODS[c.mods?.[slot]]; if (!m || m.slot !== slot) continue;
+    for (const k in m.mul) s[k] *= m.mul[k]; for (const k in m.add) s[k] += m.add[k];
+    if (m.gun) s.gun = { ...s.gun, ...m.gun, n: (base.twin || 1) * (m.gun.n || 1) };
+  }
+  return s;
+}
+// Numbers for the hangar screen, with the workshop tiers (u = G.upgrades) and gear (st = rpg.js stat) folded in the way the flight code applies them
+export function rating(s, u = {}, st = (k, b) => b) {
+  const g = s.gun, bolt = st('shipLaserDmg', 11 * (1 + .3 * (u.laser || 0)) * g.dmg), em = st('shipSpeed', 1 + .14 * (u.engine || 0));
+  return {
+    speed: Math.round(s.max * em), boost: Math.round(s.boost * em), accel: +s.accel.toFixed(2), turn: +s.turn.toFixed(2),
+    hull: Math.round(s.hull * (1 + .2 * (u.shield || 0)) * st('shipHull', 1)), shield: Math.round(s.shield * (1 + .4 * (u.shield || 0)) * st('shipShield', 1)),
+    missiles: Math.round(st('missileCount', s.missiles + (u.missile || 0) * 3)), hold: 12 + s.hold, dps: s.guns.length ? Math.round(bolt * g.n / g.cd) : 0, range: Math.round(g.speed * g.life),
+    boostTime: +st('boostTime', s.boostTime).toFixed(1),
+  };
+}

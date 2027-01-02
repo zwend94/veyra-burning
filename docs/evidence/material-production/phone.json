@@ -1,0 +1,108 @@
+[
+  {
+    "setup": {
+      "name": "masonry",
+      "zone": "kharuun",
+      "family": "masonry",
+      "meshes": 1,
+      "atlas": [
+        {
+          "size": 128,
+          "users": 1,
+          "baked": [
+            "masonry"
+          ],
+          "scanned": [
+            "masonry"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "draws": 73,
+      "ktris": 389,
+      "geometries": 58,
+      "textures": 14,
+      "heapMB": 179.3
+    },
+    "after": {
+      "draws": 73,
+      "ktris": 389,
+      "geometries": 58,
+      "textures": 14,
+      "heapMB": 179.3
+    }
+  },
+  {
+    "setup": {
+      "name": "booth",
+      "zone": "city",
+      "family": "leather",
+      "meshes": 1,
+      "atlas": [
+        {
+          "size": 128,
+          "users": 2,
+          "baked": [
+            "leather",
+            "metal"
+          ],
+          "scanned": [
+            "leather",
+            "metal"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "draws": 85,
+      "ktris": 601,
+      "geometries": 78,
+      "textures": 22,
+      "heapMB": 179.3
+    },
+    "after": {
+      "draws": 85,
+      "ktris": 601,
+      "geometries": 78,
+      "textures": 22,
+      "heapMB": 179.3
+    }
+  },
+  {
+    "setup": {
+      "name": "freighter",
+      "zone": "space",
+      "family": "industrial",
+      "meshes": 1,
+      "atlas": [
+        {
+          "size": 128,
+          "users": 2,
+          "baked": [
+            "industrial",
+            "metal"
+          ],
+          "scanned": [
+            "industrial",
+            "metal"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "draws": 72,
+      "ktris": 1216,
+      "geometries": 63,
+      "textures": 15,
+      "heapMB": 179.3
+    },
+    "after": {
+      "draws": 72,
+      "ktris": 1216,
+      "geometries": 63,
+      "textures": 15,
+      "heapMB": 179.3
+    }
+  }
+]

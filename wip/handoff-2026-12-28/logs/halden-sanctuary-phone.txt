@@ -1,0 +1,15 @@
+# halden-sanctuary.cjs phone with the f759720 test file, exit 1
+page.tap: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-act="map"]')[22m
+[2m    - locator resolved to <button class="tb" type="button" data-act="map">…</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+# DIAG line output (temporary diagnostic in the test)
+BUTTON.tb d=block v=visible o=1 h=0 | DIV. d=none v=visible o=1 h=0 | BODY.touch d=block | HTML.  BODY=touch open=false mode=foot

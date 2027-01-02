@@ -1,0 +1,29 @@
+/* Galactic Noir — UI presentation only. Keep these tokens and ui-theme.js
+   in sync (tests/galactic-noir.mjs). World materials and faction liveries
+   belong to the art bible and are not recoloured by this display palette. */
+:root {
+  color-scheme: dark;
+  --noir-background: #080810;
+  --noir-surface: #151222;
+  --noir-accent: #792CE8;
+  --noir-highlight: #B66CFF;
+  --noir-hostile: #D92345;
+  --noir-navigation: #35D9EF;
+  --noir-text: #EDEAF7;
+  --noir-muted: #A5A1B8;
+
+  --noir-raised: #262138;
+  --noir-selected: #312254;
+  --noir-danger-text: #FF7895;
+  --noir-danger-surface: #43152A;
+  --noir-job: #9DECF6;
+  --noir-npc: #F0A36B;
+  --noir-rare: #F3A5DE;
+  --noir-warning: #FFD36B;
+  --noir-friendly-dark: #163B48;
+  --noir-focus: #D2B3FF;
+
+  --noir-plate: color-mix(in srgb, var(--noir-surface) 92%, transparent);
+  --noir-scrim: color-mix(in srgb, var(--noir-background) 86%, transparent);
+  --noir-line: color-mix(in srgb, var(--noir-muted) 28%, transparent);
+}
