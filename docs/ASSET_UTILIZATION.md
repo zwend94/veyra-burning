@@ -157,6 +157,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `mara-medium` | Mounted | Near-field medium quality of mara; same joints, bounds and draw count |
 | `mara-high` | Mounted | Near-field high quality of mara; same joints, bounds and draw count |
 | `mara-ultra` | Mounted | Near-field ultra quality of mara; same joints, bounds and draw count |
+| `marsh` | Mounted | Canopy Gardens named grower via people.js FIGURES; compiled, browser acceptance pending |
+| `marsh-medium` | Mounted | Near-field medium quality of marsh; same joints, bounds and draw count |
+| `marsh-high` | Mounted | Near-field high quality of marsh; same joints, bounds and draw count |
+| `marsh-ultra` | Mounted | Near-field ultra quality of marsh; same joints, bounds and draw count |
 | `townsfolk` | Mounted | crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
 | `townsfolk-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as townsfolk |
 | `townsfolk-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |

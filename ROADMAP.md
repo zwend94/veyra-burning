@@ -214,6 +214,8 @@ Four more optional ordinary fleet lessons (#668): actual changed formation, prot
 
 Offworld city resource dormancy (#664) advances P0/milestone 13: losslessly pack 279 explicitly authored immutable static attributes only while hidden, restore exact buffers before city render, native 27.09 MiB backing reduction and identical original geometry/collision/actor fingerprints. Actual paired desktop/touch and same-runner sequential desktop pass; normal unforced software heap still varies and exceeds 170 MiB on some routes. Device-specific physical performance remains open; no gameplay/fidelity degradation or ceiling relaxation.
 
+**Named Marsh character family (#708, candidate):** adds one original four-tier Canopy actor with unchanged services/identity and exact generic crowd batching; native and actual staged desktop/touch dialogue, visuals and full unchanged budgets pass. [QA](QA_REPORT.md#named-marsh-cast-family-708--2027-01-02); physical-device/current validation remains separate.
+
 Low-tier active-city hidden detail (#669) preloads original already-invisible authored details before existing visibility hysteresis, with 11.01 MiB additional backing savings at Halden (not additive offworld), native exact full corpus and matched software desktop/touch passed. Same-runner timing has mixed flight P99 and direct recovery +23ms; no missing visible attributes/ordinary sync restorations observed. Hardware and universal 170 MiB remain open.
 
 
