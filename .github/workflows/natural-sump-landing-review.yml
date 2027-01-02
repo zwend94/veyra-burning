@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4dc67dd69c6cac5e000b3021cbc80dcbb02b8c79
+          ref: bad1d72dda0c49309b9524b9abfaf0531cf364d3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -36,5 +36,5 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: natural-sump-aircraft-witness
+          name: natural-sump-ordinary-escape
           path: tests/shots/

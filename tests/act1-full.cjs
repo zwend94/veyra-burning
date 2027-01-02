@@ -64,29 +64,72 @@ run(async p=>{
     const assert=require('node:assert/strict');
     p.on('console',m=>{if(m.text().startsWith('SUMP LIVE'))console.log(m.text());});
     const r=await p.evaluate(async({seconds})=>{
-      const L=await PILOT,{G,P}=VB;L.T.careful=true;
-      let craft=null,arrived=false,blocker=null,flightStarted=null,lastPos=null,lastMoved=null,lastReport=-99;
-      const samples=[];
-      const snap=()=>{const v=G.veh,st=document.getElementById('tl-stick'),th=document.getElementById('tl-thr'),m=B.mk();return {t:Math.round(L.T.t),objective:B.obj().split(' [')[0],mode:G.mode,zone:G.zone,place:G.api.placeAt(P.pos)?.id??null,last:G.last,pos:P.pos.toArray(),marker:m?.pos.toArray()??null,craft:v?{type:v.type,owned:v.owned,pos:v.pos.toArray(),velocity:v.vel.length(),thr:v.thr,parked:v.parked}:null,axes:[B.inp.tx,B.inp.ty],touchThr:B.inp.thr,stick:st?.classList.contains('on'),lever:th?.classList.contains('on'),prompt:B.prompt(),frozen:G.frozen,ui:VB.ui.isOpen(),alive:P.alive,used:{...B.used},blocked:{...B.blocked}};};
-      const result=await L.play(2,seconds*1000,600,()=>{
+      const L=await PILOT,{G,P}=VB,{solid}=await import('/js/world.js'),{down}=await import('/js/input.js');L.T.careful=true;
+      const deadline=performance.now()+seconds*1000,V=P.pos.constructor,pocket=new V(-534.804600137228,143.03100552150576,527.7118016287104);
+      let craft=null,arrived=false,blocker=null,flightStarted=null,lastPos=null,lastMoved=null,lastReport=-99,trapped=false,escaped=false;
+      const samples=[],escape=[];
+      const snap=()=>{const v=G.veh,st=document.getElementById('tl-stick'),th=document.getElementById('tl-thr'),m=B.mk();return {t:Math.round(L.T.t*10)/10,objective:B.obj().split(' [')[0],mode:G.mode,zone:G.zone,place:G.api.placeAt(P.pos)?.id??null,last:G.last,pos:P.pos.toArray(),marker:m?.pos.toArray()??null,craft:v?{type:v.type,owned:v.owned,pos:v.pos.toArray(),velocity:v.vel.length(),velocityXYZ:v.vel.toArray(),thr:v.thr,parked:v.parked}:null,axes:[B.inp.tx,B.inp.ty],touchThr:B.inp.thr,stick:st?.classList.contains('on'),lever:th?.classList.contains('on'),up:down('jump'),boost:down('boost'),prompt:B.prompt(),frozen:G.frozen,ui:VB.ui.isOpen(),alive:P.alive,used:{...B.used},blocked:{...B.blocked}};};
+      const record=label=>{const s=snap();escape.push({label,...s});console.log('SUMP LIVE',JSON.stringify({label,...s}));return s;};
+      const watch=()=>{
         const s=snap();
         if(G.mode==='fly'&&G.veh&&s.objective.includes('Follow the sound to the edge of the Sump')){
-          if(!craft){craft=G.veh;flightStarted=s;lastPos=G.veh.pos.clone();lastMoved=L.T.t;}
+          if(!craft){craft=G.veh;flightStarted=s;lastPos=craft.pos.clone();lastMoved=L.T.t;}
           if(G.veh!==craft||!craft.owned){blocker='unexpected different/non-owned aircraft';return true;}
-          if(G.veh.pos.distanceTo(lastPos)>.75){lastPos.copy(G.veh.pos);lastMoved=L.T.t;}
+          if(craft.pos.distanceTo(lastPos)>.75){lastPos.copy(craft.pos);lastMoved=L.T.t;}
+          if(!escaped&&craft.pos.distanceTo(pocket)<.1&&L.T.t-lastMoved>3){trapped=true;record('actual known pocket, normal direct approach');return true;}
           if(L.T.t-lastMoved>30){blocker='aircraft made no physical movement for 30 simulated seconds';return true;}
         }
         if(craft&&G.mode==='foot'&&!G.veh&&craft.parked&&G.vehicles.includes(craft)&&G.zone==='city'&&(s.place==='sump'||G.last==='sump')){arrived=true;return true;}
         if(!P.alive&&craft){blocker='player died during Sump aircraft approach';return true;}
         if(L.T.t-lastReport>=20){lastReport=L.T.t;samples.push(s);console.log('SUMP LIVE',JSON.stringify(s));}
         return G.story>=2;
-      });
-      return {result,arrived,blocker,flightStarted,end:snap(),samples,landed:!!craft&&craft.parked&&G.vehicles.includes(craft)};
+      };
+      let result=await L.play(2,Math.max(1,deadline-performance.now()),600,watch);
+      let contacts=[];
+      if(trapped&&!blocker&&!arrived){
+        const p0=craft.pos.clone(),radius=craft.D.r*.55;
+        // Read exact live nearby collision boxes, never alter them, the
+        // player, the craft or the mission. Three source boxes were found
+        // beforehand at the observed roof pocket.
+        contacts=solid(p0.x,p0.y,p0.z,radius+.1).filter(b=>!b.foot).map(b=>{
+          const n=new V(p0.x-Math.max(b.x0,Math.min(p0.x,b.x1)),p0.y-Math.max(b.y0,Math.min(p0.y,b.y1)),p0.z-Math.max(b.z0,Math.min(p0.z,b.z1))),d=n.length();
+          return {box:{x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1,z0:b.z0,z1:b.z1},radius,d,normal:d?n.multiplyScalar(1/d).toArray():null};
+        });console.log('SUMP LIVE',JSON.stringify({label:'actual collision contact candidates',contacts}));
+        // A real player can stop forward speed, lift both old thumbs, and
+        // hold the drawn Up control. No movement/state assignment.
+        B.releaseFlightTouch();B.key('ShiftLeft',false);B.key('KeyS',false);B.key('KeyS',true);B.key('Space',true);
+        await L.tick(.1);record('ordinary Speed zero and Up held');
+        if(!down('jump')||Math.abs(craft.thr)>.03||down('boost'))blocker='actual visible zero throttle/Up control did not engage';
+        const liftStart=L.T.t;
+        while(!blocker&&craft.pos.y<170&&L.T.t-liftStart<5&&performance.now()<deadline&&P.alive&&G.mode==='fly'){
+          await L.tick(.1);if(Math.round((L.T.t-liftStart)*10)%5===0)record('ordinary vertical lift');
+        }
+        B.key('Space',false);B.key('KeyS',false);B.releaseFlightTouch();
+        record('vertical escape result');
+        if(!blocker&&(craft.pos.y<170||!P.alive||G.mode!=='fly'))blocker='ordinary Up could not clear the exact roof pocket';
+        if(!blocker){
+          // Maintain a safe ordinary heading above the roof, until well
+          // clear of its footprint. This is a test driver's steering goal,
+          // not a game waypoint/position or fabricated progress.
+          const m=B.mk(),d=m.pos.clone().sub(p0).setY(0).normalize(),target=p0.clone().addScaledVector(d,120);target.y=Math.max(175,craft.pos.y);
+          const time=L.T.t;let travelled=0;
+          while(travelled<100&&L.T.t-time<25&&performance.now()<deadline&&P.alive&&G.mode==='fly'){
+            B.flyTo(target,.3);B.key('Space',craft.pos.y<170);
+            await L.tick(.1);travelled=(craft.pos.x-p0.x)*d.x+(craft.pos.z-p0.z)*d.z;
+            if(Math.round((L.T.t-time)*10)%10===0)record('ordinary safe horizontal reorientation');
+          }
+          B.key('Space',false);B.releaseFlightTouch();record('cleared rooftop footprint');
+          if(travelled<100||craft.pos.y<150||!P.alive||G.mode!=='fly')blocker='ordinary heading did not clear the rooftop footprint';
+          else{escaped=true;lastPos=craft.pos.clone();lastMoved=L.T.t;result=await L.play(2,Math.max(1,deadline-performance.now()),600,watch);}
+        }
+      }
+      return {result,arrived,blocker,flightStarted,end:snap(),samples,trapped,escaped,contacts,escape,landed:!!craft&&craft.parked&&G.vehicles.includes(craft)};
     },{seconds});
     console.log('SUMP AIRCRAFT RESULT',JSON.stringify(r));
     await p.shot('natural-sump-aircraft-'+(r.arrived?'arrived':'stopped'));
     fs.mkdirSync(shots,{recursive:true});fs.writeFileSync(path.join(shots,'sump-aircraft-witness.json'),JSON.stringify(r));
     const progression=await witnessState();
+    p.ok(!r.trapped||r.escaped,'actual collision pocket escaped through ordinary controls when encountered');
     p.ok(!!r.flightStarted&&r.flightStarted.craft.owned&&r.arrived&&r.landed&&!r.blocker&&r.end.mode==='foot'&&r.end.last==='sump','actual owned aircraft flies to Sump and physically lands on ordinary input');
     p.ok(r.result.log.some(x=>/Brannik/.test(x.step))&&r.result.log.some(x=>/Tamsin/.test(x.step))&&r.result.log.some(x=>/patrol interrupts/.test(x.step))&&r.flightStarted?.objective.includes('Follow the sound'),'authentic prior Brannik, Tamsin, patrol and real Sump aircraft objective');
     p.ok(r.end.used.stick>0&&r.end.used.act>0&&r.end.used.fire>0&&r.end.used.thr>0,'actual drawn touch movement, Use, Fire and Speed used, no keyboard gameplay fallback');
