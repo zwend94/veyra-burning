@@ -1,6 +1,6 @@
 // Physical fallen bodies and ordinary local transfer. Never registers live combat targets.
 import { G, V3 } from './core.js';
-import { roots } from './world.js';
+import { roots, moveBody, groundAt } from './world.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { ui } from './ui.js';
 import * as R from './rpg.js';
@@ -32,8 +32,9 @@ function poseBody(e,dt=.7){
 }
 function sync(b){
  const p=position(b.e);
+ if(b.e.b?.ground===false&&b.handle){b.handle.remove();b.handle=null;}
  b.handle?.pos.copy(p).add(V3(0,.5,0));
- if(b.key){b.record.pos=[p.x,p.y,p.z];b.record.yaw=b.e.yaw||0;}
+ if(b.key){b.record.pos=[p.x,p.y,p.z];b.record.yaw=b.e.yaw||0;b.record.grounded=b.e.b?.ground!==false;}
 }
 function label(d){
  if(d.kind==='material')return (R.MATERIALS[d.id]||d.id)+' ×'+d.n;
@@ -60,7 +61,7 @@ function transfer(b,d){
  if(d.kind==='gear'||d.kind==='signature'||d.n<=0)b.record.drops.splice(b.record.drops.indexOf(d),1);
  return msg;
 }
-const reachable=b=>current(b)&&!G.prologueActive&&G.mode==='foot'&&G.player?.alive&&position(b.e).distanceTo(G.player.pos)<4;
+const reachable=b=>current(b)&&b.e.b?.ground!==false&&!G.prologueActive&&G.mode==='foot'&&G.player?.alive&&position(b.e).distanceTo(G.player.pos)<4;
 function inspect(b,feedback=''){
  if(!reachable(b))return;
  const rows=b.record.drops.slice(),take=entries=>{
@@ -73,7 +74,7 @@ function inspect(b,feedback=''){
   opts:[...(rows.length?[{t:'Take all',f:()=>take(rows)},...rows.map(d=>({t:'Take '+label(d),f:()=>take([d])}))]:[]),{t:'Leave'}]});
 }
 function ensureHandle(b){
- if(b.handle||!G.api?.interact)return;
+ if(b.handle||b.e.b?.ground===false||!G.api?.interact)return;
  b.handle=G.api.interact({zone:b.zone,pos:position(b.e).clone().add(V3(0,.5,0)),r:3,footOnly:true,label:(b.record.drops.length?'Search ':'Inspect body of ')+b.record.name,f:()=>inspect(b)});
 }
 // Called only on actual supported deaths. The generator is invoked once per
@@ -87,13 +88,13 @@ export function attachCorpse(e,generate,key=null,{restoring=false}={}){
  let record=key?savedCorpse(key):null;
  const p=position(e);
  if(!record){
-  if(key&&Object.keys(table()).length>=MAX_CORPSE_RECORDS){ui.toast('Corpse record limit reached; no repeatable rewards were generated for this body.','info');key=null;record={zone:G.zone,type:e.type,name:e.name,pos:[p.x,p.y,p.z],yaw:e.yaw||0,drops:[]};}
+  if(key&&Object.keys(table()).length>=MAX_CORPSE_RECORDS){ui.toast('Corpse record limit reached; no repeatable rewards were generated for this body.','info');key=null;record={zone:G.zone,type:e.type,name:e.name,pos:[p.x,p.y,p.z],yaw:e.yaw||0,grounded:e.b?.ground!==false,drops:[]};}
   else{
-   record={zone:G.zone,type:e.type,name:e.name,pos:[p.x,p.y,p.z],yaw:e.yaw||0,drops:cleanCorpseDrops(generate())};
+   record={zone:G.zone,type:e.type,name:e.name,pos:[p.x,p.y,p.z],yaw:e.yaw||0,grounded:e.b?.ground!==false,drops:cleanCorpseDrops(generate())};
    if(key)table()[key]=record;
   }
  }
- if(!restoring){record.zone=G.zone;record.pos=[p.x,p.y,p.z];record.yaw=e.yaw||0;}
+ if(!restoring){record.zone=G.zone;record.pos=[p.x,p.y,p.z];record.yaw=e.yaw||0;record.grounded=e.b?.ground!==false;delete record.unreachable;}
  if(!makeRoom())return null;
  const b={e,key,record,zone:G.zone,flags:G.flags,active:true,handle:null};bodies.set(e,b);
  if(e.kind==='beast')poseBody(e);
@@ -104,6 +105,7 @@ export function attachCorpse(e,generate,key=null,{restoring=false}={}){
 export function retainCorpse(e){
  const b=bodies.get(e);
  if(!b||!current(b)){if(b)retire(b);return false;}
+ if(e.b?.ground===false){e.thrown=0;e.b.v?.setX(0).setZ(0);}
  poseBody(e);sync(b);return true;
 }
 export function hasCorpse(e){return !!bodies.get(e)?.active;}
@@ -118,18 +120,37 @@ G.corpseReservedSignatures=()=>{
 // The authored Broken Compass checkpoint can replay before its campaign step
 // commits; the live patrol still has to be defeated. Later campaign visits can
 // recreate only the unclaimed physical corpse, never a second live enemy.
-export function updateCorpseBodies(){
+function settleFallen(b,dt){
+ const e=b.e,body=e.b;if(body?.ground!==false||!(dt>0))return;
+ // The ordinary dead-troop slide already owns a still-active thrown entity.
+ if(e.thrown>0&&G.ents.includes(e))return;
+ const p=body.p,floor=groundAt(p.x,p.y+.2,p.z,body.w||.3);
+ if(!Number.isFinite(floor)||p.y-floor>60){
+  if(b.key){b.record.unreachable=true;b.record.grounded=false;G.api?.save?.();}
+  ui.toast('A fallen body is beyond reach; no contents were transferred.','info');retire(b);return;
+ }
+ body.v??=V3();body.v.x=body.v.z=0;body.v.y=Math.max(-40,body.v.y-22*dt);
+ moveBody(body,dt);e.group.position.copy(body.p);
+ e.pos?.copy(body.p).add(V3(0,e.kind==='beast'?.6:1.1,0));
+ sync(b);
+ if(body.ground&&b.key)G.api?.save?.();
+}
+export function updateCorpseBodies(dt=.05){
  syncSession();
- for(const b of [...bodies.values()]){if(!current(b))retire(b);else {ensureHandle(b);sync(b);}}
+ for(const b of [...bodies.values()]){
+  if(!current(b)){retire(b);continue;}
+  settleFallen(b,Math.min(.1,Math.max(0,dt)));
+  if(current(b)){ensureHandle(b);sync(b);}
+ }
  if(G.prologueActive||G.zone!=='city'||G.story<=1||G.mode!=='foot'||!G.player?.alive||!roots.city||G.time<restoreAt)return;
  restoreAt=G.time+.5;
  const existing=new Set([...bodies.values()].map(b=>b.key));
  for(const [key,row] of Object.entries(actualTable()||{})){
   if(bodies.size>=MAX_CORPSE_BODIES)break;
-  if(!key.startsWith('person:broken-compass-patrol:')||row.type!=='trooper'||row.zone!==G.zone||!row.drops.length||existing.has(key))continue;
+  if(!key.startsWith('person:broken-compass-patrol:')||row.type!=='trooper'||row.zone!==G.zone||row.unreachable||!row.drops.length||existing.has(key))continue;
   const p=V3(...row.pos);if(p.distanceTo(G.player.pos)>90)continue;
   const g=makePerson({...LOOKS.trooper,gun:true});g.position.copy(p);g.rotation.y=row.yaw;roots.city.add(g);
-  const e={kind:'troop',type:'trooper',name:row.name,alive:false,group:g,zone:G.zone,yaw:row.yaw,b:{p}};
+  const e={kind:'troop',type:'trooper',name:row.name,alive:false,group:g,zone:G.zone,yaw:row.yaw,b:{p,v:V3(),w:.36,h:1.8,ground:row.grounded!==false}};
   poseBody(e);attachCorpse(e,()=>[],key,{restoring:true});
  }
 }
