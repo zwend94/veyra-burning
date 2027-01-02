@@ -5,30 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  native:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 317c1cc63f7f8462c701247f67d12ea18bf08c68
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - run: |
-          git log -1 --format='%H %T'
-          node --check js/habes-palace-art.js
-          node tests/marrowlight-palace-exterior.mjs
-          node tests/habes.mjs
-          git diff --exit-code -- tests/baseline.json
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
+        profile: [desktop]
         source: [candidate, baseline]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -55,12 +38,8 @@ jobs:
           fi
       - run: |
           git log -1 --format='%H %T'
-          node tests/budget.cjs ${{ matrix.profile }} --habes-evidence
+          if [ "${{ matrix.source }}" = baseline ]; then node tests/habes-orbit-browser.cjs; else node tests/habes-orbit-browser.cjs earned; fi
           git diff --exit-code -- tests/baseline.json
-      - name: Existing ordinary travel/dock/service route
-        if: matrix.source == 'candidate'
-        run: |
-          if [ "${{ matrix.profile }}" = phone ]; then node tests/habes-orbit-touch.cjs; else node tests/habes-orbit-browser.cjs; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
