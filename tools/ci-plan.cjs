@@ -24,8 +24,8 @@ const areas = {
   race: ['pod-race-desktop','pod-race-phone'],
   golf: ['mini-golf-desktop','mini-golf-phone','mini-golf-round-desktop','mini-golf-round-phone'],
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
-  act1: ['m7','m8','act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
-  rpg: ['ground-weapons-','starting-credits-', 'fleet-playtest','rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
+  act1: ['stillblade-workshop-expansion-','m7','m8','act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
+  rpg: ['stillblade-workshop-expansion-','ground-weapons-','starting-credits-', 'fleet-playtest','rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
   cinder: ['cinder-crew-','cinder-crew-desktop','cinder-crew-phone'],
   assets: ['marsh-character-', 'character-marsh', 'asset-production-visual-','cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop', 'render-fidelity-desktop', 'render-fidelity-phone', 'render-lifecycle-desktop', 'render-lifecycle-phone','render-lifecycle-static-city-desktop','render-lifecycle-static-city-phone','city-detail-browser-desktop','city-detail-browser-phone', 'fleet-residency-desktop', 'fleet-residency-phone', 'material-production-desktop', 'material-production-phone'],
 };
@@ -82,8 +82,8 @@ const deterministic = {
   race: ['node-pod-race','node-saves'],
   golf: ['node-mini-golf','node-deeplevels','node-road','node-saves'],
   exhibitions: ['node-asset-index','node-public-exhibitions','node-asset-places','node-asset-library','node-zenith'],
-  act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
-  rpg: ['node-ground-weapons','node-ground-gear-catalogue','node-hero-gun-appearance','node-starting-credits','node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
+  act1: ['node-stillblade-expansion','node-stillblade-workshop-expansion','node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
+  rpg: ['node-stillblade-expansion','node-stillblade-workshop-expansion','node-ground-weapons','node-ground-gear-catalogue','node-hero-gun-appearance','node-starting-credits','node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
   assets: ['node-asset-catalog','node-planet-package','node-asset-catalogues','node-asset-catalogue-capacity','node-intake-props','node-craft-models','node-vendor-generator','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-city-detail-residency','node-native-city-detail','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-material-library','node-asset-shard','node-character-lifetime','node-asset-forge','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-sky-light','node-render-service','node-city-cache','node-metro','node-kharuun-irongrave-exteriors','node-chandra','node-chandra-votive-exteriors','node-chandra-seven','node-chandra-towns','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
 };
