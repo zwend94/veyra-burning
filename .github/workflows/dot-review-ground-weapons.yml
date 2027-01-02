@@ -1,25 +1,26 @@
-name: Review only - exact ground metadata MCP
+name: Review only - practical utility gear acquisition
 on:
   push:
     branches: [dot/review-ground-weapons]
 permissions:
   contents: read
 jobs:
-  ground-metadata:
+  utility-gear:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 2e838ad26177bce510058b05305a3963d56520e7
+          ref: 63f211b8f56fc5f9fdd73187baee2b040f13b936
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact positive canonical metadata and existing guards
+      - name: Actual regional merchants, equipment, and save; existing catalogue preserved
         run: |
           git log -1 --format='%H %T'
-          test -f js/ground-weapon-profiles.js
-          cd tools/development-mcp
-          npm ci --ignore-scripts
-          npm test
+          node tests/utility-progression-gear.mjs
+          node tests/ground-gear-catalogue.mjs
+          node tests/catalog.mjs
+          node tests/rpg-systems.mjs
+          git diff --exit-code -- tests/baseline.json
