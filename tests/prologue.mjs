@@ -193,7 +193,10 @@ assert.equal(Object.keys(BRIDGE_ASSETS).length, 6);
 assert.ok(bridge.every(p => p.line && p.action));
 assert.equal(bridge.at(-1).action, 'Launch the cutter');
 assert.equal(bridge[0].shot, 'reveal');
-assert.equal(stinger.at(-1).shot, 'arrival');
+assert.equal(stinger.at(-2).shot, 'arrival','the original Kharuun arrival is preserved');
+assert.equal(stinger.at(-1).shot, 'reveal');assert.equal(stinger.at(-1).era,'present');
+assert.match(stinger.at(-1).who,/Veyra.*Years later.*Halden Terrace/);assert.equal(stinger.at(-1).action,'Continue to Halden Terrace');
+assert.match(stinger.at(-1).line,/Ivo.*Mara.*Valech.*Odessa/);
 assert.match(stinger.find(p => p.shot === 'last').line, /both received before the pilot launched/);
 assert.match(stinger.find(p => p.shot === 'last').line, /could be the recorders/);
 assert.match(bridge[0].line,/refugee evacuation convoy.*Dominion rule/);
@@ -228,7 +231,15 @@ for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
     assert.equal(render.scene.getObjectByName('relief-convoy').visible,false);
     assert.ok(render.scene.getObjectByName('exterior-kharuun').visible);
   }
-  if (['reveal','launch','approach','arrival'].includes(page.shot)) inFrame('measured-horizon-fallback', .55, .55);
+  if (['reveal','launch','approach','arrival'].includes(page.shot) && page.era!=='present') inFrame('measured-horizon-fallback', .55, .55);
+  if(page.era==='present'){
+    assert.equal(render.shot,'present-veyra');inFrame('exterior-veyra',.55,.55);
+    const globe=render.scene.getObjectByName('exterior-veyra');
+    assert.equal(globe.visible,true);assert.equal(render.scene.getObjectByName('exterior-kharuun').visible,false);
+    assert.equal(render.scene.getObjectByName('relief-convoy').visible,false,'historical fleet cannot appear in the later Veyra scene');
+    assert.equal(render.scene.getObjectByName('launch-finch').visible,false);
+    assert.deepEqual(globe.children.map(m=>m.geometry),ownedFilmGeos,'present-day reveal uses the exact existing film-owned globe pair');
+  }
   if (page.shot === 'dispatch') inFrame('dispatch-evidence');
   if (page.shot === 'reports') { inFrame('veyra-return'); inFrame('kharuun-return'); }
   if (['vale','last'].includes(page.shot)) {
@@ -239,7 +250,8 @@ for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
   let draw = 0, triangles = 0;
   render.scene.traverseVisible(o => { if (o.isMesh) { draw++; triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count)/3; } });
   maxDraws = Math.max(maxDraws, draw); maxTriangles = Math.max(maxTriangles, triangles);
-  assert.ok(draw >= 4 && draw < 49, 'each shot retains the compact draw limit: ' + page.shot + ' ' + draw);
+  if(page.era==='present')assert.ok(draw>=2&&draw<49,'the quiet contemporary globe shot keeps the existing draw ceiling: '+draw);
+  else assert.ok(draw >= 4 && draw < 49, 'each historical shot retains the compact draw limit: ' + page.shot + ' ' + draw);
   assert.ok(triangles < 58_000, 'each shot retains the cinematic geometry budget: ' + page.shot + ' ' + triangles);
 }
 assert.equal(scenes.size, 2, 'bridge and exterior use separate bounded sets');
@@ -960,6 +972,8 @@ assert.equal(film.skipLabel, 'Skip closing scene');
 assert.equal(roots.kharuun.children.length, 0, 'film begins after unloading its last tutorial actor');
 prelude.start(prologueCheckpoint(disk.read(1)));
 assert.equal(film.script[0].shot, 'battle-open', 'Continue resumes the closing beat, not the fight');
+assert.equal(film.script.at(-1).era,'present','same debrief checkpoint contains the optional present-day return page');
+assert.equal(film.script.at(-1).action,'Continue to Halden Terrace');
 film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);
