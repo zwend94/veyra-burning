@@ -1,34 +1,37 @@
 # Diagnostic evidence only. Never merge this workflow or branch.
-name: Review only - Fresh Halden onboarding with strengthened guide witness
+name: Review only - Thin Medicine ordinary acceptance
 on:
   push:
     branches: [dot/review-halden-commerce-688]
 permissions:
   contents: read
 jobs:
-  onboarding:
-    name: Fresh Halden onboarding (${{ matrix.profile }})
+  medicine:
+    name: Thin Medicine (${{ matrix.profile }}, ${{ matrix.outcome }})
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone, phone-wide]
+        profile: [desktop, phone]
+        outcome: [exposed, covered]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: 5354380e467ad3225a2ec713b043613e2ec18b97
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact merged runtime and sole strengthened fixture
+      - name: Verify exact candidate
         run: |
-          git fetch --depth=1 origin 5a86631e2e99a0b9f0eef3b305e8509714076e8d
-          test "$(git rev-parse 5a86631e2e99a0b9f0eef3b305e8509714076e8d^{tree})" = "f7aef775a298442d521831597f32d1c2c52f4ceb"
-          test "$(git rev-parse HEAD:tests/controls-guide.cjs)" = "5ae371b918e57796bfdf62cad9075fbf1ae20a76"
-          git diff --exit-code 5a86631e2e99a0b9f0eef3b305e8509714076e8d HEAD -- . ':(exclude).github/workflows/dot-review-halden-commerce-688.yml' ':(exclude)tests/controls-guide.cjs'
-          git log -1 --format='%H %T'
-          git diff --name-status 5a86631e2e99a0b9f0eef3b305e8509714076e8d HEAD
+          test "$(git rev-parse HEAD)" = "5354380e467ad3225a2ec713b043613e2ec18b97"
+          test "$(git rev-parse HEAD^{tree})" = "47ff8665bee8b5a07a3e37cf00d5442c6cea865d"
+          test "$(git rev-parse HEAD:js/quests.js)" = "6f06df0425e5d4e5782c7d89f330190a565e861d"
+          test "$(git rev-parse HEAD:js/quest-lines.js)" = "1051575cae53bfd4ebf7879ac1d37426dad8abb6"
+          test "$(git rev-parse HEAD:tests/quest-feedback.mjs)" = "7e802465f61e917fbe1738fdbbb67d89d2cdb2d5"
+          test "$(git rev-parse HEAD:tests/quests.cjs)" = "952a366bd91492891ba8c72c659c54afc339587e"
+          node tests/quest-feedback.mjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
         with:
@@ -44,28 +47,20 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Run original onboarding plus strengthened controls guide
+      - name: Ordinary input Thin Medicine and Continue
         run: |
           set -o pipefail
-          VB_ONBOARDING_SHOTS=1 VB_CONTROLS_GUIDE_SHOTS=1 node tests/onboarding.cjs ${{ matrix.profile }} 2>&1 | tee onboarding.log
+          flags=()
+          if [ '${{ matrix.profile }}' = phone ]; then flags+=(--phone); fi
+          if [ '${{ matrix.outcome }}' = covered ]; then flags+=(--covered); fi
+          node tests/quests.cjs investigation "${flags[@]}" 2>&1 | tee thin-medicine.log
           git diff --exit-code -- tests/baseline.json
-      - name: Independent ordinary fresh pad route
-        if: always() && matrix.profile != 'phone'
-        run: |
-          set -o pipefail
-          if [ '${{ matrix.profile }}' = phone-wide ]; then
-            node tests/halden-navigation.cjs phone 2>&1 | tee touch-pad.log
-          else
-            node tests/halden-navigation.cjs desktop 2>&1 | tee desktop-pad.log
-          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: fresh-halden-${{ matrix.profile }}
+          name: thin-medicine-${{ matrix.profile }}-${{ matrix.outcome }}
           path: |
-            onboarding.log
-            touch-pad.log
-            desktop-pad.log
+            thin-medicine.log
             tests/shots/
           retention-days: 7
           if-no-files-found: ignore
