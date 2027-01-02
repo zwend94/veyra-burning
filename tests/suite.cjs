@@ -193,6 +193,10 @@ LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['d
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
 LIST.push(['node-content-contracts','content-contracts.mjs']);
+LIST.push(['node-gear-inventory','gear-inventory.mjs']);
+LIST.push(['node-chandra-seven-tram-art','chandra-seven-tram-art.mjs'],['chandra-seven-tram-desktop','chandra-seven-tram-browser.cjs','desktop','300'],['chandra-seven-tram-phone','chandra-seven-tram-browser.cjs','phone','300']);
+LIST.push(['resistance-flight-continuity-desktop','resistance-flight-continuity.cjs','desktop','300'],['resistance-flight-continuity-phone','resistance-flight-continuity.cjs','phone','300']);
+LIST.push(['node-elyndra-harbour-heat-display','elyndra-harbour-heat-display.mjs'],['elyndra-harbour-heat-desktop','elyndra-harbour-heat-browser.cjs','desktop','300'],['elyndra-harbour-heat-phone','elyndra-harbour-heat-browser.cjs','phone','300']);
 LIST.push(['node-forge-mini', 'forge-mini.mjs']);
 LIST.push(['node-wayfarer-exercises','tutorial-exercises.mjs'],...['desktop','phone'].map(profile=>['wayfarer-services-save-'+profile,'wayfarer-services-save.cjs',profile,'240']));
 LIST.push(...['desktop','phone'].map(profile=>['wayfarer-capital-exercises-'+profile,'wayfarer-capital-exercises.cjs',profile,'240']));
@@ -284,6 +288,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-content-contracts')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-gear-inventory')) for (const d of ['content', 'tools/content']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-forge-mini')) for (const d of ['forge-mini', 'assets', 'content']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-saga') && !files.includes('docs/data')) files.push('docs/data'); // the conversion register
     if (selected.some(([name]) => name === 'node-capital-roadmap') && !files.includes('docs/data')) files.push('docs/data/galactic-campaign-catalogue.json');
