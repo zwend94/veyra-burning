@@ -99,12 +99,18 @@ for(const input of [{query:'x',limit:41},{query:'x',extra:true},{query:7},{query
 // stable across repeated previews/replacements. No broad geometry disposal.
 const {assemble,measure,disposeForgeRig}=await import('../forge-mini/js/assemble.js');
 const clothed={...def,look:{...def.look,robe:true}},a=assemble(clothed,items),b=assemble(clothed,items),metrics=measure(a);
-let shared=0,owned=0;const sharedGeo=a.userData.j.head.children[0].geometry,hip=a.userData.j.hips.children[0].geometry;
-sharedGeo.addEventListener('dispose',()=>shared++);hip.addEventListener('dispose',()=>owned++);
-ok(!!a.userData.cloth&&a.userData.j.head.children[0].geometry===b.userData.j.head.children[0].geometry&&hip!==b.userData.j.hips.children[0].geometry,'shared immutable head and isolated moving cloth');
-disposeForgeRig(a);disposeForgeRig(a);ok(shared===0&&owned===1&&!a.userData.equipment&&JSON.stringify(measure(b))===JSON.stringify(metrics),'idempotent release frees owned cloth/equipment only, shared rig unchanged');
+let shared=0,owned=0,ownedCount=0;const sharedGeo=a.userData.j.head.children[0].geometry,hip=a.userData.j.hips.children[0].geometry;
+sharedGeo.addEventListener('dispose',()=>shared++);hip.addEventListener('dispose',()=>shared++);
+for(const e of Object.values(a.userData.equipment))for(const g of e.groups)g.traverse(m=>{if(m.isMesh){ownedCount++;m.geometry.addEventListener('dispose',()=>owned++);}});
+ok(!a.userData.cloth&&a.userData.j.head.children[0].geometry===b.userData.j.head.children[0].geometry&&hip===b.userData.j.hips.children[0].geometry&&ownedCount>0,'actual background NPC shares immutable head and hips, owns equipment overlays');
+disposeForgeRig(a);disposeForgeRig(a);ok(shared===0&&owned===ownedCount&&!a.userData.equipment&&JSON.stringify(measure(b))===JSON.stringify(metrics),'idempotent NPC release frees only owned equipment, other shared rig unchanged');
 for(let i=0;i<12;i++){const g=assemble(clothed,items);ok(JSON.stringify(measure(g))===JSON.stringify(metrics),'repeat preview stable geometry '+i);disposeForgeRig(g);}
 disposeForgeRig(b);
+const {makePerson}=await import('../js/people.js'),heroA=makePerson(LOOKS.hero),heroB=makePerson(LOOKS.hero);
+const clothA=heroA.userData.j.hips.children[0].geometry,clothB=heroB.userData.j.hips.children[0].geometry;let clothDrops=0,otherDrops=0;
+clothA.addEventListener('dispose',()=>clothDrops++);clothB.addEventListener('dispose',()=>otherDrops++);
+ok(!!heroA.userData.cloth&&clothA!==clothB,'authored hero has genuine private animated cloth clone');
+disposeForgeRig(heroA);disposeForgeRig(heroA);ok(clothDrops===1&&otherDrops===0,'owned cloth releases once without disposing other rig');disposeForgeRig(heroB);
 
 // Actual stdio JSON-RPC server boundary, not a mocked tool dispatcher.
 const {spawn}=await import('node:child_process'),{createInterface}=await import('node:readline'),{createServer}=await import('node:http');
